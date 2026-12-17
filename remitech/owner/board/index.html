@@ -156,8 +156,7 @@ td.past .d.need,.wk td.past .d.need{opacity:1}
 .gow{position:relative;display:block;width:22px;margin:0 auto}
 .gow>.d{display:grid}
 a.go{position:absolute;top:-6px;right:-9px;z-index:1;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--panel);border:1.2px solid var(--wip);color:var(--wip);font:700 10px/1 var(--f);text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.18)}
-button.gon{position:absolute;top:-6px;right:-9px;z-index:1;display:grid;place-items:center;width:15px;height:15px;padding:0;border-radius:50%;background:var(--wip);border:1.2px solid var(--wip);color:var(--on);font:700 9px/1 var(--f);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.18)}
-button.gon::before{content:"";position:absolute;inset:-4px}
+.gon{position:absolute;top:-6px;right:-9px;z-index:1;display:grid;place-items:center;width:15px;height:15px;padding:0;border-radius:50%;background:var(--wip);border:1.2px solid var(--wip);color:var(--on);font:700 9px/1 var(--f);pointer-events:none;font-style:normal;box-shadow:0 1px 2px rgba(0,0,0,.18)}
 .skipmenu a.goi{display:block;padding:5px 8px;line-height:1.4;min-height:0;border-radius:8px;color:var(--link);text-decoration:none;font-size:14px}.skipmenu a.goi:hover,.skipmenu a.goi:focus-visible{background:var(--panel2)}
 a.go:hover,a.go:focus-visible{background:var(--wip);color:var(--on);outline:none}
 a.go::before{content:"";position:absolute;inset:-4px}
@@ -183,6 +182,9 @@ td.past .d.wip{opacity:1}
 .skipmenu button[aria-checked="true"]{font-weight:700}
 .skipmenu button[aria-checked="true"]::after{content:"✓";margin-left:auto;color:var(--ok)}
 .skipmenu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.skipmenu .mtabs{display:flex;gap:4px;margin:2px 2px 6px;padding:3px;border-radius:9px;background:var(--panel2)}
+.skipmenu .mtabs button{flex:1;justify-content:center;padding:6px 10px;font-size:13px;color:var(--muted);border-radius:7px;white-space:nowrap}
+.skipmenu .mtabs button[aria-selected="true"]{background:var(--panel);color:var(--text);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .skipmenu .d{flex:none}
 .skipmenu .wrow{display:flex;align-items:center;gap:3px}
 .skipmenu .wrow>button:first-child{flex:1;white-space:nowrap}
@@ -246,6 +248,11 @@ a.jump{text-decoration:none;display:inline-block}
 .top h1 .info.roles{border:0;font:13px/1 var(--f);font-style:normal}
 .top h1 .info{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1.5px solid var(--muted);border-radius:50%;color:var(--muted);font:700 13px/1 Georgia,serif;font-style:italic;text-decoration:none}
 .top h1 .info:hover,.top h1 .info:focus-visible{color:var(--link);border-color:var(--link)}
+/* 見出しの i ＝説明ページの集まり（2026-12-17 remitech「予約管理の右にIマークがあるけど、そこらに複数の説明ページを集めるのはどう」） */
+.infom{position:relative;display:inline-flex}.infom>summary{list-style:none;cursor:pointer}.infom>summary::-webkit-details-marker{display:none}
+.infom[open]>summary{color:var(--link);border-color:var(--link)}
+.imenu{position:absolute;z-index:60;top:calc(100% + 6px);left:-6px;display:grid;min-width:11em;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--panel);box-shadow:0 8px 24px rgba(0,0,0,.16);font:400 14px/1.4 var(--f);letter-spacing:0;white-space:nowrap}
+.imenu a{display:block;padding:8px 12px;border-radius:7px;color:var(--text);text-decoration:none}.imenu a:hover,.imenu a:focus-visible{background:var(--panel2)}
 /* 一般／管理の切りかえ（オーナーだけに出す。一般＝ログインしていない人が見る画面のとおりに見る。2026-12-07 remitech指定） */
 .top h1 .mode{display:inline-flex;margin-left:4px;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel);font-size:12px;font-weight:400}
 .top h1 .mode[hidden]{display:none}
@@ -308,7 +315,7 @@ thead .rowh .toh{position:absolute;right:50px;top:50%;transform:translateY(-50%)
 </div></header>
 
 <main class="wrap">
-  <div class="top"><h1><span data-t="title">予約管理</span><a class="info" href="guide/" title="説明書 / 설명서" aria-label="説明書 / 설명서">i</a><a class="info roles" id="rolesLink" href="roles/" data-tt="roles" hidden>🔑</a><span class="mode" id="viewMode" role="group" aria-label="表示 / 보기" hidden><button type="button" data-view="gen" data-t="vGen">一般</button><button type="button" data-view="adm" data-t="vAdm">管理</button></span></h1><div class="lang" id="langSw" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
+  <div class="top"><h1><span data-t="title">予約管理</span><details class="infom" id="infoM"><summary class="info" data-tt="infoT" title="説明 / 설명">i</summary><div class="imenu" role="menu"><a href="guide/" role="menuitem" data-t="mGuide">説明書（使い方）</a><a href="marks/" role="menuitem" data-t="mMarks">印の見方</a></div></details><a class="info roles" id="rolesLink" href="roles/" data-tt="roles" hidden>🔑</a><span class="mode" id="viewMode" role="group" aria-label="表示 / 보기" hidden><button type="button" data-view="gen" data-t="vGen">一般</button><button type="button" data-view="adm" data-t="vAdm">管理</button></span></h1><div class="lang" id="langSw" role="group" aria-label="言語 / 언어"><button type="button" data-lang="ja">日本語</button><button type="button" data-lang="ko">한국어</button></div></div>
 
   <div id="gate" class="gate" hidden></div>
 
@@ -333,9 +340,7 @@ thead .rowh .toh{position:absolute;right:50px;top:50%;transform:translateY(-50%)
     <div class="sk" id="bsk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…" style="margin:8px 0 16px"><i class="w4"></i><i class="k"></i><i class="k"></i><i class="k"></i></div>
     <div class="board" id="board"><table id="tbl"></table></div>
     <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の7日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の7日">›</button></div><div id="dayList"></div></div>
-    <p class="hint" data-t="hint">丸を押す＝次へ進む</p>
-    <div class="legend" id="legend"><div class="lgrow"><em data-t="lgRowMat">素材（Slack）</em><span id="lgNpItem"><i class="d np"></i><b data-t="lgNp">未共有</b></span><span class="arr">→</span><span id="lgPrepItem"><i class="d prep"></i><b data-t="lgPrep">素材が不完全</b></span><span class="arr">→</span><span id="lgMadeItem"><i class="d made"></i><b data-t="lgMade">素材そろい（点滅）</b></span><span><i class="inasw"></i><b data-t="lgIna">非アクティブの行</b></span></div><div class="lgrow"><em data-t="lgRowFlow">押すたびに次へ</em><span><i class="d"></i><b data-t="lgTodo">まだ</b></span><span class="arr">→</span><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span class="arr">→</span><span id="lgDone"></span></div><div class="lgrow" id="lgRowPrepRow"><em data-t="lgRowPrep">途中</em><span id="lgWips"></span><span id="lgTmpItem" hidden><i class="d tmp">✓</i><b data-t="lgTmp">予約完了（AI）</b></span></div><div class="lgrow"><em data-t="lgRowWarn">注意・しない</em><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span id="lgMiss"></span><span><i class="d need">!</i><b data-t="lgNeed">要対応（警告標識の点滅）</b></span><span id="lgSkips"></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div></div>
-    <p class="hint traffic" data-t="lgTraffic"></p>
+    <!-- 印の説明（凡例）は marks/ のページへ移した（2026-12-17 remitech「印のページは別途のページを作る」「予約管理の右にIマークがあるけど、そこらに複数の説明ページを集めるのはどう」）。見出しの i から開く -->
     <p class="tbd" id="tbdNote" hidden></p>
   </div>
 </main>
@@ -354,6 +359,8 @@ import * as R from './rules.js?v=7';
 // - 書けるのはログインした人だけ（2026-12-07）：オーナーは全部、管理者は「役割と権限」（roles/）で自分の役割に付いたアカウントの行だけ。基本は何も付いていない
 // - REEL の IG ストーリーは、ハブにまだ無い分をこの端末の投稿管理の記録（localStorage 'reel-admin-plan'）で補う
 const $ = (id) => document.getElementById(id);
+// 見出しの i のメニュー：外を押す・Esc で閉じる
+{ const m = $('infoM'); document.addEventListener('click', (e) => { if (m.open && !m.contains(e.target)) m.open = false; }); document.addEventListener('keydown', (e) => { if (e.key === 'Escape') m.open = false; }); }
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // 画面の言葉（日本語・韓国語）
 const I18N = {
@@ -362,7 +369,7 @@ const I18N = {
     g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。押せるのは、ログインしていて、その行のアカウントを任された人だけです（オーナーが「役割と権限」で決めます）。',
     g3: '紫の点線はほかの人の担当です。「担当者モード」で人（ウニョン・ソヒョン・スハ・ヘジョン）を選んで丸を押すと、その日の担当（投稿する人）を付け外しできます（「オフ」を選ぶと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
     g4: 'ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。',
-    lgOk: '予約済み', lgOkH: '予約完了（人が確認）', lgNp: '未共有', lgPrep: '素材が不完全', prep: '素材が不完全（共有されたが足りず、アップロードできない）', lgMade: '素材そろい（GOの点滅）', made: '素材がそろった（あとはアップロード・予約するだけ）', noPlan: '未共有（Slack・アップロード係にまだ共有されていない）', lgRowMat: '素材（Slack）', goTip: '確認先を開く（予約した投稿・Notion など）', relHead: '関連リンク', relEdit: 'リンクを追加', relAsk: 'URL（https://…）', lgIna: '非アクティブの行', ina: '非アクティブ', inaOn: 'この行を非アクティブにする（今日から）', inaOff: 'この行をアクティブに戻す', matHead: '素材の状況（Slack）', mat: { none: '未共有', part: '素材が不完全…', ready: '素材そろい' }, matAuto: '素材の印を外す（自動に戻す）', matAsk: '足りないもの（なくてもよい）', matSave: '保存', lgTodo: 'まだ', lgRowFlow: '押すたびに次へ', lgRowPrep: '途中', lgRowWarn: '注意・しない', lgTraffic: '色は信号と同じ意味：<b class="tg">緑</b>＝進んでよい（人が確認した予約）・<b class="ty">黄</b>＝注意（AI がやった予約。確認して）・<b class="tr">赤</b>＝止まれ（すぐ直す）・<b class="tr">赤い警告標識の点滅</b>＝要対応（あなたが解決する問題がある。マウスを乗せる・押すと理由）・<b class="tb">青</b>＝案内（素材の進み具合：半分＝不完全・GOの点滅＝共有が全部そろった、投稿して／✓＝投稿を確かめた）・灰＝信号なし（予定なし・投稿しない）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
+    lgOk: '予約済み', lgOkH: '予約完了（人が確認）', lgNp: '未共有', lgPrep: '素材が不完全', prep: '素材が不完全（共有されたが足りず、アップロードできない）', lgMade: '素材そろい（GOの点滅）', infoT: '説明ページ', mGuide: '説明書（使い方）', mMarks: '印の見方', made: '素材がそろった（あとはアップロード・予約するだけ）', noPlan: '未共有（Slack・アップロード係にまだ共有されていない）', lgRowMat: '素材（Slack）', goTip: '確認すべき箇所の数（丸を右クリック・長押しで開く）', relHead: '確認すべき箇所', markTab: '印', relEdit: '確認する箇所を追加', relAsk: 'URL（https://…）', lgIna: '非アクティブの行', ina: '非アクティブ', inaOn: 'この行を非アクティブにする（今日から）', inaOff: 'この行をアクティブに戻す', matHead: '素材の状況（Slack）', mat: { none: '未共有', part: '素材が不完全…', ready: '素材そろい' }, matAuto: '素材の印を外す（自動に戻す）', matAsk: '足りないもの（なくてもよい）', matSave: '保存', lgTodo: 'まだ', lgRowFlow: '押すたびに次へ', lgRowPrep: '途中', lgRowWarn: '注意・しない', lgTraffic: '色は信号と同じ意味：<b class="tg">緑</b>＝進んでよい（人が確認した予約）・<b class="ty">黄</b>＝注意（AI がやった予約。確認して）・<b class="tr">赤</b>＝止まれ（すぐ直す）・<b class="tr">赤い警告標識の点滅</b>＝要対応（あなたが解決する問題がある。マウスを乗せる・押すと理由）・<b class="tb">青</b>＝案内（素材の進み具合：半分＝不完全・GOの点滅＝共有が全部そろった、投稿して／✓＝投稿を確かめた）・灰＝信号なし（予定なし・投稿しない）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
     st: { tmp: '予約完了（AI・人の確認待ち）', ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }, toDone: '予約完了にする', toTodo: 'まだに戻す', booked: '予約済み', owner: '担当',
     noRight: 'この行を変える権限がありません。ログインした担当者だけが押せます。', roles: '役割と権限',
     whoMode: '担当者モード', whoOff: 'オフ', vGen: '一般', vAdm: '管理',
@@ -386,7 +393,7 @@ const I18N = {
     g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 누를 수 있는 것은 로그인한 상태에서 그 행의 계정을 맡은 사람뿐입니다(오너가 「역할과 권한」에서 정합니다).',
     g3: '보라색 점선은 다른 사람 담당입니다. 「담당자 모드」에서 사람(은영・서현・수하・혜정)을 고르고 동그라미를 누르면 그날의 담당(게시하는 사람)을 붙이거나 뗄 수 있습니다(「끄기」를 고르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
     g4: '여기서 누른 표시는 리미테크 허브의 예약 탭에도 들어가, 누가 봐도 같은 상황이 나옵니다.',
-    lgOk: '예약 완료', lgOkH: '예약 완료(사람이 확인)', lgNp: '미공유', lgPrep: '소재 불완전', prep: '소재 불완전(공유됐지만 부족해서 업로드 불가)', lgMade: '소재 완료(GO 깜빡임)', made: '소재 완료(이제 업로드·예약만 하면 됨)', noPlan: '미공유(Slack·업로드 담당에게 아직 공유 안 됨)', lgRowMat: '소재(Slack)', goTip: '확인할 곳 열기(예약한 게시물・Notion 등)', relHead: '관련 링크', relEdit: '링크 추가', relAsk: 'URL(https://…)', lgIna: '비활성 행', ina: '비활성', inaOn: '이 행을 비활성으로(오늘부터)', inaOff: '이 행을 다시 활성으로', matHead: '소재 상황(Slack)', mat: { none: '미공유', part: '소재 불완전…', ready: '소재 완료' }, matAuto: '소재 표시 지우기(자동으로)', matAsk: '부족한 것(없어도 됨)', matSave: '저장', lgTodo: '아직', lgRowFlow: '누를 때마다 다음으로', lgRowPrep: '진행 중', lgRowWarn: '주의・안 함', lgTraffic: '색은 신호등과 같은 뜻: <b class="tg">초록</b>＝가도 됨(사람이 확인한 예약)・<b class="ty">노랑</b>＝주의(AI가 한 예약. 확인하세요)・<b class="tr">빨강</b>＝멈춤(바로 고치기)・<b class="tr">빨간 경고 표지 깜빡임</b>＝조치 필요(당신이 해결할 문제가 있음. 마우스를 올리거나 누르면 이유)・<b class="tb">파랑</b>＝안내(소재 진행: 반＝불완전・GO 깜빡임＝공유 완료, 게시하세요／✓＝게시 확인함)・회색＝신호 없음(예정 없음・게시 안 함)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
+    lgOk: '예약 완료', lgOkH: '예약 완료(사람이 확인)', lgNp: '미공유', lgPrep: '소재 불완전', prep: '소재 불완전(공유됐지만 부족해서 업로드 불가)', lgMade: '소재 완료(GO 깜빡임)', infoT: '설명 페이지', mGuide: '설명서(사용법)', mMarks: '표시 보는 법', made: '소재 완료(이제 업로드·예약만 하면 됨)', noPlan: '미공유(Slack·업로드 담당에게 아직 공유 안 됨)', lgRowMat: '소재(Slack)', goTip: '확인할 곳의 수(동그라미를 오른쪽 클릭・길게 눌러 열기)', relHead: '확인할 곳', markTab: '표시', relEdit: '확인할 곳 추가', relAsk: 'URL(https://…)', lgIna: '비활성 행', ina: '비활성', inaOn: '이 행을 비활성으로(오늘부터)', inaOff: '이 행을 다시 활성으로', matHead: '소재 상황(Slack)', mat: { none: '미공유', part: '소재 불완전…', ready: '소재 완료' }, matAuto: '소재 표시 지우기(자동으로)', matAsk: '부족한 것(없어도 됨)', matSave: '저장', lgTodo: '아직', lgRowFlow: '누를 때마다 다음으로', lgRowPrep: '진행 중', lgRowWarn: '주의・안 함', lgTraffic: '색은 신호등과 같은 뜻: <b class="tg">초록</b>＝가도 됨(사람이 확인한 예약)・<b class="ty">노랑</b>＝주의(AI가 한 예약. 확인하세요)・<b class="tr">빨강</b>＝멈춤(바로 고치기)・<b class="tr">빨간 경고 표지 깜빡임</b>＝조치 필요(당신이 해결할 문제가 있음. 마우스를 올리거나 누르면 이유)・<b class="tb">파랑</b>＝안내(소재 진행: 반＝불완전・GO 깜빡임＝공유 완료, 게시하세요／✓＝게시 확인함)・회색＝신호 없음(예정 없음・게시 안 함)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
     st: { tmp: '예약 완료(AI·사람 확인 대기)', ok: '예약 완료', todo: '아직', skip: '게시 안 함', off: '예정 없음' }, toDone: '예약 완료로 하기', toTodo: '아직으로 되돌리기', booked: '예약 완료', owner: '담당',
     noRight: '이 행을 바꿀 권한이 없습니다. 로그인한 담당자만 누를 수 있습니다.', roles: '역할과 권한',
     whoMode: '담당자 모드', whoOff: '끄기', vGen: '일반', vAdm: '관리',
@@ -421,9 +428,6 @@ function applyLang() {
   document.title = T().title + ' · REMITECH';
   document.querySelectorAll('[data-t]').forEach((el) => { const v = T()[el.dataset.t]; if (typeof v === 'string') el.innerHTML = v; });
   document.querySelectorAll('[data-tt]').forEach((el) => { el.title = T()[el.dataset.tt]; el.setAttribute('aria-label', T()[el.dataset.tt]); });
-  { const pp = (id) => `<i class="d post p-${id}">${PMARK[id]}</i><b>${esc(T().posts[id])}</b>`; $('lgDone').innerHTML = pp('done'); $('lgMiss').innerHTML = pp('miss'); }
-  $('lgWips').innerHTML = WIPS.map((id) => `<span><i class="d wip w-${id}">${T().wmark[id]}</i><b>${esc(T().wips[id])}</b></span>`).join('');
-  $('lgSkips').innerHTML = REASONS.map((id) => `<span><i class="d skip r-${id}">${T().rmark[id]}</i><b>${T().st.skip}：${esc(T().reasons[id])}</b></span>`).join('');
   document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   drawOps();
 }
@@ -630,9 +634,10 @@ function cellOf(c, r, ri, d, today) {
   // 押せない人（未ログイン・担当でない行・一般表示）には、同じ見た目の押せない印で出す（2026-12-07 remitech指定）
   const edit = assign ? isOwner() : canEdit(c.id, r);
   const dot1 = edit ? dot : dot.replace(/^<button type="button" /, '<i ').replace(/<\/button>$/, '</i>');
+  // 確認すべき箇所（memos go|）は丸の右クリック（スマホは長押し）メニューの上に並べる。丸の右上には件数だけを目印に出す（押せない）
+  // （2026-12-17 remitech「その小さい２をクリックして表示されるのは、使いづらい。シンプルになるべき。その仮チェックのボックスの右クリックでみえようにするのは？」「数字の方法はいいかも」「数字はリンクってよりは、確認すべき箇所のこと」）
   const go = !nd && s === 'tmp' && isOwner() ? goOf(c.id, r, d) : [];
-  const goEl = go.length === 1 ? `<a class="go" href="${esc(go[0].url)}" target="_blank" rel="noopener" title="${esc(T().goTip + '：' + go[0].name)}" aria-label="${esc(T().goTip + '：' + go[0].name)}">↗</a>`
-    : go.length > 1 ? `<button type="button" class="gon" data-go="${esc(c.id)}" data-row="${ri}" data-date="${d}" title="${esc(T().goTip + '：' + go.map((g) => g.name).join('・'))}" aria-label="${esc(T().goTip)}（${go.length}）">${go.length}</button>` : '';
+  const goEl = go.length ? `<i class="gon" aria-hidden="true" title="${esc(T().goTip)}">${go.length}</i>` : '';
   return { s, ow, late, rs, title, dot: goEl ? `<span class="gow">${dot1}${goEl}</span>` : dot1 };
 }
 
@@ -666,10 +671,9 @@ function render(scroll) {
   { const tbd = chans.some((c) => (!only || c.id === only) && rowsOf(c.id).some(isTbd)); $('tbdNote').hidden = !tbd; $('tbdNote').innerHTML = tbd ? `<span class="ast">*</span>${esc(T().tbd)}` : ''; }
   // 担当者モードと仮チェックの凡例は管理者（オーナーでログイン）だけ（2026-12-07 remitech指定）
   if (!isOwner() && assign) { assign = false; document.body.classList.remove('assign'); $('whoSel').value = ''; $('whoWrap').classList.remove('on'); say(''); }
-  $('whoWrap').hidden = !isOwner(); $('lgTmpItem').hidden = !isOwner(); $('lgRowPrepRow').hidden = !isOwner() && !$('lgWips').innerHTML;
+  $('whoWrap').hidden = !isOwner();
   // 色の意味（2026-12-11 remitech）：緑＝予約完了（人間確認）、黄＝予約完了（AI）、黄色点滅＝アップロード準備完了。黄の区別が見える管理者には「人が確認」と書く
   // 素材の印（2026-12-17）はログインなしでも出る（/book の memos「mat|…」）ので、凡例はいつも出す
-  { const b = document.querySelector('#legend [data-t="lgOk"]'); if (b) b.textContent = isOwner() ? T().lgOkH : T().lgOk; }
   $('viewMode').hidden = !realOwner(); $('rolesLink').hidden = !isOwner(); $('langSw').hidden = adminView(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
   sideInfo(dates, only, today);
   renderDay();
@@ -952,9 +956,12 @@ function openSkip(btn) {
   const st = state(ch, r, date), cur = st === 'skip' ? reasonOf(ch, r, date) : null, wp = st === 'todo' ? wipOf(ch, r, date) : null, ps = postOf(ch, r, date), m = $('skipmenu');
   // 仮チェックの選択肢（2026-12-08 remitech「ダブルチェックで仮チェック選択肢を追加しよ」）：オーナーのログインのまま AI が作業しても、確定ではなく仮チェックを入れられる
   const nd = needOf(ch, r, date), mt0 = st === 'todo' ? matOf(ch, r, date) : null;
+  const gn = goOf(ch, r, date).length, t0 = gn ? 'l' : 'm';
   m.innerHTML = `<p>${esc(T().skipHead(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r)))}</p>` +
     (nd ? `<p class="needwhy">! ${esc(T().need)}：${esc(nd)}</p>` : '') +
-    relLinks(ch, r, date) +
+    // 右クリックのメニューは2つのタブ：確認すべき箇所／印（2026-12-17 remitech「ボタンを右クリックしたとき、印が多いので、印タブを作ってそこで選ぶようにするのは？」）。確認すべき箇所があればそちらを先に開く
+    `<div class="mtabs" role="tablist"><button type="button" role="tab" data-tab="l" aria-selected="${t0 === 'l'}">${esc(T().relHead)}${gn ? `（${gn}）` : ''}</button><button type="button" role="tab" data-tab="m" aria-selected="${t0 === 'm'}">${esc(T().markTab)}</button></div>` +
+    `<div data-p="l"${t0 === 'l' ? '' : ' hidden'}>` + relLinks(ch, r, date) + `</div><div data-p="m"${t0 === 'm' ? '' : ' hidden'}>` +
     `<button type="button" role="menuitem" data-r="need"><i class="d need">!</i>${esc(nd ? T().needEdit : T().needPick)}</button><hr>` +
     (st === 'todo' ? `<p>${esc(T().matHead)}${mt0 && mt0.note ? '：' + esc(mt0.note) : ''}</p>` + MATS.map((id) => `<button type="button" role="menuitemradio" aria-checked="${!!mt0 && mt0.id === id}" data-r="m:${id}"><i class="d ${id === 'none' ? 'np' : id === 'part' ? 'prep' : 'made'}"></i>${esc(T().mat[id])}</button>`).join('') +
       (mt0 ? `<button type="button" role="menuitem" data-r="m:"><i class="d"></i>${esc(T().matAuto)}</button>` : '') + '<hr>' : '') +
@@ -963,13 +970,21 @@ function openSkip(btn) {
       PEOPLE.map((n) => `<button type="button" class="who${wp && wp.id === id && wp.who === n ? ' on' : ''}" role="menuitemradio" aria-checked="${!!wp && wp.id === id && wp.who === n}" data-r="w:${id}:${esc(n)}" aria-label="${esc(T().wips[id] + ' / ' + tOwner(n))}">${esc(tOwner(n))}</button>`).join('') + '</div>').join('') + '<hr>' +
     POSTS.map((id) => `<button type="button" role="menuitemradio" aria-checked="${ps === id}" data-r="p:${id}"><i class="d post p-${id}">${PMARK[id]}</i>${esc(T().posts[id])}</button>`).join('') + `<hr><p>${esc(T().skipSub)}</p>` +
     REASONS.map((id) => `<button type="button" role="menuitemradio" aria-checked="${cur && cur.id === id}" data-r="${id}"><i class="d skip r-${id}">${T().rmark[id]}</i>${esc(id === 'etc' && cur && cur.id === 'etc' && cur.text ? T().reasons.etc + '：' + cur.text : T().reasons[id])}</button>`).join('') +
-    (st === 'skip' || st === 'tmp' || wp || ps ? `<hr><button type="button" role="menuitem" data-r=""><i class="d"></i>${esc(T().skipBack)}</button>` : '');
+    (st === 'skip' || st === 'tmp' || wp || ps ? `<hr><button type="button" role="menuitem" data-r=""><i class="d"></i>${esc(T().skipBack)}</button>` : '') + '</div>';
   m.hidden = false;
   const b = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
   m.style.left = Math.max(12, Math.min(innerWidth - w - 12, b.left + b.width / 2 - w / 2)) + 'px';
   m.style.top = (b.bottom + 6 + h < innerHeight ? b.bottom + 6 : Math.max(12, b.top - h - 6)) + 'px';
-  m.querySelector('button').focus();
+  (m.querySelector('[data-p]:not([hidden]) button') || m.querySelector('button')).focus();
 }
+// メニューのタブを切りかえる（位置は開いたときのまま。下にはみ出すなら上へずらす）
+$('skipmenu').addEventListener('click', (e) => {
+  const t = e.target.closest('button[data-tab]'); if (!t) return;
+  const m = $('skipmenu');
+  m.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b === t)));
+  m.querySelectorAll('[data-p]').forEach((p) => { p.hidden = p.dataset.p !== t.dataset.tab; });
+  const top = parseFloat(m.style.top) || 0, h = m.offsetHeight; if (top + h > innerHeight - 12) m.style.top = Math.max(12, innerHeight - h - 12) + 'px';
+});
 const closeSkip = () => { $('skipmenu').hidden = true; menuFor = null; };
 document.addEventListener('pointerdown', (e) => { if (menuFor && !e.target.closest('#skipmenu')) closeSkip(); }, true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuFor) closeSkip(); });
@@ -1016,9 +1031,11 @@ async function setNeed(f, t) {
 // 関連リンク（2026-12-17 remitech「みぎくりっくしたら、ボックスの変更とともに、問題を解決するために、その関連りんくがあればいいな。関連リンクって複数にもなりうる」）：
 // 丸のメニューのいちばん上に、memos「go|枠の鍵」のリンク（Slack のスレッド・Notion・予約した投稿など）と、その行の予約先（book_rows.json の tool）を並べる。「関連リンクを直す…」で1行1つに書きかえ
 function relLinks(ch, r, date) {
-  const tl = tools[r.tool], links = goOf(ch, r, date).concat(tl && tl.url ? [{ url: tl.url, name: T().toolH + '：' + tl.name }] : []);
-  return `<p>${esc(T().relHead)}</p>` + links.map((g) => `<a class="goi" href="${esc(g.url)}" target="_blank" rel="noopener" role="menuitem">↗ ${esc(g.name)}</a>`).join('') +
-    `<button type="button" class="addl" role="menuitem" data-r="links">＋ ${esc(T().relEdit)}</button><hr>`;
+  // 確認すべき箇所（memos go|、数は丸の右上の数字と同じ）＋追加。予約先（book_rows.json tools）は線の下に分けて出す
+  const tl = tools[r.tool], go = goOf(ch, r, date);
+  const a = (g) => `<a class="goi" href="${esc(g.url)}" target="_blank" rel="noopener" role="menuitem">↗ ${esc(g.name)}</a>`;
+  return go.map(a).join('') + `<button type="button" class="addl" role="menuitem" data-r="links">＋ ${esc(T().relEdit)}</button>` +
+    (tl && tl.url ? '<hr>' + a({ url: tl.url, name: T().toolH + '：' + tl.name }) : '');
 }
 function linkForm() {
   const f = menuFor, r = f && rowsOf(f.ch)[+f.row]; if (!r) return;
@@ -1087,18 +1104,6 @@ async function setRowOff(ch, ri, on) {
   if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; render(false); say(errText(err)); return; }
   toast();
 }
-// 確認先が2つ以上のとき：数の丸を押すと一覧（押すとそのページ）
-document.addEventListener('click', (e) => {
-  const b = e.target.closest('button.gon'); if (!b) return; e.preventDefault(); e.stopPropagation();
-  const ch = b.dataset.go, date = b.dataset.date, r = rowsOf(ch)[+b.dataset.row]; if (!r) return;
-  const m = $('skipmenu'); menuFor = { ch, date, row: b.dataset.row, go: true };
-  m.innerHTML = `<p>${esc(T().skipHead(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r)))}：${esc(T().goTip)}</p>` + goOf(ch, r, date).map((g) => `<a class="goi" href="${esc(g.url)}" target="_blank" rel="noopener" role="menuitem">↗ ${esc(g.name)}</a>`).join('');
-  m.hidden = false;
-  const bb = b.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
-  m.style.left = Math.max(12, Math.min(innerWidth - w - 12, bb.left + bb.width / 2 - w / 2)) + 'px';
-  m.style.top = (bb.bottom + 6 + h < innerHeight ? bb.bottom + 6 : Math.max(12, bb.top - h - 6)) + 'px';
-  m.querySelector('a')?.focus();
-}, true);
 $('skipmenu').addEventListener('click', (e) => { if (e.target.closest('a.goi')) setTimeout(closeSkip, 0); });
 BOARDS.forEach((el) => el.addEventListener('contextmenu', (e) => { const th = !e.target.closest('button,a') && e.target.closest('th[data-ina]'); if (!th || assign) return; e.preventDefault(); openRowMenu(th); }));
 { let t = 0; BOARDS.forEach((el) => { el.addEventListener('pointerdown', (e) => { const th = e.pointerType !== 'mouse' && !e.target.closest('button,a') && e.target.closest('th[data-ina]'); clearTimeout(t); if (th && !assign) t = setTimeout(() => { if (navigator.vibrate) navigator.vibrate(15); openRowMenu(th); }, 500); });

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>予約管理の印の見方 · REMITECH</title>
+<meta name="keywords" content="予約管理,印の見方,凡例,素材,仮チェック,要対応,예약 관리,표시 보는 법">
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* 予約管理（../）の印の見方。2026-12-17 remitech「印のページは別途のページを作る」で、ボードの下にあった凡例をここへ移した。
+   印の形はボード（../index.html）の CSS の写し。ボードで印を変えたらここも合わせる。
+   目の健康に優しく：真っ黒・真っ白を使わない、文字と地の差は読みやすい程度（約10:1）に抑える、彩度を下げる、
+   文字は16px・行間ゆったり、光る色や細い線を減らす。OS の明るさ設定（ライト・ダーク）に合わせる。各プロジェクトは自分の色（彩度を落として）で見分ける */
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.9 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.logo{font-weight:700;letter-spacing:.08em;text-decoration:none;color:var(--text)}
+.who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
+.who b{color:var(--text);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:14em}
+.who button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 12px;font:14px var(--f);cursor:pointer;transition:background .15s}
+.who button:hover{background:var(--line)}
+main{flex:1;padding-block:28px 56px}
+h1{margin:0 0 12px;font-size:1.7rem;line-height:1.4}
+.lead{margin:0 0 24px;color:var(--muted);font-size:15px}
+h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
+.grid{display:grid;gap:16px}
+@media (min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:1040px){.grid{grid-template-columns:repeat(3,1fr)}}
+.proj{--cc:color-mix(in srgb,var(--c) 65%,var(--mix));display:grid;gap:12px;align-content:start;padding:18px;border:1px solid var(--line);border-left:5px solid var(--cc);border-radius:12px;background:var(--panel);scroll-margin-top:16px}
+.proj:target{box-shadow:0 0 0 2px var(--cc)}
+.proj h3{margin:0;font-size:18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.badge{font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.on{color:var(--text);border-color:var(--cc);background:color-mix(in srgb,var(--cc) 14%,transparent)}
+.sns{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.sns a{font-size:13px;text-decoration:none;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 12px;transition:color .15s,background .15s}
+.sns a:hover{color:var(--text);background:var(--panel2)}
+.stat{font-size:14px;color:var(--muted)}
+.stat .bar{display:block;height:6px;border-radius:3px;background:var(--panel2);margin-top:6px;overflow:hidden}
+.stat .bar i{display:block;height:100%;background:var(--cc)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);text-decoration:none;font:700 15px var(--f);transition:background .15s,filter .15s}
+.btn:hover{background:var(--line)}
+.btn.main{background:color-mix(in srgb,var(--cc,var(--link)) 80%,#222);border-color:transparent;color:var(--on)}
+.btn.main:hover{filter:brightness(1.08)}
+.btn[aria-disabled="true"]{opacity:.55;pointer-events:none}
+.gate{display:grid;gap:14px;max-width:440px;padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.gate p{margin:0}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+
+:root{--blue:#2F6FD0;--bad:#D03A3A;--wip:#B08A12;--oth:#7B5EA7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#6FA3F0;--bad:#F07070;--wip:#E0BE4E;--oth:#B9A2DD}}
+:root[data-theme="dark"]{--blue:#6FA3F0;--bad:#F07070;--wip:#E0BE4E;--oth:#B9A2DD}
+.d{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;border:1px solid var(--line);color:transparent;font-style:normal;flex:none;line-height:1}
+.d.ok{background:color-mix(in srgb,var(--ok) 22%,transparent);border-color:var(--ok);color:var(--ok)}
+.d.late{border:1.5px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,transparent)}
+.d.post.p-done{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.d.post.p-miss{background:var(--bad);border-color:var(--bad);color:var(--on)}
+.d.skip{border-style:dashed;color:var(--muted);font-size:11px;font-weight:400}
+.d.skip.r-img{font-weight:700}
+.d.made{position:relative;border:1.5px solid var(--blue);background:var(--blue);animation:madeBlink 2s steps(1,end) infinite}.d.made::after{content:"GO";position:absolute;inset:0;display:grid;place-items:center;color:var(--on);font:900 8.5px/1 var(--f);letter-spacing:-.3px}
+@keyframes madeBlink{0%{opacity:1}60%{opacity:.25}}
+.d.need{position:relative;isolation:isolate;border:0;border-radius:0;background:none;color:#111;padding-top:5px;line-height:1}
+.d.need::before,.d.need::after{content:"";position:absolute;clip-path:polygon(50% 0,100% 100%,0 100%);animation:madeBlink 2s steps(1,end) infinite}
+.d.need::before{inset:-1px -2px 0;background:var(--bad);z-index:-2}.d.need::after{inset:3.5px 2.5px 2.5px;background:#fff;z-index:-1}
+.d.prep{border:1.5px solid var(--blue);background:linear-gradient(to top,var(--blue) 50%,transparent 50%)}
+.d.np{border:1.5px dashed var(--muted);background:none}
+.d.tmp{background:color-mix(in srgb,var(--wip) 14%,transparent);border:1.5px dashed var(--wip);color:var(--wip)}
+.d.off{border:0;color:var(--muted);opacity:.45}.d.off::before{content:"–"}
+.d.oth{border:1.5px dashed var(--oth);color:var(--oth);font-weight:700;font-size:11px}
+.inasw{display:inline-block;width:22px;height:14px;border-radius:4px;border:1px solid var(--line);background:color-mix(in srgb,var(--muted) 22%,var(--panel));flex:none}
+.go{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--panel);border:1px solid var(--wip);color:var(--wip);font:700 10px/1 var(--f);flex:none}
+.cnt{display:inline-grid;place-items:center;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:var(--wip);color:var(--on);font:700 10px/1 var(--f);flex:none}
+@media (prefers-reduced-motion:reduce){.d.made,.d.need::before,.d.need::after{animation:none}}
+h1{margin:0 0 8px;font-size:1.6rem;line-height:1.4}
+.crumb{margin:0 0 8px;font-size:14px}
+.marks{display:grid;gap:14px;max-width:820px}
+.grp{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 16px}
+.grp h2{margin:0 0 6px;font-size:15px;letter-spacing:.04em;color:var(--text)}
+.grp>p{margin:0 0 6px;font-size:14px;color:var(--muted)}
+.mk{list-style:none;margin:0;padding:0}
+.mk li{display:grid;grid-template-columns:52px 1fr;gap:4px 10px;align-items:start;padding:7px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.7}
+.mk li:first-child{border-top:0}
+.mk .ic{display:flex;flex-wrap:wrap;align-items:center;gap:3px;min-height:27px}.mk .ic .d{margin:0}
+.mk b{font-weight:700}.mk span.x{display:block;color:var(--muted);font-size:14px}
+.traffic b.tg{color:var(--ok)}.traffic b.ty{color:var(--wip)}.traffic b.tr{color:var(--bad)}.traffic b.tb{color:var(--blue)}
+[data-l]{display:none}html[lang="ja"] [data-l="ja"],html[lang="ko"] [data-l="ko"]{display:block}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/remitech/">REMITECH</a><div class="who" id="who"></div></div></header>
+<main class="wrap">
+<section lang="ja" data-l="ja"><p class="crumb"><a href="../">← 予約管理</a> ・ <a href="../guide/">説明書</a></p><h1>印の見方</h1><div class="marks"><section class="grp"><h2>素材（Slack）</h2><p>まだ予約していない枠だけに出ます。</p><ul class="mk"><li><span class="ic"><i class="d np"></i></span><span><b>未共有</b><span class="x">Slack にも、アップロード係にもまだ共有されていない。</span></span></li><li><span class="ic"><i class="d prep"></i></span><span><b>素材が不完全</b><span class="x">共有されたが足りず、まだアップロードできない。マウスを乗せると足りないものが出る。</span></span></li><li><span class="ic"><i class="d made"></i></span><span><b>素材そろい（GO の点滅）</b><span class="x">共有が全部そろった。投稿（予約）して。</span></span></li><li><span class="ic"><i class="inasw"></i></span><span><b>非アクティブの行</b><span class="x">その行は今は使っていない（灰色の地）。管理の画面で行名を右クリック（スマホは長押し）で切りかえ。</span></span></li></ul></section><section class="grp"><h2>押すたびに次へ</h2><p>丸を押すたびに、まだ → 予約済み → 投稿確認完了 と進みます。ダブルクリック・長押し・右クリックでほかの印を選べます。</p><ul class="mk"><li><span class="ic"><i class="d"></i></span><span><b>まだ</b><span class="x">予約の印がまだない。</span></span></li><li><span class="ic"><i class="d ok">✓</i></span><span><b>予約済み</b><span class="x">予約を入れた（オーナーの画面では「予約完了（人が確認）」）。</span></span></li><li><span class="ic"><i class="d post p-done">✓</i></span><span><b>投稿確認完了</b><span class="x">投稿されたのを確かめた。今日と過ぎた日だけ。</span></span></li></ul></section><section class="grp"><h2>途中</h2><ul class="mk"><li><span class="ic"><i class="d tmp">✓</i><i class="cnt">2</i></span><span><b>予約完了（AI）＝仮チェック</b><span class="x">AI が予約・投稿した。人の確認待ち。オーナーが押すと緑の予約済みになる。右上の数字は確認すべき箇所の数。丸を右クリック（スマホは長押し）すると、その箇所（予約した投稿・Notion・Slack など）が並び、押すと開く。</span></span></li></ul></section><section class="grp"><h2>注意・しない</h2><ul class="mk"><li><span class="ic"><i class="d late"></i></span><span><b>過ぎたのに予約なし</b><span class="x">投稿の日が過ぎたのに予約の印がない。</span></span></li><li><span class="ic"><i class="d post p-miss">!</i></span><span><b>投稿ミス・重大</b><span class="x">投稿に大きなまちがいがあった。</span></span></li><li><span class="ic"><i class="d need">!</i></span><span><b>要対応（警告標識の点滅）</b><span class="x">あなたが解決しないと進めない問題がある。マウスを乗せる・押すと理由が出る。</span></span></li><li><span class="ic"><i class="d skip r-plan">休</i><i class="d skip r-img">画</i><i class="d skip r-dup">見</i><i class="d skip r-etc">他</i></span><span><b>投稿しない</b><span class="x">理由つき：休＝企画として投稿しない・画＝Slack にイメージがない・見＝ほかの投稿と重なるので見送り・他＝その他。</span></span></li><li><span class="ic"><i class="d off"></i></span><span><b>予定なし</b><span class="x">その日はこの行の投稿がない。</span></span></li><li><span class="ic"><i class="d oth"></i></span><span><b>ほかの人の担当（紫の点線）</b><span class="x">その日は担当の人が投稿する。</span></span></li></ul></section><section class="grp traffic"><h2>色は信号と同じ意味</h2><p><b class="tg">緑</b>＝進んでよい（人が確認した予約）・<b class="ty">黄</b>＝注意（AI がやった予約。確認して）・<b class="tr">赤</b>＝止まれ（すぐ直す）・<b class="tr">赤い警告標識の点滅</b>＝要対応・<b class="tb">青</b>＝案内（素材の進み具合、投稿確認完了）・灰＝信号なし（予定なし・投稿しない）</p></section></div></section>
+<section lang="ko" data-l="ko"><p class="crumb"><a href="../">← 예약 관리</a> ・ <a href="../guide/">설명서</a></p><h1>표시 보는 법</h1><div class="marks"><section class="grp"><h2>소재(Slack)</h2><p>아직 예약하지 않은 칸에만 나옵니다.</p><ul class="mk"><li><span class="ic"><i class="d np"></i></span><span><b>미공유</b><span class="x">Slack에도 업로드 담당에게도 아직 공유되지 않음.</span></span></li><li><span class="ic"><i class="d prep"></i></span><span><b>소재 불완전</b><span class="x">공유됐지만 부족해서 아직 업로드할 수 없음. 마우스를 올리면 부족한 것이 나옴.</span></span></li><li><span class="ic"><i class="d made"></i></span><span><b>소재 완료(GO 깜빡임)</b><span class="x">공유가 모두 끝남. 게시(예약)하세요.</span></span></li><li><span class="ic"><i class="inasw"></i></span><span><b>비활성 행</b><span class="x">지금은 쓰지 않는 행(회색 바탕). 관리 화면에서 행 이름을 오른쪽 클릭(휴대폰은 길게 누르기)으로 전환.</span></span></li></ul></section><section class="grp"><h2>누를 때마다 다음으로</h2><p>동그라미를 누를 때마다 아직 → 예약 완료 → 게시 확인 완료로 갑니다. 더블클릭・길게 누르기・오른쪽 클릭으로 다른 표시를 고를 수 있습니다.</p><ul class="mk"><li><span class="ic"><i class="d"></i></span><span><b>아직</b><span class="x">예약 표시가 아직 없음.</span></span></li><li><span class="ic"><i class="d ok">✓</i></span><span><b>예약 완료</b><span class="x">예약을 걸었음(오너 화면에서는 「예약 완료(사람이 확인)」).</span></span></li><li><span class="ic"><i class="d post p-done">✓</i></span><span><b>게시 확인 완료</b><span class="x">게시된 것을 확인함. 오늘과 지난 날만.</span></span></li></ul></section><section class="grp"><h2>진행 중</h2><ul class="mk"><li><span class="ic"><i class="d tmp">✓</i><i class="cnt">2</i></span><span><b>예약 완료(AI)＝임시 체크</b><span class="x">AI가 예약・게시함. 사람의 확인 대기. 오너가 누르면 초록 예약 완료가 됨. 오른쪽 위 숫자는 확인할 곳의 수. 동그라미를 오른쪽 클릭(휴대폰은 길게 누르기)하면 그곳(예약한 게시물・Notion・Slack 등)이 나오고, 누르면 열림.</span></span></li></ul></section><section class="grp"><h2>주의・안 함</h2><ul class="mk"><li><span class="ic"><i class="d late"></i></span><span><b>지났는데 예약 없음</b><span class="x">게시 날짜가 지났는데 예약 표시가 없음.</span></span></li><li><span class="ic"><i class="d post p-miss">!</i></span><span><b>게시 실수・중대</b><span class="x">게시에 큰 실수가 있었음.</span></span></li><li><span class="ic"><i class="d need">!</i></span><span><b>조치 필요(경고 표지 깜빡임)</b><span class="x">당신이 해결해야 진행할 수 있는 문제가 있음. 마우스를 올리거나 누르면 이유가 나옴.</span></span></li><li><span class="ic"><i class="d skip r-plan">휴</i><i class="d skip r-img">이</i><i class="d skip r-dup">보</i><i class="d skip r-etc">기</i></span><span><b>게시 안 함</b><span class="x">이유 포함: 휴＝기획상 게시 안 함・이＝Slack에 이미지가 없음・보＝다른 게시물과 겹쳐서 보류・기＝기타.</span></span></li><li><span class="ic"><i class="d off"></i></span><span><b>예정 없음</b><span class="x">그날은 이 행의 게시가 없음.</span></span></li><li><span class="ic"><i class="d oth"></i></span><span><b>다른 사람 담당(보라색 점선)</b><span class="x">그날은 담당자가 게시함.</span></span></li></ul></section><section class="grp traffic"><h2>색은 신호등과 같은 뜻</h2><p><b class="tg">초록</b>＝가도 됨(사람이 확인한 예약)・<b class="ty">노랑</b>＝주의(AI가 한 예약. 확인하세요)・<b class="tr">빨강</b>＝멈춤(바로 고치기)・<b class="tr">빨간 경고 표지 깜빡임</b>＝조치 필요・<b class="tb">파랑</b>＝안내(소재 진행, 게시 확인 완료)・회색＝신호 없음(예정 없음・게시 안 함)</p></section></div></section>
+</main>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
+<script type="module">
+// 予約管理（../）の印の見方。言葉はボードで選んだもの（localStorage 'board-lang'）に合わせる
+try { const v = localStorage.getItem('board-lang'); document.documentElement.lang = v === 'ko' || v === 'ja' ? v : (/^ko/i.test(navigator.language || '') ? 'ko' : 'ja'); } catch {}
+import { renderWho } from '/remitech/owner/owner-nav.js?v=12';
+document.addEventListener('tri-user', (e) => renderWho(e.detail));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
+</script>
+</body>
+</html>
