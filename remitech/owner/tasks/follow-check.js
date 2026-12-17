@@ -6,11 +6,11 @@
 //
 // 流れ：
 //   フォローバックした相手 ─────────────┐
-//   こちらから先にフォロー → 7日後に確認 ─ 返した → フォロー管理（入った日から60日で点検）
+//   こちらから先にフォロー → 7日後に確認 ─ 返した → フォロー管理（入った日から IG 60日・X 30日で点検）
 //                                   └ 返さない → 解除する
 //   点検：最近30日に投稿がある、または投稿数が前回と変わった → 180日後にまた点検。どちらもない → 非アクティブなので解除する（ユーザー「非アクティブアカウントはフォロー解除する」）
 //   フォローバックの1日10人はアカウントごと（ユーザー「アカウントごとに」）
-//   最初の点検は入ってから60日（2026-12-17 remitech「フォローバックしたフォローたちは60日後確認して、非アクティブなのかを確認し、非アクティブならフォロー解除する」。はじめは30日だった）
+//   最初の点検は入ってから IG 60日・X 30日（2026-12-17 remitech「フォローバックしたフォローたちは60日後確認して…」「IGは60日に確定」）
 //
 // 置き場所：ハブの /posts（KV）、プロジェクトごとに1つの文書 fcheck-0000-00（名前は Worker の決まり「英字-数字4-数字2」に合わせた固定名。投稿管理の一覧には出ない）。
 //   { sns:'fcheck', month:'0000-00', title, days:[], people:{ X:{ <key>:entry }, IG:{…} } }
@@ -20,7 +20,9 @@ import { PROJ, CHECK_DAYS, kstDay, esc, md, chName, profUrl, results as likeResu
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
-export const FIRST_DAYS = 60, RECENT_DAYS = 30, NEXT_DAYS = 180, FB_PER_DAY = 10;
+// 最初の点検：IG は60日（2026-12-17 remitech「IGは60日に確定」）、X は30日のまま。フォローバックの上限：X は1日10人、IG はなし（remitech「IGでフォローバックの制限はなし」「フォロー追加カウンターには入らず」）
+export const FIRST = { X: 30, IG: 60 }, FB_LIMIT = { X: 10, IG: null }, RECENT_DAYS = 30, NEXT_DAYS = 180;
+export const FIRST_DAYS = FIRST.X, FB_PER_DAY = FB_LIMIT.X;
 const DOC = 'fcheck-0000-00';
 const keyOf = (a) => String(a || '').trim().replace(/^@/, '').replace(/^https?:\/\/[^/]+\//, '').replace(/\/.*$/, '').toLowerCase();
 const atOf = (a) => { const k = String(a || '').trim(); return /^https?:/.test(k) ? '@' + keyOf(k) : k.startsWith('@') ? k : '@' + k; };
@@ -45,8 +47,8 @@ async function putDoc(p, doc) {
   document.dispatchEvent(new CustomEvent('fcheck-changed'));
   return r;
 }
-function newEntry(acct, from, since, v, by) {
-  const e = { acct: atOf(acct), from: from === 'follow' ? 'follow' : 'fb', since, next: addDays(since, FIRST_DAYS), state: 'watch', hist: [], by: by || 'ai', at: new Date().toISOString() };
+function newEntry(ch, acct, from, since, v, by) {
+  const e = { acct: atOf(acct), from: from === 'follow' ? 'follow' : 'fb', since, next: addDays(since, FIRST[chOf(ch)]), state: 'watch', hist: [], by: by || 'ai', at: new Date().toISOString() };
   const posts = numOrNull(v.posts); if (posts !== null) e.posts = posts;
   if (isDate(v.lastPost)) e.lastPost = v.lastPost;
   if (v.note) e.note = String(v.note).slice(0, 200);
@@ -63,11 +65,11 @@ export async function add(p, o) {
   for (const it of items) {
     const k = keyOf(it.acct), cur = box[k];
     if (cur && cur.state !== 'gone') { kept++; continue; }
-    box[k] = newEntry(it.acct, it.from || from, isDate(it.date) ? it.date : date, it, o.by);
+    box[k] = newEntry(ch, it.acct, it.from || from, isDate(it.date) ? it.date : date, it, o.by);
     added++;
   }
   await putDoc(p, doc);
-  return { ok: true, added, kept, todayFb: Object.values(box).filter((e) => e.from === 'fb' && e.since === kstDay() && e.state !== 'gone').length, perDay: FB_PER_DAY };
+  return { ok: true, added, kept, todayFb: Object.values(box).filter((e) => e.from === 'fb' && e.since === kstDay() && e.state !== 'gone').length, perDay: FB_LIMIT[ch] };
 }
 
 // 点検の結果を入れる：lastPost＝その人のいちばん新しい投稿の日、posts＝今の投稿数
@@ -75,7 +77,7 @@ export async function check(p, ch, acct, v, by) {
   ch = chOf(ch); v = v || {};
   const date = isDate(v.date) ? v.date : kstDay();
   const doc = await getDoc(p), k = keyOf(acct);
-  const e = doc.people[ch][k] || (doc.people[ch][k] = newEntry(acct, v.from || 'fb', date, {}, by));
+  const e = doc.people[ch][k] || (doc.people[ch][k] = newEntry(ch, acct, v.from || 'fb', date, {}, by));
   const posts = numOrNull(v.posts), lastPost = isDate(v.lastPost) ? v.lastPost : null;
   const recent = !!lastPost && lastPost >= addDays(date, -RECENT_DAYS);
   const changed = posts !== null && typeof e.posts === 'number' && posts !== e.posts;
@@ -100,7 +102,7 @@ export async function unfollow(p, ch, acct, o) {
   ch = chOf(ch); o = o || {};
   const date = isDate(o.date) ? o.date : kstDay();
   const doc = await getDoc(p), k = keyOf(acct);
-  const e = doc.people[ch][k] || (doc.people[ch][k] = newEntry(acct, o.from || 'follow', date, {}, o.by));
+  const e = doc.people[ch][k] || (doc.people[ch][k] = newEntry(ch, acct, o.from || 'follow', date, {}, o.by));
   e.state = 'gone'; e.goneAt = date; e.next = null;
   if (o.note) e.note = String(o.note).slice(0, 200);
   await putDoc(p, doc);
@@ -126,7 +128,7 @@ export async function followResult(p, ch, date, acct, back, by) {
   return { ok: true, back: false };
 }
 
-window.followCheck = { add, check, checks, unfollow, remove, list, followResult, FIRST_DAYS, RECENT_DAYS, NEXT_DAYS, FB_PER_DAY };
+window.followCheck = { add, check, checks, unfollow, remove, list, followResult, FIRST, FB_LIMIT, RECENT_DAYS, NEXT_DAYS };
 
 // ---- 画面用のまとめ ----
 export async function loadRegs() {
@@ -157,7 +159,7 @@ export async function syncBack(docs, regs) {
   }
   for (const [p, arr] of Object.entries(want)) {
     const doc = regs[p];
-    for (const x of arr) doc.people[x.ch][keyOf(x.acct)] = newEntry(x.acct, 'follow', x.since, {}, 'auto');
+    for (const x of arr) doc.people[x.ch][keyOf(x.acct)] = newEntry(x.ch, x.acct, 'follow', x.since, {}, 'auto');
     try { await C.put(p, doc); } catch { /* 読み取りだけの人 */ }
   }
   return Object.values(want).reduce((a, b) => a + b.length, 0);
