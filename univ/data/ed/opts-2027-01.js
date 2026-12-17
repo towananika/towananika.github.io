@@ -914,3 +914,250 @@ TW_EDB('brf', '2027-01', {
 }, {
 
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('c1r', '2027-01', {
+  "lr1": { q: {
+    0: "Higher interest rates always create jobs, so central banks should raise them as fast as possible.",
+    1: "Because supply always falls first, before prices change.",
+    2: "They stop all spending in the economy for a while."
+  } },
+  "lr2": { q: {
+    0: "A 6% return is guaranteed every year, so the start date does not change much.",
+    1: "He chose a better bank with lower fees."
+  } },
+  "lr3": { q: {
+    0: "Why people like cafes and shops in downtown areas",
+    2: "Prices downtown went up faster than in other areas."
+  } },
+  "lr4": { q: {
+    0: "Investors make cities much cheaper to live in, so prices will fall soon without any new homes being built.",
+    1: "Builders can work faster and finish more homes each year.",
+    2: "Taxes on owners always lower rents, whatever the supply of homes."
+  } },
+  "lr5": { q: {
+    0: "People are simply foolish with money, so rules and advice cannot really help them at all.",
+    1: "People prefer cash to stocks, whatever the returns are."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('mnb', '2027-01', {
+  "eb1": { q: {
+    0: "To give a short presentation to the new client",
+    1: "Because the client asked for it in a meeting on Monday"
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('lhl', '2027-01', {
+  "lh1": { q: {
+    0: "Breaks make people forget everything they studied before.",
+    1: "Teachers require it in most schools and exams.",
+    2: "It removes old words so the mind has room for new ones."
+  } },
+  "lh2": { q: {
+    0: "Nobody remembered anything a week later, in either group.",
+    2: "You are writing a new book in your memory."
+  } },
+  "lh3": { q: {
+    2: "Find a shortcut to learning that skips practice and rest."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('c2w', '2027-01', {
+  "jw1": { q: {
+    0: "Remote work is interesting, and many people have different opinions about it these days.",
+    1: "It is far too long and uses too many difficult words."
+  } },
+  "jw2": { q: {
+    0: "A copy of the whole page with the source name added at the end",
+    1: "Only quotations taken word for word from books",
+    2: "AI text needs no citation, because no real person wrote any of it."
+  } },
+  "jw3": { q: {
+    1: "To agree with everyone so that no reader can find a reason to disagree"
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('b1w', '2027-01', {
+  "w2mail": { q: {
+    0: "She paid twice for the same jacket by mistake online.",
+    1: "I ordered a blue jacket last week online.",
+    2: "Only the order number and her name, without any other details or greeting"
+  } },
+  "w2op": { q: {
+    2: "Personality does not matter at all to the people who choose students."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('art', '2027-01', {
+  "ar2": { q: {
+    1: "Take a photo and look at it again much later.",
+    3: "You can stay silent and just point."
+  } },
+  "ar3": { q: {
+    1: "Nobody can read signs, so doors should have none at all.",
+    3: "Buy a new one from a better and more famous brand."
+  } },
+  "ar4": { q: {
+    1: "A famous museum in Paris.",
+    2: "Photos of his family and his friends from the village.",
+    3: "She painted with him in the south of France for years."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('a2r', '2027-01', {
+  "us1": { q: {
+    0: "December 25, the day of the year"
+  } },
+  "us2": { q: {
+    0: "It became a state with its own government.",
+    1: "Do not take any photos there."
+  } },
+  "us3": { q: {
+    0: "A large university that taught new immigrants English",
+    1: "Schools teach them as part of the language in every grade."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('a1r', '2027-01', {
+  "cr1": { q: {
+    3: "They never meet each other."
+  } },
+  "cr2": { q: {
+    0: "A doctor who lives upstairs",
+    3: "Please go home now and come back again later."
+  } },
+  "cr3": { q: {
+    0: "A map of the town",
+    2: "Bored and very tired",
+    3: "She buys the book and takes it home to read."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('eth', '2027-01', {
+  "et2": { q: {
+    2: "Between trains and cars as safer ways to travel in a large modern city.",
+    3: "Trolleys are common again in many large cities."
+  } },
+  "et3": { q: {
+    2: "No salary at all, only bonuses for every task that is finished."
+  } },
+  "et4": { q: {
+    0: "They never use any data at all, so they cannot repeat past mistakes.",
+    1: "Programs cannot read or understand the data.",
+    2: "Courts do not use computers for any kind of decision, so the question never comes up."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('c2i', '2027-01', {
+  "it3": { q: {
+    0: "One billion and one hundred.",
+    1: "One million and a half."
+  } },
+  "it4": { q: {
+    0: "English has no polite requests, so translate each word exactly as it is.",
+    3: "If it is short and simple, it is always correct as it is."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('c1s', '2027-01', {
+  "sm2": { q: {
+    0: "Podcasts and music help people write faster, so it is best to do several things at the same time.",
+    1: "The price of a new phone and the apps that people buy for work."
+  } },
+  "sm4": { q: {
+    3: "Why focus is bad for workers in a large company."
+  } },
+  "sm5": { q: {
+    0: "There is no difference at all; both just change a few words.",
+    1: "It is far too short, so it does not show enough of the main idea at all."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('c2b', '2027-01', {
+  "ot1": { q: {
+    1: "Hard work always pays, so Tom earns money from his friends.",
+    2: "To show that Tom is very tall for his age"
+  } },
+  "ot2": { q: {
+    1: "The rich man himself and his servants",
+    2: "Sad and lonely, like a letter from an old friend"
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('b1ge', '2027-01', {
+  "ge1": { q: {
+    0: "Half of the bill, or even more",
+    3: "Very angry"
+  } },
+  "ge2": { q: {
+    0: "It stops working completely until the morning comes.",
+    1: "Students who stayed awake all night"
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('ftv', '2027-01', {
+  "fv2": { q: {
+    2: "It has no contractions or slang, so it sounds like a formal textbook."
+  } },
+  "fv3": { q: {
+    0: "The report is excellent and was finished early by Jamie.",
+    1: "Next week, after the long meeting is over.",
+    2: "Jamie is very thankful and wants to help."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('hlt', '2027-01', {
+  "hm2": { q: {
+    1: "They cause a sore arm for a day or two."
+  } },
+  "hm4": { q: {
+    1: "Mice versus people as the subjects of a medical study in a lab.",
+    2: "It did not change at all over the years.",
+    3: "A famous newspaper that reports the result."
+  } }
+}, {
+
+});
