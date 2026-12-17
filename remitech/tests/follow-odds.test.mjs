@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { LIFT, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -132,4 +132,24 @@ test('答え合わせをまとめて：フォロワー一覧と反応に照ら�
   assert.equal(followersComplete(990, 1000), true);
   assert.equal(followersComplete(900, 1000), false);
   assert.equal(followersComplete(10, undefined), false);
+});
+
+test('通知の反応：答えがなくても見込みを上げる（声かけ＞拡散＞いいね＞通知だけ＞なし）。通知と活発も付く', () => {
+  const m = model([]);
+  const P = (rs) => predict(m, { p: 'hiyoko', ch: 'X', act: 'follow', rs }).p;
+  const none = P([]), n = P(['notif']), nl = P(['nlike']), ns = P(['nshare']), nt = P(['ntalk']);
+  assert.ok(n > none * 1.4 && n < none * 2, `notif ${n} / ${none}`);
+  assert.ok(nt > ns && ns > nl && nl > n, `${nt} ${ns} ${nl} ${n}`);
+  assert.ok(nt < none * 3, 'ntalk ' + nt / none);
+  const f = features({ rs: ['ntalk'] });
+  assert.ok(f.has('notif') && f.has('active'));
+  assert.equal(LIFT.notif, 2);
+});
+
+test('通知の反応：答えが集まると実際の数に置きかわる', () => {
+  const items = [];
+  for (let i = 0; i < 200; i++) items.push({ p: 'hiyoko', ch: 'X', acct: '@n' + i, act: 'follow', date: '2026-12-01', rs: i < 100 ? ['nlike'] : [], res: { fb: i >= 100 && i % 10 === 0 } });
+  const m = model(items), P = (rs) => predict(m, { p: 'hiyoko', ch: 'X', act: 'follow', rs }).p;
+  // 通知の100人が1人も返さず、ほかの100人は10%返したら、通知ありは なしより低くなる
+  assert.ok(P(['nlike']) < P([]), `${P(['nlike'])} ${P([])}`);
 });

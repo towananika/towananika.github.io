@@ -3,7 +3,7 @@
 // 「いいね記録で、もっと見やすく…ユーザー名といいねした判断の根拠、フォローしてくれる予想の確率くらいかな」
 // 「手作業でもできるように作ってはおく」（ふだんは AI が入れる）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N, whyNums, level5, ODDS_CUTS, TRUST_CUTS, showPct, showScore } from './odds-core.js?v=7';
+import { REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N, whyNums, level5, ODDS_CUTS, TRUST_CUTS, showPct, showScore } from './odds-core.js?v=8';
 
 const CHECK_DAYS = 7;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

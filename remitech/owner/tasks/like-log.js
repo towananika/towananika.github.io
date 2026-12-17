@@ -7,8 +7,8 @@
 //       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, rs?:['notif',…], tf?, tg?, age?, res?:{ fb, lb, at, by } }] }] }] }
 //   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=7';
-import { makeJudge, numsOf, oddsWord } from './judge.js?v=10';
+import { cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=8';
+import { makeJudge, numsOf, oddsWord } from './judge.js?v=11';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -435,8 +435,8 @@ export function renderLogSection(el, docs, opts) {
     const ib = (id, lb) => `<button type="button" class="hinfo sm" data-hinfo="${id}" aria-expanded="false" aria-controls="${id}" aria-label="${esc(lb + tr('の説明', ' 설명'))}" title="${esc(lb + tr('の説明', ' 설명'))}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button>`;
     const lO = tr('見込み', '예상'), lT = tr('信頼度', '신뢰도');
     const help = `<div class="cexp" id="cexpOdds" hidden><b>${lO}</b>${tr(
-        'この相手がフォローを返す見込み。判断（通知・相互など）と相手の数から自動で計算する。5段階：とても低い 3%未満・低い 3〜6%・ふつう 6〜12%・高い 12〜25%・とても高い 25%以上。信頼度が「高い」になるまでは「集め中」と出し、数字は行を押した詳細で見る。',
-        '이 상대가 팔로우를 돌려줄 예상. 판단(알림·맞팔 등)과 상대의 수로 자동 계산. 5단계: 매우 낮음 3% 미만·낮음 3~6%·보통 6~12%·높음 12~25%·매우 높음 25% 이상. 신뢰도가 "높음"이 될 때까지는 "수집 중"으로 나오고, 숫자는 행을 눌러 상세에서 본다.')}</div>` +
+        'この相手がフォローを返す見込み。判断（通知・相互など）と相手の数から自動で計算する。通知でこちらに反応してくれた相手（♡くれた・声かけ・拡散）は、答えが集まるまで高めに見る。5段階：とても低い 3%未満・低い 3〜6%・ふつう 6〜12%・高い 12〜25%・とても高い 25%以上。信頼度が「高い」になるまでは「集め中」と出し、数字は行を押した詳細で見る。',
+        '이 상대가 팔로우를 돌려줄 예상. 판단(알림·맞팔 등)과 상대의 수로 자동 계산. 알림으로 반응해 준 상대(♡받음·말 걸기·확산)는 답이 모일 때까지 높게 본다. 5단계: 매우 낮음 3% 미만·낮음 3~6%·보통 6~12%·높음 12~25%·매우 높음 25% 이상. 신뢰도가 "높음"이 될 때까지는 "수집 중"으로 나오고, 숫자는 행을 눌러 상세에서 본다.')}</div>` +
       `<div class="cexp" id="cexpTrust" hidden><b>${lT}</b>${tr(
         '見込みがどれだけ当てになるか。7日後の答え（返したか）が集まるほど上がる。0〜100点＝答えの人数（60人で満点）×（予想と実際の近さ6割＋見分けの良さ4割）。5段階：とても低い 20点未満・低い 20〜40・ふつう 40〜60・高い 60〜80・とても高い 80以上。1人の信頼度は、全体・SNS・使った判断のうち一番低いもの。',
         '예상이 얼마나 믿을 만한지. 7일 후 답(돌려줬는지)이 모일수록 올라간다. 0~100점 = 답한 인원(60명이면 만점) × (예상과 실제의 근접도 60% + 구별력 40%). 5단계: 매우 낮음 20점 미만·낮음 20~40·보통 40~60·높음 60~80·매우 높음 80 이상. 한 사람의 신뢰도는 전체·SNS·사용한 판단 중 가장 낮은 것.')}</div>`;
