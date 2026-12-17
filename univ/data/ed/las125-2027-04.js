@@ -783,3 +783,224 @@
   TW_EDG(ID, ED, [null, 'Use reflection, self-distancing, fair explanations and self-compassion to manage thoughts after failure', null, 'Plan ways to strengthen ordinary resources for recovery, including sleep, help-seeking and small exposures'],
     [null, 'ふり返り・自己距離化・公平な説明・自分へのやさしさを使い、失敗のあとの考えをあつかえる', null, '眠り・助けを求めること・小さな暴露をふくめ、立ち直りのためのふつうの資源を強める方法を計画できる']);
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las125', '2027-04', {
+  "las125u1": { q: {
+    3: "Students in Singapore are simply weaker than students in other countries, so they give up on their future plans more easily after any small failure",
+    4: "As far away as possible, so that any success would look impressive to everyone watching them play"
+  }, x: {
+    1: "Sailors feel no fear at all at sea, so the friends were simply being cold toward him",
+    2: "Kick only from very close to the goal, so that the player never misses and keeps feeling successful every day"
+  } },
+  "las125u2": { q: {
+    1: "Helping a friend succeed by giving up some of your own free time and chances to win",
+    2: "Effort always makes every task easier, so it can never hurt you",
+    3: "Error management training, where the student practises making mistakes on purpose the night before the real test",
+    4: "Who else can I blame for this, and how can I make sure nobody notices my excuse?"
+  }, x: {
+    0: "Only by beating everyone else in every single contest you enter",
+    1: "Sleeping well and eating breakfast before a test, which wastes time that could be used for one more hour of study"
+  } },
+  "las125u3": { q: {
+    1: "Brooding is just a shorter form of reflection that happens only late at night in bed",
+    2: "Never thinking about failure at any time, and filling every free minute with other things"
+  }, x: {
+    0: "It is always harmful, so people should try to stop thinking about past events as much as they possibly can"
+  } },
+  "las125u4": { q: {
+    0: "Drinking a strong cup of coffee and reading their notes again",
+    1: "Looking closely at small insects on the wall while you think about your day",
+    2: "It erases the painful memory, so there is nothing left to feel bad about",
+    4: "Yes; you are blaming the interviewer for asking questions too fast instead of looking at yourself"
+  }, x: {
+    0: "Using \"I\" was always calmer, because people feel safer when they speak about themselves directly",
+    1: "He had simply forgotten his own name because he wrote the notes late at night when very tired"
+  } },
+  "las125u5": { q: {
+    0: "\"The room was noisy today and the chair was uncomfortable during the test\"",
+    1: "Grades never change after the first year, so they should choose a new major",
+    2: "Because it is a clever lie that makes students feel better for a while",
+    4: "\"The teacher hates me and always gives me harder questions than others.\""
+  }, x: {
+    0: "\"I am hopeless at everything, and I always will be, no matter what I try or how hard I work next time.\""
+  } },
+  "las125u6": { q: {
+    0: "Errors made people quit the training early and slowly lose interest in the whole task",
+    3: "Much worse than the training that avoided all mistakes"
+  }, x: {
+    0: "The age of the teacher and how many years they have worked at the same school or company without a break"
+  } },
+  "las125u7": { q: {
+    0: "Never being taught anything at all, and finding every answer alone at home",
+    1: "Nowhere; they did worse than other students on every kind of test given",
+    2: "Teachers must ignore all attempts and give the right answer away at once",
+    3: "Students copy the formula for the mean from the board, memorise it at home, and then practise it on twenty similar questions the next day",
+    4: "Students simply like failing, so they pay more attention after they get things wrong"
+  }, x: {
+    0: "Prior math achievement alone, as measured by the students' earlier grades"
+  } },
+  "las125u8": { q: {
+    0: "A CV with no information about the person or their work at all",
+    1: "Nobody read it, and he deleted it about a week later",
+    2: "Comparing two exam scores from different school years to see which one is higher",
+    3: "Profiles always show failures too, so the friend is right that the others have truly succeeded at everything"
+  }, x: {
+    0: "Rich people cannot really be happy, so he pities them",
+    1: "Glory matters much more than learning, so a long failure list only means the person did not win often enough"
+  } },
+  "las125u9": { q: {
+    1: "It makes tests easier next time, so people stop trying to learn from them",
+    3: "\"Driving tests are stupid anyway, and the examiner was probably just in a bad mood today, so it was not your fault.\"",
+    4: "Forget it quickly and move on to other things"
+  }, x: {
+    0: "Nothing at all; it was not linked to any of the feelings or recovery that the athletes reported after recalling a failure",
+    1: "Giving up everything you are bad at, so that you only spend your time on your natural strengths and never feel weak"
+  } },
+  "las125u10": { q: {
+    0: "Because most airline pilots in America actually work for NASA",
+    1: "Mistakes disappear quickly, because people become much more careful",
+    2: "Whose fault it was and how they should be punished",
+    3: "Errors will disappear completely, because nurses become much more careful"
+  }, x: {
+    1: "It means that all reports are published with the reporters' names, so everyone knows who made each mistake"
+  } },
+  "las125u11": { q: {
+    1: "Never feeling bad about anything, even right after a big public failure",
+    2: "Remove all effort, so that students can relax and enjoy their studies",
+    3: "Wait until every answer is perfect before speaking in class, so that no one ever sees a mistake and the fear has no chance to grow",
+    4: "On homework and practice that nobody else sees, which they tend to skip whenever it is hard"
+  }, x: {
+    0: "Superior people never make mistakes, so a public error always shows that someone is not superior"
+  } },
+  "las125u12": { q: {
+    0: "No feelings at all, as if nothing had happened, for many months after the loss",
+    1: "It cannot be studied by science at all, because it is too mysterious to measure",
+    2: "Keep it to yourself so that you do not worry anyone else around you",
+    3: "The friend must be in denial and will surely break down later without help"
+  }, x: {
+    0: "More hours of screen time each day and less contact with friends",
+    1: "Time makes grief stronger for most people, so it gets worse each month and almost nobody ever recovers from a loss"
+  } },
+  "las125u13": { q: {
+    0: "Memory became perfect, and people remembered every single picture they saw",
+    1: "Sleep makes people louder when they talk to others in the morning",
+    2: "Sleep only on weekends and study late every night during the week, especially after a failure",
+    4: "The friend is simply an angry person by nature and was always like this"
+  }, x: {
+    0: "There is no relationship at all between the two, so sleep and emotions should always be studied separately by different researchers",
+    1: "Stay awake until the anger is gone, and write the angry message only then"
+  } },
+  "las125u14": { q: {
+    0: "Avoided talking to anyone, so that no one could reject him",
+    3: "Ask a friend to send the email for you instead, so that you do not have to feel the fear yourself at all",
+    4: "Nothing at all; just make the request"
+  }, x: {
+    0: "Anxiety did not change at all, even after several practice speeches in virtual reality",
+    2: "Avoiding the feared thing until confidence grows by itself over time, and only then facing it slowly and carefully"
+  } }
+}, {
+  "las125u1": { q: {
+    3: "シンガポールの生徒は、ほかの国の生徒よりもともと心が弱いので、小さな失敗でもすぐに将来の計画をあきらめてしまうということ",
+    4: "できるだけ近くに立ち、ほとんど毎回まちがいなく成功できるような、いちばんやさしい場所"
+  }, x: {
+    0: "自分が死ぬこと",
+    1: "悲しみはいつもこわさより強いので、友人たちはじつは船の上でもずっと悲しんでいた"
+  } },
+  "las125u2": { q: {
+    2: "努力するといつも体をこわしてけがのもとになるので、やりすぎは危ないから",
+    3: "まちがいから学ぶ訓練：本番の前の夜に、わざとまちがえる練習をして、まちがいになれておくこと"
+  } },
+  "las125u3": { q: {
+    1: "ふたつにちがいはなく、どちらも同じように失敗のことを考えること",
+    2: "自分では心配せず、決まった時間にほかの人に代わりに心配してもらうこと"
+  }, x: {
+    0: "くり返し考えることは、中身に関係なく、いつも心に害になるだけだという結論"
+  } },
+  "las125u4": { q: {
+    0: "スピーチの前に、こいコーヒーを飲んでメモを読み直すこと",
+    1: "考えながら、壁にとまっている小さな虫をじっと見ること",
+    2: "つらい記憶をすっかり消してしまうので、いやな気持ちが残らないから",
+    4: "そう。自分を見ずに、早く質問しすぎた面接官のせいにしているだけだ"
+  }, x: {
+    0: "「私」を使っても自分の名前を使っても、脳の活動にはまったくちがいが見られなかった",
+    1: "ひどくつかれていたので、自分の名前をすっかり忘れてしまっていただけ"
+  } },
+  "las125u5": { q: {
+    0: "「ゆうべは寝不足で、きょうは試験の部屋もずっとうるさかったから」",
+    1: "成績が悪いなら、なるべく早いうちに大学をやめるべきだ",
+    2: "うまくできたうそで、しばらくのあいだだけ気分をよくしてくれるから",
+    4: "「数学はだれにも学べないものなので、がんばってもむだだ」"
+  }, x: {
+    0: "「私は何をやってもだめだし、これから先も、何をどれだけがんばってもきっと変わらない」"
+  } },
+  "las125u6": { q: {
+    0: "まちがいをすると、人はやる気をなくして、訓練をとちゅうでやめてしまった",
+    3: "まちがいをさける訓練よりずっと悪かった"
+  }, x: {
+    0: "先生の年齢と、同じ学校や会社で、休まずに何年くらいはたらいてきたかということ。それと先生の性別",
+    1: "まちがえた学生がはずかしいと感じて、次の授業ではもっとたくさん質問するようになる"
+  } },
+  "las125u7": { q: {
+    1: "決まった答えや計算の式の、そのままの暗記だけ",
+    2: "どんな問題でも、1分だけ取り組んでから、すぐにやめて答えを見る",
+    3: "学生が黒板に書かれた平均の式をそのまま写して家でしっかり覚え、次の日に同じような問題を20問ずつくり返しとけるようにする",
+    4: "先に失敗しておくと、そのぶん授業の時間が短くなって、早く家に帰れるようになるから"
+  }, x: {
+    0: "どの校舎のどの教室で、一日の何時間めに授業をしたか、ということ"
+  } },
+  "las125u8": { q: {
+    0: "ほかの人たちがした失敗だけを集めて並べたリスト",
+    1: "すぐに大学での職を失って、研究そのものをやめた",
+    2: "世界地図の上で、2つの国の土地の大きさや住んでいる人の数をくらべること",
+    3: "ほかの人たちは本当に何でも成功しているので、友だちは自分に向いていない応募をやめるべきだ"
+  }, x: {
+    1: "栄光は学びよりずっと大事なので、長い失敗のリストは、その人が十分に勝てなかったことだけを示すしるしだ"
+  } },
+  "las125u9": { q: {
+    1: "自分を責めると、なぜか次のテストがやさしくなるから",
+    2: "失敗したときに、まわりのほかの人を責めること",
+    3: "「運転の試験なんてどうせくだらないし、試験官がきょうはたまたまきげんが悪かっただけ。あなたのせいじゃないよ」",
+    4: "まちがいのことをすぐに忘れて、気にしないこと"
+  }, x: {
+    0: "何も予測しなかった。選手が失敗を思い出したあとの気持ちや回復とは、まったく何の関係も見られなかった",
+    1: "苦手なことは全部あきらめて、生まれつき得意なことだけに自分の時間を使うようにする"
+  } },
+  "las125u10": { q: {
+    1: "報告がたくさんふえて、まちがいがすぐになくなる",
+    2: "だれのせいで起きたのか、その人をどう罰するべきか",
+    3: "罰がこわいので、正直に報告されるまちがいがふえていく"
+  } },
+  "las125u11": { q: {
+    1: "得意なことだけをして、苦手なことはできるだけさけて通る",
+    2: "努力することをすべてなくして、のんびり楽しく楽に学ぶようにする",
+    3: "どの答えも完ぺきになるまで授業では話さないようにし、まちがいをだれにも見られないようにして、こわさが育たないようにする",
+    4: "だれも見ていない宿題や、苦手な所をひとりで何時間もくり返す毎晩の練習のとき"
+  }, x: {
+    0: "すぐれた人はまちがえないので、人前のまちがいは、その人がすぐれていないしるしだ",
+    1: "知っているふりをすることは美徳で、知らないと言うのははずかしいことだということ"
+  } },
+  "las125u12": { q: {
+    0: "何か月ものあいだ、まったく何の気持ちも感じなくなってしまうこと",
+    1: "科学ではまったく研究できない、ふしぎで目に見えない特別な力だから",
+    3: "友だちはまちがいなく悲しみを否定していて、あとでくずれてしまう"
+  }, x: {
+    1: "ふたつはまったくちがう話題で、今の心理学は悲しみと時間の関係をまったく何も調べていない"
+  } },
+  "las125u13": { q: {
+    0: "感情をまったく感じなくなり、どの写真も平気になった",
+    1: "夜の道では、車の警報が鳴りやすく、ブレーキが弱くなって危ない",
+    2: "平日はほとんど眠らずに勉強し、週末だけまとめてたくさん眠る",
+    4: "友だちはもともととても怒りっぽい人で、テストとは関係なくいつもそうだ"
+  }, x: {
+    0: "眠りと感情のあいだには、どちらの向きにも関係はまったくないので、別々に調べるべきだというまとめ"
+  } },
+  "las125u14": { q: {
+    0: "断られないように、100日間だれとも話さないようにした",
+    3: "こわいので、自分ではなく、代わりに友だちにメールを送ってもらう"
+  }, x: {
+    0: "仮想現実の中では、スピーチをするたびに、不安がだんだん強くなっていってしまった",
+    1: "聞いている人にひそかにみんなから悪く思われること",
+    2: "毎回、不安がすっかりゼロになるまでじっと待ってから、ようやく次のもっとこわいことに進むようにする"
+  } }
+});
