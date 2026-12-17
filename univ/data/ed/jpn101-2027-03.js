@@ -881,3 +881,21 @@ TW_EDB('jpn101', '2027-03', {
     2: "emoji はもとは英語の語で、日本はあとからアメリカの電話の会社からそれを借りただけだ"
   } }
 });
+
+// 今につなぐ（2026-12-17、学びの6つの決まり ④なぜでつなぐ：昔の考えを今の場面につなぐ）
+TW_EDF('jpn101', '2027-03', {
+  "ljp1": {"now":["People switch writing styles between formal emails and casual chats with friends.","Ki no Tsurayuki wrote his diary in kana as a woman to write more freely. Choosing a script or style still changes what you can say."],"nowj":["人が、かたいメールと友だちとの気軽なチャットで書き方を使い分ける。","紀貫之は、もっと自由に書くため女性のふりをしてかなで日記を書いた。文字や文体の選び方は今も、言えることを変える。"]},
+  "ljp2": {"now":["A country opens its borders to more tourists and foreign workers, and debates follow.","Japan's long closure ended when Perry's black ships arrived. Deciding how open to be is still a national question."],"nowj":["国が観光客や外国人労働者にもっと国境を開き、議論が起こる。","日本の長い鎖国は、ペリーの黒船で終わった。どれだけ開くかを決めることは今も、国の問いだ。"]},
+  "ljp3": {"now":["A company sends staff abroad to study how other firms work.","The Iwakura Mission spent two years studying Western countries to modernize Japan. Learning from others still speeds up change."],"nowj":["会社が、ほかの会社のやり方を学ぶため社員を海外に送る。","岩倉使節団は、日本の近代化のため2年かけて欧米を視察した。他から学ぶことは今も、変化を速める。"]},
+  "ljp4": {"now":["High-speed trains connect cities across Asia and Europe.","The 1964 Shinkansen showed postwar Japan's recovery and set a model for fast rail. Infrastructure still signals a country's ambitions."],"nowj":["高速鉄道が、アジアやヨーロッパの都市を結ぶ。","1964年の新幹線は戦後日本の復興を示し、高速鉄道の手本になった。インフラは今も、国の志を示す。"]},
+  "ljp5": {"now":["Chefs worldwide use \"umami\" to describe a rich, savory taste.","Ikeda identified umami from kombu broth in 1908. A taste once unnamed is still part of global cooking."],"nowj":["世界中の料理人が、こくのある味を「うま味」と呼ぶ。","池田菊苗は1908年に昆布だしからうま味を見つけた。名前のなかった味は今も、世界の料理の一部だ。"]},
+  "ljp6": {"now":["Weather apps forecast when cherry blossoms will bloom in each city.","The sakura front and Obon homecoming show how seasons shape Japanese life. Seasonal events still organize the year."],"nowj":["天気アプリが、各地の桜の開花を予報する。","桜前線とお盆の帰省は、季節が日本の暮らしを形づくることを示す。季節の行事は今も、1年を組み立てる。"]},
+  "ljp7": {"now":["A Japanese game or anime franchise is loved by children around the world.","Tezuka's Astro Boy set the style and business of TV anime. Anime and games are still major cultural exports."],"nowj":["日本のゲームやアニメのシリーズが、世界中の子どもに愛される。","手塚治虫の鉄腕アトムは、テレビアニメの作り方と商売の形を決めた。アニメとゲームは今も、大きな文化の輸出品だ。"]},
+  "ljp8": {"now":["Fans at a concert stay to pick up trash before leaving.","Japanese fans clean stadiums because tidying shared spaces is taught from school. Shared habits still show up in public places."],"nowj":["コンサートのファンが、帰る前にごみを拾う。","日本のファンが会場を掃除するのは、学校から共有の場の片づけを習うから。共通の習慣は今も、公共の場に現れる。"]},
+  "ljp9": {"now":["A delayed train gives passengers an official note for work or school.","A train company apologized for leaving 20 seconds early. Punctuality is still a deep expectation."],"nowj":["遅れた電車が、乗客に仕事や学校向けの遅延証明を出す。","鉄道会社は、20秒早く出発したことを謝った。時間を守ることは今も、深い期待だ。"]},
+  "ljp10": {"now":["During a disaster, convenience stores stay open to provide water and supplies.","Konbini serve as infrastructure for payments, mail and emergencies. They are still part of how cities run."],"nowj":["災害のとき、コンビニが開き続けて水や物資を届ける。","コンビニは、支払い、郵便、非常時のインフラとして働く。今も、都市が回るしくみの一部だ。"]},
+  "ljp11": {"now":["Companies introduce limits on overtime and \"work-style reform.\"","Karoshi showed the deadly cost of extreme work hours. Work-life balance is still a policy priority."],"nowj":["会社が残業の上限や「働き方改革」を始める。","過労死は、極端な長時間労働の命にかかわる代償を示した。仕事と生活のつり合いは今も、政策の優先事項だ。"]},
+  "ljp12": {"now":["A town offers cheap houses to attract young families from cities.","Japan's aging and shrinking population left millions of homes empty. Towns still try new ways to bring people back."],"nowj":["町が、都会の若い家族を呼ぶため安い家を提供する。","日本の高齢化と人口減少で、何百万もの家が空き家になった。町は今も、人を呼びもどす新しい方法を試す。"]},
+  "ljp13": {"now":["A new employee learns when to use \"-san\" and polite forms at work.","Keigo shows respect and relationships through grammar. Choosing the right level is still an everyday skill."],"nowj":["新入社員が、職場で「さん」とていねいな形をいつ使うかを覚える。","敬語は、文法で敬意と関係を示す。正しい段を選ぶことは今も、毎日の力だ。"]},
+  "ljp14": {"now":["People around the world use \"emoji\" in their messages.","Japanese borrows and reshapes English words, and also exports words like emoji. Words still travel both ways between languages."],"nowj":["世界中の人が、メッセージで「絵文字」を使う。","日本語は英語の語を借りて作りかえ、絵文字のような語を輸出もする。言葉は今も、言語の間を両方向に旅する。"]}
+});
