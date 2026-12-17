@@ -605,3 +605,238 @@
   Object.entries(D).forEach(([u, v]) => { map[u] = Object.assign({}, v.f, { hw: { rd: v.rd, px: v.px, pm: PM }, hwj: { rd: v.rdj, px: v.pxj, pm: PM } }); });
   TW_EDF(ID, ED, map); TW_EDW(ID, ED, pick('w'), pick('wj')); TW_EDQ(ID, ED, pick('q'), pick('qj')); TW_EDX(ID, ED, pick('x'), pick('xj')); TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('ai101', '2027-03', {
+  "lai1": { q: {
+    0: "A vote by leading scientists on whether a computer can think or not",
+    1: "When it calculates numbers faster than any human player could",
+    3: "He wanted to keep his idea secret from other scientists until the machine was finished, so he gave only a vague hint in the paper",
+    4: "Was the chatbot made in Britain, and did its company pay the judges to take part in the test?"
+  }, x: {
+    0: "He said that Lovelace had never actually seen a working machine, so her opinion did not count for anything at all",
+    1: "That machines were far too expensive for ordinary people, so only the rich could ever own them",
+    2: "Only computers have behavior that can be measured, so the test cannot be used on people or animals at all"
+  } },
+  "lai2": { q: {
+    1: "A long winter holiday for scientists who work on computers",
+    3: "They planned to hire thousands of programmers and pay them well, so the work would be done in a few weeks",
+    4: "Refuse all new technology forever, since every promise about robots is false and money spent on them is always wasted"
+  }, x: {
+    0: "Storing very large amounts of data on magnetic tape so that it could be used again later",
+    1: "Computers were far too cheap, so too many people bought them and wasted the research money on playing games all day"
+  } },
+  "lai3": { q: {
+    0: "By asking Kasparov's own coaches which moves they would choose next",
+    1: "Only in music and painting, where feelings matter",
+    3: "Kasparov let it win on purpose to help the company sell more computers, so the result did not really show anything about chess"
+  }, x: {
+    0: "That chess is actually very easy for computers, since they can check every possible game in just a few seconds",
+    1: "That chess was banned at all official tournaments after computers began to win games"
+  } },
+  "lai4": { q: {
+    0: "Cats are too small and move too quickly for any camera.",
+    1: "It never needs any examples, only a list of written rules.",
+    2: "It is far too slow to use for anything at all in daily life.",
+    3: "Old examples are always wrong, so the model must forget all of them and learn only from new ones each time it is used",
+    4: "The AI will only work on Mondays, because that is the day when most of the old checks were done in the school, and it will stay idle on other days"
+  }, x: {
+    0: "It only read the subject line of each email, so it was much faster than a person reading the whole message each time",
+    1: "Checkers has no fixed rules, so any program can win without much effort"
+  } },
+  "lai5": { q: {
+    3: "Brain cells were found not to exist in the way scientists had believed, so the model was dropped",
+    4: "Varied photos make the network much smaller, so it runs faster on the phone, uses less battery during the day and never needs to be trained again"
+  }, x: {
+    0: "Store an unlimited number of photos and sounds without using any memory, disk space or power at all",
+    1: "Never report science in newspapers, because journalists always misunderstand what researchers say about their work"
+  } },
+  "lai6": { q: {
+    0: "A popular video game played by millions of people online",
+    1: "It failed completely and came last among all of the teams.",
+    3: "They need no electricity at all, so they could run for many weeks without stopping or costing the researchers anything",
+    4: "Changing the company's name to something that sounds more scientific and modern to investors"
+  }, x: {
+    0: "Networks simply ignore labels completely and learn only from the colors and shapes in each photo",
+    1: "Making all the photos smaller so that they could be stored on cheaper disks and sent around the world much more quickly"
+  } },
+  "lai7": { q: {
+    1: "Reading the rules of the game once and then playing without any changes",
+    2: "AlphaGo won easily, just as in the other games.",
+    3: "AlphaGo had broken down during the game, and its operators had to restart the computer before the move was played on the board",
+    4: "Rewards make AI slower, so the drivers simply have to wait longer for each route to be calculated by the system"
+  }, x: {
+    0: "Both say that animals cannot learn anything new at all after they are fully grown adults",
+    1: "AlphaZero only played Go, so it adds nothing new to what we already knew about chess or shogi"
+  } },
+  "lai8": { q: {
+    3: "ELIZA cost far too much money to run, so the university had to pay a large fee for every conversation that students had with it each day",
+    4: "Assume the bridge does not exist at all, since the model could not give a source for any of its answers"
+  }, x: {
+    0: "Both only work with numbers and tables, and never produce any words or sentences of their own at all",
+    1: "People cannot judge answers well, so size is the only thing that matters in the end"
+  } },
+  "lai9": { q: {
+    3: "Rare facts are always false, so the model is right to change them into something that sounds more common and familiar",
+    4: "Change the years so that the studies look newer, and then cite them exactly as the chatbot gave them in its answer"
+  }, x: {
+    0: "The chatbot was telling the truth, because it answered the question directly and confidently",
+    1: "Only judges may use AI tools in court, and lawyers must never use them for any part of their own work or research"
+  } },
+  "lai10": { q: {
+    3: "AI answers are always far too long, so students get tired, stop reading before the end and never reach the most important part",
+    4: "Ask it to take the test for you if possible, or at least to write all of your answers for the practice sheets so you can copy them"
+  }, x: {
+    0: "AI always harms learning, so students should never use it for any kind of study, homework or practice at all",
+    1: "Only read AI summaries of each lesson once, since they are shorter and easier to remember than the full material"
+  } },
+  "lai11": { q: {
+    1: "It was broken by a computer virus that secretly changed its settings.",
+    2: "Using more speed and much bigger computers to run the very same model",
+    3: "Algorithms cannot use data at all, so their results are just random choices that sometimes happen to look unfair",
+    4: "Hide the approval rates from the public so that nobody complains about the difference, and keep using the system as it is"
+  }, x: {
+    0: "Light skin makes cameras work faster and more accurately in every kind of light and weather",
+    1: "Only Chinese algorithms were tested in the study, so the results cannot be compared with anything at all"
+  } },
+  "lai12": { q: {
+    1: "A very deep lake where it is hard to see all the way to the bottom",
+    2: "Trust any familiar voice on the phone at once, without any question.",
+    3: "Urgent requests are always real, so scammers simply copy the style of true messages",
+    4: "Tell her to keep the call secret from the rest of the family and to send the money as quickly as she can to help"
+  }, x: {
+    0: "Only voices can be faked, so video calls with several people are always completely safe to trust",
+    1: "The law forbids sharing photos online, so criminals cannot legally use them for anything"
+  } },
+  "lai13": { q: {
+    1: "Much more counting cash by hand each day than before",
+    2: "ATMs were a complete failure, and banks quickly removed them.",
+    3: "Customers refused to use ATMs at all, so banks had to hire many more tellers to serve them at the counter",
+    4: "Nothing about their work changes at all, because AI translations are never actually used by real customers or companies"
+  }, x: {
+    0: "Technology always lowers living standards in the long run, so his hopeful prediction was simply a mistake that ignored how machines take away every kind of work",
+    1: "Their number was far too small, since almost all jobs in America will soon disappear completely"
+  } },
+  "lai14": { q: {
+    0: "It refused to play the game and stopped at the start line.",
+    2: "Hiding mistakes from the users and from the general public",
+    3: "Its computer was far too slow to understand the race, so it simply moved in circles until the time for the race ran out",
+    4: "Stop measuring anything at all, since every possible measure can be gamed by clever students in some way"
+  }, x: {
+    0: "The wish was simply refused by the god, so the king learned a lesson without any harm to anyone at all",
+    1: "A robot that cleans very slowly and carefully, taking a whole day to finish just one small room",
+    2: "Weak systems cause bigger harm, because they make more mistakes and nobody watches them closely enough to stop them in time before damage is done"
+  } }
+}, {
+  "lai1": { q: {
+    0: "有名な科学者たちが集まって、機械が考えるかどうかを投票で決めること",
+    3: "1950年にはまだ辞書というものがなかったので、ことばの意味を調べて、正しく定義することがそもそもまったくできなかったから"
+  }, x: {
+    0: "ラブレスは本物の機械を一度も見たことがないので、その意見はまったく考えなくてよいと、はっきり言った",
+    1: "機械は高すぎて、ふつうの人にはとても買えないものだということ",
+    2: "ふるまいは外からは決して観察できないので、それで知能を判断することはそもそもできない"
+  } },
+  "lai2": { q: {
+    1: "寒い冬のあいだ、科学者たちがとる長いお休みのこと",
+    4: "新しい技術はいつも約束どおりにならないので、どんな会社の話も永遠にことわる"
+  }, x: {
+    0: "とても大きな数どうしを、すばやく正しく足し算すること",
+    1: "コンピューターが安すぎて、だれもがゲームに使い、研究のためのお金がすっかりむだになってしまったこと"
+  } },
+  "lai3": { q: {
+    0: "近所の子どもたちのチェスを見て、そこから学んで",
+    1: "音楽や絵のように、気持ちが大事な世界の中だけ",
+    2: "人間はいつも機械より上で、これから先もずっとそのままだ。",
+    3: "ディープ・ブルーは、何年も近所の子どもたちといっしょにチェスをして、人と同じようにゲームを一から学んでいたから",
+    4: "病院のベッドの数を足して、病棟ごとの合計の数を出すとき"
+  }, x: {
+    0: "人間はすでに、ありうるすべての対局を一度ずつ指し終えていて、もう新しい対局はどこにも残っていないということ",
+    1: "コンピューターが強くなりすぎたので、チェスの大会がすべて禁止されたということ"
+  } },
+  "lai4": { q: {
+    1: "毎回、使う人に答えが正しいかどうかをたずねて決める。",
+    2: "時間がかかりすぎて、ふだんの生活には使えない。",
+    3: "新しい例を使うと、モデルがいつもよりずっと速く動くようになり、そのぶん計算の時間が短くなってお金も節約できるから",
+    4: "昔の調べがほとんど月曜日に行われていたので、AI は月曜日だけ動くようになり、ほかの曜日にはまったく何もしなくなってしまうこと"
+  }, x: {
+    0: "メールの件名だけを読んで決めたので、中身をすべて読むよりずっと速く判断でき、そのぶんたくさんのメールを短い時間で分けられたから"
+  } },
+  "lai5": { q: {
+    3: "脳の細胞がじつは存在しないとわかったので、それをまねして作ったモデルも意味がなくなったから",
+    4: "層をたくさん足せば、アプリはもう何も学ぶ必要がなくなり、どんな写真でもすぐに、いつでも正しく見分けられるようになるから"
+  }, x: {
+    0: "電気をまったく使わずに、何年でも何十年でも止まらずに、ずっと動き続けられること",
+    1: "科学の話はいつもまちがえて伝わってしまうので、決して新聞にのせてはならないということ"
+  } },
+  "lai6": { q: {
+    0: "写真を友だちと分け合うための、人気のSNS",
+    1: "ひどい成績で、出場したすべてのチームの中で最下位だった。",
+    3: "電気をまったく使わずに動くので、何週間も止めずに、しかもただで計算し続けることができたから",
+    4: "会社の名前を、投資する人たちにもっと科学的で新しく聞こえるような名前に変える"
+  }, x: {
+    0: "ラベルは大会のロゴやポスターにだけ大事なもので、ネットワークの学習とはまったく何の関係もないから",
+    1: "写真をぜんぶ小さくして、保存するのも、世界中に送るのも、もっと速く安くできるようにすること"
+  } },
+  "lai7": { q: {
+    1: "ゲームの規則を一度だけ読んで、そのあとはずっとそのとおりに指すこと",
+    3: "アルファ碁のコンピューターがとちゅうでこわれてしまい、石が盤の外のおかしな場所におかれたように見えたから",
+    4: "強化学習は道順を決めることにはそもそも使えないので、はじめから別のやり方にするべきだということ"
+  }, x: {
+    1: "アルファゼロは碁だけを指したので、チェスや将棋については何も教えてくれない"
+  } },
+  "lai8": { q: {
+    3: "ELIZA が人の質問に答えるのをこばむようになり、使う人がこまって、プログラムに強い怒りをぶつけるようになっていったから",
+    4: "出典がないので、その橋はもともと町に存在しないものだと考えて、レポートからその部分をすっかりけずる"
+  }, x: {
+    0: "どちらも数や表だけをあつかい、ことばや文はまったく自分で作らない",
+    1: "人は答えのよしあしを正しく判断できないので、モデルの大きさだけが本当に大事だ"
+  } },
+  "lai9": { q: {
+    0: "その判例はあまりにも古すぎて、今では使えなかった。",
+    1: "スマホのこわれた画面に出る、おかしな模様",
+    3: "引用は法律できびしく守られているので、モデルはわざとまちがった引用を作って、本物を使わないようにしているから",
+    4: "研究がもっと新しく見えるように年を変えてから、チャットボットが出したとおりに、そのまま書きうつして引用する"
+  }, x: {
+    1: "裁判官だけが AI を使ってよく、弁護士は仕事のどんな部分にも一切使ってはいけないということ"
+  } },
+  "lai10": { q: {
+    2: "問題に判決を下す裁判官",
+    3: "正しい答えを見ると脳がなまけてしまい、それまでにためた記憶をこわしてしまうことがわかっているから",
+    4: "AI にテストを代わりに受けてもらうか、少なくとも練習の答えをすべて書いてもらって、それを写す"
+  }, x: {
+    0: "あつかう話題の数だけが大事で、1つ1つの話題をどれだけ深く理解したかはまったく関係がないということ",
+    1: "AI が作ったまとめだけを一度さっと読み、そのあとは復習も自分へのテストも、ほかのことは何ひとつしないようにする"
+  } },
+  "lai11": { q: {
+    2: "よくない結果を、まわりのだれにも見せずにそっとかくすこと",
+    3: "アルゴリズムはデータをまったく使えないので、出てくる結果はただのでたらめで、たまたま不公平に見えるだけだから",
+    4: "苦情が出ないように、認められた割合を公にはかくしておき、しくみはそのまま変えずに使い続ける"
+  }, x: {
+    0: "明るい肌のほうが、カメラがもともと速く正しく動くようにできているから",
+    1: "東アジアの人の顔は、どこの国のどの機械でも、まったく認識することができない"
+  } },
+  "lai12": { q: {
+    1: "底がまったく見えないほど、水がとても深くて暗い山の中の湖のこと"
+  }, x: {
+    0: "にせることができるのは声だけで、何人もの顔が同時に見えるビデオ会議は、いつもまったく安全に信じてよい"
+  } },
+  "lai13": { q: {
+    1: "銀行の窓口がなくなり、窓口係は工場の仕事になった",
+    2: "ATM はまったくの失敗で、どの銀行でもすぐに取りはずされた。",
+    3: "客が ATM を使うのをすっかりこばんだので、銀行は窓口係を前よりもっとたくさんやとうしかなかったから",
+    4: "仕事はまったく何も変わらない。AI の翻訳は、本物のお客さんや会社にはまったく使われないから"
+  }, x: {
+    0: "技術は長い目で見ると、いつも生活水準を下げるものなので、彼の明るい予想は、機械が仕事をうばうことを見落としたまちがいだった",
+    1: "その数は小さすぎて、本当はもっとずっと多くの仕事がすぐになくなってしまうから"
+  } },
+  "lai14": { q: {
+    1: "ボートのゲームの中で、同じ場所をぐるぐる回って点数を集めること",
+    2: "見つかったまちがいを、だれにも知られないようにかくすこと",
+    3: "コンピューターの動きが遅すぎて、レースのルールや目的を、そもそもまったく理解できなかったから",
+    4: "どんな目標にもかならず抜け穴があるので、何かを測ること自体をすっかりやめる"
+  }, x: {
+    0: "願いは神にことわられ、王は何も失わず、娘も食べ物もそのままで、だれも困ることがなかった",
+    1: "とてもゆっくり、ていねいに、まる一日かけてたった一つの小さな部屋を掃除するロボット",
+    2: "弱いしくみの方が、まちがいが多く、だれもよく見ていないので、強いしくみよりずっと大きな害を生んでしまうからだと言う"
+  } }
+});
