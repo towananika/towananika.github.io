@@ -201,6 +201,53 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .fol ul.fcl{margin:0}.fol ul.fcl li:first-child{border-top:0}
 .fol ul.fcl .its-acts{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:640px){.fol thead .tl{display:none}.fol thead .ts{display:inline}.fol th[scope="row"]{white-space:nowrap}}
+/* フォローの判断と見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する」「予想と実際をあとの記録でみれるように」）。色は信号：緑＝効いている・返した、黄＝途中・傾き、赤＝逆効果、灰＝まだ分からない */
+.ana .judge{border:1px solid var(--line);border-radius:10px;padding:8px 10px 10px;margin:0;display:grid;gap:8px;min-width:0}
+.ana .judge legend{font-size:13px;font-weight:700;padding:0 4px;color:var(--text)}
+.ana .judge legend small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.ana .jchk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+.ana .logf label.jc{display:flex;align-items:flex-start;gap:7px;font-weight:400;font-size:13px;color:var(--text);line-height:1.45;padding:6px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.ana .logf label.jc input{width:auto;margin:2px 0 0;flex:none;accent-color:var(--link)}
+.ana .logf label.jc:has(input:checked){border-color:var(--link);background:color-mix(in srgb,var(--link) 8%,transparent)}
+.ana .logf label.jc.auto{cursor:default;border-style:dashed}
+.ana .logf label.jc.auto::after{content:"自動";margin-left:auto;font-size:11px;color:var(--muted);flex:none}
+html[lang="ko"] .ana .logf label.jc.auto::after{content:"자동"}
+.ana .jnote{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+.ana .odds{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-size:13px;color:var(--muted)}
+.ana .odds:empty{display:none}
+.ana .odds .ob{color:var(--text)}.ana .odds .ob b{font-size:1.35rem;font-variant-numeric:tabular-nums}
+.ana ul.its .rsn{font-size:12px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--link) 10%,transparent);color:var(--text);white-space:nowrap}
+.ana ul.its .nm{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.ana ul.its .est{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ana ul.its .tms{font-variant-numeric:tabular-nums}
+.ana ul.its li.jl{display:grid;gap:6px;padding:10px 0}
+.ana ul.its li.jl .why{font-size:12px}
+.ana ul.its .jr1,.ana ul.its .jr2,.ana ul.its .jr3{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.ana ul.its .jr1 .est{margin-left:auto;font-size:15px}
+.ana ul.its .jr1 .pd{margin-left:0;color:var(--muted);font-weight:400;font-size:12px}
+.ana ul.its .jr3 .its-acts{margin-left:auto}
+.ana ul.its .rsl{font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:4px}
+.ana .rb{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.ana .rb.early{opacity:.6}.ana .rb.err{border-color:#C0392B}
+.ana .rbb{font:700 12px var(--f);padding:4px 9px;border:0;background:var(--panel);color:var(--muted);cursor:pointer;line-height:1.4}
+.ana .rbb+.rbb{border-left:1px solid var(--line)}
+.ana .rbb.ok[aria-pressed="true"]{background:#2E8B57;color:#fff}
+.ana .rbb.no[aria-pressed="true"]{background:var(--panel2);color:var(--text)}
+.ana .rbb.re[aria-pressed="true"]{background:#C9A227;color:#2b2205}
+.ana .rbb:disabled{cursor:wait}
+.ana .vd{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.ana .vd.g{background:color-mix(in srgb,#2E8B57 18%,transparent);color:#1f6b41}
+.ana .vd.y{background:color-mix(in srgb,#C9A227 22%,transparent);color:#7a5f08}
+.ana .vd.r{background:color-mix(in srgb,#C0392B 15%,transparent);color:#a23022}
+.ana .vd.n{background:var(--panel2);color:var(--muted)}
+html[data-theme="dark"] .ana .vd.g{color:#7fd3a3}html[data-theme="dark"] .ana .vd.y{color:#e6c860}html[data-theme="dark"] .ana .vd.r{color:#f08a7e}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) .ana .vd.g{color:#7fd3a3}html:not([data-theme="light"]) .ana .vd.y{color:#e6c860}html:not([data-theme="light"]) .ana .vd.r{color:#f08a7e}}
+.fol td .vd+small{display:block}
+.fol p.vs{margin:6px 0 8px;font-size:14px;line-height:1.6}
+.fol ol.pick{margin:0;padding-left:1.4em;font-size:14px;line-height:1.5}
+.fol ol.pick li{padding:5px 0;border-top:1px solid var(--line)}.fol ol.pick li:first-child{border-top:0}
+.fol ol.pick li{display:list-item}.fol ol.pick .pn{margin-right:8px}.fol ol.pick b{margin-right:8px;font-variant-numeric:tabular-nums}
+@media (max-width:640px){.fol .c-n,.fol .c-est{display:none}.fol td .vd{white-space:normal;text-align:center}.ana .jchk{grid-template-columns:1fr}.ana .rbb{padding:5px 10px}}
 /* いいね作業とフォロワー（2026-12-11）：上の段＝いいね回数（青）、下の段＝フォロワーの増減（増＝緑・減＝赤、0の線から上下）。同じ週で縦にそろえる（2つの目盛りを1つのグラフに重ねない） */
 .ana .when2{margin:-2px 0 8px;font-size:12px;line-height:1.6;color:var(--muted)}
 .ana .fx .fxh{margin:0}.ana .fxsum{margin:2px 0 10px;font-size:14px;line-height:1.7}.ana .fxsum .sep{color:var(--muted)}
@@ -292,13 +339,13 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <!-- フォロー分析 -->
   <section class="likes ana fol" id="follow-analysis" hidden>
     <h2 data-ko="팔로우 분석·예측">フォロー分析・予測</h2>
-    <p class="when" data-ko="팔로우한 상대별로 맞팔로우 예상 확률과, 7일 안에 맞팔로우했는지를 기록해 맞팔로우율을 본다.">フォローした相手ごとに、フォローバックの予想確率と、7日以内にフォローバックしたかを記録して、フォローバック率を見る。</p>
+    <p class="when" data-ko="팔로우한 상대의 맞팔로우율, 판단별 확인(그 판단이 맞았는지), 예상과 실제를 본다.">フォローした相手のフォローバック率と、判断ごとの答え合わせ（その判断が合っていたか）、予想と実際を見る。</p>
     <div id="folAnaBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <!-- フォロー記録（投稿生成・編集・削除） -->
   <section class="likes ana fol" id="follow-log" hidden>
     <h2 data-ko="팔로우 기록">フォロー記録</h2>
-    <p class="when" data-ko="팔로우한 상대의 기록을 추가·편집·삭제할 수 있습니다.">フォローした相手の記録を追加・編集・削除できます。</p>
+    <p class="when" data-ko="팔로우한 상대와 그때의 판단(왜 팔로우했나)을 기록하면 팔로우해 줄 예상이 자동으로 나온다. 7일 후 &quot;맞팔함/안 함&quot;을 누르면 예상과 실제를 나란히 볼 수 있다. 추가·편집·삭제 가능.">フォローした相手と、そのときの判断（なぜフォローしたか）を記録すると、フォローしてくれる見込みが自動で出る。7日後に「返した／返さない」を押すと、予想と実際が並んで見られる。追加・編集・削除もここで。</p>
     <div id="folLogBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -595,12 +642,12 @@ function showSub() {
   }
   if (lk) drawLikes();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=5').then((m) => m.drawAnalysis(true));
-  if (ll) import('./like-log.js?v=5').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=5')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=5')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=5')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=5')).then((m) => m.drawCheck(true));
+  if (an) import('./like-log.js?v=6').then((m) => m.drawAnalysis(true));
+  if (ll) import('./like-log.js?v=6').then((m) => m.drawLog(true));
+  if (fo) import('./like-log.js?v=6').then(() => import('./follow-log.js?v=6')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=6').then(() => import('./follow-log.js?v=6')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=6').then(() => import('./follow-log.js?v=6')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=6').then(() => import('./follow-log.js?v=6')).then((m) => m.drawCheck(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
@@ -649,7 +696,7 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=5').catch(() => {});
+import('./like-log.js?v=6').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
 { const ib = document.getElementById('infoBtn'), ip = document.getElementById('infoPop');
   const setI = (on) => { ip.hidden = !on; ib.setAttribute('aria-expanded', on); };

@@ -16,14 +16,36 @@
 //   { sns:'fcheck', month:'0000-00', title, days:[], people:{ X:{ <key>:entry }, IG:{…} } }
 //   entry = { acct, from:'fb'|'follow', since, next, state:'watch'|'cand'|'gone', posts?, lastPost?, last?, res?:'active'|'dormant', goneAt?, note?, hist:[{date,posts,lastPost,res,by}], by, at }
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, CHECK_DAYS, kstDay, esc, md, chName, profUrl, results as likeResults } from './like-log.js?v=5';
+import { PROJ, CHECK_DAYS, kstDay, esc, md, chName, profUrl, results as likeResults } from './like-log.js?v=6';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
 // 最初の点検：IG は60日（2026-12-17 remitech「IGは60日に確定」）、X は30日のまま。フォローバックの上限：X は1日10人、IG はなし（remitech「IGでフォローバックの制限はなし」「フォロー追加カウンターには入らず」）
 export const FIRST = { X: 30, IG: 60 }, FB_LIMIT = { X: 10, IG: null }, RECENT_DAYS = 30, NEXT_DAYS = 180;
 export const FIRST_DAYS = FIRST.X, FB_PER_DAY = FB_LIMIT.X;
+// 反応の基準（2026-12-17 remitech「フォローしなくてもいいねをやってくれるアカウントがあるかもしれない。そこではフォローは維持する」「いいねなど見てくれたり反応してくれることの基準は必要かも」）。
+// 案（本人の返事待ち。数はここだけ変えればよい）：その期間（先にフォロー→7日、点検→前の点検から）に、こちらの投稿へのいいね・返信・リポストが REACT_MIN 回以上あれば、フォローを返さなくても維持する
+export const REACT_MIN = 1;
+const FROMS = ['fb', 'follow', 'react'];
 const DOC = 'fcheck-0000-00';
+// Remitech で運営するアカウント同士は解除しない（2026-12-17 remitech「ちなみにRemitechで運営する同士のアカウントは解除しないで」）。
+// 名前は posts.json の channels[].links（X・Instagram などの handle と url）。7日確認・解除・非アクティブの候補に出さず、unfollow も止める
+let OWN = new Set();
+export const isOwn = (a) => OWN.has(String(a || '').trim().replace(/^@/, '').replace(/^https?:\/\/[^/]+\//, '').replace(/[/?#].*$/, '').toLowerCase());
+export async function loadOwn() {
+  try {
+    const j = await fetch('/remitech/posts.json', { cache: 'no-cache' }).then((r) => r.json());
+    const set = new Set();
+    for (const c of j.channels || []) for (const l of c.links || []) {
+      const h = String(l.handle || '').trim();
+      if (h.startsWith('@')) set.add(h.slice(1).toLowerCase());
+      const m = /^https?:\/\/(?:www\.)?(?:x|twitter|instagram|tiktok)\.com\/@?([A-Za-z0-9_.]+)/.exec(l.url || '');
+      if (m) set.add(m[1].toLowerCase());
+    }
+    if (set.size) OWN = set;
+  } catch { /* 読めなければ前のまま */ }
+  return OWN;
+}
 const keyOf = (a) => String(a || '').trim().replace(/^@/, '').replace(/^https?:\/\/[^/]+\//, '').replace(/\/.*$/, '').toLowerCase();
 const atOf = (a) => { const k = String(a || '').trim(); return /^https?:/.test(k) ? '@' + keyOf(k) : k.startsWith('@') ? k : '@' + k; };
 export const addDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
@@ -48,7 +70,7 @@ async function putDoc(p, doc) {
   return r;
 }
 function newEntry(ch, acct, from, since, v, by) {
-  const e = { acct: atOf(acct), from: from === 'follow' ? 'follow' : 'fb', since, next: addDays(since, FIRST[chOf(ch)]), state: 'watch', hist: [], by: by || 'ai', at: new Date().toISOString() };
+  const e = { acct: atOf(acct), from: FROMS.includes(from) ? from : 'fb', since, next: addDays(since, FIRST[chOf(ch)]), state: 'watch', hist: [], by: by || 'ai', at: new Date().toISOString() };
   const posts = numOrNull(v.posts); if (posts !== null) e.posts = posts;
   if (isDate(v.lastPost)) e.lastPost = v.lastPost;
   if (v.note) e.note = String(v.note).slice(0, 200);
@@ -57,7 +79,7 @@ function newEntry(ch, acct, from, since, v, by) {
 
 // フォロー管理に入れる（フォローバックした相手・7日後に返してくれた相手）。すでにいる人は変えない（解除済みなら入れ直す）
 export async function add(p, o) {
-  const ch = chOf(o.ch), date = isDate(o.date) ? o.date : kstDay(), from = o.from === 'follow' ? 'follow' : 'fb';
+  const ch = chOf(o.ch), date = isDate(o.date) ? o.date : kstDay(), from = FROMS.includes(o.from) ? o.from : 'fb';
   const items = (o.items || []).map((x) => (typeof x === 'string' ? { acct: x } : x)).filter((x) => keyOf(x.acct));
   if (!items.length) throw new Error('items: empty');
   const doc = await getDoc(p), box = doc.people[ch];
@@ -81,15 +103,17 @@ export async function check(p, ch, acct, v, by) {
   const posts = numOrNull(v.posts), lastPost = isDate(v.lastPost) ? v.lastPost : null;
   const recent = !!lastPost && lastPost >= addDays(date, -RECENT_DAYS);
   const changed = posts !== null && typeof e.posts === 'number' && posts !== e.posts;
-  const res = recent || changed ? 'active' : 'dormant';
-  e.hist = (e.hist || []).concat([{ date, posts, lastPost, res, ...(changed ? { from: e.posts } : {}), by: by || 'ai' }]).slice(-20);
+  // react＝前の点検（なければ入った日）からの、こちらの投稿へのいいね・返信・リポストの数
+  const react = numOrNull(v.react), reacted = react !== null && react >= REACT_MIN;
+  const res = recent || changed || reacted ? 'active' : 'dormant';
+  e.hist = (e.hist || []).concat([{ date, posts, lastPost, res, ...(changed ? { from: e.posts } : {}), ...(react !== null ? { react } : {}), by: by || 'ai' }]).slice(-20);
   if (posts !== null) e.posts = posts;
   if (lastPost) e.lastPost = lastPost;
   e.last = date; e.res = res;
   if (res === 'active') { e.state = 'watch'; e.next = addDays(date, NEXT_DAYS); } else { e.state = 'cand'; e.next = null; }
   if (v.note) e.note = String(v.note).slice(0, 200);
   await putDoc(p, doc);
-  return { ok: true, acct: e.acct, res, recent, changed, next: e.next };
+  return { ok: true, acct: e.acct, res, recent, changed, reacted, next: e.next };
 }
 export async function checks(p, ch, map, by) {
   const out = [];
@@ -100,6 +124,8 @@ export async function checks(p, ch, map, by) {
 // 解除した（点検で解除候補になった人、7日後に返さなかった人）
 export async function unfollow(p, ch, acct, o) {
   ch = chOf(ch); o = o || {};
+  if (!OWN.size) await loadOwn();
+  if (isOwn(acct)) throw new Error('own account: Remitech で運営するアカウントは解除しない');
   const date = isDate(o.date) ? o.date : kstDay();
   const doc = await getDoc(p), k = keyOf(acct);
   const e = doc.people[ch][k] || (doc.people[ch][k] = newEntry(ch, acct, o.from || 'follow', date, {}, o.by));
@@ -122,17 +148,20 @@ export async function list(p, ch) {
 }
 
 // 7日後の確認：返した → フォロー管理へ、返さない → 解除する（記録はいいね分析の likes-YYYY-MM の res.fb）
+// back: true＝フォローを返した、'react'＝返さないが いいね等で反応した（フォロー維持）、false＝どちらもない（解除する）
 export async function followResult(p, ch, date, acct, back, by) {
-  await likeResults(p, date, { [acct]: back ? { fb: true } : { fb: false } }, by || 'ai');
-  if (back) return add(p, { ch, date: kstDay(), from: 'follow', items: [{ acct }], by });
+  const react = back === 'react';
+  await likeResults(p, date, { [acct]: back === true ? { fb: true } : react ? { fb: false, lb: true } : { fb: false, lb: false } }, by || 'ai');
+  if (back) return add(p, { ch, date: kstDay(), from: react ? 'react' : 'follow', items: [{ acct }], by });
   return { ok: true, back: false };
 }
 
-window.followCheck = { add, check, checks, unfollow, remove, list, followResult, FIRST, FB_LIMIT, RECENT_DAYS, NEXT_DAYS };
+window.followCheck = { add, check, checks, unfollow, remove, list, followResult, isOwn, FIRST, FB_LIMIT, RECENT_DAYS, NEXT_DAYS, REACT_MIN };
 
 // ---- 画面用のまとめ ----
 export async function loadRegs() {
   const regs = {};
+  await loadOwn();
   await Promise.all(Object.keys(PROJ).map(async (p) => {
     try { regs[p] = await getDoc(p); } catch (e) { if (e.login) throw e; regs[p] = null; }
   }));
@@ -145,21 +174,21 @@ function followItems(docs) {
     if (it.act === 'follow' || it.act === 'both') out.push({ ...it, p, date: d.date, ch: chOf(r.ch) });
   return out;
 }
-const stateOf = (e, today) => (e.state === 'gone' ? 'gone' : e.state === 'cand' ? 'cand' : e.next && e.next <= today ? 'due' : 'watch');
+const stateOf = (e, today) => (e.state === 'gone' ? 'gone' : isOwn(e.acct) ? 'watch' : e.state === 'cand' ? 'cand' : e.next && e.next <= today ? 'due' : 'watch');
 
 // 返してくれたのにまだフォロー管理にいない人を入れる（画面を開いたとき。書けない人は何もしない）
 export async function syncBack(docs, regs) {
   const want = {};
   for (const it of followItems(docs)) {
-    if (!it.res || !it.res.fb || !regs[it.p]) continue;
+    if (!it.res || !(it.res.fb || it.res.lb) || !regs[it.p]) continue;
     const k = keyOf(it.acct);
     if (regs[it.p].people[it.ch][k]) continue;
     const since = it.res.at ? kstDay(Date.parse(it.res.at)) : addDays(it.date, CHECK_DAYS);
-    (want[it.p] = want[it.p] || []).push({ ch: it.ch, acct: it.acct, since });
+    (want[it.p] = want[it.p] || []).push({ ch: it.ch, acct: it.acct, since, from: it.res.fb ? 'follow' : 'react' });
   }
   for (const [p, arr] of Object.entries(want)) {
     const doc = regs[p];
-    for (const x of arr) doc.people[x.ch][keyOf(x.acct)] = newEntry(x.ch, x.acct, 'follow', x.since, {}, 'auto');
+    for (const x of arr) doc.people[x.ch][keyOf(x.acct)] = newEntry(x.ch, x.acct, x.from, x.since, {}, 'auto');
     try { await C.put(p, doc); } catch { /* 読み取りだけの人 */ }
   }
   return Object.values(want).reduce((a, b) => a + b.length, 0);
@@ -177,8 +206,9 @@ export function summarize(docs, regs, p, ch) {
   for (const it of followItems(docs)) {
     if (it.p !== p || it.ch !== ch) continue;
     const g = box[keyOf(it.acct)];
+    if (isOwn(it.acct)) continue;
     if (!it.res && it.date <= dueDay) s.wait7++;
-    else if (it.res && !it.res.fb && !(g && g.state === 'gone')) s.unf++;
+    else if (it.res && !it.res.fb && !it.res.lb && !(g && g.state === 'gone')) s.unf++;
   }
   return s;
 }
@@ -190,7 +220,7 @@ const LB = () => ({
   todo: tr('やること', '할 일'), wait7: tr('7日確認', '7일 확인'), unf: tr('解除する', '언팔로우할 것'), due: tr('点検の日', '점검일'),
   cand: tr('非アクティブ（解除する）', '비활성(언팔로우)'), watch: tr('見守り中', '지켜보는 중'), gone: tr('解除済み', '언팔로우함'), all: tr('すべて', '전체'),
 });
-const FROM = () => ({ fb: tr('フォローバック', '맞팔로우'), follow: tr('先にフォロー→返してくれた', '먼저 팔로우→맞팔해 줌') });
+const FROM = () => ({ fb: tr('フォローバック', '맞팔로우'), follow: tr('先にフォロー→返してくれた', '먼저 팔로우→맞팔해 줌'), react: tr('先にフォロー→返さないが反応あり（いいね等）', '먼저 팔로우→맞팔은 없지만 반응 있음(좋아요 등)') });
 
 function rows(docs, regs) {
   const today = kstDay(), dueDay = addDays(today, -CHECK_DAYS), out = [];
@@ -200,8 +230,9 @@ function rows(docs, regs) {
   }
   for (const it of followItems(docs)) {
     const g = regs[it.p]?.people?.[it.ch]?.[keyOf(it.acct)];
+    if (isOwn(it.acct)) continue;
     if (!it.res && it.date <= dueDay) out.push({ kind: 'wait7', p: it.p, ch: it.ch, k: keyOf(it.acct), it });
-    else if (it.res && !it.res.fb && !(g && g.state === 'gone')) out.push({ kind: 'unf', p: it.p, ch: it.ch, k: keyOf(it.acct), it });
+    else if (it.res && !it.res.fb && !it.res.lb && !(g && g.state === 'gone')) out.push({ kind: 'unf', p: it.p, ch: it.ch, k: keyOf(it.acct), it });
   }
   const ORDER = { wait7: 0, unf: 1, cand: 2, due: 3, watch: 4, gone: 5 };
   return out.sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || String(a.e?.next || a.it?.date || '').localeCompare(String(b.e?.next || b.it?.date || '')) || a.k.localeCompare(b.k));
@@ -211,19 +242,19 @@ function rowHtml(r) {
   const today = kstDay(), L = LB();
   const a = r.e ? r.e.acct : r.it.acct;
   const base = `data-p="${esc(r.p)}" data-ch="${esc(r.ch)}" data-a="${esc(a)}"`;
-  const head = `<a class="ac" href="${esc(profUrl(r.ch, a))}" target="_blank" rel="noopener">${esc(a)}</a><span class="act">${esc(chName(r.p, r.ch))}</span><span class="fcs fcs-${r.kind}">${esc(L[r.kind])}</span>`;
+  const head = `<a class="ac" href="${esc(profUrl(r.ch, a))}" target="_blank" rel="noopener">${esc(a)}</a><span class="act">${esc(chName(r.p, r.ch))}</span><span class="fcs fcs-${r.kind}">${esc(L[r.kind])}</span>${isOwn(a) ? `<span class="fcs" title="${tr('Remitech で運営するアカウント同士は解除しない', 'Remitech 운영 계정끼리는 언팔로우하지 않음')}">${tr('運営アカウント', '운영 계정')}</span>` : ''}`;
   if (r.it) {
     const info = r.kind === 'wait7'
-      ? tr(`${md(r.it.date)} にフォロー。7日たったので、フォローを返したか見る`, `${md(r.it.date)}에 팔로우. 7일이 지났으니 맞팔했는지 확인`)
-      : tr(`${md(r.it.date)} にフォロー。7日たっても返さなかったので解除する`, `${md(r.it.date)}에 팔로우. 7일이 지나도 맞팔하지 않아 언팔로우`);
+      ? tr(`${md(r.it.date)} にフォロー。7日たったので、フォローを返したか・いいね等の反応（${REACT_MIN}回以上）があったかを見る`, `${md(r.it.date)}에 팔로우. 7일이 지났으니 맞팔했는지·좋아요 등 반응(${REACT_MIN}회 이상)이 있었는지 확인`)
+      : tr(`${md(r.it.date)} にフォロー。7日たっても返さず、反応もなかったので解除する`, `${md(r.it.date)}에 팔로우. 7일이 지나도 맞팔도 반응도 없어 언팔로우`);
     const btns = r.kind === 'wait7'
-      ? `<button type="button" class="logbtn sm" data-fc="back" data-d="${esc(r.it.date)}" ${base}>${tr('返した → 管理へ', '맞팔함 → 관리로')}</button><button type="button" class="logbtn sm" data-fc="noback" data-d="${esc(r.it.date)}" ${base}>${tr('返さない', '안 함')}</button>`
+      ? `<button type="button" class="logbtn sm" data-fc="back" data-d="${esc(r.it.date)}" ${base}>${tr('返した → 管理へ', '맞팔함 → 관리로')}</button><button type="button" class="logbtn sm" data-fc="react" data-d="${esc(r.it.date)}" ${base} title="${tr('フォローは返さないが、こちらの投稿にいいね・返信・リポストをくれた。フォローを続ける', '맞팔은 없지만 우리 게시물에 좋아요·답글·리포스트를 줬다. 팔로우 유지')}">${tr('反応あり → 管理へ', '반응 있음 → 관리로')}</button><button type="button" class="logbtn sm" data-fc="noback" data-d="${esc(r.it.date)}" ${base}>${tr('どちらもない', '둘 다 없음')}</button>`
       : `<button type="button" class="logbtn sm" data-fc="gone" data-from="follow" ${base}>${tr('解除した', '언팔로우함')}</button>`;
     return `<li>${head}<span class="its-acts">${btns}</span><span class="why">${info}</span></li>`;
   }
   const e = r.e, F = FROM();
   const parts = [`${esc(F[e.from] || '')} ${md(e.since)}`];
-  if (e.last) parts.push(tr(`前回の点検 ${md(e.last)}（${e.res === 'active' ? '投稿あり・変動あり' : '投稿なし'}）`, `지난 점검 ${md(e.last)}(${e.res === 'active' ? '게시물·변동 있음' : '게시물 없음'})`));
+  if (e.last) parts.push(tr(`前回の点検 ${md(e.last)}（${e.res === 'active' ? '投稿・変動・反応のどれかあり' : 'どれもなし'}）`, `지난 점검 ${md(e.last)}(${e.res === 'active' ? '게시물·변동·반응 중 하나 있음' : '모두 없음'})`));
   if (e.lastPost) parts.push(tr(`最後の投稿 ${e.lastPost.slice(0, 4) === today.slice(0, 4) ? md(e.lastPost) : e.lastPost}`, `마지막 게시물 ${e.lastPost.slice(0, 4) === today.slice(0, 4) ? md(e.lastPost) : e.lastPost}`));
   if (typeof e.posts === 'number') parts.push(tr(`投稿数 ${e.posts.toLocaleString('ja-JP')}`, `게시물 수 ${e.posts.toLocaleString('ja-JP')}`));
   if (e.state === 'gone') parts.push(tr(`解除 ${md(e.goneAt || today)}`, `언팔로우 ${md(e.goneAt || today)}`));
@@ -236,6 +267,7 @@ function rowHtml(r) {
   const form = open ? `<form class="logf item-edit" data-fc-form ${base}><div class="row">` +
     `<label>${tr('いちばん新しい投稿の日', '가장 최근 게시물 날짜')}<input type="date" name="lastPost" value="${esc(e.lastPost || '')}"></label>` +
     `<label>${tr('今の投稿数', '현재 게시물 수')}<input type="number" name="posts" min="0" value="${typeof e.posts === 'number' ? e.posts : ''}"></label>` +
+    `<label title="${tr(`前の点検（なければ入った日）から今日まで。${REACT_MIN}回以上なら投稿がなくても維持`, `지난 점검(없으면 들어온 날)부터 오늘까지. ${REACT_MIN}회 이상이면 게시물이 없어도 유지`)}">${tr('こちらへの反応（いいね・返信・リポストの数）', '우리에게 준 반응(좋아요·답글·리포스트 수)')}<input type="number" name="react" min="0" placeholder="0"></label>` +
     `<label>${tr('点検した日', '점검한 날')}<input type="date" name="date" value="${today}"></label></div>` +
     `<p class="foot" style="margin:0">${tr(`最近${RECENT_DAYS}日に投稿がある、または投稿数が前回と違う → ${NEXT_DAYS}日後にまた点検。どちらもない → 非アクティブなので解除する。`, `최근 ${RECENT_DAYS}일 안에 게시물이 있거나 게시물 수가 지난번과 다름 → ${NEXT_DAYS}일 후 다시 점검. 둘 다 없음 → 비활성이므로 언팔로우.`)}</p>` +
     `<div class="acts"><button type="submit" class="logbtn pri">${tr('点検を記録', '점검 기록')}</button><button type="button" class="logbtn" data-fc="close">${tr('閉じる', '닫기')}</button><span class="logmsg" data-msg></span></div></form>` : '';
@@ -255,7 +287,7 @@ export function renderCheck(el, docs, regs) {
     `<div class="card" id="fc-addBox" hidden><form class="logf" data-fc-add><div class="row">` +
     `<label>${tr('プロジェクト', '프로젝트')}<select name="p">${Object.keys(PROJ).map((p) => `<option value="${p}"${p === (PFILTER === 'all' ? 'hiyoko' : PFILTER) ? ' selected' : ''}>${esc(PROJ[p])}</option>`).join('')}</select></label>` +
     `<label>SNS<select name="ch"><option value="X">X</option><option value="IG">Instagram</option></select></label>` +
-    `<label>${tr('入った理由', '들어온 이유')}<select name="from"><option value="fb">${esc(FROM().fb)}</option><option value="follow">${esc(FROM().follow)}</option></select></label>` +
+    `<label>${tr('入った理由', '들어온 이유')}<select name="from"><option value="fb">${esc(FROM().fb)}</option><option value="follow">${esc(FROM().follow)}</option><option value="react">${esc(FROM().react)}</option></select></label>` +
     `<label>${tr('日付', '날짜')}<input type="date" name="date" value="${kstDay()}" required></label></div>` +
     `<label>${tr('アカウント（改行・スペース区切りで複数人可）', '계정(줄바꿈·공백으로 여러 명 가능)')} *<textarea name="acct" rows="2" placeholder="@user1&#10;@user2" required></textarea></label>` +
     `<div class="acts"><button type="submit" class="logbtn pri">${tr('保存する', '저장하기')}</button><button type="button" class="logbtn" data-fc="close-add">${tr('閉じる', '닫기')}</button><span class="logmsg" data-msg></span></div></form></div>`;
@@ -283,6 +315,7 @@ export function bindCheck(el, redraw) {
     b.disabled = true;
     try {
       if (act === 'back') await followResult(p, ch, b.dataset.d, a, true, 'owner');
+      else if (act === 'react') await followResult(p, ch, b.dataset.d, a, 'react', 'owner');
       else if (act === 'noback') await followResult(p, ch, b.dataset.d, a, false, 'owner');
       else if (act === 'gone') await unfollow(p, ch, a, { from: b.dataset.from || 'fb', by: 'owner' });
       else if (act === 'del') await remove(p, ch, a);
@@ -300,7 +333,7 @@ export function bindCheck(el, redraw) {
         await add(form.p.value, { ch: form.ch.value, date: form.date.value, from: form.from.value, items: accts.map((acct) => ({ acct })), by: 'owner' });
       } else {
         const { p, ch, a } = form.dataset;
-        await check(p, ch, a, { lastPost: form.lastPost.value, posts: form.posts.value, date: form.date.value }, 'owner');
+        await check(p, ch, a, { lastPost: form.lastPost.value, posts: form.posts.value, react: form.react.value, date: form.date.value }, 'owner');
         OPEN = null;
       }
       await redraw(true);

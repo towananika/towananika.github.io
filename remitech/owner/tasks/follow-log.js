@@ -3,8 +3,12 @@
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results } from './like-log.js?v=5';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS } from './follow-check.js?v=3';
+import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=6';
+import { makeJudge } from './judge.js?v=1';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN } from './follow-check.js?v=4';
+// フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
+// 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
+import { REASONS, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, wilson } from './odds-core.js?v=1';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -30,6 +34,7 @@ async function counts(p, ch, v, date) {
 }
 async function add(p, round) {
   if (!window.likeLog) throw new Error('likeLog not loaded');
+  // 判断（rs）・相手の数（tf/tg/age）・時刻（ft）はそのまま渡す。見込み（est）と時刻は likeLog.add が自動で入れる
   const items = (round.items || []).map((it) => ({ ...it, act: it.act === 'both' ? 'both' : 'follow' }));
   const r = await window.likeLog.add(p, { strategy: 'フォロー追加', ...round, items });
   CACHE = null;
@@ -37,6 +42,31 @@ async function add(p, round) {
   return r;
 }
 window.followLog = { add, counts, PER_DAY, CHECK_DAYS };
+
+// ---- 見込み（AI もここから） ----
+const numsOf = (o) => { const n = (v) => (v === '' || v === null || v === undefined || Number.isNaN(+v) ? undefined : +v); return { tf: n(o.tf), tg: n(o.tg), age: n(o.age) }; };
+// 分析の表＝フォローした相手だけ。見込み（予測）＝いいねも含めた全部の記録（predModel）
+function modelOf(docs) { if (!docs._odds) docs._odds = oddsModel(flatFol(docs), flatAll(docs)); return docs._odds; }
+// followOdds.predict('hiyoko', { ch:'X', act:'both', rs:['notif','en'], tf:800, tg:1200, age:20, acct:'@abc' }) → { pct, sure, used, base, checked }
+async function predictApi(p, it = {}) {
+  const m = predModel(await ensureCache());
+  const r = oddsPredict(m, { ...it, ...numsOf(it), p, ch: it.ch === 'IG' ? 'IG' : 'X', act: ['like', 'follow', 'both'].includes(it.act) ? it.act : 'follow', date: it.date || kstDay(), _new: true });
+  return { pct: r.pct, sure: r.sure, used: r.used, base: fmtPct(m.p0), checked: m.n };
+}
+// 候補を見込みの高い順に（相手選びに使う）
+async function rankApi(p, list = []) {
+  const out = [];
+  for (const it of list) out.push({ ...it, ...(await predictApi(p, it)) });
+  return out.sort((a, b) => b.pct - a.pct);
+}
+async function summaryApi() {
+  const m = modelOf(await ensureCache());
+  return { base: fmtPct(m.p0), checked: m.n, followedBack: m.fb, reasons: REASONS.map((r) => { const x = m.rows.get(r.k); return { k: r.k, name: r.ja, used: x.used, checked: x.n, back: x.k, est: fmtPct(x.est), verdict: x.verdict }; }) };
+}
+window.followOdds = { predict: predictApi, rank: rankApi, summary: summaryApi, reasons: REASONS.map((r) => r.k) };
+
+const RL = (r) => tr(r.ja, r.ko);
+const JUDGE = makeJudge({ mode: 'follow', getModel: () => (CACHE ? predModel(CACHE) : null) });
 
 // ---- データ読み込み ----
 let CACHE = null, ANA_FILTER = 'all', LOG_FILTER = 'all', LOG_STATE = 'all', busy = false;
@@ -75,6 +105,11 @@ function lastCount(docs, p, ch) {
   const k = (docs.kpi?.rows || []).filter((r) => r.channel === p && r.platform === ch && typeof r.followers === 'number').sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   if (k && (!best || k.date > best.date)) return { date: k.date, followers: k.followers, following: best ? best.following : null, fdate: best ? best.date : null };
   return best ? { ...best, fdate: best.date } : null;
+}
+function flatAll(docs) {
+  const out = [];
+  for (const [p, doc] of docs) for (const d of doc.days || []) for (const r of d.rounds || []) for (const it of r.items || []) out.push({ p, ch: r.ch, acct: it.acct, date: d.date });
+  return out;
 }
 function flatFol(docs) {
   const out = [];
@@ -125,14 +160,21 @@ function renderWork(el, docs) {
   const rules = `<h3>${tr('やり方（決まり）', '방법(규칙)')}</h3><div class="card"><ul class="rules">` +
     `<li>${tr(`<b>フォロー追加</b>：1アカウント1日<b>${PER_DAY}人</b>（12/12から）。時間は決めない。フォローする相手には先にいいね。`, `<b>팔로우 추가</b>: 계정당 하루 <b>${PER_DAY}명</b>(12/12부터). 시간은 정하지 않는다. 팔로우할 상대에게는 먼저 좋아요.`)}</li>` +
     `<li>${tr(`<b>フォローバック</b>：お知らせ（通知）に出ている人を（IG はホーム → お知らせ →「すべて見る」のフォローバックボタン）。最近フォローしてくれたありがたい人たち。X は1アカウント1日<b>${FB_LIMIT.X}人まで</b>、<b>IG は上限なしで全部押す</b>。フォロー追加の人数には入れない。待たずにすぐやってよい。フォローバックした人はフォロー管理に入れる。X は通知の返信・メンションにもいいね（いいね作業の件数には入れない）。`, `<b>맞팔로우</b>: 알림에 뜬 사람을(IG는 홈 → 알림 → "모두 보기"의 맞팔로우 버튼). 최근 팔로우해 준 고마운 사람들. X는 계정당 하루 <b>${FB_LIMIT.X}명까지</b>, <b>IG는 제한 없이 모두 누른다</b>. 팔로우 추가 인원에는 넣지 않는다. 기다리지 않고 바로 해도 된다. 맞팔로우한 사람은 팔로우 관리에 넣는다. X는 알림의 답글·멘션에도 좋아요(좋아요 작업 횟수에는 넣지 않음).`)}</li>` +
-    `<li>${tr(`<b>先にフォローした相手</b>：${CHECK_DAYS}日後にフォローを返したか見る。返した → フォロー管理へ。返さない → 解除する。`, `<b>먼저 팔로우한 상대</b>: ${CHECK_DAYS}일 후 맞팔했는지 본다. 맞팔함 → 팔로우 관리로. 안 함 → 언팔로우.`)}</li>` +
-    `<li>${tr(`<b>フォロー管理の点検</b>：入ってから IG ${FIRST.IG}日・X ${FIRST.X}日で、最近${RECENT_DAYS}日に投稿したかを見る。投稿がある、または投稿数が変わった（削除で減った等）→ ${NEXT_DAYS}日延長して、${NEXT_DAYS}日後にまた同じ点検。どちらもない → 非アクティブなので解除する。`, `<b>팔로우 관리 점검</b>: 들어온 지 IG ${FIRST.IG}일·X ${FIRST.X}일에 최근 ${RECENT_DAYS}일 안에 게시물을 올렸는지 본다. 게시물이 있거나 게시물 수가 바뀜(삭제로 줄어듦 등) → ${NEXT_DAYS}일 연장, ${NEXT_DAYS}일 후 다시 같은 점검. 둘 다 없음 → 비활성이므로 언팔로우.`)}</li>` +
-    `<li>${tr('<b>フォロー解除</b>：すぐしてよい。大量の解除・追加は注意。', '<b>언팔로우</b>: 바로 해도 된다. 대량 언팔로우·추가는 주의.')}</li>` +
+    `<li>${tr(`<b>先にフォローした相手</b>：${CHECK_DAYS}日後にフォローを返したか見る。返した → フォロー管理へ。返さなくても、こちらの投稿にいいね・返信・リポストを${REACT_MIN}回以上くれた（反応あり）→ フォローを続けてフォロー管理へ。どちらもない → 解除する。`, `<b>먼저 팔로우한 상대</b>: ${CHECK_DAYS}일 후 맞팔했는지 본다. 맞팔함 → 팔로우 관리로. 맞팔은 없어도 우리 게시물에 좋아요·답글·리포스트를 ${REACT_MIN}회 이상 줬다(반응 있음) → 팔로우 유지, 팔로우 관리로. 둘 다 없음 → 언팔로우.`)}</li>` +
+    `<li>${tr(`<b>フォロー管理の点検</b>：入ってから IG ${FIRST.IG}日・X ${FIRST.X}日で、最近${RECENT_DAYS}日に投稿したかを見る。投稿がある、投稿数が変わった（削除で減った等）、またはこちらへの反応（いいね・返信・リポスト${REACT_MIN}回以上）がある → ${NEXT_DAYS}日延長して、${NEXT_DAYS}日後にまた同じ点検。どれもない → 非アクティブなので解除する。`, `<b>팔로우 관리 점검</b>: 들어온 지 IG ${FIRST.IG}일·X ${FIRST.X}일에 최근 ${RECENT_DAYS}일 안에 게시물을 올렸는지 본다. 게시물이 있거나, 게시물 수가 바뀜(삭제로 줄어듦 등), 또는 우리에게 반응(좋아요·답글·리포스트 ${REACT_MIN}회 이상) → ${NEXT_DAYS}일 연장, ${NEXT_DAYS}일 후 다시 같은 점검. 모두 없음 → 비활성이므로 언팔로우.`)}</li>` +
+    `<li>${tr('<b>フォロー解除</b>：すぐしてよい。大量の解除・追加は注意。<b>Remitech で運営するアカウント同士（HIYOKO・NACHA・REEL など）は解除しない</b>（点検の解除候補にも出ない）。', '<b>언팔로우</b>: 바로 해도 된다. 대량 언팔로우·추가는 주의. <b>Remitech 운영 계정끼리(HIYOKO·NACHA·REEL 등)는 언팔로우하지 않는다</b>(점검의 언팔로우 후보에도 안 나옴).')}</li>` +
     `<li>${tr('済みのボタンは「ダッシュボード」と「いいね作業」の人アイコン（フォロー−・＋）。', '완료 버튼은 "대시보드"와 "좋아요 작업"의 사람 아이콘(팔로우−·＋).')}</li></ul></div>`;
 
   const links = `<p class="foot"><a href="#follow-check">→ ${tr('フォロー点検を見る', '팔로우 점검 보기')}</a>　<a href="#follow-analysis">→ ${tr('フォロー分析を見る', '팔로우 분석 보기')}</a>　<a href="#follow-log">→ ${tr('フォロー記録（追加・編集・削除）を見る', '팔로우 기록(추가·편집·삭제) 보기')}</a></p>`;
 
-  el.innerHTML = tAcc + tTodo + cntBtn + rules + links;
+  const m = modelOf(docs), V = VD();
+  const top = REASONS.map((r) => [r, m.rows.get(r.k)]).filter(([, x]) => x.used).sort((a, b) => b[1].est - a[1].est);
+  const tPick = `<h3>${tr('相手選びの目安', '상대 고르기 기준')}</h3><div class="card">` + (top.length
+    ? `<ol class="pick">${top.slice(0, 5).map(([r, x]) => `<li><span class="pn">${esc(RL(r))}</span><b>${pc(x.est)}</b><span class="vd ${V[x.verdict][1]}">${V[x.verdict][0]}</span></li>`).join('')}</ol>` +
+      `<p class="foot">${tr(`判断ごとの、フォローしてくれる推定（全体の平均 ${pc(m.p0)}、答えが出た相手 ${m.n}人）。上の判断があてはまる相手を先に選ぶ。`, `판단별 팔로우해 줄 추정(전체 평균 ${pc(m.p0)}, 결과가 나온 상대 ${m.n}명). 위의 판단에 해당하는 상대를 먼저 고른다.`)} <a href="#follow-analysis">→ ${tr('判断の答え合わせ', '판단 확인')}</a></p>`
+    : `<p class="none">${tr('フォロー記録で「判断：なぜフォローしたか」を付けていくと、どの判断の相手が返してくれやすいかがここに出ます。', '팔로우 기록에서 "판단: 왜 팔로우했나"를 붙여 가면, 어떤 판단의 상대가 맞팔해 주기 쉬운지 여기에 나옵니다.')} <a href="#follow-log">→ ${tr('フォロー記録へ', '팔로우 기록으로')}</a></p>`) + '</div>';
+
+  el.innerHTML = tAcc + tTodo + tPick + cntBtn + rules + links;
 
   if (!el.dataset.cntBound) {
     el.dataset.cntBound = '1';
@@ -164,6 +206,40 @@ function table(title, rows, keyName) {
   if (!rows.length) return '';
   return `<h3>${esc(title)}</h3><div class="card tbl"><table><thead><tr><th>${esc(keyName)}</th><th>${tr('相手', '상대')}</th><th title="${tr('フォローバックの予想確率の平均', '맞팔로우 예상 확률 평균')}">${tr('予測', '예측')}</th><th>${tr('フォローバック率', '맞팔로우율')}</th></tr></thead><tbody>` +
     rows.map(([k, s]) => `<tr><th scope="row">${esc(k)}</th><td>${s.n}<small>${s.chk < s.n ? ' ' + tr('確認', '확인') + ' ' + s.chk : ''}</small></td><td>${s.predAvg === null ? '<small>—</small>' : s.predAvg + '%'}</td><td>${rate(s.fb, s.chk)}</td></tr>`).join('') + '</tbody></table></div>';
+}
+
+// ---- 判断の答え合わせ・予想と実際 ----
+const VD = () => ({ good: [tr('効いている', '효과 있음'), 'g'], up: [tr('良さそう', '좋아 보임'), 'y'], same: [tr('差は小さい', '차이 작음'), 'n'], down: [tr('よくなさそう', '안 좋아 보임'), 'y'], bad: [tr('逆効果', '역효과'), 'r'], few: [tr('まだ分からない', '아직 모름'), 'n'] });
+const pc = (p) => fmtPct(p) + '%';
+function judgeHtml(m) {
+  const head = `<h3>${tr('判断の答え合わせ', '판단 확인')}</h3>`;
+  const rows = REASONS.map((r) => [r, m.rows.get(r.k)]).filter(([, x]) => x.used).sort((a, b) => b[1].est - a[1].est);
+  if (!rows.length) return head + `<div class="card"><p class="none">${tr('まだ判断の記録がありません。「フォロー記録」で相手を追加するときに「判断：なぜフォローしたか」にチェックを入れると、ここで判断ごとに「その判断の相手は本当に返してくれたか」を見られます。', '아직 판단 기록이 없습니다. "팔로우 기록"에서 상대를 추가할 때 "판단: 왜 팔로우했나"에 체크하면, 여기서 판단별로 "그 판단의 상대가 정말 맞팔했는지"를 볼 수 있습니다.')}</p></div>`;
+  const V = VD();
+  const body = rows.map(([r, x]) => {
+    const [vl, vc] = V[x.verdict];
+    const more = x.verdict === 'few' ? `<small>${tr(`あと${MIN_N - x.n}人`, `${MIN_N - x.n}명 더`)}</small>` : '';
+    return `<tr><th scope="row" title="${esc(RL(r))}">${esc(tr(r.sja, r.sko))}</th><td class="c-n">${x.used}<small>${x.n < x.used ? ' ' + tr('答え', '결과') + ' ' + x.n : ''}</small></td><td>${rate(x.k, x.n)}</td><td>${rate(x.without.k, x.without.n)}</td>` +
+      `<td class="c-est"><b>${pc(x.est)}</b>${x.n ? ` <small>(${fmtPct(x.ci[0])}–${pc(x.ci[1])})</small>` : ''}</td><td><span class="vd ${vc}">${vl}</span>${more}</td></tr>`;
+  }).join('');
+  return head + `<div class="card tbl"><table><thead><tr><th>${tr('判断', '판단')}</th><th class="c-n">${tr('相手', '상대')}</th><th title="${tr('この判断でフォローした相手のうち、返してくれた率', '이 판단으로 팔로우한 상대 중 맞팔한 비율')}">${tr('返した率', '맞팔률')}</th><th title="${tr('この判断が付いていない相手の率（比べる相手）', '이 판단이 없는 상대의 비율(비교 대상)')}"><span class="tl">${tr('付けていない相手', '판단 없는 상대')}</span><span class="ts">${tr('なし', '없음')}</span></th><th class="c-est" title="${tr('少ない数でぶれないよう全体の率に寄せた推定と、90%の幅', '적은 수로 흔들리지 않게 전체 비율에 맞춘 추정과 90% 범위')}">${tr('推定', '추정')}</th><th>${tr('判定', '판정')}</th></tr></thead><tbody>${body}</tbody></table>` +
+    `<p class="foot jleg">${rows.map(([r]) => `<b>${esc(tr(r.sja, r.sko))}</b>＝${esc(RL(r))}`).join('　')}</p>` +
+    `<p class="foot">${tr(`返した率＝その判断でフォローした相手のうち、${CHECK_DAYS}日以内に返してくれた率。「付けていない相手」と比べて高ければ、その判断は合っていた。推定＝答えが少ないうちは全体の平均（いま ${pc(m.p0)}）に寄せた数、下の小さい数は90%の幅。判定は答えが出た相手が${MIN_N}人になってから（返すのは100人に数人なので、少ない数ではたまたまが大きい）。`, `맞팔률 = 그 판단으로 팔로우한 상대 중 ${CHECK_DAYS}일 안에 맞팔한 비율. "판단 없는 상대"보다 높으면 그 판단은 맞았다. 추정 = 결과가 적을 때는 전체 평균(지금 ${pc(m.p0)})에 맞춘 수, 아래 작은 수는 90% 범위. 판정은 결과가 나온 상대가 ${MIN_N}명이 된 뒤부터(맞팔은 100명 중 몇 명이라 적은 수로는 우연이 크다).`)}</p></div>`;
+}
+function versusHtml(items) {
+  const e = items.filter((x) => typeof x.est === 'number' && x.res);
+  const head = `<h3>${tr('予想と実際', '예상과 실제')}</h3>`;
+  if (!e.length) return head + `<div class="card"><p class="none">${tr(`フォローしたときの見込み（予想）と、${CHECK_DAYS}日後の実際（返したか）がそろった相手がまだいません。記録の「返した／返さない」を押すと、ここに並びます。`, `팔로우할 때의 예상과 ${CHECK_DAYS}일 후의 실제(맞팔했는지)가 모두 있는 상대가 아직 없습니다. 기록의 "맞팔함/안 함"을 누르면 여기에 나옵니다.`)}</p></div>`;
+  const B = [[0, 5, '0–5%'], [5, 10, '5–10%'], [10, 20, '10–20%'], [20, 101, '20%+']];
+  const rows = B.map(([a, b, l]) => { const g = e.filter((x) => x.est >= a && x.est < b); return [l, g]; }).filter(([, g]) => g.length);
+  const all = e.length, exp = e.reduce((a, x) => a + x.est, 0) / 100, act = e.filter((x) => x.res.fb).length;
+  const body = rows.map(([l, g]) => { const ex = g.reduce((a, x) => a + x.est, 0) / 100, ac = g.filter((x) => x.res.fb).length;
+    return `<tr><th scope="row">${l}</th><td>${g.length}</td><td>${ex.toFixed(1)}${tr('人', '명')} <small>${pc(ex / g.length)}</small></td><td>${ac}${tr('人', '명')} <small>${pc(ac / g.length)}</small></td></tr>`; }).join('');
+  const [lo, hi] = wilson(act, all), avg = exp / all;
+  const say = avg < lo ? tr('見込みが低すぎる（実際はもっと返してくれる）', '예상이 너무 낮다(실제는 더 맞팔해 준다)') : avg > hi ? tr('見込みが高すぎる（実際はもっと少ない）', '예상이 너무 높다(실제는 더 적다)') : tr('だいたい合っている', '대체로 맞다');
+  return head + `<div class="card tbl"><p class="vs">${tr(`見込みどおりなら <b>${exp.toFixed(1)}人</b> → 実際は <b>${act}人</b>（${all}人中）：${say}`, `예상대로면 <b>${exp.toFixed(1)}명</b> → 실제는 <b>${act}명</b>(${all}명 중): ${say}`)}</p>` +
+    `<table><thead><tr><th>${tr('見込み', '예상')}</th><th>${tr('相手', '상대')}</th><th>${tr('予想', '예상')}</th><th>${tr('実際', '실제')}</th></tr></thead><tbody>${body}</tbody></table>` +
+    `<p class="foot">${tr('見込み＝フォローしたときに記録した「フォローしてくれる確率」。予想＝見込みを足した人数。実際と近いほど、見込みが当たっている。', '예상 = 팔로우할 때 기록한 "팔로우해 줄 확률". 예상 인원 = 예상 확률을 더한 인원. 실제와 가까울수록 예상이 맞다.')}</p></div>`;
 }
 
 function renderAnalysis(el, docs) {
@@ -202,7 +278,7 @@ function renderAnalysis(el, docs) {
   const tCal = table(tr('予測の確率別（予測どおりフォローバックしているか）', '예측 확률별(예측대로 맞팔로우하는지)'), cal, tr('予測', '예측'));
   const linkLog = `<p class="foot" style="margin-top:8px"><a href="#follow-log">→ ${tr('フォロー記録（追加・編集・削除）を見る', '팔로우 기록(추가·편집·삭제) 보기')}</a></p>`;
 
-  el.innerHTML = filt + hero + bars + tChan + tTag + tStr + tCal + linkLog;
+  el.innerHTML = filt + hero + judgeHtml(ANA_FILTER === 'all' ? modelOf(docs) : oddsModel(items, flatAll(docs))) + versusHtml(items) + bars + tChan + tTag + tStr + tCal + linkLog;
 }
 
 // ---- 表示制御 ----
@@ -241,7 +317,7 @@ export async function drawLog(force) {
   try {
     const docs = await ensureCache(force);
     renderLogSection(el, docs, {
-      mode: 'follow', filter: LOG_FILTER, stateFilter: LOG_STATE,
+      mode: 'follow', filter: LOG_FILTER, stateFilter: LOG_STATE, judge: JUDGE,
       onFilter: (f) => { LOG_FILTER = f; if (CACHE) drawLog(false); },
       onStateFilter: (s) => { LOG_STATE = s; if (CACHE) drawLog(false); },
       onChanged: () => drawLog(true),
@@ -276,6 +352,15 @@ document.addEventListener('click', (e) => {
   if (!b) return;
   ANA_FILTER = b.dataset.faf;
   if (CACHE) renderAnalysis(anaBox(), CACHE);
+});
+// 実際（返した／返さない）のボタン。押してあるものをもう一度押すと未確認に戻す
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('#folLogBody button[data-fr]'); if (!b) return;
+  const on = b.getAttribute('aria-pressed') === 'true', grp = b.closest('.rb');
+  const val = on ? null : b.dataset.fr === 'fb' ? { fb: true } : b.dataset.fr === 'react' ? { fb: false, lb: true } : { fb: false, lb: false };
+  grp.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+  try { await results(b.dataset.p, b.dataset.d, { [b.dataset.a]: val }, 'owner'); await drawLog(true); }
+  catch { grp.querySelectorAll('button').forEach((x) => { x.disabled = false; }); grp.classList.add('err'); grp.title = tr('保存できませんでした', '저장하지 못했습니다'); }
 });
 document.addEventListener('change', async (e) => {
   const s = e.target.closest('#folLogBody select.rs'); if (!s) return;
