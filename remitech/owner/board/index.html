@@ -656,7 +656,8 @@ function cellOf(c, r, ri, d, today) {
   // 確認すべき箇所（memos go|）は丸の右クリック（スマホは長押し）メニューの上に並べる。丸の右上には件数だけを目印に出す（押せない）
   // （2026-12-17 remitech「その小さい２をクリックして表示されるのは、使いづらい。シンプルになるべき。その仮チェックのボックスの右クリックでみえようにするのは？」「数字の方法はいいかも」「数字はリンクってよりは、確認すべき箇所のこと」）
   const go = !nd && s === 'tmp' && isOwner() ? goOf(c.id, r, d) : [];
-  const goEl = go.length ? `<i class="gon" aria-hidden="true" title="${esc(T().goTip)}">${go.length}</i>` : '';
+  // 確認すべき箇所が1つだけなら数字は出さない（2026-12-17 remitech「チェックするのが１つの場合、数字不要」）
+  const goEl = go.length > 1 ? `<i class="gon" aria-hidden="true" title="${esc(T().goTip)}">${go.length}</i>` : '';
   const aiEl = (nd ? needAi(c.id, r, d) : !!mt && mt.ai && (mdn || prep || npc)) ? `<i class="aib" title="${esc(T().aiTip)}">AI</i>` : '';
   return { s, ow, late, rs, title, dot: goEl || aiEl ? `<span class="gow">${dot1}${goEl}${aiEl}</span>` : dot1 };
 }
