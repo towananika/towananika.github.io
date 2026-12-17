@@ -6429,3 +6429,438 @@ TW_EDW('jpn250', '2027-01', {
     "回復には時間がかかることが多いので、外に出るような小さな一歩も本当の前進。"
   ]
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('kor340', '2027-01', {
+  "lki1": [
+    "Each woman needs about two children to replace two parents, plus a little extra because some children die young.",
+    "Korea's rate rose slightly from 0.75 in 2024 to 0.80 in 2025, still the lowest in the world.",
+    "The rise came partly from the large early-1990s birth group; smaller groups follow, so births may drop again."
+  ],
+  "lki2": [
+    "Wedding and housing costs are high, so many young people feel they cannot afford to marry.",
+    "Housing near Seoul is very expensive, so couples there name it as the top barrier to children.",
+    "In Korea only about 5 percent of births are outside marriage, so fewer marriages mean fewer births."
+  ],
+  "lki3": [
+    null,
+    "Housing, jobs, culture and policy all change at once, so it is hard to isolate one policy's effect.",
+    "Cash reduces the cost of a child, but long hours, housing and career fears may still decide."
+  ],
+  "lki4": [
+    null,
+    "If births stay low, the economy can adapt by using machines and drawing more people into work.",
+    "Raising births takes decades, so most experts want both efforts to work together."
+  ],
+  "lki5": [
+    "By the UN definition, a society is super-aged when 20 percent or more are 65 or older; Korea reached this in 2024.",
+    null,
+    "Today's older Koreans are healthier and better educated than past generations, so many can keep contributing."
+  ],
+  "lki6": [
+    "Many older Koreans paid little into pensions and relied on children, so about 40 percent are poor.",
+    "The 2025 reform raises the rate by 0.5 points a year from 9 percent until it reaches 13 percent in 2033.",
+    "Young people will pay higher rates for decades, while projections show the fund shrinking later."
+  ],
+  "lki7": [
+    "Seoul, Incheon and Gyeonggi hold about half the population on about 12 percent of the land.",
+    "The government names areas where population is falling fast, and the text says the list had 92 in 2026.",
+    "When jobs and people crowd into one region, demand for homes there rises and pushes prices up."
+  ],
+  "lki8": [
+    "Sejong was built as an administrative city, and many ministries moved there from 2012.",
+    "Public institutions moved to these cities to spread jobs and growth beyond Seoul.",
+    "Spreading institutions shares opportunity, while focusing on hubs may build places big enough to compete."
+  ],
+  "lki9": [
+    "Korea has one of the largest gender pay gaps in the OECD, at about 29 percent.",
+    "Women who leave work to raise children lose experience and often return to lower-paid jobs.",
+    "The second view focuses on helping women stay at work, through flexibility and childcare."
+  ],
+  "lki10": [
+    "Employment rises in the twenties, drops when women leave for childbirth, and rises again later, making an M.",
+    "Paid leave for both parents and campaigns raised fathers' share above 30 percent in 2024.",
+    "Long hours and a lack of childcare push women to quit, so both need to change."
+  ],
+  "lki11": [
+    "After a wave of deepfake abuse, the 2024 law made possessing or viewing such images a crime.",
+    "Army service is about 18 months, which young men see as a cost women do not pay.",
+    "Researchers note that competition for jobs and homes fuels resentment on both sides."
+  ],
+  "lki12": [
+    "Foreign residents reached about 5 percent of the population, the OECD's mark for a multicultural society.",
+    "Since 2004 the Employment Permit System has let firms hire foreign workers for jobs Koreans fill less often.",
+    "Workers usually need the employer's agreement to change jobs, which can trap them in bad conditions."
+  ],
+  "lki13": [
+    "These jobs are hard, rural or low-paid, and fewer young Koreans take them.",
+    "Cautious voices prefer domestic solutions before opening wider to immigration.",
+    "Without language and social support, newcomers struggle and tensions rise, so both sides value integration."
+  ],
+  "lki14": [
+    "Korea's suicide rate, about 27.8 per 100,000, is the highest in the OECD.",
+    "Since 2024, 109 has been Korea's single 24-hour suicide prevention hotline.",
+    "Fear of being judged keeps many from getting help early, so problems grow untreated."
+  ]
+}, {
+  "lki1": [
+    "2人の親を置きかえるには女性1人あたり約2人が要り、若くして亡くなる子の分だけ少し多くなる。",
+    "韓国の率は2024年の0.75から2025年は0.80に少し上がったが、まだ世界でいちばん低い。",
+    "上昇の一部は1990年代はじめの多い世代によるもので、あとの世代は少ないので、また減るかもしれない。"
+  ],
+  "lki2": [
+    "結婚式と住まいの費用が高いので、多くの若い人は結婚する余裕がないと感じる。",
+    "ソウルの近くの住まいはとても高いので、そこの夫婦は子どもへのいちばんの壁にあげる。",
+    "韓国では結婚の外で生まれる子は約5％だけなので、結婚が減ると出生も減る。"
+  ],
+  "lki3": [
+    null,
+    "住まい・仕事・文化・政策が同時に変わるので、1つの政策の効果だけを取り出すのはむずかしい。",
+    "現金は子どもの費用を下げるが、長い労働時間・住まい・キャリアの不安がなお決め手になりうる。"
+  ],
+  "lki4": [
+    null,
+    "出生が低いままなら、機械を使い、より多くの人を働きに引きこむことで経済は合わせられる。",
+    "出生を上げるには何十年もかかるので、多くの専門家は両方を合わせて進めたい。"
+  ],
+  "lki5": [
+    "国連の定義で、65歳以上が20％以上になると超高齢社会。韓国は2024年にそうなった。",
+    null,
+    "今の韓国のお年寄りは、前の世代より健康で教育を受けているので、多くが活躍し続けられる。"
+  ],
+  "lki6": [
+    "多くの韓国のお年寄りは年金にあまり払えず子どもにたよってきたので、約40％が貧しい。",
+    "2025年の改革で、率は9％から毎年0.5ポイント上がり、2033年に13％になる。",
+    "若い人は何十年も高い率を払い、予測ではそのあと積立金が減っていく。"
+  ],
+  "lki7": [
+    "ソウル・仁川・京畿道に、土地の約12％で人口の約半分が住む。",
+    "政府は人口が速く減る地域を指定していて、本文では2026年に92だった。",
+    "仕事と人が1つの地域に集まると、そこの家の需要が増え、値段が上がる。"
+  ],
+  "lki8": [
+    "世宗は行政の都市として作られ、2012年から多くの省庁がそこへ移った。",
+    "公共機関がこれらの都市へ移り、ソウルの外に仕事と成長を広げた。",
+    "機関を分けるとチャンスを分かち合え、中心に集めると競えるだけ大きな場所を作れる。"
+  ],
+  "lki9": [
+    "韓国の男女の給料の差はOECDで最も大きいほうで、約29％。",
+    "子育てで仕事をはなれた女性は経験を失い、給料の低い仕事にもどることが多い。",
+    "2つめの見方は、柔軟な働き方と保育で、女性が働き続けられるようにすることに目を向ける。"
+  ],
+  "lki10": [
+    "雇用は20代で上がり、出産で仕事をはなれると下がり、あとでまた上がるので、Mの形になる。",
+    "両親への有給の休みとキャンペーンで、2024年に父の割合が30％をこえた。",
+    "長い労働時間と保育の不足が女性を退職へ押すので、両方を変える必要がある。"
+  ],
+  "lki11": [
+    "ディープフェイクの被害が広がったあと、2024年の法律でその画像を持つことや見ることが犯罪になった。",
+    "陸軍の服務は約18か月で、若い男性はそれを女性が払わない負担と見る。",
+    "研究者は、仕事と家をめぐる競争が両方の側の不満を強めていると指摘する。"
+  ],
+  "lki12": [
+    "外国人の住民は人口の約5％になり、OECDが多文化社会とする目安に届いた。",
+    "2004年から雇用許可制で、会社は韓国人が少ない仕事に外国人を雇えるようになった。",
+    "働き手が仕事を変えるには、たいてい雇い主の同意が要り、悪い条件から抜け出しにくい。"
+  ],
+  "lki13": [
+    "これらの仕事はきつく、地方にあり、給料が低いことが多く、若い韓国人が少ない。",
+    "慎重な人は、移民を広く受け入れる前に、国の中の解決を先にしたい。",
+    "言葉と社会の支えがないと新しく来た人は苦しみ、ぶつかりも増えるので、両方が統合を大事にする。"
+  ],
+  "lki14": [
+    "韓国の自殺率は10万人あたり約27.8で、OECDでいちばん高い。",
+    "2024年から、109が韓国の24時間の自殺予防の1つの番号。",
+    "人にどう見られるかを恐れて早く助けを求めない人が多く、問題が治されないまま大きくなる。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('jpn340', '2027-01', {
+  "ljx1": [
+    "The text says births in 2025 fell to about 671,000, a record low that continues a long decline.",
+    "Natural decrease is how many more people died than were born, which shows the shrinking population.",
+    null
+  ],
+  "ljx2": [
+    "In Japan only about 2 percent of births are outside marriage, so fewer marriages mean fewer births.",
+    "Men with unstable jobs and lower pay are much less likely to marry, as surveys show.",
+    "Most singles still hope to marry, so obstacles like money and time explain more than lack of interest."
+  ],
+  "ljx3": [
+    null,
+    "The levy is added to health insurance premiums from 2026, so it is collected from nearly everyone.",
+    "Some see it as fair sharing of child costs, while others say it raises burdens without being called a tax."
+  ],
+  "ljx4": [
+    "The council proposed aiming for about 80 million people in 2100, a level where the population stops falling.",
+    "Past low births mean fewer women of childbearing age, so even higher rates yield fewer babies.",
+    "Some argue for adapting to a smaller population by improving how people live rather than chasing numbers."
+  ],
+  "ljx5": [
+    "The 2024 estimate said 744 municipalities could disappear as young women leave and births fall.",
+    "The 2023 survey found about 13.8 percent of homes empty, a record high.",
+    "Furusato nozei lets people donate to towns, deduct it from taxes and get local products, sending money to regions."
+  ],
+  "ljx6": [
+    "Compact cities gather homes and services near transport, so a shrinking town can still run efficiently.",
+    "Toyama built light rail and encouraged living near stations, becoming a model compact city.",
+    "Focusing services in the center may mean fewer services for people in outer villages."
+  ],
+  "ljx7": [
+    "The 2025 revision gave a range of 60–90 percent or more, showing the risk is high.",
+    null,
+    "The text says Japan launched a new national disaster management agency to lead preparation and response."
+  ],
+  "ljx8": [
+    "Self-help means each household prepares, since public help may take days to arrive.",
+    "Rescue and supplies may take several days after a big disaster, so at least three days is the standard advice.",
+    "After Noto in 2024, crowded, cold shelters harmed vulnerable people, so all sides want better conditions."
+  ],
+  "ljx9": [
+    "Japan ranked 118th of 148, mainly because of low scores in politics and economic participation.",
+    "Few women hold seats in the Diet or senior positions in companies, which pulls the score down.",
+    "In October 2025, Sanae Takaichi became Japan's first woman prime minister."
+  ],
+  "ljx10": [
+    "The law allows either name, but custom leads about 95 percent of couples to choose the husband's.",
+    "The court said the rule did not violate the constitution and left the choice of reform to lawmakers.",
+    "Supporters say a shared surname marks the family as one unit and keeps children's names simple."
+  ],
+  "ljx11": [
+    "Everyone joins the basic National Pension, and employees also join the Employees' Pension on top.",
+    "Above certain income lines, part-timers must join employee insurance and pay premiums, so take-home pay drops.",
+    "Employers pay half the premiums, so covering more part-timers raises small firms' costs."
+  ],
+  "ljx12": [
+    "Foreign residents have grown fast in recent years, reaching about 3.5 percent of the population.",
+    null,
+    "Some landlords refuse foreign tenants, which surveys show is one of the most common problems."
+  ],
+  "ljx13": [
+    null,
+    "Trainees could generally not change employers, which allowed abuse; the program is being replaced.",
+    null
+  ],
+  "ljx14": [
+    null,
+    "Long-term residents need stable status and language skills to build lives in Japan.",
+    "Clear rules reduce confusion, and language skills help newcomers work and join the community."
+  ]
+}, {
+  "ljx1": [
+    "本文では、2025年に生まれたのは約67万1,000人で、長い減少が続く過去最低。",
+    "自然減は、亡くなった人が生まれた人よりどれだけ多いかで、人口の縮みを示す。",
+    null
+  ],
+  "ljx2": [
+    "日本で結婚の外で生まれる子は約2％だけなので、結婚が減ると出生も減る。",
+    "調査では、不安定で給料の低い仕事の男性は結婚する割合がずっと低い。",
+    "多くの独身者は今も結婚を望むので、関心のなさよりお金や時間の壁が大きな理由。"
+  ],
+  "ljx3": [
+    null,
+    "この支援金は2026年から医療保険料に上乗せされるので、ほぼ全員から集められる。",
+    "子どもの費用を公平に分けると見る人もいれば、税と呼ばずに負担を上げると言う人もいる。"
+  ],
+  "ljx4": [
+    "会議は2100年に約8,000万人で人口が減るのを止めることを目標に提案した。",
+    "過去の少ない出生のため子どもを産む年代の女性が少なく、率が上がっても赤ちゃんは少ない。",
+    "数を追うより、暮らし方をよくして小さな人口に合わせるべきだと言う人もいる。"
+  ],
+  "ljx5": [
+    "2024年の推計では、若い女性が出ていき出生が減るので、744の市区町村が消えうる。",
+    "2023年の調査で、家の約13.8％が空き家で、過去最高だった。",
+    "ふるさと納税で町に寄付し、税から引かれ、地元の品を受け取れる。お金を地方に回すしくみ。"
+  ],
+  "ljx6": [
+    "コンパクトシティは家とサービスを交通の近くに集め、人口の減る町でも効率よく回せる。",
+    "富山はLRTを作り、駅の近くに住むことをすすめて、コンパクトシティのモデルになった。",
+    "中心にサービスを集めると、はずれの村の人へのサービスが減るかもしれない。"
+  ],
+  "ljx7": [
+    "2025年の見直しで60〜90％以上という幅が示され、危険が高いことがわかる。",
+    null,
+    "本文では、日本は備えと対応を率いる新しい国の防災の庁を作った。"
+  ],
+  "ljx8": [
+    "自助は家ごとに備えること。公の助けが着くまでに何日もかかることがあるから。",
+    "大きな災害のあと救助と物資には数日かかることがあるので、少なくとも3日分が基本の助言。",
+    "2024年の能登のあと、混んで寒い避難所が弱い立場の人を苦しめたので、みんながよい環境を求める。"
+  ],
+  "ljx9": [
+    "日本は148か国中118位で、主に政治と経済への参加の点が低いから。",
+    "国会の議席や会社の上の地位にいる女性が少なく、点数を下げる。",
+    "2025年10月、高市早苗が日本で初めての女性の首相になった。"
+  ],
+  "ljx10": [
+    "法律はどちらの名字も認めるが、習わしで約95％の夫婦が夫の名字を選ぶ。",
+    "裁判所は、きまりは憲法に反しないとし、改正の判断を国会に残した。",
+    "支持する人は、同じ姓が家族を1つのまとまりとし、子どもの名前をわかりやすくすると言う。"
+  ],
+  "ljx11": [
+    "全員が基礎年金の国民年金に入り、勤め人はその上に厚生年金にも入る。",
+    "ある収入の線をこえると、パートの人も会社の保険に入り保険料を払うので、手取りが減る。",
+    "保険料の半分は会社が払うので、パートの人を多く入れると小さな会社の費用が上がる。"
+  ],
+  "ljx12": [
+    "外国人の住民はここ数年で速く増え、人口の約3.5％になった。",
+    null,
+    "外国人の借り手を断る大家がいて、調査ではそれが最も多い問題の1つ。"
+  ],
+  "ljx13": [
+    null,
+    "研修生はふつう雇い主を変えられず、それが虐待を許した。制度は置きかえられつつある。",
+    null
+  ],
+  "ljx14": [
+    null,
+    "長く住む人が日本で暮らしを築くには、安定した在留資格と言葉の力が要る。",
+    "はっきりしたきまりは混乱を減らし、言葉の力は新しく来た人が働き地域に加わるのを助ける。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('chn340', '2027-01', {
+  "lcx1": [
+    "The text says 7.92 million births were recorded in 2025, far fewer than in the 2010s.",
+    null,
+    "Homes near good schools and years of tutoring cost so much that many couples stop at one child or none."
+  ],
+  "lcx2": [
+    "Taiwan's births hit a record low in 2025, part of a long decline.",
+    "From 2026, Taiwan combined birth payments into up to NT$100,000 per baby.",
+    "Taipei homes cost about 15 years of income, so a one-time payment covers only a small part."
+  ],
+  "lcx3": [
+    "Since 2025, families get 3,600 yuan a year for each child under three.",
+    "Singapore's Baby Bonus gives cash gifts and matches savings in a child development account.",
+    "Cash covers only part of costs; housing, work hours and school pressure shape decisions more."
+  ],
+  "lcx4": [
+    null,
+    null,
+    "Grandparents often care for grandchildren, so working longer means less free childcare for parents."
+  ],
+  "lcx5": [
+    "Rapid city growth raised the urban share to about 68 percent of the population by 2025.",
+    "Parents migrate for city jobs, but hukou rules make city schooling hard, so children stay behind.",
+    "Some want people to settle in cities for better jobs, while others want rural areas to improve so people can stay."
+  ],
+  "lcx6": [
+    "The hukou records each person's official home, which decides access to local services.",
+    "Only about 47.7 percent held urban hukou, much lower than the share living in cities, showing the gap.",
+    "Megacities already have crowded schools and hospitals, so opening hukou quickly could overload them."
+  ],
+  "lcx7": [
+    "The 2020 \"three red lines\" limited developers' borrowing to reduce the risk of a debt crisis.",
+    "New-home prices in 70 cities fell year on year for 40 straight months by October 2026.",
+    "Some see the fall as clearing excess debt; others fear it hurts households and growth without stronger help."
+  ],
+  "lcx8": [
+    "The ratio divides the home price by yearly household income to show how many years of income it takes.",
+    "Taipei's ratio is very high, so homes cost almost 15 years of income.",
+    "Singapore's HDB built public flats where about 77–80 percent of residents live."
+  ],
+  "lcx9": [
+    "China pledged in 2020 to peak emissions before 2030 and reach carbon neutrality before 2060.",
+    "China's first absolute target promised a 7–10 percent cut from peak emissions by 2035.",
+    "Critics say a 7–10 percent cut is small for the world's biggest emitter, while coal plants keep being approved."
+  ],
+  "lcx10": [
+    null,
+    "Coal heating was a major source of winter smog in the north, so switching fuels cleaned the air.",
+    "Some fast campaigns left families without heat, and pressure to meet targets led to faked data."
+  ],
+  "lcx11": [
+    null,
+    "A referendum passes only if yes votes reach 25 percent of all eligible voters, and this one fell short.",
+    "Earthquakes raise safety fears, and with no final waste site, spent fuel must be stored on-site."
+  ],
+  "lcx12": [
+    "Registrations rose to about 6.76 million in 2025, partly after easier rules and a rebound from 2024.",
+    "From May 2025, couples could register anywhere without the hukou booklet, removing a travel barrier.",
+    "The state promotes marriage and births, while many young people value personal choice."
+  ],
+  "lcx13": [
+    null,
+    "In 2017 Taiwan's Constitutional Court ruled the marriage ban unconstitutional, leading to the 2019 law.",
+    "Hong Kong's court required a framework, but the legislature rejected the bill in September 2025."
+  ],
+  "lcx14": [
+    "Taiwan's party-list quota helps women hold about 40 percent of seats, among the highest in Asia.",
+    "Foreign domestic workers take on home care, letting many women keep working full-time.",
+    "Quotas bring change quickly, but some think equality should come through open competition."
+  ]
+}, {
+  "lcx1": [
+    "本文では、2025年の出生は792万人で、2010年代よりずっと少ない。",
+    null,
+    "よい学校の近くの家や何年もの塾がとても高く、多くの夫婦は1人か0人でやめる。"
+  ],
+  "lcx2": [
+    "台湾の出生は2025年に過去最低になり、長い減少の一部。",
+    "2026年から、台湾は出産の給付をまとめ、1人に最大10万台湾ドルにした。",
+    "台北の家は収入の約15年分なので、1回の給付はほんの一部しかうめられない。"
+  ],
+  "lcx3": [
+    "2025年から、家族は3歳未満の子1人につき年3,600元を受け取る。",
+    "シンガポールのベビーボーナスは現金をおくり、子ども用の口座の貯金に同じ額を足す。",
+    "現金は費用の一部だけで、住まい・労働時間・学校の重圧のほうが決断を左右する。"
+  ],
+  "lcx4": [
+    null,
+    null,
+    "祖父母はよく孫の世話をするので、長く働くと親にとって無料の保育が減る。"
+  ],
+  "lcx5": [
+    "都市の急な成長で、2025年までに都市の人口は約68％になった。",
+    "親は都市の仕事に移るが、戸籍のきまりで都市の学校に入りにくいので、子は残る。",
+    "よい仕事のため都市に落ち着かせたい人もいれば、人が残れるよう農村をよくしたい人もいる。"
+  ],
+  "lcx6": [
+    "戸籍は一人ひとりの公式の居場所を記録し、それが地元のサービスを使えるかを決める。",
+    "都市の戸籍は約47.7％だけで、都市に住む割合よりずっと低く、その差を示す。",
+    "大都市の学校や病院はすでに混んでいるので、戸籍を速く開くとあふれるおそれがある。"
+  ],
+  "lcx7": [
+    "2020年の「三つのレッドライン」は、借金の危機をさけるため開発会社の借り入れを制限した。",
+    "70都市の新しい家の値段は、2026年10月まで40か月続けて前の年より下がった。",
+    "下落を多すぎた借金の整理と見る人もいれば、強い支援がないと家計と成長をいためると心配する人もいる。"
+  ],
+  "lcx8": [
+    "この比は家の値段を世帯の年収で割り、何年分の収入が要るかを示す。",
+    "台北の比はとても高く、家は収入の約15年分かかる。",
+    "シンガポールのHDBは公営の住まいを建て、住む人の約77〜80％がそこに住む。"
+  ],
+  "lcx9": [
+    "中国は2020年に、2030年より前に排出を頭打ちにし、2060年より前にカーボンニュートラルにすると約束した。",
+    "中国の初めての絶対量の目標は、2035年までに頭打ちから7〜10％減らすことを約束した。",
+    "最大の排出国にとって7〜10％の削減は小さく、石炭の発電所も認められ続けると批判される。"
+  ],
+  "lcx10": [
+    null,
+    "石炭の暖房は北の冬のスモッグの大きな原因だったので、燃料を変えて空気がきれいになった。",
+    "急いだキャンペーンで暖房のない家族が出て、目標を達成する圧力からデータのごまかしも起きた。"
+  ],
+  "lcx11": [
+    null,
+    "国民投票は賛成が全有権者の25％に届かないと成立せず、この投票は届かなかった。",
+    "地震で安全の不安が高まり、最終の処分場もないので、使った燃料は発電所に置くしかない。"
+  ],
+  "lcx12": [
+    "2025年の登記は約676万組に増えた。きまりが簡単になり、2024年からもどったことも一因。",
+    "2025年5月から、戸籍の冊子なしにどこでも登記でき、移動の壁がなくなった。",
+    "国は結婚と出産をすすめるが、多くの若い人は個人の選択を大事にする。"
+  ],
+  "lcx13": [
+    null,
+    "2017年に台湾の憲法裁判所が結婚の制限を違憲とし、2019年の法律につながった。",
+    "香港の裁判所はしくみを求めたが、2025年9月に立法会は法案を否決した。"
+  ],
+  "lcx14": [
+    "台湾の比例名簿の割り当てで、女性が約40％の議席を持ち、アジアで最も高いほう。",
+    "外国人の家事労働者が家の世話を引き受け、多くの女性がフルタイムで働き続けられる。",
+    "割り当ては変化を速めるが、平等は開かれた競争を通すべきと考える人もいる。"
+  ]
+});
