@@ -103,6 +103,8 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .confirm ul.acc .when2{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
 .confirm ul.acc .what{color:var(--muted);font-weight:400;margin-left:6px}
 .confirm .tm{min-width:64px}
+.confirm ul.acc .go{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid #B8901A;color:#8a6a0c;font:700 13px/1 var(--f);text-decoration:none;background:var(--panel)}
+.confirm ul.acc .go:hover,.confirm ul.acc .go:focus-visible{background:#B8901A;color:#fff;outline:none}
 .confirm .what .day{font-weight:700;color:var(--text)}
 .likes .tm.ok.tmp.early{animation:none}  /* まだ時間になっていない仮チェックは点滅しない（2026-12-11 remitech「確認でまだ時間になっていないのは点滅不要」） */
 .confirm .none{margin:0;color:var(--muted)}
@@ -453,6 +455,7 @@ async function drawConfirm(force) {
       const early = tmp && d === now.d && nm < hm2m(tk.time);
       const name = li.title ? lkTx(li.title) : nm0(li.channel || id.split('|')[0]);
       return `<li>${ico(li.platform)}<span class="nm">${esc(name)}<span class="what"><b class="day">${esc(day)}</b> ${esc(x ? what(tk) : id)}</span></span>` +
+        (tmp && repUrl(d, id) ? `<a class="go" href="${esc(repUrl(d, id))}" target="_blank" rel="noopener" title="${esc(tr('元投稿を開く（リプライを見る）', '원래 게시물 열기(답글 확인)'))}" aria-label="${esc(tr('元投稿を開く（リプライを見る）', '원래 게시물 열기(답글 확인)'))}">↗</a>` : '') +
         `<button type="button" class="tm ${tmp ? 'ok tmp' + (early ? ' early' : '') : 'late'}" data-id="${esc(id)}" data-d="${esc(d)}" data-tmp="${tmp}" aria-pressed="${tmp}" title="${esc(tmp ? tr('AI の仮チェック（押すと確定＝緑）', 'AI 임시 체크(누르면 확정)') : tr('時間が過ぎたのにまだ（押すと済み）', '시간이 지났는데 아직(누르면 완료)'))}">${tmp ? tr('✓ 確定', '✓ 확정') : tr('済み', '완료')}</button></li>`;
     };
     // 期限切れ（今日）
@@ -465,6 +468,8 @@ async function drawConfirm(force) {
     // 仮チェック（直近14日、新しい日から）
     const from = new Date(Date.now() + 9 * 3600000 - 13 * 86400000).toISOString().slice(0, 10), tmps = [];
     Object.keys(ALL).filter((d) => d >= from && d <= now.d).sort().reverse().forEach((d) => Object.keys(ALL[d] || {}).forEach((k) => { if (k.startsWith('ai:') && ALL[d][k] && ALL[d][k.slice(3)]) tmps.push([d, k.slice(3)]); }));
+    // 仮チェックがあるときだけ、元投稿のURL（/book の rep:）を読む
+    if (tmps.length) { try { const bk = await fetch(CHORE_API.replace(/\/chores$/, '/book'), { cache: 'no-store' }).then((r) => r.json()); const o = {}; Object.keys(bk?.links || {}).forEach((k) => { if (k.startsWith('rep:')) o[k] = bk.links[k]; }); REP = o; } catch {} }
     const n = late.length + tmps.length;
     cnt.hidden = !n; cnt.textContent = n;
     body.innerHTML = !n ? `<div class="card"><p class="none">✓ ${tr('確認が必要なものはありません', '확인할 것이 없습니다')}</p></div>` :
@@ -501,11 +506,25 @@ window.lkAiRun = async (id, date) => {
   return { date: d, id, running: true, until: new Date(Date.now() + RUN_MS).toISOString() };
 };
 window.lkAiRunEnd = async (id, date) => { const d = date || kstNow().d; await chorePost(d, 'run:' + id, false); aiRedraw(); return { date: d, id, running: false }; };
-window.lkAiDone = async (id, date) => {
-  const d = date || kstNow().d;
+// リプライした元投稿のURLも渡せる（2026-12-17 remitech「A案でやってみよう」）：await lkAiDone('nacha|X|reply', '2026-12-17', { url: 'https://x.com/…/status/…' })
+//   仮チェックのすぐ横に小さな「↗」が出て、押すと元投稿が新しいタブで開く（チェックは今までどおり押すと緑）。
+//   置き場は予約タブのリンクと同じ /book の kind l、鍵 "rep:<日付>|<id>"（サーバーの形は変えない）。URLがなければ↗は出ない
+const URL_RE = /^https:\/\/[^\s"'<>]+$/i;
+let REP = {};
+const repUrl = (d, id) => { const v = REP['rep:' + d + '|' + id], u = v && (typeof v === 'string' ? v : v.url); return URL_RE.test(u || '') ? u : ''; };
+window.lkAiDone = async (id, date, opt) => {
+  if (date && typeof date === 'object') { opt = date; date = ''; }
+  const d = date || kstNow().d, url = typeof opt?.url === 'string' ? opt.url.trim() : '';
+  if (url && !URL_RE.test(url)) throw new Error('url は https:// で始まるアドレス');
   await chorePost(d, id, true); await chorePost(d, 'ai:' + id, true);
   if (ALL[d]?.['run:' + id]) await chorePost(d, 'run:' + id, false);
-  aiRedraw(); return { date: d, id, tmp: true };
+  if (url) {
+    const v = { url, at: new Date().toISOString() };
+    const r = await fetch(CHORE_API.replace(/\/chores$/, '/book'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'l', key: 'rep:' + d + '|' + id, value: v, code: teamCode() }) });
+    if (!r.ok) throw new Error('元投稿のURLを保存できませんでした ' + r.status);
+    REP['rep:' + d + '|' + id] = v;
+  }
+  aiRedraw(); return { date: d, id, tmp: true, url: url || undefined };
 };
 const kstNow = () => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()), g = (t) => p.find((x) => x.type === t)?.value || ''; return { d: `${g('year')}-${g('month')}-${g('day')}`, hm: `${g('hour')}:${g('minute')}` }; };
 const teamCode = () => { try { return localStorage.getItem('remitech-team-code') || ''; } catch { return ''; } };
