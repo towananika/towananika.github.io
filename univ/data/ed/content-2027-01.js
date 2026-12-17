@@ -5704,3 +5704,438 @@ TW_EDW('chn135', '2027-01', {
     null
   ]
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('kor215', '2027-01', {
+  "lkp1": [
+    "Under the old system, an electoral college chose the president, which let military rulers keep power; protesters demanded direct elections.",
+    "After long rule by presidents who extended their terms, the 1987 constitution allowed only one five-year term.",
+    "A single term can make presidents weak late in office, so reforms aim for re-election or shared power."
+  ],
+  "lkp2": [
+    "Korea's presidential system gives one person both roles, so the president leads the country and the cabinet.",
+    "The constitution requires Assembly consent for the prime minister, a check on presidential power.",
+    "With no chance of re-election, a president's influence fades as the end of the term nears."
+  ],
+  "lkp3": [
+    "Korea's single-chamber National Assembly has 300 members.",
+    "In 2024, 254 members won single-member districts and 46 were chosen by party lists.",
+    "The act requires a three-fifths majority for fast-tracking bills, which can protect minorities or block action."
+  ],
+  "lkp4": [
+    "Three justices are chosen by the president, three by the Assembly and three by the Chief Justice.",
+    "Requiring six of nine makes sure major decisions have broad agreement, not a narrow majority.",
+    "The court decides on removals and laws with big political effects, so critics see a democratic tension."
+  ],
+  "lkp5": [
+    "Korea lowered the voting age from 19 to 18 in 2019, first used in the 2020 election.",
+    "An independent commission runs elections to keep them free from government or party control.",
+    "The ban is meant to stop last-minute polls from swaying voters without time for response."
+  ],
+  "lkp6": [
+    "The Democratic Party is the main progressive party, on the left of Korea's two-party system.",
+    "The southeast, the Yeongnam region, has long backed conservative parties, while the southwest backs progressives.",
+    "Two big parties offer clear choices, but they can also turn politics into a fight between two camps."
+  ],
+  "lkp7": [
+    "For decades voters followed regional loyalties, especially the Yeongnam and Honam divide.",
+    "Young men must serve, while young women do not, so debates about fairness split votes by gender.",
+    "Online spaces reward anger, and parties may use it to mobilize voters, widening the gap."
+  ],
+  "lkp8": [
+    "Since 1995, Korea has held local elections every four years on a single day.",
+    "Education should be politically neutral, so superintendents run without party membership.",
+    null
+  ],
+  "lkp9": [
+    "The constitution requires two-thirds of the Assembly to impeach a president, a high bar.",
+    "After impeachment the court reviews the case, and six of nine justices must agree to remove.",
+    "The constitution requires a new election within 60 days, so the country is not long without a president."
+  ],
+  "lkp10": [
+    "On December 3, 2024, the president declared emergency martial law, the first since 1980.",
+    "The constitution says martial law must be lifted if a majority demands it, and 190 members voted to do so.",
+    "The court ruled unanimously that the declaration broke the constitution and removed him from office."
+  ],
+  "lkp11": [
+    "In April 1960, student protests against a rigged election forced Syngman Rhee to step down.",
+    "Peaceful candlelight protests led to the impeachment and removal of President Park Geun-hye in 2017.",
+    "Large crowds can push decisions that should go through courts or debate, which may weaken compromise."
+  ],
+  "lkp12": [
+    "The 1953 armistice stopped the fighting but no peace treaty was signed, so a state of war remains.",
+    "In late 2023 and 2024, Kim Jong Un called the South a hostile state and dropped unification from official goals.",
+    "Past engagement and pressure policies both had results and limits, so people still debate which works better."
+  ],
+  "lkp13": [
+    "The text says about 28,500 US troops are based in Korea under the alliance.",
+    "China saw the THAAD radar as a threat and pressured Korea with informal economic limits.",
+    "Korea depends on the US for security and on China for trade, so its choices involve trade-offs."
+  ],
+  "lkp14": [
+    "Online channels and algorithms show people what they already agree with, deepening divides.",
+    "Party loyalists rarely switch sides, so close races turn on voters who can go either way.",
+    "Democracy gives disputes a peaceful path, so losers accept results and try again next time."
+  ]
+}, {
+  "lkp1": [
+    "前のしくみでは選挙人団が大統領を選び、軍人の支配が続いた。だから人々は直接選挙を求めた。",
+    "任期をのばした大統領の長い支配のあと、1987年の憲法は5年1期だけにした。",
+    "1期だけだと任期の終わりに大統領が弱くなりやすいので、改革案は再選か権力の分担をめざす。"
+  ],
+  "lkp2": [
+    "韓国の大統領制は1人に両方の役割をあたえるので、大統領は国と内閣の両方を率いる。",
+    "憲法は首相の任命に国会の同意を求め、大統領の力をおさえる。",
+    "再選がないので、任期の終わりが近づくと大統領の影響力が弱まる。"
+  ],
+  "lkp3": [
+    "韓国の一院制の国会には300人の議員がいる。",
+    "2024年、254人が小選挙区で、46人が政党の名簿から選ばれた。",
+    "この法律は法案を急ぐのに5分の3の賛成を求めるので、少数派を守るとも、動きを止めるとも言える。"
+  ],
+  "lkp4": [
+    "9人のうち3人を大統領、3人を国会、3人を大法院長が選ぶ。",
+    "9人中6人を求めることで、大きな決定がわずかな多数でなく広い合意で行われる。",
+    "裁判所は大統領の罷免や政治に大きく効く法律を決めるので、民主主義との緊張があると批判される。"
+  ],
+  "lkp5": [
+    "韓国は2019年に選挙権を19歳から18歳に下げ、2020年の選挙で初めて使った。",
+    "独立した委員会が選挙を行い、政府や政党の支配から守る。",
+    "この禁止は、反論の時間がない直前の世論調査で有権者が動かされるのを防ぐため。"
+  ],
+  "lkp6": [
+    "共に民主党は主な進歩派の政党で、韓国の二大政党の左側にある。",
+    "南東の嶺南地方は長く保守を支え、南西は進歩を支えてきた。",
+    "2つの大きな政党はわかりやすい選択をくれるが、政治を2つの陣営の争いにもしうる。"
+  ],
+  "lkp7": [
+    "何十年も、有権者は地域への忠誠、特に嶺南と湖南の分かれに従ってきた。",
+    "若い男性は兵役に行き女性は行かないので、公平をめぐる議論が男女で票を分ける。",
+    "ネットの場は怒りにむくい、政党はそれで有権者を動かすことがあり、溝が広がる。"
+  ],
+  "lkp8": [
+    "1995年から、韓国は4年ごとに1日で地方選挙を行う。",
+    "教育は政治的に中立であるべきなので、教育監は政党に入らずに立候補する。",
+    null
+  ],
+  "lkp9": [
+    "憲法は大統領の弾劾に国会の3分の2を求め、高いハードル。",
+    "弾劾のあと裁判所が審理し、9人中6人が同意すると罷免される。",
+    "憲法は60日以内の新しい選挙を求め、国が長く大統領なしにならないようにする。"
+  ],
+  "lkp10": [
+    "2024年12月3日、大統領は非常戒厳を宣布した。1980年以来初めて。",
+    "憲法は過半数が求めれば戒厳を解除しなければならないとし、190人が解除に賛成した。",
+    "裁判所は全員一致で、宣布は憲法にそむくとして、大統領をやめさせた。"
+  ],
+  "lkp11": [
+    "1960年4月、不正選挙に反対する学生の抗議で、李承晩が辞任した。",
+    "平和なろうそく集会は、2017年の朴槿恵大統領の弾劾と罷免につながった。",
+    "大きな群衆は、裁判や議論を通すべき決定を押すことがあり、歩み寄りを弱めうる。"
+  ],
+  "lkp12": [
+    "1953年の休戦協定で戦いは止まったが平和条約はなく、戦争状態が残る。",
+    "2023年末から2024年に、金正恩は韓国を敵対する国と呼び、統一を公式の目標から外した。",
+    "これまでの関与と圧力の政策はどちらも成果と限界があり、どちらがよいか議論が続く。"
+  ],
+  "lkp13": [
+    "本文では、同盟のもとで約2万8,500人の米軍が韓国にいる。",
+    "中国はTHAADのレーダーを脅威と見て、非公式の経済の制限で韓国に圧力をかけた。",
+    "韓国は安全保障でアメリカに、貿易で中国にたよるので、選択には損得の両面がある。"
+  ],
+  "lkp14": [
+    "ネットのチャンネルとアルゴリズムは、すでに同意していることを見せ、分断を深める。",
+    "党の支持者はめったに変えないので、接戦はどちらにも動く有権者で決まる。",
+    "民主主義はあらそいに平和な道をあたえ、負けた側も結果を受け入れて次をめざす。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('jpn215', '2027-01', {
+  "ljg1": [
+    null,
+    "The 1947 constitution rests on three principles: popular sovereignty, basic human rights and pacifism.",
+    "Amendment needs two-thirds of both houses and a referendum, and that bar has never been met since 1947."
+  ],
+  "ljg2": [
+    "The postwar constitution moved sovereignty to the people, leaving the emperor a symbolic role without political power.",
+    "The Imperial House Law had no rule for abdication, so a one-time law in 2017 allowed Emperor Akihito to step down.",
+    "The Imperial House Law allows only men in the male line to reign, and few heirs remain, so reform is debated."
+  ],
+  "ljg3": [
+    "Article 9 renounces war as a sovereign right and says land, sea and air forces will not be maintained.",
+    null,
+    "The 2015 laws let Japan use force to defend an ally only when Japan's own survival is threatened."
+  ],
+  "ljg4": [
+    "The House has 465 seats: 289 from single-member districts and 176 from regional party lists.",
+    "The prime minister can dissolve the lower house and call an election; the upper house cannot be dissolved.",
+    "When one party controls the lower house and another the upper house, bills can stall, so it is called \"twisted\"."
+  ],
+  "ljg5": [
+    "Under the parliamentary system, the Diet votes for the prime minister, and the lower house decides if they disagree.",
+    "Article 69 says the cabinet must resign within ten days unless the house is dissolved.",
+    "In October 2025, Sanae Takaichi became the first woman to serve as Japan's prime minister."
+  ],
+  "ljg6": [
+    "Most national ministries are located in Kasumigaseki, Tokyo, so the name stands for the bureaucracy.",
+    "The bureau centralized personnel decisions for top officials in the prime minister's office.",
+    "If careers depend on the prime minister's office, officials may avoid advice that leaders do not want to hear."
+  ],
+  "ljg7": [
+    "Districts with fewer voters elect the same number of members, so each rural vote has more weight.",
+    "The court said large gaps violate equality but did not cancel elections, calling it \"a state of unconstitutionality\".",
+    "Equalizing districts moves seats to cities, so rural areas worry their needs will get less attention."
+  ],
+  "ljg8": [
+    "Japan lowered the voting age from 20 to 18 in 2016.",
+    "The mixed system has two parts, so voters write one candidate's name and one party's name.",
+    "Candidates can run in both a district and on the party list, so a close loser may still win a list seat."
+  ],
+  "ljg9": [
+    null,
+    "After the funding scandal, Komeito left the LDP coalition, and the LDP formed a new partnership with Ishin.",
+    "The text says the LDP won 316 of 465 seats in the February 2026 election, a large majority."
+  ],
+  "ljg10": [
+    "Turnout in the 2024 lower house election was about 54 percent, one of the lowest in postwar history.",
+    "Older people vote in much higher numbers, so their concerns carry more weight with politicians.",
+    "Online voting may be hacked, and it is harder to make sure no one pressures a voter at home."
+  ],
+  "ljg11": [
+    "Factions kept money from fundraising party tickets off the record, creating hidden political funds.",
+    "After the scandal, most factions announced they would dissolve to restore trust.",
+    "Critics argue corporate money gives companies too much influence, so they want stricter rules or a ban."
+  ],
+  "ljg12": [
+    "Japan has a dual system: residents elect both their governor and their local assembly directly.",
+    "The Local Autonomy Act lets residents start direct demands with enough signatures.",
+    "Shrinking towns may lack staff and money, so more duties could be hard to carry out alone."
+  ],
+  "ljg13": [
+    "Article 96 requires two-thirds of all members in each house to propose an amendment.",
+    "Article 96 then requires a majority in a national referendum before the change takes effect.",
+    "Opponents fear that rewriting Article 9 would open the door to wider military action abroad."
+  ],
+  "ljg14": [
+    null,
+    "Okinawa is about 0.6 percent of Japan's land but hosts about 70 percent of US-only facilities.",
+    "The bases matter for security, burden residents with noise and accidents, and also bring jobs and money."
+  ]
+}, {
+  "ljg1": [
+    null,
+    "1947年の憲法は、国民主権・基本的人権の尊重・平和主義の3つを柱にする。",
+    "改正には両院の3分の2と国民投票が要り、1947年から一度もその条件が満たされていない。"
+  ],
+  "ljg2": [
+    "戦後の憲法は主権を国民に移し、天皇には政治の力のない象徴の役割を残した。",
+    "皇室典範には退位のきまりがなかったので、2017年の一度だけの法律で明仁天皇の退位を認めた。",
+    "皇室典範は男系の男子だけに皇位を認め、継ぐ人が少ないので、改正が議論されている。"
+  ],
+  "ljg3": [
+    "9条は国の権利としての戦争をすて、陸海空の軍を持たないと定める。",
+    null,
+    "2015年の法律は、日本の存立がおびやかされるときだけ、同盟国を守るために力を使えるようにした。"
+  ],
+  "ljg4": [
+    "衆議院は465議席で、小選挙区289と、地域ごとの比例代表176。",
+    "首相は衆議院を解散して選挙ができる。参議院は解散できない。",
+    "衆議院と参議院で多数の政党がちがうと法案が止まりやすいので、「ねじれ」と呼ぶ。"
+  ],
+  "ljg5": [
+    "議院内閣制では国会が首相を選び、両院が分かれたら衆議院が決める。",
+    "69条は、衆議院が解散されないかぎり、内閣は10日以内に総辞職しなければならないとする。",
+    "2025年10月、高市早苗が日本ではじめての女性の首相になった。"
+  ],
+  "ljg6": [
+    "国の省庁の多くが東京の霞が関にあるので、その名前が官僚を指す。",
+    "この人事局は、幹部の人事を首相の官邸に集めた。",
+    "出世が官邸しだいなら、官僚は指導者が聞きたくない助言を避けるかもしれない。"
+  ],
+  "ljg7": [
+    "有権者の少ない選挙区でも同じ数の議員を選ぶので、いなかの1票の重みが大きくなる。",
+    "裁判所は大きな差は平等にそむくとしたが、選挙は無効にせず、「違憲状態」と呼んだ。",
+    "選挙区をならすと議席が都市へ移るので、いなかは自分たちの必要が後回しになると心配する。"
+  ],
+  "ljg8": [
+    "日本は2016年に選挙権を20歳から18歳に下げた。",
+    "混合のしくみは2つの部分があるので、候補1人の名前と政党1つの名前を書く。",
+    "候補は選挙区と名簿の両方に出られるので、接戦で負けても比例で当選することがある。"
+  ],
+  "ljg9": [
+    null,
+    "政治資金の問題のあと、公明党は自民党との連立をはなれ、自民党は維新と新しく組んだ。",
+    "本文では、2026年2月の選挙で自民党は465のうち316議席をとり、大きな多数を得た。"
+  ],
+  "ljg10": [
+    "2024年の衆議院選挙の投票率は約54％で、戦後でも低いほう。",
+    "年上の人はずっと多く投票するので、その関心が政治家にとって重くなる。",
+    "ネット投票はハッキングされるおそれがあり、家でだれかが投票をおしつけないか確かめにくい。"
+  ],
+  "ljg11": [
+    "派閥はパーティー券の収入を記録せず、かくれた政治資金を作っていた。",
+    "問題のあと、多くの派閥は信頼を取りもどすため解散を発表した。",
+    "企業のお金は会社に大きすぎる影響力をあたえると考え、きびしいきまりや禁止を求める人がいる。"
+  ],
+  "ljg12": [
+    "日本は二元代表制で、住む人が知事と地方議会の両方を直接選ぶ。",
+    "地方自治法は、十分な署名があれば住む人が直接請求できるようにしている。",
+    "人口の減る町は人やお金が足りないので、ひとりで多くの仕事をするのはむずかしいかもしれない。"
+  ],
+  "ljg13": [
+    "96条は、改正の発議にそれぞれの院の全議員の3分の2を求める。",
+    "96条は、変更が効く前に国民投票での過半数も求める。",
+    "反対する人は、9条を書きかえると、海外でのより広い軍の活動に道を開くと心配する。"
+  ],
+  "ljg14": [
+    null,
+    "沖縄は日本の土地の約0.6％なのに、米軍専用の施設の約70％がある。",
+    "基地は安全保障に大事で、住む人に騒音や事故の負担をかけ、仕事とお金ももたらす。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('chn215', '2027-01', {
+  "lcp1": [
+    null,
+    "The 2018 amendment added that party leadership is the defining feature of socialism with Chinese characteristics.",
+    "Without a two-term limit, one leader can stay longer, which brings stability but fewer limits on power."
+  ],
+  "lcp2": [
+    "The NPC holds one plenary session each year, in March, while its Standing Committee works between sessions.",
+    "Direct elections stop at the county level; each congress then elects the next level up to the national one.",
+    "The NPC and the CPPCC meet at the same time in March, so they are called the \"two sessions\"."
+  ],
+  "lcp3": [
+    "The State Council is China's cabinet, and the premier heads it.",
+    "Beijing, Shanghai, Tianjin and Chongqing report directly to the central government, not to a province.",
+    "Policies are often tried in pilot areas, like special economic zones, and expanded if they work."
+  ],
+  "lcp4": [
+    "The party reported over 100 million members, making it one of the largest political parties in the world.",
+    "Since 2012 the Standing Committee, the top decision body, has had seven members.",
+    "The party's leading role is written into the constitution, so no opposition party can legally take power."
+  ],
+  "lcp5": [
+    "Sun Yat-sen designed a five-branch government, adding examination and control branches to the usual three.",
+    "The Examination Yuan runs civil service exams so officials are chosen by merit.",
+    "Rather than rewriting the old text, Taiwan added articles that apply to the area it actually governs."
+  ],
+  "lcp6": [
+    null,
+    "A referendum needs yes votes from a quarter of all voters, and this one fell short of that number.",
+    "Voters must vote where their household is registered, so many travel home."
+  ],
+  "lcp7": [
+    "Taiwan's Legislative Yuan has 113 members, elected for four-year terms.",
+    "In the 2025 recall votes, every attempt to remove KMT lawmakers failed to pass.",
+    "Recall lets voters act directly, but using it right after an election can look like redoing the vote."
+  ],
+  "lcp8": [
+    null,
+    "In 2000, Chen Shui-bian of the DPP won, ending more than 50 years of KMT rule peacefully.",
+    "Under martial law (1949–1987), thousands were jailed or killed for political reasons in the \"White Terror\"."
+  ],
+  "lcp9": [
+    null,
+    "The Basic Law, in effect since 1997, sets out \"one country, two systems\" for Hong Kong.",
+    "The Basic Law gives the final power of interpretation to the NPC Standing Committee in Beijing."
+  ],
+  "lcp10": [
+    null,
+    "The 2021 changes expanded the council to 90 seats but cut directly elected seats to 20.",
+    "Supporters point to calm after 2019, while critics point to arrests and fewer choices for voters."
+  ],
+  "lcp11": [
+    null,
+    "GRCs ensure minority representation in parliament, since each team must include a minority candidate.",
+    "The People's Action Party has won every general election since 1959, and won 87 seats in 2025."
+  ],
+  "lcp12": [
+    "Singapore pays officials well and enforces strict laws, ranking near the top for low corruption.",
+    "Speakers' Corner in Hong Lim Park is the only place where outdoor protests are allowed without a permit.",
+    "Without a free press and opposition, people cannot fully check the officials who run anti-corruption campaigns."
+  ],
+  "lcp13": [
+    "Beijing sees Taiwan as part of China and treats unification as a core goal.",
+    "The KMT accepts \"one China\" but says each side can interpret what that China means.",
+    "Long-running surveys show most people in Taiwan prefer some form of the status quo over quick change."
+  ],
+  "lcp14": [
+    "Taiwan has seen several changes of ruling party through elections since 2000.",
+    "If voters can remove leaders peacefully, power is accountable; this question shows a key difference between systems.",
+    "People weigh values differently, so the same system can look good or bad depending on what matters most."
+  ]
+}, {
+  "lcp1": [
+    null,
+    "2018年の改正で、党の指導が中国の特色ある社会主義の本質的な特徴だと書き加えられた。",
+    "2期の上限がなくなると、1人の指導者が長くとどまれ、安定するが、権力へのおさえは減る。"
+  ],
+  "lcp2": [
+    "全人代は毎年3月に1回全体会議を開き、そのあいだは常務委員会が働く。",
+    "直接選挙は県の段階まで。そこから各大会が上の段階を選び、全国の大会まで続く。",
+    "全人代と政協は3月に同じ時期に開くので、「両会」と呼ばれる。"
+  ],
+  "lcp3": [
+    "国務院は中国の内閣で、総理がその長。",
+    "北京・上海・天津・重慶は省ではなく中央政府の直轄。",
+    "政策は経済特区のような試験の地域でまず試され、うまくいけば広げられる。"
+  ],
+  "lcp4": [
+    "党は1億人をこえる党員を報告し、世界でも最大級の政党。",
+    "2012年から、最高の決定機関である常務委員会は7人。",
+    "党の指導は憲法に書かれているので、どの野党も法的に権力をとれない。"
+  ],
+  "lcp5": [
+    "孫文はふつうの3つに試験と監察を足した、5つの院の政府を考えた。",
+    "考試院は公務員の試験を行い、役人を実力で選ぶ。",
+    "古い本文を書きかえるかわりに、台湾は実際に治める地域に当てはまる条文を足した。"
+  ],
+  "lcp6": [
+    null,
+    "国民投票は全有権者の4分の1の賛成票が要り、この投票はその数に届かなかった。",
+    "有権者は戸籍のある所で投票しなければならないので、多くが故郷へ帰る。"
+  ],
+  "lcp7": [
+    "台湾の立法院は113人で、任期は4年。",
+    "2025年のリコール投票では、国民党の議員をやめさせる試みがすべて成立しなかった。",
+    "リコールは有権者が直接動けるが、選挙の直後に使うと選挙のやり直しに見えることもある。"
+  ],
+  "lcp8": [
+    null,
+    "2000年、民進党の陳水扁が勝ち、50年をこえる国民党の支配が平和に終わった。",
+    "戒厳令のもと（1949〜1987年）、何千人もが政治の理由で投獄・処刑された。これが「白色テロ」。"
+  ],
+  "lcp9": [
+    null,
+    "1997年から効く基本法は、香港の「一国二制度」を定める。",
+    "基本法は、最終的な解釈の権限を北京の全人代常務委員会にあたえる。"
+  ],
+  "lcp10": [
+    null,
+    "2021年の変更で議会は90議席に広がったが、直接選挙の議席は20に減った。",
+    "支持する人は2019年のあとの落ち着きを、批判する人は逮捕と有権者の選択の減少を指す。"
+  ],
+  "lcp11": [
+    null,
+    "集団選挙区では各チームに少数派の候補が要るので、議会に少数派の代表が入る。",
+    "人民行動党は1959年からすべての総選挙で勝ち、2025年も87議席をとった。"
+  ],
+  "lcp12": [
+    "シンガポールは役人に高い給料を払い、きびしい法律を守らせるので、腐敗の少なさで上位にいる。",
+    "ホンリム公園のスピーカーズ・コーナーだけが、許可なしに外で抗議できる場所。",
+    "自由な報道と野党がないと、腐敗退治を行う役人を人々が十分に確かめられない。"
+  ],
+  "lcp13": [
+    "北京は台湾を中国の一部と見て、統一を大事な目標とする。",
+    "国民党は「一つの中国」を認めるが、その中身はそれぞれが解釈できるとする。",
+    "長く続く調査では、台湾の多くの人は急な変化よりも何らかの現状維持を好む。"
+  ],
+  "lcp14": [
+    "台湾は2000年から、選挙で何度も政権交代をしてきた。",
+    "有権者が指導者を平和に代えられるなら、権力は責任を問われる。この問いはしくみの大きなちがいを示す。",
+    "人は価値の重みづけがちがうので、同じしくみでも何を大事にするかで良くも悪くも見える。"
+  ]
+});
