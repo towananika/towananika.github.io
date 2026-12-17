@@ -12,7 +12,7 @@
    app.js には twApi() の窓口と小さな呼び口だけ（計画 02）。 */
 (() => {
   // 別の問いの置き場 data/rq/<科目>.js は、要るときだけ読む（全部で数MBになるので、最初には読まない）
-  const HAS = new Set(['la101', 'la105', 'la110', 'psy101', 'eco101', 'sci101']);
+  const HAS = new Set(['la101', 'la105', 'la110', 'psy101', 'eco101', 'sci101', 'his101', 'lin110', 'eco120']);
   let SID = null; const got = {};
   const sidOf = uid => {
     if (!SID) { SID = {}; Object.values(window.LANG_PACKS || {}).forEach(p => (p.levels || []).forEach(l => (l.subjects || []).forEach(s => ((s && s.units) || []).forEach(u => { if (u && !SID[u.id]) SID[u.id] = s.id; })))); }
