@@ -917,3 +917,229 @@ TW_EDR('las240', '2027-04', {
     0: ["日本の学校給食のはじめの目的は？","貧しい家の子どもに食べさせること",["豊かな子どもに食事の作法を教えること","地元の農産物を親たちに売ること","先生が生徒といっしょに食べること"],"ある学校が貧しい子どもに無料で食事を出したのが始まり。戦後に広がり、教育の一部になった。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las240', '2027-04', {
+  "las240u1": { q: {
+    0: "It had no effect on the body at all, because people kept eating the same amount of raw food as before",
+    1: "The study found no effect on the body at all, since raw food gives exactly the same energy as cooked food in every case, so eating raw is completely safe",
+    2: "Whether chimpanzees chew their food or swallow it whole",
+    3: "It removes all of the calories, so the gut has much less work left to do later",
+    4: "Both chew for about the same time each day, since their teeth are almost the same size"
+  }, x: {
+    0: "It had no effect on the human body, because people used fire only to keep warm at night and to scare away wild animals",
+    2: "Neither of them wrote about food or cooking at all, so the museum should not compare them, since one was a philosopher and the other studies only apes"
+  } },
+  "las240u2": { q: {
+    1: "Add more salt to the dessert so that the tongue can find the fruit taste more easily and clearly, without needing any extra sugar at all",
+    2: "Only for children, whose tongues still have separate taste zones",
+    3: "A cold damages the taste buds on the tongue for several weeks or even months",
+    4: "An old Chinese cookbook that divided the tongue into five regions for five tastes"
+  }, x: {
+    1: "Only the nose can taste food, while the mouth just helps with chewing and with swallowing"
+  } },
+  "las240u3": { q: {
+    0: "Chilies are always warm when they are picked fresh from the plant in the sun",
+    1: "Birds have no tongues, so they cannot feel any kind of taste at all",
+    2: "Hot tea, because heat washes the chili away faster",
+    3: "To attract mammals that will carry its seeds far away",
+    4: "Count the seeds in each bottle carefully, because more seeds always means a hotter sauce for every type of chili pepper that is used"
+  }, x: {
+    0: "Through the eyes, which see the flame first and then tell the brain to move the foot away",
+    1: "The sweet taste receptor, which is found all over the tongue and makes gum feel fresh"
+  } },
+  "las240u4": { q: {
+    0: "Bread rises because of heat alone, and microbes have nothing to do with it at all",
+    1: "Only bread and cakes in Western bakeries",
+    2: "It removed all the calories from food, so people could eat much less and still survive",
+    4: "Add salt so that the starch dissolves directly into alcohol, without needing any sugar at all in between"
+  }, x: {
+    0: "He had retired from teaching at the university, and brewing beer at home was simply his favorite hobby during many quiet years in the country",
+    1: "They turn alcohol back into sugar whenever the air is cold, and they need a great deal of fresh oxygen to stay alive in the closed glass jar"
+  } },
+  "las240u5": { q: {
+    0: "Humans never digested milk at any age, even as small babies",
+    1: "People ate less meat and needed another source of protein from plants and grains",
+    3: "Coffee is the only cause of the pain, and milk never matters at all, since the human body digests milk easily at every age and in every country",
+    4: "Early chopsticks made of clay and of animal bone, for eating"
+  }, x: {
+    0: "In Britain after the year 1500, when cows were first brought to the islands by farmers who came from France",
+    1: "The study proved the vitamin D explanation completely, showing that northern people needed milk because their long winters were so dark"
+  } },
+  "las240u6": { q: {
+    0: "Dirt is always full of germs that can make all of us very sick",
+    1: "Pigs were far too expensive for ordinary families to raise and to eat very often",
+    2: "They make food cheaper and easier to buy for everyone in the group, rich or poor.",
+    3: "Clean, because chewing the cud is enough by itself to make any land animal fit to eat",
+    4: "They were poisonous when eaten raw in large amounts by anyone at all"
+  }, x: {
+    0: "Beans and lentils, which were eaten only by servants",
+    1: "They had no religious meaning at all, and the rules were made only because pigs carried disease in the very hot weather of the region"
+  } },
+  "las240u7": { q: {
+    0: "Everything had to be cooked as a soup or a stew so that it could be eaten easily with a spoon",
+    2: "Manners never change from one century to the next, so table rules are the same everywhere"
+  }, x: {
+    1: "Medieval people always ate alone in their own rooms, so manners at the table did not matter to anyone at that time in history"
+  } },
+  "las240u8": { q: {
+    1: "Give the students an entrance exam about the school lunch menus for the whole of the school year",
+    2: "The referendum was never held, because the courts stopped it before the vote",
+    3: "Curry rice with a big glass of cold milk",
+    4: "Shops near the schools asked for it, because they wanted to sell more food to the city"
+  }, x: {
+    0: "Children were fed only on holidays and festival days, and their families paid the full cost of each meal in advance to the city",
+    1: "Paris children cooked their own lunches at school, so every child learned to make healthy food for the family"
+  } },
+  "las240u9": { q: {
+    0: "Nobody died in the famine, because the government gave food to every family in time",
+    1: "Too many people for the land to feed, so the whole region simply ran out of rice that year",
+    2: "They ban all food imports to protect their own farmers from low foreign prices and competition",
+    4: "Aid agencies stopped helping hungry people and left all the work to markets"
+  }, x: {
+    0: "The Bengal famine of 1943, because India was a democracy with a free press that criticized the government too harshly to let it act at all",
+    1: "It praises the landlords of Ireland for finding a clever new way to feed the poor, and Swift sincerely hoped that Parliament would make his plan into law that year"
+  } },
+  "las240u10": { x: {
+    0: "No extra land at all, because farmers would simply have worked longer and harder on the same fields",
+    1: "A cure for the potato blight that had destroyed many crops in Ireland"
+  } },
+  "las240u11": { q: {
+    1: "People refused to eat the food and lost weight very quickly",
+    2: "It used no real food at all, only special drinks and pills",
+    4: "By color, price and the brand name printed on the box"
+  }, x: {
+    0: "Fermenting milk with bacteria to make yogurt or cheese at home, and drying fruit slowly in the sun so that it keeps longer through the cold winter months of the year",
+    1: "Pure sea salt from the coast, mixed into the dough"
+  } },
+  "las240u12": { q: {
+    2: "Only restaurants pay a fee, while homes throw food away for free",
+    4: "Stop selling meat and dairy products in every shop"
+  }, x: {
+    0: "Less than 1 kg everywhere in the world, because almost all of the food that is bought is eaten in the end by someone",
+    1: "They are always given to food banks so that poor families nearby can cook and eat them at home"
+  } },
+  "las240u13": { q: {
+    1: "Peas and beans from farms"
+  }, x: {
+    1: "Packaging is the biggest part of every food's emissions, so the best advice is to buy food without plastic and to keep eating the local beef burgers exactly as planned"
+  } },
+  "las240u14": { q: {
+    0: "A rice field that a family owns together with friends.",
+    1: "Eating alone always causes illness, so people should never eat by themselves at all, even once",
+    2: "It did not ask the people anything about their meals or their eating at all",
+    4: "Monks eating their meals without any garlic or green onions"
+  }, x: {
+    0: "Because he wanted to eat much less than the others at the table, and separate portions would show everyone exactly how little he really ate",
+    1: "It had no social meaning at all in ancient times, and people ate together only because there was one fire",
+    2: "Keep the dining room as cold as possible so that all of the guests stay wide awake all night"
+  } }
+}, {
+  "las240u1": { q: {
+    0: "かむ時間をずっと長くしたので、あごと歯がどんどん大きく強くなり、脳はそのぶん小さくなった",
+    1: "研究で長く生食を続けた人は、みんなすぐに太って体重がふえたので、生のものだけを食べると太りすぎになるという注意がいちばん大事になる",
+    3: "熱がたんぱく質をすべて糖に変えて、そのまま血に入れるようにするから",
+    4: "どちらも1日にほとんど同じ時間かむ。歯の大きさがほぼ同じだから"
+  }, x: {
+    0: "人の体には何の影響もなかった。火は夜にあたたまるためと、けものを追いはらうためだけに使われたから",
+    2: "二人とも食べものや料理についてはまったく書いていないので、博物館はこの二人をくらべるべきではなく、別の人の本を使ったほうがよい"
+  } },
+  "las240u2": { q: {
+    0: "目が色と形を見て、ほとんどすべての区別をしているから",
+    1: "舌が果物の味をもっと見つけやすくなるように、デザートに塩を少しずつ、たくさん足していく",
+    2: "子どものときだけ正しく、大人になると舌の地図はだんだん消えてしまう",
+    3: "かぜのウイルスが、舌の上の味蕾を直接いためてしまうから",
+    4: "最新の脳の画像研究で、舌の場所ごとに別の脳の部分が働くことがはっきりとわかった"
+  }, x: {
+    0: "砂糖と塩、それに冷たい水とあたたかいお湯",
+    1: "鼻だけが食べものを味わうことができ、口はかむためだけにある"
+  } },
+  "las240u3": { q: {
+    0: "舌に、辛味だけを感じるとくべつな味蕾がたくさんならんでいて、それが熱を感じるから",
+    1: "鳥には舌がまったくないので、どんな味も何ひとつ感じないから",
+    2: "熱いお茶。お茶の熱でトウガラシが流れていくから",
+    4: "びんの中の種の数をひとつずつていねいに数える。種がたくさん入っているソースほど、いつもかならず辛くなるから"
+  }, x: {
+    0: "血が足から熱を頭までいっしょに運んでいくと考えた",
+    1: "甘い味の受容体。舌のどこにでもあって、ガムをさわやかにするから"
+  } },
+  "las240u4": { q: {
+    0: "発酵は月の満ち欠けが起こすもので、微生物はまったく関係がない",
+    2: "発酵した食品は食べなくてもよいので、ほかの食べものを長く残せたから",
+    4: "でんぷんが糖になるように、むした米をいったんこおらせてから、時間をかけてゆっくりとかしていく"
+  }, x: {
+    0: "発酵が月の満ち欠けのせいだということを、ビールの実験を使って世界の学者にはっきり示したかったから",
+    1: "アルコールをまた糖にもどすことができることと、たくさんの新しい酸素がないと一日も生きていられないこと"
+  } },
+  "las240u5": { q: {
+    0: "だれでも一生のあいだ、乳をまったく問題なく、年をとってもいつまでも消化できる",
+    1: "人がそのころ肉を食べなくなって、ほかの食べものが必要になったから",
+    3: "原因はコーヒーだけで、牛乳は関係ない。牛乳はどの年でも体がかんたんに消化できるので、チーズとのちがいも意味がない",
+    4: "土と動物の骨でできた、とても古い初期の箸"
+  }, x: {
+    0: "1500年よりあとのイギリスで、フランスから牛がはじめて運ばれてきたときに、その農民たちのあいだで",
+    1: "研究はビタミンDの説明を完全に証明した。北の人は冬が暗いので、乳を消化できる人だけが生きのこったとはっきり示した"
+  } },
+  "las240u6": { q: {
+    1: "豚はとても高すぎて、ふつうの家族には買うことができなかったから",
+    2: "食べものを安くして、みんなが手に入りやすくする",
+    3: "食べてよい。反すうさえすれば、ひづめの形はまったく関係なく、それだけで十分だから",
+    4: "においの強い野菜は、寺で毎日買うには高すぎたから"
+  }, x: {
+    0: "豆とレンズ豆、それに米と麦で作ったパン",
+    1: "宗教の意味はまったくなく、暑い国では豚が病気を運ぶので、そのために禁じただけだった"
+  } },
+  "las240u7": { q: {
+    2: "作法は決して変わらず、どの時代のどの国でもまったく同じままだったということ"
+  }, x: {
+    1: "テーブルマナーは中世からまったく変わっていないので、今の作法もそのころの作法とまったく同じだということになる"
+  } },
+  "las240u8": { q: {
+    2: "学校給食がすべて止まり、子どもは家から弁当を持ってくるようになった",
+    3: "パンと牛乳、それにいちごジャム",
+    4: "学校の近くの店が、もっとたくさんの食べものを売りたいと、市にくりかえしたのんだから"
+  }, x: {
+    0: "休みの日と祭りの日だけ食事を出し、その費用は子どもの家族が前もってすべてはらうしくみだった",
+    1: "パリは食堂の費用があまりに高すぎたので、学校の食堂をたった数年でとじてしまったということ"
+  } },
+  "las240u9": { q: {
+    0: "政府がすぐに食料を配ったので、ベンガルではだれひとり亡くならなかった",
+    1: "国全体の食料の総量が大きくへって、近くの市場の米もすべてなくなってしまったから",
+    2: "自分の国の農家を守るために、外国からの安い食料の輸入を法律ですべて禁じる",
+    4: "援助は民主主義の国にだけ行き、ほかの国にはまったく送らないようになった"
+  }, x: {
+    0: "ノルウェーの飢饉。新聞が政府をあまりにきびしく批判しすぎたので、政府が政策を直すことができなかったから",
+    1: "栄養の科学の報告で、スウィフトは本気で、赤ちゃんを売れば貧しい家族がお金と食べものを両方とも得られると、ていねいに計算している"
+  } },
+  "las240u10": { x: {
+    0: "まったく必要なかった。農民が同じ畑でもっと長い時間働けば、それでよかったから"
+  } },
+  "las240u11": { q: {
+    0: "色と形、それにお店の値段",
+    1: "少なく食べて、2週間でかなりやせていった",
+    4: "色と値段と、箱にのっている会社の名前やマーク"
+  }, x: {
+    0: "野菜に塩だけを足して、家でそのままつけものにするような、昔からある方法と、どこの家の台所にでもあるふつうの材料",
+    1: "純粋な海の塩。遠い海辺から運ばれてきて、パンの生地にたくさん混ぜこまれる"
+  } },
+  "las240u12": { q: {
+    2: "どの家も、捨てる量にはまったく関係なく、全員がまったく同じ料金",
+    4: "肉と乳製品を売ることを、すべて完全にやめる"
+  }, x: {
+    0: "どこでもほぼ同じで、1人1年に約50キロずつ、世界のどの地域でもだいたい同じくらいの量の食べものを捨てている",
+    1: "ほかの国に輸出されて、そこの市場でふつうの値段で売られている"
+  } },
+  "las240u13": { q: {
+    4: "運ぶ距離の長さだけが、農場どうしの大きな差を生んでいた"
+  }, x: {
+    1: "地元で買うことがいちばん大切なので、その計画は完ぺき。牛肉のハンバーガーも地元の店で買えば、排出はほとんどなくなるので変えなくてよい"
+  } },
+  "las240u14": { q: {
+    0: "家族みんなでいっしょにもつ田んぼのこと",
+    1: "食事は人と人の関係とは、まったく何も結びつかないことがはっきりわかった",
+    4: "学校で給食を配る係をする、当番の生徒のこと"
+  }, x: {
+    0: "別の取り分を出すと、料理にお金がずっと多くかかってしまうので、主人がとてもこまるから。ハギアスはお金のむだを何よりもきらい、いつも客に節約をすすめていた",
+    1: "客を主人の敵にして、食事のあいだにたがいにはげしく争い合うようにさせた"
+  } }
+});

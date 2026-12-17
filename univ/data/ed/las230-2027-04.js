@@ -925,3 +925,216 @@ TW_EDR('las230', '2027-04', {
     0: ["ジェントリフィケーションとは？","豊かな人が移り住み、家賃が上がって、もとの住民が出ていくこと",["市が、所得の低い家族のために新しい公営住宅を建てること","古い地区をこわして、高速道路や大きな店をつくること","新しくできた工場のまわりで、農村が少しずつ小さな町に育っていくこと"],"中流の人が労働者の地区に移って家を直し、家賃が上がって、もとの住民の多くが出ていくことを言う。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las230', '2027-04', {
+  "las230u1": { q: {
+    1: "A city always has fewer competitors to worry about, because most game studios prefer to work in quiet small towns where rent is cheap",
+    2: "Factories in those towns polluted the air with smoke, so everyone could smell what was made there"
+  } },
+  "las230u2": { q: {
+    0: "They fall by about half, because there are too many people to share them",
+    1: "They do not change at all, because a bigger city uses the same roads as before",
+    2: "Cities should stay small, so that neither the good nor the bad effects can grow at all",
+    3: "About 30 billion dollars, a little less than the first city"
+  }, x: {
+    0: "All prices are lower in cities, so people can buy more with the same money, and that is the only reason why they feel richer",
+    1: "Workers in the city would save more money than those in the country, because city wages are always much higher"
+  } },
+  "las230u3": { q: {
+    0: "Trains always go at exactly 60 kilometers an hour in every country",
+    2: "Both are built by the same large company, so their prices always move together in every city",
+    3: "Nobody will change where they live, so the city will stay exactly the same size",
+    4: "Japan, then Spain"
+  }, x: {
+    0: "They should all buy horses instead, because horses are faster than streetcars and cost much less to keep and feed in the city every day",
+    1: "Trains in his day were slower than walking, so people always arrived later by rail"
+  } },
+  "las230u4": { q: {
+    0: "The road was closed for long repairs and was never opened again to any traffic",
+    2: "Only large trucks used the new lanes, while cars stayed in the old ones",
+    3: "Fewer people lived in the region after the bridge opened, so the new lanes were simply wasted",
+    4: "Traffic always doubles on all the nearby roads when one road is closed"
+  }, x: {
+    1: "All the new trips are made by trucks, which pay more taxes, so the benefits should really be counted even higher"
+  } },
+  "las230u5": { q: {
+    1: "It was cancelled after just one week because nearly everyone refused to pay the charge",
+    2: "It bans all cars from the center, so nobody can drive there at any time of day",
+    3: "They are far too expensive for most drivers"
+  }, x: {
+    0: "Traffic will vanish for the whole day, because drivers will stop using their cars completely after the charge begins",
+    1: "Because it waited 5 minutes in the queue, and every minute of waiting must be paid for by the driver who did the waiting"
+  } },
+  "las230u6": { q: {
+    0: "None at all in any city studied",
+    2: "Free parking on every street, paid for by the national government",
+    4: "They ban apartments in most areas of the city."
+  }, x: {
+    0: "Owning a car becomes illegal in the whole city, and every driver must sell their car within one year",
+    1: "Ban cars from the building completely, so that no family has to pay for parking spaces ever again"
+  } },
+  "las230u7": { q: {
+    0: "A hot spring in a city park where people go to relax in the winter",
+    2: "Removing all of the parks and trees in the whole area",
+    3: "It reflects all sunlight away during the day, so the air stays hot",
+    4: "Young athletes training outdoors in the sun"
+  }, x: {
+    0: "There was no difference at all between city and country, so the thermometers showed that London had exactly the same weather as the farms around it",
+    1: "Electricity use has no link at all to outdoor heat, so more air conditioning cannot change how warm the city gets"
+  } },
+  "las230u8": { q: {
+    0: "Underground trains that run on rails beneath the busiest streets in the town",
+    1: "Banning all buses from the city center and building only new subway lines there"
+  }, x: {
+    0: "Driving slowly and carefully to save fuel and keep the passengers comfortable, with every stop made exactly on time"
+  } },
+  "las230u9": { q: {
+    0: "It was never built at all, because the city ran out of money before the construction began",
+    2: "Korean towers had no elevators, so residents met and helped each other on the stairs"
+  }, x: {
+    0: "The tenants had far too much space and did not use any of it carefully",
+    1: "Profit from housing is always wrong, so all homes should be owned by the state and rented out at no cost to anyone"
+  } },
+  "las230u10": { q: {
+    0: "People simply prefer to pay more for their homes in big cities",
+    1: "It bans all apartments in every residential area across the entire country by law",
+    2: "Building more homes always raises rents, so cities should build fewer to keep prices low"
+  }, x: {
+    0: "Only Tokyo has land use zones, and the rest of the country has no rules at all about what can be built anywhere",
+    1: "Too many empty homes in the countryside, which the newspapers said should be torn down quickly to save money for the towns and their councils"
+  } },
+  "las230u11": { q: {
+    1: "Banned all cafés and restaurants from opening on its streets",
+    2: "Only homeowners are ever forced out, so tenants who rent never need to worry about rising prices or rents in their own area",
+    3: "Tourists who came only once to take some photos there",
+    4: "Raising rents faster so that new shops can open there sooner"
+  }, x: {
+    0: "Rents fall everywhere in the city, so workers can at last afford much better homes near their jobs and schools",
+    1: "They buy the alley together with all their savings and simply refuse to sell it"
+  } },
+  "las230u12": { q: {
+    1: "It is located in Mumbai, India, which is one of the largest and most crowded cities in the whole world, with many millions of residents living nearby"
+  }, x: {
+    1: "Slums have no crime at all, because the people who live there are too poor to own anything that is worth stealing"
+  } },
+  "las230u13": { q: {
+    1: "All rural towns would grow quickly as young people moved back from Tokyo",
+    2: "Closed all of its train lines and asked people to drive cars everywhere instead",
+    3: "They were far too new and modern for the city."
+  }, x: {
+    0: "Every county in the country grew faster than before, and no metropolitan area lost any people",
+    1: "Cities did not allow any newcomers to live inside their walls, so migrants stayed outside"
+  } },
+  "las230u14": { q: {
+    0: "Count how many cars pass through the square per hour on busy weekday mornings only",
+    2: "They ban all walking and force people to ride bikes everywhere that they go",
+    4: "A very tall apartment tower with shops on the ground floor below it"
+  }, x: {
+    0: "They closed the four roads to all traffic forever, so that no carts or carriages could ever cross the park at all"
+  } }
+}, {
+  "las230u1": { q: {
+    1: "都市のほうが競争相手がずっと少ないので、ほかの会社に客や人をとられる心配がなく、安心して仕事ができるから",
+    2: "工場のけむりが空気をよごして、何を作っているかがすぐにわかった"
+  }, x: {
+    0: "もう地元の店や市場はいらなくなり、人びとはみな遠くの町へ買い物に行くようになる"
+  } },
+  "las230u2": { q: {
+    1: "まったく変わらず、前とまったく同じ長さのままで足りる",
+    2: "大都市にはどんな問題もまったくないので、何もしないで、そのままどんどん大きくすればよい"
+  }, x: {
+    0: "都市ではすべての品物の値段がとても安いので、同じお金でも田舎よりずっとたくさん買えるから"
+  } },
+  "las230u3": { q: {
+    1: "都市がだんだん小さく、駅のまわりにまとまるようになった",
+    2: "住まいは移動とはまったく関係がなく、家賃の安さだけで住む場所が決まるから"
+  }, x: {
+    0: "工場はみな都心に移るべきで、働く人は工場のすぐとなりの長屋に住めばよいということ"
+  } },
+  "las230u4": { q: {
+    0: "広げた道がすぐに工事で閉じられ、車がまったく通れなくなった",
+    2: "新しい車線は、運転する人の量にまったく何の影響もあたえなかった",
+    3: "新しくつくった車線がせますぎて、大きなトラックやバスがうまく通れなかったから",
+    4: "交通の量はまったく変わらず、そのまま全部となりの道に残る"
+  }, x: {
+    1: "ふえた新しい移動はすべてトラックによるもので、トラックは税を多くはらうので、得はもっと大きいはずだから"
+  } },
+  "las230u5": { q: {
+    1: "反対があまりに多すぎて、始めてからたった1週間で中止された",
+    2: "料金で集めたお金を使って、いつも混んでいる道を、もっと広く大きくつくりなおすから",
+    3: "使う人にとって、道の料金が高すぎるから",
+    4: "道がすいている夜だけお金をとり、ラッシュの時間はただにする"
+  }, x: {
+    0: "一日じゅう交通がすっかり消えてしまい、都心にはもう朝も昼も夜もだれも車で来なくなってしまう",
+    1: "5分待ったから。待った時間のぶんだけ、その運転手がお金をはらうべきだというのが、課金のきまりだから"
+  } },
+  "las230u6": { q: {
+    2: "車は駅のまわりの、市が前もって決めた場所でだけ駐車すること",
+    4: "住む人にむりに新しい車を何台も買わせるから"
+  }, x: {
+    0: "車をもつことが市の中では違法になり、みんな1年以内に自分の車を売らなければならない",
+    1: "建物から車をすべてしめ出して、住む人がだれも駐車場を使えないようにしてしまう"
+  } },
+  "las230u7": { q: {
+    0: "都市の公園にある、冬に人があたたまりに出かける温泉",
+    2: "駐車場や道路をもっとたくさん増やす",
+    3: "水の蒸発で、まわりの空気をどんどん冷やしていくから",
+    4: "外で練習していた若い運動選手たちだった"
+  }, x: {
+    0: "都市と田舎の温度には差がまったくなく、ロンドンもまわりの村もまったく同じ気候だということが、何年もの記録ではっきりわかった",
+    1: "冷房は家の中だけでなく、外の空気もいっしょに冷やしてくれるので、町全体がすずしくなるから"
+  } },
+  "las230u8": { q: {
+    0: "町のいちばん混んだ通りの地下を走る、レールの上の電車",
+    1: "バスをすべて禁じて、そのかわりに新しい地下鉄だけを走らせた",
+    4: "混んだ通りから停留所をすべてなくして、バスがそこでとまらないようにする"
+  }, x: {
+    0: "時刻表をきちんと守り、どの停留所でも決まった時間にとまって、待っている客をていねいに乗せる"
+  } },
+  "las230u9": { q: {
+    0: "お金が足りなくなって、計画だけで、はじめから建てられることがなかった",
+    2: "韓国の団地の塔の形がずっと低く、横に広く、ゆったりと建てられていたから"
+  }, x: {
+    0: "建物が町の中心から遠すぎて、だれもそこに住みたがらず、すぐに人がいなくなった",
+    1: "住まいでもうけることはいつも悪いことなので、すべての家を国がもって、ただで貸すべきだから"
+  } },
+  "las230u10": { q: {
+    0: "人はもともと、高い家賃をはらうのが好きな生き物だからというだけ",
+    1: "決まりがまったくなく、だれでもどこにでも何でも建てられる",
+    2: "家賃は銀行の金利だけで決まり、新しく建てる家の数とはまったく関係がないということ"
+  }, x: {
+    0: "用途地域があるのは東京だけで、ほかの町や村には建物についての決まりがまったく何もない",
+    1: "田舎に空き家が多すぎて、だれも住まない古い家がどんどんふえていることを、当時の新聞が毎日のように大きく問題にしていた"
+  } },
+  "las230u11": { q: {
+    1: "地区の中で、新しいカフェやレストランを開くことをすべて禁じた",
+    2: "例外なく、どこでも正しい。ジェントリフィケーションが起きた所では、いつもかならず貧しい住人がみな出ていくことになり、それをふせぐ方法はない",
+    3: "大きな会社が新しく建てた、チェーンの大型の店",
+    4: "新しい投資をすべて止めて、町をまったく変えない"
+  }, x: {
+    0: "町じゅうで家賃が大きく下がり、働く人たちがやっとよい家に住めるようになると言う",
+    1: "住人みんなでお金を出しあって、路地をまるごと自分たちで買いとり、そこに住みつづける"
+  } },
+  "las230u12": { q: {
+    1: "インドのムンバイという、世界でもとても大きく人の多い都市の中に、もう何十年も前からずっとある",
+    2: "住民の抗議はいつもかならず、どんな開発でも止めることができる",
+    3: "国の法律で、そこに住むようにとはっきり決められているから"
+  }, x: {
+    1: "スラムの犯罪は、警察が中に入ることができないので、数えることもはかることもまったくできないのだと書いている"
+  } },
+  "las230u13": { q: {
+    1: "農村の町がすべて、これからどんどん大きく育っていくこと",
+    2: "鉄道をすべて閉じて、だれもが自分の車を持って、どこへでも車で移動するようにした"
+  }, x: {
+    0: "すべての郡で人口がふえ、どの都市圏でも、住む人がまったく減らなかった"
+  } },
+  "las230u14": { q: {
+    0: "1時間に広場のまわりの道を通る車の数を、平日の朝と夕方に分けて数える",
+    1: "作られてから、まだたった15分しかたっていない、新しくできた都市",
+    2: "すべての住人に車を持たせて、遠くの職場へ毎日車で通うようにさせる",
+    4: "下の階に店のある、とても高くて大きい集合住宅の建物"
+  }, x: {
+    0: "4本の横断道路をすべての車に閉じて、だれも車や馬車で公園をよこぎることができないようにした"
+  } }
+});

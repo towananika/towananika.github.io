@@ -843,3 +843,258 @@
   TW_EDG(ID, ED, ['Analyze how the financial system moves money from savers to borrowers, judge how digital finance changes it, and explain why banks are regulated', 'Calculate present values, bond prices and real rates, interpret the yield curve and credit spreads, and analyze how financial crises start and spread', 'Trace how bank lending creates money, distinguish money from credit, and use the Taylor rule to evaluate how central banks steer it', null],
     ['金融のしくみが貯める人から借りる人へお金をどう動かすかを分析し、デジタル金融がそれをどう変えるかを判断し、銀行がなぜ規制されるかを説明できる', '現在価値・債券価格・実質金利を計算し、利回り曲線と信用スプレッドを読み、金融危機がどう始まり広がるかを分析できる', '銀行の貸し出しがどうお金を生むかをたどり、お金と信用を区別し、テイラー・ルールで中央銀行のかじ取りを評価できる', null]);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」）
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('eco210', '2027-04', {
+  "lmn1": { q: {
+    0: "Prints new banknotes for everyone in the country whenever prices start to rise",
+    5: "Banks choose only the largest borrowers, because big companies can never fail to repay their loans.",
+    7: "A one-month loan in the money market, renewed again and again every month for ten years"
+  }, x: {
+    0: "A ban on all long-term projects, so that households never have to stop a project halfway through",
+    1: "Borrowers who pay the bank extra fees each year to watch over itself and to send a full report to all of its depositors every month"
+  } },
+  "lmn2": { q: {
+    1: "Bank workers ask for it, because more rules give them safer and longer-lasting jobs",
+    2: "It doubles every deposit after one year, paid by the government.",
+    6: "Capital must be paid out to depositors every day, so the bank never has any left over to cover its losses."
+  }, x: {
+    1: "The bank failed only because of a computer error that stopped its depositors from seeing their real balances for several days in a row"
+  } },
+  "lmn3": { q: {
+    2: "The rate that banks pay on cash kept in a safe",
+    6: "Inflation makes borrowers more honest, so lenders feel safe asking for more interest without losing customers.",
+    7: "They are worth exactly the same, because money today and money next year always have the same value"
+  }, x: {
+    1: "Because unforeseen inflation always helps creditors, so they never need to protect themselves against it in advance, unlike the other kind"
+  } },
+  "lmn4": { q: {
+    3: "The government must buy it at once, so its price stays exactly the same as before.",
+    6: "Long bonds pay no interest at all until the very end, so investors need a bigger final payment to wait."
+  }, x: {
+    0: "Inflation fell to zero at once, and the economy grew faster than ever before in the following years",
+    1: "Only the 30-year yield matters for recessions, and both short spreads add nothing at all to the forecast"
+  } },
+  "lmn5": { q: {
+    0: "Printing new money for governments when they run short of cash",
+    1: "Bans all home loans, so that banks keep only short-term debts",
+    5: "Cash becomes illegal everywhere, so shops must close at once.",
+    6: "Banks are not allowed to use computers at all, so they must check every loan by hand on paper over many weeks.",
+    7: "Adverse selection among borrowers who are the most eager to get a loan from the app"
+  }, x: {
+    0: "Lower taxes than banks pay, so the app can always offer cheaper loans than any bank in the country",
+    1: "A ban on cash in all shops across the whole country, which forced every single person to open a bank account at once"
+  } },
+  "lmn6": { q: {
+    0: "It has too much cash in its vaults and cannot find anyone to lend it to.",
+    2: "A planned bank holiday when all banks close for one day",
+    3: "Healthy banks hold no reserves at all, so any withdrawal at all will make them fail.",
+    4: "Stop all lending until the panic ends by itself, so that no bad loans are made",
+    5: "Very low company debt, too much saving by households, and too few foreign loans",
+    6: "The law forbids banks to sell any of their assets at all, so they cannot raise any cash even when worried depositors line up outside.",
+    7: "Close the bank at once and let all of its depositors wait until the court decides"
+  }, x: {
+    0: "To punish banks that hold good security, so they learn not to borrow from the central bank",
+    1: "A new tax on bank deposits that made people keep their money at home under the bed instead of putting it in banks, so loans fell"
+  } },
+  "lmn7": { q: {
+    0: "The need to eat food every day to stay alive",
+    6: "Deposits never change in value at all, while credit cards can lose all of their value overnight if the bank behind them fails.",
+    7: "Its role as a coin collectors' item, since people stopped keeping the old notes and coins in their albums at home"
+  }, x: {
+    1: "Coins made of metal always keep their value, so every country should simply go back to using gold and silver money again, as in the past"
+  } },
+  "lmn8": { q: {
+    0: "Only the coins in people's pockets today",
+    2: "Higher wages and longer working hours all across the country",
+    6: "Banks never hold any reserves at all in a modern economy, so there is nothing for the central bank to multiply up in the first place, now or ever.",
+    7: "It rises, because the bank now has more cash on hand to lend to other people soon"
+  }, x: {
+    0: "Money in the economy falls by 300 million won, because the bank must take that money from its other savers",
+    1: "The number of branches a bank has, since under the law each branch can only create a fixed amount of new money each year, so a bank must open more branches to lend more to its customers"
+  } },
+  "lmn9": { q: {
+    0: "Setting shop prices for basic goods each month in all cities",
+    1: "Fewer holidays and longer working weeks",
+    2: "Raising interest rates very fast in order to stop inflation",
+    6: "Because higher interest rates always raise employment, so a bigger rise in the rate creates even more new jobs for workers."
+  }, x: {
+    0: "Printing money always causes hyperinflation, so a central bank at zero interest rates should never create any new money or buy any assets at all"
+  } },
+  "lmn10": { q: {
+    0: "The value of all the gold that the central bank holds",
+    2: "It ignores money completely and studies prices only.",
+    5: "It falls all the way to zero, because nobody wants to use money any more.",
+    6: "Because prices never change in the real economy, so the equation can only describe an imaginary world where all prices stay fixed forever."
+  }, x: {
+    0: "Because the amount of money can never change, so only prices and trade can move in the real world",
+    1: "Money never affects prices at all, so the quantity theory is wrong both in the short run and in the long run, and no one should study it any more"
+  } },
+  "lmn11": { q: {
+    0: "Paying taxes on time each year in order to avoid paying a large fine",
+    1: "A trap that secretly steals cash from the people who hold it at home at night",
+    6: "Because money has no effect on the economy at all, so any central bank action, fast or slow, is simply a waste of everyone's time.",
+    7: "Prices double at once, because twice as much money always means twice the price level"
+  }, x: {
+    0: "He thought money had no value at all when interest rates were low, so people would throw it away",
+    1: "That fiscal policy alone caused the Depression, and the Federal Reserve had no part in it at all, so no apology was needed"
+  } },
+  "lmn12": { q: {
+    6: "The rich pay no taxes at all in most countries, so a tax cut aimed at them has no effect on anything in the economy."
+  }, x: {
+    0: "Coal mining is the key to economic growth, so the government should dig new mines in every region of the country and hire many thousands of miners to work in them",
+    1: "Because multipliers are always exactly 1, so any spending raises GDP by exactly the same amount, and the report could not possibly be wrong about the effect, whoever wrote it or whenever"
+  } },
+  "lmn13": { q: {
+    0: "Taxes rise with income, so people spend less money.",
+    1: "Printing too much money and so causing very high inflation in the country",
+    4: "A flat LM curve; fiscal policy is weak here because money is quite useless",
+    6: "Because more money always raises interest rates, so the LM curve must move to the right to show the higher rate at each level of income in the economy.",
+    7: "Interest rates fall sharply, and private investment rises so much that national income doubles almost at once, with no crowding out"
+  }, x: {
+    0: "Because it abolishes the zero lower bound by law, so that nominal interest rates can then go as low as the central bank likes, even far below zero",
+    1: "Because prices were fixed by law in 1940, so changes in the amount of money could not affect anything at all in the economy"
+  } },
+  "lmn14": { q: {
+    0: "Taxes fall along with prices, so people buy more goods in shops.",
+    1: "A circle drawn around the price level",
+    2: "Slumps never happen in a free market economy, so do nothing.",
+    4: "Supply shocks always end within one week, so there is no need to act.",
+    5: "Exactly ten years, counted from today's date onward",
+    6: "Because the rate of unemployment is fixed by law, so inflation can never change how many people in the country have jobs."
+  }, x: {
+    0: "Because prices always double every year anyway, so inflation is accelerating whether or not unemployment is kept low by the government",
+    1: "Higher income taxes that made workers ask for much larger pay rises every year",
+    2: "It lowers prices and raises output at the same time, so economic policy has nothing to do and can simply wait for the whole economy to recover by itself"
+  } }
+}, {
+  "lmn1": { q: {
+    0: "店にならぶ品物の値段を、国が一つずつ決めて知らせること",
+    3: "株式の新規上場。外の投資家がすぐに株を買ってくれるから",
+    6: "どの貸出も1週間以内にかならず返されるので、お金が足りなくなることが決してないから。"
+  }, x: {
+    0: "長期の事業をすべて禁止して、家計が途中でやめなくてよいようにする",
+    1: "政府の役人がすべての貸出を一つずつていねいに調べて、毎月すべての預金者にその結果をくわしく知らせているから"
+  } },
+  "lmn2": { q: {
+    1: "銀行員が自分の仕事を守るために、規制をたのむから",
+    3: "政府はお金を刷ることができないので、出せるお金の量に限りがあるから",
+    4: "預金保険がその銀行を守らなくなり、すべての預金がすぐに消えてしまう。",
+    5: "銀行がつける預金の金利と、貸出の金利",
+    6: "資本が薄いと、法律によって銀行の貸出がすべて危ないものとしてあつかわれ、すぐに止められてしまうから。",
+    7: "資本が10に増えて、銀行は前よりもずっと安全で、とても強くなった。"
+  }, x: {
+    0: "4。500の0.8%だけ",
+    1: "銀行は資本が多すぎて、危険をまったくとらなすぎたので、もうけがとても少なくなってつぶれてしまった"
+  } },
+  "lmn3": { q: {
+    2: "銀行が金庫にある現金につける、決まった利子",
+    5: "約プラス7％の利回り",
+    6: "物価が上がると借り手がより正直になり、高い金利でもかならずきちんと期限までに返してくれるから。",
+    7: "ちょうど同じ値打ち。今日のお金も1年後のお金も、預けても預けなくても、値打ちはいつも同じだから"
+  }, x: {
+    1: "予想外の物価上昇はいつも債権者だけを助けるので、貸し手は前もってそれをふせぐ必要がそもそもまったくないから"
+  } },
+  "lmn4": { q: {
+    4: "流動性のわな（金利が動かない状態）",
+    5: "物価上昇がすっかり止まり、これから景気がよくなる。",
+    6: "長い債券は満期まで法律で売ることができず、そのあいだお金がまったく使えなくなってしまうから。",
+    7: "なくなった。どちらも同じ5年の債券なので、利回りの差にはもう何の意味もなくなったから"
+  }, x: {
+    0: "政府がそのころ債券を出すのをやめたので、金利の差がそのまま消えてしまった",
+    1: "30年の利回りだけが大切で、近い先の短い金利の見込みは予測にまったく役立たない"
+  } },
+  "lmn5": { q: {
+    0: "税を自動で計算して、毎月かわりにきちんと払っておくこと",
+    1: "たくさんの貸出を、だれにも見せずに金庫にしまっておく",
+    5: "現金が法律で禁止になり、どの店でもまったく使えなくなる。",
+    6: "IT 企業はデータでけっしてまちがえないので、貸出の判断がいつも正しく、どんな貸出でも損をすることがまったくないから。",
+    7: "長期債券の金利リスクで、金利が上がると銀行が持っている債券の値打ちが下がること"
+  }, x: {
+    0: "銀行より低い税しか払っていないので、そのぶんだけ安い金利で店に貸すことができること",
+    1: "すべての店で現金を法律で禁止して、国じゅうのだれもがすぐに口座を作るしかなくなったこと"
+  } },
+  "lmn6": { q: {
+    0: "金庫の現金が多すぎて、それを貸す相手がどこにも見つからなくなること。",
+    1: "ビットコインが発明され、世界のお金のしくみが変わった。",
+    2: "1軒の店だけがつぶれる、町の中の小さな危機のこと",
+    3: "中央銀行が、健全な銀行をわざと閉めさせて、そのかわりにほかの弱い銀行を助けて守ろうとするから。",
+    4: "すでに倒れてしまった会社にだけ、担保をとらずに、とても低い金利で貸す",
+    5: "外貨準備が多すぎて、そのたくさんのお金の使い道がどこにもなかったこと",
+    6: "法律で銀行は資産を売ることができないので、預金者が列を作っても、現金をまったく用意できないから。",
+    7: "すぐに銀行を閉じて、預金者には裁判が終わるまで待ってもらう"
+  }, x: {
+    1: "預金への新しい税で、人びとがお金を銀行に預けずに、家の中にしまっておくようになったこと"
+  } },
+  "lmn7": { q: {
+    0: "金がとても重く、運ぶのが大変なこと",
+    3: "重くて分けにくく、だれでもすぐにまねして作れる。",
+    6: "預金は中央銀行が自分で刷っているお金で、クレジットカードはそれぞれの店やカード会社が自分で作っているものにすぎないから。",
+    7: "コイン収集の品としての役目。古いお札やコインを集めて楽しむ人が、すっかりいなくなったから"
+  }, x: {
+    1: "金属のコインはいつでも値打ちを保つので、どの国もいまの紙のお金をやめて、金と銀のお金にもどるべきだ"
+  } },
+  "lmn8": { q: {
+    0: "人がポケットや財布の中にもっているコインだけ",
+    2: "国じゅうで給料が上がり、働く時間がのびていくこと",
+    6: "銀行は今では準備をまったく持たないので、中央銀行が何倍にもふやすものが、そもそもどこにもないから。",
+    7: "ふえる。返されたぶんだけ銀行の手もとの現金がふえるから"
+  }, x: {
+    0: "経済のお金が3億ウォン減る。銀行がそのぶんをほかの預金者の口座からとってくるから",
+    1: "銀行の支店の数。法律で、1つの支店が1年に作れるお金の量が決まっているので、新しい支店をふやさないかぎり、お金はふえない"
+  } },
+  "lmn9": { q: {
+    0: "中央銀行が国じゅうの町に新しい支店をたくさん開いて、客をふやすこと",
+    1: "国の休日が減り、人の働く日がふえること",
+    2: "中央銀行をしばらくのあいだ閉めてしまうこと",
+    5: "物価の上昇率0％ちょうど",
+    6: "高い金利はいつも雇用をふやすので、金利を大きく上げるほど、仕事がもっとたくさんふえるから。"
+  }, x: {
+    0: "お金を刷るとかならずハイパーインフレになるので、ゼロ金利のときは、中央銀行は何もしないで待つほうがずっとよい"
+  } },
+  "lmn10": { q: {
+    0: "1年間の国の輸出の量と、その全体の値段",
+    5: "ゼロまで下がる。だれもお金をまったく使いたがらなくなるから。",
+    6: "ものの値段はけっして変わらないので、この式は、物価がまったく動かない想像の世界のことしか表すことができず、現実には使えないから。"
+  }, x: {
+    0: "お金の量はけっして変わらないので、物価と取引の量だけが動くことになり、それを言うためだから",
+    1: "貨幣数量説は長期でも短期でもまったくまちがいで、お金の量はものの値段にどんな影響もあたえないということ"
+  } },
+  "lmn11": { q: {
+    0: "税を期限までにきちんと払い、高い罰金をさけること",
+    1: "人が家にもっている現金を、夜のあいだにこっそりぬすんでいく、こわいわなのこと",
+    3: "株の暴落だけが原因で、お金の量の変化はまったく何も関係がなかった。",
+    6: "お金は経済にまったく効かないので、中央銀行が細かく動かしても、何もしないでいても、結果はいつもまったく同じになるから。",
+    7: "金利が急に大きく上がり、銀行の貸出がすべて止まって、家計の預金も毎月どんどん減っていく"
+  }, x: {
+    0: "わなはどの不況でもかならず起きるもので、自分のいた時代にもすでに何度も起きていると考えていた",
+    1: "財政政策だけが大恐慌を起こしたことで、連邦準備制度にはまったく責任がなかったということを認めた"
+  } },
+  "lmn12": { q: {
+    6: "豊かな人はそもそもまったく税を払っていないので、その人たちに減税しても、何も変わらないから。"
+  }, x: {
+    0: "炭鉱が経済の成長のかぎなので、政府は国じゅうのすべての地方に新しい炭鉱をほり、そこでたくさんの人を長いあいだやとうべきだということ",
+    1: "乗数はいつもちょうど1なので、支出したぶんだけ GDP がふえ、だれが書いても報告がまちがうことはないから"
+  } },
+  "lmn13": { q: {
+    1: "中央銀行がお金を刷りすぎて、そのせいで物価が大きく上がること",
+    4: "平らな LM曲線。この場合は、金融政策のほうがずっとずっと弱い",
+    5: "金利がまったく式に入っていない点。",
+    6: "LM 曲線は財の市場だけを示すので、お金の量がふえると、財が多く作られるようになり、そのぶんだけ曲線が右に動くことになるから。",
+    7: "金利が大きく下がって、民間の投資がすぐに2倍になり、国の所得もいっしょに2倍になる"
+  }, x: {
+    0: "法律でゼロ金利の下限をなくすので、名目金利を中央銀行がいくらでも好きなだけ下げられるようになるから",
+    1: "高い金利のときはお金を持つ費用が高すぎたので、だれもお金をふやそうとせず、そのぶん債券ばかり買ったから"
+  } },
+  "lmn14": { q: {
+    0: "会社は安い値段が好きなので、値段が下がるほどたくさん作るようになるから。",
+    1: "物価のまわりをまるくかこむ円の形",
+    2: "不況では輸出だけが大事で、国内の需要はまったく関係ない。",
+    5: "今日からかぞえて、ちょうど10年のあいだ",
+    6: "失業の割合はもともと法律で決まっているので、物価上昇とは何の関係もまったくなく、変わることがないから。"
+  }, x: {
+    0: "物価はどの国でも毎年かならず2倍になるので、失業の水準とはまったく関係なく、いつも自然に加速していくものだと言いたいから",
+    1: "人口の急な増加と、それによる国じゅうの食べ物の不足",
+    2: "物価を下げ、同時に生産を上げるので、政策は何もしないで、景気が自然によくなっていくのを、ただ静かにじっと待つだけでよい"
+  } }
+});

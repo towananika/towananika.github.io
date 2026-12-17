@@ -70,3 +70,234 @@ TW_EDR('eth201', '2027-01', {
     0: ["ハイトの研究の話は、どこが特別だった？","敬意に欠けるように見えるが、だれも傷つかず、見られてもいない行いだった",["暴力的な犯罪の話だった","すべてお金の話だった","本当のニュースだった"],"話は害をとりのぞいてあり、それでも人がまちがいと判断するかを見るためだった。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('eth201', '2027-01', {
+  "eth201u1": { q: {
+    0: "They contained no facts at all, only rules and commands that the authors expected every reader to accept without question",
+    4: "Ethics is impossible, because no moral claim can ever be supported by any reason at all"
+  }, x: {
+    0: "Apps can never be good for society, so no number of users could ever make a phone app a good thing for people",
+    1: "The study must be fake, because no diet can really make people lose that much weight, so the ministry should simply ignore the research"
+  } },
+  "eth201u2": { q: {
+    1: "Right and wrong are decided by scientists, who test each custom in a laboratory to see which one is best"
+  }, x: {
+    0: "Which country is older, since the older culture should always decide what the polite way of giving gifts is",
+    1: "Say every custom abroad is wrong, since only the rules of your own home country can ever tell you what is truly right"
+  } },
+  "eth201u3": { q: {
+    2: "Good feelings do not exist at all, so no one can ever act for the sake of feeling good about helping",
+    4: "The children should pay the volunteer, since anyone who enjoys teaching is really only working for their own pleasure"
+  }, x: {
+    0: "Staff who get larger bonuses each year and say that they enjoy their work more than before",
+    1: "The cynic is clearly right, since everyone who helps at a shelter is secretly hoping that other people will praise them for it"
+  } },
+  "eth201u4": { q: {
+    1: "We should help only people we know personally, because duties to strangers far away are always weaker than duties to friends",
+    2: "Because the pond is always far away from the city, so no one could reach the child in time anyway",
+    3: "By whether it follows tradition and the customs that the community has always kept"
+  }, x: {
+    0: "Whichever project the mayor likes more, since the leader's taste matters most",
+    1: "Charity never helps anyone, so the student should keep buying coffee every day, and the friend's argument from Singer simply does not apply to daily life"
+  } },
+  "eth201u5": { q: {
+    0: "The wages of workers and managers in the two factories that built the car, to see which group was paid more",
+    1: "Stop selling cars altogether, because any car can be dangerous, and a rule utilitarian would ban every product that could hurt someone",
+    2: "It used too many numbers, and real utilitarians never use numbers when judging what to do",
+    4: "Let each doctor decide by mood each day, since rules only slow down busy hospitals and make staff unhappy"
+  }, x: {
+    0: "Let the company that builds the barriers decide, since it knows the most about how much they cost and how well they work",
+    1: "Flip a coin, since both programs save lives and a careful utilitarian has no fair way at all to compare one group of human lives with another group"
+  } },
+  "eth201u6": { q: {
+    0: "It costs too much money to keep, so the person would lose more than they gain",
+    4: "Customers should never read online reviews at all, so the shop owner has done nothing wrong by writing them"
+  }, x: {
+    0: "It is fine as long as the app is free, since users who pay nothing have no right to know how it is being tested",
+    1: "Only the results matter, so if the new design earns more money, the secret test was the right thing to do"
+  } },
+  "eth201u7": { q: {
+    1: "A rule that has no exceptions at all, so it must be obeyed in every case, whatever happens",
+    3: "Your friend should apologise to you, since they should have known that you might be busy that day",
+    4: "By asking a majority vote of friends and family each time the duties clash"
+  }, x: {
+    0: "Since the two duties conflict, neither duty is real, so the doctor can simply do whatever is easiest and quickest for the hospital and all of its staff",
+    1: "Ask a coin to decide, because when two duties clash there is no way at all to weigh one against the other with any good reason or fair method",
+    2: "She should do neither, since any choice breaks one duty, so it is better to wait until her shift ends and let her boss and the other nurses decide for her"
+  } },
+  "eth201u8": { q: {
+    3: "Because only athletes can be truly virtuous, since they train their bodies every day",
+    4: "Say nothing at all to avoid hurting the employee's feelings, and simply hope things get better"
+  }, x: {
+    0: "Tell them that kindness cannot be learned, so the group should only ever accept people who are already kind",
+    1: "Read many books about confidence at home without practicing at any meetings, and wait until confidence arrives by itself before ever speaking up"
+  } },
+  "eth201u9": { q: {
+    0: "It is good only in rulers and kings, while ordinary people are born without any goodness",
+    1: "Goodness comes only from luck, so some people are born good and others are not",
+    3: "Ritual is useless, and people should follow only their own feelings",
+    4: "Neither, because a child's character cannot change at all after the first few years of life"
+  }, x: {
+    0: "Hire only people who have never made any mistakes, so the team will never need to admit errors or to learn from them",
+    1: "Mencius would reject all teaching, since he believed kindness grows by itself, while Xunzi would want only strict punishment and no practice at all"
+  } },
+  "eth201u10": { q: {
+    0: "The law forbids the drug in his country, so no shop is allowed to sell it",
+    1: "He refused to answer, saying the story was not real enough to think about at all",
+    2: "Because the wife was not really ill, so the drug was never needed in the first place at all",
+    3: "A view that rules never matter at all, so people may do anything they happen to feel like doing"
+  }, x: {
+    0: "Which neighbourhood votes most often, since the clinic should stay in the area that gives the city council the most support",
+    1: "Nothing at all; only the total amount of happiness matters, so the father's wishes and their close bond do not count"
+  } },
+  "eth201u11": { q: {
+    0: "Peaceful and rich, with plenty of food for all",
+    1: "Because there was no land at all to farm or build shops on",
+    2: "A rule that only kings must obey, while ordinary people may do as they wish and break any law without any punishment",
+    3: "It requires belief in God, so people who do not believe cannot take part in any contract",
+    4: "Games are always unfair to new players, so they stop building because they simply get bored"
+  }, x: {
+    0: "Close the kitchen forever, so that nobody can take food or leave a mess, and everyone has to eat outside the house every day",
+    1: "Ban fishing forever, so that the fish come back and no family can take more than others"
+  } },
+  "eth201u12": { q: {
+    0: "They were all about money and who should pay for things that were lost or broken",
+    4: "Ignore all feelings in ethics, because only numbers and hard data can ever tell us what is right or wrong"
+  }, x: {
+    1: "Trust the feeling completely, because strong feelings about food are always a sure sign that something is truly and deeply wrong with it",
+    2: "Disgust is always correct, so arguments should never change people's minds"
+  } },
+  "eth201u13": { q: {
+    2: "The movement of planets around the sun, and how their circles grow wider over many centuries",
+    3: "Only animals that can talk or learn human words should be covered by the new pet protection law",
+    4: "Which of the two options is the fastest and cheapest to build this coming year?"
+  }, x: {
+    0: "Whether many of the users like it and enjoy talking with it every single day",
+    1: "Lobsters cannot talk, so they should be treated just like any other food that we cook"
+  } },
+  "eth201u14": { q: {
+    0: "He studied all thirteen virtues in a single day and then never looked at the chart again",
+    1: "Only humility was easy, so he fully mastered it within the first week",
+    2: "Doing whatever feels right at the moment, without ever thinking about any principles at all",
+    4: "Give up on ethics entirely, because a principle that fails in one bad case is completely useless"
+  }, x: {
+    0: "Drop all principles and decide by mood, since any principle will fail in some case, so rules are simply not worth having at all",
+    1: "Avoid deciding at all, because the theories disagree, so there is no right way to choose and any answer would be unfair"
+  } }
+}, {
+  "eth201u1": { q: {
+    4: "倫理学はまったくむりで、どんな道徳の主張にも理由はつけられない"
+  }, x: {
+    0: "1000万人ではまだ少なすぎるので、1億人が使うようになるまでは社会によいとは言えない",
+    1: "研究はうそにちがいない。どんな食事法でも5 kg も減ることはないので、保健省はその研究をそのまま無視すべきだ"
+  } },
+  "eth201u2": { q: {
+    1: "善悪は科学者が実験で決め、どの文化の習わしがいちばんよいかを測る"
+  }, x: {
+    0: "どちらの国のほうが古いか。古い文化のやり方に合わせればよいから",
+    1: "ほかの文化の話はすべてことわる。自分の国の決まりだけが、何が本当に正しいかを教えてくれるので、外国の習わしはまったく考えなくてよい"
+  } },
+  "eth201u3": { q: {
+    1: "だれでもまず人を助けるべきで、自分の得は考えてはいけないという説",
+    2: "よい気分などそもそもこの世に存在しないので、人はそれをねらって何かを行うことはできない",
+    4: "教えることを楽しんでいるので、それは自分の楽しみのためだけの利己的な行いになってしまう"
+  }, x: {
+    0: "よく文句を言う客や、店員にきびしい態度をとる客が店にとても多いという記録",
+    1: "皮肉屋が明らかに正しい。施設で手伝う人はみな、本当はまわりの人にほめられたいとこっそり思っているだけだから"
+  } },
+  "eth201u4": { q: {
+    0: "子どもと動物のどちらの命が大切か、ということ",
+    1: "知っている人だけを助けるべきで、遠くにいる見知らぬ人を助ける義務はまったくない",
+    2: "遠い国のほうがじつは豊かで、助けはまったくいらないから",
+    3: "昔からの伝統や、その地域の古い習わしにきちんと従っているかどうか"
+  }, x: {
+    1: "慈善は決して役に立たないので、学生はコーヒーを買いつづければよく、シンガーの原理はふだんの毎日の暮らしにはまったく当てはまらない"
+  } },
+  "eth201u5": { q: {
+    0: "2つの国で売られている同じ車の値段と、それぞれの国の税金",
+    1: "修理代は客に払わせる。車を買って乗るのは客なので、安全のための費用も客が自分で持つべきだから",
+    2: "書類が会社の弁護士によって書かれていて、むずかしい法律の言葉ばかりだったから",
+    4: "今月いちばん多くお金を節約できることをして、あとのことはそのときになってから考える"
+  }, x: {
+    0: "ガードレールを作る会社に決めさせる。費用と効果をいちばんよく知っているのはその会社だから",
+    1: "コインを投げて決める。どちらも命を救うので、注意深い功利主義者でも2つの計画をくらべる方法はない"
+  } },
+  "eth201u6": { q: {
+    0: "約束を守るのにお金がかかりすぎて、得よりも損のほうがずっと大きくなる",
+    1: "いつも自分の文化の習わしに従い、まわりの人と同じように行えという決まり",
+    2: "乗るのはほんの短い間だけなので、相手を使ったうちには入らないから",
+    3: "行いの結果だけが大事で、規則や義務はまったく関係がないと考える",
+    4: "客はそもそも口コミを読むべきではないので、店主は何も悪いことをしていない"
+  }, x: {
+    0: "アプリが無料なら問題はない。お金をはらっていない人には、知らせる必要がまったくないから",
+    1: "大事なのは結果だけなので、売り上げがふえるなら、こっそりためすのは正しい"
+  } },
+  "eth201u7": { q: {
+    0: "父の商売を手伝うか、それとも大学に進んで哲学を学びつづけるかという迷い",
+    1: "どんな場面でも例外のない、だれもがかならず守る決まり",
+    4: "まわりの人の多数決で、そのたびに毎回その順番を決める"
+  }, x: {
+    0: "患者が何を望もうと、最初にした約束をいつも守る。約束は何よりも先に守るべきもので、例外はゆるされないから",
+    1: "コインに決めさせる。2つの義務がぶつかったら、どちらが重いかを理由をもって決めることはできないから",
+    2: "約束がいつも先。上司との約束を守るのが仕事の基本なので、まず報告書を仕上げてから、そのあとで患者を見る"
+  } },
+  "eth201u8": { q: {
+    4: "部下を傷つけないように、何も言わずにだまって様子をずっと見つづける"
+  }, x: {
+    0: "親切は学べないと伝え、もともと親切な人だけを会に入れるようにする",
+    1: "自信がついてから話す。それまでは会議でずっとだまっていて、自信が自然に心の中からわいてくるのをじっと待つ"
+  } },
+  "eth201u9": { q: {
+    0: "人の本性は悪で、どんなに学んでも練習しても、決して変わることはない",
+    1: "善はただ運から来るもので、努力とは関係がない",
+    2: "色は変わらないので、弟子は先生をこえられない",
+    3: "人の本性は悪で、だれもが変わらないということ"
+  }, x: {
+    1: "孟子はすべての教えをこばみ、やさしさは自然に育つと考え、荀子はきびしい罰だけを使う"
+  } },
+  "eth201u10": { q: {
+    0: "薬がまだ世界のどこにもなく、どの会社もまだそれを作ることができないから",
+    1: "こんな話は本当にはないと言って、まったく何も答えなかった",
+    2: "薬剤師が昔からの友だちだったので、薬をぬすむと長い友情がこわれてしまうから",
+    3: "決まりはまったく大事でなく、人はそのときの気分で好きにしてよいという考え"
+  }, x: {
+    0: "どの職員の肩書きが一番長いか。いちばんえらい立場にいる人の意見だけで決めるべきだから",
+    1: "家族の義務などはない。幸福の合計だけが大事なので、父の望みや2人の長いきずなはまったく数に入らない"
+  } },
+  "eth201u11": { q: {
+    0: "平和で豊かで、みんながとても仲がよい",
+    1: "そもそも土地がまったくなく、畑も店もどこにも作れなかったから",
+    2: "王だけが従う決まりで、ふつうの人は好きにしてよく、破っても罰はまったくない",
+    3: "神を信じる必要があるので、神を信じない人は契約に入ることがまったくできない",
+    4: "ゲームはいつも不公平なので、プレイヤーはすぐにあきてしまう"
+  }, x: {
+    0: "台所をずっと閉める。そうすればだれも食べ物をとらず、よごすこともなくなり、みんな外で食べるようになる",
+    1: "釣りを永久に禁止して、どの家族も湖で魚をとれないようにする"
+  } },
+  "eth201u12": { q: {
+    0: "すべてお金の話で、だれが失われた物やこわれた物の損をはらうべきかを問うものだった",
+    3: "大学の教授と、長く学校に通った人たちだけ",
+    4: "倫理では気持ちをすべて無視して、数字と理屈とデータだけで考えるようにする"
+  }, x: {
+    0: "いちばん有名な人が決めるのを待ち、その人の意見にそのまま何も考えずに従う",
+    1: "まわりの多くの人に聞いて、多数の意見にそのまま従う。みんなが同じように感じることはいつも正しいから",
+    2: "嫌悪はいつも正しく、議論で考えを変えるべきではない"
+  } },
+  "eth201u13": { q: {
+    2: "惑星が太陽のまわりを回る道すじが、長い長い時の中で少しずつ外の方へ大きく広がっていくこと",
+    3: "話せる動物だけを法律で守り、魚は痛みがあってもそのまま外しておく",
+    4: "いちばん早く、安く作れる案はどれで、その工事は何年ぐらいで終わるか"
+  }, x: {
+    0: "人と同じようにすらすらと上手に話せるかどうか",
+    1: "ロブスターは話せないので、ほかの食べ物とまったく同じように扱ってかまわない"
+  } },
+  "eth201u14": { q: {
+    0: "一度だけ使って、あとはすぐにすててしまい、見なかった",
+    1: "謙虚だけはとても簡単で、最初の週のうちにすっかり身についた",
+    2: "多数決で道徳の問いを決め、数の少ない側の人たちの意見はそのまますてること"
+  }, x: {
+    0: "原則をすべてすて、そのときの気分で決める。どの原則もどこかで失敗するので、持つ意味がない",
+    1: "決めずにおく。理論どうしが合わないので、正しい選び方はどこにもなく、どれを選んでも不公平になる"
+  } }
+});
