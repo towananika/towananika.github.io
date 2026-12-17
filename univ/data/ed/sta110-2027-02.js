@@ -318,3 +318,218 @@
   TW_EDX(ID, ED, pick('x'), pick('xj'));
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('sta110', '2027-02', {
+  "lst1": { q: {
+    0: "Most soldiers died in battle, and the hospital records showed few deaths from illness at all.",
+    1: "Charts were cheaper to print than long tables, and the army had very little paper left.",
+    2: "Statistics is mainly about counting things exactly, while the meaning is left to politicians to decide.",
+    3: "Close the school for a week straight away, then count how many students come back healthy afterwards",
+    4: "They showed that most deaths happened in battle, so the army needed more soldiers and better weapons."
+  }, x: {
+    0: "Add more pages with every single accident listed, so that council members can see all the details",
+    1: "Agree, because 300 deaths is clearly more than 250 deaths, and the number of people living in the city does not change the risk on each road.",
+    2: "Pie charts should never have more than two or three slices; with twelve, it should be redrawn as a 3-D pie so each slice is visible."
+  } },
+  "lst2": { q: {
+    1: "The value that appears most often when all the numbers are counted up together",
+    4: "Only when there is one very rich person in the group who pulls both numbers up together"
+  }, x: {
+    0: "How many people have downloaded the app so far, and is it the most popular app in the store?"
+  } },
+  "lst3": { q: {
+    0: "The river was deep everywhere, so the average told him nothing at all about it.",
+    1: "How many values there are in the data set, counted from the smallest to the largest",
+    2: "The average is too high, so it should be lowered again.",
+    4: "One city must be reporting the wrong average, since equal averages always feel the same."
+  }, x: {
+    0: "The test had exactly the same number of questions as last time, and the time limit was also the same",
+    1: "Fund B, because its best years are much higher, so over twenty years it will always give the retiree more money."
+  } },
+  "lst4": { q: {
+    4: "The middle guess always came from the most experienced butcher at the fair, so it was the most trusted."
+  }, x: {
+    0: "The boss says a number first, then everyone discusses it together until the whole team agrees on one value"
+  } },
+  "lst5": { q: {
+    1: "Most people are born in summer, so birthdays bunch together more than we expect.",
+    3: "Agree that it is cheating, because winning twice in one year is impossible unless someone helped the winner"
+  }, x: {
+    0: "What is the stranger's full name and job, and did you two ever meet each other at school back then?",
+    1: "Yes: 40 is much smaller than 365, so the chance of a shared birthday is only about 11%."
+  } },
+  "lst6": { q: {
+    0: "A casino paid him to test whether its coins were fair before it opened.",
+    3: "The 5.0 from 3 reviews, because a perfect score shows that every customer was happy",
+    4: "They win almost every single bet, because the games are set up so that players can never get a winning hand."
+  }, x: {
+    0: "Use it in every school now, because 100 percent of the students improved, which is the best possible result"
+  } },
+  "lst7": { q: {
+    0: "Photos of tank factories taken by spies flying over Germany",
+    1: "It was about ten times larger than the reports.",
+    2: "Spies and rumors are always right in the end, so statisticians should simply trust what they report.",
+    3: "There are exactly 103 bikes, because the highest number seen must be the last one",
+    4: "Germany hid all of its tank factories underground, so no one could count them at all."
+  }, x: {
+    0: "Ask a rumor website or a former employee how many customers they think the rival has"
+  } },
+  "lst8": { q: {
+    4: "It makes the graph impossible to draw, so the summary numbers must be used instead."
+  }, x: {
+    0: "The link is proven for every student, so all students should study 20 hours a week",
+    1: "Whether the tutors were friendly and well liked, since students always score higher with teachers they like, so a survey of the students' feelings is enough."
+  } },
+  "lst9": { q: {
+    1: "The data were made up by the university to make the numbers look better.",
+    2: "A pattern that is the same in every group must also be exactly the same when they are added together.",
+    3: "Count each hospital's beds and doctors, and choose the one with the most of both",
+    4: "How old they were when they first applied"
+  }, x: {
+    0: "The data must be fake, because a pattern cannot be different in the parts and in the whole",
+    1: "Hospital Y, because its overall death rate is lower, and the overall rate is the only number that really matters for a patient."
+  } },
+  "lst10": { q: {
+    1: "So the test would be finished faster and the tea would not get cold.",
+    3: "Let him choose which cups to taste and how many, so that he feels relaxed and can show his very best skill",
+    4: "So that the test can be finished faster and with fewer cups or people needed."
+  }, x: {
+    0: "The new ad was too short to explain the product properly, so the company should make it longer and test it again",
+    1: "Yes: a perfect score of two out of two proves the skill, so no more cups are needed."
+  } },
+  "lst11": { q: {
+    0: "A living dog that was trained to lie still",
+    1: "The salmon was still able to see and react to the photos it was shown.",
+    3: "Are blueberries cheap and easy to find in every season of the year, in every country?",
+    4: "It was only a joke with no real lesson, but it won because scanning a dead fish is very unusual."
+  }, x: {
+    0: "Change the button color on every page right away, since the test already showed a clear result",
+    1: "Switch all pages to version 27 at once, since p = 0.04 is below 0.05 and so proves it works."
+  } },
+  "lst12": { q: {
+    0: "A chart with lots of bright colors so that people notice it",
+    2: "Is the number large, and is it printed in a big font?",
+    4: "Percentages are always more accurate than real numbers, so good reports should only ever use them."
+  } },
+  "lst13": { q: {
+    0: "No stadium of their own, so they played away",
+    2: "Scouts who watch players closely are always right about who will become a star.",
+    3: "What do other big companies measure, so that we can simply copy their rules exactly?",
+    4: "They wanted to play for free because they loved the game far more than they loved money."
+  }, x: {
+    1: "Simpson's paradox: a pattern in the combined data reverses inside each group, so the drivers only looked faster overall than they were."
+  } },
+  "lst14": { q: {
+    0: "It roughly doubled over the last twenty years.",
+    1: "He had studied apes before he became a doctor.",
+    2: "The news is always correct about the world, so we only need to read more news.",
+    3: "Agree, since many crashes in the news must mean flying is the most dangerous way to travel",
+    4: "The world never really changes, so old knowledge is still true today."
+  }, x: {
+    0: "Yes, the world is getting better, so there is nothing left to worry about at all",
+    1: "Ask several older friends and relatives what they remember, since people who lived long ago always know best how long people lived back then."
+  } }
+}, {
+  "lst1": { q: {
+    3: "すぐに学校を1週間休みにして、そのあとで元気にもどってきた生徒の数だけを数える",
+    4: "死者のほとんどが戦いの中で出ていて、兵士をもっとふやす必要があると示したから。"
+  }, x: {
+    0: "すべての事故を1件ずつのせたページをもっとふやし、議員がこまかいところまで全部見られるようにする",
+    1: "賛成する。死者は300人で250人より多い。人口がどれだけふえても、死者の数がふえたのだから、道路1本1本の危険は上がったとはっきり言える。",
+    2: "円グラフは2〜3切れまでにすべきなので、12切れなら立体の円グラフにして、1切れずつ見やすくすればよい。"
+  } },
+  "lst2": { q: {
+    0: "ほとんど変わらない。1人だけでは平均は動かないから。",
+    1: "いちばん多く出てくる値で、全員の答えを数えて決める",
+    4: "とても高い値の人がひとりいて、どちらの数もいっしょに引き上げるとき"
+  }, x: {
+    0: "これまでに何人がアプリを入れたか。アプリの店でいちばん人気があるか？"
+  } },
+  "lst3": { q: {
+    0: "川がどこもとても深くて、平均では何も分からなかったから。",
+    1: "データの中にある値の数を、小さい順にすべて数えたもの",
+    2: "平均が高すぎるので、もう一度計算し直すべきだということ。",
+    4: "平均が同じなら感じ方も同じはずなので、片方の町の数がまちがっているから。"
+  }, x: {
+    0: "テストの問題の数も、時間の長さも、出た範囲も、前回とまったく同じだった",
+    1: "B。いちばんよい年の成績がずっと高いので、20年でかならず多くのお金がもらえる。"
+  } },
+  "lst4": { q: {
+    4: "真ん中の答えは、市でいちばん経験のある肉屋のものだったので、いちばん信用できたから。"
+  } },
+  "lst5": { q: {
+    1: "ほとんどの人が夏に生まれるので、誕生日は思ったより集まりやすいから。",
+    3: "ずるだと賛成する。1年に2回も当たるのは、だれかが手をかさなければまずありえないから"
+  }, x: {
+    0: "その人の名前と仕事は何か？　小学校のころ、2人は同じクラスで会ったことがあるか？"
+  } },
+  "lst6": { q: {
+    4: "1回1回のかけのほとんどに勝つから。お客が勝てる手は、はじめから出ないように作られている。"
+  }, x: {
+    0: "4人の100%がよくなったので、いちばんよい結果だと考え、すぐにすべての学校で使う"
+  } },
+  "lst7": { q: {
+    0: "ドイツの上を飛んだスパイがとった戦車工場の写真",
+    2: "最後にはスパイとうわさがいつも正しいので、統計学者はその報告をそのまま信じればよい。",
+    3: "ちょうど103台。見た中でいちばん大きい番号が最後だから",
+    4: "ドイツが戦車工場をすべて地下にかくしていて、だれも数えることができなかったから。"
+  }, x: {
+    0: "うわさのサイトや前にそこで働いていた人に、客がどれくらいいると思うか聞く"
+  } },
+  "lst8": { q: {
+    0: "まったく同じ形の図と同じ点",
+    3: "平均とばらつきをもう一度計算して、同じ数になるか確かめる",
+    4: "図がかけなくなるので、まとめの数だけを使うしかなくなるから。"
+  }, x: {
+    0: "関係は全員について証明されたので、全員が20時間勉強すべきだ",
+    1: "補習の先生がやさしく、生徒に好かれていたか。好きな先生だと点はいつも上がるので、生徒の気持ちを聞くアンケートだけで十分。"
+  } },
+  "lst9": { q: {
+    1: "大学が数をよく見せるために、データの一部を作っていたこと。",
+    2: "どのグループでも同じパターンなら、合わせたデータでもかならずまったく同じになること。",
+    3: "それぞれの病院のベッドと医者の数を数えて、多い方をえらぶ",
+    4: "応募したときの年れいと出身地"
+  }, x: {
+    0: "部分と全体でパターンが逆になることは決してないので、データはうそにちがいない",
+    1: "Y。全体の死亡率がXより低い。患者にとって本当に大事なのは、重さに関係なく病院全体の率だけだから。"
+  } },
+  "lst10": { q: {
+    1: "テストを早く終わらせて、出したお茶が冷めないようにするため。",
+    3: "どのカップを何杯飲むか本人にえらばせて、落ちついていちばんよい力を出せるようにする",
+    4: "テストを早く終わらせ、カップや人の数を少なくできるようにするため。"
+  }, x: {
+    0: "新しい広告が短すぎて、商品のよさが十分に伝わっていなかったので、もっと長くすべきだった",
+    1: "はい。2杯とも当たった満点なので、見分ける力があるとはっきり言える。これ以上ためす必要はない。"
+  } },
+  "lst11": { q: {
+    1: "死んだ魚でも、見せられた写真をまだ目で見て、人の気持ちを理解できたから。",
+    3: "ブルーベリーは安くて、1年中どこの店でもかんたんに買える食べ物か？　味はおいしいか？",
+    4: "教えのないただの冗談だったが、死んだ魚を機械で写したのがとてもめずらしかったから。"
+  }, x: {
+    0: "テストではっきり結果が出たので、すぐにすべてのページのボタンの色を同じように変え、ほかの49か所も元にもどす",
+    1: "すぐにすべてのページを27番目に変える。p ＝ 0.04 は0.05より小さいので、効くと証明された。"
+  } },
+  "lst12": { q: {
+    0: "明るい色をたくさん使って、目立つようにしたグラフ",
+    2: "数は大きいか。それは目立つ大きな字でのっているか。",
+    4: "パーセントは本当の数よりいつも正確なので、よい報告はパーセントだけで十分で、本当の数は要らないから。"
+  } },
+  "lst13": { q: {
+    0: "自分たちの球場がなく、いつもよそで試合をした",
+    2: "選手をよく見るスカウトの目が、いつもいちばん正しい。",
+    4: "お金より野球がずっと好きで、ただでも試合に出たがった選手ばかりだったから。"
+  }, x: {
+    1: "平均への回帰：ボーナスのあと、たまたまよかった時間がふつうにもどり、苦情もそれでたまたまふえただけ。"
+  } },
+  "lst14": { q: {
+    0: "極度の貧困のわりあいは、ほぼ2倍になった。",
+    2: "世界の問題はもうほとんどすべて解決していて、心配することは何も残っていない。",
+    3: "ニュースに多く出るので、飛行機がいちばん危ない乗りものだと賛成する",
+    4: "世界はほとんど変わらないので、昔の古い知識でも今もそのまま正しいから。"
+  }, x: {
+    0: "そう、世界はどんどんよくなっているので、もう心配することは何もない。データを見る必要もない",
+    1: "昔を知っているお年よりに何人か聞く。長く生きた人のほうが、昔の人がどれだけ長く生きたかを、どの本や表よりもいちばんよく知っているから。",
+    2: "上がった。20%から25%へ。"
+  } }
+});
