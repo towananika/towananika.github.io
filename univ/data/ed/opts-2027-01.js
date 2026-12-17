@@ -2930,3 +2930,166 @@ TW_EDR('b2b', '2027-01', {
 }, {
 
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('lvus', '2027-01', {
+  "lu4": {"1":["A nurse moves from Manila to Texas with a perfect record of paying bills at home. Why do many newcomers have no score?","Their credit history from home does not count.",["They pay all of their bills late on purpose every month.","They use too many cards.","Scores are only for citizens."],"US credit bureaus only record US accounts, so newcomers start with no history at all."],"2":["Mina wants to tidy her wallet by closing her oldest credit card. Which habit would lower a score?","Closing your oldest card",["Paying every bill on time","Using under 30% of your limit","Paying a secured card in full"],"The length of your credit history counts, so closing your oldest card can shorten it and lower your score."]},
+  "lu5": {"0":["A healthy student never visits a doctor all year. What do you pay even if you never get sick?","The monthly premium",["The deductible","The copay","The out-of-network fee"],"The premium is the fixed price of having insurance, charged every month whether you use care or not."]},
+  "lu6": {"1":["Jun gets a 600-dollar tax refund in March. Why do many people get money back in spring?","More tax was taken from their pay than they really owed.",["The government gives everyone a bonus.","They filed late.","Their employer forgot to pay them."],"Employers withhold tax from each paycheck; if they took too much, the extra comes back as a refund."]},
+  "lu7": {"0":["You stop at a red light, want to turn right, and see no sign. When may you turn right at a red light?","After stopping fully, if no sign forbids it",["Only at night when there are no other cars nearby","Without stopping","Never in any state"],"Most US states allow a right turn on red after a full stop, unless a \"No Turn on Red\" sign is posted."],"2":["A Korean driver in California sees a 65 mph sign. How fast is a 65 limit in kilometers per hour?","About 105",["About 65","About 40","About 150"],"One mile is about 1.6 kilometers, so 65 mph × 1.6 is about 105 km/h."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('nd210', '2027-01', {
+  "nd4": {"1":["A news anchor says the central bank raised rates by 25 basis points. How many percentage points is 25 basis points?","0.25",["25","2.5","0.025"],"One basis point is one hundredth of a percentage point, so 25 basis points equal 0.25 points."],"2":["A rate rises from 2% to 3%, and one reader calls it “a 50% rise.” Why do news writers say “percentage point”?","So readers do not mix up the two meanings.",["Because it sounds more polite.","Because \"percent\" is old English.","Because central banks require it."],"\"Rose 1%\" could mean one point or one percent of the old rate, so \"percentage point\" removes the doubt."],"3":["A headline says a side effect is “three times more likely.” What is the clearest way to describe a change?","Give the old and the new number.",["Use \"three times more\".","Use only basis points.","Round both numbers to zero."],"With both numbers, readers can see the size of the change themselves, whatever word is used."]},
+  "nd6": {"1":["A town has 99 ordinary homes and one huge mansion. Why do reports on house prices often use the median?","A few very expensive homes cannot pull it far.",["It is always higher than the mean in any housing data.","It is easier to say.","It uses only expensive houses."],"The median is the middle value, so a few extreme prices at the top hardly move it."]},
+  "nd7": {"1":["A news story says coffee drinkers live longer. Why can’t a coffee study alone prove coffee helps you live longer?","Coffee drinkers may be different in other ways too.",["Coffee has no effect on anything.","The study was far too long, so people forgot what they drank each day.","Old people do not drink coffee."],"Healthier or richer people may drink more coffee, so an observational study cannot separate coffee from these differences."]},
+  "nd8": {"0":["A sales chart has a vertical axis that starts at 95 instead of 0. What is the problem with an axis that starts at 95?","Small changes look much larger than they are.",["The numbers become false and should not be trusted at all.","The chart cannot show sales.","It makes growth disappear."],"Cutting the axis makes a rise from 96 to 98 look like a huge jump, even though it is only about 2%."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('c1r', '2027-01', {
+  "lr1": {"1":["A teacher’s salary stays the same while rent and food go up. Why can a small price rise hurt people?","If salaries stay the same, people can buy less.",["Because coffee is a need, not a want.","Because banks close when prices rise.","Because supply always falls first, before prices change."],"The coffee example shows that when prices rise and pay does not, each paycheck buys less."],"2":["A central bank raises rates to cool prices, and a factory delays hiring. What is the “trade-off” of higher interest rates?","They can slow prices but also slow the economy.",["They make borrowing cheaper.","They raise salaries for everyone.","They stop all spending in the economy for a while."],"The article says higher rates make borrowing costly, which slows prices but can also slow the economy and cost jobs."]},
+  "lr3": {"1":["A new graduate starts a fully remote job and rarely meets the team. Which is a cost of remote work in the article?","New employees may learn less from colleagues.",["Workers spend more time commuting.","Cafes near homes get fewer customers.","Companies need more office space."],"The article lists loneliness and harder learning for new employees, who cannot watch experienced colleagues."]},
+  "lr4": {"1":["A couple can afford the same monthly payment, and rates fall. Why can low interest rates push prices higher?","Buyers can borrow more for the same monthly payment.",["Builders can work faster and finish more homes each year.","Investors leave the market.","Land near the center grows."],"With lower rates, the same monthly payment supports a bigger loan, so buyers can bid higher prices."]},
+  "lr5": {"1":["Mina feels worse about losing 50,000 won than she feels good about finding 50,000 won. What does loss aversion mean?","A loss feels stronger than a gain of the same size.",["People avoid spending money on trips.","Investors sell falling stocks quickly.","People prefer cash to stocks, whatever the returns are."],"The article says losing 100 dollars feels about twice as bad as winning 100 dollars feels good."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('eth', '2027-01', {
+  "et2": {"3":["A carmaker must program how its self-driving car acts in a crash. Why does the question matter today?","Self-driving cars may face similar choices.",["Trolleys are common again in many large cities.","Bridges are getting higher.","Philosophers have finally agreed."],"Self-driving cars may have to be programmed in advance for choices like the trolley problem."]},
+  "et3": {"2":["A startup wants a pay system that is fair and also rewards effort. How do many companies combine the two ideas?","The same base salary plus a bonus for clear goals.",["No salary at all, only bonuses for every task that is finished.","Higher pay for older workers only.","Random bonuses for everyone."],"A same base salary keeps fairness for the role, while a bonus rewards measurable results."]},
+  "et4": {"1":["A bank trains a loan program on decades of its old decisions. What is the critics’ main worry?","Programs can repeat unfairness in past data.",["Programs are too slow.","Programs cost too much.","Programs cannot read or understand the data."],"A program trained on past hiring records may continue old patterns of unfairness."],"3":["A city uses a program to rank applications for public housing. Which is part of the “middle path”?","A human makes the final decision.",["Programs decide everything alone.","Stop using data completely.","Keep the reasons secret."],"The text suggests programs help but a human makes the final decision, with reasons and regular checks."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('a1r', '2027-01', {
+  "cr1": {"1":["You see the old man in the story waiting at the bus stop in the rain. Why is the old man’s hat wet?","He has no umbrella.",["He likes water.","He swims every day.","Ana gives him water."],"The story says he has no umbrella, so the rain makes his hat wet."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('usu', '2027-01', {
+  "ustemp": {"3":["A weather app says 20°C, but your American friend thinks in °F. What is a quick way to change °C to °F?","Double it and add 30.",["Add 100.","Cut it in half.","Take away 30."],"The text says to double °C and add 30; for example, 20°C × 2 + 30 = 70°F."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('a2r', '2027-01', {
+  "us1": {"0":["Your American friend invites you to Thanksgiving dinner. When is Thanksgiving?","The fourth Thursday of November",["The first Monday of September","December 25, the day of the year","The last Friday of October"],"The first sentence says Thanksgiving is on the fourth Thursday of November."],"2":["You want to buy a cheap TV in the US in late November. What happens on Black Friday?","Many stores have big sales.",["People stay home and fast.","Schools start.","There is a big parade."],"The text says that on Black Friday, the day after Thanksgiving, many stores have big sales."]},
+  "us2": {"1":["You are hiking in a national park and finish your snack. What does \"leave no trace\" mean?","Leave nature as you found it.",["Do not take any photos there.","Do not walk at night.","Leave your name on a rock."],"The text explains it: take your trash, stay on the trails and do not feed the animals."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('b1ge', '2027-01', {
+  "ge1": {"0":["Your restaurant bill in New York is 40 dollars. How much is a tip usually?","15 to 20 percent of the bill",["5 percent of the bill","Half of the bill, or even more","Always one dollar"],"The text says a tip is often 15 to 20 percent of the bill."],"2":["You buy a burger at a fast-food counter, then eat at a diner with servers. Where do people usually NOT tip?","At a fast-food restaurant",["At a restaurant with servers","In a taxi","At a hair salon"],"At fast-food restaurants you order at the counter, so there is no server to tip."]},
+  "ge2": {"2":["A friend plans to study all night before a test. What is the main advice of the text?","Study a little every day.",["Study all night before a test.","Sleep less to study more.","Never take a nap."],"Because sleep helps memory, the text says a little every day works better than studying all night."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('b1w', '2027-01', {
+  "w2mail": {"1":["Mina writes to a shop because she got the wrong jacket. Which sentence is Mina’s request?","Could you please send me the blue jacket?",["I ordered a blue jacket last week online.","Thank you for your help.","I have attached a photo."],"\"Could you please…?\" is the polite form of a request, and this sentence says what she wants."],"2":["You need to email a shop about a broken item you received. What should a good email have, according to the text?","A clear subject, the problem, a clear request and a polite closing",["A long story about your day","Only the order number and her name, without any other details or greeting","Many questions at once"],"The note under the email lists these parts: subject, problem, request and polite closing."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('brf', '2027-01', {
+  "bf1": {"1":["A student who studied English for ten years freezes when a tourist asks her the way. Why do many students feel nervous when they speak?","School taught them tests, not speaking.",["They never studied English.","English has no grammar.","They speak too much in class and do not listen."],"The text says school time went to grammar rules and reading tests, so students learned to find answers, not to speak."],"2":["A tourist asks you for directions, and you worry about your grammar. In a real talk, what do people care about most?","Your message",["Your grammar","Your test score","Your accent"],"The text says that in a real talk nobody checks your grammar, so the message matters most."]},
+  "bf8": {"0":["You read, “The plan is cheap. However, it is slow.” What does “however” tell the reader?","A different or opposite idea is coming.",["An example is coming.","The text is ending.","More of the same idea is coming."],"The text says \"however\" and \"but\" signal that the next idea is different or opposite."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('c1s', '2027-01', {
+  "sm2": {"1":["A worker jumps between email and a report every few minutes and loses time. What is the \"switching cost\"?","The time the brain needs to change from one task to another.",["The price of a new phone and the apps that people buy for work.","The money lost in meetings.","The energy used for walking."],"The text says the brain needs time to stop one set of rules and start another; that time is the switching cost."],"2":["Mina walks to work while talking on the phone with no trouble. Why is walking while talking easy?","One of the tasks is automatic.",["Both tasks need a lot of thinking.","It is done for a set period.","There are no notifications."],"Walking is automatic, so the brain does not need to switch rules between the two tasks."]},
+  "sm5": {"1":["A student copies a sentence and only swaps a few words. Why is \"patchwriting\" a problem?","It keeps the original sentence shape, so it is not your own writing.",["It is far too short, so it does not show enough of the main idea at all.","It uses quotation marks.","It changes the meaning completely."],"The text says patchwriting changes a few words but keeps the sentence shape, so it is not a real paraphrase."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('lhl', '2027-01', {
+  "lh1": {"1":["Mina studies for five hours straight and feels she knows it all. Why do many people prefer one long session?","The material feels familiar at the end.",["It is proven to work better.","Teachers require it in most schools and exams.","It needs less effort."],"After a long session the words feel familiar, so people think they have learned them well."]},
+  "lh2": {"1":["A student has two weeks before an exam and wants the best methods. Which methods did the 2013 review rate most useful?","Practice testing and spaced practice",["Highlighting and re-reading","Re-reading and summarizing","Listening to music while studying"],"The 2013 review of ten methods rated practice testing and spaced practice highest."]},
+  "lh3": {"2":["A busy worker wants to keep learning after work. What practical plan does the text give?","Study a little, move your body, and protect your sleep.",["Study all night before tests.","Exercise instead of studying.","Find a shortcut to learning that skips practice and rest."],"The last part of the text gives this plan: study a little, move your body and protect your sleep."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('lgq', '2027-01', {
+  "lp3": {"0":["A friend says, “Everyone in my office uses this app, so it must be the best.” What is wrong with this argument?","Being popular does not prove it is the best.",["The office is too small.","Apps cannot be compared.","Nothing is wrong with it."],"Many people may use an app for other reasons, such as habit or price, so popularity alone doesn't prove quality."],"1":["A town sees ice cream sales and sunburns both rise in July. What probably explains both ice cream shops and sunburns?","Hot, sunny weather",["Ice cream itself","More shops cause more sun","New city rules"],"Hot, sunny days bring both more ice cream sales and more sunburns, so the weather explains both."],"2":["Your uncle says, “My grandfather smoked and lived to 95, so smoking is fine.” Why is this argument weak?","One person’s story does not show what happens to most people.",["Grandfathers do not smoke.","95 is not old.","Friends are not reliable."],"One long-lived smoker is a rare case; large studies of many people show the real risk."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('ftv', '2027-01', {
+  "fv2": {"1":["Your roommate holds up the pot at breakfast and says only, “Coffee?” What does this show?","People leave out words that are clear from the situation.",["People always speak in full sentences.","People interrupt when they are angry.","People use too many contractions."],"In context the meaning \"Would you like some coffee?\" is clear, so the other words can be dropped."]},
+  "fv4": {"0":["Mina watches an American show with Korean subtitles and stops hearing the English. What is the problem with subtitles in your own language?","You may read instead of listening.",["They make the story hard to follow.","They are always wrong.","They slow the film down."],"The text says that with subtitles in your own language you may end up reading instead of listening."],"1":["A learner switches to English subtitles for a show she already knows. How can English subtitles help?","They help you match sounds to spelling.",["They translate every word for you.","They remove fast speech.","They replace listening practice."],"Seeing the words you hear connects sounds to their spelling, especially with fast or unclear speech."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('art', '2027-01', {
+  "ar3": {"0":["You walk up to a door with a flat metal plate and no handle. What does a flat metal plate on a door tell you?","Push.",["Pull.","Knock.","Lock."],"A flat plate gives nothing to pull, so it tells your hand to push."],"1":["A café puts a big PUSH sign on its glass door. Why is a PUSH sign often \"a sign of poor design\"?","A good door would show how to use it without a sign.",["Signs are too expensive.","Nobody can read signs, so doors should have none at all.","Doors should always be pulled."],"The text says a good object tells you how to use it, so needing a sign shows the design failed."],"3":["Mina cannot work the shower in her new flat and feels stupid. What does the writer suggest when you feel stupid using an object?","Ask whether the object is to blame.",["Read the manual twice.","Buy a new one from a better and more famous brand.","Ask a designer for help."],"The writer says confusion is often caused by poor design, not by the person."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('mnb', '2027-01', {
+  "eb1": {"2":["You need a quick answer from a busy coworker. According to the text, which emails get faster answers?","Short, clear and polite ones",["Long and detailed ones","Very casual ones","Ones with many questions"],"The text ends by saying short, clear and polite emails get faster answers."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('mnf', '2027-01', {
+  "ef2": {"2":["A company’s revenue rose, yet its shares fell the next morning. Why did the shares fall?","Investors had hoped for stronger profits.",["Revenue was lower than last year.","The sales forecast was cut.","The company stopped selling frozen meals."],"Analysts said investors had hoped for stronger profits after two quarters of growth."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('c2b', '2027-01', {
+  "ot1": {"1":["A shop says “Only 5 left!” and buyers rush in. What \"law of human action\" does Tom discover?","People want things more when they are hard to get.",["Hard work always pays, so Tom earns money from his friends.","Friends always help each other.","Painting is fun if the brush is long."],"Tom made the work look like a rare privilege, so his friends wanted it and even paid for a turn."]},
+  "ot2": {"2":["A reader smiles at the famous first lines of the novel. What is the tone of the passage?","Gently ironic: it laughs at what people assume",["Angry and serious","Sad and lonely, like a letter from an old friend","Scientific and exact"],"Austen pretends to state a universal truth, but really shows what families with daughters hope."]},
+  "ot3": {"0":["A student reading Lincoln’s speech meets “four score and seven years ago.” How many years is “four score and seven”?","87",["47","74","407"],"A score is 20, so four score is 80, and 80 plus 7 is 87."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('c2w', '2027-01', {
+  "jw1": {"0":["Mina is writing a research paper on remote work. Which is the best thesis?","Remote work can slow the learning of new employees, but mentoring can reduce this.",["Remote work is interesting, and many people have different opinions about it these days.","This paper is about remote work.","Many people work from home."],"This thesis is specific, can be argued and can be supported with evidence, as the text requires."],"1":["A student’s draft begins, “Remote work is interesting.” Why is \"Remote work is interesting\" not a thesis?","Nobody would disagree, so there is nothing to prove.",["It is far too long and uses too many difficult words.","It uses a difficult word.","It is about the future."],"The text says a thesis must be arguable; \"interesting\" is an opinion no one would argue against."]},
+  "jw2": {"2":["A student uses an AI chatbot while drafting a paper. What does the text say about AI?","Say that AI helped, and check its facts against real sources.",["AI text never needs checking.","Using AI is always plagiarism.","AI text needs no citation, because no real person wrote any of it."],"The text says you should say if AI helped, and check every fact it gives against a real source."]}
+}, {
+
+});
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('c2i', '2027-01', {
+  "it3": {"0":["A Japanese manager tells a US client the budget is “one oku” yen. How do you say \"one oku\" (100,000,000) in English?","One hundred million.",["One billion and one hundred.","Ten million.","One million."],"The text says \"one oku\" is one hundred million (100,000,000)."],"2":["You must read a city budget of 350,000,000 dollars aloud in a meeting. How do you read 350,000,000?","Three hundred and fifty million.",["Thirty-five million.","Three billion five hundred million.","Three million five hundred thousand."],"Commas every three digits show 350 in the millions group, so it is three hundred and fifty million."]},
+  "it4": {"1":["You need to ask a busy client to send a file soon. How does English often show politeness in a request?","With a question like \"Could you possibly…?\"",["With a long apology at the start.","By leaving out the subject.","With a fixed phrase at the end."],"The text says English often carries politeness with a question, not an apology."]}
+}, {
+
+});
+
