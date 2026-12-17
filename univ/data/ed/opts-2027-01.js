@@ -498,3 +498,289 @@ TW_EDB('chn250', '2027-01', {
     1: "毎日の天気予報を教えてくれる"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('psy', '2027-01', {
+  "py1": { q: {
+    0: "Habits never change once they are set, so the only real answer is to try harder with willpower every day."
+  } },
+  "py2": { q: {
+    1: "It gives you a quick reward right away, so the brain learns to like waiting and putting things off.",
+    2: "They studied much less and felt worse about it later on."
+  } },
+  "py3": { q: {
+    0: "People should smile more at work and in interviews, because a warm face is the only thing that matters to the person who is deciding.",
+    2: "To make each interview much shorter and save time for everyone"
+  } },
+  "py4": { q: {
+    0: "All stress is bad for you, so the best plan is to avoid every hard situation and never feel any pressure at all.",
+    1: "When you sleep well and eat healthy meals during busy weeks",
+    2: "\"This ruins everything, and it will always be like this from now on.\""
+  } },
+  "py6": { q: {
+    0: "It stops working completely during the night and starts again fresh in the morning.",
+    1: "Coffee is too expensive to drink every night during the test week.",
+    2: "The brain is soft and needs to rest, so it cannot work at all after midnight."
+  } },
+  "py7": { q: {
+    0: "There was no correct answer at all, so people had to guess and simply chose what others said.",
+    1: "Adding more actors who all give the same wrong answer together",
+    2: "They were paid by the researcher to lie and give the same wrong answer."
+  } },
+  "py8": { q: {
+    1: "Selling is against the law until the price comes back up to what was paid.",
+    2: "Is it on sale right now, and could I get a better price somewhere else?"
+  } },
+  "py9": { q: {
+    0: "The wheel was broken, so it always stopped on the same number in every round.",
+    1: "They hide all of the prices until the customer reaches the counter to pay for things.",
+    2: "Ask a judge or an expert for help, and use their number as your own."
+  } },
+  "py10": { q: {
+    0: "Nobody visited the large table, because too many choices made people walk past.",
+    1: "The effect was even bigger in later studies than in the first famous one."
+  } },
+  "py11": { q: {
+    0: "When there are no goals at all and nothing is being measured or checked",
+    1: "They have no rules at all, so the player can do anything they like.",
+    2: "Only artists and musicians ever experienced it, and never at an ordinary job."
+  } },
+  "py12": { q: {
+    0: "Those who got no reward at all and were simply asked to draw for fun",
+    1: "Certificates are boring, so children stop caring about anything given to them."
+  } },
+  "py13": { q: {
+    1: "They last much longer and can be used again many times."
+  } },
+  "py14": { q: {
+    2: "It only worked in Vancouver and has never been tested in any other country."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('stb', '2027-01', {
+  "ss1": { q: {
+    0: "Jim did not like chains at all, so he never planned to wear the watch chain she bought.",
+    1: "He shouts at her angrily and walks out of the small apartment.",
+    2: "They spent very little money on each other, so their gifts were cheap and simple."
+  } },
+  "ss2": { q: {
+    0: "He made a lucky guess and was right only by chance that day.",
+    1: "Watson was very ill and pale from a long fever at home."
+  } },
+  "ss3": { q: {
+    1: "To get more money for the family so they could pay the rent",
+    2: "Old soldiers always tell lies about the strange places they visit."
+  } },
+  "ss4": { q: {
+    2: "When you are tired and want to go to sleep right away"
+  } },
+  "ss5": { q: {
+    0: "Investing is mostly luck, so people who earn the most always end up the richest in the end.",
+    1: "He became rich by the age of twenty and stopped investing after.",
+    2: "It needs no saving at all, so you can spend whatever you earn each month."
+  } },
+  "ss6": { q: {
+    0: "The original study was faked, so the researchers had to take back every result that they published.",
+    1: "Marshmallows are healthy for young children, so eating one right away is wise.",
+    2: "Psychology is not a science, so its experiments should never be trusted."
+  } },
+  "ss7": { q: {
+    1: "The officers find the body under the floor on their own first.",
+    2: "The police officers are very cruel to the old man and to the narrator."
+  } },
+  "ss8": { q: {
+    0: "The strange men in the mountains explain to him exactly how long he has slept up there.",
+    2: "You sleep very well and wake up rested"
+  } },
+  "ss9": { q: {
+    0: "Rich men never marry anyone at all, so every family in the town is disappointed.",
+    1: "A second dance at the ball where they finally talk for a long time",
+    2: "People always marry only for money, whatever they say about love or feelings."
+  } },
+  "ss10": { q: {
+    0: "They were all ill with fever and could not go outside.",
+    1: "It is Mary's own family name, which she gave to the creature in the book.",
+    2: "He cannot read or write, so he does not understand anything people say to him."
+  } },
+  "ss11": { q: {
+    0: "There are extra bonus days in each year, so the total grows more than you expect.",
+    1: "Nobody sets any goals at all, so winning and losing depend only on luck.",
+    2: "Set a bigger and more exciting goal so you want it more."
+  } },
+  "ss12": { q: {
+    1: "It is easy to win every time, so you never feel like you have failed.",
+    2: "The rules never change from one area to another, so any skill works the same everywhere."
+  } },
+  "ss13": { q: {
+    0: "The sun is really a blue star, and its light looks white only when it reaches us.",
+    2: "Clouds are always red near the horizon at the end of the day."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('b2v', '2027-01', {
+  "mf1": { q: {
+    0: "The government told them to buy the bulbs to support the farmers.",
+    1: "Prices doubled again as foreign buyers rushed in to get the bulbs.",
+    2: "It never happened at all; the whole story was made up by later writers."
+  } },
+  "mf2": { q: {
+    0: "The government forced him to buy shares to help pay for the war.",
+    2: "Scientists should never invest, because they do not understand how money works."
+  } },
+  "mf3": { q: {
+    0: "It made ships faster and cheaper to build, so more voyages could sail each year.",
+    1: "Shares could never be sold to anyone else, so investors waited until the ship returned.",
+    2: "It never paid any dividends to the people who owned its shares at all."
+  } },
+  "mf4": { q: {
+    0: "The managers were lazy and rarely checked their funds at all.",
+    1: "It invested only in gold and kept the bars in a safe in a bank vault."
+  } },
+  "mf5": { q: {
+    0: "That gold would beat stocks and bonds over the next ten years by a wide margin.",
+    2: "Charities are better investors than banks, so they should run most funds."
+  } },
+  "mf6": { q: {
+    0: "A large bank that suddenly closed its doors that morning",
+    1: "To fix the broken electricity in the exchange building",
+    2: "They lost everything and never got any of their money back again."
+  } },
+  "mf7": { q: {
+    0: "It was a fake note made by criminals to cheat people in shops.",
+    1: "Too many tourists came to the country and spent cash."
+  } },
+  "mf8": { q: {
+    0: "Its offices burned down and all of its records were lost at once.",
+    2: "House prices doubled within a year, and banks made record profits around the world."
+  } },
+  "mf9": { q: {
+    0: "Its computers were hacked and customer data was stolen.",
+    1: "Nobody took any money out, because the customers trusted the bank completely."
+  } },
+  "mf10": { q: {
+    0: "They sell video games and other products to people who are short on money.",
+    1: "A rule from the government that stops all trading for one day each week.",
+    2: "Nobody at all, since every buyer sold in time"
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('b2b', '2027-01', {
+  "ng1": { q: {
+    0: "The orange was too small, so there was no way at all to give both sisters what they wanted.",
+    1: "They mean exactly the same thing, so a good negotiator never needs to ask what the other side wants."
+  } },
+  "ng2": { q: {
+    1: "It is always lower than the other side's number.",
+    2: "When the item is a car or a house of any kind at all"
+  } },
+  "ng3": { q: {
+    0: "Your first offer in the talk and the price you open with",
+    2: "It does not need any new workers at all this year."
+  } },
+  "ng4": { q: {
+    0: "He sent everyone home and wrote the final agreement alone at the White House.",
+    1: "A large payment for each side's government",
+    2: "Nothing changed at all, and the two countries went back to war the next year."
+  } },
+  "ng5": { q: {
+    0: "All of France and its other lands",
+    1: "The land had no rivers or ports, so it was useless to France for trade."
+  } },
+  "ng6": { q: {
+    0: "The United States threatened Russia with war unless it sold the land.",
+    1: "The price was far too low, so they thought Russia had been cheated.",
+    2: "Never buy cold land, because it can never become useful or valuable."
+  } },
+  "ng7": { q: {
+    0: "Hire Steve Jobs to run Microsoft's own computer division",
+    1: "Free iPhones for every Microsoft worker for ten years",
+    2: "That computers were useful for homes and small schools"
+  } },
+  "ng8": { q: {
+    0: "It was only a joke for fans, to make the band seem wild and famous.",
+    1: "The promoters were famous and rich, so the band wanted to test how much they would pay for candy."
+  } },
+  "ng9": { q: {
+    2: "They avoid meetings and only talk by phone, so nothing is written down."
+  } },
+  "ng10": { q: {
+    0: "Contracts end on a fixed day, so nothing can be changed after it."
+  } },
+  "ng11": { q: {
+    2: "They were fired from the company early the next year."
+  } },
+  "ng12": { q: {
+    0: "They want to start work the very next day and do not want to wait.",
+    2: "Taxes are lower for new workers in their first year of a new job."
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('b2n', '2027-01', {
+  "rd1": { q: {
+    1: "Wages rose quickly across the whole economy."
+  } },
+  "rd2": { q: {
+    0: "The company was sold to a rival group overnight."
+  } },
+  "rd3": { q: {
+    0: "Oil and other imported fuels become much cheaper for them.",
+    1: "Oil importers and airline companies.",
+    2: "Exporters earn much less from abroad."
+  } },
+  "rd4": { q: {
+    0: "Unemployment rose sharply as many firms cut workers.",
+    1: "The report was delayed by a week, so investors had no new information.",
+    2: "Banks, insurance companies and finance"
+  } },
+  "rd6": { q: {
+    0: "House prices have crashed, so many owners have lost money.",
+    1: "Rates are falling quickly, so owners are waiting for even lower ones.",
+    2: "Large banks and the government"
+  } },
+  "rd7": { q: {
+    1: "They raised prices on most of their goods."
+  } },
+  "rd8": { q: {
+    2: "The stock fell 30% in one day, so they wanted to sell it all."
+  } },
+  "rd9": { q: {
+    0: "Customers paid it as an extra fee on every purchase after the deal was done.",
+    1: "The warehouses are old and need repairs soon.",
+    2: "Raising their prices in every store"
+  } },
+  "rd10": { q: {
+    1: "It paid far too much tax on the money it raised.",
+    2: "The app is shrinking fast and losing users every month to its rivals."
+  } },
+  "rd11": { q: {
+    0: "Short loans have no risk at all, so they need no reward.",
+    1: "Banks will stop lending to companies and families for a while.",
+    2: "Nobody measures it, so there is no data on how long it took in the past."
+  } },
+  "rd12": { q: {
+    0: "The central bank of the exporting country",
+    1: "They do not use metal at all, so their costs stay the same.",
+    2: "Prices fell everywhere, so both sides gained."
+  } },
+  "rd13": { q: {
+    1: "It has no effect at all, because prices depend only on the money supply."
+  } },
+  "rd14": { q: {
+    1: "A large bank failed that morning in another country.",
+    2: "Prices were very high, so nobody could afford to trade."
+  } }
+}, {
+
+});
