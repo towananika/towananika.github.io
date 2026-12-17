@@ -427,13 +427,13 @@ export function renderLogSection(el, docs, opts) {
   // 回は細い見出し1行、相手は1人1行（ユーザー名・判断・時刻・見込み・実際・編集）。数とメモはユーザー名に乗せると出る、編集で全部見られる
   const compact = () => {
     if (!rounds.length) return `<div class="card"><p class="none">${tr('まだ記録がありません。上の「＋ 新しい記録を追加」から登録できます。', '아직 기록이 없습니다. 위의 "+ 새 기록 추가"에서 등록할 수 있습니다.')}</p></div>`;
-    const head = `<div class="clh" aria-hidden="true"><span>${tr('相手', '상대')}</span><span>${tr('判断', '판단')}</span><span>${tr('時刻', '시각')}</span><span>${tr('見込み', '예상')}</span><span>${tr('実際', '실제')}</span><span></span></div>`;
+    const head = `<div class="clh" aria-hidden="true"><span>${tr('日付', '날짜')}</span><span>${tr('相手', '상대')}</span><span>${tr('判断', '판단')}</span><span>${tr('見込み', '예상')}</span><span>${tr('実際', '실제')}</span><span></span></div>`;
     return `<div class="card cl">${head}` + rounds.slice(0, 60).map(({ p, date, r, its }) => {
       const st = calcStats(its), canCheck = date <= due;
       const from = md(kstDay(Date.parse(date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));
       const meta = `${st.n}${tr('人', '명')}${J.roundStat(its)}${!canCheck && st.chk < st.n ? ' · ' + tr(`${from}から確認`, `${from}부터 확인`) : ''}`;
       return `<section class="rnd cmp" data-p="${esc(p)}" data-d="${esc(date)}" data-rid="${esc(r.id)}">` +
-        `<div class="rh"><b>${md(date)}${r.slot ? ' ' + esc(r.slot) : ''}</b><span class="rn">${esc(chName(p, r.ch))}</span>${r.strategy ? `<span class="strat">${esc(r.strategy)}</span>` : ''}<span class="meta">${meta}</span>` +
+        `<div class="rh"><b>${date.slice(2).replace(/-/g, '/')}${r.slot ? ' ' + esc(r.slot) : ''}</b><span class="rn">${esc(chName(p, r.ch))}</span>${r.strategy ? `<span class="strat">${esc(r.strategy)}</span>` : ''}<span class="meta">${meta}</span>` +
         `<span class="ra"><button type="button" class="ib" data-act="add-to-round" data-p="${esc(p)}" data-d="${esc(date)}" data-ch="${esc(r.ch)}" data-slot="${esc(r.slot || '')}" data-strat="${esc(r.strategy || '')}" title="${tr('この回に相手を追加', '이 회차에 상대 추가')}" aria-label="${tr('この回に相手を追加', '이 회차에 상대 추가')}">＋</button>` +
         `<button type="button" class="ib" data-act="edit-round" title="${tr('回を編集・削除', '회차 편집·삭제')}" aria-label="${tr('回を編集・削除', '회차 편집·삭제')}">✎</button></span></div>` +
         `<div class="rnd-edit-slot"></div><ul class="crs">` +
@@ -442,10 +442,11 @@ export function renderLogSection(el, docs, opts) {
           const x = { ...it, p, date, ch: r.ch }, ch = J.chips(x, { nums: false, max: it.why ? 2 : 3 });
           const tip = [typeof it.tf === 'number' ? `${tr('フォロワー', '팔로워')} ${it.tf.toLocaleString('ja-JP')}${typeof it.tg === 'number' ? ' / ' + tr('フォロー', '팔로우') + ' ' + it.tg.toLocaleString('ja-JP') : ''}` : '', typeof it.pred === 'number' ? tr('予測 ', '예측 ') + it.pred + '%' : '', it.tag ? '#' + it.tag : '', it.why || ''].filter(Boolean).join(' / ');
           // 日時は絶対で（2026-12-17 remitech「日付は絶対日時にすること」）。フォロー（なければいいね）した日時、韓国時間
-          const at = it.ft || it.lt, tm = at ? `${md(kstDay(Date.parse(at)))} ${hm(at)}` : md(date) + (r.slot ? ' ' + esc(r.slot) : '');
-          return `<li data-idx="${it._idx}" class="cr"><a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener"${tip ? ` title="${esc(tip)}"` : ''}>${esc(it.acct)}</a>` +
+          // 表示は yy/mm/dd 00:00（2026-12-17 remitech「時刻を日付に変更　表示方式は　yy/mm/dd 00:00」）
+          const yd = (d) => d.slice(2).replace(/-/g, '/'), at = it.ft || it.lt, tm = at ? `${yd(kstDay(Date.parse(at)))} ${hm(at)}` : yd(date) + (r.slot ? ' ' + esc(r.slot) : '');
+          // 列は起きた順（2026-12-17 remitech「行見出しの順番をわかりやすく」）：日付→相手→判断→見込み→実際→編集
+          return `<li data-idx="${it._idx}" class="cr">` + `<span class="ct${at ? '' : ' ap'}"${at ? '' : ` title="${tr('回の時刻（この相手の時刻は記録なし）', '회차 시각(이 상대의 시각은 기록 없음)')}"`}>${tm}</span>` + `<a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener"${tip ? ` title="${esc(tip)}"` : ''}>${esc(it.acct)}</a>` +
             `<span class="cj">${ch.tags || (it.why ? '' : '<span class="no">—</span>')}${it.why ? `<span class="cw" title="${esc(it.why)}">${esc(it.why)}</span>` : ''}</span>` +
-            `<span class="ct${at ? '' : ' ap'}"${at ? '' : ` title="${tr('回の時刻（この相手の時刻は記録なし）', '회차 시각(이 상대의 시각은 기록 없음)')}"`}>${tm}</span>` +
             (typeof it.est === 'number' ? `<span class="ce">${it.est}%</span>` : typeof it.pred === 'number' ? `<span class="ce pv" title="${tr('記録したときのAIの予測', '기록할 때 AI 예측')}">${it.pred}%</span>` : '<span class="ce">—</span>') +
             J.result(x, curRes, canCheck) +
             `<button type="button" class="ib" data-act="edit-item" title="${tr('編集・削除', '편집·삭제')}" aria-label="${tr('編集・削除', '편집·삭제')}">✎</button></li>`;
