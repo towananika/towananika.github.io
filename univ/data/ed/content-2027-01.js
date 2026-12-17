@@ -2754,3 +2754,248 @@ TW_EDB('jpn250', '2027-01', {
     2: "回復は不可能なので、家族は何もしないほうがよい。"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('kor340', '2027-01', {
+  "lki1": { q: {
+    2: "Marriage will soon become illegal for people under thirty, so fewer couples will be able to have children."
+  } },
+  "lki2": { q: {
+    0: "Living abroad for work for several years"
+  } },
+  "lki4": { q: {
+    1: "Moving everyone to Seoul so that the regions can be closed and the costs of services fall"
+  } },
+  "lki5": { q: {
+    2: "Pensions are not needed at all, because every older person already owns a home and has savings."
+  } },
+  "lki6": { q: {
+    2: "They will never have to pay anything, since the government will cover all of the costs by itself."
+  } },
+  "lki8": { q: {
+    0: "Jeju Island",
+    1: "New cities built abroad by Korean companies for workers",
+    2: "Everyone agrees that the results are already perfect, so no further change is needed in any region at all."
+  } },
+  "lki9": { q: {
+    1: "Men work far fewer hours than women in most jobs in the country.",
+    2: "Closing small firms that cannot pay higher wages"
+  } },
+  "lki10": { q: {
+    1: "All of the senior jobs in the country's largest companies"
+  } },
+  "lki11": { q: {
+    0: "Military service ended for all men, and a new volunteer army was created in its place that year."
+  } },
+  "lki12": { q: {
+    2: "Too much free time, because the law limits them to short weekly hours"
+  } },
+  "lki13": { q: {
+    0: "Only movie stars and famous singers in the entertainment industry",
+    1: "Close all factories and move the work abroad so that fewer workers are needed inside the country",
+    2: "Nothing at all, because the two views have no common ground"
+  } },
+  "lki14": { q: {
+    2: "A lack of sunlight in the long winter months of the year"
+  } }
+}, {
+  "lki1": { q: {
+    2: "これから結婚が違法になり、子どもを持てる人が減るから。"
+  } },
+  "lki4": { q: {
+    1: "みんなをソウルに移して、地方の町をすべて閉じてしまうこと"
+  } },
+  "lki5": { q: {
+    2: "お年寄りはみんな自分の家と多くの貯金を持っているので、年金はまったくいらない。"
+  } },
+  "lki6": { q: {
+    2: "国がすべての費用を負担するので、若い人は何も払わなくてよくなる。"
+  } },
+  "lki8": { q: {
+    1: "だれも住んでいない、海の上の新しい都市"
+  } },
+  "lki10": { q: {
+    1: "大きな会社の、すべての上の地位の半分"
+  } },
+  "lki11": { q: {
+    0: "兵役がすべてなくなり、そのかわりに志願する人だけの新しい軍がつくられた。"
+  } },
+  "lki13": { q: {
+    0: "不足はまったくなく、仕事のほうが足りない",
+    1: "すべての工場を閉じて、仕事を外国に移し、国の中で人がいらないようにすること"
+  } },
+  "lki14": { q: {
+    2: "冬の日の光が少なく、外に出る時間が短いこと"
+  } }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('jpn340', '2027-01', {
+  "ljx3": { q: {
+    1: "Only from parents who already have two or more children"
+  } },
+  "ljx4": { q: {
+    0: "Ending all new births so that the population falls by half"
+  } },
+  "ljx5": { q: {
+    2: "Vote twice in local elections, once in their hometown and once where they live now"
+  } },
+  "ljx6": { q: {
+    0: "A city with no roads at all, where people move only by train",
+    1: "Kagoshima City",
+    2: "It ends all hospitals in the city and moves them to one place."
+  } },
+  "ljx7": { q: {
+    0: "Almost zero, after the latest review",
+    2: "A new international airport for the Tokyo area"
+  } },
+  "ljx8": { q: {
+    1: "At least one full year",
+    2: "No one should ever rebuild in the area, so all towns there should be closed for good."
+  } },
+  "ljx10": { q: {
+    1: "The rule is illegal and must be changed by the courts.",
+    2: "Names do not matter at all, so the law should leave the choice to each family's ancestors."
+  } },
+  "ljx11": { q: {
+    0: "There is only one layer, which every worker pays into the same way",
+    1: "Overtime is required by law for anyone working more than twenty hours, so they avoid it."
+  } },
+  "ljx13": { q: {
+    1: "Pay that was much too high for the small firms that hired them"
+  } },
+  "ljx14": { q: {
+    1: "Closed borders and fewer new visas for the next ten years",
+    2: "Rules are not needed, because each town can decide on its own."
+  } }
+}, {
+  "ljx2": { q: {
+    0: "結婚と出生には関係がなく、ほかの理由で決まるから。"
+  } },
+  "ljx4": { q: {
+    0: "2100年までに、すべての人を東京とその近くに移す"
+  } },
+  "ljx5": { q: {
+    1: "約1.5％だけ",
+    2: "住んでいる町とふるさとの両方で、選挙に2回投票できる"
+  } },
+  "ljx6": { q: {
+    0: "道がまったくなく、人が電車と自転車だけで動く町",
+    1: "鹿児島市",
+    2: "電車やバスの本数が増えすぎて、町がうるさくなる。"
+  } },
+  "ljx7": { q: {
+    0: "ほぼゼロ、約1％ほど"
+  } },
+  "ljx8": { q: {
+    1: "半日分あれば十分",
+    2: "もう大きな災害は起きないので、避難所の準備はこれ以上まったくいらない。"
+  } },
+  "ljx10": { q: {
+    2: "男性だけが姓を持てるので、女性にはまったく関係がないきまりだ。"
+  } },
+  "ljx11": { q: {
+    0: "金の階と銀の階という2つの積み立て",
+    1: "多くの会社が昼のあいだに閉まり、午後はまったく働けないから。"
+  } },
+  "ljx14": { q: {
+    1: "国境を閉じ、新しいビザを出さないこと",
+    2: "きまりはいらず、それぞれの町が自由に好きなように決めればよい。"
+  } }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('chn340', '2027-01', {
+  "lcx2": { q: {
+    2: "They are far too large, so families spend the money on luxury goods instead of their children."
+  } },
+  "lcx3": { q: {
+    0: "36 yuan per month for each child, paid only in large cities",
+    1: "A free family car for every couple who has a second child",
+    2: "Nothing can change family decisions, because people's views about children are fixed from birth."
+  } },
+  "lcx5": { q: {
+    1: "Children who often skip school in the city to work in their parents' small shops or restaurants",
+    2: "Everyone agrees that the gap between city and countryside is already gone, so there is nothing left to debate."
+  } },
+  "lcx6": { q: {
+    2: "The very large cities are closing their gates and asking people to move back to the villages."
+  } },
+  "lcx7": { q: {
+    2: "Everyone agrees that the slump is completely over and that prices have returned to their old highs."
+  } },
+  "lcx8": { q: {
+    0: "How tall the buildings are compared with the homes in other cities"
+  } },
+  "lcx9": { q: {
+    0: "Banning all cars by 2025 and closing every power plant in the country",
+    1: "No change at all, since China said its emissions had already reached zero",
+    2: "Electric cars are banned in most cities, so the goals cannot be reached by the deadline."
+  } },
+  "lcx10": { q: {
+    1: "Removing all the trees from the city parks and streets",
+    2: "Nothing was done at all, because the campaigns existed only as plans written on paper."
+  } },
+  "lcx11": { q: {
+    1: "Nobody voted at all, because the referendum was held on a holiday and the polls were closed.",
+    2: "Taiwan has far too much empty land, so new plants would be built too far from the cities."
+  } },
+  "lcx12": { q: {
+    1: "Banning large weddings and requiring couples to marry only in their home province",
+    2: "Everyone agrees on one single view, so there is no debate about marriage on the mainland at all."
+  } },
+  "lcx13": { q: {
+    1: "Only judges and lawmakers may marry without the permission of their families.",
+    2: "It held a public referendum that approved same-sex marriage."
+  } },
+  "lcx14": { q: {
+    1: "A new law that bans all housework on weekdays for working parents",
+    2: "Everyone agrees that nothing should change, because women and men are already equal in every job."
+  } }
+}, {
+  "lcx2": { q: {
+    2: "給付が多すぎるので、家族が子ども以外のぜいたくに使ってしまう。"
+  } },
+  "lcx3": { q: {
+    0: "大都市に住む3歳未満の子どもだけに、月に36元ずつ",
+    1: "2人目の子どもが生まれた夫婦に、無料の新しい車",
+    2: "もっと高い住まいと、もっと長い仕事の時間を家族が受け入れること"
+  } },
+  "lcx5": { q: {
+    0: "約20.5％",
+    1: "都市で親の店を手伝うために、学校をよく休む子ども",
+    2: "農村の学校をすべてなくすか、それとも病院をすべて都市に移して、農村には何も残さないようにするか"
+  } },
+  "lcx6": { q: {
+    2: "大都市にはもう学校がひとつもないので、子どもが通えない。"
+  } },
+  "lcx7": { q: {
+    2: "住まいはもう大事ではないか、それとも国がすべての家を一度に無料で配るべきか"
+  } },
+  "lcx8": { q: {
+    2: "クアラルンプール"
+  } },
+  "lcx9": { q: {
+    0: "すべての工場を一度に止めて、さらに車も2025年までに国じゅうですべて禁止すること",
+    1: "何も変えず、今の排出をそのまま2035年のあとも続けていくと決めた",
+    2: "中国にはそもそも気候の目標がなく、国として何ひとつ約束していない。"
+  } },
+  "lcx10": { q: {
+    2: "何もされず、キャンペーンは紙の上に書かれた計画だけで終わってしまった。"
+  } },
+  "lcx11": { q: {
+    1: "投票の日に大雨がふったので、裁判所が投票そのものを取り消したから。",
+    2: "原子力の電気が安すぎて、ほかの電気が売れなくなる。"
+  } },
+  "lcx12": { q: {
+    1: "12歳から親の許しだけで結婚できるようにすること",
+    2: "みんながすでに1つの見方で一致していて、結婚について国の中で議論することはまったくない"
+  } },
+  "lcx13": { q: {
+    1: "すべての結婚を禁止し、登記をやめるべきだ。",
+    2: "立法会が同性婚を認める法律を、大きな差で通した。"
+  } },
+  "lcx14": { q: {
+    1: "平日の家事をすべて法律で禁止し、休日だけにすること"
+  } }
+});
