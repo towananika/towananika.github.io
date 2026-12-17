@@ -181,14 +181,25 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .its-acts{display:inline-flex;gap:4px;align-items:center}
 .item-edit{flex-basis:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
 /* タブが5つ（2026-12-11 フォロー作業）：スマホでは短い名前（いいね・分析・フォロー） */
-.sub .ts{display:none}
-@media (max-width:640px){.sub .tl{display:none}.sub .ts{display:inline}}
+.sub .ts,.sub2 .ts{display:none}
+@media (max-width:640px){.sub .tl,.sub2 .tl{display:none}.sub .ts,.sub2 .ts{display:inline}}
 @media (max-width:400px){.sub a{padding:8px 5px}}
 /* フォロー作業（2026-12-11）。いいね分析と同じ形。⚠＝あとフォローできる人数が1日の人数より少ない（黄＝注意。赤はタスクでは使わない） */
 .fol ul.rules{margin:0;padding-left:1.2em;font-size:14px;line-height:1.8}
 .fol .warn{color:#8a6a0c;background:color-mix(in srgb,#C9A227 22%,transparent);padding:0 6px;border-radius:6px}
 .fol .tbl .foot{margin-top:6px}
+.fol th[scope="row"]{white-space:nowrap}
 .fol thead .ts{display:none}
+/* フォロー管理でやること・フォロー点検（2026-12-17）。数があるものは黄（注意）。赤はタスクでは使わない */
+.fol ul.fctodo{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.6}
+.fol ul.fctodo li{padding:6px 0;border-top:1px solid var(--line);color:var(--muted)}.fol ul.fctodo li:first-child{border-top:0}
+.fol ul.fctodo li a{display:inline-block;min-width:3.2em;text-decoration:none;color:inherit}
+.fol ul.fctodo li.on{color:var(--text)}.fol ul.fctodo li.on a b{color:#8a6a0c;background:color-mix(in srgb,#C9A227 22%,transparent);padding:0 6px;border-radius:6px}
+.fol .fcs{font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--panel2);color:var(--muted);white-space:nowrap}
+.fol .fcs-wait7,.fol .fcs-unf,.fol .fcs-due,.fol .fcs-cand{color:#8a6a0c;background:color-mix(in srgb,#C9A227 22%,transparent)}
+.fol .fcs-watch{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.fol ul.fcl{margin:0}.fol ul.fcl li:first-child{border-top:0}
+.fol ul.fcl .its-acts{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:640px){.fol thead .tl{display:none}.fol thead .ts{display:inline}.fol th[scope="row"]{white-space:nowrap}}
 /* いいね作業とフォロワー（2026-12-11）：上の段＝いいね回数（青）、下の段＝フォロワーの増減（増＝緑・減＝赤、0の線から上下）。同じ週で縦にそろえる（2つの目盛りを1つのグラフに重ねない） */
 .ana .when2{margin:-2px 0 8px;font-size:12px;line-height:1.6;color:var(--muted)}
@@ -225,9 +236,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <div><h1 data-ko="태스크">タスク</h1></div>
     <a id="newtab" href="/remitech/old/#tab=task" target="_blank" rel="noopener" data-ko="새 탭에서 열기">別のタブで開く</a>
   </div>
-  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikeGroup" data-ko="좋아요">いいね</a><a href="#follow" id="subFolGroup"><span class="tl" data-ko="팔로우 작업">フォロー作業</span><span class="ts" data-ko="팔로우">フォロー</span></a><span class="info"><button type="button" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="色の意味" data-ko-label="색의 뜻" title="色の意味" data-ko-title="색의 뜻"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="tlegend" id="infoPop" role="tooltip" hidden><span><i class="lg ok">✓</i><span data-ko="완료(사람)">済み（人）</span></span><span><i class="lg tmp">✓</i><span data-ko="AI가 함(확인 대기)">AI がやった（確認待ち）</span></span><span><i class="lg run"></i><span data-ko="작업 중(AI)">作業中（AI）</span></span><span><i class="lg due"></i><span data-ko="지금 시간">いまの時間</span></span><span><i class="lg late"></i><span data-ko="빨리 해 줘(30분 지남)">早くやって（30分過ぎ）</span></span><span><i class="lg np"></i><span data-ko="기획 없음(게시 관리에 답글 문구가 없음. 안 눌러도 됨)">企画なし（投稿管理にリプライ文がない。押さなくてよい）</span></span></span></span></nav>
+  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikeGroup" data-ko="좋아요">いいね</a><a href="#follow" id="subFolGroup"><span class="tl" data-ko="팔로우 관리">フォロー管理</span><span class="ts" data-ko="팔로우">フォロー</span></a><span class="info"><button type="button" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="色の意味" data-ko-label="색의 뜻" title="色の意味" data-ko-title="색의 뜻"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="tlegend" id="infoPop" role="tooltip" hidden><span><i class="lg ok">✓</i><span data-ko="완료(사람)">済み（人）</span></span><span><i class="lg tmp">✓</i><span data-ko="AI가 함(확인 대기)">AI がやった（確認待ち）</span></span><span><i class="lg run"></i><span data-ko="작업 중(AI)">作業中（AI）</span></span><span><i class="lg due"></i><span data-ko="지금 시간">いまの時間</span></span><span><i class="lg late"></i><span data-ko="빨리 해 줘(30분 지남)">早くやって（30分過ぎ）</span></span><span><i class="lg np"></i><span data-ko="기획 없음(게시 관리에 답글 문구가 없음. 안 눌러도 됨)">企画なし（投稿管理にリプライ文がない。押さなくてよい）</span></span></span></span></nav>
   <nav class="sub2" id="subLikeNav" aria-label="いいねの項目" data-ko-label="좋아요 항목" hidden><a href="#likes" id="subLikes" data-ko="좋아요 작업">いいね作業</a><a href="#analysis" id="subAna" data-ko="좋아요 분석">いいね分析</a><a href="#like-log" id="subLikeLog" data-ko="좋아요 기록">いいね記録</a></nav>
-  <nav class="sub2" id="subFolNav" aria-label="フォロー作業の項目" data-ko-label="팔로우 작업 항목" hidden><a href="#follow" id="subFol" data-ko="팔로우 작업">フォロー作業</a><a href="#follow-analysis" id="subFolAna" data-ko="팔로우 분석">フォロー分析</a><a href="#follow-log" id="subFolLog" data-ko="팔로우 기록">フォロー記録</a></nav>
+  <nav class="sub2" id="subFolNav" aria-label="フォロー管理の項目" data-ko-label="팔로우 관리 항목" hidden><a href="#follow" id="subFol"><span class="tl" data-ko="팔로우 관리">フォロー管理</span><span class="ts" data-ko="관리">管理</span></a><a href="#follow-check" id="subFolChk"><span class="tl" data-ko="팔로우 점검">フォロー点検</span><span class="ts" data-ko="점검">点検</span></a><a href="#follow-analysis" id="subFolAna"><span class="tl" data-ko="팔로우 분석">フォロー分析</span><span class="ts" data-ko="분석">分析</span></a><a href="#follow-log" id="subFolLog"><span class="tl" data-ko="팔로우 기록">フォロー記録</span><span class="ts" data-ko="기록">記録</span></a></nav>
   <!-- 編集用パスワード（確認・いいね作業で、押して保存できなかったときだけ出る） -->
   <div class="likes"><div class="card lkcode" id="lkCode" hidden><label for="lkCodeIn" data-ko="편집용 비밀번호(대시보드와 같은 것)">編集用パスワード（ダッシュボードと同じもの）</label> <input id="lkCodeIn" type="password" autocomplete="current-password"> <button type="button" id="lkCodeGo" data-ko="저장">保存</button> <span id="lkCodeMsg"></span></div></div>
   <iframe class="pane" id="pane" scrolling="no" title="タスク" data-ko-title="태스크"></iframe>
@@ -266,11 +277,17 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <p class="when" data-ko="좋아요한 상대의 기록을 추가·편집·삭제할 수 있습니다.">いいねした相手の記録を追加・編集・削除できます。</p>
     <div id="likeLogBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
-  <!-- フォロー作業（2026-12-11 remitech「フォロー作業タブを追加」「良いね作業と似ていて、フォローしてフォロワーになってくれるのかを追跡する」）。中身は follow-log.js、記録はいいね分析と同じ likes-YYYY-MM の act:'follow'|'both' -->
+  <!-- フォロー管理（2026-12-17 にフォロー作業から改名。2026-12-11 remitech「フォロー作業タブを追加」「良いね作業と似ていて、フォローしてフォロワーになってくれるのかを追跡する」）。中身は follow-log.js、記録はいいね分析と同じ likes-YYYY-MM の act:'follow'|'both' -->
   <section class="likes ana fol" id="follow" hidden>
-    <h2 data-ko="팔로우 작업">フォロー作業</h2>
-    <p class="when" data-ko="팔로우한 상대의 수와 규칙을 확인하고, 작업 완료를 기록합니다. 운영 계정은 팔로워&gt;팔로우를 지킨다.">アカウントごとのフォロワー・フォロー数とルールを確認し、作業の済みを記録します。運用アカウントは フォロワー＞フォロー を保つ。</p>
+    <h2 data-ko="팔로우 관리">フォロー管理</h2>
+    <p class="when" data-ko="계정별 팔로워·팔로우 수와 규칙, 오늘 할 일을 본다. 운영 계정은 팔로워&gt;팔로우를 지킨다.">アカウントごとのフォロワー・フォロー数とルール、今日やることを見る。運用アカウントは フォロワー＞フォロー を保つ。</p>
     <div id="folBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
+  </section>
+  <!-- フォロー点検（2026-12-17 remitech「私がフォローした人は30日以内に最近投稿したかを確認する。投稿があるまたは変動があれば、180日延長」「相手がフォローしなくて私がフォローした場合、7日後フォローしたかを確認する」）。中身は follow-check.js、記録はハブの /posts の fcheck-0000-00 -->
+  <section class="likes ana fol" id="follow-check" hidden>
+    <h2 data-ko="팔로우 점검">フォロー点検</h2>
+    <p class="when" data-ko="맞팔로우한 상대와 7일 안에 맞팔해 준 상대를 넣고, 30일 후 최근 게시물을 본다. 게시물이나 변동이 있으면 180일 연장, 없으면 비활성이므로 언팔로우.">フォローバックした相手と、先にフォローして返してくれた相手を入れて、30日後に最近の投稿を見る。投稿か変動があれば180日延長、なければ非アクティブなので解除する。</p>
+    <div id="folChkBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <!-- フォロー分析 -->
   <section class="likes ana fol" id="follow-analysis" hidden>
@@ -565,14 +582,14 @@ document.getElementById('lkCodeGo').addEventListener('click', () => {
 function showSub() {
   const h = location.hash;
   const lk = h === '#likes', an = h === '#analysis', ll = h === '#like-log';
-  const fo = h === '#follow', fa = h === '#follow-analysis', fl = h === '#follow-log';
+  const fo = h === '#follow', fa = h === '#follow-analysis', fl = h === '#follow-log', fc = h === '#follow-check';
   const cf = h === '#confirm';
-  const likeGrp = lk || an || ll, folGrp = fo || fa || fl;
+  const likeGrp = lk || an || ll, folGrp = fo || fa || fl || fc;
   const dash = !cf && !likeGrp && !folGrp;
-  for (const [id, show] of [['pane', dash], ['confirm', cf], ['likes', lk], ['analysis', an], ['like-log', ll], ['follow', fo], ['follow-analysis', fa], ['follow-log', fl], ['newtab', dash], ['subLikeNav', likeGrp], ['subFolNav', folGrp]]) {
+  for (const [id, show] of [['pane', dash], ['confirm', cf], ['likes', lk], ['analysis', an], ['like-log', ll], ['follow', fo], ['follow-analysis', fa], ['follow-log', fl], ['follow-check', fc], ['newtab', dash], ['subLikeNav', likeGrp], ['subFolNav', folGrp]]) {
     document.getElementById(id).hidden = !show;
   }
-  for (const [el, on] of [['subCheck', dash], ['subConf', cf], ['subLikeGroup', likeGrp], ['subFolGroup', folGrp], ['subLikes', lk], ['subAna', an], ['subLikeLog', ll], ['subFol', fo], ['subFolAna', fa], ['subFolLog', fl]]) {
+  for (const [el, on] of [['subCheck', dash], ['subConf', cf], ['subLikeGroup', likeGrp], ['subFolGroup', folGrp], ['subLikes', lk], ['subAna', an], ['subLikeLog', ll], ['subFol', fo], ['subFolAna', fa], ['subFolLog', fl], ['subFolChk', fc]]) {
     const a = document.getElementById(el);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
@@ -580,9 +597,10 @@ function showSub() {
   if (cf) drawConfirm(true);
   if (an) import('./like-log.js?v=5').then((m) => m.drawAnalysis(true));
   if (ll) import('./like-log.js?v=5').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=2')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=2')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=2')).then((m) => m.drawLog(true));
+  if (fo) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=3')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=3')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=3')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=5').then(() => import('./follow-log.js?v=3')).then((m) => m.drawCheck(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
