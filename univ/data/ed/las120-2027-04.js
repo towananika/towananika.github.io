@@ -808,3 +808,231 @@
   TW_EDG(ID, ED, [null, 'Use bonds and molecular structure to explain and predict the properties of substances', 'Apply conservation of mass, acids and bases, and redox to everyday reactions, from cooking to batteries', null],
     [null, '結合と分子の構造を使い、物質の性質を説明し、予想できる', '質量保存・酸と塩基・酸化還元を、料理から電池まで身のまわりの反応に当てはめられる', null]);
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las120', '2027-04', {
+  "las120u1": { q: {
+    0: "Any material that dissolves completely in water and can be recovered again by boiling the water off",
+    1: "It listed every element ever found, in alphabetical order, with the weights measured more exactly than before",
+    3: "The density of a new element can only be found by guessing, so the match was mostly a lucky coincidence for Mendeleev",
+    4: "The weight of each atom alone, since heavier atoms always behave the same way as their nearest lighter neighbors"
+  }, x: {
+    1: "He had secretly isolated small samples of those elements in his own laboratory years before he published the table"
+  } },
+  "las120u2": { q: {
+    1: "Hydrogen atoms are the heaviest in the body, so even a small number of them adds up to a lot",
+    2: "Salt makers wanted to make their salt taste stronger and sell more of it, so the government paid them to add iodine",
+    4: "About 4 kilograms, roughly the weight of a full bag of rice"
+  }, x: {
+    0: "Keep the list exactly as it is, since lime, magnesia and salt are the same as modern element names today"
+  } },
+  "las120u3": { q: {
+    2: "Bones that old have turned completely to stone, and carbon-14 dating only ever works on wood and cloth samples",
+    3: "The wood is very old: carbon-14 builds up over time, so old wood should have more of it than living wood",
+    4: "When it is born and first starts to breathe in air and take in food from around it"
+  }, x: {
+    0: "The half-life of carbon-14 itself slowly grows longer every year, so both values were right at the time they were measured",
+    1: "About 23,000 years: four full half-lives, one for each quarter"
+  } },
+  "las120u4": { q: {
+    1: "Sugar water is too thick for electricity to pass, while salt water is thin enough for the current to flow through freely",
+    2: "Their blood sugar rose too high from sports drinks, and the extra sugar made the muscles tighten",
+    4: "Salt crystals hold a lot of water inside them, and all of it must boil away before the salt can turn liquid"
+  }, x: {
+    0: "Ions only form when an electric current is passed through water, and they vanish again as soon as it stops",
+    1: "It proves that a strong current is always needed to break salt molecules apart before any ions can appear in the water"
+  } },
+  "las120u5": { q: {
+    1: "It contains real lead mixed in with the carbon, and soft lead rubs off easily",
+    2: "Graphene sheets are grown only inside large vacuum machines costing millions, which is why it took so long to make them",
+    3: "Graphite was first mined in a town called Lead, so the name stayed with the material after that",
+    4: "It contains a small amount of iron that locks the carbon atoms tightly together"
+  }, x: {
+    0: "Only the most expensive equipment can make good science, so labs must always buy the newest and best machines"
+  } },
+  "las120u6": { q: {
+    0: "Oil is heavier than water, so it sinks to the bottom and pushes the water up to the top",
+    1: "It slowly turns the oil into water by a chemical reaction, so the stain simply disappears",
+    3: "Two liquids of the same color will always mix, and liquids of different colors will separate into layers",
+    4: "Tiny drops of pure water that form on the surface of oil when it is shaken"
+  }, x: {
+    0: "A battery, where charged ions move from one side to the other side through a liquid that carries the electric current",
+    1: "Cold salt water, because the charged ions in the salt pull the oil away from the cloth fibers and dissolve it"
+  } },
+  "las120u7": { q: {
+    0: "The way a molecule changes color when light shines on it from one side only",
+    2: "Doctors were told to stop giving any medicine to children, and all new drugs were made only from plants",
+    3: "It comes from the French word for \"spin\", because the molecule turns around very fast in water"
+  }, x: {
+    0: "Both kinds turned polarized light the same way to the right, but one kind turned it twice as far as the other one did",
+    1: "The law at that time banned selling mixtures of mirror-image forms in any medicine for older adults"
+  } },
+  "las120u8": { q: {
+    0: "A reaction in which water boils away from food and leaves behind only the dry salt and fat",
+    1: "Boiling water washes away all the sugar on the meat's surface, so there is nothing left that could turn brown",
+    2: "Dry meat absorbs more oil, so it tastes richer and cooks more slowly inside",
+    4: "Fry them twice at the highest heat, until they turn very dark brown all over"
+  }, x: {
+    0: "Oil adds a brown coloring of its own to food, and that color keeps getting darker the longer it stays in the pan",
+    1: "The flavor comes from one single substance, just as he said, which chemists have now named and bottled"
+  } },
+  "las120u9": { q: {
+    0: "In a chemical reaction, some matter is always destroyed, which is why things weigh less after burning",
+    1: "The metal lost weight and turned to vapor, which escaped from the vessel",
+    3: "Burning things absorbed a heavy invisible fluid called caloric from the air around them"
+  }, x: {
+    0: "He used it to argue that careful weighing was pointless, since nothing could ever really change in any reaction, so he stopped using a balance",
+    1: "The vessel leaked slowly over the twelve days, so some of the air simply escaped into the room around it and nothing else happened"
+  } },
+  "las120u10": { q: {
+    0: "Strongly acidic, like lemon juice",
+    1: "It cools down the stomach so the acid stops being made for a while",
+    2: "A drop of 0.1 is tiny, so it means only about 1% more hydrogen ions, which no sea creature would ever notice",
+    3: "Lemon juice has about 8 times more hydrogen ions, because a higher pH number means more acid",
+    4: "The acid is too weak to harm anything, so the stomach needs no special protection"
+  }, x: {
+    1: "Carbon dioxide is a base, so it soaks up the hydrogen ions and turns the water into salt"
+  } },
+  "las120u11": { q: {
+    2: "Water moves from one side to the other, while the lithium metal slowly burns up as fuel inside",
+    3: "He rubbed amber with fur and stored the charge in a glass jar lined with metal foil",
+    4: "Lithium is the heaviest metal and never reacts with anything at all, so its batteries are very stable and last for a very long time"
+  }, x: {
+    0: "Voltage has nothing to do with energy, so the change mattered only because the new batteries were cheaper to produce",
+    1: "Cost: the petroleum coke was free, so the battery became cheap enough to sell"
+  } },
+  "las120u12": { q: {
+    0: "Plastic made from crude oil and natural gas by heat",
+    1: "A substance that is used up quickly to start a reaction going",
+    2: "It makes food taste bad and only works in cold countries during the winter months",
+    4: "Sea salt and crushed seashells collected along the nearby coast"
+  }, x: {
+    0: "Plants can take in nitrogen straight from the air, so chemists only had to blow more air over the farmers' fields",
+    1: "High pressure heats the gas so much that the nitrogen atoms melt and then join together with the hydrogen atoms"
+  } },
+  "las120u13": { q: {
+    0: "A single small molecule with only one or two atoms in it, like water",
+    1: "Sunlight and rain make its chains grow longer and stronger every single year",
+    3: "It is a natural resin collected from tropical trees and hardened by heating it slowly in an oven for days"
+  }, x: {
+    1: "Is the bottle a nicer color and shape than the company's old bottle?"
+  } },
+  "las120u14": { q: {
+    2: "It is the safest choice, since natural products contain no chemicals at all",
+    4: "About 4,000 milligrams, about forty cups of coffee"
+  }, x: {
+    0: "It shows that only the stomach can ever be harmed by a poison, whatever amount is swallowed",
+    1: "They are exact limits that apply equally to every person, so anyone above them will certainly die very soon after",
+    2: "About 290 mg, well below the 400 mg a day the FDA cites for most adults"
+  } }
+}, {
+  "las120u1": { q: {
+    0: "水にとかすとすっかり見えなくなるが、煮つめればまた元にもどせる物質のこと",
+    4: "原子の重さだけ。重い原子ほど性質がにてくるから"
+  }, x: {
+    1: "かれは表を出す何年も前に、その元素を自分の実験室でこっそり少しだけ取り出していたから"
+  } },
+  "las120u2": { q: {
+    2: "塩を作る会社が味を強くしてもっと売りたかったので、国がヨウ素を足すお金を出したから",
+    4: "約4キログラム。米の大きなふくろ1つ分ほど"
+  }, x: {
+    0: "石灰や苦土はいまの元素の名前と同じなので、一覧はそのままでよく、何も足さない"
+  } },
+  "las120u3": { q: {
+    2: "そんなに古い骨はすっかり石になっていて、炭素14の方法は木と布にしか使えないから",
+    3: "木はとても古い。炭素14は時間とともにふえるので、古い木ほど多く残っているはず",
+    4: "生まれて、はじめて空気をすって食べものを取りこみ始めた時"
+  }, x: {
+    0: "炭素14の半減期そのものが毎年少しずつのびているので、どちらの値もその時には正しかった",
+    1: "約23,000年。4分の1なので半減期4回分"
+  } },
+  "las120u4": { q: {
+    0: "ナトリウムと塩素の原子が電子をまったく動かさずに、となりどうしで1つずつ分け合う結びつき",
+    1: "砂糖水はねばりが強くて電気が通れないが、塩水はさらさらしているので電気がそのまま通りぬけるから",
+    2: "スポーツドリンクで血の糖がふえすぎて、その糖が筋肉をかたく引きしめた",
+    4: "塩の結晶の中には水がたくさんあり、それがすべて湯気になるまで塩は液体になれないから"
+  }, x: {
+    0: "イオンは電流を流した時だけできて、電流を止めるとすぐにまた分子にもどる",
+    1: "塩の分子をこわしてイオンを作るには、いつも強い電流が要ると示すから"
+  } },
+  "las120u5": { q: {
+    1: "炭素の中に本物の鉛がまざっていて、やわらかい鉛がこすれて落ちるから",
+    3: "黒鉛が最初にとれた町の名前が「レッド」だったので、その名前がそのまま残ったから",
+    4: "炭素の中に少しだけ鉄が入っていて、その鉄が原子をしっかりとめているから"
+  }, x: {
+    0: "よい研究には高い機械がかならず要るので、いちばん新しい道具を買うべきだという教訓",
+    1: "それぞれを水に入れてみる。どちらもしずんで、まったく同じ重さだと分かる"
+  } },
+  "las120u6": { q: {
+    0: "油は水よりずっと重いので下にしずみ、軽い水を上へおし上げてしまうから",
+    1: "化学反応で油をゆっくり水に変えていくので、服のよごれがそのまま消える",
+    3: "同じ色の液体はかならずまざり、ちがう色の液体は層に分かれるということ"
+  }, x: {
+    0: "電池。電気を持ったイオンが、液体の中を片側からもう片側へ動いていく"
+  } },
+  "las120u7": { q: {
+    0: "分子に光を当てると、どちらから当てたかで色が変わること",
+    2: "子どもへの薬がすべて止められ、新しい薬は植物からだけ作られるようになった",
+    3: "フランス語の「回る」から来ている。分子が水の中でとても速くくるくる回るから"
+  }, x: {
+    0: "どちらも偏光を同じ右向きに回したが、片方はもう片方のちょうど2倍の角度まで回した",
+    1: "その時の法律が、鏡うつしの形のまざった薬を売ることを、どの国でもかならず禁じていたから"
+  } },
+  "las120u8": { q: {
+    0: "食べものから水がとんで、かわいた塩と脂だけが残る反応",
+    1: "ゆでるとお湯が肉の表面の糖をすべて洗い流し、茶色になるものが何も残らないから",
+    4: "2度あげて、いちばん高い温度で、こげ茶になるまでしっかり揚げる"
+  }, x: {
+    0: "油そのものに茶色の色素があり、長くあげればあげるほど、その色が食べものにしみこんでいく",
+    1: "かれの言うとおり味は1つの物質から来ていて、その物質はいまでは名前がつき、びんで売られている"
+  } },
+  "las120u9": { q: {
+    0: "化学反応ではいつも物質の一部が消えるので、燃えたあとはものが軽くなる",
+    1: "金属は軽くなり、湯気になって容器からぬけていった",
+    2: "火の熱で重さそのものが消えてなくなった",
+    3: "燃えるものがまわりの空気から熱素という重い液体をすいこむ"
+  }, x: {
+    0: "どうせ何も変わらないので、重さを量るのはむだだと考え、はかりをまったく使わずに実験を進めた",
+    1: "12日のあいだに容器が少しずつもれて、中の空気の一部が外の部屋へにげただけで、ほかには何も起きていない"
+  } },
+  "las120u10": { q: {
+    1: "胃を冷やして、しばらく酸を作らせない",
+    2: "0.1はとても小さいので、水素イオンは約1%ふえただけで、生きものには関係ないから",
+    4: "酸がとても弱いので、胃は自分の酸から何も守る必要がない"
+  }, x: {
+    0: "硫酸（sulfuric acid）。胃の pH は約7〜8で、ほぼ中性になる",
+    1: "二酸化炭素は塩基なので、海の塩を酸に変えて水素イオンをへらすから"
+  } },
+  "las120u11": { q: {
+    2: "水が片側からもう片側へ動き、中のリチウム金属が燃料として少しずつ燃える",
+    3: "琥珀を毛皮でこすり、その電気を金属をはったガラスのびんにためた",
+    4: "リチウムはいちばん重い金属で、ほかの何ともまったく反応しない。だから電池が安定していて、とても長いあいだ使える"
+  }, x: {
+    0: "電圧はエネルギーと関係なく、新しい電池のほうがずっと安く作れたことだけが大事だった",
+    1: "費用。石油コークスはただで手に入ったので、電池をとても安く、たくさん作れるようになった"
+  } },
+  "las120u12": { q: {
+    1: "自分が使われて反応を始めさせる物質",
+    2: "肥料を作るが、寒い国の冬にしか働かず、それで作った食べものの味も悪くなってしまうから",
+    4: "近くの海岸で集めた海の塩と、くだいた貝がら"
+  }, x: {
+    0: "植物は空気の窒素をそのまま使えるので、畑に空気をたくさん送りこむだけでよかったから",
+    1: "高い圧力で気体がとても熱くなり、窒素がとけて水素とずっとまざりやすくなるから"
+  } },
+  "las120u13": { q: {
+    0: "原子が1つか2つだけでできた、とても小さくて軽い分子",
+    1: "日光と雨で、くさりが毎年もっと長く、もっと強く、かたくなっていくから",
+    3: "熱帯の木からとった天然のやにを、何日もかけてオーブンでゆっくり熱してかためた材料"
+  }, x: {
+    0: "リサイクルですでにほとんど解決しているので、作る量はこのままでよい",
+    1: "新しいボトルは、前のボトルより色や形がずっときれいで、持ちやすくなったか"
+  } },
+  "las120u14": { q: {
+    3: "水が血の糖をふやしすぎて、心臓がとても速く動くことがあるから",
+    4: "約4,000ミリグラム。コーヒー約40杯"
+  }, x: {
+    0: "どんな量でも、毒がきずつけるのはいつも胃だけだということ",
+    1: "それはだれにでも同じにあてはまる正確な線で、こえた人はかならずすぐに死ぬということ",
+    2: "約290mg。FDA がほとんどの大人にあげる1日400mgよりかなり少ない"
+  } }
+});

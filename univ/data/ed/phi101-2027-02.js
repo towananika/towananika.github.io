@@ -356,3 +356,223 @@
   TW_EDG(ID, ED, [null, 'Analyze puzzles of identity and test reasoning from experience', null, null],
     [null, '同一性のなぞを分析し、経験から考えることを確かめられる', null, null]);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('phi101', '2027-02', {
+  "lph1": { q: {
+    2: "Yes: philosophy means love of opinions, so any strong personal view counts as philosophy, whether or not reasons are given."
+  }, x: {
+    1: "She will be too humble and ask the workers so many questions that the team never gets any real work done at all.",
+    2: "Philosophy is only useful when it finds a final answer, so the student is right that questions without answers waste everyone's time and effort."
+  } },
+  "lph2": { q: {
+    0: "Stealing money from the city and refusing to fight in its wars",
+    3: "Do whatever the friend thinks is best, since nobody will ever find out anyway",
+    4: "He wanted to become famous, and a dramatic trial was the best way to be remembered"
+  }, x: {
+    1: "As foolish, because a wise person keeps quiet, protects her job, and lets the leaders decide what is true."
+  } },
+  "lph3": { q: {
+    3: "The fire going out, so that the cave becomes completely dark",
+    4: "Happy memories from the time before people went into the cave"
+  }, x: {
+    1: "More summaries and even shorter answers, so that students can memorize the material faster and remember all of it for the exam."
+  } },
+  "lph4": { q: {
+    0: "Why butterflies fly only in the daytime and sleep at night",
+    4: "Trust only what you see in dreams, since dreams cannot be doubted"
+  }, x: {
+    0: "The senses never make mistakes, so the outside world is completely certain",
+    1: "He would agree that all opinions are equally true, since doubt shows that nothing can ever be known, and he would stop searching for certainty."
+  } },
+  "lph5": { q: {
+    0: "Plato's cave, where chained prisoners watch moving shadows on a wall",
+    1: "We all own ships or houses that get repaired.",
+    2: "Your clothes, home address and job",
+    4: "Identity never changes, so the law does not need to think about it at all"
+  }, x: {
+    0: "No, simply because he is twenty years older and his body looks different",
+    1: "How much the service costs, whether it comes with a money-back guarantee, and how long the company has been in business before you sign the contract."
+  } },
+  "lph6": { q: {
+    1: "It shows observation is useless, so we should stop counting swans altogether.",
+    2: "Ignore new evidence that does not fit what you already believe.",
+    3: "Sales never change, so the manager is right and nothing needs to be checked",
+    4: "Copying what other people believe because many of them happen to agree"
+  }, x: {
+    0: "The tests tell us nothing at all, because one thousand people is far too few to know",
+    1: "Only very old data matters, so the bank should have used one hundred years of prices instead of thirty to be completely sure."
+  } },
+  "lph7": { q: {
+    0: "By winning wars and making strong laws that everyone fears",
+    1: "Living alone, far away from other people",
+    2: "Never speak to strangers unless they have first spoken to you."
+  }, x: {
+    0: "Remove all rules and let people decide for themselves what to do with their trash",
+    1: "Double the punishments for anyone caught bullying, and put cameras in every hallway and classroom so that no one can hide what they do from the teachers."
+  } },
+  "lph8": { q: {
+    0: "Nothing at all, unless the child was their own",
+    2: "People are born perfect and need no teaching at all.",
+    4: "Rules are useless, and people become good by themselves"
+  }, x: {
+    1: "Xunzi: it proves human nature is bad, because the children only helped since adults had already trained them to obey their elders."
+  } },
+  "lph9": { q: {
+    0: "The right act is whatever the person in power decides is best for everyone.",
+    2: "Numbers never matter in ethics, so we should not count lives at all."
+  }, x: {
+    0: "Habits versus laws, and also memory versus the body",
+    1: "Both equally, because they cost the same amount of money, so the advisor would simply flip a coin to choose between the two."
+  } },
+  "lph10": { q: {
+    1: "Making money and good results for oneself",
+    3: "The ads are ugly and the company is not earning enough",
+    4: "Does it make you rich and happy quickly?"
+  }, x: {
+    0: "Because borrowing money is always wrong in itself, whether the promise made is true or false",
+    1: "It is fine if no one finds out, because Kant only cares about the results that people can actually see."
+  } },
+  "lph11": { q: {
+    0: "The ship of Theseus, whose old boards were replaced",
+    1: "How do magic rings work, and who made this ring long ago?",
+    2: "By being born rich and having good luck in your life",
+    3: "Is gold worth more than silver, and who really owns it?",
+    4: "Both are useless in daily life, so only experts need them"
+  }, x: {
+    0: "Wait until a big moral test arrives, and then decide to be honest at that moment",
+    1: "Rules do not matter at all, so the employee is right to relax when the boss is away; Aristotle also said that virtue only counts when other people can see it and reward it, so acting well alone is pointless."
+  } },
+  "lph12": { q: {
+    0: "Searle's Chinese room argument",
+    2: "Machines are always bad and should be avoided by everyone.",
+    3: "Games are always harmful, so the person should stop playing at once and never touch a game again",
+    4: "Duty ethics: following rules is all that matters"
+  }, x: {
+    1: "Kant would require more advertisements in the app, since duty means showing users as many useful products as possible every single hour of the day."
+  } },
+  "lph13": { q: {
+    0: "The brain was completely silent until people actually moved their finger.",
+    1: "The study never actually happened, so its results cannot be trusted.",
+    2: "Is the brain heavy, and how much does it weigh in grams?",
+    3: "Is a ship still the same ship after all of its boards have been replaced?"
+  }, x: {
+    0: "Free will was proven real in 1983 by Libet, so every choice we make is completely free of any causes at all",
+    1: "Brain scans prove he is lying, because a scan can read the thoughts in a person's mind and show exactly what he secretly wanted to do; the judge only needs to look at the images to decide the whole case."
+  } },
+  "lph14": { q: {
+    0: "The door of the room, which lets notes pass in and out from people outside",
+    1: "Rule books are always wrong, so computers make mistakes.",
+    3: "Did the brain decide first, before the person was even aware of it?",
+    4: "Rules and laws, which are made by different groups of people in society"
+  }, x: {
+    0: "The ship of Theseus: its parts were replaced one by one",
+    1: "Nothing is missing; 95% correct answers prove that the system understands customers, since understanding simply means giving the right output.",
+    2: "Both follow Descartes: the first says the machine thinks, and the second doubts whether it does."
+  } }
+}, {
+  "lph1": { q: {
+    2: "そうだ。哲学は意見を愛することなので、理由がなくても、強い考えを持てばそれだけで哲学になる。",
+    3: "「知っているなら、それでいい」と言って、それ以上は何も聞かずに次の話題にうつる",
+    4: "「もう分かっているので、これ以上問うのは時間のむだだ。人の考えは聞かなくていい」"
+  }, x: {
+    1: "けんきょになりすぎて、働く人に質問ばかりし、チームの仕事がまったく進まなくなる。",
+    2: "生徒は正しい。哲学は最後の答えが出るときだけ役に立つので、答えの出ない問いを考えるのは、時間とお金のむだになる。"
+  } },
+  "lph2": { q: {
+    0: "町のお金をぬすみ、戦争に行くのをこばんだ",
+    2: "夜のうちに友人と船に乗り、別の町へ逃げた。",
+    3: "どうせだれにも分からないので、なるべく考えないようにして写す",
+    4: "有名になりたくて、目立つ裁判で人々に名前を覚えてもらいたかったから"
+  } },
+  "lph3": { q: {
+    4: "洞窟に入る前の、楽しい思い出"
+  }, x: {
+    0: "洞窟を出て、外の光をはじめて見た人の目のいたみ",
+    1: "まちがえた生徒へのもっときびしい罰。そうすれば生徒はこわがって、答えをもっと早く、正しく覚えるようになる。"
+  } },
+  "lph4": { q: {
+    0: "蝶はなぜ昼だけ飛び、夜はどこでねむるのか",
+    4: "夢で見たものだけを信じる。夢はだれにも疑えないから"
+  }, x: {
+    0: "感覚は決してまちがえないので、外の世界があることは完全に確かだ",
+    1: "VRはだれもだませないと言う。本物と作りものはいつもかんたんに見分けられるので、疑う理由はまったくないと、はっきり答える。"
+  } },
+  "lph5": { q: {
+    0: "影を本物だと思って見つづけるプラトンの洞窟",
+    2: "着ている服と住所と仕事",
+    4: "同一性は決して変わらないので、法はそれを考えなくてよいから"
+  }, x: {
+    0: "言える。名前と住所が同じで、体もずっとつながっているからだ",
+    1: "サービスがいくらかかるか。保証はついているか。会社は何年つづいているか。契約にサインする前に、まずそのお金のことを聞いておくこと。"
+  } },
+  "lph6": { q: {
+    1: "観察はまったく役に立たないので、もう数えるのはやめるべきだと示す。",
+    2: "何も信じず、どんな考えも持たないように気をつける。",
+    3: "売上は決して変わらないので、部長が正しく、何も確かめなくてよい",
+    4: "多くの人が同じだと言うので、人の考えをそのまままねること"
+  }, x: {
+    0: "1000人ではまったく足りないので、試験からは何も分からない",
+    1: "30年あれば確実と言える。それだけ長く下落がなかったのは、これからも決して起こらないという、はっきりした証拠になる。"
+  } },
+  "lph7": { q: {
+    0: "戦争に勝ち、だれもがこわがるきびしい法を作ることで"
+  }, x: {
+    0: "罰金を2倍にするだけでよく、ほかには何もしなくてよい",
+    1: "いじめを見つけたらすぐに罰を2倍にし、すべてのろうかと教室にカメラをつけて、だれも先生からかくれられないようにする。"
+  } },
+  "lph8": { q: {
+    0: "子どもをちゃんと見ていなかった親への怒り",
+    2: "学ぶことは大切ではなく、人は生まれつき善い。",
+    4: "人は生まれつき完全で、何も学ばなくてよい"
+  }, x: {
+    1: "荀子。人の本性が悪だと証明する。子どもは大人にきびしくしつけられたから助けただけだと言うだろう。"
+  } },
+  "lph9": { x: {
+    0: "習慣と法のちがい、そして記憶と体のどちらが人を作るかということ",
+    1: "費用が同じなので、どちらも同じ。助言者はコインを投げて、どちらにするかを決める。"
+  } },
+  "lph10": { q: {
+    1: "自分にとってのよい結果とお金だけ",
+    2: "強い者がいつも正しく、弱い者はだまってしたがうべきだという考え",
+    3: "まだ十分にもうかっておらず、広告も見にくいから"
+  }, x: {
+    0: "借金はいつもまちがいだから。約束が本当でもうそでも、お金を借りること自体がわるい",
+    1: "広告会社も人なのでよい。利用者が気づかなければ、だれもきずつかないので問題はない。"
+  } },
+  "lph11": { q: {
+    0: "心地よい夢を見せつづける経験機械",
+    1: "指輪はどう動くのか。だれがその金の指輪を作ったのか。",
+    2: "よい本を1冊だけ読んで、それを覚える",
+    3: "船は板をすべて新しくかえても、同じ船のままと言えるか"
+  }, x: {
+    0: "上の人に見られている時だけ正直にし、だれもいない時は気にしなくてよい",
+    1: "きまりはまったく大事でない。アリストテレスも、徳は人に見られてほめられる時だけ意味があると言ったので、同僚が正しい。一人のときには手をぬいてもかまわない。"
+  } },
+  "lph12": { q: {
+    0: "サールの中国語の部屋",
+    2: "快楽だけが大切だということを、はっきり示す。",
+    3: "快楽だけが大切なので、気分がよいなら、ゲームの中にずっといるのがいちばんよい",
+    4: "儒家の倫理：礼と孝だけが本当に大切なもの"
+  }, x: {
+    1: "ミルは快は大事でないと言う。だから快を測ること自体がまちがいで、アプリは使われたお金と時間だけを数えるべきだ。"
+  } },
+  "lph13": { q: {
+    1: "研究が本当は行われなかったので、結果を信じられないから。",
+    2: "脳は重いか。それはどれくらいの重さで、どこで量るか。",
+    3: "板をすべてかえても、テセウスの船は同じ船のままと言えるか",
+    4: "何かの病気があるというしるしと危険"
+  }, x: {
+    0: "科学は人の脳を一度も調べたことがないので、友人の話はすべてまちがいで、何も心配はいらない",
+    1: "脳の画像は彼のうそを証明する。画像は心の中の考えをそのまま読めるので、裁判官は画像を見るだけで、何がほしかったかが分かり、決められる。"
+  } },
+  "lph14": { q: {
+    0: "外の人が書いたメモを出し入れするための、部屋の小さな戸",
+    3: "脳が、本人が気づくより前に、先に決めてしまっていたか",
+    4: "速さと記憶。機械と人間のどちらが速く、たくさん覚えられるか"
+  }, x: {
+    0: "経験機械：本物でなく気持ちよさだけがある",
+    1: "理解は速さだけの問題。答えるのが人より速ければ、本当にお客を理解していると言ってよい。95%も正しければそれで十分で、足りないものはない。",
+    2: "2人とも孔子。どちらも、人と機械のあいだの関係や礼を大切にしているから。"
+  } }
+});
