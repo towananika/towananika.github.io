@@ -198,3 +198,15 @@ export function trustScore(t) {
   const sk = t.skill === null ? 0.5 : Math.min(Math.max(0.5 + t.skill * 5, 0), 1);
   return Math.max(0.01, Math.round(10000 * size * (0.6 * calib + 0.4 * sk)) / 100);
 }
+
+// ---- 答え合わせをまとめて（2026-12-17 remitech「答え合わせの時点が必要かも。毎回ふぉろーしてくれたかなって確認するのは大変だから。でも、フォローリストで確認できるのなら、それはいいかも」） ----
+// 7日たった相手（list）を、そのアカウントのフォロワー一覧（followers）と、こちらへの反応があった相手（reacted）に照らす
+// back: true＝フォロワーにいる、'react'＝いないが反応あり、false＝どちらもない
+const kOf = (a) => String(a || '').trim().replace(/^@/, '').toLowerCase();
+export function matchDue(list, o = {}) {
+  const F = new Set((o.followers || []).map(kOf)), R = new Set((o.reacted || []).map(kOf));
+  return (list || []).map((x) => ({ ...x, back: F.has(kOf(x.acct)) ? true : R.has(kOf(x.acct)) ? 'react' : false }));
+}
+// フォロワー一覧が途中までしか読めていないと「返していない」と誤る。一覧の人数がアカウントのフォロワー数の98%未満なら止める
+export const FOLLOWERS_MIN_RATIO = 0.98;
+export const followersComplete = (n, total) => typeof total === 'number' && total > 0 && n >= total * FOLLOWERS_MIN_RATIO;

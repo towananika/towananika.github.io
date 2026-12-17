@@ -3,12 +3,12 @@
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=15';
-import { makeJudge, TL, trustWhy, trustBadge } from './judge.js?v=9';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN } from './follow-check.js?v=17';
+import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=16';
+import { makeJudge, TL, trustWhy, trustBadge } from './judge.js?v=10';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN, add as fcAdd } from './follow-check.js?v=18';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
 // 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
-import { REASONS, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N } from './odds-core.js?v=6';
+import { REASONS, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, matchDue, followersComplete, FOLLOWERS_MIN_RATIO } from './odds-core.js?v=7';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -41,7 +41,33 @@ async function add(p, round) {
   redrawVisible();
   return r;
 }
-window.followLog = { add, counts, PER_DAY, CHECK_DAYS };
+// ---- 答え合わせをまとめて（2026-12-17 remitech「答え合わせの時点が必要かも…フォローリストで確認できるのなら、それはいいかも」） ----
+// 時点：毎日1回、9時の回の最初。そのアカウントのフォロワー一覧を1回読み、フォローして7日たった相手をまとめて入れる。反応（いいね・返信・リポスト）は通知から
+// followLog.due('hiyoko','X') → 7日たって答えがまだの相手
+// followLog.checkDue('hiyoko','X',{ followers:[…一覧の全員], total: フォロワー数, reacted:[…通知で反応した人], dry:true }) → まとめて入れる（dry は試しだけ）
+async function dueOf(p, ch) {
+  const docs = await ensureCache(true), due = kstDay(Date.now() - CHECK_DAYS * 864e5);
+  return flatFol(docs).filter((x) => x.p === p && x.ch === (ch === 'IG' ? 'IG' : 'X') && !x.res && x.date <= due);
+}
+async function due(p, ch) { return (await dueOf(p, ch)).map((x) => ({ acct: x.acct, date: x.date })); }
+async function checkDue(p, ch, o = {}) {
+  ch = ch === 'IG' ? 'IG' : 'X';
+  const fl = Array.isArray(o.followers) ? o.followers : null;
+  if (!fl) throw new Error('followers: フォロワー一覧（全員）が要る');
+  if (!o.force && !followersComplete(fl.length, o.total)) throw new Error(`followers: 一覧 ${fl.length}人がフォロワー数 ${o.total ?? '?'} の${FOLLOWERS_MIN_RATIO * 100}%に足りない（全部読めていないと「返していない」と誤るので止めた）`);
+  const m = matchDue(await dueOf(p, ch), o), at = new Date().toISOString();
+  const sum = { checked: m.length, back: m.filter((x) => x.back === true).length, react: m.filter((x) => x.back === 'react').length, none: m.filter((x) => x.back === false).length, at };
+  if (o.dry || !m.length) return { ...sum, dry: !!o.dry, list: m.map((x) => ({ acct: x.acct, date: x.date, back: x.back })) };
+  const byDate = {};
+  for (const x of m) (byDate[x.date] ||= {})[x.acct] = x.back === true ? { fb: true, at, note: 'followers-list' } : x.back === 'react' ? { fb: false, lb: true, at, note: 'followers-list+react' } : { fb: false, lb: false, at, note: 'followers-list' };
+  for (const [date, map] of Object.entries(byDate)) await results(p, date, map, 'ai');
+  const toItems = (k) => m.filter((x) => x.back === k).map((x) => ({ acct: x.acct }));
+  if (sum.back) await fcAdd(p, { ch, from: 'follow', items: toItems(true), by: 'ai' });
+  if (sum.react) await fcAdd(p, { ch, from: 'react', items: toItems('react'), by: 'ai' });
+  CACHE = null;
+  return { ...sum, list: m.map((x) => ({ acct: x.acct, date: x.date, back: x.back })) };
+}
+window.followLog = { add, counts, due, checkDue, PER_DAY, CHECK_DAYS };
 
 // ---- 見込み（AI もここから） ----
 const numsOf = (o) => { const n = (v) => (v === '' || v === null || v === undefined || Number.isNaN(+v) ? undefined : +v); return { tf: n(o.tf), tg: n(o.tg), age: n(o.age) }; };
@@ -236,7 +262,8 @@ function trustRow(label, t) {
 export function trustLine(T) {
   if (!T) return '';
   const t = T.model.all.n || !T.ai.all.n ? T.model.all : T.ai.all;
-  return `<p class="tline">${tr('予測の信頼度', '예측 신뢰도')} ${trustBadge(t)} <span>${showScore(t.score)}${tr('点', '점')}・${esc(trustWhy(t))}</span> <a href="#follow-analysis">${tr('くわしく', '자세히')}</a></p>`;
+  return `<p class="tline">${tr('予測の信頼度', '예측 신뢰도')} ${trustBadge(t)} <span>${showScore(t.score)}${tr('点', '점')}・${esc(trustWhy(t))}</span> <a href="#follow-analysis">${tr('くわしく', '자세히')}</a></p>` +
+    `<p class="tline">${tr(`答え合わせ：毎日9時の回の最初に、フォローして${CHECK_DAYS}日たった相手を、フォロワー一覧でまとめて入れる`, `결과 확인: 매일 9시 회차 처음에 팔로우하고 ${CHECK_DAYS}일 지난 상대를 팔로워 목록으로 한꺼번에 입력`)}</p>`;
 }
 function trustHtml(m, items) {
   const T = m.trust, main = T.model.all;

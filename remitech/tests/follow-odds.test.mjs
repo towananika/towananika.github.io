@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -124,4 +124,12 @@ test('言葉の5段階と信頼度の点', () => {
   // 見込みが高すぎると点が下がる
   assert.ok(trustOf(mk(60, 30, 1)).score < trustOf(mk(60, 5, 3)).score);
   const s = trustOf(mk(60, 5, 3)).score; assert.ok(s >= 60 && s <= 100, String(s));
+});
+
+test('答え合わせをまとめて：フォロワー一覧と反応に照らす、一覧が足りなければ止める', () => {
+  const m = matchDue([{ acct: '@Abc' }, { acct: 'def' }, { acct: '@ghi' }], { followers: ['abc', '@zzz'], reacted: ['@DEF'] });
+  assert.deepEqual(m.map((x) => x.back), [true, 'react', false]);
+  assert.equal(followersComplete(990, 1000), true);
+  assert.equal(followersComplete(900, 1000), false);
+  assert.equal(followersComplete(10, undefined), false);
 });
