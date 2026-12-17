@@ -1077,3 +1077,210 @@ TW_EDR('las320', '2027-04', {
     3: ["オレゴン州・スイス・韓国をくらべると、自殺幇助について何がわかる？","国によって法で認める所と、まだ議論中の所がある",["どの国も、もう同じやり方とルールで認めている","世界のどこの国も、どんな形でもまったく認めていない","韓国では、世論の多くがこれに強く反対している"],"オレゴン州とスイスは形を決めて認める。韓国では法案が出たが通っていない。ただ大人の約4分の3は賛成。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las320', '2027-04', {
+  "las320u1": { q: {
+    0: "Profit, speed, safety and fame, which every hospital must weigh in each case it treats",
+    1: "Refuse to see her at all, without any explanation, because a patient who refuses blood cannot have surgery anywhere",
+    3: "A new religion that spread across hospitals and told doctors how to act in each case",
+    4: "Give it to the patient who can pay more, since the hospital needs money to keep the bed open for others"
+  }, x: {
+    0: "The hospital charged her far too much for the operation and did not tell her the full price before the surgery began, so she could not plan how to pay, and the court said the bill itself was unfair",
+    1: "Nothing; new remedies were completely forbidden in hospitals, so physicians could only try them at home in private, without telling anyone else about it"
+  } },
+  "las320u2": { q: {
+    0: "Research must be fast and finished quickly, so that results reach the public as soon as possible",
+    2: "No records existed, because all the papers were burned before the war ended in 1945",
+    4: "None; a signed contract overrides the Code, so the volunteer must stay until day 10 exactly as was agreed at the start"
+  }, x: {
+    0: "All the records were destroyed by bombing during the war, so no one could check whether the experiments had worked or what they had found, and every one of the results was lost before the trial even began",
+    1: "Experiments on prisoners of war, since they had already lost their rights when they were captured"
+  } },
+  "las320u3": { q: {
+    1: "Syphilis had disappeared from the area, so the study had no more reason to go on",
+    2: "None; any adult may volunteer for any study, and the town's people are free to say yes or no",
+    3: "Penicillin and regular treatment for their illness"
+  }, x: {
+    0: "It accepted this as full informed consent, because the men came to every examination on their own and never complained",
+    1: "The draft board ended the study at once, and all of the men were sent for full treatment with penicillin by the army doctors before they went to war, so the study stopped for good"
+  } },
+  "las320u4": { q: {
+    0: "They glowed in the dark, which made them easy to see under a microscope",
+    1: "Ask your family instead of you, since they will inherit any money that the research may later make"
+  }, x: {
+    0: "He could not sue at all, because cells taken in surgery always belong to the hospital, and he had already signed every form he was given",
+    1: "Nothing; tissue is not covered by the rule at all, so a consent form need not mention biospecimens, profit or what happens to them after the study ends"
+  } },
+  "las320u5": { q: {
+    2: "Nothing has changed; doctors still tell only the family and never tell the patient directly",
+    3: "Patients never sign anything, so the doctor's word is the only proof of consent",
+    4: "Tell nobody and decide alone, because a doctor should never let family members into the decision at all, even if the patient clearly and freely asks for it"
+  }, x: {
+    0: "Only risks above 1 percent count as material, whatever the patient thinks or wants to know about the treatment, because doctors set the list of risks that must be told",
+    1: "Let the patient read their own records in full and tell them plainly every risk and the exact chance of dying, even when there is no hope left and the family asks the doctor to wait"
+  } },
+  "las320u6": { q: {
+    0: "They stopped all hearts at once, so no one could tell any longer whether a patient was alive",
+    1: "The surgeon won a Nobel Prize and heart transplants quickly became common all over Japan",
+    2: "Japan is far higher, at about 40 donors per million people",
+    3: "They need no consent, so their organs can be taken without asking anyone"
+  }, x: {
+    1: "Organ donation requires it, so the Council chose this view only to keep transplants possible, even though it admitted there was no other reason to treat it as death"
+  } },
+  "las320u7": { q: {
+    0: "Doctors alone decide everything, and families have no say at all in it",
+    1: "Selling organs to people who are waiting for transplants abroad for money",
+    2: "Nobody can ever read an advance directive, so the team should ignore it entirely and simply do whatever the doctors in charge think is medically best for him",
+    4: "A court ruling that decides end-of-life treatment for each patient in the country"
+  } },
+  "las320u8": { q: {
+    4: "By hiding the diagnosis from the patient so they do not worry"
+  }, x: {
+    0: "About 900 cases out of the 9,958 sent in"
+  } },
+  "las320u9": { q: {
+    2: "Hwang himself, who announced all his errors on television",
+    4: "Nothing changed in the law at all after the scandal"
+  }, x: {
+    1: "He had used no human eggs at all, and all of his work had been done only with eggs from cows and pigs, so the report of 242 human eggs was simply a printing error"
+  } },
+  "las320u10": { q: {
+    1: "Natural chance, since the ratio of boys to girls changes by itself over time",
+    3: "Change a fetus’s genes so that it will not have Down syndrome at birth",
+    4: "Made NIPT compulsory for every pregnant woman in the whole country"
+  }, x: {
+    0: "Only through laws that banned ultrasound, while the views of society as a whole about sons and daughters stayed exactly the same",
+    1: "It always causes miscarriage, so the test should never be used in the first months of pregnancy by anyone in any country"
+  } },
+  "las320u11": { q: {
+    2: "The QALY threshold, which says the cost per year of good health must stay low for every treatment"
+  }, x: {
+    0: "It decides who is allowed to see a doctor and who must wait, so it protects the money of the health service above all else, whatever the patients themselves may need",
+    1: "Giving priority by race or religion, so that each group gets its fair share in turn"
+  } },
+  "las320u12": { q: {
+    1: "A computer virus that spreads through hospital machines and labs",
+    2: "Banned all medicines that had been tested on animals",
+    3: "Make animals smaller so they need less food and space",
+    4: "They are always cheaper, so their results must also be much better"
+  }, x: {
+    0: "That scientists regulate themselves with no law at all, and that any person be free to experiment on animals anywhere, without a licence, without conditions and without any inspection",
+    1: "He said animals feel no pain, so experiments on them raise no moral question at all and need no law of any kind, and he opposed every attempt to protect animals in the laboratory"
+  } },
+  "las320u13": { q: {
+    0: "It changes every day, so it can never really be kept private",
+    1: "By fingerprints only, which matched an old record kept by the police in the state",
+    2: "The patients in that group are actually healthier, so they truly need less extra care than the other patients do",
+    3: "It became a hospital and began treating patients with their DNA",
+    4: "Data has no ethical problems at all, so it can be used freely by anyone"
+  }, x: {
+    0: "Laws that paid people to share their DNA with the government, so that the state could build one large database of every family in the country"
+  } },
+  "las320u14": { q: {
+    0: "A trial in a court where scientists must defend their research before a judge and jury",
+    1: "Ask a computer to choose for her, since principles and case judgments can never be made to fit together, so it is better to let a machine decide which one to keep",
+    3: "Doctors only, who had already been ill with COVID-19 and recovered"
+  }, x: {
+    0: "Pregnant women and older people over the age of 70 years",
+    1: "Nobody became infected at all, so the trial showed that the virus could not spread from the nose to the rest of the body or to others",
+    2: "It removes all principles and keeps only the judgments about cases, since theories are not needed there at all"
+  } }
+}, {
+  "las320u1": { q: {
+    1: "何の説明もなく、診察そのものをことわる。輸血をことわる患者は、どこでも手術を受けられないと決まっているから",
+    2: "宗教の決まりとして、医師がかならず従わねばならない、変えられない規則の一覧として使う",
+    3: "病院に広まった新しい宗教が、医師にどう動くかを教えたから",
+    4: "多くはらえる患者にわたす。病院はほかの患者のためにベッドを保っておくお金が要るから"
+  }, x: {
+    0: "病院が手術代を高くとりすぎ、手術を始める前に本当の値段を本人に伝えなかったので、お金の準備ができず、裁判所はその請求そのものが不公平だとしたから",
+    1: "患者の雇い主に先に許可をもらい、そのあとは、ほかのだれにも相談せずに、自分ひとりの判断で自由に試してよい"
+  } },
+  "las320u2": { q: {
+    2: "記録がまったく残っていなかったので、だれが何をしたかわからなかったから",
+    3: "兵士だけで、医師はひとりもいなかった",
+    4: "実験は資格のある科学者だけが行わねばならない（第8項）。だから研究者が決めればよい"
+  }, x: {
+    0: "記録がすべて戦争の爆撃で焼けてしまったので、実験がうまくいったか、何がわかったかを、だれも確かめられなくなったから",
+    1: "戦争の捕虜での実験は、とらえられたときに権利をもう失っているので例外となる"
+  } },
+  "las320u3": { q: {
+    3: "ペニシリンと、病気のきちんとした治療"
+  }, x: {
+    0: "399人全員の同意書を見つけ、男性たちが危険も研究の中身もよく知っていたことを確かめたので、何も問題はないと判断した",
+    1: "男性たちは医師としてドイツに送られ、そこで兵士たちのけがの治療を手伝ったので、研究はそのまま止まり、二度と始まらなかった"
+  } },
+  "las320u4": { q: {
+    0: "人ではなく、動物の体から取り出された細胞だったこと",
+    2: "細胞の名前を変えて、だれのものかわからなくすること"
+  }, x: {
+    0: "まったく訴えられない。手術で取った細胞はかならず病院のものになり、本人はすでにすべての書類に署名していたから",
+    1: "試料は1年たったらかならず処分され、そのあとはどんな研究にも、どんな会社にも使われることは決してないということ"
+  } },
+  "las320u5": { q: {
+    2: "何も変わっておらず、今も家族だけに伝え、本人には決して伝えない",
+    3: "病院で署名することは法律で禁じられていて、口で言うだけでよいから"
+  }, x: {
+    0: "1パーセントより大きい危険だけが重要で、患者が何を大事に思うかは関係なく、伝えるべき危険の一覧は医師の集まりが前もって決める",
+    1: "患者に自分の記録をすべて読ませ、希望がなくても、家族がまだ待ってほしいとたのんでも、死ぬ見こみをはっきりと本人にだけ早めに伝える"
+  } },
+  "las320u6": { q: {
+    0: "脳を永遠に働かせ続けたので、人がいつまでもまったく死ななくなったから",
+    1: "移植が世界中で禁止され、そのあとはどの国でも心臓移植がまったくできなくなった",
+    2: "ちょうど同じで、どちらも100万人あたり約20人ずつ"
+  }, x: {
+    0: "「心不全」。心臓が止まりかけている状態を表す、前からあることば",
+    1: "体がすぐに冷たくなり、心臓もまもなく止まってしまうので、見た目にもう生きていないことが、家族にも医師にもだれにでもすぐわかるから"
+  } },
+  "las320u7": { q: {
+    2: "事前指示はだれにも読めないので、チームはそれをまったく無視して、担当の医師が医学的によいと思うことをそのまますればよい",
+    4: "臓器の移植を受けたい人の名前を前もって登録しておく、国の仕組みのこと"
+  } },
+  "las320u8": { x: {
+    0: "約半分。届け出のうちの5千件ほど",
+    1: "治療にかかる費用（約92パーセント）"
+  } },
+  "las320u9": { q: {
+    1: "問題は卵子の値段が高いことだけで、研究室がきちんとお金をはらえば、ほかには何も問題はない",
+    2: "黄自身が、テレビで自分のまちがいを先に発表した"
+  }, x: {
+    1: "報告どおり242個だけを使っていて、提供者もすべてお金を受けとらないボランティアで、研究室の人は一人もいなかったので、何も問題はなかった"
+  } },
+  "las320u10": { q: {
+    1: "自然の偶然で、男女の割合が何もしないのにひとりでにもとにもどった",
+    3: "胎児の遺伝子を変えて、生まれる前に病気をなくす",
+    4: "超音波の検査をすべて禁じて、だれも病院で使えないようにした"
+  }, x: {
+    0: "自然の性比が変わったことを通して、社会の考えや家族の望みとは関係なく",
+    1: "検査は医師しか使えないので、本人や家族が結果をまったく知ることができなくなるということ"
+  } },
+  "las320u11": { q: {
+    2: "表出主義の反対。決まりは人々の考えや気持ちを表すべきではない、という考えの立場"
+  }, x: {
+    0: "だれが医師に会えるか、だれが待たねばならないかを決めるのに使い、患者が何を必要としても、医療の制度のお金を何より守るから",
+    1: "医師が自分の友だちや家族を先に選んで助けてもよいこと"
+  } },
+  "las320u12": { q: {
+    3: "動物を小さくして、えさとすむ場所を少なくする",
+    4: "いつも安いので、そのぶん、結果もかならずよくなると言えるから"
+  }, x: {
+    0: "動物の実験をすぐにすべて禁じ、科学者が生きた動物を使うことは、病気の研究であっても、どんな理由があっても決して許さない",
+    1: "意見を言うことをことわり、生きた動物の実験については、手紙の中でも、ほかのどこでも、一度もふれようとしなかった"
+  } },
+  "las320u13": { q: {
+    1: "指紋だけで、警察が前からずっと保管していた古い記録と照らしあわせて",
+    2: "その集団の患者は本当はもっと健康なので、同じ病気の重さでも、ほかの人よりケアが少なくてよいから",
+    4: "データにはまったく倫理の問題はなく、だれでもいつでも好きなように自由に使ってよい"
+  }, x: {
+    0: "すべての遺伝の研究を禁じ、大学や病院が人の遺伝子を調べることを、どんな理由でもできなくした州の法"
+  } },
+  "las320u14": { q: {
+    0: "科学者が自分の研究を守るために出る、裁判所でのふつうの裁判",
+    1: "原則と事例の判断は決して合わないので、どちらを残すかはコンピューターに選んでもらい、その答えにそのまま何も考えずに従う",
+    3: "医師だけで、すでにコロナにかかって治った経験のある30〜50歳の人たち"
+  }, x: {
+    0: "妊娠している人や、70歳をこえた体の弱いお年寄り",
+    1: "だれも感染しなかったので、ウイルスは鼻から体の中へも、人から人へもまったくうつらないとわかった",
+    2: "原則をすべて取りのぞき、事例の判断だけを残して、理論は使わない"
+  } }
+});
