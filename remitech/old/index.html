@@ -7066,12 +7066,12 @@
   }
   // weekdays:true の作業（リプライ）は土日に出さない
   function lkDue(tk, k) {
-    if (lkIsOff(tk)) return false; // 非アクティブは数えない
+    if (lkIsOff(tk) && !lkHasPlan(k, tk.id)) return false; // 非アクティブは数えない（企画にリプライ文がある日は数える）
     return lkShow(tk, k);
   }
   // 非アクティブでも表には薄く出す（ダブルクリックで戻せる）
   function lkShow(tk, k) {
-    if (!tk.weekdays) return true;
+    if (!tk.weekdays || lkHasPlan(k, tk.id)) return true; // 企画にリプライ文がある日は土日でも出す（2026-12-17）
     var w = new Date(k + "T00:00:00").getDay();
     return w !== 0 && w !== 6;
   }
@@ -7083,6 +7083,9 @@
   // 中身は外のタスクページ（/remitech/owner/tasks/）がログインで読んで localStorage remitech-lk-noplan {at, map:{日付:{id:1}}} に置き、window.lkNoPlanSet() で描き直す
   function lkNoPlanMap() { try { var v = JSON.parse(localStorage.getItem("remitech-lk-noplan") || "null"); return v && v.map && v.at > Date.now() - 7 * 864e5 ? v.map : {}; } catch (err) { return {}; } }
   function lkNoPlan(k, id) { return !!(lkNoPlanMap()[k] || {})[id]; }
+  // 企画にリプライ文がある日（2026-12-17 remitech「きかくにもとづいて、表示されてほしい」）：この端末で非アクティブにしていても出す
+  function lkHasPlanMap() { try { var v = JSON.parse(localStorage.getItem("remitech-lk-noplan") || "null"); return v && v.has && v.at > Date.now() - 7 * 864e5 ? v.has : {}; } catch (err) { return {}; } }
+  function lkHasPlan(k, id) { return !!(lkHasPlanMap()[k] || {})[id]; }
   window.lkNoPlanSet = function () { if (chores && chores.lists && (tab === "likes" || tab === "follow")) renderLikes(); };
   var LK_NP = { ja: ["企画なし", "なし"], ko: ["기획 없음", "없음"], en: ["No plan", "None"] };
   function lkNpSmall() { var w = LK_NP[lang] || LK_NP.ja; return '<small class="lknp"><span class="lg">' + esc(w[0]) + '</span><span class="sh">' + esc(w[1]) + '</span></small>'; }  // スマホの細い列は短く
@@ -7196,7 +7199,7 @@
         var k = ymd(d), dd = lkDayDone(k), future = k > today;
         h += '<td data-today="' + (k === today) + '" data-wknd="' + (d.getDay() === 0 || d.getDay() === 6) + '">' +
           lkSorted(li.tasks).filter(function (tk) { return lkShow(tk, k); }).map(function (tk) {
-            var on = !!dd[tk.id], np = !on && lkNoPlan(k, tk.id), off = lkIsOff(tk) || np;
+            var on = !!dd[tk.id], np = !on && lkNoPlan(k, tk.id), off = (lkIsOff(tk) && !lkHasPlan(k, tk.id)) || np;
             if (!future && !off) { total++; if (on) doneN++; }
             return lkGoWrap('<button class="lkc' + (off ? " lkoff" : "") + '"' + (np ? ' data-np="true"' : "") + ' data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '" data-run="' + (k === today && !on && lkRun(k, tk.id)) + '" data-now="' + (k === today && !on && !off && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '"' +
               (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : (!lkLabel(tk) && /like/i.test(tk.task) ? LK_HEART : "") + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : np ? lkNpSmall() : "") + '</button>', k, tk.id, on && !!dd[AI_PRE + tk.id]);
@@ -7237,7 +7240,7 @@
           if (k === "tg") return tgBtnHTML(tgOf(li));
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
           if (!tk) return '<span class="lkgap" aria-hidden="true"></span>';
-          var on = !!td[tk.id], np = !on && lkNoPlan(today, tk.id), off = lkIsOff(tk) || np, late = lkLate(tk, on, off); if (!off) { tAll++; if (on) tDone++; }
+          var on = !!td[tk.id], np = !on && lkNoPlan(today, tk.id), off = (lkIsOff(tk) && !lkHasPlan(today, tk.id)) || np, late = lkLate(tk, on, off); if (!off) { tAll++; if (on) tDone++; }
           return lkGoWrap('<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + (np ? ' data-np="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!td[AI_PRE + tk.id]) + '" data-early="' + (nm0 < toMin(tk.time)) + '" data-now="' + (!on && !off && !late && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '" data-late="' + late + '" data-run="' + (!on && lkRun(today, tk.id)) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) : "")) + '">' +
             (np ? lkBtnLabel(tk).replace(/<small>[\s\S]*<\/small>$/, "") + lkNpSmall() : lkBtnLabel(tk)) + (on ? lkAtSmall(today, tk.id) : "") + '</button>', today, tk.id, on && !!td[AI_PRE + tk.id]);
         }).join("") + '</div></div>';

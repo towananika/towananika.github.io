@@ -636,7 +636,7 @@ async function drawConfirm(force) {
     // 期限切れ（今日）
     const td = ALL[now.d] || {}, late = [];
     (ch.lists || []).forEach((li) => (li.tasks || []).forEach((tk) => {
-      if (td[tk.id] || isRun(now.d, tk.id) || isOff(tk) || noPlanOf(now.d, tk.id) || (tk.weekdays && weekend) || !/^\d\d:\d\d$/.test(tk.time || '') || /follow\s*[+-]/i.test(tk.task)) return;  // フォローは時間なし
+      if (td[tk.id] || isRun(now.d, tk.id) || (isOff(tk) && !hasPlanOf(now.d, tk.id)) || noPlanOf(now.d, tk.id) || (tk.weekdays && weekend && !hasPlanOf(now.d, tk.id)) || !/^\d\d:\d\d$/.test(tk.time || '') || /follow\s*[+-]/i.test(tk.task)) return;  // フォローは時間なし
       if (nm >= endMin(tk)) late.push(tk.id);
     }));
     late.sort((a, b) => hm2m(TASK[a].tk.time) - hm2m(TASK[b].tk.time));
@@ -808,6 +808,9 @@ function showSub() {
 const NP_KEY = 'remitech-lk-noplan';
 const noPlanMap = () => { try { const v = JSON.parse(localStorage.getItem(NP_KEY) || 'null'); return v && v.map && v.at > Date.now() - 7 * 864e5 ? v.map : {}; } catch { return {}; } };
 const noPlanOf = (d, id) => !!noPlanMap()[d]?.[id];
+// 企画にリプライ文がある日（2026-12-17 remitech「きかくにもとづいて、表示されてほしい」）：手で非アクティブにしていても、土日でも出す
+const hasPlanMap = () => { try { const v = JSON.parse(localStorage.getItem(NP_KEY) || 'null'); return v && v.has && v.at > Date.now() - 7 * 864e5 ? v.has : {}; } catch { return {}; } };
+const hasPlanOf = (d, id) => !!hasPlanMap()[d]?.[id];
 let NP_AT = 0;
 async function loadNoPlan() {
   const C = window.PostsCore; if (!C) return; NP_AT = Date.now();
@@ -826,20 +829,47 @@ async function loadNoPlan() {
       const k = p + '/' + name; if (!(k in docs)) docs[k] = C.get(p, name).catch(() => undefined);
       const d = await docs[k]; return d && d.days ? d : undefined;
     };
-    const map = {};
+    // REEL は投稿管理（/posts）ではなく REEL の投稿管理（Worker の /editor）の COMMENT が企画（2026-12-17）
+    let reelWeeks;
+    const reelDay = async (pd) => {
+      if (reelWeeks === undefined) reelWeeks = (async () => {
+        try {
+          let tok = ''; try { const a = JSON.parse(localStorage.getItem('remitech-auth') || 'null'); if (a && a.token && a.exp > Date.now()) tok = a.token; } catch {}
+          if (!tok && window.triToken) tok = (await window.triToken()) || '';
+          const api = (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/editor');
+          const r = await fetch(api, { cache: 'no-store', headers: { Authorization: 'Bearer ' + tok } });
+          return r.ok ? (await r.json()).weeks || null : null;
+        } catch { return null; }
+      })();
+      const ws = await reelWeeks; if (!ws) return undefined;
+      for (const w of ws) for (const x of w.days || []) if (x.date === pd) return x;
+      return null;
+    };
+    const map = {}, has = {};
     for (const { li, tk } of reps) {
       const sns = String(li.platform || '').toLowerCase();
       for (const d of days) {
-        const pd = addD(d, tk.planDay || 0), doc = await getDoc(li.channel, sns + '-' + pd.slice(0, 7));
-        if (!doc) continue;  // 分からないときは今までどおり
-        const day = doc.days.find((x) => x.date === +pd.slice(5, 7) + '/' + +pd.slice(8));
-        const txt = !day ? '' : tk.planSlot ? (day.slots || []).filter((s) => s.time === tk.planSlot).flatMap((s) => s.extras || []).filter((x) => /reply|リプ|답글/i.test(x.label || '')).map((x) => x.text || '').join('') : day.reply || '';
-        if (!String(txt).trim()) (map[d] = map[d] || {})[tk.id] = 1;
+        const pd = addD(d, tk.planDay || 0);
+        let txt;
+        if (li.channel === 'reel') {
+          const x = await reelDay(pd);
+          if (x === undefined) continue;  // 読めなかったときは今までどおり
+          const post = x && x.posts && x.posts[li.platform];
+          txt = (post && post.parts || []).filter((p) => p.comment || /comment/i.test(p.label || '')).map((p) => p.en || '').join('');
+        } else {
+          const doc = await getDoc(li.channel, sns + '-' + pd.slice(0, 7));
+          if (!doc) continue;  // 分からないときは今までどおり
+          const day = doc.days.find((x) => x.date === +pd.slice(5, 7) + '/' + +pd.slice(8));
+          txt = !day ? '' : tk.planSlot ? (day.slots || []).filter((s) => s.time === tk.planSlot).flatMap((s) => s.extras || []).filter((x) => /reply|リプ|답글/i.test(x.label || '')).map((x) => x.text || '').join('') : day.reply || '';
+        }
+        // 企画にリプライ文がある日は has（非アクティブ・土日でも出す）、ない日は map（企画なし）
+        if (String(txt || '').trim()) (has[d] = has[d] || {})[tk.id] = 1;
+        else (map[d] = map[d] || {})[tk.id] = 1;
       }
     }
-    const old = JSON.stringify(noPlanMap());
-    try { localStorage.setItem(NP_KEY, JSON.stringify({ at: Date.now(), map })); } catch {}
-    if (JSON.stringify(map) !== old) { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} drawConfirm(true); }
+    const old = JSON.stringify([noPlanMap(), hasPlanMap()]);
+    try { localStorage.setItem(NP_KEY, JSON.stringify({ at: Date.now(), map, has })); } catch {}
+    if (JSON.stringify([map, has]) !== old) { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} drawConfirm(true); }
   } catch {}
 }
 document.addEventListener('tri-user', () => { if (Date.now() - NP_AT > 5000) loadNoPlan(); });
