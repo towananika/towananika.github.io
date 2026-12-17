@@ -506,3 +506,13 @@ TW_EDB('sci', '2027-03', {
 }, {
 
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('sci', '2027-03', {
+  "sc1": {"0":["A student drops a sheet of paper and a book from the same height. Why does a sheet of paper fall more slowly than a book on Earth?","Air pushes against the paper.",["Gravity pulls light things less.","Paper has no weight at all.","The book is closer to the ground."],"Air pushes up against the wide, light paper much more than against the compact book, so the paper is slowed down."]},
+  "sc2": {"1":["Mina watches the sky turn orange over the sea at sunset. Why are sunsets orange and red?","The light passes through more air, so most of the blue is scattered away.",["The sun gets colder in the evening.","Clouds and dust paint the light red at the end of the day, when they gather low near the horizon.","Red light is faster than blue light."],"At sunset, light passes through much more air, and most blue light is scattered out before it reaches you."],"3":["An astronaut standing on the Moon at noon sees a black sky. Why does the Moon have a black sky, even in daytime?","The Moon has almost no air, so there are no molecules to scatter sunlight across the sky.",["Because the Moon is farther from the Sun.","Because the Moon’s dust absorbs blue light.","Because the Moon only has night, so the sun never shines on its sky long enough to color it."],"No air, no scattering, no blue sky."]},
+  "sc3": {"0":["A child asks why the Moon does not fall down onto the Earth. Why does the Moon never crash into Earth?","Its sideways speed carries it forward as it falls, so it keeps missing.",["Gravity does not reach that far.","The Sun pushes it away from us.","It is too light to fall back to Earth, so it simply floats in space above the air without moving at all."],"The Moon is always falling toward Earth, but its sideways speed carries it forward so far that it keeps missing."],"2":["A child watches a video of astronauts floating in the space station. Why do astronauts float in a space station?","They and the station are falling around Earth together.",["There is no gravity in space.","The station spins very fast, and that spinning cancels the pull of gravity inside it.","Their suits are filled with air."],"Astronauts and their station fall around Earth together, so nothing pushes against them and they feel weightless."]},
+  "sc4": {"1":["A small classroom with 40 students gets warm even with the heater off. Why does a small room full of people get warm?","Each body turns food energy into heat.",["People breathe out hot air on purpose.","The lights get brighter.","Walls store the heat of the day."],"Each body turns food energy into heat, so many bodies together warm a small room quickly."]}
+}, {
+
+});
