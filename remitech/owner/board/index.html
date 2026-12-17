@@ -620,7 +620,8 @@ function cellOf(c, r, ri, d, today) {
   const mt = !ps && s === 'todo' ? matOf(c.id, r, d) : null;  // Slack の素材の状況（書いてあればそれが先、なければ投稿管理から自動）
   const mdn = !ps && !late && !wp && s === 'todo' && (mt ? mt.id === 'ready' : madeOf(c.id, r, d));  // アップロード準備完了（旧名：制作完了。AI の仮チェックとは別。まだ予約していない枠だけ）
   // アップロード準備中（文はあるが画像がまだ）と企画なし（投稿管理にその日の文がない）も丸で見せる（2026-12-11 remitech「アップロード準備中と企画なしも追加したい」）
-  const prep = !ps && !late && !wp && !mdn && s === 'todo' && (mt ? mt.id === 'part' : plannedOf(c.id, r, d));
+  // 自動では「文だけ」は不完全にしない＝未共有（2026-12-17 remitech「イメージや動画などテキスト以外の素材が投稿企画として必要であり、共有されていない状況なら、未共有にしたほうがよい」）。不完全は書いた part だけ
+  const prep = !ps && !late && !wp && !mdn && s === 'todo' && !!mt && mt.id === 'part';
   // 未共有（点線の空の丸）：書いてある none、投稿管理に企画なし、または何も分からない今日から先の枠（2026-12-17）。過ぎた枠は今まで通り赤
   const npc = !wp && !mdn && !prep && !late && s === 'todo' && (mt ? mt.id === 'none' || d >= today : np || d >= today);
   const off2 = s === 'off' ? (R.pauseOf && R.pauseOf(c.id, r, d)) || rowOff(c.id, r, d) : null;
