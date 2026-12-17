@@ -180,6 +180,9 @@
         if (r.pre) { S.pre = S.pre || {}; Object.entries(r.pre).forEach(([k, v]) => { const a = S.pre[k]; if (!a || (v.d || '') < (a.d || '')) S.pre[k] = v; }); }   // はじめの力チェック：最初の1回を残す（伸びの起点）
         // 講ごとの免除（S.exm：新しいほう）・最後に合格した日（S.lp：新しいほう）（2026-12-12）
         if (r.exm) { S.exm = S.exm || {}; Object.entries(r.exm).forEach(([k, v]) => { const a = S.exm[k]; if (!a || (v.d || '') > (a.d || '')) S.exm[k] = v; }); }
+        // 解き直し（2026-12-17、js/retry.js）：S.rt は講ごとに新しいほう（同じ日なら回が多いほう）、S.uc は多いほう
+        if (r.rt) { S.rt = S.rt || {}; Object.entries(r.rt).forEach(([k, v]) => { const a = S.rt[k]; if (!a || (v.d || '') > (a.d || '') || ((v.d || '') === (a.d || '') && (v.r || 0) > (a.r || 0))) S.rt[k] = v; }); }
+        if ((r.uc || 0) > (S.uc || 0)) S.uc = r.uc;
         if (r.lp) { S.lp = S.lp || {}; Object.entries(r.lp).forEach(([k, v]) => { if (!S.lp[k] || v > S.lp[k]) S.lp[k] = v; }); }
         // 生涯学習基盤（2026-12-13）：誤答ノート S.miss・理解度の自己評価 S.lv（新しいほう）、日ごとの正答 S.dq（多いほう）、履修予定と目標 S.pl（あとで変えたほう）
         if (r.miss) { S.miss = S.miss || {}; Object.entries(r.miss).forEach(([k, v]) => { const a = S.miss[k]; if (!a || (v.d || '') > (a.d || '') || ((v.d || '') === (a.d || '') && (v.n || 0) > (a.n || 0))) S.miss[k] = v; }); }
@@ -609,7 +612,7 @@
       return choice(it, 'mpic', t('絵に合う語は？'), it.img, '', it.w, [it.alt], { say: it.say, sayBtn: true, bigPrompt: true });
     }
     if (it.kind === 'c' && it.ord) { const J = jaU(it.unit), st = J && J.st ? J.st : it.steps; const f = unitById(it.unit), un = f ? f.u : null; return { it, type: 'steps', label: t('手順をならべる'), prompt: J && J.st ? (J.stq || (un ? un.title + '：' : '') + '正しい順にならべよう。') : (un && un.titleT ? un.titleT + ': ' : '') + it.q, answer: st.join(' '), chips: shuffle(st.slice()) }; }
-    if (it.kind === 'c') { const jq = (jaU(it.unit) || {})[it.fx ? 'fx' : 'q'], j = jq && jq.at(it.qi); return j ? choice(it, 'read', t('本文の内容は？'), j[0], '', j[1], j[2], { passage: true }) : choice(it, 'read', t('本文の内容は？'), it.q, '', it.a, it.bad, { passage: true }); }
+    if (it.kind === 'c') { const jq = (jaU(it.unit) || {})[it.fx ? 'fx' : 'q'], j = it.rv ? it.vj : jq && jq.at(it.qi); return j ? choice(it, 'read', t('本文の内容は？'), j[0], '', j[1], j[2], { passage: true }) : choice(it, 'read', t('本文の内容は？'), it.q, '', it.a, it.bad, { passage: true }); }
     if (it.kind === 'l') {
       if (hard || Math.random() < 0.5) return choice(it, 'lhear', t('この音のつづりは？'), it.m, '', it.w, distract(it, 'w', 3, ['l']), { say: it.say, sayBtn: true });
       return choice(it, 'letter', t('このつづりの音が入っている語は？'), it.w, '', it.exOld, distract(it, 'exOld', 3, ['l']), { say: it.say, bigPrompt: true });
@@ -1079,6 +1082,8 @@
   // 間隔をあけた復習（ライトナー方式）：正解するたびに次の復習までの日数がのびる。まちがえたら今日もう一度
   const GAP = [0, 1, 2, 4, 7, 15, 30, 60, 120];   // 30日の先も 60・120日へ（長めの間隔は遅れたテストで強い：Cepeda ほか 2008）
   const isDue = it => { const st = S.items[it.k]; return !!(st && st.last && shiftDay(st.last, GAP[Math.min(st.box, GAP.length - 1)]) <= today()); };
+  // 解き直しを待っている講（js/retry.js。2026-12-17）：次の講のおすすめでは飛ばす
+  const rtW = u => !!(window.TW_RT && S.rt && S.rt[S.lang + '|' + u.id]) && window.TW_RT.waiting(twApi(), u);
   function reviewList() {
     return itemsOf(pack()).filter(it => it.kind !== 'c' && isDue(it))
       .sort((a, b) => b.star - a.star || stat(a).box - stat(b).box || stat(b).w - stat(a).w);
@@ -1087,6 +1092,11 @@
   function startUnit(id) {
     if (brkGate()) return;
     if (needSign(pack())) return signScreen(() => startUnit(id));   // 2回目からの授業は、入学の署名のあと
+    if (window.TW_RT && S.rt && S.rt[S.lang + '|' + id]) {   // 解き直し（js/retry.js）：間があいたら、まちがえた問いだけを別の問いで。まだなら待つ画面
+      const A = twApi(), f = unitById(id), x = f && window.TW_RT.of(A, f.u);
+      if (x && !window.TW_RT.ready(A, x)) return window.TW_RT.wait(A, f.u, x);
+      if (x) { const rq = window.TW_RT.qs(A, x); if (rq.length) return begin({ mode: 'unit', unit: f.u, qs: rq, retry: true }); }
+    }
     const { u, g } = unitById(id), all = itemsOf(pack());
     const pool = all.filter(it => it.unit === id);
     // はじめて会う語は、問題の前に「見て・聞いて・知る」カードで紹介してから（2026-12-02 ひびき）。よく使う語から、1回に NEW_MAX まで
@@ -2895,7 +2905,7 @@
   }
 
   /* 日本語で受けている教養などの科目：内容の問いの答え合わせも日本語で（2026-12-05 ひびき「回答のとき、英語で表示されるもの」） */
-  const jaC = it => { if (it && it.ord) { const J = jaU(it.unit); return J && J.st ? [J.stq || '正しい順にならべよう。', J.st.join(' → ')] : null; } const jq = it && it.kind === 'c' && (jaU(it.unit) || {})[it.fx ? 'fx' : 'q']; return jq ? jq.at(it.qi) : null; };
+  const jaC = it => { if (it && it.rv) return it.vj || null; if (it && it.ord) { const J = jaU(it.unit); return J && J.st ? [J.stq || '正しい順にならべよう。', J.st.join(' → ')] : null; } const jq = it && it.kind === 'c' && (jaU(it.unit) || {})[it.fx ? 'fx' : 'q']; return jq ? jq.at(it.qi) : null; };
   function detailOf(q) {
     const it = q.it, p = pack();
     const jp = enOnly() ? '' : `<small class="jp">${esc(it.m || '')}</small>`;
@@ -3090,13 +3100,14 @@
     const sem = R.mode === 'test' ? R.level : R.mode === 'unit' ? semOf(R.unit) : null, wasDone = semDone(sem);
     if (R.mode === 'unit') {
       // 80% 以上で合格（★2）。90% 以上は★3。合格していないと単位にならない
-      star = acc >= 0.9 ? 3 : acc >= PASS ? 2 : 1;
+      star = R.retry ? (perfect ? 2 : 1) : acc >= 0.9 ? 3 : acc >= PASS ? 2 : 1;   // 解き直し（js/retry.js）は、まちがえた問いだけなので全部正解で合格
       const k = S.lang + '|' + R.unit.id;
       if ((S.units[k] || 0) < 2) { S.ntry = S.ntry || {}; S.ntry[k] = (S.ntry[k] || 0) + 1; }   // 合格するまでに何回この講をしたか（伸ばしどころ）
       S.units[k] = Math.max(S.units[k] || 0, star);
       if (star >= 2) { S.passOn = S.passOn || {}; if (!S.passOn[k]) S.passOn[k] = today(); S.lp = S.lp || {}; S.lp[k] = today(); }   // lp：最後に合格した日（講ごとの免除の「この学期に合格」）   // いつ合格したか（ホームの「今週できるようになったこと」）
-      S.best = S.best || {}; S.best[k] = Math.max(S.best[k] || 0, Math.round(acc * 100));
-      S.first = S.first || {}; if (S.first[k] == null) S.first[k] = Math.round(acc * 100);   // 成績に入るのは最初の1回
+      S.best = S.best || {}; S.best[k] = Math.max(S.best[k] || 0, R.retry ? (star >= 2 ? Math.round(PASS * 100) : 0) : Math.round(acc * 100));
+      S.first = S.first || {}; if (S.first[k] == null && !R.retry) S.first[k] = Math.round(acc * 100);   // 成績に入るのは最初の1回
+      if (window.TW_RT) { try { R.rtNew = window.TW_RT.after(twApi(), R, star); } catch (e) { /* なし */ } }   // 不合格なら、まちがえた問いだけを間をあけて解き直す
     }
     if (R.mode === 'test') {
       star = acc >= PASS ? 2 : 0;
@@ -3188,7 +3199,8 @@
     const good = fin ? fin.ok : cbe ? cbe.ok : adm ? adm.ok : xfer ? xfer.ok : mode === 'unit' || mode === 'test' ? star >= 2 : chk ? chk.every(x => x.ok) : acc >= PASS;   // 確認テストは、全部の講が免除になった時だけ「できた」
     try { if (perfect && (mode === 'unit' || mode === 'review') && !iact) sfx.perfect(); else if (up || (good && mode !== 'review' && mode !== 'place' && !iact)) sfx.pass(); } catch (e) { /* なし */ }   // 合格の音：結果を出す前、保存より先に（2026-12-06 ひびき「結果を見るとき…遅れないように」。前は 250ms 待っていた）
     saveNow();
-    const nextU = mode === 'unit' && star >= 2 ? nextUnit(p0) : null;
+    const rtNew = mode === 'unit' ? R.rtNew : null, rtry = !!R.retry;
+    const nextU = mode === 'unit' && (star >= 2 || rtNew) ? (u => u && u !== unit ? u : null)(nextUnit(p0)) : null;
     const nextLbl = u => { const [sj, no] = unitSj(u), [sj0] = unitSj(unit), cd = sj && sj !== sj0 ? (infoOf(p0, sj.id) || {}).code : ''; return no ? `${cd ? esc(cd) + ' ' : ''}${t('第{0}講', no)} ${esc(nm(u))}` : t('次の授業へ'); };
     const resLine = mode === 'place' ? ['joy', t('Welcome to Towana! I will study with you.')]
       : graduated ? ['joy', t('You finished a whole level. I am so proud!')]
@@ -3238,7 +3250,7 @@
           ${skillTable(skills)}
           <p class="can">${xfer.ok ? t('次は3年の科目選択です。') : t('弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。', xfer.bridge, shiftDay(today(), XFER_WAIT))}</p>` : ''}
         ${mode === 'test' ? `<p class="pass ${star >= 2 ? 'ok' : ''}">${star >= 2 ? t('合格！ この段階の単位をすべて認定') : t('80% で合格。もう一回！')}</p>` : ''}
-        ${mode === 'unit' ? `<p class="pass big ${star >= 2 ? 'ok' : ''}">${star >= 2 ? '✓ ' + t('合格') : R.ok / Math.max(1, R.qs.length) >= 0.5 ? t('あと少し') : t('まだ')} · ${Math.round(R.ok / Math.max(1, R.qs.length) * 100)}%${star >= 2 ? '' : ` <small>${t('合格は 80%')}</small>`}</p>${star >= 2 && leftNew(p0.id, R.unit) && !lean ? `<p class="small">${t('この授業の新しい語があと {0} つ。次の授業で紹介します。', leftNew(p0.id, R.unit))}</p>` : ''}` : ''}
+        ${mode === 'unit' ? `<p class="pass big ${star >= 2 ? 'ok' : ''}">${star >= 2 ? '✓ ' + t('合格') : R.ok / Math.max(1, R.qs.length) >= 0.5 ? t('あと少し') : t('まだ')} · ${Math.round(R.ok / Math.max(1, R.qs.length) * 100)}%${star >= 2 ? '' : ` <small>${rtry ? t('解き直しは全部正解で合格') : t('合格は 80%')}</small>`}</p>${rtNew && window.TW_RT ? window.TW_RT.resHtml(twApi(), rtNew) : ''}${star >= 2 && leftNew(p0.id, R.unit) && !lean ? `<p class="small">${t('この授業の新しい語があと {0} つ。次の授業で紹介します。', leftNew(p0.id, R.unit))}</p>` : ''}` : ''}
         ${mode === 'unit' && unitPts(unit).length ? `<section class="sumbox rpts"><h3>${t('この講のポイント')}</h3><ul>${unitPts(unit).map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>` : ''}
         ${mode === 'unit' ? '' : mode === 'place' ? '' : `<div class="lamps big">${R.marks.map((m, i) => `<span class="lamp ${m}">${lampMark(m, i)}</span>`).join('')}</div>`}
         <dl class="nums">
@@ -3250,8 +3262,8 @@
         ${uiLang() === 'ja' && !lean && mode !== 'unit' && mode !== 'chk' ? tipHtml() : ''}
         ${R.miss.length && !lean && mode !== 'unit' ? (mode === 'unit' ? `<details class="missd"><summary>${t('復習に入れたもの')} · ${R.miss.length}</summary><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul></details>` : `<h3>${t('復習に入れたもの')}</h3><ul class="miss">${R.miss.sort((a, b) => b.it.star - a.it.star).map(q => `<li><span class="imp">${stars(q.it.star)}</span>${esc(missText(q))}</li>`).join('')}</ul>`) : ''}
         ${brkHtml}
-        ${mode === 'unit' ? `<div class="row one"><button class="go big" id="again">${star >= 2 ? (nextU ? '▶ ' + nextLbl(nextU) : t('マイ学習へ')) : R.passage ? t('もう一度読む') : t('もう一回')}</button></div>
-        ${star >= 2 && !nextU ? '' : `<p class="hlink"><button class="link" id="home">${t('マイ学習へ')}</button></p>`}` : `
+        ${mode === 'unit' ? `<div class="row one"><button class="go big" id="again">${star >= 2 || rtNew ? (nextU ? '▶ ' + nextLbl(nextU) : t('マイ学習へ')) : R.passage ? t('もう一度読む') : t('もう一回')}</button></div>
+        ${(star >= 2 || rtNew) && !nextU ? '' : `<p class="hlink"><button class="link" id="home">${t('マイ学習へ')}</button></p>`}` : `
         <div class="row">
           <button class="go ghost" id="home">${t('ホームへ')}</button>
           <button class="go" id="again">${mode === 'test' ? t('もう一回') : (reviewList().length ? t('つづけて復習') : t('ホームへ'))}</button>
@@ -3277,7 +3289,7 @@
       else if (!fin.left) { a.textContent = t('科目のページへ'); a.onclick = () => courseScreen(fsj.id); }
       else { const weakG = fin.goals.map((g, i) => g[1] < g[2] ? i : -1).filter(i => i >= 0); a.textContent = t('弱い目標を復習'); a.onclick = () => startGoalReview(fsj.id, weakG); }
     }
-    else document.getElementById('again').onclick = () => mode === 'unit' ? (star >= 2 ? (nextU ? startUnit(nextU.id) : home()) : startUnit(unit.id)) : mode === 'test' ? startTest(lvl.id) : (reviewList().length ? startReview() : home());
+    else document.getElementById('again').onclick = () => mode === 'unit' ? (star >= 2 || rtNew ? (nextU ? startUnit(nextU.id) : home()) : startUnit(unit.id)) : mode === 'test' ? startTest(lvl.id) : (reviewList().length ? startReview() : home());
     if (mode === 'unit' && isUni(p0) && window.TW_DASH) { try { window.TW_DASH.lvAsk(twApi(), unit); } catch (e) { /* なし */ } }   // 理解度の自己評価（計画 12）
     R = null;
     window.scrollTo(0, 0);
@@ -3408,10 +3420,10 @@
   function nextUnit(p) {
     if (isUni(p)) {   // 今学期に申請した科目から
       const r = regOf(p), list = r.closed[r.term] ? [] : (r.terms[r.term] || []);
-      for (const id of list) for (const u of infoOf(p, id).sj.units) if (unitOpen(u) && !passed(p.id, u)) return u;
+      for (const id of list) for (const u of infoOf(p, id).sj.units) if (unitOpen(u) && !passed(p.id, u) && !rtW(u)) return u;
     }
     const lv = curLevel(p);
-    for (const sj of lv.subjects) for (const u of sj.units || []) if (unitOpen(u) && !passed(p.id, u)) return u;
+    for (const sj of lv.subjects) for (const u of sj.units || []) if (unitOpen(u) && !passed(p.id, u) && !rtW(u)) return u;
     for (const g of groups(p)) for (const u of g.list) if (unitOpen(u) && (S.units[p.id + '|' + u.id] || 0) < 3) return u;
     return groups(p)[0].list[0];
   }
@@ -4244,7 +4256,7 @@
     const p = pack(), x = p && isUni(p) && infoOf(p, id); if (!x) return home();
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('course/' + id);
     const sj = x.sj, us = sj.units || [], got = us.filter(u => passed(p.id, u)).length, r = regOf(p), ls = us.map(u => lecSt(p, sj, u));
-    const nx = us.find(u => !passed(p.id, u) && unitOpen(u)), aud = ((r.audit || {})[r.term] || []).includes(id);
+    const nx = us.find(u => !passed(p.id, u) && unitOpen(u) && !rtW(u)), aud = ((r.audit || {})[r.term] || []).includes(id);
     const gone = goneFor(p, sj) && !hasCr(p, sj);   // 閉講して、もう単位をとれない：講は見返せるが、次の講・はじめの力チェック・期末は出さない
     const inCur = ((r.terms || {})[r.term] || []).includes(id), canAu = (inCur || aud) && !(r.closed || {})[r.term] && !subjectDone(p, sj);   // 単位／単位外はこのページで（2026-12-06 ひびき「科目選択ページでは選択に集中」）
     app.innerHTML = `<section class="home course">
@@ -4265,7 +4277,7 @@
         return `<li><button class="unit ${(g && !ck) || ex ? 'done' : ''} ${u === nx ? 'next' : ''}" data-u="${u.id}" ${open ? '' : 'disabled'}>
           <span class="uicon ${/^[\w\-À-ɏ]+$/.test(u.icon) ? 'txt' + (u.icon.length > 3 ? ' long' : '') : ''}" aria-hidden="true">${open ? esc(u.icon) : '🔒'}</span>
           <span class="utext"><span class="uno">${t('第 {0} 講', i + 1)}</span><span class="uname">${esc(nm(u))}</span></span>
-          ${ex ? `<span class="uex">${t('免除')}</span>` : ck ? `<span class="uex ufade">${t('確認で免除')}</span>` : `<span class="ustars" aria-label="${t('星 {0}', g)}">${stars(g)}</span>`}</button></li>`; }).join('')}</ul>
+          ${ex ? `<span class="uex">${t('免除')}</span>` : ck ? `<span class="uex ufade">${t('確認で免除')}</span>` : (g < 2 && (x => x ? `<span class="uex ufade">🔁 ${t(window.TW_RT.ready(twApi(), x) ? '解き直し' : '解き直し待ち')}</span>` : '')(window.TW_RT && S.rt && S.rt[S.lang + '|' + u.id] && window.TW_RT.of(twApi(), u))) || `<span class="ustars" aria-label="${t('星 {0}', g)}">${stars(g)}</span>`}</button></li>`; }).join('')}</ul>
       ${gone ? '' : finalBtn(p, sj)}
       <p><button class="linkb syl" data-syl="${esc(id)}">📄 ${t('シラバス')}</button></p>
     </section>`;
@@ -4454,11 +4466,12 @@
      3. 成果は連続日数ではなく「今週できるようになったこと」を1行（科目の目標で、今週そろったもの。なければ今週合格した講）。
         ランダム勉強で「伸ばす（Grow it）」に入った分野があれば、おすすめ科目を1つ（いまの学科の開いている科目を先に、なければほかの学科） */
   const TRV_N = 3;
-  const trvItems = p => itemsOf(p).filter(it => isDue(it) && (it.kind !== 'c' || !langDept(p)))
-    .sort((a, b) => b.star - a.star || stat(a).box - stat(b).box || stat(b).w - stat(a).w);
+  const trvItems = p => { const h = window.TW_RT ? window.TW_RT.held(twApi()) : new Set(); return itemsOf(p).filter(it => isDue(it) && !h.has(it.k) && (it.kind !== 'c' || !langDept(p)))
+    .sort((a, b) => b.star - a.star || stat(a).box - stat(b).box || stat(b).w - stat(a).w); };   // 解き直しを待っている問いは出さない（js/retry.js）
   function trvQ(it) {
+    const v = window.TW_RT && stat(it).box % 2 ? window.TW_RT.variant(twApi(), it) : null;   // 同じ中身の別の問いがあれば、もとの問いと交互に（2026-12-17）
     for (let i = 0; i < 4; i++) {
-      let q = null; try { q = makeQ(it); } catch (e) { q = null; }
+      let q = null; try { q = makeQ(v || it); } catch (e) { q = null; }
       if (q && q.opts && q.opts.length >= 2 && !q.chips && !q.auto && q.type !== 'speak' && q.prompt !== '🔊') return q;
     }
     return null;
@@ -5131,7 +5144,7 @@
   /* 学習ダッシュボード（2026-12-13 生涯学習基盤の計画 08・09・11〜15）：中身は js/dash.js（新しい機能は別のファイルに。計画 02）。
      ここは画面の枠と、dash.js に渡す小さな窓口（twApi）だけ */
   const dlText = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: (type || 'text/plain') + ';charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
-  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home, passage: u => passageHtml(u, true), download: dlText, exportJson: exportRec, items: () => itemsOf(pack()), itemR, jaC, shuffle });
+  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home, passage: u => passageHtml(u, true), download: dlText, exportJson: exportRec, items: () => itemsOf(pack()), itemR, jaC, shuffle, isUni, makeQ, readQ, unitById, jaU, dLong, focus, app });
   // ライブラリ（2026-12-13 計画 16〜20）：中身は js/know.js。#know/find（横断検索）・dict（知識図鑑）・map（つながり）・note（ノート）
   // 研究・実践（2026-12-13 計画 25〜32）：中身は js/lab.js。#lab/sim・rs・refs・pr・pf・out
   function labPage(tab, arg) {

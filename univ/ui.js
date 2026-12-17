@@ -696,3 +696,6 @@ Object.assign(window.LANG_UI.en, {
   '新しく登録・取り直しはできません。前の記録・成績・シラバスは、このまま見られます。': 'New registrations and repeats are closed. Past records, grades and the syllabus stay available.',
   '必修やコア科目に入っていた時は、代わりの科目で満たせます：': 'Where it was a required or core course, this substitute fulfills it: '
 });
+// 解き直し（2026-12-17、js/retry.js）
+Object.assign(window.LANG_UI.en, { '解き直し': 'Retry', '解き直し待ち': 'Retry later', '解き直しは全部正解で合格': 'A retry passes when every answer is right', 'まちがえた問いの解説': 'What you missed', '解き直しは、次の講を終えたあとか、{0} からできます。': 'You can retry after you finish the next lecture, or from {0}.', '間をあけるほうが、長く覚えていられます。': 'A short gap helps you remember longer.', 'まちがえた {0} 問の中身を、言い方や場面を変えた別の問いで解き直します。正解した問いは解き直しません。': 'You will retry the ideas behind the {0} question(s) you missed, asked in a new way or a new scene. Questions you got right are not asked again.', '解き直しは、少しあとで': 'Retry a little later', '本文を読み返す': 'Read the text again' });
+Object.assign(window.LANG_UI.zh, { '解き直し': '重做', '解き直し待ち': '稍后重做', '解き直しは全部正解で合格': '重做时全部答对即合格', 'まちがえた問いの解説': '答错题目的解说', '解き直しは、次の講を終えたあとか、{0} からできます。': '学完下一课之后，或从 {0} 起可以重做。', '間をあけるほうが、長く覚えていられます。': '隔一段时间再做，记得更久。', 'まちがえた {0} 問の中身を、言い方や場面を変えた別の問いで解き直します。正解した問いは解き直しません。': '答错的 {0} 题的内容，会换一种说法或场景，用别的题目重做。答对的题不再重做。', '解き直しは、少しあとで': '稍后再重做', '本文を読み返す': '重读正文' });
