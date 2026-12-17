@@ -46,6 +46,8 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .likes .card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px;margin:0 0 14px}
 .likes .card p{margin:0 0 6px}
 .likes .card.own ul{margin:0;padding-left:1.3em}.likes .card.own li{margin:3px 0}
+/* リプライ作業・TG投稿リンクの手順（2026-12-17 remitech「リプ、TG作業もタブを追加して」。日本語のみ） */
+.likes .card.how h3{margin:0 0 6px;font-size:1rem}.likes .card.how ol{margin:0;padding-left:1.4em}.likes .card.how li{margin:4px 0;line-height:1.8}.likes .card.how code{font-size:.92em;padding:0 4px;border-radius:4px;background:var(--panel2)}
 .likes ul.acc{list-style:none;margin:0;padding:0}
 .likes ul.acc li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .likes ul.acc li:first-child{border-top:0}
@@ -334,7 +336,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <div><h1 data-ko="태스크">タスク</h1></div>
     <span class="hlinks"><a href="guide/" data-ko="설명서(일본어)">📖 説明書（作業の手順）</a><a id="newtab" href="/remitech/old/#tab=task" target="_blank" rel="noopener" data-ko="새 탭에서 열기">別のタブで開く</a></span>
   </div>
-  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikeGroup" data-ko="좋아요">いいね</a><a href="#follow" id="subFolGroup"><span class="tl" data-ko="팔로우 관리">フォロー管理</span><span class="ts" data-ko="팔로우">フォロー</span></a><span class="info"><button type="button" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="色の意味" data-ko-label="색의 뜻" title="色の意味" data-ko-title="색의 뜻"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="tlegend" id="infoPop" role="tooltip" hidden><span><i class="lg ok">✓</i><span data-ko="완료(사람)">済み（人）</span></span><span><i class="lg tmp">✓</i><span data-ko="AI가 함(확인 대기)">AI がやった（確認待ち）</span></span><span><i class="lg run"></i><span data-ko="작업 중(AI)">作業中（AI）</span></span><span><i class="lg due"></i><span data-ko="지금 시간">いまの時間</span></span><span><i class="lg late"></i><span data-ko="빨리 해 줘(30분 지남)">早くやって（30分過ぎ）</span></span><span><i class="lg np"></i><span data-ko="기획 없음(게시 관리에 답글 문구가 없음. 안 눌러도 됨)">企画なし（投稿管理にリプライ文がない。押さなくてよい）</span></span><a class="tlg-guide" href="guide/" data-ko="설명서(작업 순서) →">説明書（作業の手順）→</a></span></span></nav>
+  <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikeGroup" data-ko="좋아요">いいね</a><a href="#follow" id="subFolGroup"><span class="tl" data-ko="팔로우 관리">フォロー管理</span><span class="ts" data-ko="팔로우">フォロー</span></a><a href="#reply" id="subReply"><span class="tl">リプライ作業</span><span class="ts">リプ</span></a><a href="#tg" id="subTg"><span class="tl">TG投稿リンク</span><span class="ts">TG</span></a><span class="info"><button type="button" id="infoBtn" aria-expanded="false" aria-controls="infoPop" aria-label="色の意味" data-ko-label="색의 뜻" title="色の意味" data-ko-title="색의 뜻"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button><span class="tlegend" id="infoPop" role="tooltip" hidden><span><i class="lg ok">✓</i><span data-ko="완료(사람)">済み（人）</span></span><span><i class="lg tmp">✓</i><span data-ko="AI가 함(확인 대기)">AI がやった（確認待ち）</span></span><span><i class="lg run"></i><span data-ko="작업 중(AI)">作業中（AI）</span></span><span><i class="lg due"></i><span data-ko="지금 시간">いまの時間</span></span><span><i class="lg late"></i><span data-ko="빨리 해 줘(30분 지남)">早くやって（30分過ぎ）</span></span><span><i class="lg np"></i><span data-ko="기획 없음(게시 관리에 답글 문구가 없음. 안 눌러도 됨)">企画なし（投稿管理にリプライ文がない。押さなくてよい）</span></span><a class="tlg-guide" href="guide/" data-ko="설명서(작업 순서) →">説明書（作業の手順）→</a></span></span></nav>
   <nav class="sub2" id="subLikeNav" aria-label="いいねの項目" data-ko-label="좋아요 항목" hidden><a href="#likes" id="subLikes" data-ko="좋아요 작업">いいね作業</a><a href="#analysis" id="subAna" data-ko="좋아요 분석">いいね分析</a><a href="#like-log" id="subLikeLog" data-ko="좋아요 기록">いいね記録</a></nav>
   <nav class="sub2" id="subFolNav" aria-label="フォロー管理の項目" data-ko-label="팔로우 관리 항목" hidden><a href="#follow" id="subFol"><span class="tl" data-ko="팔로우 관리">フォロー管理</span><span class="ts" data-ko="관리">管理</span></a><a href="#follow-check" id="subFolChk"><span class="tl" data-ko="팔로우 점검">フォロー点検</span><span class="ts" data-ko="점검">点検</span></a><a href="#follow-analysis" id="subFolAna"><span class="tl" data-ko="팔로우 분석">フォロー分析</span><span class="ts" data-ko="분석">分析</span></a><a href="#follow-log" id="subFolLog"><span class="tl" data-ko="팔로우 기록">フォロー記録</span><span class="ts" data-ko="기록">記録</span></a></nav>
   <!-- 編集用パスワード（確認・いいね作業で、押して保存できなかったときだけ出る） -->
@@ -362,6 +364,24 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     </ul></div>
     <p class="src" data-ko="HIYOKO의 X만 60회, 유유관음당의 X만 20회, 나머지는 모두 40회.">HIYOKO の X だけ 60回、悠悠観音堂（Yuyu Kannondo）の X だけ 20回、ほかはすべて 40回。</p>
     <p class="src" data-ko="NACHA의 태그와 요령: /nacha/like/"><a href="/nacha/like/">NACHA のいいね回り：検索するタグとコツ →</a></p>
+  </section>
+  <!-- リプライ作業の手順（2026-12-17 remitech「リプ、TG作業もタブを追加して」。日本語のみ） -->
+  <section class="likes" id="reply" hidden>
+    <h2>リプライ作業</h2>
+    <p class="when">自分たちの投稿に、企画のリプライ（Reply）を返す作業です。リプライは予約できないので、タスクで扱います。</p>
+    <div class="card how"><h3>いつ・どれを</h3><ol><li><b>HIYOKO X</b>：午前の投稿へ 9:40、午後の投稿へ 17:10。午前の文は投稿管理の午前の枠の「Reply（午前）」にあります（今日のカードに出ないことがあるので、くわしく・編集で確かめる）。</li><li><b>NACHA X</b>：前日 20:00 の投稿へ、<b>翌朝 9:00</b> に手で返します。Typefully では返信を入れられません。金・土（・日）の投稿の分は、<b>月曜 9:00 にまとめて</b>返します。</li><li><b>HIYOKO IG・REEL X・REEL IG</b>：平日 17:30。投稿管理に Reply 文があればそれを返します。HIYOKO IG は投稿についたコメントにも返します（コメントがなければ返すものはありません）。</li><li>時間の目安：X は投稿の10分後〜1時間、Instagram・Facebook は30分後〜1時間半（予約投稿は数分ずれ込むことがある）。投稿の時刻より前には返しません。</li></ol></div>
+    <div class="card how"><h3>返し方</h3><ol><li>文は<b>投稿管理の Reply 欄</b>の企画のまま返します。その SNS のアカウントに切り替えて、自分の投稿に返信します。</li><li>実際の投稿が企画と違って文が合わないときは、投稿に合う<b>自然な文に変えて</b>返します。そのあと投稿管理の Reply を実際の文に書き換え、元の文と変えた理由をメモに残します（聞かずにこれでよい）。</li><li>自分たちの投稿と、自分のリプライに<b>いいね</b>します（その投稿のアカウントで）。HIYOKO は投稿についたコメントに全部いいねします。REEL は自分のコメントにはいいねしません。</li><li>投稿管理にその SNS の Reply 文がない日は、ダッシュボードが灰色の「企画なし」になります。押さなくてよいです。ほかの人のコメントに実際に返したときだけ、チェックを付けます。</li></ol></div>
+    <div class="card how"><h3>終わったら</h3><ol><li>AI が返したときは、ダッシュボードのそのボタンを<b>仮チェック（黄の点線）</b>にし、返した元の投稿のリンク ↗ を付けます。人が確かめて押すと緑（確定）になります。</li><li>人が自分で返したときは、ボタンを押して緑にします。投稿管理の「✓ リプライ完了」も同じ記録です。</li><li>リプライは予約管理には入れません（タスクだけ）。</li><li>リプライしたページ（タブ）は、人が確かめられるように<b>閉じずに残します</b>。</li></ol></div>
+    <p class="src"><a href="guide/#reply">タスクの説明書（作業の手順）→</a></p>
+  </section>
+  <!-- TG投稿リンクの手順（2026-12-17 remitech「リプ、TG作業もタブを追加して」。日本語のみ） -->
+  <section class="likes" id="tg" hidden>
+    <h2>TG投稿リンク</h2>
+    <p class="when">前日に出た投稿のリンクを集めて、Telegram の各プロジェクトのトピックに共有する作業です。HIYOKO・REEL は毎日（17:00）、NACHA は 12:00。</p>
+    <div class="card how"><h3>集める</h3><ol><li>集めるのは<b>前日の投稿だけ</b>です（例：12/11 に集めるのは 12/10 の投稿）。基準は投稿管理にある投稿です。</li><li>公開した日時を確かめます。X・Instagram は投稿の日時を見ます（予約投稿は作った時刻とずれる）。TikTok は TikTok Studio の一覧の日時を見ます。</li><li>リプライのリンクは入れません。投稿のない SNS は載せず、「投稿なし」などの説明も書きません。</li></ol></div>
+    <div class="card how"><h3>書き方</h3><ol><li>1行目に太字で「<b>HIYOKO Uploaded 12/9</b>」（プロジェクト名と前日の日付）。</li><li>2行目は全角スペース「　」だけの行（改行が消えないように）。</li><li>そのあと1行に1リンク：<code>[X Feed](URL)</code>・<code>[IG Feed](URL)</code> など、クリックできるリンクの形で。</li><li>X が午前・午後の2本ある日は「X Feed AM」「X Feed PM」。REEL は IG の行の下に「IG Stories」も入れます。</li></ol></div>
+    <div class="card how"><h3>貼る・送る</h3><ol><li>貼る前に、<b>全部のリンクを開いて</b>投稿が出ることを確かめます。</li><li>Telegram の共有グループの、そのプロジェクトのトピックの入力欄に貼ります。</li><li>リンクのプレビューが出たら、右の <b>×</b> で消します（トピックを開き直すとプレビューが戻ることがある。そのときはもう一度 ×）。</li><li><b>送信は人</b>が押します（AI は送信の直前で止める）。</li><li>送信したら、ダッシュボードのその X の行の「Telegram」ボタンを押して緑にします。</li></ol></div>
+    <p class="src"><a href="guide/#links">タスクの説明書（作業の手順）→</a></p>
   </section>
   <!-- いいね分析・予測（2026-12-11 remitech「良いね分析と予測タブをタスクについて」「いいね作業によってフォローしてくれる率を計算できるはず」）。中身は like-log.js、記録はハブの /posts（likes-YYYY-MM） -->
   <section class="likes ana" id="analysis" hidden>
@@ -699,12 +719,13 @@ function showSub() {
   const lk = h === '#likes', an = h === '#analysis', ll = h === '#like-log';
   const fo = h === '#follow', fa = h === '#follow-analysis', fl = h === '#follow-log', fc = h === '#follow-check';
   const cf = h === '#confirm';
+  const rp = h === '#reply', tg = h === '#tg';
   const likeGrp = lk || an || ll, folGrp = fo || fa || fl || fc;
-  const dash = !cf && !likeGrp && !folGrp;
-  for (const [id, show] of [['pane', dash], ['confirm', cf], ['likes', lk], ['analysis', an], ['like-log', ll], ['follow', fo], ['follow-analysis', fa], ['follow-log', fl], ['follow-check', fc], ['newtab', dash], ['subLikeNav', likeGrp], ['subFolNav', folGrp]]) {
+  const dash = !cf && !likeGrp && !folGrp && !rp && !tg;
+  for (const [id, show] of [['pane', dash], ['confirm', cf], ['likes', lk], ['analysis', an], ['like-log', ll], ['follow', fo], ['follow-analysis', fa], ['follow-log', fl], ['follow-check', fc], ['reply', rp], ['tg', tg], ['newtab', dash], ['subLikeNav', likeGrp], ['subFolNav', folGrp]]) {
     document.getElementById(id).hidden = !show;
   }
-  for (const [el, on] of [['subCheck', dash], ['subConf', cf], ['subLikeGroup', likeGrp], ['subFolGroup', folGrp], ['subLikes', lk], ['subAna', an], ['subLikeLog', ll], ['subFol', fo], ['subFolAna', fa], ['subFolLog', fl], ['subFolChk', fc]]) {
+  for (const [el, on] of [['subCheck', dash], ['subConf', cf], ['subLikeGroup', likeGrp], ['subFolGroup', folGrp], ['subLikes', lk], ['subAna', an], ['subLikeLog', ll], ['subFol', fo], ['subFolAna', fa], ['subFolLog', fl], ['subFolChk', fc], ['subReply', rp], ['subTg', tg]]) {
     const a = document.getElementById(el);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
