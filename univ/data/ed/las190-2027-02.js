@@ -174,3 +174,12 @@ TW_EDR('las190', '2027-02', {
     0: ["デカルトが示したものは？","平面のどの点も数の組（座標）で名づけること",["フランスの最初の地図","新しい種類の三角形","フランス全土の最初の正確な地図をつくる方法"],"2つの数（2本の軸からの距離）で、平面のどの点も決まる。"]
   }
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('las190', '2027-02', {
+  "las190u2": {"3":["A student says Syene and Alexandria must see the sun from different directions. Why could Eratosthenes treat the sun's rays as parallel?","The sun is so far away that its rays arrive almost parallel",["The sun is very close to Egypt","Mirrors made them parallel","He measured only at night"],"The sun is so far that its rays reach Earth almost parallel."]},
+  "las190u4": {"0":["A girl measures her own shadow and a tree's shadow at the same moment to find the tree's height. When are two triangles similar?","When they have the same angles",["When they have the same area","When they are the same color","When they are both right triangles"],"Same angles force the sides into the same proportion, whatever the size."]}
+}, {
+  "las190u2": {"3":["学生が、シエネとアレクサンドリアでは太陽の見える向きがちがうはずだと言う。エラトステネスが太陽の光を平行とみなせたのはなぜ？","太陽はとても遠く、光はほぼ平行に届くから",["太陽はエジプトのすぐ近くにあるから","鏡で平行にしたから","夜にだけはかったから"],"太陽はとても遠いので、その光はほぼ平行に地球へ届く。"]},
+  "las190u4": {"0":["少女が、木の高さを知るために、同じ時刻に自分の影と木の影をはかる。2つの三角形が相似なのはどんなとき？","角が同じとき",["面積が同じとき","色が同じとき","どちらも直角三角形のとき"],"角が同じなら、大きさにかかわらず辺は同じ比になる。"]}
+});

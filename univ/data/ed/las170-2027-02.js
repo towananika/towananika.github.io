@@ -90,3 +90,12 @@
     [U(11)]: [['修辞学（LAS 140）は、だれがなぜその言葉を選んだかを問う。値段を10%上げた会社が「価格が調整されました」と発表した。いちばん正直ではっきりした書きかえは？', '「わたしたちは価格を10%上げました」', ['「わたしたちのチームによる長く念入りな見直しのうえで、価格がていねいに調整されました」', '「価格が変わりました」', '「調整が発生しました」'], '受け身は、した人をかくし、「調整」は向きをかくす。文法はそれをもどす。主語（わたしたち）、能動の動詞、本当の変化。']],
   });
 })();
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('las170', '2027-02', {
+  "las170u2": {"2":["A listener of Japanese must wait for the end of a long sentence to know if it is yes or no. Why must readers of SOV languages often wait until the end?","The verb, and even negation, comes last",["The subject comes last","The subject comes last, after the object and the verb","Sentences are read backward"],"In SOV languages the verb, and any negation attached to it, arrive at the end, so meaning is settled late."]},
+  "las170u3": {"2":["A student reads the made-up sentence \"The glorp blicked quickly\" and still knows \"blicked\" is a verb. How can you understand the job of an unknown word?","From its position and endings in the sentence",["Only from a dictionary","You cannot at all","Only from a dictionary, which lists one part of speech for each word"],"Position and endings show a word’s category and role, as in \"the glorp sniggled the blimpy wug\"."]}
+}, {
+  "las170u2": {"2":["日本語を聞く人は、長い文の最後まで聞かないと、肯定か否定かわからない。SOVの言語を読む人が、しばしば最後まで待たなければならないのはなぜ？","動詞が、否定さえも、最後に来るから",["主語が最後に来るから","主語が目的語と動詞のあと、文の最後に来るから","文を逆に読むから"],"SOVの言語では、動詞もそれにつく否定も最後に来るので、意味が決まるのが遅い。"]},
+  "las170u3": {"2":["学生が「The glorp blicked quickly」という作った文を読んでも、blicked が動詞だとわかる。知らない単語の役目は、どうやってわかる？","文の中の位置と語尾から",["辞書からだけ","まったくわからない","辞書からだけ。辞書は1つの語に1つの品詞を決めている"],"位置と語尾が、その言葉の品詞と役目を示す。「the glorp sniggled the blimpy wug」のように。"]}
+});

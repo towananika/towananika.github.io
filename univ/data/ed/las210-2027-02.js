@@ -134,3 +134,12 @@ TW_EDR('las210', '2027-02', {
     0: ["ヘンリエッタ・リーヴィットは何を見つけた？","明るいケフェイドほどゆっくりまたたくので、距離をはかれる",["アンドロメダ銀河","太陽は星であること","同じリズムでまたたく星を使って、アンドロメダ星雲が別の銀河だと示した"],"リーヴィットは、明るいケフェイドほどゆっくりまたたくと見つけた。リズムから本当の明るさと距離がわかる。"]
   }
 });
+
+// 場面の問い（2026-12-17、学びの6つの決まり ⑤初めての場面で使う：中身を人・場面にあてはめる問いへ）
+TW_EDR('las210', '2027-02', {
+  "las210u1": {"2":["A friend says summer comes when the Earth is nearest the Sun. Which fact best proves that distance does not cause the seasons?","The two hemispheres have opposite seasons at the same time",["Summer days are long","The Sun rises in the east","Summer days are longer, which shows the Sun is closer to us for more hours each day"],"If distance caused seasons, both hemispheres would have summer together; they do not."]},
+  "las210u2": {"1":["A student expects a lunar eclipse at every full moon. Why is there not a lunar eclipse every month?","The Moon's orbit is tilted about 5 degrees",["The Earth’s shadow is too narrow to reach the Moon except near the equinoxes","The Sun turns off at night","Eclipses happen only in winter"],"The Moon’s orbit is tilted about 5 degrees, so the three bodies seldom line up exactly."]}
+}, {
+  "las210u1": {"2":["友だちが、夏は地球が太陽にいちばん近いときに来ると言う。距離が季節の原因でないことを、いちばんよく示す事実は？","南北の半球で、同じ時に季節が逆になる",["夏は昼が長い。太陽が1日のうち長い時間、近くにいるということだから","太陽は東からのぼる","冬には雪がふる"],"距離が原因なら南北いっしょに夏になるはずだが、そうならない。"]},
+  "las210u2": {"1":["学生が、満月のたびに月食があると思っている。毎月月食がないのはなぜ？","月の軌道が約5度かたむいているから",["地球の影がせまく、春分と秋分のころにしか月までとどかないから","太陽が夜は消えるから","月食は冬にしか起きないから"],"月の軌道は約5度かたむいているので、3つがぴったり並ぶことはめったにない。"]}
+});
