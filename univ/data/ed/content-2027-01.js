@@ -2575,3 +2575,182 @@ TW_EDB('chn215', '2027-01', {
     2: "どの国もまったく同じしくみを使っているので、だれもこの問いを気にしない。"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('kor250', '2027-01', {
+  "lkw1": { q: {
+    2: "No one feels any stress about it, because the score only matters for a few small private colleges."
+  } },
+  "lkw2": { q: {
+    2: "It is illegal to take the exam more than twice in a row."
+  } },
+  "lkw3": { q: {
+    0: "A bank account and a phone plan that a company opens for each new worker on day one",
+    2: "Ban all certificates and test scores from job applications"
+  } },
+  "lkw4": { q: {
+    0: "Working part-time for a few hours a week while also studying at a university or college",
+    2: "Fines for young people who rest for more than a year without a job"
+  } },
+  "lkw5": { q: {
+    0: "Nothing at all, since the city pays the rent",
+    2: "When the weather is cold in winter and the heating bills for the home suddenly go up very high"
+  } },
+  "lkw6": { q: {
+    2: "Only the paint color and the size of the windows in each room of the home"
+  } },
+  "lkw7": { q: {
+    2: "Move everyone to Seoul, or close the schools in other regions so families choose the capital"
+  } },
+  "lkw8": { q: {
+    0: "A monthly bus pass that is sold to new residents of the city",
+    1: "Years spent living abroad for work"
+  } },
+  "lkw9": { q: {
+    0: "Bad weather on the days people planned",
+    2: "Cheaper homes everywhere in the country, or a sudden drop in the number of people in their thirties"
+  } },
+  "lkw11": { q: {
+    1: "Moving abroad to buy a cheaper home in another country",
+    2: "They make borrowing far too easy, so almost everyone can buy several homes at once."
+  } },
+  "lkw12": { q: {
+    2: "They were banned by law, so no newspaper or politician is allowed to use these words anymore."
+  } },
+  "lkw13": { q: {
+    2: "Everyone under thirty who is looking for a first job"
+  } },
+  "lkw14": { q: {
+    0: "Orders food delivery from nearby restaurants late at night",
+    2: "Something that is against the law for adults"
+  } }
+}, {
+  "lkw1": { q: {
+    2: "外国人の生徒だけが受ける試験なので、韓国の生徒にはほとんど関係がないと言う人が多い。"
+  } },
+  "lkw2": { q: {
+    0: "高校1年生のうちに、修能の練習を始める人",
+    2: "何度も受けるのは法律違反で、罰金がかかるという心配"
+  } },
+  "lkw3": { q: {
+    0: "会社が決める、1年の休日とその日数の合計"
+  } },
+  "lkw4": { q: {
+    0: "大学に通いながら、週に何時間かだけパートやアルバイトで働いていること",
+    2: "長く休んでいる若い人に、毎月の罰金をかける新しいきまり"
+  } },
+  "lkw5": { q: {
+    0: "何もない、市がかわりに家賃を払う",
+    2: "冬に寒くなって、暖房の代金が急に高くなり、毎月の家賃もいっしょに上がるとき"
+  } },
+  "lkw7": { q: {
+    0: "家を一度に現金で買い、家賃を払わないこと",
+    2: "全員をソウルに移すか、ほかの地域の学校をすべて閉じて首都に集めるか"
+  } },
+  "lkw8": { q: {
+    0: "毎月買う、市内のバスと地下鉄の両方に使える定期券",
+    2: "きまりがまったくなく、だれでも同じように当たる。"
+  } },
+  "lkw9": { q: {
+    2: "全国のどこでも家が安くなったことか、それとも30代の人の数が急に大きく減ったこと"
+  } },
+  "lkw11": { q: {
+    1: "家を買うのをやめて、外国に移り住むこと"
+  } },
+  "lkw12": { q: {
+    1: "学校の成績の順位で、N番目の席をとったこと",
+    2: "法律で禁止されたので、新聞も政治家も、このことばをもう使えなくなった。"
+  } },
+  "lkw13": { q: {
+    2: "30歳より若い、はじめて働く若い働き手だけ"
+  } },
+  "lkw14": { q: {
+    0: "夜おそくでも、近くのタクシーを呼んでくれる"
+  } }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('jpn250', '2027-01', {
+  "ljw1": { q: {
+    1: "They doubled in one year because every company raised base pay."
+  } },
+  "ljw2": { q: {
+    0: "Rules about how large a home can be for a family that rents from the city",
+    2: "Banned part-time work for students and raised the tax on all small shops instead"
+  } },
+  "ljw3": { q: {
+    1: "They all moved abroad to find work in other countries and only came back to Japan after retiring."
+  } },
+  "ljw4": { q: {
+    2: "They pay far too much, so most workers quit their main job within a year."
+  } },
+  "ljw5": { q: {
+    0: "A driving test that students take before they are allowed to ride a scooter to school",
+    1: "They are always free, and the government pays for every student's books and meals.",
+    2: "It is far too cheap, so too many families take part and the schools become crowded."
+  } },
+  "ljw7": { q: {
+    2: "Stop working and live on savings in the city center"
+  } },
+  "ljw8": { q: {
+    2: "A tax office that collects money from the owners of empty homes"
+  } },
+  "ljw9": { q: {
+    2: "Fire or move workers who say they need time off to care for older family members"
+  } },
+  "ljw10": { q: {
+    0: "Professional nurses who are under thirty and work full-time in big hospitals",
+    2: "Nothing can be done, because care at home is a private matter for each family."
+  } },
+  "ljw12": { q: {
+    0: "Pensions would end completely in 2020, so all workers should retire by the age of forty.",
+    1: "A new pension age that starts at seventy for everyone in Japan"
+  } },
+  "ljw14": { q: {
+    1: "A phone number that people call to report noise from neighbors",
+    2: "It is impossible, so families should stop trying to help at all."
+  } }
+}, {
+  "ljw2": { q: {
+    0: "1人が持てる仕事の数の、法律で決まった上限",
+    2: "学生のパートを禁止し、小さな店の税を上げた"
+  } },
+  "ljw3": { q: {
+    1: "みんな外国に移って長く働き、退職するまで日本にはほとんどもどってこなかったから。"
+  } },
+  "ljw4": { q: {
+    0: "新しい学年が始まる月を、4月から9月に変えた",
+    2: "副業は今は法律違反なので、会社に見つかると罰金がかかる"
+  } },
+  "ljw5": { q: {
+    0: "18歳ごろに受ける、国立や公立の大学の入試",
+    1: "宿題がまったくなく、テストも1年に1回だけだから。"
+  } },
+  "ljw7": { q: {
+    1: "収入がなく、どちらかの親の家にいっしょに住んでいる夫婦",
+    2: "会社の中に部屋を借りて住み、通勤そのものをなくす"
+  } },
+  "ljw8": { q: {
+    1: "ほとんどの家がまだとても新しくて値段も高いので、若い人がだれも住みたがらないから。",
+    2: "空き家の持ち主から税を集める税務署"
+  } },
+  "ljw9": { q: {
+    2: "社員が家族の介護のために長く休むことを、きまりで禁止する"
+  } },
+  "ljw10": { q: {
+    0: "中学校で介護のしかたについて教える担当の先生",
+    2: "家の中のことなので、外の人や役所からは何もできない。"
+  } },
+  "ljw12": { q: {
+    0: "年金が2020年にすべて終わるので、みんな40歳で退職するべきだ。",
+    1: "2024年から70歳に上がった、新しい年金をもらえる年齢",
+    2: "いつももうかりすぎるので、国はその利益に税金をもっと多くかけるべきだ。"
+  } },
+  "ljw13": { q: {
+    2: "そんな政策はどこにも存在しないか、孤独そのものが犯罪になるか。"
+  } },
+  "ljw14": { q: {
+    1: "近所の騒音を役所に知らせるための電話番号",
+    2: "回復は不可能なので、家族は何もしないほうがよい。"
+  } }
+});
