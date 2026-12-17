@@ -339,3 +339,220 @@
   TW_EDX(ID, ED, pick('x'), pick('xj'));
   TW_EDS(ID, ED, { finN: 30 });
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('la105', '2027-02', {
+  "lwr1": { q: {
+    0: "Many students in our cities take public buses to school every day.",
+    3: "Smartphones have changed the way students talk to each other in many schools.",
+    4: "It does not include a number or a date, so it cannot be checked by a reader."
+  }, x: {
+    0: "Add even more background so that the reader is fully prepared before the main point arrives at the very end",
+    1: "Keep it, because a broad opening sentence shows the reader that the topic is serious and important."
+  } },
+  "lwr2": { q: {
+    0: "Starting with a funny story to catch the reader’s eye",
+    3: "A second study that says the same thing, so the claim has more numbers behind it",
+    4: "It lets the writer save the main point as a surprise for the final sentence."
+  }, x: {
+    0: "Keep it as one paragraph but add a longer topic sentence that lists all four topics",
+    1: "Keep the opening sentence as it is, add two more studies about homework at the end of the paragraph, and let each reader decide what the studies mean for their own schools."
+  } },
+  "lwr3": { q: {
+    0: "Whether every word is spelled correctly and every comma is in place",
+    1: "Reading aloud is the fastest way to count all your words.",
+    4: "Waiting a day lets you forget the main point, so that you can choose a completely new one."
+  }, x: {
+    0: "Starting too late: they should have begun the commas earlier so they had time for everything",
+    1: "Spend the first half checking spelling and commas, since small errors annoy readers the most; then add a few quotations so it looks well researched."
+  } },
+  "lwr4": { q: {
+    2: "Use short words only, and leave out any step that most adults already know.",
+    3: "You write the steps quickly in your own words and trust that she will ask if confused",
+    4: "Writers usually know too few words, so they cannot explain hard ideas clearly."
+  }, x: {
+    0: "The patients are too busy to read leaflets, so they simply call the clinic instead of reading",
+    1: "Ask many more colleagues to check the instructions, since experts are usually the best at spotting what is unclear."
+  } },
+  "lwr5": { q: {
+    0: "Unclear writing shows deep thinking, so serious writers should use it more."
+  }, x: {
+    0: "The phrase is too short and plain, so readers may not take the event seriously"
+  } },
+  "lwr6": { q: {
+    0: "He wrote a serious physics paper and sent it to a cultural studies journal.",
+    1: "Correct the spelling in his long article",
+    4: "It was an excellent physics paper, and the editors were themselves experts in physics who checked every line."
+  }, x: {
+    0: "\"Which famous companies already use your platform for their work?\"",
+    1: "\"Which famous experts agree with your plan, and could you add their names and photos to the report?\""
+  } },
+  "lwr7": { q: {
+    1: "To see whether his teachers would notice the change",
+    3: "Read as many well-written emails as you can each evening, and copy the phrases you like the best",
+    4: "Because poems were shorter and much easier to remember by heart."
+  }, x: {
+    0: "Reading the model essay a third time, slowly, and highlighting more lines",
+    1: "Read forty model reports instead of twenty, and highlight the best sentences in each one with different colours."
+  } },
+  "lwr8": { q: {
+    0: "The background story that explains why the event happened",
+    1: "It let reporters save the main facts for a surprise ending.",
+    4: "It starts with the least important facts and saves the main point for the final line."
+  }, x: {
+    0: "Tell more childhood stories first, so the reader feels close to you before the job"
+  } },
+  "lwr9": { q: {
+    1: "He said the eye had appeared all at once, so it needed no explanation.",
+    2: "It makes the essay longer, so it looks more serious to readers.",
+    3: "\"Bike lanes are clearly good for everyone in the city, and anyone who disagrees simply has never tried one.\"",
+    4: "It was the easiest objection to answer, so he could win that point quickly and move on to his stronger topics."
+  }, x: {
+    0: "Add many more reasons for the four-day week, so that the essay feels stronger and the teacher sees more support for it",
+    1: "Leave the objection out entirely, so that the essay stays positive and the reader is not distracted from the main point you are making."
+  } },
+  "lwr10": { q: {
+    1: "The author confessed in a newspaper interview after five years.",
+    2: "They should never be used in any serious work.",
+    3: "Use it with the scientist’s name, because a professional-looking blog has usually already checked its quotes",
+    4: "Its author was a famous historian, so editors trusted the article without question."
+  }, x: {
+    0: "Copy them into your report right away, because the authors, titles and years all look complete and correct",
+    1: "Use the statistic, but write \"studies show\" instead of naming a source, so that readers do not ask where it came from or check it themselves."
+  } },
+  "lwr11": { q: {
+    1: "He was praised, and his doctoral thesis became a popular book.",
+    2: "Change a few words in each copied sentence, so it is no longer the same.",
+    4: "Because copying is faster, so you have less time to think about the topic."
+  }, x: {
+    0: "Nothing, because the words are your own, and only exact words need a citation",
+    1: "There is no problem at all, because you changed several of the words, so the paragraph now counts as your own writing and needs no citation."
+  } },
+  "lwr12": { q: {
+    1: "Writing only when you feel inspired and the words come easily"
+  }, x: {
+    0: "Keep polishing the first sentence until it is perfect, then move on",
+    1: "Keep reading more research until the introduction finally becomes clear, and only then start writing the thesis."
+  } },
+  "lwr13": { q: {
+    0: "Writing a letter that was far too short to explain his ideas fully"
+  }, x: {
+    0: "Repeat the introduction once more, so that the reader remembers the main point clearly at the end",
+    1: "Make the font smaller and the margins narrower, so that all the important sentences fit on a single page."
+  } },
+  "lwr14": { q: {
+    2: "Quality comes mostly from talent, so a good writer gets it right at once.",
+    3: "Spend six days reading and planning carefully, then write one careful, complete draft on the last day",
+    4: "It shows that even famous writers were unsure, so you should not worry about quality."
+  }, x: {
+    0: "\"Writing is mostly a gift you are born with, so focus on other subjects where your own talent shows instead.\"",
+    1: "Submit it now, since first instincts are usually the best, and rereading late at night often makes stories worse."
+  } }
+}, {
+  "lwr1": { q: {
+    2: "書く前に、言いたいことを頭の中で全部決めておかなければならない。",
+    3: "スマホは、学校で生徒どうしの話し方を大きく変えてきた道具の一つだ。",
+    4: "数や日付が入っていないので、読み手がそれを確かめることができないから。"
+  }, x: {
+    0: "言いたいことの前に、さらに背景をくわしく足し、最後の1行まで読み手をじっくり準備させる",
+    1: "広い書き出しは話題の大切さを読み手に伝えるので、そのままにしておくのがよい。"
+  } },
+  "lwr2": { q: {
+    0: "読み手の気を引くおもしろい話から始めること",
+    3: "同じことを言う2つ目の研究。数をふやすと主張が強くなるから",
+    4: "いちばん言いたいことを、段落の最後までおどろきとしてとっておけるから。"
+  }, x: {
+    0: "1つの段落のまま、4つの話題をすべてならべた長い話題文を最初に足す",
+    1: "最初の文はそのままにし、宿題についての研究を段落の最後にもう2つ足して、学校にとっての意味は、それぞれの読み手に考えてもらう。"
+  } },
+  "lwr3": { q: {
+    0: "つづりがすべて正しく、読点がすべて正しい場所に打たれているかどうか",
+    1: "声に出すと、全部のことばの数をすばやく数えられるから。",
+    4: "1日おくと言いたいことを忘れられるので、まったく新しい主題を一からえらび直せるから。"
+  }, x: {
+    0: "始めるのがおそすぎた。読点の直しをもっと早く始めていれば、全部を直す時間が十分あった",
+    1: "はじめの半分でつづりと読点を確かめる。小さなまちがいが読み手をいちばんいらいらさせるから。残りで引用を足す。"
+  } },
+  "lwr4": { q: {
+    1: "聞く人がいつもその曲をよく聞いていると、たたく人が知っていたから。",
+    2: "短いことばだけを使い、大人ならみな知っている手順は書かないでおく。",
+    3: "手順を自分のことばですばやく書き、分からないところがあれば祖母がきいてくれると信じる",
+    4: "書き手はたいてい知っていることばが少なすぎて、むずかしい考えをはっきり説明できないから。"
+  }, x: {
+    0: "患者はいそがしくてちらしを読まず、読むかわりにすぐ電話している",
+    1: "もっと多くの同僚に説明を確かめてもらう。分かりにくい所を見つけるのは専門家がいちばん上手だから。"
+  } },
+  "lwr5": { q: {
+    0: "わかりにくい文章は深い考えのしるしなので、まじめな書き手はもっと使うべきだ。"
+  }, x: {
+    0: "言い方がかんたんすぎて、読み手がそのできごとをあまり大事だと思わないかもしれない"
+  } },
+  "lwr6": { q: {
+    0: "まじめな物理の論文を書いて、文化研究の学術誌にのせてもらった。",
+    3: "とても深い文にちがいないので、分からない自分のほうがもっとたくさん勉強すべきだ",
+    4: "すぐれた物理の論文で、編集者たちも物理の専門家として、すべての行を確かめたから。"
+  }, x: {
+    0: "「その商品を、どんな有名な会社や大きな団体がすでに使っているのか？」",
+    1: "「どの有名な専門家がこの案に賛成しているか、その名前を報告に足せるか」。"
+  } },
+  "lwr7": { q: {
+    0: "一字一句写し、自分の名前で新聞にそのまま送った。",
+    1: "先生がその変化に気づくかどうかを見るため",
+    3: "毎晩できるだけ多くのよく書けたメールを読み、気に入った言い回しをノートに写しておく",
+    4: "詩のほうが短く、そらで覚えるのがずっとかんたんだったから。"
+  }, x: {
+    0: "手本をもう一度、ゆっくり3回目も読み、もっと線を引くこと",
+    1: "20本でなく40本のお手本を読み、それぞれのいちばんよい文に、いろいろな色で線を引いておく。"
+  } },
+  "lwr8": { q: {
+    0: "そのできごとが起きたわけを説明する、長い背景の話",
+    3: "「先週の会議では、いろいろなことが話し合われました」",
+    4: "いちばん大事でない事実から始め、言いたいことは最後の1行までとっておく。"
+  } },
+  "lwr9": { q: {
+    1: "目は一度にできあがったので、説明はいらないと言った。",
+    3: "「自転車レーンは町のだれにとってもよい。反対する人は、ただ一度も使ったことがないだけだ」",
+    4: "いちばんかんたんに答えられる反論だったので、早く片づけて、自分の得意な話に進めたから。"
+  }, x: {
+    0: "週4日制に賛成する理由をもっとたくさん足し、主張をより強く、ゆるぎなく見せる",
+    1: "文章を明るく保ち、読み手の気が主張からそれないよう、反論はまったく書かずにおく。"
+  } },
+  "lwr10": { q: {
+    2: "まじめな文章では、決して使ってはいけない。",
+    3: "本格的に見えるブログはたいていもう確かめているので、科学者の名前をつけてそのまま作文に使う",
+    4: "書いた人が有名な歴史家だったので、だれもそれをうたがわなかったから。"
+  }, x: {
+    0: "著者・題名・年がきちんとそろっていて、どれも正しそうに見えるので、すぐにレポートにうつす",
+    1: "使うが、出典を書かずに「研究によると」と書き、読み手にどこから来たのかをきかれたり確かめられたりしないようにする。"
+  } },
+  "lwr11": { q: {
+    1: "論文がほめられ、多くの人に読まれる本になった。",
+    2: "写した文の中のことばをいくつか変え、もとと同じ文ではなくすること。",
+    4: "写すほうが速いので、そのぶん話題についてじっくり考える時間がへるから。"
+  }, x: {
+    0: "ことばは自分のものなので、だれの考えかは何も書かなくてよい",
+    1: "いくつかことばを変えたので、もう自分で書いた段落と言える。引用も要らず、まったく問題はない。"
+  } },
+  "lwr12": { q: {
+    1: "ひらめいたときだけ、ことばが出るまま書くこと",
+    4: "真ん中はいつもいちばん短いので、早く書き終えて安心できるから。"
+  }, x: {
+    0: "1文目が完ぺきになるまでみがき続け、それから進む",
+    1: "序論がはっきりするまで研究をもっと読み、それからやっと書きはじめる。"
+  } },
+  "lwr13": { q: {
+    0: "考えを伝えるには短すぎる手紙を書いたこと",
+    3: "例と証拠をすべてけずり、言いたいことだけを残す"
+  }, x: {
+    0: "はじめにをもう一度くり返し、読み手が最後に言いたいことをしっかり覚えられるようにする",
+    1: "字を小さくし、余白をせまくして、大事な文が全部1ページにおさまるようにする。"
+  } },
+  "lwr14": { q: {
+    2: "文章の質は主に生まれつきの才能から生まれ、うまい書き手は一度で書ける。",
+    3: "6日間読んで計画を立て、最後の日にていねいに一度だけ全部書く",
+    4: "有名な作家も自信がなかったと分かるので、質を気にしなくてよいと示すから。"
+  }, x: {
+    0: "「書くことは主に生まれつきの才能だから、自分の才能がよく出る別の科目にもっと力を入れよう」",
+    1: "最初の直感がいちばんよく、夜おそく読み返すとかえって悪くなることが多いので、いますぐ出す。"
+  } }
+});
