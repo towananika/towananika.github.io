@@ -1039,3 +1039,229 @@ TW_EDR('las350', '2027-04', {
     3: ["ローレンツの天気のモデルは、数を1つ丸めただけでまったくちがう予報になった。これは何を示した？","はじめのわずかなちがいが、のちに大きなちがいに育つ",["コンピューターがこわれて、でたらめな答えを出した","数を丸めると、予報はいつももっと正確になる","データが十分あれば、天気はずっと先まで、かんたんに予測できる"],"初期値へのするどい依存（のちのバタフライ効果）：わずかな丸めで、予報がすっかり変わった。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las350', '2027-04', {
+  "las350u1": { q: {
+    2: "Nobody can ever study crowds, because they are completely random, so the police should simply say that no cause can be found and close the inquiry at once",
+    4: "Birds simply stop flying and drop to the ground, so the falcon can no longer see any of them in the air"
+  }, x: {
+    0: "The animator draws every path by hand for each boid, so the flock can split around an obstacle only where the artist has decided it should split and join again",
+    1: "In a computer only, because real birds were never filmed anywhere; the team concluded that each bird follows one single leader at the front of the flock, whatever the distance or the number of birds between them",
+    2: "The fish will all stop moving and stay in one place, because moving toward the centre cancels out every other rule in the model"
+  } },
+  "las350u2": { q: {
+    4: "A five-cell still block that never moves or changes at all over time"
+  }, x: {
+    0: "It always makes a perfect checkerboard after only a few steps, so the pattern quickly becomes simple and then repeats forever in exactly the same way, like every other rule",
+    1: "That the glider gun was impossible after all, and that no pattern in the Game of Life could ever grow without limit, however it started"
+  } },
+  "las350u3": { q: {
+    0: "The queen orders them to use it by sending signals from the nest to every worker",
+    2: "The shop on the left always wins, because people prefer to turn left when they walk down a busy street",
+    3: "It has no effect at all, because ants never leave the old paths they once used"
+  }, x: {
+    0: "A central computer tells each ant which city to visit next, and the ants simply follow the list in order until every city has been reached once and the tour is complete, with no pheromone used at all",
+    1: "Evaporation makes the trucks drive faster through the city, because the roads become clearer and drier each day after it happens"
+  } },
+  "las350u4": { q: {
+    0: "It ate the maze and left nothing behind at all",
+    2: "The longest tube always wins and grows thicker, whatever amount of flow passes through it"
+  }, x: {
+    1: "The network forgets everything within one second, so it cannot store any memory at all of where the food was found, and it must search the whole area again from the very start each time it is hungry"
+  } },
+  "las350u5": { q: {
+    1: "Ask people to walk faster, which always stops the sway, and keep the bridge open, since the movement is only a small problem for the visitors",
+    2: "Coupling has no effect at all, so oscillators never lock together, whatever their number",
+    3: "Random flashing that never settles into any shared rhythm over time",
+    4: "The sound meter must be broken, because clapping together always makes a room louder, so the student should buy a new and better meter and measure everything again"
+  }, x: {
+    0: "A single pendulum swinging alone is the main example, and there is no unwanted example at all, because synchronization is always good and safe for everyone",
+    1: "All experiments agree that the clocks always end in phase, and there is no puzzle left at all, because Huygens himself already saw exactly the same in-phase result every single time he tried, and modern labs simply repeat it"
+  } },
+  "las350u6": { q: {
+    0: "The computer broke down and had to be repaired before it could be run again",
+    1: "A messy room, or any situation where things are out of order and nobody follows any rules",
+    2: "Assume rain is certain, because most runs agree, and harvest everything today without thinking about the other eleven runs or about the cost of acting too early in the season",
+    4: "A random number that changes every time the system is run"
+  }, x: {
+    0: "Butterflies literally cause most tornadoes in Texas, so killing all the butterflies in Brazil would make the weather completely predictable for many years ahead, and forecasts would never be wrong again after that",
+    1: "It should always give a single exact number for each day, so that people know exactly what will happen and do not need to think about any probabilities or ranges at all"
+  } },
+  "las350u7": { q: {
+    1: "A clock that is built to run twice as fast as a normal clock does",
+    2: "Both labs made exactly the same measurement error, because they bought all their equipment from the same company in the same year and used it the same way",
+    3: "The growth rate of the population in each single year of the study"
+  }, x: {
+    0: "Each system has its own completely different ratio, so the number found in one fluid tells us nothing at all about any oscillator or any animal population, and every single system must be measured separately from the very start by experiment",
+    1: "Simple rules can only produce steady populations, so the wild data must come from many complicated outside causes, such as weather and disease, exactly as the ecologist concluded in the first place"
+  } },
+  "las350u8": { q: {
+    0: "One country secretly moved the river during the night to make its own share of the border longer than the other country's share, so the numbers do not match",
+    1: "It stays exactly the same at every step, however many are taken",
+    2: "Lungs grow randomly in each person, with no pattern or plan at all",
+    3: "Neither, because trails cannot be measured at all, so the hiker should simply count the hours of walking instead of any distance shown on any map or on any device",
+    4: "Exactly 1, the same as any straight line"
+  }, x: {
+    0: "In an ancient Greek geometry book written by Euclid, which already showed the snowflake shape about two thousand years before von Koch was born",
+    1: "The length of the river Thames; he found that it was exactly 346 km long, however small or large the ruler used to measure it was, so lengths were fixed"
+  } },
+  "las350u9": { q: {
+    0: "It makes more activator, so the spots grow larger and larger over time",
+    1: "The stripes disappeared one by one as the fish grew larger and older",
+    2: "Both of them, because no real animal has any pattern on its tail at all, so the visitor will doubt every single picture that is shown in the museum"
+  }, x: {
+    0: "That genes directly paint every spot and stripe one by one, so no chemical reaction or diffusion is needed to explain how any of the patterns form in a growing embryo or in an adult animal of any kind"
+  } },
+  "las350u10": { q: {
+    0: "About 180,000 times, because lower ranks are more common than higher ones, so the learner should study the rarest words first of all",
+    1: "It is free to use, so anyone may apply it without paying anything",
+    4: "Cities in those countries have no sizes that can be counted"
+  }, x: {
+    1: "Log–log plots can never show power laws at all, so the follower should use an ordinary graph instead and look for a curve that bends sharply upward at the very end of the data set"
+  } },
+  "las350u11": { q: {
+    1: "A pile that never changes in any way, however much sand is added to the top of it each day",
+    4: "There is no risk at all: a record of only small fires proves the forest is safe, so the manager should keep putting out every fire as quickly as before, or even faster"
+  }, x: {
+    0: "That the sandpile model was ever published at all, since it was only described once in a conference talk and never written down in any journal, book or report by anyone",
+    1: "Because magnitude cannot be measured at all, so no one can ever know how large any earthquake was, even long after it has happened and been recorded by many instruments all around the world."
+  } },
+  "las350u12": { q: {
+    0: "Make every member link to every other member, so that everyone talks with everyone else each day and no group can stay apart from the others, whatever the cost in time",
+    1: "A government assigns them to the most important places in the country",
+    2: "Neither, because networks cannot be broken in any way at all, whatever happens to their small airports or to their largest and busiest hubs in the world",
+    4: "A hub airport closed suddenly because of bad weather in the area that day"
+  }, x: {
+    0: "Give each node exactly one link and compare their colours, without changing any probability at all during the experiment, so the network never becomes a small world of any kind, however large it grows",
+    1: "They include far too many hubs, so they predict many more large, well-connected nodes than real networks ever have in practice or in data"
+  } },
+  "las350u13": { q: {
+    1: "The same amount as for the small dog, because all dogs use the same energy whatever their size, and never change it later on at all",
+    2: "It depends only on the animal's color, not on its size or on the weight of its body",
+    4: "Random chance, with no physical explanation or any mechanism of any kind"
+  }, x: {
+    0: "That Kleiber never measured any animals at all, and that all of his numbers were copied from an older book on plants and trees, so the classic data must be thrown away completely",
+    1: "Heart rate has nothing to do with body size at all, so slowing your heart with medicine will certainly make you live much longer than other people, whatever animal you compare yourself with"
+  } },
+  "las350u14": { q: {
+    1: "Do nothing, because predators never affect ecosystems in any way, so the valley's rivers will stay exactly as they are whatever the council decides to do, now or in five years' time or even much later",
+    4: "Double the penalty for everyone at once and never review it, since stronger punishment always works better than any other change in the system, and watching the results is a waste of time"
+  }, x: {
+    0: "No wolves survived the first winter in the park, so the project was stopped in 1996 and no more wolves were ever brought into Yellowstone after that, from Canada or anywhere else",
+    1: "Material flows at the very top; she says that only engineers can use the list, and that its order is fixed and must never be changed by anyone who uses it, whatever the system may be",
+    2: "Lower the limit to 10 minutes and override it again whenever needed, since a stricter number will surely work better than the old one did, without changing anything else at all in the room"
+  } }
+}, {
+  "las350u1": { q: {
+    2: "いちばん前に立っていた人。どのパターンにもかならず1人のリーダーがいて、その人の動きを見ればなだれの原因がすべてわかるから",
+    4: "群れの先頭のリーダーが、まわりの全員に合図を出して曲がる向きを教えるから"
+  }, x: {
+    0: "群れの先頭にいるリーダーのボイドが、障害物を見つけるたびに、ほかの全員に向かって、分かれよ、また集まれと大きな声で命じるから",
+    1: "実験室の大きな風洞の中で、つかまえた鳥を使って撮影した。どの鳥も、まわりの数や距離とは関係なく、群れのいちばん前にいる1羽のリーダーにだけ従って飛ぶ",
+    2: "魚がみんな止まってしまう。中心に寄るルールが強すぎて、ほかのどのルールも働かなくなるから"
+  } },
+  "las350u2": { q: {
+    2: "1つの式を使えば、何ステップ先でもたった数秒で必ず計算できるので、紙とえんぴつだけで答えを出せばよい"
+  }, x: {
+    0: "何ステップかたつと、いつも完ぺきな白と黒の市松模様になり、そのあとは同じ形をずっとくりかえすだけになる",
+    1: "グライダー銃は本当はありえず、ライフゲームのどのパターンも、どう始めても限りなく育つことは決してないと証明した"
+  } },
+  "las350u3": { q: {
+    0: "巣の中の女王が、合図を出して、短い道を使うようにすべてのアリに命令するから",
+    2: "いつも左の店が勝つ。人は道を歩くとき左にまがるのを好むので、はじめから決まっている",
+    3: "何の効果もない。アリは一度使った道を決してはなれず、においも関係ないから"
+  }, x: {
+    0: "1匹のかしこいアリが、ありうる道をすべて1つずつ順番に計算して、その中から最短の道をえらぶ。ほかのアリはその道をそのまま通るだけで、フェロモンも蒸発もまったく使わないし、道もよくならない",
+    1: "蒸発するとトラックが町の中を速く走れるようになり、ごみを集める時間がそのぶん短くなって、お金も節約できるから"
+  } },
+  "las350u4": { q: {
+    0: "迷路のかべをすべて食べてしまった",
+    4: "切符の値段と、駅の数と、それぞれの駅の大きさ"
+  }, x: {
+    1: "網は1秒ですべて忘れてしまうので、食べ物がどこにあったかの記憶はまったく残らず、おなかがすくたびに、毎回はじめから広い場所を全部さがしなおさなければならない"
+  } },
+  "las350u5": { q: {
+    1: "何もしない。歩く人の重さで橋が動くはずはないので、ゆれは強い風のせいで、風がやめばそのうち自然に止まるから、橋はそのまま開けておいて、歩く人に注意だけすればよい",
+    2: "同期にはかならず指揮者が必要で、だれかが合図しないとそろわない",
+    3: "ばらばらで、いつまでたってもそろうことのない、でたらめな光の点めつ",
+    4: "人々は手拍子をすっかりやめてしまうので、部屋は静かになる。そろうと、たたくのがとてもつかれて、手もいたくなり、続けられないから"
+  }, x: {
+    0: "1つだけでふれるふり子がおもな例で、望まれない例はまったくない。同期はいつもよいもので、だれも困らないから",
+    1: "すべての実験が、時計はいつも同位相になると一致していて、なぞはもう何も残っていない。ホイヘンスも毎回同じ同位相の結果を見ていて、今の実験はそれをくりかえしているだけだから"
+  } },
+  "las350u6": { q: {
+    0: "何も変わらず、前とまったく同じ天気のパターンがそのまま出てきた",
+    1: "散らかった部屋のように、ルールが何もなく、すべてがめちゃくちゃなこと",
+    2: "無視する。1日より先の予報はまったく役に立たないので、51本の予報は見ずに、自分の長年の感じと空のようすだけで決めればよい",
+    4: "天気をはかるために山の上に建てた、気象観測所"
+  }, x: {
+    0: "天気はまったくでたらめで、物理の法則は何も働いていないので、どんなに大きなコンピューターで計算しても、明日の天気さえ予測することはできず、予報はすべてあてずっぽうだ",
+    1: "いつも1つの正確な数を出して、人が確率や結果の幅のことを何も考えなくてよいようにすること。51本の計算がちがえば、いちばん多い答えだけを見せる"
+  } },
+  "las350u7": { q: {
+    1: "ふつうの時計より2倍速く進むように、わざと作られた時計のこと",
+    3: "何年たったかをあらわす、ふつうの年の数のこと"
+  }, x: {
+    0: "どの系もまったくちがう自分だけの比をもつので、1つの流体で見つけた数は、ほかの振動子や生きものの数については何も教えてくれず、1つずつ実験ではかりなおすしかないという意味",
+    1: "単純なルールは、落ちついた数か、きれいにくりかえす数しか決して生まないので、はげしいゆれは天気や病気や食べ物などの、外からの複雑な原因がたくさん働いているせいだと考えてよい"
+  } },
+  "las350u8": { q: {
+    0: "片方の国がこっそり夜のうちに川の流れを動かして、自分の側の国境を長くしたから。だから2つの国の数がちがってしまっている",
+    1: "どのステップでもまったく同じまま",
+    2: "肺を重くして、体を安定させるためのしくみだから。重いほうが転びにくい",
+    3: "どちらでもない。山道はそもそもはかれないので、地図や機械が出すきょりではなく、歩いてかかった時間だけで考えるべきだと答える。きょりの数はどれも意味がない",
+    4: "ちょうど1で、直線と同じ"
+  }, x: {
+    0: "ユークリッドの書いた古代ギリシャの幾何学の本。コッホより二千年も前に、雪片の形がもうそこに印刷されていて、コッホはそれをそのまま自分の論文に写しただけだった",
+    1: "テムズ川の長さ。どんな大きさの物差しでどうはかっても、川の長さはいつもちょうど346キロになると見つけ、長さは1つに決まると示した"
+  } },
+  "las350u9": { q: {
+    0: "しまの模様を、体の表面に直接ひとつずつ、順番に描いていくこと",
+    1: "魚が大きくなるにつれて、しまが1本ずつ消えていき、さいごはなくなった",
+    4: "その考えが国の秘密にされていて、だれも読めなかったから"
+  }, x: {
+    0: "動物の模様は太陽の光だけで生まれ、化学物質の反応や組織の中での広がりは、体の形や模様ができることとはまったく関係がない、ということ。遺伝子も関係しない"
+  } },
+  "las350u10": { q: {
+    0: "約18万回。順位が下のほうが多くあらわれるので、学習者はいちばんめずらしい単語から先に学ぶべきだと言える",
+    1: "その大きさを、どんな物差しでもはかることができないからだ",
+    4: "その国々の都市には、はかれる大きさがまったくないから"
+  }, x: {
+    0: "きれいな丸い円の形になり、その円の大きさが、国の都市の数をそのままあたえることになる",
+    1: "両対数のグラフは決してべき乗則を示せないので、ふつうのグラフにかきなおして、さいごに大きく上に曲がるかどうかを見れば、それだけで十分だと言える。ほかの分布とくらべる必要はない"
+  } },
+  "las350u11": { q: {
+    1: "どれだけ上から砂を足しても、決して形が変わらず、くずれもしない山のこと",
+    2: "すべての地震は同じ大きさで、毎年の地震の数もいつもまったく同じ",
+    4: "けむりがないので木がのびなくなるのがリスク。管理者は、火事を今よりもっと早く消し、小さな火事も一つも起こさないようにすることを、まず何よりも先に考えるべきだと言える"
+  }, x: {
+    0: "砂山のモデルが雑誌に発表されたという主張。本当は学会の講演で一度話されただけで、どの雑誌にも本にも報告書にもまったく書かれておらず、だれも読めない",
+    1: "マグニチュードはそもそもはかれないので、地震が起きてずっとあとでも、世界中の多くの機械で記録しても、その大きさはだれにもまったくわからないから。だから予測もできない"
+  } },
+  "las350u12": { q: {
+    0: "メンバー全員を、ほかの全員と毎日つなげる。そうすれば、どのグループもほかからはなれていられなくなり、時間やお金がかかっても、交流はいちばん速くなる。まとまりはなくなってもよい",
+    1: "政府がどこをハブにするかを決めて、つながりを上から順にわりあてるから",
+    2: "どちらでもない。網はどの点をとりのぞかれても、でたらめでもわざとでも、全体がこわれることは決してないから、心配しなくてよい",
+    4: "大きなハブ空港が、ひどい悪天候のために急に閉じてしまったこと"
+  }, x: {
+    0: "どの点もほかのすべての点と最初からつなぐ。何もくらべず、つなぎかえもせず、確率も使わないので、クラスターの係数も道の長さもまったくはからないし、ちがいも見ない",
+    1: "ハブを入れすぎているので、本物の網よりも、大きくよくつながった点がずっと多くなりすぎてしまうから"
+  } },
+  "las350u13": { q: {
+    1: "約2倍のえさから始めて、そのあとは体重を見ずに、決してえさの量を変えないようにすること。",
+    2: "体の大きさとはまったく関係なく、毛の色だけで決まっているということ"
+  }, x: {
+    0: "すべての動物で指数はちょうど1で、体の大きさと代謝はまっすぐ比例すると確かめられ、2/3も3/4もどちらもまちがいだとはっきりわかった。鳥も同じだった",
+    1: "心拍数は体の大きさとまったく関係ないので、薬で心臓をゆっくりにすれば、だれでもかならず長生きできる。動物でも人でも、同じルールが1人ずつにそのまま当てはまるから"
+  } },
+  "las350u14": { q: {
+    0: "国立公園の中にある、大きな滝のこと",
+    1: "捕食者は生態系に決して影響しないので、何もしない。川がよみがえることは、どんな手を打っても、5年たっても10年たっても、まったく起こらないから、約束もしないほうがよい",
+    4: "全員の罰を一度に2倍にして、そのあとは見なおさない。罰は強くするほどいつもよく効くので、結果を見てたしかめるのは、先生にとっても生徒にとっても、ただの時間のむだだからだ"
+  }, x: {
+    0: "最初の冬を生きのびたオオカミは1頭もいなかったので、計画は1996年に止められ、そのあと公園にオオカミが運ばれることは、カナダからもどこからも二度となかった",
+    1: "ものの流れをいちばん上におく。リストは技術者だけが使えると言い、順番はかたく決まっていて、どんな系でも、だれも変えてはならないと言う。",
+    2: "制限を10分に下げて、また解除する。数をもっときびしくすれば、ほかは何も変えなくても、前よりかならずよく効くはずなので、睡眠の記録をつける必要も、ためす必要もまったくない"
+  } }
+});
