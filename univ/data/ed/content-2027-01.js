@@ -752,3 +752,441 @@ TW_EDB('hum110', '2027-01', {
     4: "もっと正確にするため、記録の機械をあと3つ買って比べる。"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('hum120', '2027-01', {
+  "hum120u1": { q: {
+    1: "How many facts you can remember from school and how fast you can recall them",
+    2: "Slow, careful thinking that checks every step twice",
+    3: "Only people on the political left, because they read more news every day",
+    4: "Trust it if it fits her opinions, and share it before anyone else does."
+  } },
+  "hum120u2": { q: {
+    1: "Nothing changed at all; people shared exactly the same headlines as before.",
+    2: "Children under 13 who had made accounts without their parents knowing",
+    3: "It told people exactly what to believe, so they simply followed the instructions."
+  } },
+  "hum120u3": { q: {
+    1: "Seeing things that are not really there when you are tired",
+    2: "People are paid to believe them by the companies that keep repeating the statements.",
+    3: "Repetition works only on young children, and adults can always tell when a claim is false."
+  } },
+  "hum120u4": { q: {
+    2: "Search engines secretly test people while they search, and that changes how much they think they know.",
+    3: "Computers will slowly forget all the information that we store in them.",
+    4: "Search for ten more minutes on more websites, and then decide with even more confidence."
+  } },
+  "hum120u5": { q: {
+    0: "Remember anything about his childhood or his family",
+    1: "He got worse each day, because he could not remember the earlier practice.",
+    2: "Skills are stored in the eyes, and facts are stored in the hands.",
+    4: "Only when her computer is new and the bookmarks have not been copied over to it yet"
+  } },
+  "hum120u6": { q: {
+    2: "Photos are always blurry, so we cannot see the details later when we look again.",
+    3: "They forgot the whole museum, including the objects they had zoomed in on.",
+    4: "Never take any photos at all while traveling anywhere new."
+  } },
+  "hum120u7": { q: {
+    0: "A paper map that is sold in shops and petrol stations",
+    1: "It makes you read a paper map first, so you learn the whole area before driving."
+  } },
+  "hum120u8": { q: {
+    0: "Searched the internet for answers and copied them into the chat window",
+    1: "She wanted to delete the program because it kept giving her the wrong answers.",
+    2: "Computers becoming slower over time as people use them more and more often",
+    3: "People cannot read very well, so they trust any text they see."
+  } },
+  "hum120u9": { q: {
+    0: "A real baby dinosaur that was brought back to life in a laboratory",
+    1: "Built them from parts and tested their batteries for about an hour",
+    2: "The robots ran away, and nobody could catch them.",
+    3: "People hate all machines, so they would never care about a robot at all.",
+    4: "Feelings for robots are impossible, so residents will ignore it after a day."
+  } },
+  "hum120u10": { q: {
+    0: "A school exam that medical students had to pass before graduating",
+    2: "The doctors were not real doctors at all, so their answers were short, rude and often wrong.",
+    3: "Nothing changed; they felt exactly the same as before.",
+    4: "Never comfort friends with words; only send them gifts or flowers instead."
+  } },
+  "hum120u11": { q: {
+    0: "Bought more followers and started posting even more photos every single day",
+    1: "Online shopping and shopping in real stores downtown",
+    3: "When people post only text and never share any photos at all",
+    4: "Post more perfect photos of her own so that she can compete with them."
+  } },
+  "hum120u12": { q: {
+    2: "Only the part of the brain for vision was active, and nothing else.",
+    3: "They are always very large, so every single like feels like winning a big prize all at once, every time."
+  } },
+  "hum120u13": { q: {
+    0: "A famous movie star standing right behind them in the room",
+    4: "Filters have no effect on anyone, so she should simply keep using it forever without thinking about it."
+  } },
+  "hum120u14": { q: {
+    0: "Nobody answers surveys anymore, so experiments were the only way to get data.",
+    3: "It doubled in just one week of quitting."
+  } }
+}, {
+  "hum120u1": { q: {
+    1: "学校で習った事実を、どれだけたくさん、どれだけ速く覚えているか",
+    3: "政治の左の人だけ。毎日ニュースをたくさん読んでいるから"
+  } },
+  "hum120u2": { q: {
+    0: "政治についての長いテストを受け、点数を見せられた",
+    1: "何も変わらず、前とまったく同じ見出しをシェアしつづけた。",
+    2: "有名な記者と、テレビによく出る政治家だけを、えらんで送った",
+    3: "人をこわがらせて、何もシェアしないように黙らせてしまったから。"
+  } },
+  "hum120u3": { q: {
+    1: "つかれているときに、ないものが見えてしまうこと",
+    2: "くり返す会社から、信じるとお金がもらえるしくみになっているからだ。広告と同じ",
+    3: "くり返しは子どもにしか効かず、大人はいつもうそを見ぬけるとわかった。"
+  } },
+  "hum120u4": { q: {
+    2: "調べる人はもともと生まれつき記憶がよく、知っていることがほかの人より多かったから。",
+    3: "知っていることが多すぎて、人と話すのがおそくなってしまうからだ。言葉が出ない",
+    4: "あと10分ほかのサイトも調べてから、もっと自信をもって決める。"
+  } },
+  "hum120u5": { q: {
+    0: "ちゃんとした文で、まわりの人とふつうに話すこと",
+    2: "技は目に、事実は手にしまわれているということ。体の場所がちがう"
+  } },
+  "hum120u6": { q: {
+    2: "写真はいつもぼやけていて、あとで見てもよく見えないから。",
+    3: "カメラがこわれてしまい、どの作品の写真もまったく残らなかった。",
+    4: "あとでゆっくり見られるように、写真を2倍撮る。"
+  } },
+  "hum120u7": { q: {
+    1: "まず紙の地図を読ませるので、町全体を覚えてから走れる。",
+    4: "迷うといけないので、新しい場所にはできるだけ行かない。"
+  } },
+  "hum120u8": { q: {
+    1: "プログラムがまちがえてばかりなので、こっそり消してしまいたかったから。",
+    2: "機械と話したことを、しばらくするとすぐに忘れてしまうこと。記憶の問題",
+    3: "人は文をうまく読めないので、書かれたことは何でも信じるから。",
+    4: "チャットボットは、友だちよりも自分を好きでいてくれるか？"
+  } },
+  "hum120u9": { q: {
+    0: "部屋を自分でそうじしてくれる、小さな丸いロボットそうじ機の名前",
+    1: "部品から1時間かけて、説明書どおりに組み立てた",
+    2: "ロボットが自分で歩いて、部屋の外へにげていった。",
+    3: "人はあらゆる機械がきらいで、機械には気持ちをまったく持たない。",
+    4: "入居者はすぐにこわそうとするので、しまっておく場所とかぎを、前もって用意しておくべき。"
+  } },
+  "hum120u10": { q: {
+    0: "医学部の学生が卒業の前に受けた、むずかしい学校の試験",
+    2: "医師が本物ではなかったので、答えが短くて、ていねいでなく、まちがいもとても多かったから。",
+    3: "何も変わらず、前とまったく同じように感じた。うれしさも同じ。",
+    4: "AIの文のほうがうまいので、自分では読まずに、そのまま友だちに送ればよい。"
+  } },
+  "hum120u11": { q: {
+    0: "フォロワーをお金で買い、前よりもっとたくさん投稿した",
+    1: "朝と夜にする、毎日の決まった習慣のちがいのこと",
+    3: "写真ではなく、文字だけを短く投稿しているとき"
+  } },
+  "hum120u12": { q: {
+    2: "脳がすっかり静かになり、何も起きなかった。どこも同じ",
+    3: "いいねが来るとスマホの動きが速くなり、使うのがもっと楽しくなるから、何度も見てしまうのだ。",
+    4: "写真は、みんなが見ている夜の時間にだけ投稿するべきだということ。"
+  } },
+  "hum120u13": { q: {
+    0: "自分の本当の顔を、そのままカメラでうつした、ふつうの動画",
+    1: "相手と話すのをこばんで、すぐに部屋から出ていってしまった。",
+    2: "自分のお金を全部、相手にそのままあげてしまうことが多かった",
+    4: "二度と顔を見せないほうがよいので、ビデオ通話はもうやめて、これからは文字のメッセージだけで話すようにする。"
+  } },
+  "hum120u14": { q: {
+    0: "実験のほうがアンケートより安く、早く終わり、集める人の数もずっと少なくてすむから。",
+    4: "考えずに今日すぐに、SNSを全部、永久にやめてしまう。"
+  } }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('hum130', '2027-01', {
+  "hum130u1": { q: {
+    1: "Living alone or spending most evenings and weekends without other people in the same room or home",
+    2: "Isolation is a feeling inside you; loneliness is the number of people you meet in a normal week of life.",
+    3: "Closing popular social media apps for young people and limiting how many hours each person spends online daily"
+  } },
+  "hum130u2": { q: {
+    1: "Married people lived about 50 percent longer, while single people with many friends showed no survival difference.",
+    3: "The studies only looked at heavy smokers, so the number cannot be used for people who have never smoked a cigarette in life."
+  } },
+  "hum130u3": { q: {
+    1: "They could not keep warm alone at night, so cold weather was the only real danger to them.",
+    2: "Happy music and bright colors, which they found more pleasant than other people did",
+    3: "They stop feeling any emotions at all, so they no longer notice whether others are kind to them.",
+    4: "Assume he is right about his coworkers, keep away from them, and start looking for a different job soon."
+  } },
+  "hum130u4": { q: {
+    2: "Young people rarely move or change schools, so they meet fewer new people than adults do in a year.",
+    3: "It asked only a handful of people in one town, so its numbers cannot describe a whole country.",
+    4: "Stay in her room until next year, because the feeling will always fix itself without any action from her."
+  } },
+  "hum130u5": { q: {
+    0: "The population of the largest city in each region, compared with ancient villages",
+    3: "Websites limit how many close friends a person may add, so the inner layers are fixed."
+  } },
+  "hum130u6": { q: {
+    0: "Famous athletes who had played on the same professional team for over ten years",
+    2: "Time spent waiting in line or sitting together in the same meeting at work",
+    3: "Adults cannot feel friendship the way children do, because the brain stops making bonds."
+  } },
+  "hum130u7": { q: {
+    3: "How fast you can walk from your home to the nearest neighbor's front door",
+    4: "Stay in her own room and wait until a neighbor comes by and knocks on her door first."
+  } },
+  "hum130u8": { q: {
+    1: "Learning the same camp songs and eating meals at one long shared table",
+    3: "Prizes and trophies given only to the team that wins each contest at the camp"
+  } },
+  "hum130u9": { q: {
+    2: "No money for anyone at all, because they felt that sharing money with strangers was unfair to everyone",
+    3: "People always prefer other groups to their own, so they try to join the group that looks best."
+  } },
+  "hum130u10": { q: {
+    0: "There were not enough teachers, so children spent most of the day without any lessons.",
+    1: "A full test with all the answers, which they must memorize by themselves before class",
+    2: "Each group had only one member, so every child had to do the whole lesson alone.",
+    3: "Fighting between the groups doubled, and test scores dropped sharply for most of the children in class."
+  } },
+  "hum130u11": { q: {
+    3: "That strangers usually cannot understand what we are asking unless we write it down",
+    4: "Struggle alone so nobody is bothered, and only ask after he has tried every idea for weeks."
+  } },
+  "hum130u12": { q: {
+    1: "They felt annoyed and wished senders had not contacted them at all.",
+    4: "Wait until the friend writes first, because a message after three years would surely feel strange."
+  } },
+  "hum130u13": { q: {
+    2: "Only one minute, disappearing right after the first talk"
+  } },
+  "hum130u14": { q: {
+    0: "They read a book or wrote in a notebook to keep their minds busy.",
+    2: "They are exactly the same, because both simply mean having fewer friends than most people around you have.",
+    4: "Add more videos to stay busy, and cut time with friends so there is no empty moment in the day."
+  } }
+}, {
+  "hum130u1": { q: {
+    1: "毎日ひとりで暮らし、夜や週末のほとんどをだれとも同じ部屋で過ごさない状態のこと",
+    2: "孤立は心の中の感じ方で、孤独は1週間に会う人の数のことであり、ふたつは逆の意味。",
+    3: "若者がよく使うSNSを閉じさせ、一人ひとりが1日にネットを使える時間を国がきびしく決めること"
+  } },
+  "hum130u2": { q: {
+    1: "結婚している人だけが約50％長生きし、友だちが多い独身の人には差がまったく見られなかった。",
+    3: "研究はたばこを毎日たくさん吸う人だけを調べたので、たばこを吸わない人にはこの数字をあてはめられないから。",
+    4: "毎日見た動画の本数と、スマホの画面をどの色にしているかを、こまかく記録するらん"
+  } },
+  "hum130u3": { q: {
+    0: "せきやくしゃみのように、人から人へうつっていく病気",
+    1: "ひとりでは夜に火をおこせず、寒さだけが本当にこわいものだったから。",
+    2: "明るい音楽や青い色のような、ほかの人よりも心地よく感じる楽しいもの",
+    3: "気持ちをまったく感じなくなり、まわりの人が優しくしてもしなくても気づかなくなる。",
+    4: "同僚のほうからさそってくれるまで、自分からは話しかけずに、なるべく同僚をさけて過ごす。"
+  } },
+  "hum130u4": { q: {
+    2: "若者は引っこしや転校がほとんどないので、1年で新しく会う人が大人よりずっと少ないこと",
+    3: "1つの町の数人だけに聞いていて、年齢もたずねていないので、国全体のことはいえない。",
+    4: "この気持ちは何もしなくても自然に消えるので、来年になるまで部屋で静かに過ごしておく。"
+  } },
+  "hum130u5": { q: {
+    0: "それぞれの国でいちばん大きな学校にいる生徒と先生の人数",
+    3: "ネットのサービスが、親しい友だちとして登録できる人数を少なく決めているから。"
+  } },
+  "hum130u6": { q: {
+    0: "10年以上同じチームでプレーしてきた有名なスポーツ選手たち",
+    2: "列に並んだり、同じ会議に座っていたりと、いっしょにいるだけの時間"
+  } },
+  "hum130u7": { q: {
+    3: "自分の家からいちばん近い家まで、歩いて何分かかるかという速さのこと",
+    4: "自分の部屋で待ち、近所の人が先にドアをたたいてくれるまで外に出ない。"
+  } },
+  "hum130u8": { q: {
+    3: "それぞれの試合で勝ったチームだけがもらえる、トロフィーやほうびのような賞品",
+    4: "2つの部をずっと別の階に引きはなし、ボーナスはこれまでどおり勝った部だけにわたす。"
+  } },
+  "hum130u9": { q: {
+    1: "小さいころからいっしょに育った親友で、家族のこともよく知っていた。",
+    2: "知らない人とお金を分けるのは不公平なので、だれにも分けないという方法",
+    3: "人はいつも自分以外のグループのほうを好み、立派に見えるグループに入りたがる、という考え。",
+    4: "赤や青という色そのものが、生徒の性格や、なまけやすさを本当に変えてしまう。"
+  } },
+  "hum130u10": { q: {
+    0: "先生の数が足りず、子どもたちが一日の大半を授業なしで過ごしていた。",
+    1: "ひとりで覚えるための、その日の授業の全部と、答えつきのテスト",
+    3: "グループどうしのけんかが2倍になり、ほとんどの子のテストの点が下がった。",
+    4: "質問のたびに生徒の順位を発表し、それぞれの学校どうしで点数をきそわせる。"
+  } },
+  "hum130u11": { q: {
+    3: "人に助けを頼むと、そのたびにいつも高いお金をはらわなければならないということ",
+    4: "上司が気づくまで何も言わずに待ち、何週間もかけてひとりで思いつくことを全部ためしてみる。"
+  } },
+  "hum130u12": { q: {
+    1: "急に連絡されてこまり、送らないでほしかったとおこった。"
+  } },
+  "hum130u13": { q: {
+    1: "会話のあいだに、自分が相手よりずっと多く話してしまうこと",
+    2: "1分だけ続き、最初の会話のあとすぐに消えた",
+    3: "いつもスマホを見ていて、相手の顔をほとんど見ていないから。"
+  } },
+  "hum130u14": { q: {
+    0: "本を読んだり、ノートに何かを書いたりして時間をつぶした。",
+    2: "まったく同じもので、どちらもまわりの人より友だちの数が少ないことだけを意味している。",
+    3: "ずっと不安が強くなり、すぐに落ち着かなくなった。",
+    4: "ひとりになる練習のために、しばらくは友だちも家族も、まわりの人をすべてさけて過ごす。"
+  } }
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('hum140', '2027-01', {
+  "hum140u1": { q: {
+    2: "Becoming rich after the war and buying back the family house that had been taken",
+    4: "Meaning only through a famous career, which she must start right now or lose forever"
+  } },
+  "hum140u2": { q: {
+    0: "Raising children and caring for others, even when it was tiring and hard",
+    1: "Avoiding all stress and keeping each day calm and easy",
+    2: "Worried people are always happy, so worry simply adds to their good mood."
+  } },
+  "hum140u3": { q: {
+    0: "A short morning meditation exercise done before breakfast",
+    2: "Nothing was different at all; their death rate matched everyone else's.",
+    3: "It came straight from the Ohsaki study, which drew it to explain its own findings.",
+    4: "No. Real ikigai must be a paid career that also matches what the world needs most."
+  } },
+  "hum140u4": { q: {
+    0: "456 famous actors who lived in the city of Boston",
+    2: "Income and job title at the age of 30",
+    3: "All relationships are equally good, so having more of them always protects your health in old age.",
+    4: "Friends matter only after retirement, so saving money now is clearly the best choice for his health."
+  } },
+  "hum140u5": { q: {
+    0: "Flying airplanes for a large airline across many countries",
+    1: "Not becoming famous or earning more money during their working life",
+    3: "They are always more expensive, because missing a chance usually costs a lot of money later.",
+    4: "Wait until she has no fear at all, then apply, since fear always means a choice is wrong for her."
+  } },
+  "hum140u6": { q: {
+    0: "Time has no effect on our choices; people keep the same friends and goals at every age of life."
+  } },
+  "hum140u7": { q: {
+    2: "Performed small surgeries and gave medicine when the doctors were busy",
+    3: "Making furniture and decorations at work so the office looks nicer to visitors",
+    4: "Wait until she gets a better job title, because meaning comes only from a higher position."
+  } },
+  "hum140u8": { q: {
+    0: "No money at all for the first, then more for each new model",
+    1: "Builders were paid double for each model they managed to finish.",
+    2: "About 2 in both conditions, since the work was too hard",
+    4: "Pay them less for each report so they feel more pressure to try."
+  } },
+  "hum140u9": { q: {
+    0: "Read a training manual about how to speak on the phone to donors",
+    2: "Their pay doubled, and their hours were made much shorter.",
+    3: "Being the boss of a team and deciding what everyone else will do"
+  } },
+  "hum140u10": { q: {
+    1: "The unusual weather in 2021, which made people stay home and rethink work",
+    2: "New vaccines and medicines that were developed very quickly during the pandemic",
+    3: "Only psychology really matters for work, so the other lenses just add detail.",
+    4: "Look only at her salary, since money is the one thing that can be measured clearly."
+  } },
+  "hum140u11": { q: {
+    0: "Their bank accounts, spending habits and plans for saving money later",
+    1: "A story with no events, where nothing changes from start to finish",
+    2: "Fewer memories and less interest in what happens to other people",
+    4: "\"It never happened, I don't think about it anymore, and honestly none of it matters to me now at all.\""
+  } },
+  "hum140u12": { q: {
+    3: "Only numbers and dates, with no feelings at all",
+    4: "Never think about it again, and fill every free moment with work so the feelings fade away without any effort."
+  } },
+  "hum140u13": { q: {
+    3: "They lived the longest of all, even longer than people who helped for others.",
+    4: "He should not help anyone at all, because helping for selfish reasons always makes life shorter."
+  } },
+  "hum140u14": { q: {
+    0: "The fear of being late, which makes the body tense and the heart race",
+    1: "A big parking lot next to the building",
+    2: "By checking their grades and asking teachers about their behavior",
+    3: "Forgetting your own name for a short moment because you are much too tired to think clearly",
+    4: "Avoid going outside and stay in a small room until the worries have passed."
+  } }
+}, {
+  "hum140u1": { q: {
+    2: "戦争が終わったらお金持ちになり、とられた家を買いもどすこと",
+    4: "有名になれる大きな仕事をなしとげることを通してだけの意味"
+  } },
+  "hum140u2": { q: {
+    0: "どんなにつかれても、子育てや家族、まわりの人の世話をつづけること",
+    1: "最新のスマホを持ち、ほしいものをすぐ手に入れること",
+    2: "心配する人はいつも幸せなので、心配が気分のよさをふやすから。",
+    4: "人を手伝うと意味が下がるので、楽な週末のほうを選ぶべきだ。"
+  } },
+  "hum140u3": { q: {
+    0: "毎朝、朝ごはんの前に静かな場所でする、短い瞑想や深い呼吸の練習",
+    2: "何もちがわず、亡くなる割合はほかの人と同じだった。",
+    3: "何百年も前から日本にある、古い絵や本にもともとのっていた図。"
+  } },
+  "hum140u4": { q: {
+    0: "ボストンに住む日本の子どもたち456人",
+    2: "30歳のときの収入と仕事の地位",
+    3: "友だちの数だけが大事で、関係の中身や争いの多さは健康にほとんど関係しない。",
+    4: "友だちは退職してから大事になるので、いまは貯金を最優先にするのがよい。"
+  } },
+  "hum140u5": { q: {
+    0: "大きな会社で、飛行機を操縦する仕事",
+    3: "やらなかったことは、あとからとり返そうとすると、いつも高いお金がかかるから。",
+    4: "自分の気持ちよりも、友だちや家族がいちばん期待しているほうを、そのまま選ぶようにする。"
+  } },
+  "hum140u6": { q: {
+    0: "時間は選択に影響せず、人はどの年れいでも同じ友だちや目標をもちつづける、という考え。",
+    2: "政府から、なじみのある相手とだけ会うように言われたから。"
+  } },
+  "hum140u7": { q: {
+    2: "医者や看護師がいそがしいとき、かわりにかんたんな手術をしたり薬を出したりした",
+    3: "職場に来るお客さんのために、自分たちで家具やかざりを手作りして、部屋をきれいに見せること",
+    4: "意味はよい地位からしか生まれないので、よい職名がもらえるまで、いまの仕事はだまってがまんして待つ。"
+  } },
+  "hum140u8": { q: {
+    0: "新しい模型ほど多く、1体ごとに11セントずつふえた",
+    1: "できた模型1体ごとにもらえるお金が、ほかの条件の2倍にふえた。",
+    2: "どちらの条件でも同じで、むずかしすぎて約2体ずつしか作れなかった",
+    3: "ほかの人の2倍の数を作りつづけた。",
+    4: "やる気を出させるために、もっと長い報告書を、もっと短い期間で書かせるようにする。"
+  } },
+  "hum140u9": { q: {
+    0: "寄付をしてくれる人への電話のかけ方について書かれた、研修の本を読んだ",
+    2: "給料が2倍になり、働く時間も短くなった。",
+    3: "職場でほかのだれよりも、いちばん長い時間を働きつづけること"
+  } },
+  "hum140u10": { q: {
+    1: "2021年のめずらしい天気で、人が家にこもったこと",
+    2: "パンデミックのあいだに、世界中で急いで作られた新しいワクチンや薬のこと",
+    4: "はっきり数字でわかる給料だけをくらべて、気持ちや家族のことはまったく考えない。"
+  } },
+  "hum140u11": { q: {
+    0: "1日の予定や、毎週どんなことをしているかという、ふだんのくり返しの習慣",
+    2: "より多い落ちこみと、人への関心の低さ",
+    4: "「そんなことは起きなかったし、もう二度と考えないので、わたしには何の関係もないことだ」"
+  } },
+  "hum140u12": { q: {
+    0: "1日だけ、2時間続けて",
+    1: "何も感じず、いつもどおり落ち着いていた。",
+    3: "気持ちを表さない、数字や日づけを表すことばだけ",
+    4: "二度とそのことを考えないようにし、気持ちが消えるまで、毎日いそがしくして全部を忘れる。"
+  } },
+  "hum140u13": { q: {
+    1: "ボランティアをすることが、法律できびしく禁止されている州や国がいくつもあるから。",
+    4: "自分のためにするボランティアは体に害になるので、それならだれも助けないほうがずっとよい。"
+  } },
+  "hum140u14": { q: {
+    0: "長い旅や待ち時間のあいだに感じる、何もすることがない、つまらない退屈な気持ち",
+    1: "建物のとなりにある、車がならぶ広い駐車場",
+    2: "それぞれの学生の成績を調べ、先生にふだんのようすを聞いてまわって",
+    3: "まわりの人とくらべて、自分の体や背がとても小さいことを、いつも強く気にしてしまうこと",
+    4: "心配ごとが全部消えるまで、外に出ないで、ひとりで部屋の中にとじこもっている。"
+  } }
+});
