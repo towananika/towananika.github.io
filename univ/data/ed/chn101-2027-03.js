@@ -639,3 +639,229 @@ TW_EDR('chn101', '2027-03', {
     1: ["「改革開放」で何が始まった？","市場の改革と、外国の会社のための経済特区",["新しい皇帝","すべての交易の終わり","農業の禁止"],"1978年からの「改革開放」で、農家は余った作物を売れるようになり、外国の会社が経済特区に招かれた。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('chn101', '2027-03', {
+  "lcn1": { q: {
+    0: "The prices of rice, salt and silk in every market, so that no merchant could ever cheat a buyer again",
+    2: "Beijing uses a Latin alphabet for most words, and keeps characters only for names and old signs.",
+    3: "To turn Chinese into a full alphabet, so that characters would slowly disappear from books and schools within one generation",
+    4: "They use only hand signs and pictures drawn in the air, since neither of them can read the other's written characters at all"
+  }, x: {
+    0: "Writing was forbidden for ordinary people, so any paper with characters had to be destroyed at once",
+    1: "Only China uses this character, and Korea and Japan simply borrowed the sound without its meaning",
+    2: "Shenzhen uses a Latin alphabet for most public signs, while Hong Kong writes everything in characters only"
+  } },
+  "lcn2": { q: {
+    1: "A large tea market where merchants from all over China met to trade",
+    3: "Because it had no written part at all, so anyone who could speak well in front of the judges was able to pass",
+    4: "The exam is optional and easy, so the family is only planning a big party to celebrate a result they already know"
+  }, x: {
+    0: "It was much too short to grade fairly, so examiners could not tell good students from weak ones",
+    1: "Korea never valued learning, and only copied the name of the exam without using it to pick officials"
+  } },
+  "lcn3": { q: {
+    2: "Paper was first invented in Europe and later carried east to China by traders on the Silk Road.",
+    3: "The ships were too heavy to float in deep water, so they kept sinking near the coast on each trip",
+    4: "Remove all mention of Gutenberg from the label, because printing in Europe had nothing to do with the later spread of books"
+  }, x: {
+    1: "Nobody in China used it at all, since the bark money was only a gift that the Khan showed to foreign visitors"
+  } },
+  "lcn4": { q: {
+    1: "A new emperor who took the throne and ruled from the old palace in Beijing",
+    3: "They banned all factories and foreign money, so the towns grew only by building new parks and homes for families",
+    4: "China invented paper, so it has always been rich, and growth after 1978 was the same as in any other period of history"
+  }, x: {
+    1: "Nothing changed in China after 1921, so an old visitor's report is exactly the same as a modern travel guide to China today"
+  } },
+  "lcn5": { q: {
+    0: "A new subway line that runs under the old city center",
+    3: "It was chosen by a lottery among many cities, and Beijing simply happened to win the draw that year",
+    4: "The driver is speaking English with a strong accent, because many drivers in Beijing learned it for tourists"
+  }, x: {
+    0: "Taipei, the island capital built by Dutch traders long before the Yuan dynasty",
+    1: "New towers are always bad, so every old building must be kept exactly as it is, even if no one can live there anymore"
+  } },
+  "lcn6": { q: {
+    1: "A dialect of English that sailors and traders in the port spoke long ago",
+    2: "All Chinese food is spicy, so Shanghai dishes taste just like Sichuan ones.",
+    3: "They were built in 2010 as copies for tourists, and no foreign country ever had any area or bank in Shanghai before that",
+    4: "Mandarin is banned at home by law, so families must use Shanghainese inside the house and Mandarin only at work"
+  }, x: {
+    0: "Nothing changed after 1842, so the phrase is only a modern slogan with no real events behind it at all",
+    1: "Shanghainese had no tones at all, so the teacher had to invent new tones to make it easier to learn and teach"
+  } },
+  "lcn7": { q: {
+    1: "Only in Taiwan and a few small islands",
+    3: "Because Mandarin has no words for food at all, so English speakers had to borrow every food word from Cantonese",
+    4: "Skip breakfast to save time, and go straight to the office to start work early"
+  }, x: {
+    0: "China wanted to buy more opium, so it asked Britain to lower the price and send ships faster",
+    1: "It made Canton the new capital of all China, so the emperor moved his whole court and his palace there from Beijing"
+  } },
+  "lcn8": { q: {
+    0: "Hangul, the Korean letters",
+    3: "Everyone there speaks only English at home and at school, so many different cultures from abroad meet very easily in daily life, without any language barrier",
+    4: "Teach only simplified characters and pinyin, because these are exactly what signs in Taipei use everywhere"
+  }, x: {
+    0: "It banned all marriage for one year while the law was being written",
+    1: "He never spoke to local people, so the language was only useful for reading old books in the library"
+  } },
+  "lcn9": { q: {
+    3: "Apps cannot store any data about users, so privacy worries come only from people who share their own phones",
+    4: "Ban all apps in clinics, so that every patient has to stand in a long line at the door each morning"
+  }, x: {
+    0: "Neither connected cities at all, since both were used only inside the palace walls for the ruler and his own family",
+    1: "People want to avoid all money and go back to trading rice and cloth, so the groups were for swapping goods only"
+  } },
+  "lcn10": { q: {
+    0: "A kind of sticky rice that is eaten at the New Year in the south",
+    2: "They are right, since every region in China uses lots of chili.",
+    3: "Because nobody grows rice in China anymore, so researchers can no longer visit any rice farms to collect new data from farmers or their families"
+  }, x: {
+    0: "Recipes never change, so these dishes are exactly what people ate in China hundreds of years ago"
+  } },
+  "lcn11": { q: {
+    1: "A big school exam that all children take in winter",
+    3: "Because schools close only in the north, so families from the north travel south to visit the warm cities on holiday",
+    4: "Walk the whole way home to avoid the crowds on trains, and leave only on the morning of New Year's Day itself"
+  }, x: {
+    0: "Nothing beyond what tickets show, since phones only record trips taken by train and plane",
+    1: "Colors have no meaning in China at all, so people simply wear whatever clothes they like at New Year, as on any other day"
+  } },
+  "lcn12": { q: {
+    0: "A long, quiet vacation that workers take after a busy year",
+    1: "Working 996 to get rich as fast as possible",
+    3: "Because the gaokao was cancelled, so students have no exam left to study for and simply wait in the same place for a job to come to them",
+    4: "This schedule is required by law in China, so the company has no choice at all, and any workers who leave early will be fined by the state"
+  }, x: {
+    0: "It stayed exactly the same, because births and deaths were equal, so nothing will change for young people",
+    1: "Both tell readers to work 996, since the tree survives only because it works much harder than all the other trees growing around it in the forest"
+  } },
+  "lcn13": { q: {
+    1: "A Cantonese tone that is used only in old Hong Kong songs and poems",
+    2: "Avoid speaking until your tones are perfect, and only then talk.",
+    3: "Because zhuyin has no tone marks at all, which makes it simpler for young children who are just starting to read",
+    4: "Tones do not exist in Beijing at all, so any way of saying a word is fine as long as it is said loudly"
+  }, x: {
+    0: "Third tones are never used in everyday speech, so learners can simply skip them and use only the first, second and fourth tones",
+    1: "Shanghai has no tones at all, so the old book was really describing the tones of Mandarin spoken in Beijing"
+  } },
+  "lcn14": { q: {
+    3: "Because Chinese has no words for numbers, so people must use other words that sound a little like each number instead",
+    4: "Give four clocks to be extra polite, because four is the luckiest number of all for a retiring person in China"
+  }, x: {
+    0: "Six is an unlucky number in China, so users type 666 as a kind of joke to tease someone who did badly",
+    1: "1314 means \"four deaths,\" so the couple chose that day as a brave joke against all the old superstitions",
+    2: "As a book written by Chinese believers in fengshui, so every judgment in it simply shows how Chinese people saw themselves"
+  } }
+}, {
+  "lcn1": { q: {
+    0: "米・塩・絹の値段を、国じゅうのすべての市場で同じにした",
+    1: "みんなが子どものころから、数字と地名だけを読むように教えられているから。",
+    3: "古い繁体字がすでに失われ、もう本の中にも残っていなかったので、新しい字を作るしかなかったから",
+    4: "手のしぐさや身ぶりだけを使い、文字はおたがいにまったく読めないので使わない"
+  }, x: {
+    0: "ふつうの人が字を書くことは禁じられていたので、字のある紙はすぐに消さなければならなかった",
+    1: "この字を使うのは中国だけで、韓国と日本は音だけを借りて意味は借りなかった"
+  } },
+  "lcn2": { q: {
+    0: "たった10年ほどの、とても短いあいだだけ",
+    1: "皇帝が夏のあいだだけ住んだ、北京の大きな宮殿",
+    3: "書く部分がまったくなく、話がうまい人ならだれでも受かることができたから",
+    4: "試験は自由参加でとてもやさしいので、家族は結果がわかる前から祝いの会だけを計画している"
+  }, x: {
+    0: "作文が英語で書かれていたので、ほとんどの受験者は読むことさえできなかった"
+  } },
+  "lcn3": { q: {
+    4: "グーテンベルクのことをすべて説明から消して、ヨーロッパの印刷はまったくなかったことにする"
+  }, x: {
+    1: "そのお金は本当は金でできていて、ヨーロッパのお金よりずっと重く、値打ちもとても高かったから"
+  } },
+  "lcn4": { q: {
+    1: "古い宮殿で新しい皇帝が、ふたたび国を治める時代",
+    2: "昔からだれも住んでいない、ただの古い漁村のあと。",
+    3: "工場や外国のお金をすべて禁じたので、町は公園と家族のための家だけを建てて育ったから",
+    4: "中国は昔に紙を発明したので、いつの時代もずっと豊かで、1978年のあとも何も変わらなかった"
+  }, x: {
+    1: "昔の訪問者はいつも地元の人より正確に見ているので、その本を読めば今の中国のことも全部わかるから"
+  } },
+  "lcn5": { q: {
+    3: "いくつもの大きな都市の中からくじで選ばれ、たまたまその年に北京が当たっただけだから",
+    4: "運転手は観光客のために習った英語を話していて、その英語に強いなまりがあるだけだから"
+  }, x: {
+    0: "上海。外国の商人たちが海の近くに建てた港の都",
+    1: "古い建物にはいつもまったく価値がないので、すべてこわして新しい高いビルにかえるのが、いちばんよいということ"
+  } },
+  "lcn6": { q: {
+    1: "港の船乗りや商人たちが昔よく話していた、英語の方言の一つ",
+    4: "上海語は最近できた新しい言語で、祖父母が若い人より先にそれを学んだということ"
+  }, x: {
+    0: "1842年のあとは何も変わらなかったので、この言葉は今になって作られた、根拠のない合言葉にすぎないから",
+    1: "上海語にはもともと声調がまったくなかったので、教師が学びやすくするために、声調を自分で新しく作った"
+  } },
+  "lcn7": { q: {
+    1: "北京とそのまわりだけ",
+    3: "普通話には食べ物を表す語がまったくないので、英語は広東語から借りるしかなかったから"
+  }, x: {
+    0: "中国はもっとアヘンを買いたいので、イギリスに値段を下げて、船をもっと早く送るようにたのんだ",
+    1: "広州を中国の新しい都にしたので、皇帝は北京から宮廷と役所をすべてそこへ移すことになった"
+  } },
+  "lcn8": { q: {
+    0: "韓国で使われている文字のハングル",
+    1: "紙と墨と筆の作り方の本",
+    3: "だれもが家でも学校でも英語だけを話すので、外国のいろいろな文化がふだんの生活でかんたんにまじりあうから"
+  }, x: {
+    0: "あらゆる結婚を、法律ができるまでの1年のあいだ禁じたから",
+    1: "学校はラテン語だけで教えたので、地元のことばは古い本を読むときにだけ役に立ったから"
+  } },
+  "lcn9": { q: {
+    0: "国の役所の仕事をすべて代わりに行う、政府が新しく作った大きな機関",
+    2: "中国では現金は法律で禁止されていて、持っているだけで罰金になる。",
+    3: "アプリはデータを保存できないので、心配は自分の電話を人に貸すことからだけ生まれるから"
+  }, x: {
+    0: "どちらも紙のお金だけを使い、宮殿の中だけで、支配者とその家族のために使われた",
+    1: "人はお金をすべてさけたいので、米や布をそのまま交換するためだけに、毎月一度みんなで集まっている"
+  } },
+  "lcn10": { q: {
+    0: "南の地方で正月にだけ食べる、白いもち米の一種",
+    1: "麦を食べると背がのびて、米を食べると目がよくなるかもしれない。",
+    2: "その通り。中国のどの地域でもとうがらしをたくさん使う料理だけ。",
+    3: "麦と米はまったく同じ味なので、どちらを主に食べても考え方にちがいが出るはずがないと、多くの人が昔からかたく思っているから"
+  } },
+  "lcn11": { q: {
+    0: "正月に食べる、白くて大きなまんじゅう",
+    1: "冬に子どもたちが受ける学校の試験",
+    2: "その時期は国のすべての移動が禁止されるので、家に帰れない。",
+    3: "政府が全員に移動を命じるので、だれもが決まった日にふるさとへ帰らなければならないから",
+    4: "家族は正月にはもう集まらないので、わざわざふるさとへ帰る必要はまったくないと伝える"
+  }, x: {
+    0: "正月のあいだ、どこにも行かずに自分の家にずっといた人の数だけ",
+    1: "中国では色にまったく意味がないので、人々は正月にも、ほかの日と同じように好きな色の服を自由に着ているということ"
+  } },
+  "lcn12": { q: {
+    0: "いそがしい1年のあとに、会社で働く人がとる長い休み",
+    1: "新しい健康の運動で、毎朝みんなで床に寝て体をのばすこと",
+    3: "高考がなくなったので、学生にはもう勉強する試験がなく、みな同じ場所でじっと仕事が来るのを待つだけになったから",
+    4: "この働き方は中国の法律ではっきり決められているので、会社には選ぶ自由がまったくなく、早く帰った社員は国からきびしい罰金をとられることになる"
+  }, x: {
+    0: "まったく同じだった。出生と死亡がちょうど同じ数なので、若者にはこれから先も何ひとつ変わらない",
+    1: "どちらも996で働けと教えている。その木は森のほかの木よりもずっとよく働いたので、だれにも切られずに生きのびたから"
+  } },
+  "lcn13": { q: {
+    1: "昔の書道で使われていた、漢字を美しく書くための古い書き方の一種で、今は使われない",
+    2: "話すのはやめて、書く漢字だけを毎日たくさん学ぶようにする。",
+    3: "注音だけが広東語と台湾語の両方の音を正しく書けるので、台湾の人々にとってはどうしてもそれが必要だったから",
+    4: "北京のことばにはもともと声調がないので、どんな高さで言っても、大きな声で言えばいつも必ず通じるから"
+  }, x: {
+    0: "声調は書くときだけ大事で、話すときにはまったく気にしなくてよいので、声の高さはいつも同じままで十分によい"
+  } },
+  "lcn14": { q: {
+    3: "中国語の数は動物の絵で書かれるので、数を見るとその動物の名前の音を思いうかべてしまうから",
+    4: "ていねいさをしっかり見せるために、時計を4つまとめておくる。中国では4は、長く働いて退職する人にとっていちばん縁起のよい数だから"
+  }, x: {
+    0: "6は中国で縁起の悪い数なので、ゲームが下手な人をからかって笑うために、わざと打っている",
+    1: "その日以外の結婚は法律で許されないので、カップルはその日を選ぶしかなかった",
+    2: "中国の風水を信じる人たちが書いた本として読み、書かれている判断はすべて中国の人自身の考えだとそのまま受けとる"
+  } }
+});

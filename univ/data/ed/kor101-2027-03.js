@@ -661,3 +661,231 @@ TW_EDR('kor101', '2027-03', {
     1: ["「パラサイト」は何をなしとげた？","英語以外の映画として、はじめて作品賞をとった。",["はじめて10億回再生された YouTube 動画になった。","音楽チャートで1位になった。","日本ではじめての韓国ドラマになった。"],"2020年、『パラサイト』は英語でない映画として初めてアカデミー作品賞をとった。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('kor101', '2027-03', {
+  "lko1": { q: {
+    3: "It was made only for scholars and officials, who needed a secret script that ordinary farmers could not read at all",
+    4: "Wait until the adults become children again, since only young children can ever learn to read a new alphabet well"
+  }, x: {
+    0: "They were chosen by drawing lots in front of the king, so their shapes have no link to how each sound is made",
+    1: "Writing a long poem about the history of the nation that was read aloud in every village every year",
+    2: "Hangul was banned forever soon after 1446, and Koreans have used only Chinese characters ever since that time, even in schools today"
+  } },
+  "lko2": { q: {
+    1: "A large Buddhist festival held in the capital every spring",
+    2: "Goryeo banned all books, so people had to study by heart.",
+    3: "It chose officials by sports contests such as archery and horse riding, which showed clearly who was strongest in body",
+    4: "Modern Seoul and its new museums built after the war"
+  }, x: {
+    0: "Goryeo had no exams at all, so the lecture shows that Joseon invented the whole system completely by itself in 1400",
+    1: "No, Korea never had any exams at all, and officials were always chosen by the king's own family alone, without any test"
+  } },
+  "lko3": { q: {
+    2: "Korea has always been a rich country, even long before the war began.",
+    3: "Growth depends only on the weather and the harvest, so poor countries can grow faster only in good years"
+  }, x: {
+    0: "The two Koreas united peacefully in 1990 after the conference, so the plan worked exactly as it was written in the agreement",
+    1: "Only luck and good weather in those years, which gave the countries very large harvests of rice to sell abroad for high prices"
+  } },
+  "lko4": { q: {
+    0: "A brand new alphabet for writing the national language in schools",
+    1: "They ended in a short war between the army and the people.",
+    3: "Because the army took over the government and forced the president to leave office within a few days of the first protest",
+    4: "Article 1, which describes the colors and shapes on the national flag"
+  }, x: {
+    0: "It was only about trade prices between countries, and it had nothing to do with the rights of ordinary people in Korea",
+    1: "It honors a military leader who took power in 1960, so the constitution praises the army above the people and their protests"
+  } },
+  "lko5": { q: {
+    1: "A large kimchi company and its secret factory recipes",
+    3: "Because summer was far too cold in old Korea for any vegetables to grow, so people could only make kimchi during the short autumn months each year",
+    4: "Only the recipe, which is printed on a card and given to each family"
+  }, x: {
+    0: "Its high price in the markets of Seoul, which only rich families could pay at that time",
+    1: "All are frozen before being sold in shops"
+  } },
+  "lko6": { q: {
+    3: "Because rice cakes contain age, and eating a bowl of them makes the body older by exactly one year",
+    4: "It depends on Chuseok, because everyone's age changes on the harvest holiday each autumn"
+  }, x: {
+    0: "Love of travel to the family's home town during holidays; it has grown much stronger in modern times as roads and trains improved",
+    1: "Rituals must never change in any way, so the families who travel are wrong and should return to the old way"
+  } },
+  "lko7": { q: {
+    2: "Only luck mattered; no plan, money or training was involved at all.",
+    3: "Because TV was banned in many countries after 2010, so people had nowhere else to watch any shows",
+    4: "Wait for luck and hope that one song becomes famous by chance, without spending any money on training, production or sharing online"
+  }, x: {
+    0: "Gwangju is the name of a K-pop group, so the writer was simply describing a popular band from the 1980s and its fans",
+    1: "They are wasting their time on music instead of studying something useful for their careers"
+  } },
+  "lko8": { q: {
+    2: "To be rude on purpose and test your patience",
+    3: "Because it is a law that every person must greet others with these exact words each day"
+  }, x: {
+    0: "The words mean nothing at all, so learners can safely ignore them when they study the Korean language",
+    1: "Yes, nothing ever changes in Korea, so young people will always simply obey their elders without question, as they always have"
+  } },
+  "lko9": { q: {
+    2: "Speed has no costs at all, so feeling tired is only a personal problem.",
+    3: "Because Koreans are simply born fast by nature, so the culture of speed has always existed and never came from any period of history",
+    4: "Why customers want their food so quickly in the first place, and which dishes are ordered most often"
+  }, x: {
+    0: "Bishop never actually visited Seoul at all, so her whole description must have been copied from other writers' books",
+    1: "No, Korea has no fast delivery services at all, so the friend is simply wrong about the basic facts of daily life there"
+  } },
+  "lko10": { q: {
+    0: "With nothing at all, because the home is free",
+    3: "Because owners never need any money from tenants, so house prices and interest rates do not matter to them in any way at all, whether they rise or fall",
+    4: "Deposits are always safe in Korea, so the tenant should sign the contract quickly before someone else comes and takes the room"
+  }, x: {
+    0: "There is no risk at all, because deposits are always returned in full by the government if a landlord cannot pay them back on time to the tenant",
+    1: "A Western fireplace that burns wood and is no longer used in modern homes"
+  } },
+  "lko11": { q: {
+    1: "Nothing changes for planes on that day at all; they fly as usual.",
+    3: "To celebrate a national holiday that falls on the very same day every year",
+    4: "Make the exam start earlier in the morning so that students can finish sooner"
+  }, x: {
+    0: "There is no connection between them at all, since the old exams ended long ago in 1894",
+    1: "Grade inflation, in which teachers give higher marks than the students really deserve for their work"
+  } },
+  "lko12": { q: {
+    1: "A school club where students meet after class to play sports",
+    2: "That is the only reason, and money plays no part at all in it.",
+    3: "It proves that the survey data are wrong and should not be used for any policy decisions at all by the government",
+    4: "Honjok disappears within a year, and the birth rate quickly doubles across the whole city"
+  }, x: {
+    0: "Homes in Seoul are actually very cheap compared with incomes, so young couples can buy one very easily",
+    1: "Seclusion still applies by law today, so women are not allowed to work outside the home in Korea, and the career cost comes only from that law"
+  } },
+  "lko13": { q: {
+    2: "Avoid speaking to the colleague at all until they talk first.",
+    3: "Because Korean names are kept secret by law, so only family members are allowed to say them out loud in public places such as offices, shops and schools",
+    4: "Stop talking to the coworker altogether, since the offer was probably only a test of your manners at work"
+  }, x: {
+    0: "Only foreigners use speech levels today, while Koreans themselves now speak the same way to everyone they meet",
+    1: "As a joke with no basis at all, since the missionaries were simply trying to make their readers laugh at Korea and never once met any Korean families or Korean women in person"
+  } },
+  "lko14": { q: {
+    3: "Because they are really the same language, only written with different letters and sounds in each of the three countries",
+    4: "They went to a store and bought a pair of eyes and a cup of coffee, which is a normal thing to buy in Korea"
+  }, x: {
+    0: "Korean has no Chinese words at all, so the teacher did not need to know any Chinese",
+    1: "Korean is a Romance language, closely related to Spanish and Italian, as linguists proved many years ago by comparing their grammar and their oldest written records in detail",
+    2: "Proverbs cannot travel between countries, so the first point actually proves Korea was isolated"
+  } }
+}, {
+  "lko1": { q: {
+    2: "その通りで、ハングルを全部覚えるには、ふつう10年くらいかかると伝える。",
+    3: "漢字よりもずっと字の数が多かったので、そのぶんいろいろな音を細かく書きあらわすことができたから",
+    4: "大人はもう字を覚えられないので、子どもにもどるまで待ってから、ゆっくり漢字を教える"
+  }, x: {
+    1: "国の歴史についての長い詩を書き、それが毎年すべての村で人びとに読み上げられたこと",
+    2: "1446年に漢字はすっかり消えて、そのあとはだれもが、すぐにハングルだけを使うようになった"
+  } },
+  "lko2": { q: {
+    1: "春に都でひらかれる、大きくてにぎやかな仏教のお祭り",
+    3: "試験のかわりに、王が役職をお金で売ることができ、国の財布がゆたかになったから"
+  }, x: {
+    0: "高麗には試験がまったくなく、朝鮮王朝がはじめて自分で作り出したしくみだった",
+    1: "そもそも昔の試験は女性だけが受けるもので、男性はみんな試験を受けずに家の仕事をそのままついでいた"
+  } },
+  "lko3": { q: {
+    3: "貧しい国はいつまでもずっと貧しいままで、豊かな国に追いつくことは決してできない",
+    4: "どちらの国も、もとのお金が少ないので、まったく伸びない"
+  }, x: {
+    0: "会議のあと、1990年に南北が平和に統一し、休戦協定はもう使われていない",
+    1: "その年の運とよい天気だけで、たくさんの米ができて、それが外国に高い値段で売れたこと"
+  } },
+  "lko4": { q: {
+    0: "軍が国を動かす新しい政府の形",
+    1: "軍と市民のあいだの短い戦争で、すべてが終わった。",
+    3: "軍が政府をのっとって、数日のうちに大統領をむりやりやめさせ、そのまま国を動かしたから",
+    4: "お米や畑にかける税の重さについて書いた条文"
+  }, x: {
+    0: "国どうしの貿易の値段や関税についての話で、ふつうの人の権利や自由とはまったく何の関係もない",
+    1: "4月19日は昔からある収穫祭の日のことで、市民の蜂起とはまったく何の関係もない"
+  } },
+  "lko5": { q: {
+    1: "キムチを工場で作って売っている大きな会社",
+    2: "はい、家で漬けなくなったので、キムチの文化はもうすっかり消えてしまったと言える。",
+    3: "昔の韓国は夏が寒すぎて野菜がまったく育たなかったので、秋のみじかい時期にしかキムチを漬けられなかったから",
+    4: "紙に書いてみんなに配られた、キムチの作り方のレシピの部分だけを残している"
+  }, x: {
+    0: "市場でのキムチの値段がとても高かったことで、外の人の目には高級品に見えた",
+    1: "どれもすべて韓国の工場で作られている"
+  } },
+  "lko6": { q: {
+    3: "昔は国じゅうのみんなの誕生日が、そのまま正月の日だと法律で決まっていて、だれもがその日に生まれたことになっていたから",
+    4: "チュソクの日にみんなの年が変わるので、その日が来たかどうかによって決まる"
+  }, x: {
+    0: "旅を好む気持ち。道や電車がとてもよくなったので、今はもっとずっとふえている",
+    1: "チュソクに旅行することは法律で禁止されているので、おこっている祖父母のほうが正しい"
+  } },
+  "lko7": { q: {
+    2: "運だけで、お金も練習も計画も、ほかには本当に何ひとつなかった。",
+    3: "多くの国でテレビが禁止されて、インターネットのほかに番組を見る方法がなかったから",
+    4: "お金も練習もまったく使わずに、いつか運よく1曲が世界で有名になる日が来るのを、ただ待ちつづける"
+  }, x: {
+    0: "韓国の文化はポップ音楽とドラマだけで、文学はまったく世界に広がっていないということ",
+    1: "ファンは時間をむだにしていて、ことばも芸術も何ひとつ身につかないと言うだろう"
+  } },
+  "lko8": { q: {
+    0: "寒い冬の日によく食べる、とてもからいスープの名前",
+    2: "あなたの給料をいくらにするかを、その日に決めるため",
+    3: "国の法律で、そのあいさつを毎日かならず使うことが、とてもきびしく決められているから"
+  }, x: {
+    0: "これらのことばにはまったく意味がないので、朝鮮語を学ぶ人は気にしなくてよく、むしろ覚えないほうがよい",
+    1: "そのとおりで、何も変わらない。若い人はこれから先もずっと、年上にだまってしたがうだけだ"
+  } },
+  "lko9": { q: {
+    1: "配達は1か月に1回だけで、たくさんまとめてとどく",
+    2: "速さには何の代償もないので、つかれてしまうのは、ただ本人だけの問題にすぎない。",
+    3: "高度成長の時代には、人びとにはほかにすることが何もなかったので、ただ毎日速く動いていただけだったから",
+    4: "配達のバイクが青い色をしているか、それとも赤い色をしているか、そしてそれはなぜか"
+  }, x: {
+    0: "バードは本当はソウルに一度も行ったことがなく、ほかの人の本からそのまま写しただけだということ",
+    1: "そのとおりで、韓国の人には休みというものがまったくなく、ゆっくり旅をする人も、田舎でくらす人も一人もいない"
+  } },
+  "lko10": { q: {
+    0: "何も払わずに、ただでずっと住むことができる",
+    3: "金利が下がると、あずかった保証金は法律によってそのまま消えてしまうことになっていて、返す必要がなくなるから",
+    4: "とてもお買い得の部屋なので、ほかの人にとられてしまう前に、その日のうちにすぐに契約をすませてしまう"
+  }, x: {
+    0: "危険はまったくない。持ち主が返せなくなっても、国がかならず全部の保証金をそのまま返してくれる",
+    1: "西洋の家にある、まきをもやして部屋をあたためる暖炉で、今は使われていない"
+  } },
+  "lko11": { q: {
+    3: "毎年その日にある国の大きな祝日を、家族やみんなでいっしょに祝うため",
+    4: "試験をいつもより早い時間に始めて、そのぶんだけ早く終わるようにする"
+  }, x: {
+    0: "2つのあいだには、まったく何のつながりもない。科挙はもう終わったから",
+    1: "遠くはなれた家からインターネットを使って先生の授業を受ける、遠隔の教育のこと"
+  } },
+  "lko12": { q: {
+    1: "お正月に家族みんなで食べる、白くて長い餅の一種",
+    2: "それだけが本当の理由で、お金や仕事はまったく関係がない。",
+    3: "データがまちがっているという証拠なので、国の政策にはまったく使わないほうがよいから",
+    4: "出生率がすぐに2倍になり、問題はそれだけで、すっかり完全に解決してしまう"
+  }, x: {
+    0: "ソウルの家はとても安いので、若い夫婦でもだれでもすぐに買うことができる",
+    1: "隔離は今も法律で決まっていて、女性は家の外で働くことができないので、仕事のコストはその法律だけから来ている"
+  } },
+  "lko13": { q: {
+    2: "はじめから相手の名前だけで、くだけて呼ぶようにして、早く親しくなる。",
+    3: "韓国の名前は秘密にするもので、家族以外の人は口に出してはいけないと、昔から法律できびしく決まっているから"
+  }, x: {
+    0: "今はもうことばの段はなく、韓国の人はだれにでもまったく同じように話す",
+    1: "王が出した法として読む。朝鮮では女性に名前をつけることが法律ではっきりと禁じられていたので、宣教師たちの話はそのまま正しい事実だ"
+  } },
+  "lko14": { q: {
+    3: "3つはもともとまったく同じ一つの言語で、国ごとに字の形や読み方がほんの少しちがうだけだから",
+    4: "お店に行って、目とコーヒーを買ったという意味で、これは韓国ではよくあるふつうの買い物"
+  }, x: {
+    0: "朝鮮語には漢語がまったくないので、漢学はいらない",
+    1: "朝鮮語はロマンス語の仲間で、スペイン語やイタリア語と近い関係にあることが、文法と古い記録をくらべた研究で、もうはっきりと証明されている",
+    2: "ことわざは国から国へ旅することがないので、朝鮮はやはり孤立していたとわかるということ"
+  } }
+});

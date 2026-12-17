@@ -661,3 +661,223 @@ TW_EDR('jpn101', '2027-03', {
     0: ["鉄道会社は何について謝った？","電車が20秒早く出発したこと",["電車が1日遅れて着いたこと","席のない電車","ストライキ"],"2017年11月、つくばエクスプレスの電車が20秒早く出発し、会社は正式に謝った。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('jpn101', '2027-03', {
+  "ljp1": { q: {
+    0: "Korean letters, which traders brought to Japan and slowly reshaped into new signs",
+    3: "Because kana was older than kanji, and the court simply wanted to go back to the first writing that Japan had ever used before"
+  }, x: {
+    0: "That women at the court were not allowed to read, so the diary had to be read aloud to them",
+    1: "A collection of court laws and rules about rank, written to guide officials in their daily duties"
+  } },
+  "ljp2": { q: {
+    3: "Because Japan had no deep ports for big foreign ships, so trade with Europe was simply too hard to keep going",
+    4: "Only British ships could visit, so the word \"closed\" fits better, since every other nation was turned away at the coast"
+  }, x: {
+    0: "The shogun himself had secretly asked Perry to come, hoping that American warships would help him crush the rebel lords who wanted to bring the emperor back",
+    1: "The Dutch traders at Dejima quietly took over the city of Edo, and the emperor came back only after they chose to sail away home"
+  } },
+  "ljp3": { q: {
+    0: "A school in Edo where young samurai learned Western languages and the sword together",
+    2: "Send no one abroad, and build every idea at home from scratch.",
+    3: "Because the leaders wanted a long holiday abroad after the hard years of civil war, and the trip let them rest far away from all of their tiring duties",
+    4: "Fast modernization never has real risks, as long as the town builds everything in the right order"
+  }, x: {
+    0: "It was sent by the shogun, who wanted to buy foreign warships and new guns so that he could win back his power from the emperor",
+    1: "Nothing has changed: the emperor still holds all power, and the people only advise him"
+  } },
+  "ljp4": { q: {
+    1: "Ten long years of war with nearby countries after 1990",
+    2: "Japan never grew at all, and stayed poor from 1945 until now.",
+    3: "Because Tokyo had no roads at all, so visitors to the Games could not travel any other way",
+    4: "Prices will rise forever, so the bank should lend even more, because land can never lose its value"
+  }, x: {
+    0: "GDP fell all the way to zero, while the number of factories in Japan grew about eight times over",
+    1: "It banned all factories that might ever make weapons, which closed most of the country's heavy industry for many years"
+  } },
+  "ljp5": { q: {
+    0: "Sushi, which he first made by putting raw fish on rice",
+    3: "Because Ikeda hid his results for many years and never let any scientist outside of Japan test his work or read about what he had found",
+    4: "Raw flour and plain water, which are used in almost every kind of Italian pasta dough"
+  }, x: {
+    0: "Plain sea salt from the fish",
+    1: "Ten sweet desserts served one after another in a long row"
+  } },
+  "ljp6": { q: {
+    0: "A new fast train line that runs from the south to the north",
+    2: "The snow report for August in the high mountain areas",
+    3: "Because cherry blossoms are eaten at every meal in spring, so a short season means a short supply of a favorite food",
+    4: "A New Year shrine visit together, held indoors on a quiet winter morning, with prayers for a good year"
+  }, x: {
+    0: "It is a harvest race where young men run through the rice fields at night",
+    1: "Japanese flowers are much larger and have a far stronger and sweeter smell than any of those grown in Europe"
+  } },
+  "ljp7": { q: {
+    0: "Stopped drawing faces and showed only the backs of people",
+    3: "Because it made each film much longer, so theaters could charge a lot more money for every single ticket they sold to fans",
+    4: "Release the game only in one small city, and keep it away from cards, TV shows and films"
+  }, x: {
+    0: "Japan should stop all art and put its full effort into the army, because that is the only thing the world respects",
+    1: "Culture can move only from Japan outward to other countries, and foreign books have never shaped any Japanese writers or artists at all"
+  } },
+  "ljp8": { q: {
+    0: "Left the stadium right away to catch trains",
+    1: "A sports rule about bowing to the other team after a match",
+    3: "Because fans are paid by the stadium for every bag of trash they pick up, so cleaning is really a small part-time job",
+    4: "They have already agreed, and now they are only waiting for the signed contract to come by mail"
+  }, x: {
+    0: "Japanese gifts are always poor in quality, so the giver honestly warns the receiver not to expect much"
+  } },
+  "ljp9": { q: {
+    2: "Nothing can be done, so just accept being late without any proof.",
+    3: "To greet the passengers in a warm and friendly way as each train slowly comes into the station",
+    4: "Remove all timetables from the city, so the drivers feel no pressure at all and the buses simply come and go whenever they are ready to leave the depot"
+  }, x: {
+    0: "The railway was run by China for many long years, and Japan only bought it back from them much later on"
+  } },
+  "ljp10": { q: {
+    0: "See a doctor there and get medicine for a cold",
+    1: "They become small schools for the children nearby.",
+    3: "Because convenience stores sell wood, steel and other building materials, so towns can rebuild their homes straight from the shelves",
+    4: "Ban all online services, so that people have to use the last post office in the nearest big city"
+  }, x: {
+    0: "The handbook counts only the stores in Tokyo, while the industry groups count every single store across the whole country, and also many stores in other countries abroad"
+  } },
+  "ljp11": { q: {
+    2: "The law requires it, so every worker must stay until midnight daily.",
+    3: "Because workers were paid only on weekends, so they stayed very late on weekdays to finish all of their tasks before payday finally came around each week",
+    4: "Only physical jobs carry any real risk, so office work of 60 hours a week is safe at any age, as long as people sit down and take short breaks"
+  }, x: {
+    0: "It banned all overtime at once across the country and closed down any company where people were found working late at night",
+    1: "The number of overwork deaths is falling to zero, so long hours are no longer a danger anywhere"
+  } },
+  "ljp12": { q: {
+    3: "Because building new houses is illegal in Japan, so old houses stay empty while people wait for permission to build",
+    4: "Tear down all of the empty homes, leave the town completely, and move every family that still lives there to the nearest big city"
+  }, x: {
+    1: "Deaths will soon stop rising, so the population will start to grow again within just a few years from now"
+  } },
+  "ljp13": { q: {
+    3: "Because customers must always speak kenjougo to the shop staff, so the staff simply answer back in a different style of speech",
+    4: "Sato-chan, to sound friendly and show the client how close and relaxed your team really is"
+  }, x: {
+    0: "Calling a small child -sama at home, to teach the child from an early age to respect all the older people in the family",
+    1: "Using -chan for your teachers to show that you feel very close to them"
+  } },
+  "ljp14": { q: {
+    3: "Because the official Unicode FAQ says so very clearly, and most people read that FAQ carefully before they start to use emoji on their phones",
+    4: "Refuse, because \"Viking\" sounds dangerous, and you should never accept an invitation you do not understand"
+  }, x: {
+    0: "Japanese stopped borrowing words from other languages, and now builds every new word only from old native Japanese roots",
+    1: "Hulbert's, because it is now fully proven by many studies that Korean, Turkish, Hungarian and Tamil all come from one shared parent language",
+    2: "The word emoji is really an English word, and Japan only borrowed it back from American phone makers much later on, after they made it popular"
+  } }
+}, {
+  "ljp1": { q: {
+    0: "朝鮮から商人が持ちこんだハングルを、少しずつ形を変えて作った文字",
+    3: "漢字は役所でしか使ってはいけないと法律で決まり、ふつうの人々はかわりの文字をどうしても作らなければならなかったから"
+  }, x: {
+    0: "本当は女の人が自分で書いた日記で、紀貫之はそれを書き写しただけだということ",
+    1: "宮廷の役人のための法律や身分のきまりを集めた本で、毎日の仕事の手引きとして書かれたもの"
+  } },
+  "ljp2": { q: {
+    3: "日本には大きな外国の船が入れる深い港がなく、ヨーロッパとの貿易をつづけることができなかったから",
+    4: "どの国とも自由に貿易していたので、「切りはなされた」はまちがいで、「とても開かれていた」と言うほうがずっと正しい"
+  }, x: {
+    0: "ペリー自身が明治維新を前もって計画し、日本の思想家たちはただそれにしたがって動いただけだということ",
+    1: "将軍は年をとったことだけを理由に自分から引退し、開国やほかの勢力とはまったく関係なく政府がおわった"
+  } },
+  "ljp3": { q: {
+    0: "将軍の政府と天皇の側が国の中でたたかった、短いけれど大きな戦争のこと",
+    2: "だれも外国へ送らず、すべての考えを国の中だけで一から作りあげる。",
+    3: "長い戦争のあとで指導者たちがみな休みをほしがり、仕事からはなれて外国でゆっくりと体を休めたかったから",
+    4: "近代化には危険はなく、正しい順番で作れば、何ひとつ心配はいらない"
+  }, x: {
+    0: "将軍が送ったもので、天皇から力をとりもどすために外国の船と銃を買うのが目的だった"
+  } },
+  "ljp4": { q: {
+    1: "1990年ごろに始まった、となりの国との長い10年の戦争",
+    4: "値段は永久に上がりつづけるので、銀行はもっと貸せばよく、土地が値打ちを失うことはない"
+  }, x: {
+    0: "工場の数が8倍になり、ものを作る国の力が本当にそれだけ大きく育ったということを示している",
+    1: "経済とはまったく関係がなく、戦争をしないという約束はお金とは別の話だった"
+  } },
+  "ljp5": { q: {
+    0: "生の魚をご飯にのせる、すしの作り方",
+    2: "砂糖をもっとたくさん入れて、あまみでかくす。",
+    3: "池田が結果を何十年もかくし、日本の外の科学者が調べたり読んだりすることを、けっしてゆるさなかったから",
+    4: "ほとんどのパスタの生地に使う、生の小麦粉とただの水と、ほんの少しの塩"
+  }, x: {
+    1: "生の魚だけを、たくさんの皿に分けて出す形"
+  } },
+  "ljp6": { q: {
+    0: "南と北の町が天気をきそう戦い",
+    3: "春の食事ではいつも桜の花を食べるので、花の季節が短いと好きな食べ物がすぐになくなってしまうから",
+    4: "夏の盆おどりを会社の中で開き、チームのみんなでいっしょに楽しくおどる"
+  }, x: {
+    0: "秋の取り入れのあと、村の若者が夜の田の中を走ってきそう競走",
+    1: "どの家にも大きな温室があり、一年じゅう花をそだてて、通る人にいつも見せている"
+  } },
+  "ljp7": { q: {
+    0: "顔をかくのをやめて、人の後ろすがただけを見せるようにした",
+    2: "その通り。漫画は小さな子どもだけが読むもので、大人はまったく読まない。",
+    3: "1本の映画をずっと長くできたので、映画館が切符をもっと高い値段で売れるようになったから",
+    4: "1つの小さな町だけで売り、カードや番組や映画には広げないで、ゲームだけを大事に守りつづける"
+  }, x: {
+    0: "茶は満州で生まれたので、日本の茶の文化は本当はすべて外国から来たものだということ",
+    1: "文化は日本から外へだけ動き、外国の本が日本の作家をそだてたことは、これまで一度もなかったということ"
+  } },
+  "ljp8": { q: {
+    1: "細くて長い、寒い冬に食べる温かいめんの一種",
+    3: "スタジアムがごみの袋ひとつごとにファンにお金をはらうので、掃除は小さなアルバイトのようなものだから",
+    4: "もう提案に賛成していて、あとは契約書が郵便でとどくのをしずかに待っているだけ"
+  }, x: {
+    0: "日本人は贈り物をするのがとてもきらいで、本当は相手に何もあげたくないのだと、正直に口に出して言っている"
+  } },
+  "ljp9": { q: {
+    3: "昔からつづくおどりの伝統で、駅で待っているお客を楽しませるためだから",
+    4: "時刻表をすべてなくして、運転手が何の圧力もまったく感じないようにし、バスはそれぞれ準備ができたときにいつでも好きに出発する"
+  }, x: {
+    0: "鉄道は長いあいだ中国が動かし、日本はずっとあとになってそれを買いもどしただけだ"
+  } },
+  "ljp10": { q: {
+    0: "医者にみてもらい、かぜの薬をもらうこと",
+    1: "店を1年間すっかり閉めて、だれも中に入れない。",
+    3: "コンビニは木や鉄などの建築の材料をたくさん売っているので、町の人が店のたなから自分の家をすぐに建てなおすことができるから",
+    4: "ネットのサービスをすべて禁じて、人々がいちばん近い大きな町の郵便局まで行くようにする"
+  }, x: {
+    0: "どちらかの数がうそで、本当はどちらかの団体が自分に都合よく、数をわざと大きく、または小さく書いている",
+    1: "コンビニが病院にかわり、災害のあとはけがの手当てや薬の処方までするようになる"
+  } },
+  "ljp11": { q: {
+    2: "法律がそれを求めていて、すべての働く人は真夜中までいなければならない。",
+    3: "給料が週末にだけ出たので、平日は給料日までに自分の仕事をすべて終わらせようと、毎日おそくまで残ったから",
+    4: "60時間は法律で決まった最低の時間なので、それより少なく働くことは、本当はどの会社でもゆるされていない"
+  }, x: {
+    0: "長時間はたらく会社をすべて閉じさせ、残業を国じゅうでいっぺんに禁止した",
+    1: "過労死は日本にだけあり、ほかの国ではまったく一度も見られないということ"
+  } },
+  "ljp12": { q: {
+    3: "日本では新しい家を建てることが法律で禁じられていて、人々は許可を待つあいだ古い家を空けているから",
+    4: "都会への引っこしを法律で禁じて、若い人がみんな町を出られないようにし、そのかわりに町の外へ行くことも許可がいるようにする"
+  }, x: {
+    1: "死亡はすぐに止まるので、人口はほんの数年でまた元のように増えはじめる"
+  } },
+  "ljp13": { q: {
+    0: "英語から来た、カタカナで書く外来語",
+    3: "2つの動詞はそれぞれまったく別の行動を意味していて、同じ動きをさしているのではないから",
+    4: "親しさとチームの仲のよさを相手に見せるために、わざと「佐藤ちゃん」と明るくよぶ"
+  }, x: {
+    0: "宮廷で中国語を話し、ふつうの日本語よりもずっとていねいに、またえらそうに聞こえるようにするという古い習慣",
+    1: "大事なお客にため口を使い、親しさをはっきり見せること"
+  } },
+  "ljp14": { q: {
+    3: "栗田が英語の emotion から名前をつけたのだと、自分で本や新聞の記事の中ではっきりと何度も書いているから",
+    4: "あぶなそうな名前なので、意味をまったく聞かずに、すぐにていねいにことわって一人で食べる"
+  }, x: {
+    0: "漢字で作った語はすべて国の命令で消され、今はもうまったく使われていない",
+    1: "ハルバートのほう。広い「ツラン語族」は今では世界の多くの研究によってしっかりと証明され、だれもうたがっていないから",
+    2: "emoji はもとは英語の語で、日本はあとからアメリカの電話の会社からそれを借りただけだ"
+  } }
+});
