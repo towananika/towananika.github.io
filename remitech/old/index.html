@@ -766,6 +766,15 @@
   .lkmenu i.ok{ background:var(--sage); border-color:var(--sage); }
   .lkmenu i.tmp{ background:color-mix(in srgb,#C9A227 30%,var(--surface)); border:1.5px dashed #B8901A; }
   .lkmenu hr{ border:0; border-top:1px solid var(--line); margin:4px 2px; }
+  .lkmenu a.lkmgo{ display:flex; flex-direction:column; gap:2px; padding:8px 10px; border-radius:8px; color:var(--ink); text-decoration:none; max-width:280px; }
+  .lkmenu a.lkmgo:hover, .lkmenu a.lkmgo:focus-visible{ background:var(--wood-soft); outline:none; }
+  .lkmenu a.lkmgo b{ font-size:14px; color:#8a6a0c; }
+  .lkmenu a.lkmgo small, .lkmenu .lkmput small{ font-size:11.5px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lkmenu .lkmput{ display:flex; flex-direction:column; gap:4px; padding:6px 10px; max-width:280px; }
+  .lkmenu .lkmput span{ display:flex; gap:6px; }
+  .lkmenu .lkmput input{ flex:1; min-width:0; font:inherit; font-size:13px; padding:5px 8px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); }
+  .lkmenu .lkmput input[aria-invalid="true"]{ border-color:#c0392b; }
+  .lkmenu .lkmput button{ width:auto; padding:5px 10px; font-size:13px; font-weight:700; background:var(--wood-soft); }
   .lkc{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
   /* ---- いいね（週のカレンダー） ---- */
   .lk{ max-width:1100px; }
@@ -7284,9 +7293,9 @@
   // ---- 右クリック（スマホは長押し）のメニュー（2026-12-11 remitech「右クリックで削除やボタンの変更などできるように」）----
   // 作業中（緑点滅）／済み（確定）／仮チェック／まだに戻す。非アクティブもここで切りかえる。
   var LKM = {
-    ja: { run: "作業中（緑点滅）", ok: "済み（確定）", tmp: "仮チェック（AI）", none: "まだに戻す（記録を消す）", off: "非アクティブにする（この端末）", on: "アクティブに戻す" },
-    ko: { run: "작업 중(초록색 깜빡임)", ok: "완료(확정)", tmp: "임시 체크(AI)", none: "아직으로 되돌리기(기록 삭제)", off: "비활성화(이 기기)", on: "다시 활성화" },
-    en: { run: "In progress (flashing green)", ok: "Done (confirmed)", tmp: "Tentative (AI)", none: "Undo (clear record)", off: "Deactivate (this device)", on: "Reactivate" }
+    ja: { run: "作業中（緑点滅）", ok: "済み（確定）", tmp: "仮チェック（AI）", none: "まだに戻す（記録を消す）", off: "非アクティブにする（この端末）", on: "アクティブに戻す", go: "リプライを開く", nolink: "リンクはまだ記録されていません", put: "リンクを入れる", save: "保存" },
+    ko: { run: "작업 중(초록색 깜빡임)", ok: "완료(확정)", tmp: "임시 체크(AI)", none: "아직으로 되돌리기(기록 삭제)", off: "비활성화(이 기기)", on: "다시 활성화", go: "답글 열기", nolink: "아직 링크가 기록되지 않았습니다", put: "링크 넣기", save: "저장" },
+    en: { run: "In progress (flashing green)", ok: "Done (confirmed)", tmp: "Tentative (AI)", none: "Undo (clear record)", off: "Deactivate (this device)", on: "Reactivate", go: "Open the reply", nolink: "No link recorded yet", put: "Add link", save: "Save" }
   };
   function lkMenuClose() { var m = document.getElementById("lkMenu"); if (m) m.remove(); }
   function lkSetState(d, id, st) {
@@ -7319,7 +7328,12 @@
     var m = document.createElement("div"); m.id = "lkMenu"; m.className = "lkmenu"; m.setAttribute("role", "menu");
     var rowEl = b.closest(".lkrow") || b.closest("tr"), nmEl = rowEl && rowEl.querySelector(".lkname b, th.lkacc b");
     var head = ((nmEl ? nmEl.textContent + " " : "") + (b.innerText || b.textContent)).replace(/\s+/g, " ").trim();
-    m.innerHTML = '<p>' + esc(head) + ' · ' + esc(+d.slice(5, 7) + "/" + +d.slice(8)) + '</p>' +
+    // リプライは右クリックでリンク（返信のURL）も見える（2026-12-17 remitech「右クリックでそのリンクみえたらいいな」）。無いときはその場で入れられる
+    var isRep = /\|reply/i.test(id), ru = isRep && lkRepUrl(d, id);
+    var linkH = !isRep ? "" : ru
+      ? '<a class="lkmgo" role="menuitem" href="' + esc(ru) + '" target="_blank" rel="noopener"><b>\u2197 ' + esc(L.go) + '</b><small>' + esc(ru.replace(/^https:\/\/(www\.)?/, "")) + '</small></a><hr>'
+      : (on ? '<div class="lkmput"><small>' + esc(L.nolink) + '</small><span><input type="url" inputmode="url" placeholder="https://" aria-label="' + esc(L.put) + '"><button type="button" data-putl="1">' + esc(L.save) + '</button></span></div><hr>' : "");
+    m.innerHTML = '<p>' + esc(head) + ' · ' + esc(+d.slice(5, 7) + "/" + +d.slice(8)) + '</p>' + linkH +
       (off ? "" : states.map(function (o) {
         return '<button role="menuitem" data-st="' + o[0] + '" aria-current="' + (st === o[0]) + '"><i class="' + o[1] + '"></i>' + esc(L[o[0]]) + '</button>';
       }).join("") + '<hr>') +
@@ -7329,11 +7343,21 @@
     m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + "px";
     m.style.top = Math.max(6, Math.min(y, innerHeight - r.height - 6)) + "px";
     m.addEventListener("click", function (e) {
+      if (e.target.closest("a.lkmgo")) { setTimeout(lkMenuClose, 0); return; }
       var it = e.target.closest("button"); if (!it) return;
+      if (it.hasAttribute("data-putl")) {
+        var inp = m.querySelector(".lkmput input"), u = (inp.value || "").trim();
+        if (!/^https:\/\/[^\s"'<>]+$/i.test(u)) { inp.focus(); inp.setAttribute("aria-invalid", "true"); return; }
+        var v = { url: u, at: new Date().toISOString() };
+        if (!schedule) return;
+        schedule.links = schedule.links || {}; schedule.links[REP_PRE + d + "|" + id] = v;
+        lkMenuClose(); bookPush("l", REP_PRE + d + "|" + id, v).then(renderLikes); return;
+      }
       lkMenuClose();
       if (it.hasAttribute("data-offt")) { var mp = lkOffMap(); mp[id] = !off; try { localStorage.setItem("remitech-lk-off", JSON.stringify(mp)); } catch (err) {} renderLikes(); return; }
       var ns = it.getAttribute("data-st"); if (ns !== st) lkSetState(d, id, ns);
     });
+    var pi = m.querySelector(".lkmput input"); if (pi) pi.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); m.querySelector("[data-putl]").click(); } });
     var f = m.querySelector('button[aria-current="true"]') || m.querySelector("button"); if (f) f.focus({ preventScroll: true });
   }
   view.addEventListener("contextmenu", function (e) {
@@ -7355,7 +7379,7 @@
   document.addEventListener("mousedown", function (e) { if (!e.target.closest("#lkMenu")) lkMenuClose(); });
   document.addEventListener("touchstart", function (e) { if (!e.target.closest("#lkMenu") && !e.target.closest(".lkc")) lkMenuClose(); }, { passive: true });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") lkMenuClose(); });
-  window.addEventListener("scroll", lkMenuClose, { passive: true });
+  window.addEventListener("scroll", function () { var ae = document.activeElement; if (ae && ae.closest && ae.closest("#lkMenu input")) return; lkMenuClose(); }, { passive: true });  // リンクを入れている間（スマホのキーボード）は閉じない
   // ダブルクリックで 非アクティブ⇄アクティブ（この端末に保存）
   view.addEventListener("dblclick", function (e) {
     if (tab !== "likes" && tab !== "follow") return;
