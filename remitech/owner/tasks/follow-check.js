@@ -142,6 +142,8 @@ function marks(e, v) {
   if (v.tag !== undefined) { if (v.tag) e.tag = String(v.tag).replace(/^#/, '').slice(0, 20); else delete e.tag; }
   if (v.mutual !== undefined && v.mutual !== null) e.mutual = !!v.mutual;
   if (v.reacted !== undefined) { if (v.reacted) e.reacted = typeof v.reacted === 'string' ? v.reacted.slice(0, 10) : kstDay(); else delete e.reacted; }
+  // 分析の記録（2026-12-17 本人「解除対象など、分析されたアカウントについては、各記録に追加して」）：{ date, res:'unf'|'keep'|'check', why }
+  if (v.ana !== undefined) { if (v.ana && v.ana.why) e.ana = { date: isDate(v.ana.date) ? v.ana.date : kstDay(), res: ['unf', 'keep', 'check'].includes(v.ana.res) ? v.ana.res : 'check', why: String(v.ana.why).slice(0, 200) }; else delete e.ana; }
   if (v.bot !== undefined) { if (v.bot) e.bot = true; else delete e.bot; }
   if (v.low !== undefined) { if (v.low) e.low = true; else delete e.low; }
   if (v.rel !== undefined) { if (v.rel === null || v.rel === '') delete e.rel; else e.rel = !!v.rel; }
@@ -216,6 +218,14 @@ export async function mark(p, ch, acct, v) {
   await putDoc(p, doc);
   return { ok: true, acct: e.acct, keep: !!e.keep, tag: e.tag || '', mutual: e.mutual, reacted: reactedOf(e), lastReact: lastReactOf(e), rel: relOf(e), low: lowOf(e), bot: botOf(e) };
 }
+// まとめて印を付ける（1回の保存）：map = { '@a': {rel:false, ana:{…}}, … }。見つからない相手は飛ばす
+export async function markMany(p, ch, map) {
+  ch = chOf(ch);
+  const doc = await getDoc(p); let n = 0; const miss = [];
+  for (const [acct, v] of Object.entries(map || {})) { const e = doc.people[ch][keyOf(acct)]; if (!e) { miss.push(acct); continue; } marks(e, v || {}); n++; }
+  if (n) await putDoc(p, doc);
+  return { ok: true, n, miss };
+}
 export async function remove(p, ch, acct) {
   ch = chOf(ch);
   const doc = await getDoc(p), k = keyOf(acct);
@@ -238,7 +248,7 @@ export async function followResult(p, ch, date, acct, back, by) {
   return { ok: true, back: false };
 }
 
-window.followCheck = { add, check, checks, unfollow, mark, remove, list, followResult, isOwn, FIRST, FB_LIMIT, RECENT_DAYS, NEXT_DAYS, REACT_MIN, REACT_DAYS, WORK, UNF_LIMIT };
+window.followCheck = { add, check, checks, unfollow, mark, markMany, remove, list, followResult, isOwn, FIRST, FB_LIMIT, RECENT_DAYS, NEXT_DAYS, REACT_MIN, REACT_DAYS, WORK, UNF_LIMIT };
 
 // ---- 画面用のまとめ ----
 export async function loadRegs() {
@@ -350,6 +360,7 @@ function rowHtml(r) {
   if (typeof e.posts === 'number') parts.push(tr(`投稿数 ${e.posts.toLocaleString('ja-JP')}`, `게시물 수 ${e.posts.toLocaleString('ja-JP')}`));
   if (e.state === 'gone') parts.push(tr(`解除 ${md(e.goneAt || today)}`, `언팔로우 ${md(e.goneAt || today)}`) + (e.goneWhy ? `（${esc(e.goneWhy)}）` : ''));
   else if (e.next) parts.push(`<b>${tr(`次の点検 ${md(e.next)}`, `다음 점검 ${md(e.next)}`)}</b>`);
+  if (e.ana) parts.push(tr(`分析 ${md(e.ana.date)}：${esc(e.ana.why)}`, `분석 ${md(e.ana.date)}: ${esc(e.ana.why)}`));
   if (e.note) parts.push(esc(e.note));
   const btns = e.state === 'gone'
     ? `<button type="button" class="logbtn sm dng" data-fc="del" ${base} title="${tr('記録から消す', '기록에서 지우기')}">×</button>`
