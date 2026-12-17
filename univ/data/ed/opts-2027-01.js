@@ -784,3 +784,133 @@ TW_EDB('b2n', '2027-01', {
 }, {
 
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('nd210', '2027-01', {
+  "nd5": { q: {
+    3: "Double the number of summer visitors by next year."
+  } },
+  "nd6": { q: {
+    0: "Everyone in the town earned much more money that year.",
+    1: "It is always higher than the mean in any housing data.",
+    2: "How many cafés and restaurants there are in each neighborhood"
+  } },
+  "nd7": { q: {
+    0: "Sharks like sweet food, so ice cream sales attract them to the beaches.",
+    1: "The study was far too long, so people forgot what they drank each day.",
+    2: "As clear proof that one of the two things causes the other to happen"
+  } },
+  "nd8": { q: {
+    0: "The numbers become false and should not be trusted at all.",
+    1: "It adds fake data points to the chart."
+  } },
+  "nd9": { q: {
+    1: "Banks add a special bonus to accounts every year."
+  } },
+  "nd10": { q: {
+    1: "More people move abroad and spend their money there."
+  } },
+  "nd11": { q: {
+    2: "Ignore it and look only at the title."
+  } },
+  "nd12": { q: {
+    0: "48 is less than 46, so the second candidate is ahead.",
+    2: "Ignore all polls and wait for the final result."
+  } },
+  "nd13": { q: {
+    0: "Switzerland is larger and has more people than China, so its share must be bigger in every way.",
+    1: "Because small towns have no data at all, so only large cities are counted",
+    2: "They ignore population and count only land area."
+  } },
+  "nd14": { q: {
+    0: "It sounds more exact and serious to an audience of experts.",
+    1: "Show ten more slides with all of the raw data.",
+    2: "With a brand new topic that has nothing to do with the data"
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('lvus', '2027-01', {
+  "lu4": { q: {
+    0: "Only car buyers need a credit score, and it is set once by the bank when you first arrive in the country.",
+    1: "They pay all of their bills late on purpose every month."
+  } },
+  "lu6": { q: {
+    0: "Your next salary and how much your boss will pay you"
+  } },
+  "lu7": { q: {
+    0: "Only at night when there are no other cars nearby",
+    1: "Honk the horn twice and then drive past it slowly"
+  } },
+  "lu8": { q: {
+    2: "Buy stitches and bandages at a store and fix it at home."
+  } },
+  "lu10": { q: {
+    0: "Silence, or a long story about your whole week and family",
+    1: "The weather in their hometown"
+  } },
+  "lu11": { q: {
+    0: "Children collect candy from neighbors in costumes.",
+    2: "Workers and labor unions in the country"
+  } },
+  "lu12": { q: {
+    1: "You get double pay for the last two weeks of your job."
+  } },
+  "lu13": { q: {
+    0: "A type of stamp used only for large parcels",
+    2: "It is free to use for any letter sent inside the country."
+  } },
+  "lu14": { q: {
+    0: "They are always faster and include free phones every year.",
+    1: "Nothing at all, since every plan is open to everyone",
+    2: "Their ZIP code and the color of the phone you choose"
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('brf', '2027-01', {
+  "bf1": { q: {
+    0: "Long answers are always better, so practice speaking only after you know all of the grammar rules.",
+    1: "They speak too much in class and do not listen."
+  } },
+  "bf3": { q: {
+    1: "ten hours; first week at his new job; his coworker Sara at the desk",
+    2: "left very early in the morning."
+  } },
+  "bf4": { q: {
+    3: "After every single word, so that each word is clear and slow"
+  } },
+  "bf5": { q: {
+    1: "Reading too much in English and not enough in your own language at home"
+  } },
+  "bf6": { q: {
+    2: "Tell a long story about a trip to the beach last summer"
+  } },
+  "bf7": { q: {
+    0: "The history of highways and the first cars",
+    1: "They spend much less money in each shop.",
+    2: "The numbers and the charts only, nothing else"
+  } },
+  "bf8": { q: {
+    1: "The opposite idea: coffee is always bad for you."
+  } },
+  "bf9": { q: {
+    0: "Every adjective and adverb in the long sentence"
+  } },
+  "bf10": { q: {
+    1: "A door that opens into a room"
+  } },
+  "bf11": { q: {
+    1: "$6 per child",
+    2: "Read only the last sentence of the timetable, then guess the rest of the prices."
+  } },
+  "bf14": { q: {
+    1: "unlike, but, on the other hand"
+  } }
+}, {
+
+});

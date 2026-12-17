@@ -2999,3 +2999,77 @@ TW_EDB('chn340', '2027-01', {
     1: "平日の家事をすべて法律で禁止し、休日だけにすること"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('lyr', '2027-01', {
+  "ly1": { q: {
+    2: "Germanic words are longer and easier to hear in fast speech, so people choose them more often in daily life."
+  } },
+  "ly2": { q: {
+    1: "Latin speakers removed their endings on purpose to make them easier.",
+    3: "Ignore the word and skip to the next sentence in the text."
+  } },
+  "ly5": { q: {
+    3: "Stress changes the spelling of the word, so readers get confused."
+  } },
+  "ly6": { q: {
+    3: "French words for food and cooking that came after the year 1066"
+  } },
+  "ly7": { q: {
+    0: "Two words that rhyme with each other and are often used together in poems",
+    3: "older, simpler and more poetic in style"
+  } },
+  "ly8": { q: {
+    0: "Through Old Norse traders who sailed to England and settled there"
+  } },
+  "ly10": { q: {
+    0: "Using only short Germanic words so that the writing sounds friendly and plain",
+    1: "Up went the prices, quickly and suddenly.",
+    3: "Translate each letter and each word one by one."
+  } },
+  "ly11": { q: {
+    0: "A list of every single English word that appears in dictionaries, from the most common to the rarest one",
+    2: "kitchen",
+    3: "old and new spelling of the same common English words"
+  } },
+  "ly14": { q: {
+    2: "Use only Latin words in speech so that you always sound educated.",
+    3: "Only in short messages to friends and family, where they sound more natural"
+  } }
+}, {
+
+});
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('gmc', '2027-01', {
+  "gw2": { q: {
+    0: "Latin, through the church and schools"
+  } },
+  "gw3": { q: {
+    2: "The animals came from Germany with the early settlers, so the English kept their original German names for both."
+  } },
+  "gw8": { q: {
+    0: "By adding -ed to the very end of the word",
+    2: "They are new words that entered English only in the last century."
+  } },
+  "gw9": { q: {
+    0: "A very short word of only one syllable, like go"
+  } },
+  "gw10": { q: {
+    3: "They are always longer and sound more serious to a large audience."
+  } },
+  "gw11": { q: {
+    0: "English spelling reform in the eighteenth century"
+  } },
+  "gw12": { q: {
+    3: "The words came through French after the Normans conquered the north of England."
+  } },
+  "gw13": { q: {
+    3: "In chats and messages with friends and family"
+  } },
+  "gw14": { q: {
+    1: "It changes the spelling and the sound of the first word in it."
+  } }
+}, {
+
+});
