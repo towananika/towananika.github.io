@@ -146,8 +146,27 @@ td.past .d.need,.wk td.past .d.need{opacity:1}
 .skipmenu .needf div{display:flex;gap:6px}
 .skipmenu .needf div button{justify-content:center;border:1px solid var(--line)}
 .skipmenu .needf button.go{background:var(--bad);border-color:var(--bad);color:var(--on);font-weight:700}
+.skipmenu .matf button.go{background:var(--wip);border-color:var(--wip)}
 .d.prep{border:1.5px solid var(--wip);background:color-mix(in srgb,var(--wip) 22%,transparent)}  /* アップロード準備中（文はある・画像がまだ）：黄の丸（2026-12-11 remitech「準備中を黄色に」） */
-.d.np{border:1.5px dashed var(--wip)}  /* 企画なし：黄の点線の丸・中は空（2026-12-11 remitech「企画なしを点線にする」。赤にしない） */
+.d.np{border:1.5px dashed var(--wip);background:none}  /* 企画なし：黄の点線の丸・中は空（2026-12-11 remitech「企画なしを点線にする」。赤にしない） */
+/* 仮チェックの「↗」＝確認先を開く（2026-12-17、タスクのリプと同じ形） */
+.gow{position:relative;display:block;width:22px;margin:0 auto}
+.gow>.d{display:grid}
+a.go{position:absolute;top:-6px;right:-9px;z-index:1;display:grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--panel);border:1.2px solid var(--wip);color:var(--wip);font:700 10px/1 var(--f);text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+button.gon{position:absolute;top:-6px;right:-9px;z-index:1;display:grid;place-items:center;width:15px;height:15px;padding:0;border-radius:50%;background:var(--wip);border:1.2px solid var(--wip);color:var(--on);font:700 9px/1 var(--f);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+button.gon::before{content:"";position:absolute;inset:-4px}
+.skipmenu a.goi{display:block;padding:9px 8px;border-radius:8px;color:var(--link);text-decoration:none;font-size:14px}.skipmenu a.goi:hover,.skipmenu a.goi:focus-visible{background:var(--panel2)}
+a.go:hover,a.go:focus-visible{background:var(--wip);color:var(--on);outline:none}
+a.go::before{content:"";position:absolute;inset:-4px}
+/* 非アクティブの行（2026-12-17 remitech「灰色とかそれらしきデザにしてわかりやすく」）：行の地に灰色の斜線、名前もうすく。丸は予定なし（灰）と同じ */
+tr.inact td,tr.inact th.rowh,tr.inact th[scope="row"]{background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--muted) 14%,transparent) 6px 8px)}
+tr.inact th.rowh .rn>svg,tr.inact th.rowh .rn>small,tr.inact th.rowh .rt,tr.inact th[scope="row"]>svg,tr.inact th[scope="row"]>small{opacity:.45}
+.inasw{display:inline-block;width:22px;height:14px;border-radius:4px;border:1px solid var(--line);background:repeating-linear-gradient(135deg,transparent 0 4px,color-mix(in srgb,var(--muted) 30%,transparent) 4px 6px)}
+.d.off.ina{border-style:dashed;border-color:var(--muted);opacity:.6}
+.inab{margin-left:4px;padding:0 4px;font:11px/1.4 var(--f);color:var(--muted);background:none;border:1px solid transparent;border-radius:999px;cursor:pointer;vertical-align:middle;opacity:.55}
+tr:hover .inab{opacity:1;border-color:var(--line)}
+.inab:hover,.inab:focus-visible{color:var(--text);border-color:var(--text)}
+.inab.on{color:var(--on);background:var(--muted);border-color:var(--muted);opacity:1}
 /* 点滅は「動きを減らす」設定でも止めない（2026-12-11 remitech「点滅は？」：Windows のアニメーションを切っていると見えなかったため） */
 .d.tmp{background:color-mix(in srgb,var(--wip) 14%,transparent);border:1.5px dashed var(--wip);color:var(--wip)}
 .tools .fix-btn{font:700 14px var(--f);color:var(--on);background:var(--wip);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
@@ -200,6 +219,7 @@ button.d[aria-busy="true"]{opacity:.5;pointer-events:none}
 .out{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:26;width:max-content;max-width:calc(100vw - 24px);margin:0;padding:10px 14px;border:1.5px solid var(--warn);border-radius:10px;background:var(--panel);color:var(--text);font-size:14px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
 .legend{display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted);margin:10px 0 0}
 /* 凡例は3段：押すたびに次へ（まだ→予約済み→投稿確認）／途中／注意・しない（2026-12-11 remitech 案A） */
+.legend .lgrow[hidden]{display:none}
 .legend .lgrow{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .legend .lgrow>em{font-style:normal;font-weight:700;color:var(--text);min-width:7.5em}
 .legend .arr{color:var(--muted)}
@@ -262,7 +282,7 @@ a.jump{text-decoration:none;display:inline-block}
 .wk tbody tr.wp th small{margin-left:8px;font-weight:400;font-size:12px;opacity:.9;color:inherit}
 .wk td.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link)}
 .wk td.past .d{opacity:.45}.wk td.past .d.late,.wk td.past .d.tmp,.wk td.past .d.post.p-miss,.wk td.past .d.wip{opacity:1}
-.wk .d{width:28px;height:28px}
+.wk .d{width:28px;height:28px}.wk .gow{width:28px}
 }
 
 /* 予約先の列（2026-12-11 remitech「予約管理の右にアイコンとして表示して」「予約先って書いてわかりやすく」）：行の見出しの右端。見出しに「予約先」 */
@@ -314,7 +334,7 @@ thead .rowh .toh{position:absolute;right:50px;top:50%;transform:translateY(-50%)
     <div class="board" id="board"><table id="tbl"></table></div>
     <div class="dayview" id="dayView"><div class="daynav"><button type="button" id="dayPrev" aria-label="前の7日">‹</button><b id="dayLabel"></b><button type="button" id="dayNext" aria-label="次の7日">›</button></div><div id="dayList"></div></div>
     <p class="hint" data-t="hint">丸を押す＝次へ進む</p>
-    <div class="legend" id="legend"><div class="lgrow"><em data-t="lgRowFlow">押すたびに次へ</em><span><i class="d"></i><b data-t="lgTodo">まだ</b></span><span class="arr">→</span><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span class="arr">→</span><span id="lgDone"></span></div><div class="lgrow"><em data-t="lgRowPrep">途中</em><span id="lgNpItem" hidden><i class="d np"></i><b data-t="lgNp">企画なし</b></span><span id="lgPrepItem" hidden><i class="d prep"></i><b data-t="lgPrep">アップロード準備中</b></span><span id="lgMadeItem" hidden><i class="d made"></i><b data-t="lgMade">アップロード準備完了</b></span><span id="lgWips"></span><span id="lgTmpItem" hidden><i class="d tmp">✓</i><b data-t="lgTmp">予約完了（AI）</b></span></div><div class="lgrow"><em data-t="lgRowWarn">注意・しない</em><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span id="lgMiss"></span><span><i class="d need">!</i><b data-t="lgNeed">要対応（赤の点滅）</b></span><span id="lgSkips"></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div></div>
+    <div class="legend" id="legend"><div class="lgrow"><em data-t="lgRowMat">素材（Slack）</em><span id="lgNpItem"><i class="d np"></i><b data-t="lgNp">未共有</b></span><span class="arr">→</span><span id="lgPrepItem"><i class="d prep"></i><b data-t="lgPrep">素材が不完全</b></span><span class="arr">→</span><span id="lgMadeItem"><i class="d made"></i><b data-t="lgMade">素材そろい（点滅）</b></span><span><i class="inasw"></i><b data-t="lgIna">非アクティブの行</b></span></div><div class="lgrow"><em data-t="lgRowFlow">押すたびに次へ</em><span><i class="d"></i><b data-t="lgTodo">まだ</b></span><span class="arr">→</span><span><i class="d ok">✓</i><b data-t="lgOk">予約済み</b></span><span class="arr">→</span><span id="lgDone"></span></div><div class="lgrow" id="lgRowPrepRow"><em data-t="lgRowPrep">途中</em><span id="lgWips"></span><span id="lgTmpItem" hidden><i class="d tmp">✓</i><b data-t="lgTmp">予約完了（AI）</b></span></div><div class="lgrow"><em data-t="lgRowWarn">注意・しない</em><span><i class="d late"></i><b data-t="lgLate">過ぎたのに予約なし</b></span><span id="lgMiss"></span><span><i class="d need">!</i><b data-t="lgNeed">要対応（赤の点滅）</b></span><span id="lgSkips"></span><span><i class="d off"></i><b data-t="lgOff">予定なし</b></span><span><i class="d oth"></i><b data-t="lgOth">ほかの人の担当（紫の点線）</b></span></div></div>
     <p class="hint traffic" data-t="lgTraffic"></p>
     <p class="tbd" id="tbdNote" hidden></p>
   </div>
@@ -325,7 +345,7 @@ thead .rowh .toh{position:absolute;right:50px;top:50%;transform:translateY(-50%)
 <script type="module">
 import { renderWho } from '/remitech/owner/owner-nav.js?v=15';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
-import * as R from './rules.js?v=6';
+import * as R from './rules.js?v=7';
 // 投稿予約ボード（/remitech/owner/board/。オーナーだけが見る。2026-12-01 remitech指定で /board/ から移した）：すべてのプロジェクトの投稿予約（リミテクハブの予約タブと同じ記録）。ログインなしで見られる（状況だけ。本文は出さない）
 // - 行の決まり：/remitech/book_rows.json（チャンネルごとの予約の行。返信・確認の行は出さない）
 // - 予約の記録：ハブの公開 /book の slots（キー「チャンネル|日付|SNS|時刻」、scheduled・posted・skip）
@@ -342,7 +362,7 @@ const I18N = {
     g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。押せるのは、ログインしていて、その行のアカウントを任された人だけです（オーナーが「役割と権限」で決めます）。',
     g3: '紫の点線はほかの人の担当です。「担当者モード」で人（ウニョン・ソヒョン・スハ・ヘジョン）を選んで丸を押すと、その日の担当（投稿する人）を付け外しできます（「オフ」を選ぶと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
     g4: 'ここで押した印はリミテクハブの予約タブにも入り、だれが見ても同じ状況が出ます。',
-    lgOk: '予約済み', lgOkH: '予約完了（人が確認）', lgNp: '企画なし', lgPrep: 'アップロード準備中', prep: 'アップロード準備中（文はある・画像がまだ）', lgMade: 'アップロード準備完了（点滅）', made: 'アップロード準備完了（あとは予約するだけ）', noPlan: '企画なし（投稿管理にその日の文がない）', lgTodo: 'まだ', lgRowFlow: '押すたびに次へ', lgRowPrep: '途中', lgRowWarn: '注意・しない', lgTraffic: '色は信号と同じ意味：<b class="tg">緑</b>＝進んでよい（人が確認した予約）・<b class="ty">黄</b>＝注意（途中・AI の予約）・<b class="ty">黄の点滅</b>＝注意して進め（準備完了。予約して）・<b class="tr">赤</b>＝止まれ（すぐ直す）・<b class="tr">赤の点滅</b>＝要対応（あなたが解決する問題がある。マウスを乗せる・押すと理由）・<b class="tb">青</b>＝案内（投稿を確かめた）・灰＝信号なし（予定なし・投稿しない）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
+    lgOk: '予約済み', lgOkH: '予約完了（人が確認）', lgNp: '未共有', lgPrep: '素材が不完全', prep: '素材が不完全（共有されたが足りず、アップロードできない）', lgMade: '素材そろい（点滅）', made: '素材がそろった（あとはアップロード・予約するだけ）', noPlan: '未共有（Slack・アップロード係にまだ共有されていない）', lgRowMat: '素材（Slack）', goTip: '確認先を開く（予約した投稿・Notion など）', lgIna: '非アクティブの行', ina: '非アクティブ', inaOn: 'この行を非アクティブにする（今日から灰色）', inaOff: 'この行をアクティブに戻す', matHead: '素材の状況（Slack）', mat: { none: '未共有', part: '素材が不完全…', ready: '素材そろい' }, matAuto: '素材の印を外す（自動に戻す）', matAsk: '足りないもの（なくてもよい）', matSave: '保存', lgTodo: 'まだ', lgRowFlow: '押すたびに次へ', lgRowPrep: '途中', lgRowWarn: '注意・しない', lgTraffic: '色は信号と同じ意味：<b class="tg">緑</b>＝進んでよい（人が確認した予約）・<b class="ty">黄</b>＝注意（途中・AI の予約）・<b class="ty">黄の点滅</b>＝注意して進め（素材がそろった。予約して）・<b class="tr">赤</b>＝止まれ（すぐ直す）・<b class="tr">赤の点滅</b>＝要対応（あなたが解決する問題がある。マウスを乗せる・押すと理由）・<b class="tb">青</b>＝案内（投稿を確かめた）・灰＝信号なし（予定なし・投稿しない）', lgSkip: '投稿しない', lgOff: '予定なし', lgOth: 'ほかの人の担当（紫の点線）',
     st: { tmp: '予約完了（AI・人の確認待ち）', ok: '予約済み', todo: 'まだ', skip: '投稿しない', off: '予定なし' }, toDone: '予約完了にする', toTodo: 'まだに戻す', booked: '予約済み', owner: '担当',
     noRight: 'この行を変える権限がありません。ログインした担当者だけが押せます。', roles: '役割と権限',
     whoMode: '担当者モード', whoOff: 'オフ', vGen: '一般', vAdm: '管理',
@@ -366,7 +386,7 @@ const I18N = {
     g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 누를 수 있는 것은 로그인한 상태에서 그 행의 계정을 맡은 사람뿐입니다(오너가 「역할과 권한」에서 정합니다).',
     g3: '보라색 점선은 다른 사람 담당입니다. 「담당자 모드」에서 사람(은영・서현・수하・혜정)을 고르고 동그라미를 누르면 그날의 담당(게시하는 사람)을 붙이거나 뗄 수 있습니다(「끄기」를 고르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
     g4: '여기서 누른 표시는 리미테크 허브의 예약 탭에도 들어가, 누가 봐도 같은 상황이 나옵니다.',
-    lgOk: '예약 완료', lgOkH: '예약 완료(사람이 확인)', lgNp: '기획 없음', lgPrep: '업로드 준비 중', prep: '업로드 준비 중(글은 있음·이미지 아직)', lgMade: '업로드 준비 완료(깜빡임)', made: '업로드 준비 완료(이제 예약만 하면 됨)', noPlan: '기획 없음(게시 관리에 그날 글이 없음)', lgTodo: '아직', lgRowFlow: '누를 때마다 다음으로', lgRowPrep: '진행 중', lgRowWarn: '주의・안 함', lgTraffic: '색은 신호등과 같은 뜻: <b class="tg">초록</b>＝가도 됨(사람이 확인한 예약)・<b class="ty">노랑</b>＝주의(진행 중・AI 예약)・<b class="ty">노랑 깜빡임</b>＝주의하며 진행(준비 완료. 예약하세요)・<b class="tr">빨강</b>＝멈춤(바로 고치기)・<b class="tr">빨강 깜빡임</b>＝조치 필요(당신이 해결할 문제가 있음. 마우스를 올리거나 누르면 이유)・<b class="tb">파랑</b>＝안내(게시 확인함)・회색＝신호 없음(예정 없음・게시 안 함)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
+    lgOk: '예약 완료', lgOkH: '예약 완료(사람이 확인)', lgNp: '미공유', lgPrep: '소재 불완전', prep: '소재 불완전(공유됐지만 부족해서 업로드 불가)', lgMade: '소재 완료(깜빡임)', made: '소재 완료(이제 업로드·예약만 하면 됨)', noPlan: '미공유(Slack·업로드 담당에게 아직 공유 안 됨)', lgRowMat: '소재(Slack)', goTip: '확인할 곳 열기(예약한 게시물・Notion 등)', lgIna: '비활성 행', ina: '비활성', inaOn: '이 행을 비활성으로(오늘부터 회색)', inaOff: '이 행을 다시 활성으로', matHead: '소재 상황(Slack)', mat: { none: '미공유', part: '소재 불완전…', ready: '소재 완료' }, matAuto: '소재 표시 지우기(자동으로)', matAsk: '부족한 것(없어도 됨)', matSave: '저장', lgTodo: '아직', lgRowFlow: '누를 때마다 다음으로', lgRowPrep: '진행 중', lgRowWarn: '주의・안 함', lgTraffic: '색은 신호등과 같은 뜻: <b class="tg">초록</b>＝가도 됨(사람이 확인한 예약)・<b class="ty">노랑</b>＝주의(진행 중・AI 예약)・<b class="ty">노랑 깜빡임</b>＝주의하며 진행(소재 완료. 예약하세요)・<b class="tr">빨강</b>＝멈춤(바로 고치기)・<b class="tr">빨강 깜빡임</b>＝조치 필요(당신이 해결할 문제가 있음. 마우스를 올리거나 누르면 이유)・<b class="tb">파랑</b>＝안내(게시 확인함)・회색＝신호 없음(예정 없음・게시 안 함)', lgSkip: '게시 안 함', lgOff: '예정 없음', lgOth: '다른 사람 담당(보라색 점선)',
     st: { tmp: '예약 완료(AI·사람 확인 대기)', ok: '예약 완료', todo: '아직', skip: '게시 안 함', off: '예정 없음' }, toDone: '예약 완료로 하기', toTodo: '아직으로 되돌리기', booked: '예약 완료', owner: '담당',
     noRight: '이 행을 바꿀 권한이 없습니다. 로그인한 담당자만 누를 수 있습니다.', roles: '역할과 권한',
     whoMode: '담당자 모드', whoOff: '끄기', vGen: '일반', vAdm: '관리',
@@ -508,6 +528,17 @@ const WIPS = [];  // イメージ確認中・テキスト確認中は使わな�
 const POSTS = ['done', 'miss'], PMARK = { done: '✓', miss: '!' };
 const postOf = (ch, r, date) => { const v = memos['post|' + slotKeyOf(ch, r, date)]; return POSTS.includes(v) ? v : ''; };
 // 要対応（2026-12-11 remitech「私が解決する場合は赤の点滅にして」）：memos「need|枠の鍵」に理由の文（空＝なし）。AI も入れてよい（理由はかならず書く）
+// 素材の状況（2026-12-17 remitech「スラックの状況を予約管理に適用する。点線空欄の丸は、まだスラックまたは私（アップロード係）に共有されていないこと。黄色の円は共有されているが、完全でなくアップロードが不可能なこと。点滅黄色は完全に素材が揃い、アップロードすれば良いこと」）
+// memos「mat|枠の鍵」＝ none（未共有）／ part（不完全。「part:足りないもの」）／ ready（そろった）。空＝なし（投稿管理の文・画像から自動：文＋画像＝そろい、文だけ＝不完全、なし＝未共有）
+const MATS = ['none', 'part', 'ready'];
+const matOf = (ch, r, date) => { const v = String(memos['mat|' + slotKeyOf(ch, r, date)] || ''), i = v.indexOf(':'), id = i < 0 ? v : v.slice(0, i); return MATS.includes(id) ? { id, note: i < 0 ? '' : v.slice(i + 1).trim() } : null; };
+// 仮チェックの確認先（2026-12-17 remitech「これも確認すべきものなので、前に仮チェックのリンク機能をいれればいい」）：memos「go|枠の鍵」＝URL（予約した投稿・Notion のページなど）。
+// 仮チェックの丸の右上に「↗」を出し、押すとそのページを開く（タスクのリプと同じ形）。丸は押すと今まで通り緑（確定）
+// 複数のリンクを持てる（同日 remitech「多分予約管理では複数のリンクが必要かもしれない」）：1行に1つ、「名前|URL」か URL だけ。1つなら ↗ で直接開き、2つ以上は ↗ の代わりに数を出して押すと一覧
+const GO_NAME = [[/notion\./, 'Notion'], [/slack\.com/, 'Slack'], [/(^|\.)x\.com|twitter\.com/, 'X'], [/instagram\.com/, 'Instagram'], [/facebook\.com|fb\.com/, 'Facebook'], [/tiktok\.com/, 'TikTok'], [/youtube\.com|youtu\.be/, 'YouTube'], [/typefully\.com/, 'Typefully'], [/business\.facebook\.com/, 'Meta']];
+const goName = (u) => { try { const h = new URL(u).hostname; return (GO_NAME.slice().reverse().find(([re]) => re.test(h)) || [0, h])[1]; } catch { return u; } };
+const goOf = (ch, r, date) => String(memos['go|' + slotKeyOf(ch, r, date)] || '').split('\n').map((l) => { const i = l.lastIndexOf('|https://'), u = (i < 0 ? l : l.slice(i + 1)).trim(); return /^https:\/\/\S+$/.test(u) ? { url: u, name: (i < 0 ? '' : l.slice(0, i).trim()) || goName(u) } : null; }).filter(Boolean);
+const rowOff = (ch, r, date) => R.rowOffOf ? R.rowOffOf(memos, ch, r, date) : null;
 const needOf = (ch, r, date) => { const v = memos['need|' + slotKeyOf(ch, r, date)]; return typeof v === 'string' ? v.trim() : ''; };
 // 担当者つき（2026-12-08 remitech「担当者のことも書かないとね」）：値は「img:スハ」。丸の色＝何を確認中か、丸の字＝担当者の頭文字
 const wipOf = (ch, r, date) => { const v = String(memos['wip|' + slotKeyOf(ch, r, date)] || ''), [id, who = ''] = v.split(':'); return WIPS.includes(id) ? { id, who } : null; };
@@ -582,19 +613,27 @@ function cellOf(c, r, ri, d, today) {
   const s = state(c.id, r, d), ow = ownerOf(c.id, r, d), mk = ownSet(c.id, r, d) ? esc([...tOwner(ow)][0] || '') : '';
   const ps = s !== 'off' ? postOf(c.id, r, d) : '';
   const np = !ps && s === 'todo' && noPlan(c.id, r, d), late = !ps && s === 'todo' && d < today && !np, rs = !ps && s === 'skip' ? reasonOf(c.id, r, d) : null, wp = !ps && s === 'todo' ? wipOf(c.id, r, d) : null;
-  const mdn = !ps && !late && !wp && s === 'todo' && madeOf(c.id, r, d);  // アップロード準備完了（旧名：制作完了。AI の仮チェックとは別。まだ予約していない枠だけ）
+  const mt = !ps && s === 'todo' ? matOf(c.id, r, d) : null;  // Slack の素材の状況（書いてあればそれが先、なければ投稿管理から自動）
+  const mdn = !ps && !late && !wp && s === 'todo' && (mt ? mt.id === 'ready' : madeOf(c.id, r, d));  // アップロード準備完了（旧名：制作完了。AI の仮チェックとは別。まだ予約していない枠だけ）
   // アップロード準備中（文はあるが画像がまだ）と企画なし（投稿管理にその日の文がない）も丸で見せる（2026-12-11 remitech「アップロード準備中と企画なしも追加したい」）
-  const prep = !ps && !late && !wp && !mdn && s === 'todo' && plannedOf(c.id, r, d), npc = np && !wp;
+  const prep = !ps && !late && !wp && !mdn && s === 'todo' && (mt ? mt.id === 'part' : plannedOf(c.id, r, d));
+  // 未共有（点線の空の丸）：書いてある none、投稿管理に企画なし、または何も分からない今日から先の枠（2026-12-17）。過ぎた枠は今まで通り赤
+  const npc = !wp && !mdn && !prep && !late && s === 'todo' && (mt ? mt.id === 'none' || d >= today : np || d >= today);
+  const off2 = s === 'off' ? (R.pauseOf && R.pauseOf(c.id, r, d)) || rowOff(c.id, r, d) : null;
   // 仮チェックの区別は管理者（オーナーでログイン）だけに見せる。ほかの人には予約済みと同じ ✓ で出す（2026-12-07 remitech指定）
   const shown = s === 'tmp' && !isOwner() ? 'ok' : s;
   const nd = s !== 'off' ? needOf(c.id, r, d) : '';
-  const title = (nd ? `${esc(T().need)}：${esc(nd)} ／ ` : '') + `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${ps ? T().posts[ps] : wp ? esc(wipText(wp)) : late ? T().late : mdn ? T().made : prep ? T().prep : np ? T().noPlan : s === 'off' && R.pauseOf && R.pauseOf(c.id, r, d) ? esc(lang === 'ko' ? R.pauseOf(c.id, r, d).ko : R.pauseOf(c.id, r, d).ja) : T().st[shown]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
-  const dot0 = ps ? `<button type="button" class="d post p-${ps}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().posts[ps]}">${PMARK[ps]}</button>` : rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${shown === 'ok' ? 'ok' : shown === 'tmp' ? 'tmp' : ''}${wp ? ' wip w-' + wp.id : ''}${mdn ? ' made' : ''}${prep ? ' prep' : ''}${npc ? ' np' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : shown === 'ok' ? T().toTodo : shown === 'tmp' ? T().st.tmp : wp ? esc(wipText(wp)) : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : wp ? wipMark(wp) : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
+  const title = (nd ? `${esc(T().need)}：${esc(nd)} ／ ` : '') + `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${ps ? T().posts[ps] : wp ? esc(wipText(wp)) : late ? T().late : mdn ? T().made : prep ? T().prep + (mt && mt.note ? '：' + esc(mt.note) : '') : npc ? T().noPlan : off2 ? esc(lang === 'ko' ? off2.ko : off2.ja) : T().st[shown]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}`;
+  const dot0 = ps ? `<button type="button" class="d post p-${ps}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().posts[ps]}">${PMARK[ps]}</button>` : rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${shown === 'ok' ? 'ok' : shown === 'tmp' ? 'tmp' : ''}${wp ? ' wip w-' + wp.id : ''}${mdn ? ' made' : ''}${prep ? ' prep' : ''}${npc ? ' np' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : shown === 'ok' ? T().toTodo : shown === 'tmp' ? T().st.tmp : wp ? esc(wipText(wp)) : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : wp ? wipMark(wp) : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}${off2 && off2.row ? ' ina' : ''}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
   // 要対応は、ほかの印より前に赤の点滅で出す（押すとメニューに理由）
   const dot = nd ? `<button type="button" class="d need" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${esc(T().need)}（${esc(nd)}）">!</button>` : dot0;
   // 押せない人（未ログイン・担当でない行・一般表示）には、同じ見た目の押せない印で出す（2026-12-07 remitech指定）
   const edit = assign ? isOwner() : canEdit(c.id, r);
-  return { s, ow, late, rs, title, dot: edit ? dot : dot.replace(/^<button type="button" /, '<i ').replace(/<\/button>$/, '</i>') };
+  const dot1 = edit ? dot : dot.replace(/^<button type="button" /, '<i ').replace(/<\/button>$/, '</i>');
+  const go = !nd && s === 'tmp' && isOwner() ? goOf(c.id, r, d) : [];
+  const goEl = go.length === 1 ? `<a class="go" href="${esc(go[0].url)}" target="_blank" rel="noopener" title="${esc(T().goTip + '：' + go[0].name)}" aria-label="${esc(T().goTip + '：' + go[0].name)}">↗</a>`
+    : go.length > 1 ? `<button type="button" class="gon" data-go="${esc(c.id)}" data-row="${ri}" data-date="${d}" title="${esc(T().goTip + '：' + go.map((g) => g.name).join('・'))}" aria-label="${esc(T().goTip)}（${go.length}）">${go.length}</button>` : '';
+  return { s, ow, late, rs, title, dot: goEl ? `<span class="gow">${dot1}${goEl}</span>` : dot1 };
 }
 
 function render(scroll) {
@@ -614,22 +653,22 @@ function render(scroll) {
         drawn.set(`t|${c.id}|${ri}|${d}`, x.dot + '\n' + x.title);
         return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}" data-k="t|${c.id}|${ri}|${d}">${x.dot}</td>`; }).join('');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
-      const pz = R.pauseOf ? R.pauseOf(c.id, r) : null, pzt = pz ? `<span class="tag pz">${esc(lang === 'ko' ? pz.ko : pz.ja)}</span>` : '';
+      const pz = (R.pauseOf ? R.pauseOf(c.id, r) : null) || rowOff(c.id, r), pzt = (pz ? `<span class="tag pz">${esc(lang === 'ko' ? pz.ko : pz.ja)}</span>` : '') + inaBtn(c, r, ri);
       const nm = nameOf(c.id, r);
       const label = `<span class="rn">${pfIcons(r)}${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}${pzt}</span><span class="rt">${timeHtml(r)}</span>${tv ? `<span class="rto">${toHtml(c, r)}</span>` : ''}`;
       const tip = T().tip[c.id + '|' + tw(r.label)];
       return `<th class="rowh${tv ? ' tv' : ''}" scope="row"${tip ? ` title="${esc(tip)}"` : ''}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
     });
     const head = `<th class="pjh" rowspan="${rows.length}" scope="rowgroup" style="--c:${esc(c.color || '#5b7bb0')}" title="${esc(c.name)}"><b>${esc(c.name.length > 8 ? c.id.toUpperCase() : c.name)}</b></th>`;  // 予約済みの数（N/M）は出さない（2026-12-07 remitech指定）
-    html += body.map((b, i) => `<tr style="--c:${esc(c.color || '#5b7bb0')}"${i === body.length - 1 ? ' class="last"' : ''}>` + (i ? '' : head) + b).join('');
+    html += body.map((b, i) => `<tr style="--c:${esc(c.color || '#5b7bb0')}"${i === body.length - 1 || rowOff(c.id, rows[i]) ? ` class="${[i === body.length - 1 ? 'last' : '', rowOff(c.id, rows[i]) ? 'inact' : ''].join(' ').trim()}"` : ''}>` + (i ? '' : head) + b).join('');
   }
   $('tbl').innerHTML = html + '</tbody>';
   { const tbd = chans.some((c) => (!only || c.id === only) && rowsOf(c.id).some(isTbd)); $('tbdNote').hidden = !tbd; $('tbdNote').innerHTML = tbd ? `<span class="ast">*</span>${esc(T().tbd)}` : ''; }
   // 担当者モードと仮チェックの凡例は管理者（オーナーでログイン）だけ（2026-12-07 remitech指定）
   if (!isOwner() && assign) { assign = false; document.body.classList.remove('assign'); $('whoSel').value = ''; $('whoWrap').classList.remove('on'); say(''); }
-  $('whoWrap').hidden = !isOwner(); $('lgTmpItem').hidden = !isOwner();
+  $('whoWrap').hidden = !isOwner(); $('lgTmpItem').hidden = !isOwner(); $('lgRowPrepRow').hidden = !isOwner() && !$('lgWips').innerHTML;
   // 色の意味（2026-12-11 remitech）：緑＝予約完了（人間確認）、黄＝予約完了（AI）、黄色点滅＝アップロード準備完了。黄の区別が見える管理者には「人が確認」と書く
-  $('lgMadeItem').hidden = $('lgPrepItem').hidden = $('lgNpItem').hidden = !Object.keys(docs).length;
+  // 素材の印（2026-12-17）はログインなしでも出る（/book の memos「mat|…」）ので、凡例はいつも出す
   { const b = document.querySelector('#legend [data-t="lgOk"]'); if (b) b.textContent = isOwner() ? T().lgOkH : T().lgOk; }
   $('viewMode').hidden = !realOwner(); $('rolesLink').hidden = !isOwner(); $('langSw').hidden = adminView(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
   sideInfo(dates, only, today);
@@ -675,8 +714,9 @@ async function pull() {
   try { const r = await fetch(BOOK, { cache: 'no-store' }); if (r.ok) bk = await r.json(); } catch {}
   if (!bk) return;
   if (s !== wseq || inflight) { pullSoon(1500); return; }
+  const ro = (m) => JSON.stringify(Object.keys(m).filter((k) => k.startsWith('rowoff|')).sort().map((k) => k + '=' + m[k])), roB = ro(memos);  // 行の非アクティブが変わったら行の見出しも描き直す
   slots = bk.slots || {}; memos = bk.memos || {};
-  if (!hubOk) { hubOk = true; render(false); } else patch();
+  if (!hubOk || roB !== ro(memos)) { hubOk = true; render(false); } else patch();
 }
 const WS_URL = BOOK.replace(/^http/, 'ws').replace(/\/book$/, '/ws');
 let ws = null, wsUp = false, wsTry = 0, wsT = 0, wsPing = 0;
@@ -712,13 +752,14 @@ function renderDay() {
   let body = '', plan = 0, ok = 0;
   for (const c of chans) {
     if (only && c.id !== only) continue;
-    const rows = rowsOf(c.id).map((r, ri) => ({ r, ri, xs: days.map((d) => cellOf(c, r, ri, d, today)) })).filter((o) => o.xs.some((x) => x.s !== 'off'));
+    const rows = rowsOf(c.id).map((r, ri) => ({ r, ri, xs: days.map((d) => cellOf(c, r, ri, d, today)) })).filter((o) => o.xs.some((x) => x.s !== 'off') || (canIna(c.id, o.r) && rowOff(c.id, o.r)));  // 非アクティブの行も、戻せる人には出す
     if (!rows.length) continue;
     let po = 0, pp = 0;
     const tr = rows.map(({ r, ri, xs }) => {
       const nm = nameOf(c.id, r);
       xs.forEach((x) => { if (x.s !== 'off' && x.s !== 'skip') { pp++; if (x.s !== 'todo') po++; } });
-      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"><th scope="row">${pfIcons(r)}${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}<span class="wt">${tv ? toHtml(c, r) : ''}<span>${timeHtml(r)}</span></span></th>` +
+      const ro = rowOff(c.id, r);
+      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"${ro ? ' class="inact"' : ''}><th scope="row">${pfIcons(r)}${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}${ro ? `<span class="tag pz">${esc(lang === 'ko' ? ro.ko : ro.ja)}</span>` : ''}${inaBtn(c, r, ri)}<span class="wt">${tv ? toHtml(c, r) : ''}<span>${timeHtml(r)}</span></span></th>` +
         xs.map((x, i) => { drawn.set(`w|${c.id}|${ri}|${days[i]}`, x.dot + '\n' + x.title); return `<td class="${days[i] === today ? 'today' : ''}${days[i] < today ? ' past' : ''}" title="${x.title}" data-k="w|${c.id}|${ri}|${days[i]}">${x.dot}</td>`; }).join('') + '</tr>';
     }).join('');
     plan += pp; ok += po;
@@ -910,10 +951,12 @@ function openSkip(btn) {
   menuFor = { ch, date, row: btn.dataset.row };
   const st = state(ch, r, date), cur = st === 'skip' ? reasonOf(ch, r, date) : null, wp = st === 'todo' ? wipOf(ch, r, date) : null, ps = postOf(ch, r, date), m = $('skipmenu');
   // 仮チェックの選択肢（2026-12-08 remitech「ダブルチェックで仮チェック選択肢を追加しよ」）：オーナーのログインのまま AI が作業しても、確定ではなく仮チェックを入れられる
-  const nd = needOf(ch, r, date);
+  const nd = needOf(ch, r, date), mt0 = st === 'todo' ? matOf(ch, r, date) : null;
   m.innerHTML = `<p>${esc(T().skipHead(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r)))}</p>` +
     (nd ? `<p class="needwhy">! ${esc(T().need)}：${esc(nd)}</p>` : '') +
     `<button type="button" role="menuitem" data-r="need"><i class="d need">!</i>${esc(nd ? T().needEdit : T().needPick)}</button><hr>` +
+    (st === 'todo' ? `<p>${esc(T().matHead)}${mt0 && mt0.note ? '：' + esc(mt0.note) : ''}</p>` + MATS.map((id) => `<button type="button" role="menuitemradio" aria-checked="${!!mt0 && mt0.id === id}" data-r="m:${id}"><i class="d ${id === 'none' ? 'np' : id === 'part' ? 'prep' : 'made'}"></i>${esc(T().mat[id])}</button>`).join('') +
+      (mt0 ? `<button type="button" role="menuitem" data-r="m:"><i class="d"></i>${esc(T().matAuto)}</button>` : '') + '<hr>' : '') +
     `<button type="button" role="menuitemradio" aria-checked="${st === 'tmp'}" data-r="tmp"><i class="d tmp">✓</i>${esc(T().tmpPick)}</button>` +
     WIPS.map((id) => `<div class="wrow"><button type="button" role="menuitemradio" aria-checked="${!!wp && wp.id === id && !wp.who}" data-r="w:${id}"><i class="d wip w-${id}">${T().wmark[id]}</i>${esc(T().wips[id])}</button>` +
       PEOPLE.map((n) => `<button type="button" class="who${wp && wp.id === id && wp.who === n ? ' on' : ''}" role="menuitemradio" aria-checked="${!!wp && wp.id === id && wp.who === n}" data-r="w:${id}:${esc(n)}" aria-label="${esc(T().wips[id] + ' / ' + tOwner(n))}">${esc(tOwner(n))}</button>`).join('') + '</div>').join('') + '<hr>' +
@@ -934,6 +977,8 @@ $('skipmenu').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-r]'); if (!b || !menuFor) return;
   let v = b.dataset.r;
   if (v === 'need') { needForm(); return; }
+  if (v === 'm:part') { matForm(); return; }
+  if (v.startsWith('m:') || v === 'mat:save') { const f = menuFor, t = v === 'mat:save' ? 'part' + (($('matIn').value || '').trim() ? ':' + $('matIn').value.trim().slice(0, 60) : '') : v.slice(2); closeSkip(); setMat(f, t); return; }
   if (v === 'need:save' || v === 'need:clear') { const f = menuFor, t = v === 'need:save' ? ($('needIn').value || '').trim() : ''; if (v === 'need:save' && !t) { $('needIn').focus(); return; } closeSkip(); setNeed(f, t); return; }
   { const f = menuFor, r = rowsOf(f.ch)[+f.row], st = r && state(f.ch, r, f.date);
     if (v.startsWith('p:') || (v === '' && r && postOf(f.ch, r, f.date))) { closeSkip(); setPost(f, v.slice(2)); return; }
@@ -964,6 +1009,73 @@ async function setNeed(f, t) {
   if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; render(false); say(errText(err)); return; }
   toast();
 }
+// 素材が不完全のとき、足りないものを書く小さな欄（書かなくてもよい）
+function matForm() {
+  const f = menuFor, r = f && rowsOf(f.ch)[+f.row]; if (!r) return;
+  const cur = matOf(f.ch, r, f.date), m = $('skipmenu');
+  m.innerHTML = `<p>${esc(T().skipHead(`${+f.date.slice(5, 7)}/${+f.date.slice(8)}`, nameText(f.ch, r)))}</p><div class="needf matf"><label for="matIn">${esc(T().matAsk)}</label>` +
+    `<input id="matIn" maxlength="60" value="${esc(cur && cur.id === 'part' ? cur.note : '')}" autocomplete="off"><div><button type="button" class="go" data-r="mat:save">${esc(T().matSave)}</button></div></div>`;
+  const i = $('matIn'); i.focus(); i.select();
+  i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); m.querySelector('[data-r="mat:save"]').click(); } });
+}
+// 素材の状況を書く（t：none／part／part:足りないもの／ready、空＝外して自動に戻す）。予約の記録（slots）は変えない
+async function setMat(f, t) {
+  const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];
+  if (!r) return;
+  if (!canEdit(ch, r)) { say(T().noRight); return; }
+  const k = 'mat|' + slotKeyOf(ch, r, date), before = memos[k], v = String(t || '').trim().slice(0, 80);
+  if ((before || '') === v) return;
+  memos[k] = v; patch();
+  const err = await postMemo(k, v);
+  if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; patch(); say(errText(err)); return; }
+  toast();
+}
+// AI 用（2026-12-17）：boardMat('hiyoko', '2026-12-18', 行の番号, 'part:動画なし')。'none'／'part'／'ready'、'' で外す。行の番号は丸の data-row
+window.boardMat = (ch, date, row, v) => setMat({ ch, date, row: String(row) }, v);
+// AI 用（2026-12-17）：仮チェックの確認先。boardGo('nacha', '2026-12-18', 行の番号, ['https://…', 'Notion|https://…'])（1つなら文字でも）。[] か '' で外す。予約の記録は変えない
+window.boardGo = async (ch, date, row, urls) => {
+  const r = rowsOf(ch)[+row]; if (!r) return 'row'; if (!canEdit(ch, r)) return 'scope';
+  const list = (Array.isArray(urls) ? urls : String(urls || '').split('\n')).map((x) => String(x || '').trim()).filter((x) => /(^|\|)https:\/\/\S+$/.test(x));
+  const k = 'go|' + slotKeyOf(ch, r, date), v = list.join('\n').slice(0, 1900);
+  const before = memos[k]; memos[k] = v; patch();
+  const err = await postMemo(k, v); if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; patch(); }
+  return err || 'ok';
+};
+// 行の非アクティブ（2026-12-17 remitech「行の非アクティブ化する機能を追加。灰色とかそれらしきデザにしてわかりやすくする」）：管理の画面で、行の名前の右の ⏻ を押すと切り替え。
+// 非アクティブにすると今日から先のまだの枠は灰色（予定なし）、行は灰色の斜線と「非アクティブ」の札。戻すと期間が閉じる（その間の枠は灰色のまま残る）
+function canIna(ch, r) { return adminView() && isOwner() && canEdit(ch, r); }
+function inaBtn(c, r, ri) {
+  if (!canIna(c.id, r)) return '';
+  const on = !!rowOff(c.id, r), t = on ? T().inaOff : T().inaOn;
+  return `<button type="button" class="inab${on ? ' on' : ''}" data-ina="${esc(c.id)}" data-row="${ri}" title="${esc(t)}" aria-label="${esc(t)}" aria-pressed="${on}">⏻</button>`;
+}
+async function setRowOff(ch, ri, on) {
+  const r = rowsOf(ch)[+ri]; if (!r || !canIna(ch, r)) { say(T().noRight); return; }
+  const k = R.rowKeyOf(ch, r), before = memos[k], today = localDate(new Date());
+  const gs = R.rowOffRanges(memos, ch, r).filter((g) => !(g.from === today && !g.to && !on));  // 今日つけてすぐ戻したときは期間ごと消す
+  const list = on ? (rowOff(ch, r) ? gs : gs.concat({ from: today, to: '' })) : gs.map((g) => (g.to ? g : { from: g.from, to: today }));
+  const v = list.map((g) => g.from + (g.to ? '~' + g.to : '')).join(',');
+  if ((before || '') === v) return;
+  memos[k] = v; render(false);
+  const err = await postMemo(k, v);
+  if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; render(false); say(errText(err)); return; }
+  toast();
+}
+// 確認先が2つ以上のとき：数の丸を押すと一覧（押すとそのページ）
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button.gon'); if (!b) return; e.preventDefault(); e.stopPropagation();
+  const ch = b.dataset.go, date = b.dataset.date, r = rowsOf(ch)[+b.dataset.row]; if (!r) return;
+  const m = $('skipmenu'); menuFor = { ch, date, row: b.dataset.row, go: true };
+  m.innerHTML = `<p>${esc(T().skipHead(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r)))}：${esc(T().goTip)}</p>` + goOf(ch, r, date).map((g) => `<a class="goi" href="${esc(g.url)}" target="_blank" rel="noopener" role="menuitem">↗ ${esc(g.name)}</a>`).join('');
+  m.hidden = false;
+  const bb = b.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(12, Math.min(innerWidth - w - 12, bb.left + bb.width / 2 - w / 2)) + 'px';
+  m.style.top = (bb.bottom + 6 + h < innerHeight ? bb.bottom + 6 : Math.max(12, bb.top - h - 6)) + 'px';
+  m.querySelector('a')?.focus();
+}, true);
+$('skipmenu').addEventListener('click', (e) => { if (e.target.closest('a.goi')) setTimeout(closeSkip, 0); });
+document.addEventListener('click', (e) => { const b = e.target.closest('button.inab'); if (!b) return; e.preventDefault(); e.stopPropagation(); setRowOff(b.dataset.ina, b.dataset.row, !b.classList.contains('on')); });
+window.boardRowOff = (ch, row, on) => setRowOff(ch, String(row), on !== false);
 // AI 用（2026-12-11）：Chrome のコンソールから boardNeed('nacha', '2026-12-13', 行の番号, '理由') で付け、理由を '' にすると外す。行の番号は丸の data-row
 window.boardNeed = (ch, date, row, reason) => setNeed({ ch, date, row: String(row) }, reason);
 // 「投稿しない」を書く：枠（slots）に skip（予約完了は外す）、理由は memos「skip|枠の鍵」。v が空ならまだに戻す
@@ -1091,7 +1203,7 @@ $('mNow').addEventListener('click', () => { $('month').value = localDate(new Dat
 
 // 見るのはログインなし。右上は、ログインしていれば名前のメニュー
 // ログインが分かったら、自分の役割（担当のアカウント）を読み、端末にだけある印をハブへ写す
-document.addEventListener('tri-user', (e) => { renderWho(e.detail); synced = false; meP = loadMe(); meP.then(() => { if (chans.length) { render(false); syncLocal(); } }); Promise.all([meP, new Promise((ok) => { const w = () => (chans.length ? ok() : setTimeout(w, 200)); w(); })]).then(loadMade).then(() => { $('lgMadeItem').hidden = $('lgPrepItem').hidden = $('lgNpItem').hidden = !Object.keys(docs).length; patch(); }); });
+document.addEventListener('tri-user', (e) => { renderWho(e.detail); synced = false; meP = loadMe(); meP.then(() => { if (chans.length) { render(false); syncLocal(); } }); Promise.all([meP, new Promise((ok) => { const w = () => (chans.length ? ok() : setTimeout(w, 200)); w(); })]).then(loadMade).then(() => { patch(); }); });
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 document.querySelectorAll('#viewMode button').forEach((b) => b.addEventListener('click', () => {
   general = b.dataset.view === 'gen'; try { localStorage.setItem('board-view', general ? 'gen' : 'adm'); } catch {}

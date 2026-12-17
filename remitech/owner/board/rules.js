@@ -20,6 +20,13 @@ export const OWNER = { 'nacha|IG 動画': 'ウニョン' };
 // キーは「チャンネル|SNS」。from 以降のまだの枠は予定なし（灰色）にして、赤・やり残しに数えない。予約済みなど、すでにある記録はそのまま出す
 export const PAUSE = { 'nacha|FB': { from: '2026-12-10', ja: '運用一時中止', ko: '운영 일시 중지' } };
 export const pauseOf = (ch, r, date) => { const p = PAUSE[ch + '|' + (r.platforms || ['X'])[0]]; return p && (!date || date >= p.from) ? p : null; };
+// 行の非アクティブ（2026-12-17 remitech「行の非アクティブ化する機能を追加。灰色とかそれらしきデザにしてわかりやすくする」）：予約管理の画面（オーナー）で行ごとに切り替える。
+// 記録はハブの /book の memos「rowoff|チャンネル|SNS|時刻」（Worker 変更なし）。値は期間のならび「開始日~終了日,開始日」（終了日はその日から戻る。終わりのないものが今の非アクティブ）。
+// 期間の中のまだの枠は運用一時中止（PAUSE）と同じく予定なし（灰色）。すでにある記録はそのまま。PAUSE は rules.js に書く SNS ごとの決まり、こちらは画面から行ごと
+export const rowKeyOf = (ch, r) => `rowoff|${ch}|${(r.platforms || ['X'])[0]}|${r.time}`;
+export const rowOffRanges = (memos, ch, r) => String((memos || {})[rowKeyOf(ch, r)] || '').split(',').map((x) => x.split('~')).filter((x) => /^\d{4}-\d\d-\d\d$/.test(x[0])).map(([from, to]) => ({ from, to: /^\d{4}-\d\d-\d\d$/.test(to || '') ? to : '' }));
+// date なし＝今（終わりのない期間がある）。date あり＝その日が期間の中
+export const rowOffOf = (memos, ch, r, date) => { const g = rowOffRanges(memos, ch, r).find((x) => (date ? date >= x.from && (!x.to || date < x.to) : !x.to)); return g ? { from: g.from, ja: '非アクティブ', ko: '비활성', row: true } : null; };
 // 枠の鍵「チャンネル|日付|SNS|時刻」
 export const slotKeyOf = (ch, r, date) => `${ch}|${date}|${(r.platforms || ['X'])[0]}|${timeOn(ch, r, date)}`;
 // 投稿時間を変えた行：変える前の日は、前の時刻の印を読む（過去の印が「まだ」に見えないように）（2026-12-01）
@@ -60,7 +67,7 @@ export function stateIn({ slots, memos, local, yuyu }, ch, r, date, opt) {
     const pf = pfs[0], p = pf === 'IGS' ? local['IG|' + date] : null;
     if (p && (p.st === 'booked' || p.st === 'done' || (pf === 'IGS' && p.story))) return 'ok';
   }
-  return pauseOf(ch, r, date) ? 'off' : 'todo';  // 運用一時中止のまだの枠は予定なし
+  return pauseOf(ch, r, date) || rowOffOf(memos, ch, r, date) ? 'off' : 'todo';  // 運用一時中止・非アクティブの行のまだの枠は予定なし
 }
 // 行の名前をそろえる（2026-12-05 remitech指定）：SNS名（太字）＋種類（細字）。種類は 投稿・スレッド・フィード・ストーリー・動画 など。ハブのデータ（label）は変えず、表示だけ
 export const PF_NAME = { X: 'X', IG: 'IG', IGS: 'IG', FB: 'FB', TT: 'TikTok', YT: 'YouTube', TG: 'Telegram' };
