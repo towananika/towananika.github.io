@@ -658,7 +658,8 @@ function render(scroll) {
         drawn.set(`t|${c.id}|${ri}|${d}`, x.dot + '\n' + x.title);
         return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}" data-k="t|${c.id}|${ri}|${d}">${x.dot}</td>`; }).join('');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
-      const pz = (R.pauseOf ? R.pauseOf(c.id, r) : null) || rowOff(c.id, r), pzt = (pz ? `<span class="tag pz">${esc(lang === 'ko' ? pz.ko : pz.ja)}</span>` : '');
+      // 非アクティブの行は灰色の見た目だけで、文字の札は出さない（2026-12-17 remitech「非アクティブにするとき、非アクティブの文字不要」）。運用一時中止（rules.js PAUSE）は札を出す
+      const pz = R.pauseOf ? R.pauseOf(c.id, r) : null, pzt = (pz ? `<span class="tag pz">${esc(lang === 'ko' ? pz.ko : pz.ja)}</span>` : '');
       const nm = nameOf(c.id, r);
       const label = `<span class="rn">${pfIcons(r)}${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}${pzt}</span><span class="rt">${timeHtml(r)}</span>${tv ? `<span class="rto">${toHtml(c, r)}</span>` : ''}`;
       const tip = T().tip[c.id + '|' + tw(r.label)];
