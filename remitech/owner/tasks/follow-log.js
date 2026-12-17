@@ -1,8 +1,10 @@
-// フォロー作業・フォロー分析・フォロー記録（2026-12-11 remitech「フォロー作業タブを追加」、2026-12-14「フォロー作業もおなじく作業・分析・記録に分けて記録は生成編集削除」）
+// フォロー管理・フォロー点検・フォロー分析・フォロー記録（2026-12-11 remitech「フォロー作業タブを追加」、2026-12-14「フォロー作業もおなじく作業・分析・記録に分けて記録は生成編集削除」、
+// 2026-12-17「フォローに関する作業をフォロー管理と名前を変更」。点検（30日・180日）と7日後の確認は follow-check.js）
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
 import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results } from './like-log.js?v=5';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_PER_DAY, FIRST_DAYS, RECENT_DAYS, NEXT_DAYS } from './follow-check.js?v=1';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -39,6 +41,7 @@ window.followLog = { add, counts, PER_DAY, CHECK_DAYS };
 // ---- データ読み込み ----
 let CACHE = null, ANA_FILTER = 'all', LOG_FILTER = 'all', LOG_STATE = 'all', busy = false;
 document.addEventListener('likelog-changed', () => { CACHE = null; });
+document.addEventListener('fcheck-changed', () => { CACHE = null; });
 
 async function loadAll() {
   const m = kstDay().slice(0, 7), months = [m, prevMonth(m)], docs = [];
@@ -51,6 +54,8 @@ async function loadAll() {
     for (const n of names) docs.push([p, await getDoc(p, n.slice(6))]);
   }));
   docs.kpi = kpi; docs.ch = ch;
+  docs.regs = await loadRegs();
+  if (await syncBack(docs, docs.regs)) docs.regs = await loadRegs();
   return docs;
 }
 function accounts(docs) {
@@ -81,17 +86,19 @@ function flatFol(docs) {
 // ---- 1. フォロー作業画面 ----
 function renderWork(el, docs) {
   const items = flatFol(docs), today = kstDay();
-  const accs = accounts(docs), asOfs = new Set();
+  const accs = accounts(docs), asOfs = new Set(), todo = [];
   const rows = accs.map((a) => {
     const c = lastCount(docs, a.p, a.ch), mine = items.filter((x) => x.p === a.p && x.ch === a.ch), st = calcStats(mine);
-    const todayN = mine.filter((x) => x.date === today).length;
+    const todayN = mine.filter((x) => x.date === today).length, sm = summarize(docs, docs.regs, a.p, a.ch);
+    const fbTxt = sm.fbToday >= FB_PER_DAY ? `<b class="warn" title="${tr('今日のフォローバックはここまで', '오늘 맞팔로우는 여기까지')}">${sm.fbToday}<small>/${FB_PER_DAY}</small></b>` : `${sm.fbToday}<small>/${FB_PER_DAY}</small>`;
+    todo.push({ a, sm });
     const room = c && typeof c.following === 'number' ? c.followers - c.following - 1 : null;
     const warn = room !== null && room < PER_DAY;
     const roomTxt = room === null ? '<small>—</small>' : warn ? `<b class="warn" title="${tr('フォロワー＞フォローを保つため、解除を先に', '팔로워>팔로우를 지키려면 언팔로우 먼저')}">${room < 0 ? 0 : room}${tr('人', '명')} ⚠</b>` : `<b>${room}</b>${tr('人', '명')}`;
     if (c) { asOfs.add(c.date); if (c.fdate) asOfs.add(c.fdate); }
-    return `<tr><th scope="row">${esc(chName(a.p, a.ch))}</th><td>${nf(c?.followers)}</td><td>${nf(c?.following)}</td><td>${roomTxt}</td><td>${todayN}<small>/${a.add || PER_DAY}</small></td><td>${rate(st.fb, st.chk)}</td></tr>`;
+    return `<tr><th scope="row">${esc(chName(a.p, a.ch))}</th><td>${nf(c?.followers)}</td><td>${nf(c?.following)}</td><td>${roomTxt}</td><td>${todayN}<small>/${a.add || PER_DAY}</small></td><td>${fbTxt}</td><td>${rate(st.fb, st.chk)}</td></tr>`;
   }).join('');
-  const tAcc = accs.length ? `<h3>${tr('アカウント', '계정')}</h3><div class="card tbl"><table><thead><tr><th>SNS</th><th>${tr('フォロワー', '팔로워')}</th><th>${tr('フォロー', '팔로우')}</th><th title="${tr('フォロワー＞フォローを保ったまま、あと何人フォローできるか', '팔로워>팔로우를 지키면서 몇 명 더 팔로우할 수 있는지')}"><span class="tl">${tr('あとフォローできる', '더 팔로우 가능')}</span><span class="ts">${tr('あと', '여유')}</span></th><th><span class="tl">${tr('今日のフォロー', '오늘 팔로우')}</span><span class="ts">${tr('今日', '오늘')}</span></th><th><span class="tl">${tr('フォローバック率', '맞팔로우율')}</span><span class="ts">${tr('返し率', '맞팔율')}</span></th></tr></thead><tbody>${rows}</tbody></table>` +
+  const tAcc = accs.length ? `<h3>${tr('アカウント', '계정')}</h3><div class="card tbl"><table><thead><tr><th>SNS</th><th>${tr('フォロワー', '팔로워')}</th><th>${tr('フォロー', '팔로우')}</th><th title="${tr('フォロワー＞フォローを保ったまま、あと何人フォローできるか', '팔로워>팔로우를 지키면서 몇 명 더 팔로우할 수 있는지')}"><span class="tl">${tr('あとフォローできる', '더 팔로우 가능')}</span><span class="ts">${tr('あと', '여유')}</span></th><th><span class="tl">${tr('今日フォロー', '오늘 팔로우')}</span><span class="ts">${tr('今日', '오늘')}</span></th><th title="${tr('今日のフォローバック（1アカウント1日10人まで）', '오늘 맞팔로우(계정당 하루 10명까지)')}"><span class="tl">${tr('今日フォロバ', '오늘 맞팔')}</span><span class="ts">${tr('フォロバ', '맞팔')}</span></th><th title="${tr('フォローバック率', '맞팔로우율')}"><span class="tl">${tr('フォロバ率', '맞팔률')}</span><span class="ts">${tr('返し率', '맞팔율')}</span></th></tr></thead><tbody>${rows}</tbody></table>` +
     `<p class="foot">${asOfs.size ? tr(`数は ${[...asOfs].sort().map(md).join('・')} 時点。`, `숫자는 ${[...asOfs].sort().map(md).join('・')} 기준. `) : ''}${tr('運用アカウントはいつも フォロワー＞フォロー。「あとフォローできる」が1日の人数より少ないときは ⚠（フォロー解除を先に、追加を減らす）。', '운영 계정은 항상 팔로워>팔로우. "더 팔로우 가능"이 하루 인원보다 적으면 ⚠(언팔로우 먼저, 추가는 줄이기).')}</p></div>` : '';
 
   const cntBtn = `<div class="logbar"><button type="button" class="logbtn" data-act="toggle-cnt">${tr('フォロワー・フォロー数を記録する', '팔로워·팔로우 수 기록하기')}</button></div>` +
@@ -104,15 +111,27 @@ function renderWork(el, docs) {
     `<label>${tr('フォロー数', '팔로우 수')}<input type="number" name="following" min="0" required></label>` +
     `</div><div class="acts"><button type="submit" class="logbtn pri">${tr('保存する', '저장하기')}</button><button type="button" class="logbtn" data-act="cancel-cnt">${tr('閉じる', '닫기')}</button><span class="logmsg" data-msg></span></div></form></div>`;
 
+  const T = { wait7: 0, unf: 0, cand: 0, due: 0, watch: 0 };
+  for (const { sm } of todo) for (const k of Object.keys(T)) T[k] += sm[k];
+  const tItem = (k, n, ja, ko) => `<li${n ? ' class="on"' : ''}><a href="#follow-check" data-fcgo="${k}"><b>${n}</b>${tr('人', '명')}</a> ${tr(ja, ko)}</li>`;
+  const tTodo = todo.length ? `<h3>${tr('フォロー管理でやること', '팔로우 관리 할 일')}</h3><div class="card"><ul class="fctodo">` +
+    tItem('wait7', T.wait7, `先にフォローして${CHECK_DAYS}日たった相手：フォローを返したか確認`, `먼저 팔로우하고 ${CHECK_DAYS}일 지난 상대: 맞팔했는지 확인`) +
+    tItem('unf', T.unf, `${CHECK_DAYS}日たっても返さなかった相手：解除する`, `${CHECK_DAYS}일 지나도 맞팔하지 않은 상대: 언팔로우`) +
+    tItem('due', T.due, '点検の日が来た相手：最近の投稿を見る', '점검일이 된 상대: 최근 게시물 보기') +
+    tItem('cand', T.cand, '非アクティブ（点検で投稿も変動もなかった）：解除する', '비활성(점검에서 게시물도 변동도 없음): 언팔로우') +
+    `</ul><p class="foot">${tr(`見守り中 ${T.watch}人。`, `지켜보는 중 ${T.watch}명. `)}<a href="#follow-check">→ ${tr('フォロー点検を開く', '팔로우 점검 열기')}</a></p></div>` : '';
+
   const rules = `<h3>${tr('やり方（決まり）', '방법(규칙)')}</h3><div class="card"><ul class="rules">` +
     `<li>${tr(`<b>フォロー追加</b>：1アカウント1日<b>${PER_DAY}人</b>（12/12から）。時間は決めない。フォローする相手には先にいいね。`, `<b>팔로우 추가</b>: 계정당 하루 <b>${PER_DAY}명</b>(12/12부터). 시간은 정하지 않는다. 팔로우할 상대에게는 먼저 좋아요.`)}</li>` +
-    `<li>${tr('<b>フォローバック</b>：お知らせ（通知）に出ている人は全員、すぐにフォローバック。X は通知の返信・メンションにもいいね。', '<b>맞팔로우</b>: 알림에 뜬 사람은 모두 바로 맞팔로우. X는 알림의 답글·멘션에도 좋아요.')}</li>` +
-    `<li>${tr('<b>フォロー解除</b>：すぐしてよい。フォローを返さない人から（古い順）。大量の解除・追加は注意。', '<b>언팔로우</b>: 바로 해도 된다. 맞팔로우 안 하는 사람부터(오래된 순). 대량 언팔로우·추가는 주의.')}</li>` +
+    `<li>${tr(`<b>フォローバック</b>：お知らせ（通知）に出ている人を、1アカウント1日<b>${FB_PER_DAY}人まで</b>。待たずにすぐやってよい。フォローバックした人はフォロー管理に入れる。X は通知の返信・メンションにもいいね（いいね作業の件数には入れない）。`, `<b>맞팔로우</b>: 알림에 뜬 사람을 계정당 하루 <b>${FB_PER_DAY}명까지</b>. 기다리지 않고 바로 해도 된다. 맞팔로우한 사람은 팔로우 관리에 넣는다. X는 알림의 답글·멘션에도 좋아요(좋아요 작업 횟수에는 넣지 않음).`)}</li>` +
+    `<li>${tr(`<b>先にフォローした相手</b>：${CHECK_DAYS}日後にフォローを返したか見る。返した → フォロー管理へ。返さない → 解除する。`, `<b>먼저 팔로우한 상대</b>: ${CHECK_DAYS}일 후 맞팔했는지 본다. 맞팔함 → 팔로우 관리로. 안 함 → 언팔로우.`)}</li>` +
+    `<li>${tr(`<b>フォロー管理の点検</b>：入ってから${FIRST_DAYS}日で、最近${RECENT_DAYS}日に投稿したかを見る。投稿がある、または投稿数が変わった（削除で減った等）→ ${NEXT_DAYS}日延長して、${NEXT_DAYS}日後にまた同じ点検。どちらもない → 非アクティブなので解除する。`, `<b>팔로우 관리 점검</b>: 들어온 지 ${FIRST_DAYS}일에 최근 ${RECENT_DAYS}일 안에 게시물을 올렸는지 본다. 게시물이 있거나 게시물 수가 바뀜(삭제로 줄어듦 등) → ${NEXT_DAYS}일 연장, ${NEXT_DAYS}일 후 다시 같은 점검. 둘 다 없음 → 비활성이므로 언팔로우.`)}</li>` +
+    `<li>${tr('<b>フォロー解除</b>：すぐしてよい。大量の解除・追加は注意。', '<b>언팔로우</b>: 바로 해도 된다. 대량 언팔로우·추가는 주의.')}</li>` +
     `<li>${tr('済みのボタンは「ダッシュボード」と「いいね作業」の人アイコン（フォロー−・＋）。', '완료 버튼은 "대시보드"와 "좋아요 작업"의 사람 아이콘(팔로우−·＋).')}</li></ul></div>`;
 
-  const links = `<p class="foot"><a href="#follow-analysis">→ ${tr('フォロー分析を見る', '팔로우 분석 보기')}</a>　<a href="#follow-log">→ ${tr('フォロー記録（追加・編集・削除）を見る', '팔로우 기록(추가·편집·삭제) 보기')}</a></p>`;
+  const links = `<p class="foot"><a href="#follow-check">→ ${tr('フォロー点検を見る', '팔로우 점검 보기')}</a>　<a href="#follow-analysis">→ ${tr('フォロー分析を見る', '팔로우 분석 보기')}</a>　<a href="#follow-log">→ ${tr('フォロー記録（追加・編集・削除）を見る', '팔로우 기록(추가·편집·삭제) 보기')}</a></p>`;
 
-  el.innerHTML = tAcc + cntBtn + rules + links;
+  el.innerHTML = tAcc + tTodo + cntBtn + rules + links;
 
   if (!el.dataset.cntBound) {
     el.dataset.cntBound = '1';
@@ -189,6 +208,7 @@ function renderAnalysis(el, docs) {
 const workBox = () => document.getElementById('folBody');
 const anaBox = () => document.getElementById('folAnaBody');
 const logBox = () => document.getElementById('folLogBody');
+const chkBox = () => document.getElementById('folChkBody');
 
 async function ensureCache(force) {
   if (force || !CACHE) CACHE = await loadAll();
@@ -228,12 +248,27 @@ export async function drawLog(force) {
   } catch (e) { el.innerHTML = errHtml(e); }
   finally { busy = false; }
 }
+export async function drawCheck(force) {
+  const el = chkBox(); if (!el || busy) return;
+  if (document.getElementById('follow-check').hidden && !force) return;
+  busy = true;
+  try {
+    const docs = await ensureCache(force);
+    try { const g = sessionStorage.getItem('fc-filter'); if (g) { sessionStorage.removeItem('fc-filter'); setFilter(g); } } catch {}
+    renderCheck(el, docs, docs.regs);
+    bindCheck(el, (f) => (f || !CACHE ? drawCheck(true) : renderCheck(el, CACHE, CACHE.regs)));
+  } catch (e) { el.innerHTML = errHtml(e); }
+  finally { busy = false; }
+}
 export const draw = drawWork;
 function redrawVisible() {
   if (!document.getElementById('follow')?.hidden) drawWork(true);
   if (!document.getElementById('follow-analysis')?.hidden) drawAnalysis(true);
   if (!document.getElementById('follow-log')?.hidden) drawLog(true);
+  if (!document.getElementById('follow-check')?.hidden) drawCheck(true);
 }
+// 「やること」の数を押したら、点検のその状態を開く
+document.addEventListener('click', (e) => { const a = e.target.closest('a[data-fcgo]'); if (a) try { sessionStorage.setItem('fc-filter', a.dataset.fcgo); } catch {} });
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('#folAnaBody button[data-faf]');
