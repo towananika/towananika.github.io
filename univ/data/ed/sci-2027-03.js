@@ -383,3 +383,126 @@
   TW_EDG(ID, ED, ['Apply ideas about gravity, motion and energy to explain everyday events', 'Use evidence about atoms and water to explain how matter behaves', 'Interpret evidence for how living things work and change', 'Evaluate how scientists measured Earth and space with simple tools and careful reasoning', null],
     ['重力・運動・エネルギーの考えを使って、身近なできごとを説明できる', '原子と水についての証拠を使って、物質のふるまいを説明できる', '生き物のしくみと変化についての証拠を読み解ける', '科学者が簡単な道具とていねいな推論で地球と宇宙をどう測ったかを評価できる', null]);   // 学習目標の言い方を上げる（2026-12-12 カード「目標の言い方も上げる」。前の版の学生には前の目標）
 })();
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('sci', '2027-03', {
+  "sc1": { q: {
+    3: "Because ancient thinkers trusted written authority so completely that nobody was allowed to test the idea with real objects for centuries."
+  }, x: {
+    1: "The cannon ball was hollow inside, so it was really much lighter than it looked and fell more slowly than the smaller one.",
+    2: "As far more reliable than Galileo's own book, because later writers had more time to check every detail of what really happened that day."
+  } },
+  "sc2": { q: {
+    0: "Space behind the air is blue in color, and we simply see it through the clear air above us.",
+    1: "Clouds and dust paint the light red at the end of the day, when they gather low near the horizon.",
+    2: "Violet light cannot enter the air at all, so it is fully blocked before it reaches the ground.",
+    3: "Because the Moon only has night, so the sun never shines on its sky long enough to color it.",
+    4: "Mountains far away are made of blue rock and covered in blue plants, which give them that color from any distance."
+  }, x: {
+    0: "Clouds are always blue on the inside, so the color of the sky comes from very high thin clouds.",
+    1: "His work was completely useless, because the sky is blue for a reason that has nothing to do with any kind of scattering, and later scientists threw his experiment away."
+  } },
+  "sc3": { q: {
+    0: "It is too light to fall back to Earth, so it simply floats in space above the air without moving at all.",
+    1: "It stops in the air and hangs there without moving, held up by its speed.",
+    2: "The station spins very fast, and that spinning cancels the pull of gravity inside it.",
+    3: "Because there is no gravity at all in space, so once a satellite is up there it simply stays in place without any force acting on it at all.",
+    4: "It stops in mid-air above the mountain and then drops straight down, because a faster ball always falls back to the same place it started from."
+  }, x: {
+    0: "Because the Moon is about 3,600 km away from Earth, so gravity is weaker by exactly that number.",
+    1: "Because the apple story has been proven completely false, so scientists now say Newton never thought about falling objects or about the Moon at all."
+  } },
+  "sc4": { q: {
+    3: "Because muscles store heat from earlier exercise for later, and release it slowly while we are resting quietly."
+  }, x: {
+    0: "Both need wax and a wick to burn, and both stop working as soon as the air around them gets warm.",
+    1: "It cannot be judged at all, because nobody has ever measured how much energy the brain uses while thinking hard about a problem."
+  } },
+  "sc5": { q: {
+    2: "The floor has no empty space inside it, so its atoms are packed solid like tiny steel balls.",
+    3: "Some of the particles were made of gold themselves, so they stuck to the thin foil and bounced back toward the source of the beam."
+  }, x: {
+    0: "Rutherford proved that there is no empty space in matter at all, so Lucretius was wrong from the start and simply guessed without any reason.",
+    1: "Rutherford counted the particles wrongly by accident, so his model was a simple mistake that nobody needed to correct with any new experiment later."
+  } },
+  "sc6": { q: {
+    0: "Cold things always rise above warm things, so frozen water moves up to the surface.",
+    3: "Because fish swimming near the bottom keep that water warm with their bodies, so ice can only form where there are no fish above."
+  }, x: {
+    0: "Iron floats on water when it is cold, so water is not unusual at all compared with any other liquid or solid that we know of.",
+    1: "A student refuses to look at new data that goes against her favorite explanation, and keeps her view even after the test."
+  } },
+  "sc7": { q: {
+    0: "She won three Nobel Prizes, all of them in the same field of physics.",
+    3: "Because radium evaporates very quickly into the air once it is taken out of the rock, so most of it was lost during the work.",
+    4: "Wait a week or two until all of the radiation in the notebooks is completely gone, and then let readers use them freely."
+  }, x: {
+    0: "It meant that uranium was not radioactive at all, so the measurements had been wrong from the very beginning.",
+    1: "They wanted to hide the glow of the samples from other scientists, so they kept them in their pockets and drawers to stay secret."
+  } },
+  "sc8": { q: {
+    0: "The birds stopped eating seeds and changed to eating insects, so their beaks grew longer and thinner.",
+    2: "Animals choose their own beaks and bodies when they are young, depending on the food they like best.",
+    3: "The drought made the beaks of all the adult birds grow larger as they cracked harder seeds, and the chicks were born with those same larger beaks.",
+    4: "All of the finches will die out, because birds with large beaks cannot eat any kind of small seed at all."
+  }, x: {
+    0: "He was joking about the birds in a friendly letter and did not mean that their beaks had anything to do with how species change over long periods of time.",
+    1: "All of the finches survived the drought equally well, whatever the size of their beaks."
+  } },
+  "sc9": { q: {
+    1: "She refused to accept it because she did not agree with the other scientists.",
+    3: "Because she won the Nobel Prize twice for her X-ray work and then decided to leave science, so her name became famous for a short time only and was later forgotten.",
+    4: "Most cells in the body must have no DNA at all, because there is not enough room inside them for such a long molecule."
+  }, x: {
+    0: "Because it proves that she did nothing important for the discovery, so the prize was given only to the people who did all of the work.",
+    1: "Because it had more colors and was easier to draw, so other scientists simply preferred the way it looked in pictures."
+  } },
+  "sc10": { q: {
+    1: "Fleming kept it a secret for many years so that no other lab could copy his discovery.",
+    2: "The drug was far too expensive for most hospitals to buy and keep in stock.",
+    3: "Because the mold was planted on purpose as part of a long plan, so the discovery was not a matter of chance and needed no later work by any other team.",
+    4: "There is no risk once you feel better, because the drug has already killed every bacterium in the body by then."
+  }, x: {
+    0: "It shows that bacteria learn like people and remember the drug, so they decide to avoid it the next time they meet it.",
+    1: "Because penicillin only works in mice and other small animals, so it could never be given to people safely at all."
+  } },
+  "sc11": { q: {
+    0: "They swim away to a new lake or a wetter place before the water around them dries up.",
+    1: "They grew much larger and lived for many more years than before.",
+    2: "To make bears and other large animals smaller and lighter.",
+    3: "Because it lets them fly to a wetter place before the water is gone, so they never actually have to live through the long dry periods.",
+    4: "By making the vaccine warmer and keeping it in sunlight, because tardigrades always live in hot places and so heat must be what protects their bodies."
+  }, x: {
+    0: "Because tardigrades never get damaged in any way, so they do not need any protective systems at all.",
+    1: "They are truly indestructible, so there is no condition in the world that they cannot survive for a very long time."
+  } },
+  "sc12": { q: {
+    0: "Photos taken from space that show the continents slowly moving apart each year.",
+    1: "His maps of the continents were drawn wrongly and did not match.",
+    2: "A vote among the geologists at a large international meeting.",
+    3: "Because Wegener had no evidence at all for his idea, so experts were right to ignore it completely, and nothing he said turned out to be true in the end.",
+    4: "The reptile swam across the whole Atlantic Ocean, which was much narrower and calmer at that time."
+  }, x: {
+    0: "Because coastlines change every single year with the tides and storms, so any match between two shapes on a map is only a coincidence.",
+    1: "It proved that the continents are not moving at all, because the magnetic pattern on the sea floor is exactly the same everywhere on the Earth."
+  } },
+  "sc13": { q: {
+    3: "Because it can travel back in time and visit the early universe itself, so it takes clear photos of the first galaxies from very close up.",
+    4: "It must have exploded long ago, because no star can shine for as long as six hundred years at all."
+  }, x: {
+    0: "The orbit of Earth has shrunk a great deal since Rømer's time, so his result no longer tells us anything about light.",
+    1: "It cannot be checked at all, because the distances to the sun and to the moon have never been measured by anyone since then."
+  } },
+  "sc14": { q: {
+    0: "The sun was much closer to one of the towns, so its rays hit that town at a steeper angle.",
+    2: "He owned the biggest library in the world and copied the answer from an old book.",
+    3: "Because the sun does not shine in the east at noon, so towns that are far apart from east to west would never have any shadows at the same time of day as each other.",
+    4: "About 800 km, because that is the distance between the two towns that he measured."
+  }, x: {
+    0: "Because he measured the Moon instead of the Earth by mistake, so his answer was really about a completely different object in the sky.",
+    1: "To see the same eclipse of the sun twice in one year, once from the far north and once again from the far south of the world.",
+    2: "It was not needed at all, because the size of Earth can be found from the shadows alone without any idea about where the sun is or how far away it might be from us."
+  } }
+}, {
+
+});
