@@ -15,7 +15,7 @@ test('wilson: 3/100 の95%区間は教科書の値（0.0103–0.0845）', () => 
 });
 
 test('cleanJudge: 知らない判断・自動の判断・へんな数は捨てる', () => {
-  assert.deepEqual(cleanJudge({ rs: ['notif', 'zzz', 'multi', 'notif'], tf: '1200', tg: '', age: '20.25', est: '6.24' }), { rs: ['notif'], tf: 1200, age: 20.3, est: 6.2 });
+  assert.deepEqual(cleanJudge({ rs: ['notif', 'zzz', 'multi', 'notif'], tf: '1200', tg: '', age: '20.25', est: '6.246' }), { rs: ['notif'], tf: 1200, age: 20.3, est: 6.25 });
   assert.deepEqual(cleanJudge({ rs: [], tf: -1, est: 140 }), {});
 });
 
@@ -76,8 +76,8 @@ test('少ない記録：全体の率（3%）に寄せ、極端な見込みを出
   assert.equal(r.sure, 'low');
   assert.equal(m.rows.get('notif').verdict, 'few');
   assert.ok(MIN_N >= 20);
-  assert.equal(fmtPct(0.0623), 6.2);
-  assert.equal(fmtPct(0.236), 24);
+  assert.equal(fmtPct(0.0623), 6.23);
+  assert.equal(fmtPct(0.23649), 23.65);
 });
 
 test('メモの数（数の欄ができる前の記録）も判断に使う', () => {
@@ -116,7 +116,8 @@ test('予測の信頼度：数が少ない・ずれている・合っている�
 test('言葉の5段階と信頼度の点', () => {
   assert.equal(level5(2, ODDS_CUTS), 'vlow'); assert.equal(level5(3, ODDS_CUTS), 'low'); assert.equal(level5(8, ODDS_CUTS), 'mid'); assert.equal(level5(18, ODDS_CUTS), 'high'); assert.equal(level5(30, ODDS_CUTS), 'vhigh');
   assert.equal(level5(0, TRUST_CUTS), 'vlow'); assert.equal(level5(85, TRUST_CUTS), 'vhigh');
-  assert.equal(trustScore({ n: 0 }), 0);
+  assert.equal(trustScore({ n: 0 }), 0.01);
+  assert.equal(trustOf([]).score, 0.01);
   const mk = (n, est, fbN) => Array.from({ length: n }, (_, i) => ({ est, res: { fb: i < fbN } }));
   // 少ない人数は点が低い、合っていて多いほど高い
   assert.ok(trustOf(mk(10, 5, 1)).score < trustOf(mk(60, 5, 3)).score);
