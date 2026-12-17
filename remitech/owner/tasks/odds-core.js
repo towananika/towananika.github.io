@@ -13,6 +13,11 @@
 // 短い札（sja）は 2〜4字（2026-12-17 remitech カードで「短い言葉(2〜4字)」を選択）。元の言葉は ja、詳細と札の上に出る
 export const REASONS = [
   { k: 'notif', ja: '通知から（いいね・返信・フォローをくれた人）', ko: '알림에서(좋아요·답글·팔로우를 준 사람)', sja: '通知', sko: '알림' },
+  // 通知の反応の種類（2026-12-17 remitech「通知でこちらに反応した相手は活動的とみなし、見込みのスコアを上げる」「これらすべてはフォローになってくれることのための作業である」）
+  // どれかが付くと「通知」と「活発」も付く。見込みはフォローを返す見込みのまま
+  { k: 'nlike', ja: '通知：いいね・保存をくれた', ko: '알림: 좋아요·저장을 준', sja: '♡くれた', sko: '♡받음' },
+  { k: 'ntalk', ja: '通知：返信・コメント・メンション・引用をくれた', ko: '알림: 답글·댓글·멘션·인용을 준', sja: '声かけ', sko: '말 걸기' },
+  { k: 'nshare', ja: '通知：リポスト・シェアをくれた', ko: '알림: 리포스트·공유를 준', sja: '拡散', sko: '확산' },
   { k: 'mutual', ja: '相互フォロー文化（#artmoots・繋がりたい系・プロフに follow back）', ko: '맞팔 문화(#artmoots·연결 태그·프로필에 follow back)', sja: '相互', sko: '맞팔' },
   { k: 'ratio', ja: 'フォロワー＜フォロー（よくフォローする人）', ko: '팔로워<팔로우(팔로우를 많이 하는 사람)', sja: '返し型', sko: '맞팔형', num: true },
   { k: 'small', ja: '小さめ（フォロワー1万以下）', ko: '작은 계정(팔로워 1만 이하)', sja: '1万以下', sko: '1만 이하', num: true },
@@ -31,6 +36,11 @@ export const OTHER = {
 };
 export const SMALL = 10000, FRESH_H = 48, MULTI_DAYS = 7;
 export const PRIOR = { p: 0.03, n: 30 }, SHRINK = 20, MIN_N = 20, DAMP = 0.7, Z = 1.645;
+// 答えが集まる前の「最初の効き」（何倍返しやすいと見るか）。答えが20人ほど集まると実際の数に置きかわる（SHRINK と同じ重み）
+// こちらに反応してくれた相手は、もうこちらを知っているので返しやすい（似た相手で返す率約3倍 Mosleh ら PNAS 2021、
+// X の重み いいね0.5・返信/引用5 xai-org/x-algorithm 2026）。重なる分は DAMP で割り引くので、通知だけ×1.6、＋いいね×1.9、＋拡散×2.2、＋声かけ×2.4 くらいから始まる
+export const LIFT = { notif: 2, nlike: 1.25, nshare: 1.5, ntalk: 1.75 };
+export const NOTIF_KINDS = ['nlike', 'ntalk', 'nshare'];
 const RK = new Set(REASONS.map((r) => r.k));
 
 const keyOf = (a) => String(a || '').trim().replace(/^@/, '').toLowerCase();
@@ -80,6 +90,7 @@ export function features(it, hist) {
   if (tf !== null && tg !== null) { f.delete('ratio'); if (tf < tg) f.add('ratio'); }
   if (tf !== null) { f.delete('small'); if (tf <= SMALL) f.add('small'); }
   if (age !== null) { f.delete('fresh'); if (age <= FRESH_H) f.add('fresh'); }
+  if (NOTIF_KINDS.some((k) => f.has(k))) { f.add('notif'); f.add('active'); }
   f.delete('multi');
   if (hist && it.p && it.date) {
     const t = dayMs(it.date), ds = hist.get(`${it.p}|${it.ch}|${keyOf(it.acct)}`) || [];
@@ -109,11 +120,11 @@ export function model(items, all) {
   const chk = rowsIn.filter((r) => r.x.res);
   const fb = chk.filter((r) => r.x.res.fb).length;
   const p0 = (fb + PRIOR.p * PRIOR.n) / (chk.length + PRIOR.n);
-  const est = (k, n) => (k + SHRINK * p0) / (n + SHRINK);
-  const stat = (list) => { const k = list.filter((r) => r.x.res.fb).length, n = list.length; return { k, n, est: est(k, n), ci: wilson(k, n) }; };
+  const est = (k, n, lift = 1) => (k + SHRINK * Math.min(0.9, p0 * lift)) / (n + SHRINK);
+  const stat = (list, lift) => { const k = list.filter((r) => r.x.res.fb).length, n = list.length; return { k, n, est: est(k, n, lift), ci: wilson(k, n) }; };
   const rows = new Map();
   for (const key of [...REASONS.map((r) => r.k), ...Object.keys(OTHER)]) {
-    const w = stat(chk.filter((r) => r.f.has(key))), o = stat(chk.filter((r) => !r.f.has(key)));
+    const w = stat(chk.filter((r) => r.f.has(key)), LIFT[key] || 1), o = stat(chk.filter((r) => !r.f.has(key)));
     const used = rowsIn.filter((r) => r.f.has(key)).length;
     rows.set(key, { key, used, ...w, without: o, verdict: verdict(w, o) });
   }
@@ -126,7 +137,8 @@ export function predict(m, it) {
   const f = it instanceof Set ? it : allFeats(it, m.hist);
   let z = logit(m.p0);
   const used = [];
-  for (const k of f) { const r = m.rows.get(k); if (!r || !r.n) continue; z += DAMP * (logit(r.est) - logit(m.pAll)); used.push(r); }
+  // 答えがまだない判断も、最初の効き（LIFT）があれば足す
+  for (const k of f) { const r = m.rows.get(k); if (!r || (!r.n && !LIFT[k])) continue; z += DAMP * (logit(r.est) - logit(m.pAll)); used.push(r); }
   const p = 1 / (1 + Math.exp(-z));
   const minN = Math.min(m.n, ...used.filter((r) => !r.key.startsWith('ch:')).map((r) => r.n));
   return { p, pct: fmtPct(p), sure: minN < MIN_N ? 'low' : minN < 60 ? 'mid' : 'high', used: used.map((r) => r.key), n: minN };
