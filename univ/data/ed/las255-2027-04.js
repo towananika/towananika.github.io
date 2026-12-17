@@ -1297,3 +1297,21 @@ TW_EDB('las255', '2027-04', {
     1: "大きな財産と、世話をしてくれる多くの子ども"
   } }
 });
+
+// 今につなぐ（2026-12-17、学びの6つの決まり ④なぜでつなぐ：昔の考えを今の場面につなぐ）
+TW_EDF('las255', '2027-04', {
+  "las255u1": {"now":["Some older people still rely on their children or keep working into old age.","Before pensions, old age meant work, family support or poverty. Many places still lack strong pension coverage."],"nowj":["お年寄りの中には、今も子どもにたよったり、老後まで働き続けたりする人がいる。","年金ができる前、老後は仕事、家族の支え、貧困のどれかだった。今も多くの地域で、年金の保障は弱い。"]},
+  "las255u2": {"now":["A retiree worries about running out of savings if they live past 95.","Not knowing how long you'll live makes saving hard. Annuities and pensions still insure against living long."],"nowj":["退職した人が、95歳をこえて生きたら貯金が尽きると心配する。","何歳まで生きるかわからないので、貯めるのはむずかしい。年金型の保険と年金は今も、長生きのリスクに備える。"]},
+  "las255u3": {"now":["A worker has a national pension, a company pension and personal savings.","The World Bank's pillar model mixes public, occupational and private sources. Most systems still combine several pillars."],"nowj":["働く人が、国の年金、会社の年金、個人の貯金を持つ。","世界銀行の柱のモデルは、公的、職域、個人の財源を組み合わせる。多くのしくみは今も、いくつかの柱を組み合わせる。"]},
+  "las255u4": {"now":["Young workers' contributions pay for today's retirees.","Pay-as-you-go systems depend on the number of workers per retiree. Funding debates still compare it with saving ahead."],"nowj":["若い働き手の保険料が、今の退職者の年金を支払う。","賦課方式は、退職者1人あたりの働き手の数にかかっている。財源の議論は今も、積立方式とくらべる。"]},
+  "las255u5": {"now":["News reports that fewer workers will support each retiree in the future.","Fewer births and longer lives strain pensions. Aging societies still face this squeeze."],"nowj":["ニュースが、将来は退職者1人を支える働き手が減ると伝える。","出生の減少と長寿が年金を圧迫する。高齢化する社会は今も、この板ばさみに直面する。"]},
+  "las255u6": {"now":["A new job offers a pension based on investment returns, not a fixed amount.","Defined contribution plans shift risk from employers to workers. Who carries the risk is still a key choice."],"nowj":["新しい職場が、決まった額でなく運用成績で決まる年金を用意する。","確定拠出型は、リスクを雇い主から働き手に移す。だれがリスクを負うかは今も、大事な選択だ。"]},
+  "las255u7": {"now":["You check how much of your current income a pension would replace.","The replacement rate compares pension to earnings. It is still the simplest way to judge adequacy."],"nowj":["今の収入の何割を年金が置きかえるかを確かめる。","所得代替率は、年金を稼ぎとくらべる。今も、十分かどうかを判断するいちばん簡単な方法だ。"]},
+  "las255u8": {"now":["A report ranks countries' retirement systems, and yours is in the middle.","Mercer's index compares adequacy, sustainability and integrity. Rankings still show where systems are weak."],"nowj":["報告書が各国の退職のしくみを順位づけし、自分の国は真ん中だ。","マーサーの指数は、十分さ、持続性、信頼性をくらべる。順位は今も、しくみの弱いところを示す。"]},
+  "las255u9": {"now":["A national pension fund invests in stocks and bonds around the world.","Large funds like Japan's GPIF invest for long-term returns. How pension money is invested still affects future benefits."],"nowj":["国の年金基金が、世界中の株や債券に投資する。","日本のGPIFのような大きな基金は、長期の利回りのために運用する。年金のお金の運用は今も、将来の給付に影響する。"]},
+  "las255u10": {"now":["A company auto-enrolls workers in a pension plan, and savings rise.","Present bias makes people under-save, so defaults help. Automatic enrollment still boosts saving."],"nowj":["会社が働き手を年金に自動加入させ、貯蓄が増える。","現在バイアスで人は貯め足りないので、初期設定が助けになる。自動加入は今も、貯蓄を増やす。"]},
+  "las255u11": {"now":["A government debates raising the pension age or contributions.","Reforms use four levers: contributions, benefits, retirement age and funding. Every country still pulls these levers."],"nowj":["政府が、年金の開始年齢や保険料を上げるかを議論する。","改革は、保険料、給付、退職年齢、財源の4つのレバーを使う。どの国も今も、これらのレバーを引く。"]},
+  "las255u12": {"now":["Many older people live in poverty despite a large pension system.","Gaps in coverage leave some without enough. A basic safety floor is still needed."],"nowj":["大きな年金のしくみがあっても、多くのお年寄りが貧困にある。","保障のすき間が、十分でない人を残す。最低限の安全網は今も必要だ。"]},
+  "las255u13": {"now":["Freelancers and gig workers find they have little pension coverage.","Pensions were built for long full-time jobs. New work forms still need new pension designs."],"nowj":["フリーランスやギグワーカーが、年金の保障が少ないと気づく。","年金は、長い正社員の仕事のために作られた。新しい働き方には今も、新しい年金の設計が要る。"]},
+  "las255u14": {"now":["A young worker starts a small automatic monthly saving for retirement.","Knowing your pillars and starting early helps almost everywhere. Personal planning still fills gaps in public systems."],"nowj":["若い働き手が、退職に向けて毎月少額の自動積立を始める。","自分の柱を知り、早く始めることは、ほとんどどこでも役立つ。個人の計画は今も、公的なしくみのすき間を埋める。"]}
+});
