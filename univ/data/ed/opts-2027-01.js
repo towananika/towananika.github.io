@@ -1306,3 +1306,340 @@ TW_EDW('hum100', '2027-01', {
     "リベラルアーツは、問題をいくつもの学問から見ること。見方を合わせると全体が見える。"
   ]
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('psy', '2027-01', {
+  "py1": [
+    "The text describes a cue, a routine and a reward, and says it is easier to change the loop than to fight it with willpower.",
+    "The cue is what starts the habit; in the example, the alarm sounding is the signal that sets off the routine.",
+    "The text says one missed day does little harm; the danger is giving up, so returning quickly protects the habit."
+  ],
+  "py2": [
+    "The writer says we delay tasks to escape boredom, worry or stress, so it is a feelings problem more than a time problem.",
+    "Most of the bad feeling comes before we start; a small first step gets us past that point with little effort.",
+    "Self-forgiveness removed some of the guilt tied to studying, so the task felt less unpleasant the next time."
+  ],
+  "py3": [
+    "The brain forms quick judgments to save effort, and those judgments then color what we notice later.",
+    "The halo effect spreads one good trait, like a warm smile, to other traits we have not actually seen.",
+    "Asking everyone the same questions makes answers comparable, so a fast first impression has less power."
+  ],
+  "py4": [
+    "The text gives three practical sources of resilience: people around you, sleep and exercise, and how you explain setbacks.",
+    "Short stress can help us act; the harm comes when the body never gets a chance to recover.",
+    "Seeing a problem as temporary and limited keeps it from spreading to the rest of life, which protects mood."
+  ],
+  "py5": [
+    "Ebbinghaus found memory drops sharply in the first hours and days, then the curve flattens.",
+    "Testing yourself and spacing reviews over weeks both strengthen memory more than rereading in one long session.",
+    "Forgetting tells you when a review will have the biggest effect, so it is useful, not a failure."
+  ],
+  "py6": [
+    "The text says the sleeping brain replays new memories, which helps move them into long-term storage.",
+    "Skipping sleep blocks the storing of what you already studied and also makes you slower and less clear the next day.",
+    "A sponge that is already full cannot soak up more water, just as a tired brain struggles to absorb new material."
+  ],
+  "py7": [
+    "Because the right answer was obvious, any wrong answers showed the pull of the group, not real confusion.",
+    "One ally showed that disagreeing was possible, so people felt free to trust their own eyes.",
+    "Some people knew the answer but said the group's answer to avoid feeling different or embarrassed."
+  ],
+  "py8": [
+    "Most people refuse a fair coin toss unless the win is about twice the loss, because losses feel stronger than gains.",
+    "As long as the stock is not sold, the loss can feel only \"on paper\", so people hold on to avoid the pain.",
+    "Asking whether you would choose it fresh removes the extra value we give things just because we already own them."
+  ],
+  "py9": [
+    "People knew the spin was random, yet their estimates moved toward that number, which shows how anchors work.",
+    "A high first price becomes the anchor, so the lower price that follows seems like a good deal.",
+    "If you set your own estimate first, other people's numbers have less chance to become your anchor."
+  ],
+  "py10": [
+    "The bigger display attracted attention, but choosing among many jams was harder, so fewer people bought.",
+    "When researchers combined many studies, the average effect was close to zero, so the jam result was not typical.",
+    "Many options cause trouble when they are hard to compare or when there is little time to decide."
+  ],
+  "py11": [
+    "If a task is too easy you get bored, and if it is too hard you get anxious; flow comes between the two.",
+    "Clear goals tell you what to do next, and fast feedback tells you how you are doing, which keeps attention focused.",
+    "Work often gave clear goals and challenges, while free time was often spent in passive activities like TV."
+  ],
+  "py12": [
+    "Children who expected a prize began to treat drawing as work for the prize, so they drew less afterward.",
+    "When the reward is the reason, the activity's own enjoyment fades, so interest falls once the reward stops.",
+    "For tasks that are not fun in the first place, there is little interest to lose, so a reward can help people start."
+  ],
+  "py13": [
+    "The text describes hedonic adaptation: both good and bad changes feel strong at first, then fade.",
+    "Experiences become memories and stories we share, while objects get used to and compared with newer ones.",
+    "Some problems, like a long commute or noise, never fade, so it is wise to avoid them when choosing."
+  ],
+  "py14": [
+    "In the experiment, people who spent the money on others felt happier than those who spent it on themselves.",
+    "Spending 5 or 20 dollars gave similar results, so the act of giving mattered more than the amount.",
+    "The text notes that giving out of pressure or duty may not bring the same good feeling as free choice."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('stb', '2027-01', {
+  "ss1": [
+    "Della sold her hair to buy a chain for Jim's watch, and Jim sold his watch to buy combs for her hair.",
+    "Della's long hair was her treasure, and Jim had bought combs for it, so its loss shocks him.",
+    "The narrator says the gifts failed but the love behind them was the wisest gift of all."
+  ],
+  "ss2": [
+    "Holmes noticed Watson's tan, thin face and stiff arm, and joined these clues into one answer: Afghanistan.",
+    "A face darkened by birth would be the same color as the wrists; the difference showed sun exposure.",
+    "Holmes says the steps ran so quickly through his mind that he reached the answer at once."
+  ],
+  "ss3": [
+    "The wish asked for 200 pounds, and the money came as compensation from the factory where their son died.",
+    "The knocking stops right after the last wish, which suggests Mr. White wished the dead son away.",
+    "Each wish was granted in a horrible way, showing the danger of trying to change fate."
+  ],
+  "ss4": [
+    "System 1 gives a fast answer that seems obvious, so people accept it without asking System 2 to check.",
+    "Long division needs slow, careful effort, which is what System 2 does.",
+    "Kahneman says we cannot always check our fast thinking, so we should slow down when the stakes are high."
+  ],
+  "ss5": [
+    "Housel argues that patience, fear and greed shape money results more than knowledge or IQ.",
+    "Most of Buffett's wealth came after age 65, because his investments had decades to compound.",
+    "A plan you can keep during bad times beats a perfect plan you abandon when prices fall."
+  ],
+  "ss6": [
+    "The 2018 study used a larger, more varied sample and found that family background explained much of the link.",
+    "The 2018 study suggests that children who cannot trust promises may rationally choose the sure reward.",
+    "The marshmallow story shows how a single famous experiment can be misunderstood until more studies are done."
+  ],
+  "ss7": [
+    "The narrator insists he loved the old man; only the pale, \"vulture\" eye drives him to the crime.",
+    "Guilt makes the imagined heartbeat grow louder until he cannot bear it and confesses.",
+    "Poe tells the story through an unreliable narrator, so readers cannot tell what is real."
+  ],
+  "ss8": [
+    "Rip slept for twenty years, and the physical changes and strangers' faces show how much time has gone by.",
+    "The picture changes from King George to George Washington, showing the American Revolution happened.",
+    "Rip slept through a revolution, so the name is used for someone who is out of date."
+  ],
+  "ss9": [
+    "Austen reverses the real situation: the mothers chase rich men, so the \"truth\" is ironic.",
+    "Darcy's letter explains the facts about Wickham and Jane, and Elizabeth realizes her pride misled her.",
+    "Elizabeth's bad first impression of Darcy colored everything she learned about him later."
+  ],
+  "ss10": [
+    "The 1815 eruption of Mount Tambora caused the \"year without a summer\" in 1816, keeping the group inside.",
+    "Victor Frankenstein is the scientist; films made people use his name for the creature.",
+    "The creature is gentle at first, but rejection by Victor and others fills him with anger."
+  ],
+  "ss11": [
+    "Compounding means each gain is added to a larger base, so 1.01 to the 365th power is about 37 times.",
+    "If both groups have the same goal, the goal cannot explain the difference; systems and habits can.",
+    "Clear reverses his rules for building habits: make the bad habit invisible, hard and unsatisfying."
+  ],
+  "ss12": [
+    "Epstein shows that many successful people had a wide \"sampling period\" before choosing one field.",
+    "In chess, the same patterns repeat and feedback is quick, so practice in one area builds expertise.",
+    "In wicked environments rules are unclear and feedback is slow, so wide experience gives more tools."
+  ],
+  "ss13": [
+    "Air molecules scatter short blue wavelengths much more than red ones, so blue light comes from all directions.",
+    "Violet scatters even more, but sunlight has less violet and our eyes are more sensitive to blue.",
+    "At sunset light travels through more air, so blue scatters away and the longer red and orange waves remain."
+  ],
+  "ss14": [
+    "Dunning and Kruger's 1999 study found the lowest scorers overestimated their ability the most.",
+    "Critics show that random noise and regression to the mean can produce part of the same pattern.",
+    "Both lectures show that famous findings may be weaker than first reported, so repeating studies matters."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('nd210', '2027-01', {
+  "nd4": [
+    "Going from 2% to 3% is a rise of 1 percentage point, but a rise of 50% in relative terms, so \"1%\" is wrong.",
+    "One basis point is one hundredth of a percentage point, so 25 basis points equal 0.25 points.",
+    "\"Rose 1%\" could mean one point or one percent of the old rate, so \"percentage point\" removes the doubt.",
+    "With both numbers, readers can see the size of the change themselves, whatever word is used."
+  ],
+  "nd5": [
+    "The text says visitors reached 26,000 in the third quarter, the highest of the year, helped by summer holidays.",
+    "The text links the jump from 12,000 to 20,000 to the opening of a popular exhibition.",
+    "15,000 compared with 12,000 is 3,000 more, and 3,000 is a quarter, or 25%, of 12,000.",
+    "The director wants to stop winter numbers falling below 15,000 by adding evening events."
+  ],
+  "nd6": [
+    "The mean adds every value, so one huge income raises it even when most people earn the same as before.",
+    "The median is the middle value, so a few extreme prices at the top hardly move it.",
+    "Mean and median can tell very different stories, especially when a few values are extreme."
+  ],
+  "nd7": [
+    "A third factor, the heat, drives both numbers, so they rise together without one causing the other.",
+    "Healthier or richer people may drink more coffee, so an observational study cannot separate coffee from these differences.",
+    "\"Linked to\" reports a correlation; only careful experiments can show cause and effect."
+  ],
+  "nd8": [
+    "Cutting the axis makes a rise from 96 to 98 look like a huge jump, even though it is only about 2%.",
+    "Showing only a recent rebound can hide that the number is still far below where it was years ago.",
+    "Each chart uses true numbers but chooses scale, period or shape to create a misleading impression."
+  ],
+  "nd9": [
+    "The rule of 72 says doubling time is about 72 divided by the rate: 72 ÷ 8 = 9 years.",
+    "Compounding adds each year's growth to the base, so the total grows faster than simple addition.",
+    "72 ÷ 4 = 18, so at 4% inflation prices double in about 18 years and cash buys half as much."
+  ],
+  "nd10": [
+    "Real pay is pay adjusted for prices: 3% more money minus 4% higher prices leaves about 1% less buying power.",
+    "Nominal GDP uses current prices, so inflation can raise it even if the amount of goods stays the same.",
+    "Over many years inflation alone can make numbers grow, so real (adjusted) figures show true change."
+  ],
+  "nd11": [
+    "Going from 1 to 2 in 10,000 doubles the risk, but only one extra person in 10,000 is affected.",
+    "The text's example goes from 1 million to 3 million dollars, small next to competitors earning billions.",
+    "A percentage needs a base; the start and end numbers show how big the change really is."
+  ],
+  "nd12": [
+    "If the margin of error is about 3 points, the real numbers could easily be reversed.",
+    "The margin of error covers random sampling only, not people who refuse or answers that are biased.",
+    "Averaging many polls reduces random error and the quirks of any single poll."
+  ],
+  "nd13": [
+    "Total GDP depends on population; dividing by people shows the average Swiss person is richer.",
+    "A big city has more crime simply because more people live there, so a rate makes the comparison fair.",
+    "An average per person can hide large differences between rich and poor within a country."
+  ],
+  "nd14": [
+    "Listeners cannot reread a long number, so a rounded figure is easier to follow and remember.",
+    "Giving the main message first helps listeners know what to look for in the details.",
+    "Ending with the key figure and its meaning leaves listeners with the point needed for the decision."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('lvus', '2027-01', {
+  "lu4": [
+    "Landlords, lenders and even phone companies check credit scores, so building one early opens many doors.",
+    "US credit bureaus only record US accounts, so newcomers start with no history at all.",
+    "The length of your credit history counts, so closing your oldest card can shorten it and lower your score."
+  ],
+  "lu5": [
+    "The premium is the fixed price of having insurance, charged every month whether you use care or not.",
+    "The deductible is the amount you pay before the insurer starts sharing costs.",
+    "A low premium usually comes with a high deductible, which costs little if you rarely need care."
+  ],
+  "lu6": [
+    "Employers send a W-2 each year so you can report your income and the tax already withheld.",
+    "Employers withhold tax from each paycheck; if they took too much, the extra comes back as a refund.",
+    "The federal tax deadline is normally April 15, moved to the next business day if it falls on a weekend."
+  ],
+  "lu7": [
+    "Most US states allow a right turn on red after a full stop, unless a \"No Turn on Red\" sign is posted.",
+    "A school bus stop sign means children may cross, so traffic in both directions must stop in most cases.",
+    "One mile is about 1.6 kilometers, so 65 mph × 1.6 is about 105 km/h."
+  ],
+  "lu8": [
+    "Chest pain can mean a heart attack, which needs emergency care right away.",
+    "Emergency rooms treat the most serious cases first and cost much more, while urgent care handles minor injuries quickly.",
+    "Knowing an in-network clinic in advance saves time and avoids high out-of-network bills."
+  ],
+  "lu9": [
+    "US shelf prices usually do not include sales tax, which is added at the register and varies by state.",
+    "Store cards track your shopping and in return give member prices on selected items.",
+    "One pound is about 0.45 kilograms, or roughly 450 grams."
+  ],
+  "lu10": [
+    "\"How are you?\" is a greeting, not a real question, so a short reply like \"Good, and you?\" fits.",
+    "Money, along with religion and politics, is a private topic many Americans avoid with new acquaintances.",
+    "Compliments are a common small talk opener, and a simple thanks is the polite, natural reply."
+  ],
+  "lu11": [
+    "Black Friday, the day after Thanksgiving, is when stores begin big holiday discounts.",
+    "Memorial Day, the last Monday in May, marks the start of summer travel and outdoor events.",
+    "On July 4, 1776, the Declaration of Independence was adopted, so the day celebrates the nation's birth."
+  ],
+  "lu12": [
+    "In most US states, employers and employees can end the job without a reason, unless a contract or law says otherwise.",
+    "Leaving with notice shows respect and gives your employer time to plan, which helps future references.",
+    "US workplaces often value speaking up, so staying silent can look like a lack of interest."
+  ],
+  "lu13": [
+    "ZIP codes are five-digit numbers that help the postal service sort mail by area.",
+    "Package theft from porches is common, so a locker or work address keeps deliveries safer.",
+    "A Forever stamp is always worth the current first-class price, so it never needs extra postage."
+  ],
+  "lu14": [
+    "Prepaid plans do not require a credit history or long contracts, so newcomers can start right away.",
+    "Without credit history, the company cannot judge risk, so a deposit protects it until you show reliable payment.",
+    "Many providers offer a low introductory price that rises after a few months, so ask what you will pay later."
+  ]
+}, {
+
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('b2v', '2027-01', {
+  "mf1": [
+    "Buyers were not interested in the flowers themselves; they bought because rising prices promised a quick profit.",
+    "When buyers no longer believed prices would keep rising, everyone tried to sell at once, so prices collapsed.",
+    "Research by historians such as Anne Goldgar found few real bankruptcies and no wide economic crisis."
+  ],
+  "mf2": [
+    "Newton sold early at a profit, then watched prices keep climbing and bought back in near the top.",
+    "The quote about not calculating \"the madness of people\" appeared much later and has no reliable source.",
+    "Even a great mind lost money by following the crowd, so emotions, not intelligence, drive bubbles."
+  ],
+  "mf3": [
+    "A ship could sink or be captured, so sharing ownership meant no single investor lost everything.",
+    "Earlier investors funded single voyages; VOC shares were permanent and could be traded on an exchange.",
+    "The company used war, slavery and monopolies to make profits, so its history has a dark side."
+  ],
+  "mf4": [
+    "Fees and trading costs reduce returns, and most active managers fail to beat the market over time.",
+    "Buying the whole index matches the market's return with very low costs, which Bogle believed would win in the long run.",
+    "Critics called it \"Bogle's folly\" because they believed skilled managers could always beat a passive fund."
+  ],
+  "mf5": [
+    "In 2007 Buffett bet a hedge fund manager that a simple S&P 500 index fund would do better over a decade.",
+    "The index fund fell with the whole market in 2008, while some hedge funds lost less that year.",
+    "The index fund won by a wide margin because hedge fund fees took a large share of returns every year."
+  ],
+  "mf6": [
+    "In 1987, automatic \"portfolio insurance\" programs sold as prices fell, which pushed prices down even faster.",
+    "A pause breaks the cycle of panic selling and lets buyers and sellers reconsider.",
+    "Those who held on saw prices return, while those who sold during the crash locked in their losses."
+  ],
+  "mf7": [
+    "In 2008 prices in Zimbabwe were doubling about every day, so even huge notes bought almost nothing.",
+    "Printing money to pay for spending, while production fell, made each note worth less and less.",
+    "Using the US dollar and other currencies stopped the hyperinflation because the government could no longer print money."
+  ],
+  "mf8": [
+    "Lehman held many mortgage-backed securities, and when homeowners stopped paying, these lost value.",
+    "Officials did not want to reward risk-taking with public money, and no buyer would take Lehman without help.",
+    "If a big bank like Lehman could fail, any bank might, so lending froze and the crisis spread worldwide."
+  ],
+  "mf9": [
+    "Silicon Valley Bank bought long-term bonds when rates were low; when rates rose, those bonds fell in price.",
+    "In 2023 depositors withdrew about 42 billion dollars in one day using mobile banking.",
+    "Many depositors were connected startups, so warnings in chats and social media led to fast withdrawals."
+  ],
+  "mf10": [
+    "Short sellers profit when prices fall: they sell high now and buy back cheaper later to return the shares.",
+    "When the price rises, short sellers must buy to limit losses, and that buying pushes the price up further.",
+    "When the GameStop price fell back, those who bought at the peak were left with big losses."
+  ],
+  "mf11": [
+    "A Ponzi scheme has no real profits, so it pays old investors with new investors' money until the money runs out.",
+    "Real markets fluctuate, so steady gains year after year were statistically very unlikely.",
+    "Markopolos sent the SEC detailed warnings from 2000, but they did not act until Madoff collapsed in 2008."
+  ]
+}, {
+
+});
