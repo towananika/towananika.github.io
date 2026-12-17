@@ -212,6 +212,7 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .fol .fcs-wait7,.fol .fcs-unf,.fol .fcs-due,.fol .fcs-cand{color:#8a6a0c;background:color-mix(in srgb,#C9A227 22%,transparent)}
 .fol .fcs-watch{color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
 .fol .fli{font-size:15px;color:var(--muted);cursor:help;font-weight:400}
+.fol .flpg{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:10px 0 4px;border-top:1px solid var(--line);margin-top:4px}.fol .flpg .logbtn{min-width:34px}.fol .flpg .logbtn[aria-current="page"]{background:var(--text);color:var(--panel);border-color:var(--text)}.fol .flpg .logbtn:disabled{opacity:.35;cursor:default}.fol .flpg .gap{color:var(--muted);padding:0 2px}.fol .flpg .cnt{margin-left:auto;font-size:12px;color:var(--muted)}
 .fol .flq{width:100%;max-width:320px;margin:0 0 10px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-size:15px}
 .fol .fcvibe{padding:8px 14px}.fol .fcvibe details{padding:4px 0}.fol .fcvibe summary{cursor:pointer;font-size:14px}.fol .fcvibe ul{margin:6px 0 4px;padding-left:20px;font-size:13px;color:var(--muted)}
 .fol .fcl li.fcover{opacity:.55}.fol .fclim{margin:4px 0 8px}
@@ -793,11 +794,11 @@ function showSub() {
   if (cf) drawConfirm(true);
   if (an) import('./like-log.js?v=19').then((m) => m.drawAnalysis(true));
   if (ll) import('./like-log.js?v=19').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=19').then(() => import('./follow-log.js?v=26')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=19').then(() => import('./follow-log.js?v=26')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=19').then(() => import('./follow-log.js?v=26')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=19').then(() => import('./follow-log.js?v=26')).then((m) => m.drawCheck(true));
-  if (fli) import('./like-log.js?v=19').then(() => import('./follow-log.js?v=26')).then((m) => m.drawList(true));
+  if (fo) import('./like-log.js?v=19').then(() => import('./follow-log.js?v=27')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=19').then(() => import('./follow-log.js?v=27')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=19').then(() => import('./follow-log.js?v=27')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=19').then(() => import('./follow-log.js?v=27')).then((m) => m.drawCheck(true));
+  if (fli) import('./like-log.js?v=19').then(() => import('./follow-log.js?v=27')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
