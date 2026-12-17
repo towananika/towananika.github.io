@@ -47,7 +47,7 @@ export function cleanJudge(it) {
   const a = it.age === '' || it.age === null || it.age === undefined ? null : Math.round(+it.age * 10) / 10;
   if (a !== null && Number.isFinite(a) && a >= 0 && a <= 100000) o.age = a;
   // est＝記録したときの見込み（%）。あとで実際と比べて、見込みが当たっているかを見る
-  const e = it.est === '' || it.est === null || it.est === undefined ? null : Math.round(+it.est * 10) / 10;
+  const e = it.est === '' || it.est === null || it.est === undefined ? null : Math.round(+it.est * 100) / 100;
   if (e !== null && Number.isFinite(e) && e >= 0 && e <= 100) o.est = e;
   return o;
 }
@@ -132,7 +132,11 @@ export function predict(m, it) {
   return { p, pct: fmtPct(p), sure: minN < MIN_N ? 'low' : minN < 60 ? 'mid' : 'high', used: used.map((r) => r.key), n: minN };
 }
 
-export const fmtPct = (p) => (p === null || p === undefined ? null : p < 0.1 ? Math.round(p * 1000) / 10 : Math.round(p * 100));
+// 数字は0.01%単位（2026-12-17 remitech「数字としては０．０１％単位まで、信頼度も０．０１から１００まで」）
+export const fmtPct = (p) => (p === null || p === undefined ? null : Math.round(p * 10000) / 100);
+// 画面に出すときは丸める（2026-12-17 remitech「ウェブ表示ではその細かいのは見えないから大丈夫かな」）：10%未満は0.1%、それ以上は1%単位。点は整数
+export const showPct = (v) => (v === null || v === undefined ? '' : v < 10 ? Math.round(v * 10) / 10 : Math.round(v));
+export const showScore = (v) => Math.round(v || 0);
 
 // ---- 予測の信頼度（2026-12-17 remitech「予測システムの信頼度を導入。」） ----
 // 予測は2つ：model＝記録したときの見込み（est、この計算）、ai＝見込みがない古い記録のAIの予測（pred）。答え＝7日以内に返したか（res.fb）
@@ -144,7 +148,7 @@ export const minLevel = (...ls) => LVS[Math.min(...ls.filter(Boolean).map((l) =>
 export function trustOf(list, get = SRC.model) {
   const e = (list || []).filter((x) => x && x.res && get(x) !== null);
   const n = e.length;
-  if (!n) return { n: 0, exp: 0, act: 0, avg: null, rate: null, lo: 0, hi: 1, calib: null, skill: null, level: 'low', why: 'none', score: 0 };
+  if (!n) return { n: 0, exp: 0, act: 0, avg: null, rate: null, lo: 0, hi: 1, calib: null, skill: null, level: 'low', why: 'none', score: 0.01 };
   const ps = e.map((x) => Math.min(Math.max(get(x) / 100, 0), 1)), ys = e.map((x) => (x.res.fb ? 1 : 0));
   const exp = ps.reduce((a, b) => a + b, 0), act = ys.reduce((a, b) => a + b, 0), avg = exp / n, rate = act / n;
   const [lo, hi] = wilson(act, n);
@@ -174,7 +178,7 @@ export function rowTrust(m, x, T = m && m.trust) {
   const sys = T[src][x.ch === 'IG' ? 'IG' : 'X'];
   const sure = src === 'model' && m ? predict(m, x).sure : null;
   // 全体より高くはしない（全体が「低」なら1人も「低」）
-  const sureScore = src === 'model' && m ? Math.round(Math.min(predict(m, x).n / TRUST_HIGH_N, 1) * 100) : null;
+  const sureScore = src === 'model' && m ? Math.max(0.01, Math.round(Math.min(predict(m, x).n / TRUST_HIGH_N, 1) * 10000) / 100) : null;
   const score = Math.min(sys.score, T[src].all.score, ...(sureScore === null ? [] : [sureScore]));
   return { level: minLevel(sys.level, T[src].all.level, sure), src, sys: LVN[T[src].all.level] < LVN[sys.level] ? T[src].all : sys, sure, score, level5: level5(score, TRUST_CUTS) };
 }
@@ -184,13 +188,25 @@ export const LV5 = ['vlow', 'low', 'mid', 'high', 'vhigh'];
 export const level5 = (v, cuts) => LV5[cuts.filter((c) => v >= c).length];
 // 見込み（%）の区切り：見知らぬ相手が返すのは約3%（arXiv 2403.15856）を土台に、3・6・12・25%
 export const ODDS_CUTS = [3, 6, 12, 25];
-// 信頼度（0〜100点）の区切り：20点ごと
+// 信頼度（0.01〜100.00点）の区切り：20点ごと
 export const TRUST_CUTS = [20, 40, 60, 80];
 // 信頼度の点：答えの人数（60人で満点）×（予想と実際の近さ 6割＋返す人の見分け 4割）
 export function trustScore(t) {
-  if (!t || !t.n) return 0;
+  if (!t || !t.n) return 0.01;
   const size = Math.min(t.n / TRUST_HIGH_N, 1);
   const calib = 1 - Math.min(Math.abs(t.avg - t.rate) / Math.max(t.rate, t.avg, 0.01), 1);
   const sk = t.skill === null ? 0.5 : Math.min(Math.max(0.5 + t.skill * 5, 0), 1);
-  return Math.round(100 * size * (0.6 * calib + 0.4 * sk));
+  return Math.max(0.01, Math.round(10000 * size * (0.6 * calib + 0.4 * sk)) / 100);
 }
+
+// ---- 答え合わせをまとめて（2026-12-17 remitech「答え合わせの時点が必要かも。毎回ふぉろーしてくれたかなって確認するのは大変だから。でも、フォローリストで確認できるのなら、それはいいかも」） ----
+// 7日たった相手（list）を、そのアカウントのフォロワー一覧（followers）と、こちらへの反応があった相手（reacted）に照らす
+// back: true＝フォロワーにいる、'react'＝いないが反応あり、false＝どちらもない
+const kOf = (a) => String(a || '').trim().replace(/^@/, '').toLowerCase();
+export function matchDue(list, o = {}) {
+  const F = new Set((o.followers || []).map(kOf)), R = new Set((o.reacted || []).map(kOf));
+  return (list || []).map((x) => ({ ...x, back: F.has(kOf(x.acct)) ? true : R.has(kOf(x.acct)) ? 'react' : false }));
+}
+// フォロワー一覧が途中までしか読めていないと「返していない」と誤る。一覧の人数がアカウントのフォロワー数の98%未満なら止める
+export const FOLLOWERS_MIN_RATIO = 0.98;
+export const followersComplete = (n, total) => typeof total === 'number' && total > 0 && n >= total * FOLLOWERS_MIN_RATIO;

@@ -3,12 +3,12 @@
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=13';
-import { makeJudge, TL, trustWhy, trustBadge } from './judge.js?v=7';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN } from './follow-check.js?v=15';
+import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=16';
+import { makeJudge, TL, trustWhy, trustBadge } from './judge.js?v=10';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN, add as fcAdd } from './follow-check.js?v=18';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
 // 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
-import { REASONS, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, wilson, trustOf, features, SRC, TRUST_HIGH_N } from './odds-core.js?v=5';
+import { REASONS, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, matchDue, followersComplete, FOLLOWERS_MIN_RATIO } from './odds-core.js?v=7';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -41,7 +41,33 @@ async function add(p, round) {
   redrawVisible();
   return r;
 }
-window.followLog = { add, counts, PER_DAY, CHECK_DAYS };
+// ---- 答え合わせをまとめて（2026-12-17 remitech「答え合わせの時点が必要かも…フォローリストで確認できるのなら、それはいいかも」） ----
+// 時点：毎日1回、9時の回の最初。そのアカウントのフォロワー一覧を1回読み、フォローして7日たった相手をまとめて入れる。反応（いいね・返信・リポスト）は通知から
+// followLog.due('hiyoko','X') → 7日たって答えがまだの相手
+// followLog.checkDue('hiyoko','X',{ followers:[…一覧の全員], total: フォロワー数, reacted:[…通知で反応した人], dry:true }) → まとめて入れる（dry は試しだけ）
+async function dueOf(p, ch) {
+  const docs = await ensureCache(true), due = kstDay(Date.now() - CHECK_DAYS * 864e5);
+  return flatFol(docs).filter((x) => x.p === p && x.ch === (ch === 'IG' ? 'IG' : 'X') && !x.res && x.date <= due);
+}
+async function due(p, ch) { return (await dueOf(p, ch)).map((x) => ({ acct: x.acct, date: x.date })); }
+async function checkDue(p, ch, o = {}) {
+  ch = ch === 'IG' ? 'IG' : 'X';
+  const fl = Array.isArray(o.followers) ? o.followers : null;
+  if (!fl) throw new Error('followers: フォロワー一覧（全員）が要る');
+  if (!o.force && !followersComplete(fl.length, o.total)) throw new Error(`followers: 一覧 ${fl.length}人がフォロワー数 ${o.total ?? '?'} の${FOLLOWERS_MIN_RATIO * 100}%に足りない（全部読めていないと「返していない」と誤るので止めた）`);
+  const m = matchDue(await dueOf(p, ch), o), at = new Date().toISOString();
+  const sum = { checked: m.length, back: m.filter((x) => x.back === true).length, react: m.filter((x) => x.back === 'react').length, none: m.filter((x) => x.back === false).length, at };
+  if (o.dry || !m.length) return { ...sum, dry: !!o.dry, list: m.map((x) => ({ acct: x.acct, date: x.date, back: x.back })) };
+  const byDate = {};
+  for (const x of m) (byDate[x.date] ||= {})[x.acct] = x.back === true ? { fb: true, at, note: 'followers-list' } : x.back === 'react' ? { fb: false, lb: true, at, note: 'followers-list+react' } : { fb: false, lb: false, at, note: 'followers-list' };
+  for (const [date, map] of Object.entries(byDate)) await results(p, date, map, 'ai');
+  const toItems = (k) => m.filter((x) => x.back === k).map((x) => ({ acct: x.acct }));
+  if (sum.back) await fcAdd(p, { ch, from: 'follow', items: toItems(true), by: 'ai' });
+  if (sum.react) await fcAdd(p, { ch, from: 'react', items: toItems('react'), by: 'ai' });
+  CACHE = null;
+  return { ...sum, list: m.map((x) => ({ acct: x.acct, date: x.date, back: x.back })) };
+}
+window.followLog = { add, counts, due, checkDue, PER_DAY, CHECK_DAYS };
 
 // ---- 見込み（AI もここから） ----
 const numsOf = (o) => { const n = (v) => (v === '' || v === null || v === undefined || Number.isNaN(+v) ? undefined : +v); return { tf: n(o.tf), tg: n(o.tg), age: n(o.age) }; };
@@ -211,7 +237,7 @@ function table(title, rows, keyName) {
 
 // ---- 判断の答え合わせ・予想と実際 ----
 const VD = () => ({ good: [tr('効いている', '효과 있음'), 'g'], up: [tr('良さそう', '좋아 보임'), 'y'], same: [tr('差は小さい', '차이 작음'), 'n'], down: [tr('よくなさそう', '안 좋아 보임'), 'y'], bad: [tr('逆効果', '역효과'), 'r'], few: [tr('まだ分からない', '아직 모름'), 'n'] });
-const pc = (p) => fmtPct(p) + '%';
+const pc = (p) => showPct(fmtPct(p)) + '%';
 function judgeHtml(m) {
   const head = `<h3>${tr('判断の答え合わせ', '판단 확인')}</h3>`;
   const rows = REASONS.map((r) => [r, m.rows.get(r.k)]).filter(([, x]) => x.used).sort((a, b) => b[1].est - a[1].est);
@@ -221,7 +247,7 @@ function judgeHtml(m) {
     const [vl, vc] = V[x.verdict];
     const more = x.verdict === 'few' ? `<small>${tr(`あと${MIN_N - x.n}人`, `${MIN_N - x.n}명 더`)}</small>` : '';
     return `<tr><th scope="row" title="${esc(RL(r))}">${esc(tr(r.sja, r.sko))}</th><td class="c-n">${x.used}<small>${x.n < x.used ? ' ' + tr('答え', '결과') + ' ' + x.n : ''}</small></td><td>${rate(x.k, x.n)}</td><td>${rate(x.without.k, x.without.n)}</td>` +
-      `<td class="c-est"><b>${pc(x.est)}</b>${x.n ? ` <small>(${fmtPct(x.ci[0])}–${pc(x.ci[1])})</small>` : ''}</td><td><span class="vd ${vc}">${vl}</span>${more}</td></tr>`;
+      `<td class="c-est"><b>${pc(x.est)}</b>${x.n ? ` <small>(${showPct(fmtPct(x.ci[0]))}–${pc(x.ci[1])})</small>` : ''}</td><td><span class="vd ${vc}">${vl}</span>${more}</td></tr>`;
   }).join('');
   return head + `<div class="card tbl"><table><thead><tr><th>${tr('判断', '판단')}</th><th class="c-n">${tr('相手', '상대')}</th><th title="${tr('この判断でフォローした相手のうち、返してくれた率', '이 판단으로 팔로우한 상대 중 맞팔한 비율')}">${tr('返した率', '맞팔률')}</th><th title="${tr('この判断が付いていない相手の率（比べる相手）', '이 판단이 없는 상대의 비율(비교 대상)')}"><span class="tl">${tr('付けていない相手', '판단 없는 상대')}</span><span class="ts">${tr('なし', '없음')}</span></th><th class="c-est" title="${tr('少ない数でぶれないよう全体の率に寄せた推定と、90%の幅', '적은 수로 흔들리지 않게 전체 비율에 맞춘 추정과 90% 범위')}">${tr('推定', '추정')}</th><th>${tr('判定', '판정')}</th></tr></thead><tbody>${body}</tbody></table>` +
     `<p class="foot jleg">${rows.map(([r]) => `<b>${esc(tr(r.sja, r.sko))}</b>＝${esc(RL(r))}`).join('　')}</p>` +
@@ -231,18 +257,19 @@ function judgeHtml(m) {
 const tw = (t) => (t.n ? `${t.exp.toFixed(1)}${tr('人', '명')} → ${t.act}${tr('人', '명')}` : '—');
 const skillTxt = (t) => (t.skill === null || t.n < MIN_N ? '—' : t.skill > 0.02 ? tr('当たっている', '맞음') : t.skill < -0.02 ? tr('外れている', '틀림') : tr('ほぼ同じ', '거의 같음'));
 function trustRow(label, t) {
-  return `<tr><th scope="row">${label}</th><td>${t.n}</td><td>${tw(t)}</td><td class="c-n">${skillTxt(t)}</td><td>${trustBadge(t)} <small>${t.score}${tr('点', '점')}・${esc(trustWhy(t))}</small></td></tr>`;
+  return `<tr><th scope="row">${label}</th><td>${t.n}</td><td>${tw(t)}</td><td class="c-n">${skillTxt(t)}</td><td>${trustBadge(t)} <small>${showScore(t.score)}${tr('点', '점')}・${esc(trustWhy(t))}</small></td></tr>`;
 }
 export function trustLine(T) {
   if (!T) return '';
   const t = T.model.all.n || !T.ai.all.n ? T.model.all : T.ai.all;
-  return `<p class="tline">${tr('予測の信頼度', '예측 신뢰도')} ${trustBadge(t)} <span>${t.score}${tr('点', '점')}・${esc(trustWhy(t))}</span> <a href="#follow-analysis">${tr('くわしく', '자세히')}</a></p>`;
+  return `<p class="tline">${tr('予測の信頼度', '예측 신뢰도')} ${trustBadge(t)} <span>${showScore(t.score)}${tr('点', '점')}・${esc(trustWhy(t))}</span> <a href="#follow-analysis">${tr('くわしく', '자세히')}</a></p>` +
+    `<p class="tline">${tr(`答え合わせ：毎日9時の回の最初に、フォローして${CHECK_DAYS}日たった相手を、フォロワー一覧でまとめて入れる`, `결과 확인: 매일 9시 회차 처음에 팔로우하고 ${CHECK_DAYS}일 지난 상대를 팔로워 목록으로 한꺼번에 입력`)}</p>`;
 }
 function trustHtml(m, items) {
   const T = m.trust, main = T.model.all;
   const head = `<h3>${tr('予測の信頼度', '예측 신뢰도')}</h3>`;
-  const sum = `<p class="tsum">${trustBadge(main)} <b>${tr('見込み', '예상')}</b>：${main.score}${tr('点', '점')}・${esc(trustWhy(main))}</p>` +
-    (T.ai.all.n ? `<p class="tsum">${trustBadge(T.ai.all)} <b>${tr('AIの予測', 'AI 예측')}</b>${tr('（見込みがない古い記録）', '(예상이 없는 옛 기록)')}：${T.ai.all.score}${tr('点', '점')}・${esc(trustWhy(T.ai.all))}</p>` : '');
+  const sum = `<p class="tsum">${trustBadge(main)} <b>${tr('見込み', '예상')}</b>：${showScore(main.score)}${tr('点', '점')}・${esc(trustWhy(main))}</p>` +
+    (T.ai.all.n ? `<p class="tsum">${trustBadge(T.ai.all)} <b>${tr('AIの予測', 'AI 예측')}</b>${tr('（見込みがない古い記録）', '(예상이 없는 옛 기록)')}：${showScore(T.ai.all.score)}${tr('点', '점')}・${esc(trustWhy(T.ai.all))}</p>` : '');
   const th = `<thead><tr><th></th><th>${tr('答え', '결과')}</th><th title="${tr('予想（見込みの合計）→ 実際に返した人数', '예상(예상 합계) → 실제 맞팔 인원')}">${tr('予想 → 実際', '예상 → 실제')}</th><th class="c-n" title="${tr('全員に同じ率を言うより、返す人と返さない人を見分けられているか', '모두에게 같은 비율을 말하는 것보다 맞팔할 사람을 구분하는지')}">${tr('見分け', '구분')}</th><th>${tr('信頼度', '신뢰도')}</th></tr></thead>`;
   const sys = [[tr('見込み 全体', '예상 전체'), T.model.all], ['　X', T.model.X], ['　Instagram', T.model.IG]];
   if (T.ai.all.n) sys.push([tr('AIの予測 全体', 'AI 예측 전체'), T.ai.all], ['　X', T.ai.X], ['　Instagram', T.ai.IG]);
@@ -251,7 +278,7 @@ function trustHtml(m, items) {
   const withEst = items.filter((x) => SRC.model(x) !== null);
   const rsRows = REASONS.map((r) => [r, trustOf(withEst.filter((x) => features(x, m.hist).has(r.k)))]).filter(([, t]) => t.n);
   const rsTbl = rsRows.length ? `<p class="tsub">${tr('判断ごと', '판단별')}</p><table>${th}<tbody>${rsRows.map(([r, t]) => trustRow(esc(tr(r.sja, r.sko)), t)).join('')}</tbody></table>` : '';
-  const foot = `<p class="foot">${tr(`信頼度は、その見込みをどこまで信じてよいかを0〜100点で表し、20点ごとに「とても低い・低い・ふつう・高い・とても高い」。点＝答え合わせの人数（${TRUST_HIGH_N}人で満点）×（予想と実際の近さ6割＋返す人と返さない人の見分け4割）。答えは${CHECK_DAYS}日後に出る。見込みの言葉は、3%未満＝とても低い、3〜6%＝低い、6〜12%＝ふつう、12〜25%＝高い、25%以上＝とても高い（見知らぬ相手が返すのは約3%が土台）。1人ずつの信頼度は、全体・そのSNS・使った判断の答えの多さのいちばん低いもの。数字は記録の行を押すと出る。`, `신뢰도는 그 예상을 얼마나 믿어도 되는지를 0~100점으로 나타내고 20점마다 "매우 낮음·낮음·보통·높음·매우 높음". 점수 = 결과 확인 인원(${TRUST_HIGH_N}명에서 만점) × (예상과 실제의 가까움 6할 + 맞팔할 사람 구분 4할). 결과는 ${CHECK_DAYS}일 후. 예상의 말은 3% 미만 = 매우 낮음, 3~6% = 낮음, 6~12% = 보통, 12~25% = 높음, 25% 이상 = 매우 높음. 숫자는 기록의 행을 누르면 나온다.`)}</p>`;
+  const foot = `<p class="foot">${tr(`信頼度は、その見込みをどこまで信じてよいかを0〜100点で表し、20点ごとに「とても低い・低い・ふつう・高い・とても高い」。点＝答え合わせの人数（${TRUST_HIGH_N}人で満点）×（予想と実際の近さ6割＋返す人と返さない人の見分け4割）。答えは${CHECK_DAYS}日後に出る。見込みの言葉は、3%未満＝とても低い、3〜6%＝低い、6〜12%＝ふつう、12〜25%＝高い、25%以上＝とても高い（見知らぬ相手が返すのは約3%が土台）。1人ずつの信頼度は、全体・そのSNS・使った判断の答えの多さのいちばん低いもの。フォロー記録の一覧では、信頼度が「高い」以上になるまで見込みを「集め中」と出す（見込みは裏で記録して答え合わせに使う）。数字は記録の行を押すと出る。`, `신뢰도는 그 예상을 얼마나 믿어도 되는지를 0~100점으로 나타내고 20점마다 "매우 낮음·낮음·보통·높음·매우 높음". 점수 = 결과 확인 인원(${TRUST_HIGH_N}명에서 만점) × (예상과 실제의 가까움 6할 + 맞팔할 사람 구분 4할). 결과는 ${CHECK_DAYS}일 후. 예상의 말은 3% 미만 = 매우 낮음, 3~6% = 낮음, 6~12% = 보통, 12~25% = 높음, 25% 이상 = 매우 높음. 팔로우 기록 목록에서는 신뢰도가 "높음" 이상이 될 때까지 예상을 "수집 중"으로 표시(예상은 뒤에서 기록해 결과 확인에 사용). 숫자는 기록의 행을 누르면 나온다.`)}</p>`;
   return head + `<div class="card tbl trust">${sum}<details><summary>${tr('くわしく（SNS別・判断別）', '자세히(SNS별·판단별)')}</summary>${sysTbl}${rsTbl}${foot}</details></div>`;
 }
 function versusHtml(items) {

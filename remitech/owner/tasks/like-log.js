@@ -7,8 +7,8 @@
 //       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, rs?:['notif',…], tf?, tg?, age?, res?:{ fb, lb, at, by } }] }] }] }
 //   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct } from './odds-core.js?v=5';
-import { makeJudge, numsOf, oddsWord } from './judge.js?v=7';
+import { cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=7';
+import { makeJudge, numsOf, oddsWord } from './judge.js?v=10';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -450,7 +450,14 @@ export function renderLogSection(el, docs, opts) {
           // 日付は一覧から外し、行を押すと開く詳細に（2026-12-17 remitech「フォロー記録で、日付は詳細でひょうじすればよい」）。回の見出しに日付は残る
           return `<li data-idx="${it._idx}" class="cr${curRes ? ' r-' + curRes : ''}" title="${tr('押すと詳細（日時・判断・数・メモ）', '누르면 상세(일시·판단·수·메모)')}">` + `<a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener"${tip ? ` title="${esc(tip)}"` : ''}>${esc(it.acct)}</a>` +
             `<span class="cj">${ch.tags || (it.why ? '' : '<span class="no">—</span>')}${it.why ? `<span class="cw" title="${esc(it.why)}">${esc(it.why)}</span>` : ''}</span>` +
-            (typeof it.est === 'number' ? `<span class="ce">${oddsWord(it.est, tr('見込み', '예상'))}</span>` : typeof it.pred === 'number' ? `<span class="ce pv">${oddsWord(it.pred, tr('記録したときのAIの予測', '기록할 때 AI 예측'))}</span>` : '<span class="ce">—</span>') +
+            (() => {
+              const v = typeof it.est === 'number' ? it.est : typeof it.pred === 'number' ? it.pred : null;
+              if (v === null) return '<span class="ce">—</span>';
+              // 見込みは信頼度が「高い」以上になってから一覧に出す（2026-12-17 remitech「信頼度が高い以上から見込みを表示させるのはどうだろうか」）。数字は記録して答え合わせに使い、行の詳細で見られる
+              const lv = J.trust5 ? J.trust5(x) : 'high';
+              if (lv !== 'high' && lv !== 'vhigh') return `<span class="ce"><span class="w5 gather" title="${tr(`信頼度が「高い」になるまで、見込みは行を押した詳細で見る（いま ${showPct(v)}%）`, `신뢰도가 "높음"이 될 때까지 예상은 행을 눌러 상세에서 본다(지금 ${showPct(v)}%)`)}">${tr('集め中', '수집 중')}</span></span>`;
+              return typeof it.est === 'number' ? `<span class="ce">${oddsWord(it.est, tr('見込み', '예상'))}</span>` : `<span class="ce pv">${oddsWord(it.pred, tr('記録したときのAIの予測', '기록할 때 AI 예측'))}</span>`;
+            })() +
             // 見込みのすぐ右に信頼度の列（2026-12-17 remitech「見込みの右に信頼度を表示したい」）
             `<span class="cq"><i class="ql">${tr('信頼度', '신뢰도')}</i>${J.trust(x) || '—'}</span>` +
             J.result(x, curRes, canCheck) +

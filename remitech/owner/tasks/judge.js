@@ -3,7 +3,7 @@
 // 「いいね記録で、もっと見やすく…ユーザー名といいねした判断の根拠、フォローしてくれる予想の確率くらいかな」
 // 「手作業でもできるように作ってはおく」（ふだんは AI が入れる）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N, whyNums, level5, ODDS_CUTS, TRUST_CUTS } from './odds-core.js?v=5';
+import { REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N, whyNums, level5, ODDS_CUTS, TRUST_CUTS, showPct, showScore } from './odds-core.js?v=7';
 
 const CHECK_DAYS = 7;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,9 +27,9 @@ export const trustWhy = (t) => ({
 // 言葉の5段階（2026-12-17 remitech「数字でやって、見込みも信頼度も言葉の５段階はどうだろう」→カードで「言葉だけ(数字は詳細)」）。計算は数字、一覧は言葉、数字は詳細と乗せた札
 export const W5 = () => ({ vlow: tr('とても低い', '매우 낮음'), low: tr('低い', '낮음'), mid: tr('ふつう', '보통'), high: tr('高い', '높음'), vhigh: tr('とても高い', '매우 높음') });
 // 信頼度の印：t は { score }（0〜100点、20点ごと）
-export const trustBadge = (t, title) => { const sc = t && typeof t.score === 'number' ? t.score : 0, lv = level5(sc, TRUST_CUTS); return `<span class="tb t5-${lv}" title="${esc((title ? title + '　' : '') + tr(`（${sc}点）`, `(${sc}점)`))}">${W5()[lv]}</span>`; };
+export const trustBadge = (t, title) => { const sc = t && typeof t.score === 'number' ? t.score : 0, lv = level5(sc, TRUST_CUTS); return `<span class="tb t5-${lv}" title="${esc((title ? title + '　' : '') + tr(`（${showScore(sc)}点）`, `(${showScore(sc)}점)`))}">${W5()[lv]}</span>`; };
 // 見込みの言葉：3・6・12・25%で区切る
-export const oddsWord = (v, title) => { const lv = level5(v, ODDS_CUTS); return `<span class="w5 o-${lv}" title="${esc((title ? title + ' ' : '') + v + '%')}">${W5()[lv]}</span>`; };
+export const oddsWord = (v, title) => { const lv = level5(v, ODDS_CUTS); return `<span class="w5 o-${lv}" title="${esc((title ? title + ' ' : '') + showPct(+v) + '%')}">${W5()[lv]}</span>`; };
 export function makeJudge({ mode, getModel, getTrust }) {
   const isFol = mode === 'follow', curModel = getModel;
   return {
@@ -42,18 +42,20 @@ export function makeJudge({ mode, getModel, getTrust }) {
     const w = whyNums(it.why), tf = typeof it.tf === 'number' ? it.tf : w.tf, tg = typeof it.tg === 'number' ? it.tg : w.tg;
     const nums = tf !== null && tf !== undefined ? `${tr('フォロワー', '팔로워')} ${tf.toLocaleString('ja-JP')}${tg !== null && tg !== undefined ? '・' + tr('フォロー', '팔로우') + ' ' + tg.toLocaleString('ja-JP') : ''}` : '';
     const rs = REASONS.filter((r) => f.has(r.k)).map(RL).join(' / ');
-    const pred = typeof it.est === 'number' ? `${it.est}%` : typeof it.pred === 'number' ? `${it.pred}%（${tr('AIの予測', 'AI 예측')}）` : '';
+    const pred = typeof it.est === 'number' ? `${showPct(it.est)}%` : typeof it.pred === 'number' ? `${showPct(it.pred)}%（${tr('AIの予測', 'AI 예측')}）` : '';
     const row = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
     return `<dl class="cdet" hidden>${row(tr('日時', '일시'), times)}${row(tr('判断', '판단'), esc(rs))}${row(tr('相手の数', '상대 수'), esc(nums))}${row(tr('タグ', '태그'), esc(it.tag ? (String(it.tag).startsWith('#') ? it.tag : '#' + it.tag) : ''))}${row(tr('メモ', '메모'), esc(it.why || ''))}${row(tr('見込み', '예상'), pred ? esc(pred) : '')}${row(tr('信頼度', '신뢰도'), pred ? esc(this.trustText(it).replace(/　?（\d+点）$/, '')) : '')}</dl>`;
   },
   trustText(it) { const b = this.trust(it); const m = b.match(/title="([^"]*)"/); return m ? m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') : ''; },
+  // 1人の信頼度の5段階（見込みを一覧に出すかどうかに使う）
+  trust5(it) { const m = curModel(), T = getTrust ? getTrust() : m?.trust; const r = m && T ? rowTrust(m, it, T) : null; return r ? r.level5 : null; },
   // 1人の予測の信頼度の印（見込みの横）
   trust(it) {
     const m = curModel(), T = getTrust ? getTrust() : m?.trust;
     const r = m && T ? rowTrust(m, it, T) : null;
     if (!r) return '';
     const sure = r.sure ? tr({ low: '使った判断の答えはまだ少ない', mid: '使った判断の答えはふつう', high: '使った判断の答えは多い' }[r.sure], { low: '사용한 판단의 결과는 아직 적음', mid: '사용한 판단의 결과는 보통', high: '사용한 판단의 결과는 많음' }[r.sure]) : '';
-    const t = `${r.score}${tr('点', '점')}：${r.src === 'ai' ? tr('AIの予測', 'AI 예측') : tr('見込み', '예상')}（${it.ch === 'IG' ? 'Instagram' : 'X'}）は${trustWhy(r.sys)}${sure ? '。' + sure : ''}`;
+    const t = `${showScore(r.score)}${tr('点', '점')}：${r.src === 'ai' ? tr('AIの予測', 'AI 예측') : tr('見込み', '예상')}（${it.ch === 'IG' ? 'Instagram' : 'X'}）は${trustWhy(r.sys)}${sure ? '。' + sure : ''}`;
     return trustBadge(r, t);
   },
   fields(cur) {
@@ -103,8 +105,8 @@ export function makeJudge({ mode, getModel, getTrust }) {
     if (!m) { out.innerHTML = ''; return; }
     const o = { rs: [...form.querySelectorAll('input[name="rs"]:checked')].map((x) => x.value), tf, tg, age };
     const r = this.odds(form, o);
-    out.innerHTML = `<span class="ob">${tr('フォローしてくれる見込み', '팔로우해 줄 예상')} <b>${r.pct}%</b></span>` +
-      `<span class="os">${tr(`全体の平均 ${fmtPct(m.p0)}%・確かさ ${SURE()[r.sure]}（答えが出た相手 ${m.n}人）`, `전체 평균 ${fmtPct(m.p0)}%・확실성 ${SURE()[r.sure]}(결과가 나온 상대 ${m.n}명)`)}</span>`;
+    out.innerHTML = `<span class="ob">${tr('フォローしてくれる見込み', '팔로우해 줄 예상')} <b>${showPct(r.pct)}%</b></span>` +
+      `<span class="os">${tr(`全体の平均 ${showPct(fmtPct(m.p0))}%・確かさ ${SURE()[r.sure]}（答えが出た相手 ${m.n}人）`, `전체 평균 ${showPct(fmtPct(m.p0))}%・확실성 ${SURE()[r.sure]}(결과가 나온 상대 ${m.n}명)`)}</span>`;
   },
   chips(it, o = {}) {
     const m = curModel(), f = features(it, m?.hist);

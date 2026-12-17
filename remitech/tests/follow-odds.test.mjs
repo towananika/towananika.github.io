@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -15,7 +15,7 @@ test('wilson: 3/100 の95%区間は教科書の値（0.0103–0.0845）', () => 
 });
 
 test('cleanJudge: 知らない判断・自動の判断・へんな数は捨てる', () => {
-  assert.deepEqual(cleanJudge({ rs: ['notif', 'zzz', 'multi', 'notif'], tf: '1200', tg: '', age: '20.25', est: '6.24' }), { rs: ['notif'], tf: 1200, age: 20.3, est: 6.2 });
+  assert.deepEqual(cleanJudge({ rs: ['notif', 'zzz', 'multi', 'notif'], tf: '1200', tg: '', age: '20.25', est: '6.246' }), { rs: ['notif'], tf: 1200, age: 20.3, est: 6.25 });
   assert.deepEqual(cleanJudge({ rs: [], tf: -1, est: 140 }), {});
 });
 
@@ -76,8 +76,8 @@ test('少ない記録：全体の率（3%）に寄せ、極端な見込みを出
   assert.equal(r.sure, 'low');
   assert.equal(m.rows.get('notif').verdict, 'few');
   assert.ok(MIN_N >= 20);
-  assert.equal(fmtPct(0.0623), 6.2);
-  assert.equal(fmtPct(0.236), 24);
+  assert.equal(fmtPct(0.0623), 6.23);
+  assert.equal(fmtPct(0.23649), 23.65);
 });
 
 test('メモの数（数の欄ができる前の記録）も判断に使う', () => {
@@ -116,11 +116,20 @@ test('予測の信頼度：数が少ない・ずれている・合っている�
 test('言葉の5段階と信頼度の点', () => {
   assert.equal(level5(2, ODDS_CUTS), 'vlow'); assert.equal(level5(3, ODDS_CUTS), 'low'); assert.equal(level5(8, ODDS_CUTS), 'mid'); assert.equal(level5(18, ODDS_CUTS), 'high'); assert.equal(level5(30, ODDS_CUTS), 'vhigh');
   assert.equal(level5(0, TRUST_CUTS), 'vlow'); assert.equal(level5(85, TRUST_CUTS), 'vhigh');
-  assert.equal(trustScore({ n: 0 }), 0);
+  assert.equal(trustScore({ n: 0 }), 0.01);
+  assert.equal(trustOf([]).score, 0.01);
   const mk = (n, est, fbN) => Array.from({ length: n }, (_, i) => ({ est, res: { fb: i < fbN } }));
   // 少ない人数は点が低い、合っていて多いほど高い
   assert.ok(trustOf(mk(10, 5, 1)).score < trustOf(mk(60, 5, 3)).score);
   // 見込みが高すぎると点が下がる
   assert.ok(trustOf(mk(60, 30, 1)).score < trustOf(mk(60, 5, 3)).score);
   const s = trustOf(mk(60, 5, 3)).score; assert.ok(s >= 60 && s <= 100, String(s));
+});
+
+test('答え合わせをまとめて：フォロワー一覧と反応に照らす、一覧が足りなければ止める', () => {
+  const m = matchDue([{ acct: '@Abc' }, { acct: 'def' }, { acct: '@ghi' }], { followers: ['abc', '@zzz'], reacted: ['@DEF'] });
+  assert.deepEqual(m.map((x) => x.back), [true, 'react', false]);
+  assert.equal(followersComplete(990, 1000), true);
+  assert.equal(followersComplete(900, 1000), false);
+  assert.equal(followersComplete(10, undefined), false);
 });
