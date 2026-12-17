@@ -1143,3 +1143,21 @@ TW_EDB('las240', '2027-04', {
     1: "客を主人の敵にして、食事のあいだにたがいにはげしく争い合うようにさせた"
   } }
 });
+
+// 今につなぐ（2026-12-17、学びの6つの決まり ④なぜでつなぐ：昔の考えを今の場面につなぐ）
+TW_EDF('las240', '2027-04', {
+  "las240u1": {"now":["Cooking shows and meal kits help people make food at home.","Wrangham argues cooking let our ancestors get more energy and grow bigger brains. Cooking still shapes how we live together."],"nowj":["料理番組やミールキットが、家で料理をする手助けになる。","ランガムは、料理で祖先がより多くのエネルギーを得て脳を大きくしたと論じる。料理は今も、いっしょの暮らし方を形づくる。"]},
+  "las240u2": {"now":["With a stuffy nose from a cold, your food tastes bland.","Most of flavor comes from smell, not the tongue. Food makers still design aromas carefully."],"nowj":["かぜで鼻がつまると、食べ物の味がうすく感じる。","味の多くは舌でなく鼻から来る。食品会社は今も、香りをていねいに設計する。"]},
+  "las240u3": {"now":["Spicy food challenges go viral online.","Capsaicin triggers pain receptors, not taste. People still enjoy this \"safe pain.\""],"nowj":["激辛チャレンジがネットで話題になる。","カプサイシンは味でなく痛みの受容体を刺激する。人は今も、この「安全な痛み」を楽しむ。"]},
+  "las240u4": {"now":["Fermented foods like kimchi, yogurt and kombucha are popular for health.","Microbes make bread, cheese, kimchi and more. Fermentation is still a key part of food culture."],"nowj":["キムチ、ヨーグルト、コンブチャなどの発酵食品が健康のため人気だ。","微生物がパン、チーズ、キムチなどを作る。発酵は今も、食文化の大事な一部だ。"]},
+  "las240u5": {"now":["Lactose-free milk sits on supermarket shelves.","Most adults worldwide can't fully digest milk; only some populations evolved to. Food products still adapt to our genes."],"nowj":["スーパーの棚に乳糖ゼロの牛乳が並ぶ。","世界の大人の多くは牛乳を十分に消化できず、一部の人々だけが進化でそうなった。食品は今も、遺伝子に合わせる。"]},
+  "las240u6": {"now":["Restaurants label halal, kosher or vegetarian options.","Food taboos come from religion, identity and history, not only health. Respecting them is still part of hospitality."],"nowj":["レストランが、ハラール、コーシャ、ベジタリアンの料理を表示する。","食べ物の禁忌は健康だけでなく、宗教、自分らしさ、歴史から来る。それを尊重することは今も、もてなしの一部だ。"]},
+  "las240u7": {"now":["Foreign visitors learn to use chopsticks at a Korean restaurant.","Utensils shape cooking styles and manners. Eating tools still reflect cultural history."],"nowj":["外国からの客が、韓国料理店で箸の使い方を覚える。","食器は料理の仕方とマナーを形づくる。食べる道具は今も、文化の歴史を映す。"]},
+  "las240u8": {"now":["A city debates whether to offer free school lunches to all students.","School lunch raises questions of who should be fed and what is healthy. It is still a political issue."],"nowj":["市が、全生徒に無料の給食を出すかを議論する。","給食は、だれを食べさせるか、何が健康かという問いを生む。今も、政治の問題だ。"]},
+  "las240u9": {"now":["Food prices spike, and poor families can't afford meals even with full shops.","Sen showed famines come from lost access to food, not just shortage. Income and rights still decide who eats."],"nowj":["食べ物の値段が急に上がり、店に品物はあっても貧しい家庭は買えない。","センは、飢饉は品不足だけでなく、食べ物を手に入れる力の喪失から来ると示した。収入と権利は今も、だれが食べられるかを決める。"]},
+  "las240u10": {"now":["Scientists develop crops that resist drought and heat.","Borlaug's short wheat boosted yields and fed millions. Plant breeding still matters for food security."],"nowj":["科学者が、干ばつや暑さに強い作物を開発する。","ボーローグの短い小麦は収穫を増やし、何百万人を養った。品種改良は今も、食料の安全に大事だ。"]},
+  "las240u11": {"now":["You finish a bag of chips without noticing.","Hall's study found people ate more calories on an ultra-processed diet. Food design still affects how much we eat."],"nowj":["気づかないうちにポテトチップスを1袋食べ終える。","ホールの研究では、超加工食品の食事でより多くのカロリーをとった。食べ物の設計は今も、食べる量に影響する。"]},
+  "las240u12": {"now":["A supermarket sells \"ugly\" vegetables at a discount instead of throwing them away.","About a third of food is lost or wasted. Cutting waste still saves money and emissions."],"nowj":["スーパーが、形の悪い野菜を捨てずに値引きして売る。","食べ物の約3分の1が失われたり捨てられたりする。むだを減らすことは今も、お金と排出を節約する。"]},
+  "las240u13": {"now":["A menu shows the carbon footprint of each dish.","Poore and Nemecek found some foods, like beef, emit far more than others. Food choices still affect the climate."],"nowj":["メニューに、料理ごとの炭素の足あとが表示される。","プーアとネメチェクは、牛肉など一部の食べ物は他よりずっと多く排出すると見つけた。食べ物の選択は今も、気候に影響する。"]},
+  "las240u14": {"now":["Coworkers who eat lunch together build closer bonds.","The Korean word sikgu means \"those who eat together.\" Shared meals still create belonging."],"nowj":["いっしょに昼食をとる同僚は、より親しくなる。","韓国語の「食口」は「いっしょに食べる人」という意味。食事を共にすることは今も、所属感を作る。"]}
+});
