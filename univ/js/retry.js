@@ -12,7 +12,7 @@
    app.js には twApi() の窓口と小さな呼び口だけ（計画 02）。 */
 (() => {
   // 別の問いの置き場 data/rq/<科目>.js は、要るときだけ読む（全部で数MBになるので、最初には読まない）
-  const HAS = new Set(['la101', 'la105', 'la110', 'psy101', 'eco101', 'sci101', 'his101', 'lin110', 'eco120', 'las101', 'las115', 'las120', 'sta110', 'phi101', 'lit110', 'bio110', 'soc110', 'ant110', 'hum100', 'hum110', 'hum120', 'hum130', 'hum140', 'phi125', 'ant120', 'eco130', 'phi115', 'las105', 'las110', 'las125', 'las130', 'las135', 'las150', 'ai101', 'kor101', 'jpn101', 'chn101']);
+  const HAS = new Set(['la101', 'la105', 'la110', 'psy101', 'eco101', 'sci101', 'his101', 'lin110', 'eco120', 'las101', 'las115', 'las120', 'sta110', 'phi101', 'lit110', 'bio110', 'soc110', 'ant110', 'hum100', 'hum110', 'hum120', 'hum130', 'hum140', 'phi125', 'ant120', 'eco130', 'phi115', 'las105', 'las110', 'las125', 'las130', 'las135', 'las150', 'ai101', 'kor101', 'jpn101', 'chn101', 'las140', 'las160', 'las170']);
   let SID = null; const got = {};
   const sidOf = uid => {
     if (!SID) { SID = {}; Object.values(window.LANG_PACKS || {}).forEach(p => (p.levels || []).forEach(l => (l.subjects || []).forEach(s => ((s && s.units) || []).forEach(u => { if (u && !SID[u.id]) SID[u.id] = s.id; })))); }
