@@ -834,3 +834,195 @@ TW_EDR('las220', '2027-04', {
     3: ["ある会社が、どんなアプリでも止まってしまうかを必ず見ぬく道具をほしがる。停止問題から言えることは？","どんなプログラムにもいつも正しく判断できる道具は作れない",["コンピューターを速くすれば、いつも正しく判断できる","アプリが短ければ、読むだけでいつも判断できる","かんたんで、アプリを1回動かしてみれば、いつでも必ずわかる"],"チューリングは、どんなプログラムが止まるかをいつも正しく決める道具はないと証明した。うまくいくのは一部の場合だけ。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las220', '2027-04', {
+  "las220u1": { q: {
+    0: "500, because each question removes only one word from the whole list",
+    1: "One pixel of a photo, or one dot of ink on a printed page",
+    2: "\"Is it a giraffe?\", because a lucky first guess ends the game right away"
+  }, x: {
+    0: "Meaning is the main thing his theory measures, so a message with more meaning always carries many more bits than a message with less",
+    2: "Exactly one bit every time, because each message is either \"rain\" or \"no rain\""
+  } },
+  "las220u2": { q: {
+    1: "Screens were far too small to show the many strokes of each character clearly",
+    2: "Only 3 colors in total"
+  }, x: {
+    0: "Only tables of logarithms and nothing else, since it could not do algebra",
+    1: "Korean cannot be stored as bytes at all, so every old computer has to guess the letters"
+  } },
+  "las220u3": { q: {
+    1: "There is no difference at all; both kinds give back exactly the same file in the end, bit for bit",
+    2: "Photos are mostly empty space with almost nothing in them at all"
+  }, x: {
+    0: "He asks the pirate's old servant, who still remembers the meaning of every single symbol in the secret note",
+    1: "Typewriters, which have far too many keys for ordinary writers to use quickly and well"
+  } },
+  "las220u4": { q: {
+    0: "Computers were too fast for anyone to read all of the results in time"
+  }, x: {
+    0: "A number puzzle in a Sunday newspaper that he could not solve one long weekend at home with his family",
+    1: "Squares match the shape of the car parts that the factory made, so the code could fit neatly in a corner of each box sent out to the shops"
+  } },
+  "las220u5": { q: {
+    0: "A kind of computer chip that stores numbers for later use"
+  }, x: {
+    1: "It is far too slow and expensive to be useful for any real work in science or business"
+  } },
+  "las220u6": { q: {
+    0: "It never finishes at all for very long lists",
+    1: "Guess the order randomly and check it again and again"
+  }, x: {
+    0: "The engine needed a person to lift its heavy brass parts, so he added a long lever to make that hard work easier for just one person",
+    1: "Buy an even faster computer, since raw speed always matters much more than the method that is used"
+  } },
+  "las220u7": { q: {
+    0: "By copying the routes that a map company had already drawn"
+  }, x: {
+    0: "Sorting a long list of numbers into order and then searching it for one item as quickly as possible, which were the two hardest problems of his day",
+    1: "They had to work without any computer at all, writing every program out by hand on paper"
+  } },
+  "las220u8": { q: {
+    0: "Cities keep moving on the map, so any route becomes wrong almost at once after it is found",
+    1: "How many cities exist in the world today and how far apart they are from each other"
+  }, x: {
+    1: "Send riders to the stops in a random order and simply hope that most of the orders arrive while the food is still warm"
+  } },
+  "las220u9": { q: {
+    0: "Programs never freeze as long as they are written slowly by careful people",
+    1: "It deletes the checker from the computer's memory and from the disk",
+    4: "A program that finds and fixes all of the bugs in any other program"
+  }, x: {
+    0: "He asks other mathematicians to vote on whether the machine is right, and most of them agree with him, so the matter is settled",
+    1: "A big enough server farm could do it, since the problem is only about having more computing power and more time to run"
+  } },
+  "las220u10": { q: {
+    0: "A missing wire in the back of the big machine room",
+    1: "A large bird flew straight into the main engine just after launch",
+    2: "It was switched off to save power during the flight"
+  }, x: {
+    0: "It steered the engines directly, so the rocket could not fly at all without that function running",
+    1: "Good programmers never need to test their code, because careful thinking always finds every bug"
+  } },
+  "las220u11": { q: {
+    0: "Sending messages by post in sealed envelopes from one city to another city",
+    1: "\"TEST\", typed just once to see if the new line worked",
+    2: "A satellite that carried Korean TV programs to many other countries in Asia"
+  }, x: {
+    0: "A plan for the World Wide Web, with pages and links that anyone could read from home on a computer",
+    1: "One company owning all the cables in the world, so that every network follows exactly the same rules and design"
+  } },
+  "las220u12": { q: {
+    0: "Hashes are much shorter to type, so users can log in a lot faster",
+    1: "Ban all passwords and use only fingerprints and face scans for every account",
+    2: "Keeping it written down in her phone's notes app so that she never forgets it again, wherever she is",
+    3: "It makes the password shorter and much easier to remember",
+    4: "Hashes stopped working after too many password changes in a row"
+  } },
+  "las220u13": { q: {
+    0: "Messages had to be very short in order to stay secret for long",
+    1: "The paint is invisible to anyone except the two people mixing it",
+    2: "The website is free to use and safe for young children to visit",
+    4: "They built the ARPANET for the British army, navy and air force"
+  }, x: {
+    0: "The shortage of paper for codebooks, which made it very hard to print enough copies for every office and embassy that needed one, especially in wartime",
+    1: "He invented the QR code for British factories so that their parts could be tracked more safely across the whole country"
+  } },
+  "las220u14": { q: {
+    0: "The speed of light inside copper and glass cables over long distances",
+    1: "It was lost in a large fire at the BBC office in London later that same year",
+    2: "Delete the app to free up space on the phone, and simply hope that the photos stay safe on it for a long time",
+    3: "The discs were stolen from the library and were never found again",
+    4: "The coming end of Moore's law for computer chips and its effect on prices"
+  }, x: {
+    2: "Trust that digital files never decay, so a single copy on any computer or disk will last safely for fifty years without any checking at all"
+  } }
+}, {
+  "las220u1": { q: {
+    0: "500問。1問で1語ずつしか消せないから",
+    2: "一回で当たれば終わるので「キリンですか？」とすぐ聞く"
+  }, x: {
+    0: "意味こそ、この理論が測るおもなもので、意味の多いメッセージほどビットの数も多くなるので、工学でもいちばん大事になる",
+    2: "毎回ちょうど1ビット。答えは「雨」か「雨なし」の2つしかないから"
+  } },
+  "las220u2": { q: {
+    1: "画面が小さすぎて、漢字やハングルの細かい線をうまく表すことができなかったから"
+  }, x: {
+    0: "対数の表だけで、ほかのものは何も織ることができない",
+    1: "送るとちゅうでウイルスにこわされて、文字がすべて別の記号になった"
+  } },
+  "las220u3": { q: {
+    1: "ちがいはまったくなく、どちらもいつも同じように、もとのファイルにきちんともどる",
+    2: "写真はほとんどが空っぽで、中身はほんの少ししか入っていないものだから"
+  }, x: {
+    0: "海賊の年老いた召使いをさがし出して、それぞれの記号の意味をひとつずつきいてまわる",
+    1: "電報。冗長な英語では、ふつうの2倍もの文字が必要になってしまうから"
+  } },
+  "las220u4": { q: {
+    0: "彼の作った符号が短すぎて、まちがいをひとつも見つけることができなかったこと"
+  }, x: {
+    0: "新聞にのっていた数のパズルで、ある週末に家でどうしても自分で解けなかったもの",
+    1: "四角は丸より印刷がずっと安く、どの工場の古い機械でも、かんたんにきれいに印刷することができるから"
+  } },
+  "las220u6": { x: {
+    0: "表を写す人がよくくり上がりを忘れたので、機関がそのたびにベルを鳴らして紙に大きな字で書き、人に知らせるようにした",
+    1: "念のため同じ注文の山を2回並べかえて、その2つの結果がまったく同じかどうかをくらべる"
+  } },
+  "las220u7": { x: {
+    0: "長いリストを小さい順に並べてから、その中から1つの項目をいちばん速くさがし出すこと。どちらもそのころいちばんむずかしいと言われた問題だった"
+  } },
+  "las220u8": { q: {
+    0: "町が地図の上で少しずつ動き続けるので、道順がすぐに変わってしまうから",
+    1: "世界に町はいくつあり、それぞれがどれだけはなれているか",
+    2: "でたらめに道順を選んで、その日の運がよいことをただ願う"
+  }, x: {
+    0: "二つの大きな整数をかけて、その答えをすばやく出すこと",
+    1: "配達員をでたらめな順に回らせて、たいていの料理がまだ温かいうちにとどくことを、ただ願う"
+  } },
+  "las220u9": { q: {
+    0: "ていねいに時間をかけて書いたプログラムなら、決して固まることはないということ",
+    1: "検査係をコンピューターの中からすっかり消してしまう",
+    2: "AI を使えばできる。大きなモデルなら、どんなプログラムでもすべて読みとけて、一度もまちがえないから"
+  }, x: {
+    0: "電子の機械をじっさいに作って、いろいろな計算を一つずつためし、出てきた答えが正しいかを見てみる",
+    1: "大きなサーバー群ならできる。問題は計算の力が足りないことだけで、時間をかければかならず完ぺきにはねられるようになる"
+  } },
+  "las220u10": { q: {
+    0: "こわれた画面と、とちゅうで切れてしまった長い電線",
+    1: "打ち上げの日の朝があまりに寒すぎて、ロケットの燃料がこおってしまったから",
+    2: "打ち上げのときに、予備の電源がうっかり切れていたから"
+  }, x: {
+    0: "エンジンを直接動かしていて、その機能がないとロケットはまったく空を飛べなかった",
+    1: "テストは使う人にまかせるべきもので、プログラマー自身がする必要はまったくない"
+  } },
+  "las220u11": { q: {
+    0: "メッセージを紙に書いて封筒に入れ、郵便で町から町へ順に送っていくこと",
+    1: "月の表面の写真と、それについて研究者たちが書いた短い説明の文",
+    2: "韓国のテレビ番組を、空から外国の家々にとどけるために打ち上げた人工衛星"
+  }, x: {
+    0: "ネットワークを使うための料金表と、それぞれの大学が毎月いくら払うかというお金についての決まり",
+    1: "1つの会社が世界のすべてのケーブルをもち、どのネットワークもまったく同じ作りにすること"
+  } },
+  "las220u12": { q: {
+    0: "ハッシュはパスワードより短いので、打つのがずっと速くてかんたんだから",
+    1: "記号を5つ以上と数字を3つ以上入れることを、すべての人に求めた",
+    2: "スマホのメモアプリにそのまま書いてしまっておいて、どこにいても忘れないようにする",
+    4: "何度も変えているうちに、ユーザー名のほうを忘れたから"
+  } },
+  "las220u13": { q: {
+    0: "暗号には数字しか使えなかったので、ふつうの文が書けなかった",
+    1: "まぜた絵の具は、2人以外のほかの人にはまったく見えないから"
+  }, x: {
+    0: "手書きの暗号はとてもおそく、1つの文を書くのに何時間もかかったこと。そのため、急ぎの知らせには使えず、会社や役所がいつもとてもこまっていた",
+    1: "イギリスの工場のために QR コードを発明し、工場の部品をもっと安全に、きちんと一つずつ管理できるようにした"
+  } },
+  "las220u14": { q: {
+    0: "銅やガラスの線の中を、光が遠くまで進んでいくときの速さ",
+    1: "BBC の建物で大きな火事があって、ディスクも機械もすべてなくなった",
+    3: "ディスクが図書館からだれかに盗まれて、二度と見つからなかったから",
+    4: "世界じゅうで使えるパスワードの数が足りなくなること"
+  }, x: {
+    2: "いちばん新しくて人気のあるクラウドに写しを1つだけおいて、あとは形式もファイルの記録も何も確かめずに、そのまま50年待つ"
+  } }
+});

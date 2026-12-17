@@ -1500,3 +1500,125 @@ TW_EDB('ant120', '2027-01', {
     3: "昔より魚を食べすぎるようになり、人の目の形が少しずつ変わってきたから"
   } }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('hum230', '2027-01', {
+  "lhw1": { q: {
+    0: "Becoming richer every single year, so that each new change in life feels a little bit better",
+    1: "They stayed extremely happy for many years and enjoyed small everyday things even more than before.",
+    2: "She will feel exactly the same strong joy every day, just as on the first day, for many years."
+  } },
+  "lhw2": { q: {
+    1: "They did not care about winning at all and were simply tired from the race.",
+    2: "\"I should have got 95 like him; I am worse than my friend.\""
+  } },
+  "lhw3": { q: {
+    0: "Remembering only the bad events of the past and forgetting the good ones",
+    2: "Trust her first strong feeling, because the first worry is usually right."
+  } },
+  "lhw4": { q: {
+    0: "Forgetting what you were focusing on as soon as something new appears",
+    2: "Whether his friends will be jealous of the bigger living room and the nicer building"
+  } },
+  "lhw5": { q: {
+    0: "Counting how many apps people use on their phones each day and for how long",
+    2: "Eat faster to finish sooner, so she has more time to plan for the meeting tomorrow."
+  } },
+  "lhw6": { q: {
+    0: "A study that a big company paid for and then wrote up itself"
+  } },
+  "lhw7": { q: {
+    0: "Money saved in a bank account for the future instead of being spent on anything",
+    1: "They never end, so the happy feeling from them lasts forever without fading.",
+    2: "Buying nothing at all is always best, since any purchase fades quickly anyway."
+  } },
+  "lhw8": { q: {
+    1: "People felt worse after saving time, because they felt guilty about paying others to help them."
+  } },
+  "lhw9": { q: {
+    0: "Visiting a temple or shrine to pray and give thanks for good luck",
+    2: "\"You were a very nice and kind teacher, and I hope that you are doing well these days. Thank you.\""
+  } },
+  "lhw10": { q: {
+    0: "Saving money now so you can spend it later",
+    1: "They enjoyed it much more and ate the chocolate very slowly indeed.",
+    2: "Drink it every half hour, so that he can enjoy it even more."
+  } },
+  "lhw11": { q: {
+    0: "Only trained athletes took part, and everyone followed the same plan.",
+    2: "Wait until it goes away alone, without telling anyone about how they feel."
+  } },
+  "lhw12": { q: {
+    0: "People forget the other person's name right after talking, even if they liked them.",
+    1: "That they missed their stop and were late for work that day",
+    2: "Nothing about her mood can change, because small talk with strangers never matters."
+  } },
+  "lhw13": { q: {
+    0: "Publishing the same paper twice in two different journals",
+    1: "Nobody could be tested, because the study was stopped before it began collecting any data.",
+    2: "Is the writer famous, and do many people follow the account?"
+  } },
+  "lhw14": { q: {
+    0: "A test of physical fitness that measures how many steps of a ladder you can climb in a minute",
+    1: "The national sport that most people in the country enjoy"
+  } }
+}, {
+  "lhw1": { q: {
+    0: "毎年少しずつお金持ちになり、そのたびに幸せがどんどん大きくなること",
+    1: "何年もすごく幸せなままで、毎日の小さなことも前よりずっと楽しめるようになっていた。",
+    2: "毎日、買った日と同じくらいの強い喜びを、何年もずっと感じつづける。"
+  } },
+  "lhw2": { q: {
+    0: "だれともくらべないで、いまの自分の結果だけをそのまま見ること"
+  } },
+  "lhw3": { q: {
+    0: "ほかの人の気分にすぐに影響されて、自分の気持ちが変わってしまうこと",
+    1: "一生ずっとかなり不幸なままで、何年たっても気持ちは戻らなかった",
+    2: "その町の広告やパンフレットだけを読んで、よいところだけを確かめる。"
+  } },
+  "lhw4": { q: {
+    0: "集中していたことを、何か新しいことが起きるとすぐ忘れてしまうこと",
+    2: "リビングの広さと、友だちがそれをうらやましがるかどうかだけを見る"
+  } },
+  "lhw5": { q: {
+    0: "一人ひとりが毎日使っているアプリの数と、その時間を数える方法",
+    2: "早く終わるように速く食べて、会議の準備にもっと時間を使う。"
+  } },
+  "lhw6": { q: {
+    0: "大きな会社がお金を出して、その会社が自分でまとめた研究",
+    1: "収入が上がると、ある額をこえたところから、幸せははっきりと下がっていくようになった。"
+  } },
+  "lhw7": { q: {
+    0: "何にも使わずに、将来のためにだけ銀行にためておくお金",
+    1: "経験はいつも物よりずっと安く、お金をあまり使わずにすむから。",
+    2: "何も買わないのがいつも最善。どんな買いものの喜びも、すぐに消えてしまうものだから。"
+  } },
+  "lhw8": { q: {
+    1: "時間を節約すると、人にお金をはらったことが気になって、かえって気分が悪くなった。"
+  } },
+  "lhw9": { q: {
+    2: "「やさしい先生でした。いつもありがとうございました。お元気でいてください。またいつか会いたいです」"
+  } },
+  "lhw10": { q: {
+    1: "ずっと長い時間をかけて、前よりももっとチョコレートを楽しんで食べていた。",
+    2: "もっと楽しむために、30分ごとに飲むようにする。"
+  } },
+  "lhw11": { q: {
+    0: "スポーツ選手だけが参加して、みんなが同じことをした。",
+    1: "運動をしたグループでは、うつがかえって悪くなった。",
+    2: "だれにも何も言わずに、気分がひとりでに治るまでじっと待つ。"
+  } },
+  "lhw12": { q: {
+    0: "話したあとすぐに、相手の名前をすっかり忘れてしまうこと",
+    2: "相手はほぼ確実にいやがり、2人ともとても気まずくなってしまう。"
+  } },
+  "lhw13": { q: {
+    0: "ほかの人の答えを、そのまま写して自分のものとして出すこと",
+    1: "データを集め始める前に研究が止まってしまったので、だれのことも調べられなかった。",
+    2: "書いた人は有名で、フォロワーがとても多いか？"
+  } },
+  "lhw14": { q: {
+    0: "1分間ではしごを何段のぼれるかで、その人の体力と足の強さをはかるテスト",
+    1: "その国の広さと、住んでいる人の数の多さ"
+  } }
+});
