@@ -6139,3 +6139,293 @@ TW_EDW('chn215', '2027-01', {
     "人は価値の重みづけがちがうので、同じしくみでも何を大事にするかで良くも悪くも見える。"
   ]
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('kor250', '2027-01', {
+  "lkw1": [
+    null,
+    "Aircraft noise could disturb the listening test, so flights are paused for about 35 minutes nationwide.",
+    "One exam treats everyone alike, but a single bad day can change a student's whole path."
+  ],
+  "lkw2": [
+    "\"N\" stands for the number of tries, so N-su-saeng are students retaking the exam after graduating.",
+    "Many graduates retake the test to aim for better universities, so they form about a third of applicants.",
+    "Each extra year delays work and costs money for academies, while the stakes keep rising."
+  ],
+  "lkw3": [
+    "Job seekers collect specs to stand out, because competition for good jobs is intense.",
+    "The large pay gap between big and small firms makes young people compete for a few top jobs.",
+    "If smaller firms offered better pay and conditions, fewer people would wait years for big-firm jobs."
+  ],
+  "lkw4": [
+    "\"Just resting\" is a survey category for people who are neither working nor job hunting, without a standard reason.",
+    "Many young people feel their jobs are short-term or insecure, so job instability is their main worry.",
+    "Isolation can make returning to work harder, so programs offer counseling, activities and job support."
+  ],
+  "lkw5": [
+    "The landlord can invest the large deposit, which replaces monthly rent.",
+    "Jeonse depends on the landlord returning the deposit in full when the contract ends.",
+    "If the home is worth less than the deposit, or new tenants pay less, the landlord may not be able to repay."
+  ],
+  "lkw6": [
+    "The text says more than 42,000 people had been recognized as victims of jeonse fraud.",
+    "Young renters often have less experience and choose cheaper villas, so they made up most of the victims.",
+    "These checks show loans and tax debts on the home, and insurance protects the deposit if the landlord fails."
+  ],
+  "lkw7": [
+    "Wolse combines a smaller deposit with monthly rent, the more common form today.",
+    "Rising rents and jeonse risks make many people feel their housing is not secure.",
+    "Seoul's demand comes from jobs and schools, so solutions either add housing there or spread opportunity elsewhere."
+  ],
+  "lkw8": [
+    "New apartments are sold through a lottery-style subscription system, often below market prices.",
+    "Cheongyak rewards long years without a home, family size and years of saving in a subscription account.",
+    "Points favor older people with families, so young singles have fewer points and rarely win."
+  ],
+  "lkw9": [
+    "High costs for housing and weddings make many young people feel they cannot afford to marry.",
+    "The text says basic wedding services cost about 21 million won on average in 2025.",
+    "Policies made marriage more affordable, and the large early-1990s birth group entered prime marrying age."
+  ],
+  "lkw10": [
+    "Korea's rate is the lowest in the world, though it rose slightly in 2025 from 0.75.",
+    "More marriages in recent years led to more first children.",
+    "Homes near Seoul are very expensive, so couples delay or limit children."
+  ],
+  "lkw11": [
+    "Korea's household debt is among the highest in the world compared with the size of its economy.",
+    "\"Yeongkkeul\" means pulling together even your soul, an image of borrowing every possible won.",
+    "Lending limits slow debt growth but leave buyers who depend on loans, not family money, out of the market."
+  ],
+  "lkw12": [
+    "\"Sampo\" means giving up three things, as rising costs made dating, marriage and children feel out of reach.",
+    "The label grew as more things were added, so \"N\" stands for an unlimited number.",
+    "The labels can spread hopelessness, but they also drew attention to real problems that needed policy."
+  ],
+  "lkw13": [
+    "Korea's old-age poverty rate is the highest among OECD countries.",
+    "Today's older people had few years to pay in after 1988, so their pensions are small.",
+    "The basic pension supports older people whose pensions are small, covering about 70 percent of those 65 and over."
+  ],
+  "lkw14": [
+    "Since 2024 Korea has used 109 as a single hotline for people in crisis, open 24 hours.",
+    "The text says the teen suicide rate reached a record high in 2025.",
+    "Asking for help takes courage and is the first step toward support, so experts call it a strong act."
+  ]
+}, {
+  "lkw1": [
+    null,
+    "飛行機の音が聞き取りの試験をじゃましうるので、全国で約35分、飛行が止まる。",
+    "1つの試験はみんなを同じにあつかうが、1日の不調で生徒の進路全体が変わりうる。"
+  ],
+  "lkw2": [
+    "「N」は回数を表し、N修生は卒業後にもう一度試験を受ける人。",
+    "多くの卒業生がよりよい大学をめざして受け直すので、受験者の約3分の1になる。",
+    "1年増えるごとに仕事が遅れ、塾の費用がかかり、重圧もふくらむ。"
+  ],
+  "lkw3": [
+    "よい仕事の競争がはげしいので、目立つために「スペック」を集める。",
+    "大企業と中小企業の大きな給料の差が、若い人を少ない上位の仕事への競争に向かわせる。",
+    "小さな会社の給料と条件がよくなれば、大企業の仕事を何年も待つ人は減る。"
+  ],
+  "lkw4": [
+    "「ただ休んでいる」は、ふつうの理由なしに、働かず仕事もさがしていない人の調査の分類。",
+    "多くの若い人は仕事が短期で不安定だと感じるので、それがいちばんの心配になる。",
+    "孤立すると仕事にもどりにくくなるので、取り組みは相談・活動・仕事の支援をする。"
+  ],
+  "lkw5": [
+    "大家は大きな保証金を運用でき、それが毎月の家賃のかわりになる。",
+    "チョンセは、契約が終わると大家が保証金を全額返すことが前提。",
+    "家の値打ちが保証金より低くなったり、次の人の保証金が少なかったりすると、大家は返せないことがある。"
+  ],
+  "lkw6": [
+    "本文では、4万2千人をこえる人がチョンセ詐欺の被害者と認められた。",
+    "若い借り手は経験が少なく、安いヴィラを選びやすいので、被害者の多くをしめた。",
+    "これらで家にあるローンや税の滞納がわかり、保険は大家が払えないときに保証金を守る。"
+  ],
+  "lkw7": [
+    "ウォルセは小さめの保証金と月の家賃を合わせたもので、今はこちらが多い。",
+    "家賃の上昇やチョンセの危険で、多くの人が住まいが安定しないと感じる。",
+    "ソウルの需要は仕事と学校から来るので、そこで家を増やすか、ほかの地域にチャンスを広げるかになる。"
+  ],
+  "lkw8": [
+    "新しいマンションは、抽選のような申しこみのしくみで売られ、相場より安いことが多い。",
+    "請約は、家のない年数、家族の数、申しこみの口座の年数に点をあたえる。",
+    "点は家族のある年上の人に有利なので、若い1人の人は点が少なく、なかなか当たらない。"
+  ],
+  "lkw9": [
+    "住まいと結婚式の費用が高いので、多くの若い人が結婚する余裕がないと感じる。",
+    "本文では、2025年の結婚式の基本のサービスは平均で約2,100万ウォンかかった。",
+    "政策で結婚の負担が軽くなり、1990年代はじめの多い世代が結婚の多い年齢に入った。"
+  ],
+  "lkw10": [
+    "韓国の率は世界でいちばん低いが、2025年は0.75から少し上がった。",
+    "ここ数年の結婚の増加が、第1子の増加につながった。",
+    "ソウルの近くの家はとても高いので、夫婦は子どもを先にのばしたり少なくしたりする。"
+  ],
+  "lkw11": [
+    "韓国の家計の借金は、経済の大きさにくらべて世界でもっとも高いほう。",
+    "「ヨンクル」は魂までかき集めるという意味で、借りられるかぎり借りることを表す。",
+    "貸し出しの制限は借金の伸びをおさえるが、家族のお金ではなくローンにたよる人を市場から外す。"
+  ],
+  "lkw12": [
+    "「三放」は3つをあきらめることで、費用が上がり、恋愛・結婚・出産が手の届かないものに感じられた。",
+    "あきらめるものが増えて呼び名がふくらみ、「N」は数に限りがないことを表す。",
+    "呼び名は希望のなさを広めうるが、政策が必要な本当の問題に目を向けさせもした。"
+  ],
+  "lkw13": [
+    "韓国の高齢者の貧困率はOECDの国でいちばん高い。",
+    "今のお年寄りは1988年からの短い年数しか払えなかったので、年金が少ない。",
+    "基礎年金は年金の少ないお年寄りを支え、65歳以上の約70％が対象。"
+  ],
+  "lkw14": [
+    "2024年から韓国は109を危機にある人の1つの番号にし、24時間開いている。",
+    "本文では、2025年に10代の自殺率が過去最高になった。",
+    "助けを求めるには勇気が要り、支えへの第一歩なので、専門家は強い行動と呼ぶ。"
+  ]
+});
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('jpn250', '2027-01', {
+  "ljw1": [
+    "Real wages divide pay by prices, so they show what your pay can actually buy.",
+    "Prices rose faster than pay, so real wages fell for the fourth straight year.",
+    "With real wages falling for years, rising prices were the issue voters felt most in daily life."
+  ],
+  "ljw2": [
+    "At certain income levels, workers start paying tax or insurance, or lose a spouse's deduction, so take-home pay can drop.",
+    "Crossing the wall can mean new costs larger than the extra pay, so some workers cut hours late in the year.",
+    "Raising the tax line lets lower-income workers earn more before income tax starts."
+  ],
+  "ljw3": [
+    null,
+    "Japanese firms mostly hire new graduates once a year, so those who missed it in the 1990s–2000s found it hard to switch to regular jobs.",
+    "The ice age showed how one bad hiring year can shape a whole career, so more re-entry paths are needed."
+  ],
+  "ljw4": [
+    "In 2018 the ministry's model rules switched from banning side jobs to allowing them in principle.",
+    "The 2024 freelance law protects freelancers by requiring written terms and payment within 60 days.",
+    "Two employers may not know each other's hours, so total work time can exceed safe limits unnoticed."
+  ],
+  "ljw5": [
+    "Chugaku juken means taking exams at about age twelve to enter selective private or national junior highs.",
+    "Six-year schools skip the high school entrance exam and use extra time for university preparation.",
+    "Preparation often takes years of costly cram school, which strains children and favors richer families."
+  ],
+  "ljw6": [
+    "JASSO, the main provider, gives mostly loan-type scholarships that graduates repay over many years.",
+    "Low starting pay and long repayment periods make many borrowers worried about paying back.",
+    "Since 2020 the government has expanded grants and tuition waivers for lower-income students."
+  ],
+  "ljw7": [
+    "The text says new condos in Tokyo's 23 wards averaged about 136 million yen in 2025, far above most incomes.",
+    "Two high incomes allow a much larger loan, so \"power couples\" can buy where others cannot.",
+    "High central prices push families to cheaper suburbs with longer commutes, or to rent instead."
+  ],
+  "ljw8": [
+    "The 2023 survey found about 9 million empty homes, about 14 percent of all homes.",
+    "Heirs who live elsewhere may not use, sell or repair the house, so it stays empty.",
+    "Akiya banks list empty homes so towns can attract new residents and keep houses in use."
+  ],
+  "ljw9": [
+    "The 2022 survey found about 106,000 people left their jobs in one year to care for family.",
+    "The law gives up to 93 days of caregiver leave per family member, which can be split.",
+    "Many workers quit without knowing their options, so employers must now explain them."
+  ],
+  "ljw10": [
+    "Young carers regularly do care work usually done by adults, often affecting school and health.",
+    "The 2020 survey found about 5.7 percent of second-year junior high students cared for family.",
+    "Families often need help, not blame, so support means bringing in services to share the work."
+  ],
+  "ljw11": [
+    null,
+    "Since 2000, everyone 40 and over pays premiums, and care costs are shared across society.",
+    "The aging population raises costs, while low wages make it hard to recruit enough care workers."
+  ],
+  "ljw12": [
+    "The 2019 report estimated a shortfall of about 20 million yen, which caused public debate about pensions.",
+    "The new NISA, from January 2024, lets people invest with tax-free gains and has larger limits.",
+    "Investing needs spare money and can lose value, so it may not help those who most need support."
+  ],
+  "ljw13": [
+    "The government's 2025 survey found about 38 percent felt lonely at least occasionally.",
+    "People in their thirties to fifties often face work and care pressure with little time for friends.",
+    "Some see loneliness as a private matter, while research links it to health risks like heart disease."
+  ],
+  "ljw14": [
+    "The 2023 government estimate was about 1.46 million people aged 15–64, roughly 2 percent.",
+    "Long-term hikikomori people age along with their parents, who in their eighties still support them.",
+    "Recovery often takes time, so small steps like going outside are real progress."
+  ]
+}, {
+  "ljw1": [
+    "実質賃金は給料を物価で割ったもので、給料で実際に何が買えるかを示す。",
+    "物価が給料より速く上がったので、実質賃金は4年続けて下がった。",
+    "実質賃金が何年も下がり、物価の上昇が暮らしでいちばん感じる問題だった。"
+  ],
+  "ljw2": [
+    "ある収入をこえると、税や保険料がかかったり配偶者の控除がなくなったりして、手取りが減ることがある。",
+    "壁をこえると、増えた給料より大きな負担が来ることがあるので、年末に時間をへらす人がいる。",
+    "税の線を上げると、収入の少ない人が所得税がかかる前にもっとかせげる。"
+  ],
+  "ljw3": [
+    null,
+    "日本の会社は主に新卒を年に1回採るので、1990〜2000年代にそれを逃した人は正社員に移りにくかった。",
+    "氷河期は、1年の悪い採用が一生の仕事を左右しうることを示した。だからやり直しの道がもっと要る。"
+  ],
+  "ljw4": [
+    "2018年、省のモデル就業規則は、副業の禁止から原則として認める形に変わった。",
+    "2024年のフリーランス法は、書面の条件と60日以内の支払いを求めてフリーランスを守る。",
+    "2つの雇い主はたがいの時間を知らないことがあり、合計の労働が安全な上限をこえても気づかれにくい。"
+  ],
+  "ljw5": [
+    "中学受験は12歳ごろに、選抜のある私立や国立の中学に入るための試験を受けること。",
+    "中高一貫校は高校入試がなく、その時間を大学の準備に使える。",
+    "準備には何年もお金のかかる塾が要ることが多く、子どもの負担になり、豊かな家に有利になる。"
+  ],
+  "ljw6": [
+    "主な提供者のJASSOは主に貸与型で、卒業生が何年もかけて返す。",
+    "低い初任給と長い返済期間で、多くの借りた人が返すことを不安に思う。",
+    "2020年から、政府は収入の少ない学生への給付と授業料の免除を広げた。"
+  ],
+  "ljw7": [
+    "本文では、2025年の東京23区の新しいマンションは平均約1億3,600万円で、多くの人の収入をはるかにこえた。",
+    "2人の高い収入でずっと大きなローンが組めるので、パワーカップルはほかの人が買えない所で買える。",
+    "中心部が高いので、家族は通勤の長い安い郊外へ移るか、借りて住む。"
+  ],
+  "ljw8": [
+    "2023年の調査で空き家は約900万戸、すべての家の約14％だった。",
+    "ほかに住む相続人は家を使わず、売らず、直さないことがあり、空いたままになる。",
+    "空き家バンクは空き家をのせて、町が新しく住む人を呼び、家を使い続けられるようにする。"
+  ],
+  "ljw9": [
+    "2022年の調査で、約10万6千人が1年で家族の介護のために仕事をやめた。",
+    "法律は家族1人につき93日までの介護休業をあたえ、分けて取れる。",
+    "多くの人が選べる道を知らずにやめていたので、会社は説明しなければならなくなった。"
+  ],
+  "ljw10": [
+    "ヤングケアラーは、ふつう大人がする世話をいつもしていて、学校や健康に影響が出ることが多い。",
+    "2020年の調査で、中学2年の約5.7％が家族の世話をしていた。",
+    "家族に要るのは責めではなく助けなので、支援はサービスを入れて仕事を分けることになる。"
+  ],
+  "ljw11": [
+    null,
+    "2000年から、40歳以上の全員が保険料を払い、介護の費用を社会で分け合う。",
+    "高齢化で費用が上がり、低い給料のため十分な介護の働き手を集めにくい。"
+  ],
+  "ljw12": [
+    "2019年の報告は約2,000万円の不足を見積もり、年金をめぐる議論を起こした。",
+    "2024年1月からの新しいNISAは、もうけに税がかからず、上限も大きい。",
+    "投資には余分なお金が要り、値が下がることもあるので、いちばん支えが要る人には役立たないかもしれない。"
+  ],
+  "ljw13": [
+    "2025年の政府の調査で、約38％がときどき以上孤独を感じていた。",
+    "30代から50代は仕事と介護の重圧がありながら、友だちとの時間が少ない。",
+    "孤独を個人の問題と見る人もいるが、研究は心臓の病気などの健康のリスクとの関係を示す。"
+  ],
+  "ljw14": [
+    "2023年の政府の推計は、15〜64歳で約146万人、およそ2％。",
+    "長くひきこもる人も親といっしょに年をとり、80代の親がまだ支えている。",
+    "回復には時間がかかることが多いので、外に出るような小さな一歩も本当の前進。"
+  ]
+});

@@ -2685,3 +2685,148 @@ TW_EDW('chn105', '2027-01', {
     "中国本土の救急車は120で、正確な住所があれば助けが早く着ける。"
   ]
 });
+
+// 答えの「なぜ」を足す（2026-12-17、学びの6つの決まり ④なぜでつなぐ：答えだけでなく、なぜそうなのかで覚える）
+TW_EDW('chn250', '2027-01', {
+  "lcw1": [
+    "Neijuan means \"involution\": effort rises for everyone, but positions stay the same, so the extra work brings no gain.",
+    "If everyone stays late because others do, all work longer without anyone getting ahead.",
+    "Competition drove growth in the past, so some argue it should shift to innovation, not longer hours."
+  ],
+  "lcw2": [
+    "Many employers see older workers as costlier and less flexible, so ads often set 35 as a cutoff.",
+    "Raising the limit to 38 for the 2026 exam lets more mid-career people compete for government jobs.",
+    "Rules against age bias and retraining can help people over 35 stay employable."
+  ],
+  "lcw3": [
+    "Millions applied for a few hundred thousand posts, showing how attractive stable government jobs are.",
+    "\"Iron rice bowl\" means a secure job that guarantees your meals, like a government post.",
+    "Talented people may stay away from risky but productive jobs, yet security is sensible in an uncertain market."
+  ],
+  "lcw4": [
+    "\"22K\" refers to the 22,000 Taiwan-dollar monthly pay many graduates got after 2009, a symbol of low wages.",
+    "The government raised the minimum wage to 29,500 Taiwan dollars a month in 2026.",
+    "Small firms have thin margins, so quick wage rises can force them to cut staff or close."
+  ],
+  "lcw5": [
+    "The 2020 \"three red lines\" limited borrowing, and presales stopped when buyers lost confidence.",
+    "Weak demand and unfinished projects kept new home prices falling for 40 straight months.",
+    "Support can stop a fast fall, but some think lower prices are needed for young people to afford homes."
+  ],
+  "lcw6": [
+    "Caili is money the groom's family gives the bride's family, a long tradition that has grown expensive.",
+    "The rules explain when bride price must be returned, for example if a couple does not live together.",
+    "Supporters see it as respect, while critics say high prices make marriage a financial transaction."
+  ],
+  "lcw7": [
+    "The ratio divides the home price by yearly household income, showing years of income needed.",
+    "Taipei homes cost about 14.7 years of household income, among the highest in the world.",
+    "These steps aim to cool speculation, so homes go to people who live in them."
+  ],
+  "lcw8": [
+    "Social housing is owned by public bodies and rented below market price to people who need it.",
+    "The government reserves part of social housing for young families to encourage marriage and births.",
+    "Subsidy claims reveal rents to tax offices, so some landlords avoided reporting to escape tax."
+  ],
+  "lcw9": [
+    "Registrations fell to about 6.1 million in 2024, one of the lowest numbers in decades.",
+    "Couples once had to register where one partner's hukou was; the 2025 change removed this travel burden.",
+    "Easier rules and lucky dates can cause a one-year rise, but deeper factors keep pushing the trend down."
+  ],
+  "lcw10": [
+    "A 2024 report estimated raising a child to 18 costs about 538,000 yuan, very high compared with income.",
+    "Tutoring, school fees and housing near good schools make education the biggest cost.",
+    "Mothers often cut work hours or leave jobs, losing pay and promotions over many years."
+  ],
+  "lcw11": [
+    "From 2026, Taiwan combined birth payments into up to 100,000 Taiwan dollars per baby.",
+    "Leave in shorter blocks helps parents fit care around work, so more of them can use it.",
+    "Families weigh long-term costs like housing and work hours, so one-time cash changes little."
+  ],
+  "lcw12": [
+    "One-child policies created families where one child may support two parents and four grandparents.",
+    "Rural residents usually join the resident pension, which pays far less than urban worker pensions.",
+    "A private pension with tax benefits lets people save more for old age beyond the public system."
+  ],
+  "lcw13": [
+    "Dazi are partners for one activity, like eating out or hiking, without a deeper friendship.",
+    "Busy young people want company without heavy commitment, so dazi share only the activity.",
+    "Dazi are often found through apps, so meeting strangers carries safety risks."
+  ],
+  "lcw14": [
+    "China set up 12356 as a national mental health hotline to make support easier to reach.",
+    "Taiwan's 1925 line is free and open 24 hours, so help is available at any time.",
+    "Asking for help takes courage and leads to support, so experts call it strength, not weakness."
+  ]
+}, {
+  "lcw1": [
+    "内巻は「内に巻きこむ」こと。みんなの努力が増えても順位は変わらず、増えた働きが得にならない。",
+    "ほかの人が残るからとみんなが残れば、全員が長く働くのに、だれも前に出ない。",
+    "競争はかつて成長を生んだので、長い時間ではなく新しい工夫で競うべきだと言う人がいる。"
+  ],
+  "lcw2": [
+    "多くの会社は年上の人を高くつき柔軟でないと見るので、求人はよく35歳を線にする。",
+    "2026年の試験で上限を38歳に上げ、仕事の途中の人も政府の仕事を目指しやすくした。",
+    "年齢の偏見へのきまりと学び直しで、35歳をこえた人も働き続けやすくなる。"
+  ],
+  "lcw3": [
+    "数十万の職に何百万人も申しこみ、安定した政府の仕事がどれだけ魅力的かを示した。",
+    "「鉄飯碗」は、政府の職のように、食べることを保証する安定した仕事のこと。",
+    "才能のある人が危険でも生産的な仕事を避けるかもしれないが、不安な市場では安定は理にかなう。"
+  ],
+  "lcw4": [
+    "「22K」は2009年以後に多くの新卒が受けた月2万2千台湾ドルで、低い給料の象徴。",
+    "政府は2026年に最低賃金を月29,500台湾ドルに上げた。",
+    "小さな会社はもうけが少ないので、速い給料の引き上げで人を減らしたり閉じたりすることがある。"
+  ],
+  "lcw5": [
+    "2020年の「三つのレッドライン」で借り入れが制限され、買い手の信頼がなくなると前売りも止まった。",
+    "弱い需要と未完成の建物のため、新しい家の値段は40か月続けて下がった。",
+    "支援は急な下落を止められるが、若い人が買えるにはもっと下がる必要があると考える人もいる。"
+  ],
+  "lcw6": [
+    "彩礼は新郎の家が新婦の家にわたすお金で、長い伝統だが高くなってきた。",
+    "このきまりは、たとえば夫婦がいっしょに住まなかったときなど、彩礼を返すべき場合を示す。",
+    "支持する人は敬意と見るが、批判する人は高い額が結婚をお金の取引にすると言う。"
+  ],
+  "lcw7": [
+    "この比は家の値段を世帯の年収で割り、何年分の収入が要るかを示す。",
+    "台北の家は世帯の収入の約14.7年分で、世界でも最も高いほう。",
+    "これらの手段は投機をおさえ、家が住む人に回るようにするため。"
+  ],
+  "lcw8": [
+    "社会住宅は公の機関が持ち、必要な人に市場より安く貸す。",
+    "政府は結婚と出産をうながすため、社会住宅の一部を若い家族に取っておく。",
+    "補助の申請で家賃が税務署にわかるので、税を避けるために届けたがらない大家がいた。"
+  ],
+  "lcw9": [
+    "2024年の婚姻登記は約610万組に下がり、何十年かで最も少ない水準。",
+    "以前は2人のどちらかの戸口の地で登記しなければならなかったが、2025年の変更でその移動の負担がなくなった。",
+    "きまりの簡単さや縁起のよい日で1年だけ増えても、深い理由が流れを下げ続ける。"
+  ],
+  "lcw10": [
+    "2024年の報告は、子を18歳まで育てる費用を約53万8千元と見積もった。収入にくらべてとても高い。",
+    "塾・学費・よい学校の近くの住まいで、教育がいちばん大きな費用になる。",
+    "母はよく働く時間を減らしたり仕事をやめたりして、何年も給料と昇進を失う。"
+  ],
+  "lcw11": [
+    "2026年から、台湾は出産の給付をまとめ、赤ちゃん1人に最大10万台湾ドルにした。",
+    "短い区切りの休みは親が仕事に合わせて世話をしやすくし、使う人が増える。",
+    "家族は住まいや労働時間のような長い費用を考えるので、1回のお金ではあまり変わらない。"
+  ],
+  "lcw12": [
+    "一人っ子政策で、1人の子が2人の親と4人の祖父母を支えうる家族ができた。",
+    "農村の人はたいてい住民の年金に入り、都市の勤め人の年金よりずっと少ない。",
+    "税の優遇のある個人年金で、公的なしくみに加えて老後のために多く貯められる。"
+  ],
+  "lcw13": [
+    "搭子は、外食やハイキングのような1つの活動の相手で、深い友情はない。",
+    "忙しい若い人は重い約束なしにだれかといたいので、搭子は活動だけを分け合う。",
+    "搭子はよくアプリで見つけるので、知らない人と会うことには安全の危険がある。"
+  ],
+  "lcw14": [
+    "中国は12356を全国の心の健康の相談電話にして、支えに届きやすくした。",
+    "台湾の1925は無料で24時間開いているので、いつでも助けがある。",
+    "助けを求めるには勇気が要り、支えにつながるので、専門家は弱さではなく強さと呼ぶ。"
+  ]
+});
