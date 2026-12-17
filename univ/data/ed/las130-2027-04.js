@@ -866,3 +866,220 @@ TW_EDR('las130', '2027-04', {
     4: ["市が、ほかのどの町とも同じに見えるチェーン店のならぶ新しい駅前広場を計画する。この講のどの考えがこの選び方に注意をうながす？","非場所：通りぬけるために造られ、人がきずなをあまりつくらない空間",["トブラーの第一法則：近いものほど、遠いものより関係が深い","中心地理論：市場の範囲が、平野を六角形の形でうめていく","トポフィリア：人が自分のよく知る1つの場所にいだく、とても深い愛"],"チェーンの店や空港のような非場所はどこでも同じに見え、人はきずなをつくらずに通りぬける。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('las130', '2027-04', {
+  "las130u1": { q: {
+    0: "A list of all the countries in the world ordered by their size, used to draw them in the right places on a flat page",
+    1: "It kept everything true, both angles and areas, which is why sailors and schools still use it everywhere today",
+    4: "Paper is simply too small to hold the whole Earth at its true size, so mapmakers must shrink some parts more than others"
+  }, x: {
+    1: "The Mercator projection, because it is the most familiar map and keeps all shapes and areas true",
+    2: "Planes must always fly along lines of latitude, so the straight line on the map is exactly the route the pilot will take across the ocean"
+  } },
+  "las130u2": { q: {
+    0: "Europe itself was thought to be in the east, so mapmakers simply put their own lands at the top",
+    2: "Maps never include any choices by their makers, so every map shows the world exactly as it is from the same neutral position",
+    3: "From Chinese sailors who used the phrase when they reached Europe by sea for the first time"
+  }, x: {
+    1: "The work is simply not worth reading today, because anything this old must be wrong and later maps have replaced it completely"
+  } },
+  "las130u3": { q: {
+    0: "They use GPS coordinates printed on every building, so no names of districts are needed",
+    1: "It removed all addresses completely and asked people to give directions using famous buildings",
+    2: "It prints paper maps only, which are sold in bookstores for drivers and hikers",
+    4: "They made houses cheaper to buy, because the new system lowered the tax on each building in the city"
+  }, x: {
+    0: "The old capital of Edo in eastern Japan, built by the shoguns"
+  } },
+  "las130u4": { q: {
+    0: "There are many more active volcanoes near the equator, and their heat warms the air",
+    1: "The Sun never shines there because thick clouds cover those latitudes all year",
+    2: "The first world map that showed every continent and ocean in its correct place",
+    3: "Climate and weather mean exactly the same thing, so one cold week is enough to show the climate is changing"
+  }, x: {
+    0: "Old deserts and new deserts, depending on how many thousands of years the sand has been there",
+    1: "Antarctica, which is really a hot desert because the sun shines on it all summer long, and is much wetter on the side away from the wind"
+  } },
+  "las130u5": { q: {
+    0: "The Moon pulls the clouds across the sea and drops their rain on the land each season",
+    1: "Names for the three largest and driest deserts in China, Japan and Korea",
+    2: "Rice needs no water at all, so it grows well even in dry years"
+  }, x: {
+    0: "The Sun is far too weak there to heat the land, so the air never moves between the land and the sea at all",
+    1: "A small, flat island in the middle of the ocean, far from any mountains"
+  } },
+  "las130u6": { q: {
+    0: "The highest point of a mountain, where clouds always gather and rain falls every day",
+    2: "It rained heavily that day, and lightning started fires in many places at the same time"
+  }, x: {
+    0: "The soil of Patagonia is poisoned by salt from the sea, so no trees can grow there at all"
+  } },
+  "las130u7": { q: {
+    1: "It created the Nile River itself, which had never flowed through Egypt before the dam was built",
+    2: "It owns the ocean where the river ends, so it controls all the shipping"
+  }, x: {
+    0: "The sea level was falling each year, so the river needed more water to reach the land",
+    1: "Any downstream state may veto any dam on the river, so the upstream country must wait until every other country agrees to the plan in writing"
+  } },
+  "las130u8": { q: {
+    1: "Governments ordered people to live there so that they could collect taxes more easily from travelers",
+    2: "Site: the land under the town turned out to hold gold, which drew millions",
+    3: "It had the coldest winters in Korea, which made it hard for enemies to attack in the cold season"
+  }, x: {
+    1: "Counting the rivers in each country and comparing the totals with how independent the people there say they feel today"
+  } },
+  "las130u9": { q: {
+    1: "It has no farmland, so people crowd into cities and buy food from other regions",
+    2: "Two push factors that both send him away from his home town"
+  }, x: {
+    0: "Cities would empty out as people moved back to farms to grow more food for their own families",
+    1: "Population and food are not related at all, so Malthus was simply wrong about every country in every single period of history"
+  } },
+  "las130u10": { q: {
+    0: "The price of land in the very center of the town where the shop stands",
+    1: "Laws ban them in small towns, so companies are only allowed to build them in large cities",
+    2: "It creates new hexagons around each warehouse instead of around the towns",
+    3: "The price of the land on which the shop or the service is built"
+  }, x: {
+    0: "The Highlands banned trade with the Lowlands, so every family had to make its own food and drink"
+  } },
+  "las130u11": { q: {
+    0: "A border that follows a river or a mountain ridge across the land",
+    1: "Deserts are always square in shape, so borders naturally follow their straight edges",
+    2: "It followed a major river that had long divided two old kingdoms on the peninsula for centuries"
+  }, x: {
+    1: "Lines of latitude usually follow mountain ridges, so the 38th parallel was chosen because it matched the shape of the land"
+  } },
+  "las130u12": { q: {
+    0: "A law that limits trade between countries that are far from each other, passed to protect local farmers",
+    1: "Ships became slower and more expensive to load, so long-distance trade in cheap goods fell sharply",
+    3: "Move his whole company to an airport, so that all goods could be sent by plane instead of by ship"
+  }, x: {
+    0: "Ships became slower on purpose to save fuel and money, so the very same trips simply took more days to finish, which raised the ton-mile number without any longer routes"
+  } },
+  "las130u13": { q: {
+    0: "Drawing it carefully on an official map with a name",
+    1: "The scientific study of maps and how they are drawn by hand",
+    2: "A village festival square where neighbors meet together every year",
+    3: "A map projection used in Korea for its school atlases"
+  }, x: {
+    1: "Only owners can feel attached to land, so he was wrong to call those farms his own in any way"
+  } },
+  "las130u14": { q: {
+    0: "Cities grow only on rivers, because water is needed for every kind of work there"
+  }, x: {
+    0: "Islands have no species of their own at all, because every plant and animal living on an island arrived there from the nearest continent long ago",
+    2: "Whether 2 is an even number, since even-numbered rises are always safe for renters in every city and town across the country"
+  } }
+}, {
+  "las130u1": { q: {
+    0: "丸い地球を平らにしても、面積も形も方位もまったくゆがまない、すべてが正しい地図の作り方"
+  }, x: {
+    0: "大きな世界をどうにかして1枚の紙におさめ、船の中でも広げやすい小さな地図にするため",
+    1: "メルカトル図法。いちばん見なれていて、形も面積も正しく示せる図法だから",
+    2: "飛行機はいつも緯線にそって飛ばなければならないので、地図の上のまっすぐな線が、そのままじっさいの飛行のルートになる"
+  } },
+  "las130u2": { q: {
+    0: "当時の紙が横長だったので、東を上にしたほうが地図全体をきれいにおさめやすかったから",
+    2: "地図には作り手の選択がまったく入らないので、どの地図も世界をそのまま正しく見せている",
+    3: "船乗りが朝いつも北の星を向いて方向を確かめる、古い習慣から来たことば"
+  }, x: {
+    1: "古い時代の地図なので、どれも読む価値がなく、今の地図にすっかりおきかえられたと考えて、その判断をそのまま信じてよい"
+  } },
+  "las130u3": { q: {
+    0: "建物ごとにはられた、GPSの数字の座標だけを使って言う",
+    1: "住所というものをすべてなくし、有名な建物からの道順で場所を伝えるようにした",
+    2: "ソウルにふる雨の量をはかり、毎日の天気をくわしく予報する",
+    4: "住所が変わることで、町の家が前より安く買えるようになる"
+  }, x: {
+    1: "2つの年のちょうどまん中の平均をとって、793.5年と書いておけばよい"
+  } },
+  "las130u4": { q: {
+    0: "赤道の近くには火山がとても多く、その熱で空気があたたまるから",
+    1: "その緯度には海がまったくなく、雨のもとになる水がどこからもまったく運ばれてこないから",
+    2: "大陸と海を正しい場所にかいた、最初の世界地図",
+    3: "気候と天気はまったく同じ意味なので、寒い1週間だけでも気候の変化を示している"
+  }, x: {
+    0: "細かい砂でおおわれた砂の砂漠と、大きな岩がごろごろ転がっている岩の砂漠",
+    1: "赤道の上にあるゴビ砂漠で、山の風下の側のほうが、風上の側よりもずっとたくさんの雨がふっているという例"
+  } },
+  "las130u5": { q: {
+    0: "月が雲を海の上から陸のほうへ引っぱってきて、季節ごとに大雨をふらせるから",
+    1: "中国・日本・韓国でそれぞれ育てられている3種類の米の名前",
+    2: "米はほとんど水がいらないので、雨が少ない年でもよく育つから",
+    4: "赤道の上のあたたかい海の上"
+  }, x: {
+    0: "赤道の近くにはそもそも風がまったくふかないので、季節風もそこでは生まれない",
+    1: "海のまん中にぽつんとうかんでいる、小さくて平らな島"
+  } },
+  "las130u6": { q: {
+    0: "山のいちばん高い所で、毎日雲が集まって雨がふる所",
+    1: "夜だけ海から山へふいてくる、冷たい風",
+    2: "その日は大雨がふり、たくさんの雷が同時にあちこちで火をつけたから"
+  }, x: {
+    0: "パタゴニアの土には海からの塩の毒があって、木がまったく育たないから",
+    1: "貿易風はもともと水分をまったく運ばない風なので、山のどちらの側もしめることはないということ"
+  } },
+  "las130u7": { q: {
+    1: "ダムがナイル川そのものを作り、それまで川のなかったエジプトに水を流した",
+    2: "川が流れこむ海を持っていて、船を止められるから",
+    3: "記録的な豊作。だから集められる税はいつもより多くなり、穀物があまるかもしれない"
+  }, x: {
+    0: "海の水の高さが、毎年少しずつ下がっていったから",
+    1: "川は海に出る所にある国のものなので、上流の国は、その国がゆるすまではどんな計画も立ててはいけない"
+  } },
+  "las130u8": { q: {
+    0: "サイトとシチュエーションは、どちらもまったく同じ意味をもつ、言いかえのことば",
+    1: "政府が、旅をする人から税をとりやすくするために住むよう命じたから",
+    2: "気候：急に寒くなって、とても多くの人がそこへ移ってきた",
+    3: "海から遠くはなれた島の上にあり、敵の船がまったく近づけなかったから",
+    4: "土がとてもゆたかで、作物がよく育つこと"
+  }, x: {
+    1: "それぞれの国の首都の高さをはかって、高い所にある首都ほど独立しているかを調べる"
+  } },
+  "las130u9": { q: {
+    0: "1日に人が歩いて動く速さ",
+    1: "畑がほとんどないので、人が町に集まり、ほかの地域から食べものを買うから",
+    2: "おし出す要因が2つだけで、引きつける要因はまったくない"
+  }, x: {
+    0: "人が自分たちの食べものを作るために畑にもどり、都市はすっかり空になってしまう",
+    1: "人口と食べものにはまったく関係がないので、マルサスはどの時代のどの国についても、はじめからすべてがまちがっていたと読む"
+  } },
+  "las130u10": { q: {
+    0: "町の中心に建っている、いちばん高い建物の高さのこと",
+    1: "大きな町のほうが、土地が安くて、そのぶん建物も安く建てられるから",
+    2: "ネットの配達は、店の場所や町の形にはまったく何も影響しない",
+    3: "店が建っている土地の、1平方メートルあたりの値段",
+    4: "三角形。町はいつも3つずつの組になって、平野の上にならんでいるから"
+  }, x: {
+    0: "高地では法律で交易がすべて禁じられていたので、どの家もなんでも自分で作るしかなかった",
+    1: "1日に作るくぎの数をもっとふやして、近くの農家にたくさん安く売るようにする"
+  } },
+  "las130u11": { q: {
+    0: "大きな川の流れや、高い山の尾根にそって引かれた国境",
+    1: "アフリカの砂漠はいつも四角い形をしているので、そのふちにそって国境ができたから",
+    2: "昔の朝鮮王朝が、北の地方と南の地方を分けて治めるために、何百年ものあいだ使っていた古い線だった"
+  } },
+  "las130u12": { q: {
+    0: "大きな船が長い距離を走るとき、エンジンと海の水がこすれて出てくる熱のこと",
+    1: "船がおそくなって積みこみも高くなり、遠い国との交易がもうからなくなった"
+  }, x: {
+    0: "港ではたらく係の人たちが、同じ荷物を2回ずつ数えてしまったので、トンマイルの数字だけが大きくなっただけ"
+  } },
+  "las130u13": { q: {
+    0: "地図の上に正式な名前をつけてかくこと",
+    1: "地図とそのかき方についての、くわしい研究",
+    2: "自分が育った、なつかしい家の前の小さな通り",
+    3: "韓国の学校の地図帳でいつも使われている図法の名前"
+  }, x: {
+    0: "町で法をおかしてしまったので、つかまらないように森ににげてかくれていた"
+  } },
+  "las130u14": { q: {
+    0: "交通が発達したので、きょりは今ではもう、まったく何も関係がなくなった",
+    2: "公園はいつもどこでも人気がないので、調査の結果はまちがっている"
+  }, x: {
+    0: "島には自分だけの種がまったくいない。島の生きものはすべて、いちばん近くの大陸から来たものだから",
+    2: "2が偶数かどうか。偶数の上がり方なら、全国のどこの借り手にとっても、いつも安全だと言えるから"
+  } }
+});

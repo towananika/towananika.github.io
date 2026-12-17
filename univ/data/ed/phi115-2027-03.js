@@ -622,3 +622,235 @@ TW_EDR('phi115', '2027-03', {
     1: ["韓国の憲法裁判所は何を決めた？","2031〜2049年の目標がないので、気候の法律は一部憲法に反する。",["気候変動は存在しない。","子どもは裁判を起こせない。","すべての工場をすぐに閉める。"],"韓国の憲法裁判所は、法律が2031〜2049年の目標を定めず、あとの世代を守らないままにしたので、憲法に合わないとした。"]
   }
 });
+
+// 選択肢の長さをそろえる（2026-12-17、学びの6つの決まり ③：正解がいつもいちばん長いと、読まずに長いのを選べる）。いちばん短いちがう答えを、答えと同じくらいの長さのものに
+TW_EDB('phi115', '2027-03', {
+  "lju1": { q: {
+    3: "Famous and wealthy people usually refuse hospital treatment, so including them in the rules would only waste the time of busy doctors",
+    4: "Give the clean water first to the mayor's family and to town officials, so that they can stay healthy and keep running the town for everyone"
+  }, x: {
+    0: "Justice has nothing to do with scarcity, because rules about fairness apply in exactly the same way whether there are many machines or few",
+    1: "Doctors and nurses who work long shifts in the hospital wards",
+    2: "Because triage is always kept secret from the public, so societies only learn about it when a scandal appears in the news"
+  } },
+  "lju2": { q: {
+    2: "Utilitarians never care about numbers, so the city should simply count how many people agree before it acts at all.",
+    3: "It forbade any change to the law at all, so it protected the old system from people who wanted reform and kept the powerful in their places",
+    4: "Workers do not really feel pain the way managers do, so their harm should count less in the happiness calculation"
+  }, x: {
+    0: "Whatever the king prefers on that day, since the ruler's own pleasure counts more than that of ordinary people in Bentham's calculation",
+    1: "It was a punishment ordered by the court after his death, because his views on prisons and religion had made many powerful people in London very angry"
+  } },
+  "lju3": { q: {
+    1: "He rejected happiness completely and put duty in its place.",
+    3: "It made him give up philosophy for several years, and when he returned he simply repeated Bentham's ideas without changing anything in them at all",
+    4: "Mill would ban all sports in public parks, because any activity that might lead to an injury harms society as a whole and must be stopped"
+  }, x: {
+    1: "Mill said that all laws are good, because the government always knows better than each driver what is best for that driver's own safety on the road"
+  } },
+  "lju4": { q: {
+    0: "High prices are always illegal in a shortage, so the government must step in and fix every price at the level it had before the crisis.",
+    1: "Free masks were given to tourists only, while citizens had to buy them online",
+    3: "Poor people never need masks as much as rich people, so letting the market decide who gets them is always the fairest way",
+    4: "Neither view applies to water at all, because water is a natural resource and nobody can own it, so the shop's new price simply has no meaning in this case and no one disagrees"
+  }, x: {
+    0: "The king set the price of grain each year, so the dealers were only following orders from the palace and could not be blamed for it",
+    1: "High prices send a signal to factories that they should make more goods for the market"
+  } },
+  "lju5": { q: {
+    1: "Fans should be forced by law to pay more to watch their favorite player in action.",
+    2: "Talents do not really exist at all, since every skill is learned only by practice in school.",
+    3: "Because forced labor is legal in many countries, so taxes are simply one more form of it that governments are allowed to use whenever they wish",
+    4: "Donations to streamers are illegal in most countries, so the money should be taken away and returned to every viewer who sent it"
+  }, x: {
+    0: "He rejects it completely, because he thinks a person's body belongs to the community and the state",
+    1: "Care ethics, which forbids the use of money in any close or caring relationship"
+  } },
+  "lju6": { q: {
+    0: "Kidneys cannot be transplanted safely between people who are not close relatives.",
+    3: "Because doctors are paid for the operation, which turns the whole hospital into a business that cares about money more than about the patients",
+    4: "No objection applies here, because every seller signs a form and the money is very large"
+  }, x: {
+    0: "Mill supported all organ sales, so the slave case shows that any free agreement about the body should always be enforced",
+    1: "Lower hospital costs and shorter waiting times for patients"
+  } },
+  "lju7": { q: {
+    0: "A rule that forbids education beyond primary school, so that nobody can know too much",
+    2: "No rules at all, letting each person keep whatever they earn by themselves",
+    3: "Because only experts are allowed to choose the rules, and they always know which rules are best for everyone in society",
+    4: "They would refuse to choose any rule at all and ask the principal to decide everything for them instead"
+  }, x: {
+    0: "They are exactly the same idea, since both describe how real people actually lived long ago before any government existed",
+    1: "No group could choose any rule at all, because the members never agreed on anything during the experiment"
+  } },
+  "lju8": { q: {
+    0: "The view that everyone should gamble regularly, so that luck alone decides how much each person ends up owning",
+    3: "Illness is really a choice, since children could avoid getting sick if they were careful, so both losses should be treated the same",
+    4: "No view would consider this at all, because test scores are the only fair measure of what a student deserves"
+  }, x: {
+    0: "He wanted to abolish all property, so the payment was only a first step toward taking away everyone's land"
+  } },
+  "lju9": { q: {
+    2: "Wealth and high income, so that people who pay more get the best homes",
+    3: "Because grades are always wrong about students, so it is better to ignore them completely and let pure chance decide everything about who becomes a doctor in the country",
+    4: "Fans really prefer waiting in long lines, so a lottery gives them more time to enjoy the excitement before the concert"
+  }, x: {
+    0: "Athens never actually used lotteries for any public office, so this was only a theory",
+    1: "That people would get bored with politics and stop voting in elections"
+  } },
+  "lju10": { q: {
+    1: "He was too old to compete under the official age rules of those events.",
+    2: "Which country is the richest and can pay for the best training?",
+    3: "Because flutes are very cheap to make, so it does not matter much who receives them in the end",
+    4: "Which player is the most famous, how many fans they have online, and whether the tournament will sell many more tickets if that player is allowed to take part"
+  }, x: {
+    0: "It proved that his legs were slower than those of the runners without prostheses",
+    1: "Finding a stadium that is large enough for both kinds of athletes to compete in on the same day"
+  } },
+  "lju11": { q: {
+    0: "The scientific study of dinosaurs and other animals that lived long ago",
+    1: "The law was far too expensive for the army, so the court decided it could never be paid for by the state.",
+    3: "The pilot was played by a famous actor, so viewers voted for the actor they liked instead of thinking carefully about the case",
+    4: "Because the visitor is famous, and the hospital would lose a lot of money if the news came out"
+  }, x: {
+    1: "Only famous persons have dignity, so ordinary passengers may be traded for others"
+  } },
+  "lju12": { q: {
+    2: "The majority is always wrong, so the rule should be the opposite of what it prefers.",
+    3: "Such cars are much cheaper to buy than others, so people expected that they would buy one later anyway when prices fell",
+    4: "Always protect property before people, since damaged cars and buildings cost more to repair"
+  }, x: {
+    0: "Children never ride buses on their own in this city, so the rule will not actually change anything in practice for anyone",
+    1: "The new law would ban all cars from city streets at once, so nobody could drive anywhere at all and traffic would simply stop"
+  } },
+  "lju13": { q: {
+    1: "He said that sheep cannot really be stolen, because animals belong to everyone in the village.",
+    3: "Strangers commit more crimes than relatives, so the law treats them more harshly in general",
+    4: "Post her confession online at once, so that everyone knows the whole truth and the hospital has to act quickly against her"
+  }, x: {
+    0: "In both stories the son is a judge who must decide the case in court, so they show that judges should never hear cases about their own family members",
+    1: "Only his power as king, which he wanted to keep by running away before anyone could take it from him by force"
+  } },
+  "lju14": { q: {
+    0: "Justice decided by grandparents for the whole family, in line with old customs",
+    1: "Climate change does not exist, so the government's climate law should be removed completely.",
+    3: "It gave children the right to vote in national elections, which the constitution does not allow",
+    4: "Should only the mayor decide, without asking the city council or the residents?"
+  }, x: {
+    0: "It shows that only the dead have rights, so the living must always follow the wishes of their ancestors in every decision",
+    1: "Courts should write every climate law themselves, because politicians cannot be trusted to protect anyone's rights at all",
+    2: "We should ask future people to vote now, by using surveys of today's children about what they will want later"
+  } }
+}, {
+  "lju1": { q: {
+    3: "有名な人やお金もちは、ふつう病院の治療をことわるので、決まりに入れても医者の時間をむだにするだけだから",
+    4: "町を動かし続けてもらうために、まず町長の家族と役所の人たちに先にきれいな水をあげて、のこりをみんなで分ける"
+  }, x: {
+    1: "病院で毎日はたらいている医者や看護師",
+    2: "トリアージはいつも人に知らせずに行われるので、ニュースで問題になったときにだけ社会がそれを知ることになるから"
+  } },
+  "lju2": { q: {
+    2: "1万人が少し幸せになるだけでは、幸せの合計が少なすぎて、ひとりを追い出すほどの得にならない。",
+    3: "法律をどんなふうにでも変えることを禁じたので、改革をのぞむ人たちから古いしくみを守り、強い者をそのままの地位にとどめたから"
+  }, x: {
+    0: "とても不確かだけれど、もし起これば強くて長く続くかもしれない、ひとりだけのための楽しみ",
+    1: "刑務所や宗教についての考えでロンドンのえらい人たちをとても強くおこらせたので、死んだあとに裁判所が罰としてそう命じた"
+  } },
+  "lju3": { q: {
+    3: "うつのせいで何年も哲学をやめてしまい、もどってきたときには、ベンサムの考えを何も変えずにそのままくり返しただけだったから",
+    4: "ミルは、けがにつながるかもしれないものは社会全体への害なので、公園でのスケートボードもふくめて、すべてのスポーツを禁止する"
+  }, x: {
+    1: "シートベルトは高い楽しみの一つなので、ミルの考えでは、国がすべての人にそれを味わわせるよう法律で義務づけることは正しいことだから"
+  } },
+  "lju4": { q: {
+    0: "品不足のときの高い値段はいつも法律違反なので、国がすぐに入って、すべての値段を前の水準にもどさなければならない。",
+    3: "非常時には値段がいつも下がっていくので、お金もちもまずしい人も、同じように必要なだけマスクを買えるようになるから",
+    4: "水は自然のものでだれのものでもないので、市場の考えも平等主義も、どちらもペットボトルの水にはまったくあてはまらず、2つが対立することもない"
+  }, x: {
+    0: "その年の穀物の値段は王が決めていたので、商人は宮殿の命令にしたがっただけで、責められるべきではなかったから",
+    1: "高い値段は、工場にもっとたくさんの品物を作るように知らせる、市場の合図になるということ"
+  } },
+  "lju5": { q: {
+    1: "ファンには法律で、好きな選手を見るためにもっと払わせるべきだ。",
+    2: "才能というものはそもそもなく、どんな力も学校での毎日のくり返しの練習だけで身につくものだから。",
+    3: "強制労働は多くの国で合法とされているので、税はその一つの形にすぎず、政府は好きなときにいつでもそれを使ってよいと考えるから",
+    4: "投げ銭はほとんどの国で違法なので、そのお金はとりあげて、送ってくれた見る人一人ひとりに返さなければならない"
+  }, x: {
+    0: "まったくみとめず、人の体は自分のものではなく、共同体や国のものだと論じる",
+    1: "親しい関係やケアの場面でお金を使うことを禁じる、ケアの倫理"
+  } },
+  "lju6": { q: {
+    0: "腎臓は、親せきどうしでなければ安全に移植できないということ。",
+    3: "臓器は一度とり出すとほかの人の体に動かすことができないので、市場で売り買いしても、だれのためにもならないから",
+    4: "売る人はみんな書類に名前を書いているので、どの反論もここにはあてはまらない"
+  }, x: {
+    0: "体とはまったく関係がなく、奴隷の話は昔の仕事の決まりについてだけのこと"
+  } },
+  "lju7": { q: {
+    0: "小学校より上の教育を禁じて、だれも知りすぎないようにする決まり",
+    1: "不平等は、どんなものでもいつもすべて禁止されなければならない。",
+    2: "決まりを何も作らず、かせいだものはすべて自分のものにする",
+    3: "専門家だけが決まりを選んでよいことになっていて、かれらはいつも何が正しいかを知っているから",
+    4: "だれがどのクラスをもつかは、年功だけで決め、長くいる先生から順によい教室をとる"
+  }, x: {
+    0: "まったく同じもので、どちらも政府ができる前の大昔に、人がじっさいにどう暮らしていたかをくわしく書いたもの",
+    1: "実際のグループは、最低限の保障も平均もまったく気にせず、全員がまったく同じ額をもらう完全な平等を選んだ"
+  } },
+  "lju8": { q: {
+    0: "平等というものはいつも不運な人のためだけにあるので、運のよい人はそれを気にしなくてよいという考え",
+    1: "どの家族も、じつはまったく同じだけのものをもっているから",
+    3: "病気も、子どもが気をつけていればふせげたので、じつは選択であり、どちらの損もまったく同じにあつかうべきだから"
+  }, x: {
+    0: "若者はなまけていると思ったので、お金をわたして働くようにはげまし、町と国全体をもっと元気にしたかったから",
+    1: "相続税は、どの国でも憲法に反するとされているので、集めることがまったくできない"
+  } },
+  "lju9": { q: {
+    2: "お金をたくさんもっていることや、毎年の高い収入と貯金",
+    3: "医者には知識がまったくいらないので、成績を見る意味はなく、くじで選んでもだれが医者になってもじつは同じことだから。どの学生も能力はまったく同じで、ちがいはないから",
+    4: "くじにすると主催者はいつもたくさんもうかるので、ファンのことを考えなくても、その方がよい方法になるから"
+  }, x: {
+    0: "くじは、市民がお祭りの日に楽しむための遊びとしてだけ使われていたものだった",
+    1: "役人の数が多くなりすぎて、町のお金がまったくたりなくなること"
+  } },
+  "lju10": { q: {
+    2: "どの国がいちばん豊かで、よい練習や道具にたくさんお金をかけられるか？",
+    3: "笛は安く作れるので、だれがもらっても大したちがいはなく、上手な人にあげても問題ないから",
+    4: "その機械がどれくらい高いものか、そして大会のお金で、同じ機械をほかの選手全員にも買ってあげられるかどうか"
+  }, x: {
+    1: "両方の選手が同じ日にいっしょに使える、とても大きな競技場を見つけること"
+  } },
+  "lju11": { q: {
+    0: "大昔の地球にいた恐竜や、ほかの古い生きものについての研究",
+    1: "軍には撃ち落とすための飛行機が一機もなかったので、その法律を守ることが、そもそもできなかったから。",
+    2: "「行為の結果だけが大事で、より多くの人を救えるなら、どんなことをしてもよい」",
+    3: "法律そのものが、こういう場合のパイロットは無罪にするよう、はっきりと文章で求めていたので、視聴者はそれにしたがっただけだから",
+    4: "その見舞い客がとても有名な人で、ニュースになると病院の評判が悪くなるから"
+  }, x: {
+    0: "報道と表現の自由を守ること",
+    1: "有名な人だけが尊厳をもつので、ふつうの乗客は取りかえられる"
+  } },
+  "lju12": { q: {
+    2: "好みは文化によってちがわないので、どの国でも同じ答えになるとは限らないから。",
+    3: "そのような車はほかの車よりずっと安いので、値段がもっと下がってからあとで買えばよいと考えたから"
+  }, x: {
+    0: "子どもはひとりでバスに乗ることがないので、その決まりは実際にはまったく何も変えず、意味がない",
+    1: "功利主義の車はほかの車よりずっと速く走るので、事故がそのぶんふえて、より多くの人が死ぬことになるから"
+  } },
+  "lju13": { q: {
+    1: "羊はもともと村みんなのものなので、だれにも盗むことはできないと言った。",
+    3: "他人のほうが家族よりも犯罪をすることが多いので、法はかれらをきびしくするから",
+    4: "同僚にそのまま罪をかぶってもらい、姉のことはだれにも話さずに、自分の家族だけをしっかり守る"
+  }, x: {
+    0: "どちらの話でも息子が裁判官の役をしていて、裁判官は自分の家族がかかわる裁判を担当してはいけない、ということだけを示している",
+    1: "王としての力と地位だけで、だれかにうばわれる前に逃げて守ろうとした"
+  } },
+  "lju14": { q: {
+    1: "気候変動はそもそも存在しないので、国の気候の法律はすべてなくすべきだ。",
+    2: "まだ投票できない人や生まれていない人のことは、すべて無視する",
+    4: "市長だけが、議会や住民の意見を聞かずに、ひとりですべて決めるべきか"
+  }, x: {
+    0: "死んだ者だけが権利をもっているので、生きている者はいつも祖先の願いにしたがうべきだ、ということを示す",
+    1: "気候の政策に政治の役割はまったくなく、すべての目標と細かい政策を、裁判所だけが決めなければならない、と答えた",
+    2: "将来の人はまだこの世に存在しないので、わたしたちはかれらに何ひとつ負っていない"
+  } }
+});
