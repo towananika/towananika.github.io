@@ -6,10 +6,11 @@
 //
 // 流れ：
 //   フォローバックした相手 ─────────────┐
-//   こちらから先にフォロー → 7日後に確認 ─ 返した → フォロー管理（入った日から30日で点検）
+//   こちらから先にフォロー → 7日後に確認 ─ 返した → フォロー管理（入った日から60日で点検）
 //                                   └ 返さない → 解除する
 //   点検：最近30日に投稿がある、または投稿数が前回と変わった → 180日後にまた点検。どちらもない → 非アクティブなので解除する（ユーザー「非アクティブアカウントはフォロー解除する」）
 //   フォローバックの1日10人はアカウントごと（ユーザー「アカウントごとに」）
+//   最初の点検は入ってから60日（2026-12-17 remitech「フォローバックしたフォローたちは60日後確認して、非アクティブなのかを確認し、非アクティブならフォロー解除する」。はじめは30日だった）
 //
 // 置き場所：ハブの /posts（KV）、プロジェクトごとに1つの文書 fcheck-0000-00（名前は Worker の決まり「英字-数字4-数字2」に合わせた固定名。投稿管理の一覧には出ない）。
 //   { sns:'fcheck', month:'0000-00', title, days:[], people:{ X:{ <key>:entry }, IG:{…} } }
@@ -19,7 +20,7 @@ import { PROJ, CHECK_DAYS, kstDay, esc, md, chName, profUrl, results as likeResu
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
-export const FIRST_DAYS = 30, RECENT_DAYS = 30, NEXT_DAYS = 180, FB_PER_DAY = 10;
+export const FIRST_DAYS = 60, RECENT_DAYS = 30, NEXT_DAYS = 180, FB_PER_DAY = 10;
 const DOC = 'fcheck-0000-00';
 const keyOf = (a) => String(a || '').trim().replace(/^@/, '').replace(/^https?:\/\/[^/]+\//, '').replace(/\/.*$/, '').toLowerCase();
 const atOf = (a) => { const k = String(a || '').trim(); return /^https?:/.test(k) ? '@' + keyOf(k) : k.startsWith('@') ? k : '@' + k; };
