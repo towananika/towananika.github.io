@@ -403,7 +403,7 @@ export function renderLogSection(el, docs, opts) {
     `<label>${tr('投稿URL（任意）', '게시물 URL(선택)')}<input type="url" name="url" placeholder="https://..."></label>` +
     `</div>` +
     (J ? J.fields({}) : '') +
-    `<label>${tr(J ? '理由のメモ（任意）' : '理由（なぜこの相手か）', J ? '이유 메모(선택)' : '이유(왜 이 상대인가)')}<input type="text" name="why" placeholder="${tr('プロフィールが合いそう 等', '프로필이 잘 맞을 것 같음 등')}"></label>` +
+    `<label>${tr(J ? '理由のメモ（任意）' : '理由（なぜこの相手か）', J ? '이유 메모(선택)' : '이유(왜 이 상대인가)')}<input type="text" name="why" placeholder="${tr('見出しのように短く（例：相互タグの英語作家・いいね少なめ）', '헤드라인처럼 짧게(예: 맞팔 태그의 영어 작가·좋아요 적음)')}"></label>` +
     `<div class="acts"><button type="submit" class="logbtn pri">${tr('保存する', '저장하기')}</button><button type="button" class="logbtn" data-act="cancel-add">${tr('閉じる', '닫기')}</button><span class="logmsg" data-msg></span></div>` +
     `</form></div>`;
 
@@ -592,7 +592,7 @@ export function renderLogSection(el, docs, opts) {
           `<label>${tr('タグ', '태그')}<input type="text" name="tag" value="${esc(curIt.tag || '')}"></label>` +
           `<label>${tr('予想確率 (%)', '예상 확률 (%)')}<input type="number" name="pred" min="0" max="100" value="${typeof curIt.pred === 'number' ? curIt.pred : ''}"></label></div>` +
           `<div class="row"><label>${tr('投稿URL', '게시물 URL')}<input type="url" name="url" value="${esc(curIt.url || '')}"></label>` +
-          `<label>${tr('理由', '이유')}<input type="text" name="why" value="${esc(curIt.why || '')}"></label></div>` +
+          `<label>${tr('理由', '이유')}<input type="text" name="why" value="${esc(curIt.why || '')}" placeholder="${tr('見出しのように短く', '헤드라인처럼 짧게')}"></label></div>` +
           `<div class="row"><label>${tr('いいねした時刻', '좋아요한 시각')}<input type="time" name="lt" value="${hm(curIt.lt)}"></label>` +
           `<label>${tr('フォローした時刻', '팔로우한 시각')}<input type="time" name="ft" value="${hm(curIt.ft)}"></label></div>` +
           (J ? J.fields(curIt) : '') +
