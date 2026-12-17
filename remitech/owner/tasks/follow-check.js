@@ -95,7 +95,11 @@ export const lastReactOf = (e) => {
 };
 export const reactedOf = (e, today) => { const d = lastReactOf(e); return !!e && (e.reacted === true || (!!d && d >= addDays(today || kstDay(), -REACT_DAYS))); };
 // ③ 最近の活動が少ない（いちばん新しい投稿が RECENT_DAYS 日より前、または「活動少」の印）→ 関連していても解除の順番に入れる（本人「最近活動が少ないのは解除候補にいれる」）
-export const lowOf = (e, today) => !!e && (e.low === true || (!!e.lastPost && e.lastPost < addDays(today || kstDay(), -RECENT_DAYS)));
+// 最近 RECENT_DAYS 日にこちらへ反応した（通知に出た＝いいね・返信・メンション）→ 投稿がなくても活動あり（2026-12-17 本人「その基準案を採用する」。X は外から見えない活動もあると公式に書いているので、見るだけの人を外さない）
+export const react30Of = (e, today) => { const d = lastReactOf(e); return !!d && d >= addDays(today || kstDay(), -RECENT_DAYS); };
+export const lowOf = (e, today) => !!e && (e.low === true || (!!e.lastPost && e.lastPost < addDays(today || kstDay(), -RECENT_DAYS) && !react30Of(e, today)));
+// 交換目的（#followback・#F4F・フォロートレイン・like for like）→ 雰囲気が合わない側（同じ日に採用。フォローバック枠でも避ける）
+export const exOf = (e) => !!e && e.ex === true;
 // BOTらしい（フォロー＞フォロワー・連投・エアドロや宣伝ばかり）。反応があれば残す、なければ優先して解除（本人「BOTでもいい影響に慣れればそのままにおく」）
 export const botOf = (e) => !!e && e.bot === true;
 // 解除は1アカウント1日5人まで（本人「解除は１日５人制限」）
@@ -129,14 +133,14 @@ export function whyOf(r) {
   if (r.kind === 'unf') w.push(tr('先にフォローしたが7日で返さない', '먼저 팔로우했지만 7일 안에 맞팔 안 함'));
   if (r.kind === 'cand') w.push(tr('非アクティブ（点検で投稿も変動もない）', '비활성(점검에서 게시물도 변동도 없음)'));
   if (e && botOf(e)) w.push(tr('BOTらしい', 'BOT 같음'));
-  if (e && relOf(e) === 'unrel') w.push(e.tag === 'btc' ? tr('雰囲気が合わない（BTC関連）', '분위기 안 맞음(BTC 관련)') : tr('雰囲気が合わない', '분위기 안 맞음'));
+  if (e && relOf(e) === 'unrel') w.push(exOf(e) ? tr('雰囲気が合わない（交換目的：#followback・F4F など）', '분위기 안 맞음(교환 목적: #followback·F4F 등)') : e.tag === 'btc' ? tr('雰囲気が合わない（BTC関連）', '분위기 안 맞음(BTC 관련)') : tr('雰囲気が合わない', '분위기 안 맞음'));
   if (e && lowOf(e)) w.push(tr('活動が低い', '활동 적음'));
   if (e && e.mutual === false) w.push(tr('フォローされていない', '맞팔 아님'));
   if (e && !reactedOf(e)) w.push(tr(`${REACT_DAYS}日の反応なし`, `${REACT_DAYS}일 반응 없음`));
   return w;
 }
 // 関連する→'rel'、しない→'unrel'（印がなくても BTC関連は 'unrel'）、まだ分けていない→null
-export const relOf = (e) => (!e ? null : e.rel === true ? 'rel' : e.rel === false || e.tag === 'btc' ? 'unrel' : null);
+export const relOf = (e) => (!e ? null : e.ex === true ? 'unrel' : e.rel === true ? 'rel' : e.rel === false || e.tag === 'btc' ? 'unrel' : null);
 function marks(e, v) {
   if (v.keep !== undefined) { if (v.keep) e.keep = true; else delete e.keep; }
   if (v.tag !== undefined) { if (v.tag) e.tag = String(v.tag).replace(/^#/, '').slice(0, 20); else delete e.tag; }
@@ -145,6 +149,7 @@ function marks(e, v) {
   // 分析の記録（2026-12-17 本人「解除対象など、分析されたアカウントについては、各記録に追加して」）：{ date, res:'unf'|'keep'|'check', why }
   if (v.ana !== undefined) { if (v.ana && v.ana.why) e.ana = { date: isDate(v.ana.date) ? v.ana.date : kstDay(), res: ['unf', 'keep', 'check'].includes(v.ana.res) ? v.ana.res : 'check', why: String(v.ana.why).slice(0, 200) }; else delete e.ana; }
   if (v.bot !== undefined) { if (v.bot) e.bot = true; else delete e.bot; }
+  if (v.ex !== undefined) { if (v.ex) e.ex = true; else delete e.ex; }
   if (v.low !== undefined) { if (v.low) e.low = true; else delete e.low; }
   if (v.rel !== undefined) { if (v.rel === null || v.rel === '') delete e.rel; else e.rel = !!v.rel; }
   if (e.keep && e.state === 'cand') { e.state = 'watch'; e.next = addDays(kstDay(), NEXT_DAYS); }
@@ -178,7 +183,8 @@ export async function check(p, ch, acct, v, by) {
   const changed = posts !== null && typeof e.posts === 'number' && posts !== e.posts;
   // react＝前の点検（なければ入った日）からの、こちらの投稿へのいいね・返信・リポストの数
   const react = numOrNull(v.react), reacted = react !== null && react >= REACT_MIN;
-  const res = recent || changed || reacted ? 'active' : 'dormant';
+  const r30 = react30Of(e, date);
+  const res = recent || changed || reacted || r30 ? 'active' : 'dormant';
   e.hist = (e.hist || []).concat([{ date, posts, lastPost, res, ...(changed ? { from: e.posts } : {}), ...(react !== null ? { react } : {}), by: by || 'ai' }]).slice(-20);
   if (posts !== null) e.posts = posts;
   if (lastPost) e.lastPost = lastPost;
@@ -186,7 +192,7 @@ export async function check(p, ch, acct, v, by) {
   if (res === 'active' || e.keep) { e.state = 'watch'; e.next = addDays(date, NEXT_DAYS); } else { e.state = 'cand'; e.next = null; }
   if (v.note) e.note = String(v.note).slice(0, 200);
   await putDoc(p, doc);
-  return { ok: true, acct: e.acct, res, recent, changed, reacted, next: e.next };
+  return { ok: true, acct: e.acct, res, recent, changed, reacted: reacted || r30, next: e.next };
 }
 export async function checks(p, ch, map, by) {
   const out = [];
@@ -216,7 +222,7 @@ export async function mark(p, ch, acct, v) {
   if (!e) throw new Error('not found: ' + acct);
   marks(e, v || {});
   await putDoc(p, doc);
-  return { ok: true, acct: e.acct, keep: !!e.keep, tag: e.tag || '', mutual: e.mutual, reacted: reactedOf(e), lastReact: lastReactOf(e), rel: relOf(e), low: lowOf(e), bot: botOf(e) };
+  return { ok: true, acct: e.acct, keep: !!e.keep, tag: e.tag || '', mutual: e.mutual, reacted: reactedOf(e), lastReact: lastReactOf(e), rel: relOf(e), low: lowOf(e), bot: botOf(e), ex: exOf(e) };
 }
 // まとめて印を付ける（1回の保存）：map = { '@a': {rel:false, ana:{…}}, … }。見つからない相手は飛ばす
 export async function markMany(p, ch, map) {
@@ -338,7 +344,7 @@ function rowHtml(r) {
   const a = r.e ? r.e.acct : r.it.acct;
   const base = `data-p="${esc(r.p)}" data-ch="${esc(r.ch)}" data-a="${esc(a)}"`;
   const head = `<a class="ac" href="${esc(profUrl(r.ch, a))}" target="_blank" rel="noopener">${esc(a)}</a><span class="act">${esc(chName(r.p, r.ch))}</span><span class="fcs fcs-${r.kind}">${esc(L[r.kind])}</span>` +
-    (r.e?.keep ? `<span class="fcs fcs-keep">${tr('解除しない', '언팔로우 안 함')}</span>` : isOwn(a) ? `<span class="fcs fcs-keep" title="${tr('Remitech で運営するアカウント同士は解除しない', 'Remitech 운영 계정끼리는 언팔로우하지 않음')}">${tr('運営アカウント（解除しない）', '운영 계정(언팔로우 안 함)')}</span>` : '') + (r.e?.tag === 'btc' ? `<span class="fcs fcs-btc">${tr('BTC関連', 'BTC 관련')}</span>` : '') + (reactedOf(r.e) ? `<span class="fcs fcs-watch" title="${tr(`最近${REACT_DAYS}日にこちらへの反応（いいね・返信など）がある。テーマに関係なく維持`, `최근 ${REACT_DAYS}일 안에 우리에게 반응(좋아요·답글 등)이 있음. 테마와 관계없이 유지`)}">${tr('反応あり', '반응 있음')}${lastReactOf(r.e) ? ' ' + md(lastReactOf(r.e)) : ''}</span>` : '') + (relOf(r.e) === 'rel' ? `<span class="fcs fcs-watch">${tr('雰囲気が近い', '분위기 비슷')}</span>` : r.e?.rel === false ? `<span class="fcs fcs-btc">${tr('雰囲気が合わない', '분위기 안 맞음')}</span>` : '') + (botOf(r.e) ? `<span class="fcs fcs-btc">${tr('BOTらしい', 'BOT 같음')}</span>` : '') + (lowOf(r.e) ? `<span class="fcs fcs-btc" title="${tr(`最近${RECENT_DAYS}日の投稿がない・少ない`, `최근 ${RECENT_DAYS}일 게시물이 없거나 적음`)}">${tr('活動少', '활동 적음')}</span>` : '') + (r.e?.mutual === false ? `<span class="fcs">${tr('フォローされていない', '맞팔 아님')}</span>` : '');
+    (r.e?.keep ? `<span class="fcs fcs-keep">${tr('解除しない', '언팔로우 안 함')}</span>` : isOwn(a) ? `<span class="fcs fcs-keep" title="${tr('Remitech で運営するアカウント同士は解除しない', 'Remitech 운영 계정끼리는 언팔로우하지 않음')}">${tr('運営アカウント（解除しない）', '운영 계정(언팔로우 안 함)')}</span>` : '') + (r.e?.tag === 'btc' ? `<span class="fcs fcs-btc">${tr('BTC関連', 'BTC 관련')}</span>` : '') + (reactedOf(r.e) ? `<span class="fcs fcs-watch" title="${tr(`最近${REACT_DAYS}日にこちらへの反応（いいね・返信など）がある。テーマに関係なく維持`, `최근 ${REACT_DAYS}일 안에 우리에게 반응(좋아요·답글 등)이 있음. 테마와 관계없이 유지`)}">${tr('反応あり', '반응 있음')}${lastReactOf(r.e) ? ' ' + md(lastReactOf(r.e)) : ''}</span>` : '') + (relOf(r.e) === 'rel' ? `<span class="fcs fcs-watch">${tr('雰囲気が近い', '분위기 비슷')}</span>` : r.e?.rel === false ? `<span class="fcs fcs-btc">${tr('雰囲気が合わない', '분위기 안 맞음')}</span>` : '') + (botOf(r.e) ? `<span class="fcs fcs-btc">${tr('BOTらしい', 'BOT 같음')}</span>` : '') + (exOf(r.e) ? `<span class="fcs fcs-btc" title="${tr('#followback・F4F・フォロートレイン・like for like など交換目的', '#followback·F4F·팔로우 트레인·like for like 등 교환 목적')}">${tr('交換目的', '교환 목적')}</span>` : '') + (lowOf(r.e) ? `<span class="fcs fcs-btc" title="${tr(`最近${RECENT_DAYS}日の投稿がない・少ない`, `최근 ${RECENT_DAYS}일 게시물이 없거나 적음`)}">${tr('活動少', '활동 적음')}</span>` : '') + (r.e?.mutual === false ? `<span class="fcs">${tr('フォローされていない', '맞팔 아님')}</span>` : '');
   if (r.kind === 'off') {
     const e = r.e, F = FROM();
     const info = e ? `${esc(F[e.from] || '')} ${md(e.since)}` : tr(`${md(r.it.date)} にフォロー`, `${md(r.it.date)}에 팔로우`);
@@ -367,7 +373,7 @@ function rowHtml(r) {
     : `<button type="button" class="logbtn sm" data-fc="open" ${base}>${tr('点検', '점검')}</button><button type="button" class="logbtn sm" data-fc="keep" data-v="${e.keep ? '' : '1'}" ${base} title="${tr('Remitech の運営アカウント同士など、解除しない相手', 'Remitech 운영 계정끼리 등 언팔로우하지 않는 상대')}">${e.keep ? tr('解除しないを外す', '언팔로우 안 함 해제') : tr('解除しない', '언팔로우 안 함')}</button><button type="button" class="logbtn sm" data-fc="reacted" data-v="${e.reacted ? '' : '1'}" ${base} title="${tr(`今日、こちらの投稿にいいね・返信・リポストなどをくれたのを見た（${REACT_DAYS}日のあいだ、テーマに関係なく維持）`, `오늘 우리 게시물에 좋아요·답글·리포스트 등을 준 것을 봄(${REACT_DAYS}일 동안 테마와 관계없이 유지)`)}">${e.reacted ? tr('反応ありを外す', '반응 있음 해제') : tr('反応あり', '반응 있음')}</button>` +
       `<button type="button" class="logbtn sm" data-fc="rel" data-v="${e.rel === true ? '' : '1'}" aria-pressed="${e.rel === true}" ${base} title="${tr('運営するアカウントの雰囲気に近い相手（活動していれば残す）', '운영 계정 분위기와 비슷한 상대(활동하면 남김)')}">${tr('雰囲気が近い', '분위기 비슷')}</button>` +
       `<button type="button" class="logbtn sm" data-fc="rel" data-v="${e.rel === false ? '' : '0'}" aria-pressed="${e.rel === false}" ${base} title="${tr('運営するアカウントと雰囲気が合わない相手（こちらへの反応がなければ解除の順番に入る）', '운영 계정과 분위기가 안 맞는 상대(우리에게 반응이 없으면 언팔로우 순서에 들어감)')}">${tr('雰囲気が合わない', '분위기 안 맞음')}</button>` +
-      `<button type="button" class="logbtn sm" data-fc="low" data-v="${e.low ? '' : '1'}" aria-pressed="${!!e.low}" ${base} title="${tr('最近の投稿・活動が少ない（反応がなければ解除の順番に入る）', '최근 게시물·활동이 적음(반응이 없으면 언팔로우 순서에 들어감)')}">${tr('活動少', '활동 적음')}</button><button type="button" class="logbtn sm" data-fc="bot" data-v="${e.bot ? '' : '1'}" aria-pressed="${!!e.bot}" ${base} title="${tr('フォロー＞フォロワー・連投・エアドロや宣伝ばかり（反応がなければ先に解除）', '팔로우＞팔로워·연속 게시·에어드랍이나 광고뿐(반응이 없으면 먼저 언팔로우)')}">BOT</button>${r.kind === 'cand' ? `<button type="button" class="logbtn sm pri" data-fc="gone" data-why="${esc(whyOf(r).join('・'))}" ${base}>${tr('解除した', '언팔로우함')}</button>` : `<button type="button" class="logbtn sm" data-fc="gone" data-why="${esc(whyOf(r).join('・'))}" ${base} title="${tr('点検の前に解除したとき', '점검 전에 언팔로우했을 때')}">${tr('解除', '언팔로우')}</button>`}<button type="button" class="logbtn sm dng" data-fc="del" ${base} title="${tr('記録から消す', '기록에서 지우기')}">×</button>`;
+      `<button type="button" class="logbtn sm" data-fc="low" data-v="${e.low ? '' : '1'}" aria-pressed="${!!e.low}" ${base} title="${tr('最近の投稿・活動が少ない（反応がなければ解除の順番に入る）', '최근 게시물·활동이 적음(반응이 없으면 언팔로우 순서에 들어감)')}">${tr('活動少', '활동 적음')}</button><button type="button" class="logbtn sm" data-fc="bot" data-v="${e.bot ? '' : '1'}" aria-pressed="${!!e.bot}" ${base} title="${tr('フォロー＞フォロワー・連投・エアドロや宣伝ばかり（反応がなければ先に解除）', '팔로우＞팔로워·연속 게시·에어드랍이나 광고뿐(반응이 없으면 먼저 언팔로우)')}">BOT</button><button type="button" class="logbtn sm" data-fc="ex" data-v="${e.ex ? '' : '1'}" aria-pressed="${!!e.ex}" ${base} title="${tr('#followback・#F4F・フォロートレイン・like for like など交換目的（雰囲気が合わない側。フォローバックもしない）', '#followback·#F4F·팔로우 트레인·like for like 등 교환 목적(분위기 안 맞음 쪽. 맞팔로우도 하지 않음)')}">${tr('交換目的', '교환 목적')}</button>${r.kind === 'cand' ? `<button type="button" class="logbtn sm pri" data-fc="gone" data-why="${esc(whyOf(r).join('・'))}" ${base}>${tr('解除した', '언팔로우함')}</button>` : `<button type="button" class="logbtn sm" data-fc="gone" data-why="${esc(whyOf(r).join('・'))}" ${base} title="${tr('点検の前に解除したとき', '점검 전에 언팔로우했을 때')}">${tr('解除', '언팔로우')}</button>`}<button type="button" class="logbtn sm dng" data-fc="del" ${base} title="${tr('記録から消す', '기록에서 지우기')}">×</button>`;
   const open = OPEN === `${r.p}|${r.ch}|${keyOf(a)}`;
   const form = open ? `<form class="logf item-edit" data-fc-form ${base}><div class="row">` +
     `<label>${tr('いちばん新しい投稿の日', '가장 최근 게시물 날짜')}<input type="date" name="lastPost" value="${esc(e.lastPost || '')}"></label>` +
@@ -454,6 +460,7 @@ export function bindCheck(el, redraw) {
       else if (act === 'keep') await mark(p, ch, a, { keep: !!b.dataset.v });
       else if (act === 'reacted') await mark(p, ch, a, { reacted: !!b.dataset.v });
       else if (act === 'bot') await mark(p, ch, a, { bot: !!b.dataset.v });
+      else if (act === 'ex') await mark(p, ch, a, { ex: !!b.dataset.v });
       else if (act === 'low') await mark(p, ch, a, { low: !!b.dataset.v });
       else if (act === 'rel') await mark(p, ch, a, { rel: b.dataset.v === '' ? null : b.dataset.v === '1' });
       await redraw(true);

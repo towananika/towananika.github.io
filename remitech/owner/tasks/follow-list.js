@@ -3,9 +3,11 @@
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
 import { PROJ, kstDay, esc, md, chName, profUrl } from './like-log.js?v=19';
-import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf } from './follow-check.js?v=21';
+import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf, exOf } from './follow-check.js?v=22';
 
-let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', SHOW = 100;
+// 2026-12-17 本人「フォローリストが長すぎるので、ページ型に」：1ページ PER 人、前へ・番号・次へ
+let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', PG = 0;
+const PER = 50;
 const STS = ['all', 'order', 'keep', 'gone'];
 
 const ST_L = () => ({
@@ -31,7 +33,8 @@ function chips(e, x) {
   else if (e.keep) b.push(['keep', tr('残す', '남김'), tr('解除しない印', '언팔로우 안 함 표시')]);
   if (x.reacted) b.push(['watch', tr('反応', '반응'), tr('60日以内にこちらへ反応あり', '60일 이내 우리에게 반응 있음') + (lastReactOf(e) ? ' ' + md(lastReactOf(e)) : '')]);
   const r = relOf(e);
-  if (r === 'rel') b.push(['watch', tr('近い', '비슷'), tr('雰囲気が近い', '분위기 비슷')]);
+  if (exOf(e)) b.push(['btc', tr('交換', '교환'), tr('交換目的（#followback・F4F など）→ 雰囲気が合わない側', '교환 목적(#followback·F4F 등) → 분위기 안 맞음 쪽')]);
+  else if (r === 'rel') b.push(['watch', tr('近い', '비슷'), tr('雰囲気が近い', '분위기 비슷')]);
   else if (e.rel === false) b.push(['btc', tr('合わない', '안 맞음'), tr('雰囲気が合わない', '분위기 안 맞음')]);
   if (e.tag === 'btc') b.push(['btc', 'BTC', tr('BTC・暗号資産関連', 'BTC·암호화폐 관련')]);
   if (botOf(e)) b.push(['btc', 'BOT', tr('BOTらしい', 'BOT 같음')]);
@@ -50,6 +53,17 @@ const stLabel = (x) => {
   if (x.st === 'due') return ['due', L.due];
   return ['watch', L.watch];
 };
+
+function pager(pg, n, total) {
+  if (n <= 1) return '';
+  const nums = [];
+  for (let i = 0; i < n; i++) if (i === 0 || i === n - 1 || Math.abs(i - pg) <= 2) nums.push(i); else if (nums[nums.length - 1] !== -1) nums.push(-1);
+  const btn = (i, lb, al) => `<button type="button" class="logbtn sm" data-flpg="${i}"${i === pg && !al ? ' aria-current="page"' : ''}${al ? ` aria-label="${esc(al)}"` : ''}${i < 0 || i >= n ? ' disabled' : ''}>${lb}</button>`;
+  const from = pg * PER + 1, to = Math.min(total, pg * PER + PER);
+  return `<nav class="flpg" aria-label="${tr('ページ', '페이지')}">` + btn(pg - 1, tr('‹ 前へ', '‹ 이전'), tr('前のページ', '이전 페이지')) +
+    nums.map((i) => (i < 0 ? '<span class="gap">…</span>' : btn(i, String(i + 1)))).join('') +
+    btn(pg + 1, tr('次へ ›', '다음 ›'), tr('次のページ', '다음 페이지')) + `<span class="cnt">${from}–${to} / ${total}${tr('人', '명')}</span></nav>`;
+}
 
 export function renderList(el, regs) {
   const today = kstDay();
@@ -80,7 +94,9 @@ export function renderList(el, regs) {
   const F = FROM();
   // 2026-12-17 本人「フィロー記録のように一行でみやすく」：フォロー記録と同じ形。1人1行（相手→判断→状態→次の点検）、行を押すと詳細
   const head = `<div class="clh"><span>${tr('相手', '상대')}</span><span>${tr('判断', '판단')}</span><span>${tr('状態', '상태')}</span><span>${tr('次の点検', '다음 점검')}</span></div>`;
-  const items = pick.slice(0, SHOW).map(({ e, x }) => {
+  const pages = Math.max(1, Math.ceil(pick.length / PER));
+  if (PG >= pages) PG = pages - 1;
+  const items = pick.slice(PG * PER, PG * PER + PER).map(({ e, x }) => {
     const [sc, sl] = stLabel(x), cb = chips(e, x);
     const memo = String((x.st === 'gone' ? e.goneWhy : e.ana?.why || e.note) || '').replace(/^(解除候補|要確認)：/, '');
     const when = x.st === 'gone' ? (e.goneAt ? md(e.goneAt) : '—') : e.next ? md(e.next) : '—';
@@ -100,7 +116,7 @@ export function renderList(el, regs) {
   }).join('');
   const off = isWork(P) ? '' : `<p class="foot">${tr('作業対象外（登録だけ残す）', '작업 대상 아님(등록만 남김)')}</p>`;
   const lst = pick.length
-    ? `<div class="card cl fll2">${head}<ul class="crs">${items}</ul>` + (pick.length > SHOW ? `<p class="foot"><button type="button" class="logbtn sm" data-flmore>${tr(`もっと見る（あと${pick.length - SHOW}人）`, `더 보기(${pick.length - SHOW}명 더)`)}</button></p>` : '') + `</div>`
+    ? `<div class="card cl fll2">${head}<ul class="crs">${items}</ul>` + pager(PG, pages, pick.length) + `</div>`
     : `<div class="card"><p class="none">${tr('いません。', '없습니다.')}</p></div>`;
   el.innerHTML = af + sf + off + search + lst;
 }
@@ -112,15 +128,15 @@ export function bindList(el, redraw) {
     const li = ev.target.closest('li.cr');
     if (li && !ev.target.closest('a,button,input,.cdet')) { const d = li.querySelector(':scope > .cdet'); if (d) { d.hidden = !d.hidden; li.classList.toggle('open', !d.hidden); } return; }
     const b = ev.target.closest('button'); if (!b) return;
-    if (b.dataset.flp) { P = b.dataset.flp; CH = b.dataset.flc || CH; SHOW = 100; return redraw(); }
-    if (b.dataset.fls) { ST = b.dataset.fls; SHOW = 100; return redraw(); }
-    if (b.hasAttribute('data-flmore')) { SHOW += 200; return redraw(); }
+    if (b.dataset.flp) { P = b.dataset.flp; CH = b.dataset.flc || CH; PG = 0; return redraw(); }
+    if (b.dataset.fls) { ST = b.dataset.fls; PG = 0; return redraw(); }
+    if (b.dataset.flpg != null) { PG = +b.dataset.flpg; redraw(); el.querySelector('.fll2')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); return; }
   });
   let t = null;
   el.addEventListener('input', (ev) => {
     if (!ev.target.matches('.flq')) return;
     clearTimeout(t);
-    t = setTimeout(() => { Q = ev.target.value; SHOW = 100; redraw(); const i = el.querySelector('.flq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250);
+    t = setTimeout(() => { Q = ev.target.value; PG = 0; redraw(); const i = el.querySelector('.flq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250);
   });
 }
 export { WORK };
