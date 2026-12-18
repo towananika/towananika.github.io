@@ -6434,6 +6434,20 @@
     {
       "date": "2026-12-18",
       "channel": "hiyoko",
+      "platform": "FB",
+      "followers": 51,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-18",
+      "channel": "hiyoko",
+      "platform": "IG",
+      "followers": 3170,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-18",
+      "channel": "hiyoko",
       "platform": "TT",
       "followers": 193,
       "hearts": 2297,
@@ -6456,6 +6470,20 @@
       "channel": "hiyoko",
       "platform": "YT",
       "followers": 99,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-18",
+      "channel": "nacha",
+      "platform": "FB",
+      "followers": 1,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-18",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 382,
       "source": "manual"
     },
     {
@@ -6521,7 +6549,7 @@
       "source": "auto"
     }
   ],
-  "updated": "2026-12-18T01:30:44.874324+00:00",
+  "updated": "2026-12-18T02:05:31.964158+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
