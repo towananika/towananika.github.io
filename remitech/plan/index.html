@@ -154,6 +154,27 @@ body.pm-screen .pm-head{position:static}
 .pm-rblk.done{border-color:var(--ok)}
 .pm-rblk-h{font-size:13px!important;margin:0 0 6px}
 .pm-rblk .pm-meta{margin:4px 0 0}
+/* 2026-12-18 案 A：印はいつも3つ（文・予約・Reply）、要らないものは点線の「なし」。表示方法 SNSごと／全SNSを並べる */
+.pm-dot.na{border-style:dotted;opacity:.6;font-weight:400}
+.pm-mode{align-items:center}.pm-mode .pm-ml{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}
+.pm-mode button{min-height:32px!important;padding:4px 12px!important;font-size:12.5px!important}
+.pm-wla .pm-wr{grid-template-columns:46px 1fr}
+.pm-sd{display:flex;gap:3px}.pm-sd i{width:24px;height:20px;border-radius:5px;font:700 11px/17px var(--f,inherit);text-align:center;font-style:normal;border:1.5px solid var(--line);color:var(--muted);flex:0 0 auto}
+.pm-wrh{cursor:default;padding-top:0;padding-bottom:0}.pm-wrh:hover{background:none}.pm-wrh .pm-sd i{border:0;font-size:10px;font-weight:700}
+.pm-sd i.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pm-sd i.tmp{border-style:dashed;border-color:var(--wip);color:var(--wip);background:color-mix(in srgb,var(--wip) 12%,transparent)}
+.pm-sd i.late{border-color:var(--bad);color:var(--bad)}.pm-sd i.na{border-style:dotted;opacity:.5}
+.pm-lg{margin:8px 4px 0!important;font-size:11.5px!important}
+.pm-grid{display:grid;gap:8px;align-content:start}
+.pm-ch{font:inherit;color:inherit;text-align:center;padding:6px;border-radius:10px;background:var(--panel);border:1px solid var(--line);cursor:pointer}.pm-ch:hover{border-color:var(--link)}
+.pm-ch b{display:block;font-size:14px}.pm-ch small{display:block;font-size:11.5px;color:var(--muted);min-height:1.2em}.pm-ch.na b{color:var(--muted);font-weight:400}
+.pm-rh{font-size:14px;padding-top:8px}
+.pm-cell{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);min-width:0;display:flex;flex-direction:column;gap:5px;align-items:flex-start;font-size:13px}
+.pm-cell.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--bg))}
+.pm-cell.none{border-style:dashed;background:transparent;color:var(--muted);align-items:center;justify-content:center;min-height:56px}
+.pm-cell .pm-txt{width:100%;margin:0;max-height:7.5em;overflow:auto;font-size:12.5px}.pm-cell .pm-bb{padding:6px 9px}.pm-cell .pm-bb b{font-size:13px}.pm-cell .pm-tool a{font-size:12px;padding:3px 9px}
+.pm-cs{font-size:12px;color:var(--muted);font-weight:700}
+.pm-cell .pm-row{margin:0}.pm-cell p{margin:0}
 @media (max-width:480px){details.pm-day>summary{grid-template-columns:52px 1fr}.pm-st{grid-column:2}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -179,6 +200,7 @@ body.pm-screen .pm-head{position:static}
     <div class="pm-tabs" id="pmSns" role="tablist" aria-label="SNS"></div>
     <button type="button" class="pm-alertb" id="pmAlert" hidden></button>
     <div class="pm-chips" id="pmView" role="tablist" aria-label="表示"></div>
+    <div class="pm-chips pm-mode" id="pmMode" role="tablist" aria-label="表示方法" hidden></div>
   </div>
   <div id="pmAll" hidden>
     <div class="pm-stats" id="pmStats"></div>
@@ -205,6 +227,6 @@ document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
 <script src="/remitech/posts-core.js?v=4"></script>
-<script src="plan.js?v=28"></script>
+<script src="plan.js?v=29"></script>
 </body>
 </html>

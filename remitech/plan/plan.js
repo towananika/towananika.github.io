@@ -14,6 +14,8 @@
   C.setToken(function () { return window.triToken ? window.triToken() : ''; });
   var $ = function (id) { return document.getElementById(id); };
   var me = null, proj = 'nacha', write = false, view = 'work', names = [], sns = '', month = '', doc = null, filter = 'all', editing = null, pending = null, first = true, showPast = false, keepOpen = '', wk = '', sel = '', cache = {}, ACC = null;
+  // 表示方法（2026-12-18 remitech「Aで表示方法を選べるように」）：one＝SNSごと（タブで1つ）／all＝その日の全SNSを横に並べる。端末に覚える
+  var mode = 'one'; try { if (localStorage.getItem('pm-mode') === 'all') mode = 'all'; } catch (e) {}
   var MON = new WeakMap();  // 日 → その日の入っている月（週が月をまたぐとき用）
   function mOf(day) { return MON.get(day) || (doc && doc.month) || ''; }
   // 予約済みは予約管理ボードと同じ記録（ハブの /book）を読む・書く（2026-12-09 remitech「９日投稿済みなの？」「治して」）
@@ -78,13 +80,27 @@
     tabs.forEach(function (x) { var b = el('button', view === x[0] ? 'on' : '', x[1]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(view === x[0])); b.addEventListener('click', function () { view = x[0]; editing = null; drawView(); draw(); }); v.appendChild(b); });
     $('pmAll').hidden = view !== 'all'; $('pmList').hidden = view === 'admin'; $('pmAdmin').hidden = view !== 'admin'; $('pmTools').hidden = !write && !(me && me.all);
     $('pmNewBtn').hidden = $('pmFileBtn').hidden = !write;
+    var mv = $('pmMode'); mv.textContent = ''; mv.hidden = view !== 'work';
+    mv.appendChild(el('span', 'pm-ml', T('表示', '보기')));
+    [['one', T('SNSごと', 'SNS별')], ['all', T('全SNSを並べる', '전체 SNS 나란히')]].forEach(function (x) {
+      var b = el('button', mode === x[0] ? 'on' : '', x[1]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(mode === x[0]));
+      b.addEventListener('click', function () { if (mode === x[0]) return; setMode(x[0]); }); mv.appendChild(b);
+    });
+    if (snsNow) $('pmSns').hidden = !snsNow.list.length || (view === 'work' && mode === 'all');
+  }
+  function setMode(m, k) {
+    mode = m; try { localStorage.setItem('pm-mode', m); } catch (e) {}
+    editing = null; keepOpen = ''; drawView();
+    if (k && k !== sns) { sns = k; cache = {}; drawSns(snsNow.list, snsNow.has); drawMonths(); return; }
+    if (snsNow) drawSns(snsNow.list, snsNow.has);
+    if (doc) draw(); else if (view === 'work' && mode === 'all') drawAllOnly();
   }
   // 外の投稿管理（/remitech/owner/posts/）の中で開いたときは、SNS の選択は外の上の行に出す（2026-12-09 remitech「プロジェクト選択、SNS選択を作って シンプルにさせる」）
   var framed = window.top !== window, snsNow = null;
   function drawSns(list, has) {
     snsNow = { list: list, has: has };
-    if (framed) try { parent.postMessage({ type: 'pm-sns', proj: proj, sns: sns, list: list.map(function (k) { return [k, C.SNS[k] || k, !has || has(k)]; }) }, location.origin); } catch (e) {}
-    var t = $('pmSns'); t.textContent = ''; t.hidden = !list.length || framed;  // いつも出す（企画のない SNS はうすく。押すと「まだありません」）
+    // SNS は外のプルダウンでなく、ここのタブで選ぶ（2026-12-18 案 A「SNS は上のタブで横に並べる」）。全SNSを並べる表示のときは出さない
+    var t = $('pmSns'); t.textContent = ''; t.hidden = !list.length || (view === 'work' && mode === 'all');  // 企画のない SNS はうすく
     list.forEach(function (k) { var b = el('button', has && !has(k) ? 'na' : null, C.SNS[k] || k); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === sns)); b.addEventListener('click', function () { sns = k; cache = {}; drawSns(list, has); drawMonths(); }); t.appendChild(b); });
   }
   function drawMonths() {
@@ -95,6 +111,7 @@
       doc = null; $('pmAlert').hidden = true; $('pmMonth').hidden = false; $('pmList').className = ''; $('pmList').style.height = ''; document.body.classList.remove('pm-screen'); $('pmStats').textContent = ''; $('pmChips').textContent = ''; $('pmSum').textContent = '';
       $('pmList').textContent = ''; $('pmList').appendChild(el('p', 'card note2', write ? T('まだ投稿の企画がありません。「管理」の「＋ 新しい月をつくる」から始められます。', '아직 게시물 기획이 없습니다. 「관리」의 「＋ 새 달 만들기」에서 시작할 수 있습니다.') : T('まだ投稿の企画がありません。', '아직 게시물 기획이 없습니다.')));
       if (pending && pending.view) draw();
+      else if (view === 'work' && mode === 'all') drawAllOnly();
       return;
     }
     ms.forEach(function (m) { var o = el('option', null, ym(m)); o.value = m; s.appendChild(o); });
@@ -136,8 +153,8 @@
     var id = rid(), di = rDay(C.iso(day, mOf(day))), a = (CHD.at[di] || {})[id];
     return id && (CHD.done[di] || {})[id] ? { at: a ? new Date(Date.parse(a) + 9 * 36e5).toISOString().slice(0, 16) : '', by: T('タスク', '태스크') } : null;
   }
-  function chSync(di, on) {
-    var id = rid(), code = ''; if (!id) return; di = rDay(di);
+  function chSync(di, on, id0, s0) {
+    var id = id0 || rid(), code = ''; if (!id) return; di = s0 && s0 !== sns ? withSns(s0, null, function () { return rDay(di); }) : rDay(di);
     if (on) { (CHD.done[di] = CHD.done[di] || {})[id] = true; } else if (CHD.done[di]) delete CHD.done[di][id];
     try { code = localStorage.getItem('remitech-team-code') || ''; } catch (e) {}
     if (code) fetch(CHORE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date: di, id: id, on: on, code: code }) }).catch(function () {});
@@ -190,6 +207,7 @@
     var c = nok === br.length ? ' ok' : ntm && nok + ntm === br.length ? ' tmp' : di < t && hasText(day) ? ' late' : '';  // 企画なし（文がない日）は過ぎても赤にしない（2026-12-10 remitech「企画なしは別に危険なことではないので赤はおかしい」）
     return el('span', 'pm-dot' + c, nok === br.length ? T('予約 ✓', '예약 ✓') : ntm && nok + ntm === br.length ? T('予約 仮', '예약 임시') : T('予約 ', '예약 ') + (br.length > 1 ? nok + '/' + br.length : '—'));
   }
+  function naDot(label) { return el('span', 'pm-dot na', label + T(' なし', ' 없음')); }
   function replyItems(day) {
     if (proj === 'hiyoko' && sns === 'x') {
       var sl = (day.slots || []).map(function (s, idx) { return { s: s, idx: idx }; })
@@ -265,7 +283,9 @@
         var day = x.day;
         // テーマ名・文・画像は出さない（2026-12-09 remitech「左にテーマ名は不要」「文、画像も不要」）。予約と Reply だけ
         var sd = el('span', 'pm-st');
-        [bookDot(day, iso, t), replyDot(day, iso)].forEach(function (n) { if (n) sd.appendChild(n); });
+        // 印はどの SNS・プロジェクトでも同じ3つ：文・予約・Reply。要らない日は点線の「なし」（2026-12-18 案 A）
+        var tx = hasText(day);
+        [el('span', 'pm-dot' + (tx ? ' ok' : ''), tx ? T('文 ✓', '문구 ✓') : T('文 —', '문구 —')), bookDot(day, iso, t) || naDot(T('予約', '예약')), replyDot(day, iso) || naDot('Reply')].forEach(function (n) { sd.appendChild(n); });
         row.appendChild(sd);
       } else { row.classList.add('none'); row.appendChild(el('span', 'pm-wt', T('企画なし', '기획 없음'))); }
       row.addEventListener('click', function () { sel = iso; editing = null; keepOpen = ''; draw(); });
@@ -276,6 +296,130 @@
     // 右：選んだ日
     if (cur) L.appendChild(todayBox(cur.day, sel, cur.i));
     else { var no = el('section', 'card pm-det'); no.appendChild(el('h2', null, dl(sel))); no.appendChild(el('p', 'pm-meta', T('この日の企画はありません。', '이 날의 기획이 없습니다.') + (write ? T('「管理」の「＋ 新しい月をつくる」から作れます。', '「관리」의 「＋ 새 달 만들기」에서 만들 수 있습니다.') : ''))); L.appendChild(no); }
+    fitScreen();
+  }
+  // ---- 全SNSを並べる表示（2026-12-18 remitech「Aで表示方法を選べるように」→ 案 B の形を A の中の表示の1つに）----
+  // 左：週の7日 × SNS の小さな印。右：選んだ日を 行＝①投稿文 ②予約 ③リプライ、列＝SNS で並べる。くわしく・編集・画像は SNS の名前を押して「SNSごと」へ
+  // 中の関数（bookRows・replyItems など）はいまの sns・doc を見るので、列ごとに一時的に切りかえて作る
+  function withSns(k, d, fn) {
+    var s0 = sns, d0 = doc; sns = k; doc = d || { sns: k, month: (sel || C.todayKst()).slice(0, 7), days: [] };
+    try { return fn(); } finally { sns = s0; doc = d0; }
+  }
+  function snsAll() { return (snsNow && snsNow.list) || []; }
+  function snsHas(k) { return names.some(function (n) { return n.indexOf(k + '-') === 0; }); }
+  function needAll() {
+    var t = C.todayKst(), ms = [wk.slice(0, 7), addD(wk, 6).slice(0, 7), addD(t, -3).slice(0, 7)], out = [];
+    snsAll().forEach(function (k) { ms.forEach(function (m) { var n = k + '-' + m; if (!(n in cache) && names.indexOf(n) >= 0 && out.indexOf(n) < 0) out.push(n); }); });
+    return out;
+  }
+  function drawAllOnly() { var L = $('pmList'); L.textContent = ''; L.className = 'pm-two'; document.body.classList.add('pm-screen'); $('pmMonth').hidden = true; drawWorkAll(L, C.todayKst()); }
+  // その日のその SNS の状態：ok 済み／tmp 仮チェック／late 過ぎたのにまだ／todo これから／na 企画なし
+  function snsState(iso, t) {
+    var x = dayAt(iso); if (!x) return 'na';
+    var day = x.day, br = bookRows(day).filter(function (y) { return !y.chk; }), ri = replyItems(day).filter(function (y) { return !!y.text; });
+    if (!hasText(day) && !br.length) return 'na';
+    var bOk = br.every(function (y) { return y.st === 'ok' || y.st === 'skip'; }), bTmp = br.some(function (y) { return y.st === 'tmp'; }) && br.every(function (y) { return y.st !== 'todo'; });
+    var rOk = ri.every(function (y) { return !!y.done; });
+    if (bOk && rOk) return 'ok';  // 文が企画に無くても、予約とリプライが済めば済み
+    if ((iso < t && hasText(day) && br.some(function (y) { return y.st === 'todo'; })) || ri.some(function (y) { return !y.done && replyLate(day, y) && iso >= '2026-12-09'; })) return 'late';
+    if (bTmp && rOk) return 'tmp';
+    return 'todo';
+  }
+  var SNS_SHORT = { x: 'X', ig: 'IG', fb: 'FB', tt: 'TT', yt: 'YT', th: 'TH', tg: 'TG' };
+  var ST_MARK = { ok: '✓', tmp: '仮', late: '!', todo: '・', na: '–' };
+  function drawWorkAll(L, t) {
+    if (!wk) wk = monOf(t);
+    var need = needAll(), list = snsAll();
+    if (need.length || !R) {
+      if (!loadingWk) { loadingWk = true; Promise.all(need.map(function (n) { return C.get(proj, n).then(function (j) { if (j.status === 200 && j.days) { delete j.status; cache[n] = j; } else cache[n] = null; }, function () { cache[n] = null; }); }).concat(R ? [] : [loadBook()])).then(function () { loadingWk = false; if (doc) draw(); else drawAllOnly(); }); }
+      L.appendChild(el('p', 'card note2', T('読み込み中…', '불러오는 중…'))); return;
+    }
+    var w6 = addD(wk, 6);
+    if (!sel || sel < wk || sel > w6) sel = t >= wk && t <= w6 ? t : wk;
+    // やり残し（全部の SNS をまとめて）
+    var tl = [], al = $('pmAlert');
+    list.forEach(function (k) { if (snsHas(k)) withSns(k, null, function () { todo(t).forEach(function (x) { tl.push([x[0], (C.SNS[k] || k) + '：' + x[1]]); }); }); });
+    al.hidden = !tl.length; al.textContent = T('やり残し ', '남은 작업 ') + tl.length; al.title = tl.map(function (x) { return x[1]; }).join('\n');
+    al.onclick = function () { if (tl[0]) { wk = monOf(tl[0][0]); sel = tl[0][0]; draw(); } };
+    // 左：週の一覧（1日1行に SNS ごとの印）
+    var left = el('section', 'card pm-wl pm-wla'), nav = el('div', 'pm-wkn');
+    var go = function (n) { wk = n; sel = ''; draw(); if (!doc) drawAllOnly(); };
+    var pv = el('button', 'pm-cp', '◀'); pv.type = 'button'; pv.title = T('前の週', '지난주'); pv.addEventListener('click', function () { go(addD(wk, -7)); });
+    var nx = el('button', 'pm-cp', '▶'); nx.type = 'button'; nx.title = T('次の週', '다음 주'); nx.addEventListener('click', function () { go(addD(wk, 7)); });
+    var sh = function (x) { return +x.slice(5, 7) + '/' + +x.slice(8); }, lb = el('b', null, sh(wk) + ' 〜 ' + sh(w6));
+    nav.appendChild(pv); nav.appendChild(lb); nav.appendChild(nx);
+    if (wk === monOf(t)) lb.appendChild(el('span', 'pm-tw', T('今週', '이번 주')));
+    else { var tw = el('button', 'pm-cp', T('今週へ', '이번 주로')); tw.type = 'button'; tw.addEventListener('click', function () { go(monOf(t)); }); nav.appendChild(tw); }
+    left.appendChild(nav);
+    var hd = el('div', 'pm-wr pm-wrh'); hd.appendChild(el('b')); var hs = el('span', 'pm-sd'); list.forEach(function (k) { hs.appendChild(el('i', null, SNS_SHORT[k] || k)); }); hd.appendChild(hs); left.appendChild(hd);
+    for (var q = 0; q < 7; q++) (function (iso) {
+      var row = el('button', 'pm-wr' + (iso === sel ? ' on' : '') + (iso < t ? ' past' : '')); row.type = 'button';
+      var dt = new Date(iso + 'T00:00:00Z'), dd = el('b', null, +iso.slice(5, 7) + '/' + +iso.slice(8)); dd.appendChild(el('small', null, DOWS[dt.getUTCDay()] + (iso === t ? T('・今日', '·오늘') : ''))); row.appendChild(dd);
+      var sd = el('span', 'pm-sd');
+      list.forEach(function (k) { var st = withSns(k, null, function () { return snsState(iso, t); }); var i = el('i', st, ST_MARK[st]); i.title = (C.SNS[k] || k) + '：' + ({ ok: T('済み', '완료'), tmp: T('仮チェック', '임시 체크'), late: T('過ぎたのにまだ', '시간 지남'), todo: T('これから', '예정'), na: T('企画なし', '기획 없음') })[st]; sd.appendChild(i); });
+      row.appendChild(sd);
+      row.addEventListener('click', function () { sel = iso; keepOpen = ''; draw(); if (!doc) drawAllOnly(); });
+      left.appendChild(row);
+    })(addD(wk, q));
+    left.appendChild(el('p', 'pm-meta pm-lg', T('✓ 済み・仮 仮チェック・! 過ぎたのにまだ・– 企画なし', '✓ 완료·仮 임시·! 시간 지남·– 기획 없음')));
+    L.appendChild(left);
+    // 右：選んだ日（行＝①②③、列＝SNS）
+    var box = el('section', 'card pm-det pm-all'), h = el('h2', null, dl(sel)); if (sel === t) h.appendChild(el('span', 'pm-tw', T('今日', '오늘')));
+    var theme = ''; list.forEach(function (k) { var x = withSns(k, null, function () { return dayAt(sel); }); if (!theme && x && x.day.theme) theme = x.day.theme; });
+    if (theme) h.appendChild(el('small', null, theme)); box.appendChild(h);
+    var cols = list.map(function (k) { var x = withSns(k, null, function () { return dayAt(sel); }); return { k: k, x: x, d: x ? x.doc : null }; });
+    // その日に何もない SNS の列は細く（文がある SNS を広く読めるように）
+    var busy = function (c) { return !!c.x && withSns(c.k, c.d, function () { return hasText(c.x.day) || bookRows(c.x.day).length > 0; }); };
+    var g = el('div', 'pm-grid'); g.style.gridTemplateColumns = '76px ' + cols.map(function (c) { return busy(c) ? 'minmax(0,1fr)' : 'minmax(72px,.42fr)'; }).join(' ');
+    g.appendChild(el('div'));
+    cols.forEach(function (c) {
+      var hb = el('button', 'pm-ch' + (c.x ? '' : ' na')); hb.type = 'button'; hb.title = T('この SNS だけで開く（くわしく・編集・画像）', '이 SNS만 열기 (자세히·편집·이미지)');
+      hb.appendChild(el('b', null, C.SNS[c.k] || c.k));
+      var tms = c.x ? (c.x.day.slots || []).filter(function (s) { return !NOSHOW.test(s.label || ''); }).map(function (s) { return s.time || ''; }).filter(Boolean).join('・') : '';
+      hb.appendChild(el('small', null, tms || (c.x ? '' : T('企画なし', '기획 없음'))));
+      hb.addEventListener('click', function () { setMode('one', c.k); });
+      g.appendChild(hb);
+    });
+    var cell = function (cls, nodes) { var d = el('div', 'pm-cell' + (cls ? ' ' + cls : '')); nodes.forEach(function (n) { d.appendChild(n); }); return d; };
+    var none = function (txt) { return cell('none', [el('span', null, txt)]); };
+    // ① 投稿文
+    g.appendChild(el('b', 'pm-rh', T('① 投稿文', '① 게시 문구')));
+    cols.forEach(function (c) {
+      if (!c.x) { g.appendChild(none(T('企画なし', '기획 없음'))); return; }
+      g.appendChild(withSns(c.k, c.d, function () {
+        var day = c.x.day, sl = (day.slots || []).filter(function (s) { return s.en && !NOSHOW.test(s.label || ''); });
+        if (!sl.length) return none(T('文はまだありません', '문구가 아직 없습니다'));
+        var ns = [el('small', 'pm-cs', '✓ ' + (C.hasImage(day) ? T('画像あり', '이미지 있음') : T('画像なし', '이미지 없음')))];
+        sl.forEach(function (s) { if (sl.length > 1) ns.push(el('small', 'pm-cs', (s.time || '') + ' ' + (s.label || ''))); ns.push(el('div', 'pm-txt pm-clip', s.en)); ns.push(cpBtn(T('コピー', '복사'), s.en)); });
+        return cell('done', ns);
+      }));
+    });
+    // ② 予約
+    g.appendChild(el('b', 'pm-rh', T('② 予約', '② 예약')));
+    cols.forEach(function (c) {
+      g.appendChild(withSns(c.k, c.d, function () {
+        if (!c.x) return none('—');
+        var day = c.x.day, br = bookRows(day); if (!br.length) return none(T('予約の行なし', '예약 행 없음'));
+        var tl2 = toolEl(), ns = tl2 ? [tl2] : [];
+        br.slice().sort(function (a, b) { return (a.r.showTime || a.r.time || '') < (b.r.showTime || b.r.time || '') ? -1 : 1; }).forEach(function (x) { ns.push(bookBigEl(day, x)); });
+        return cell(br.every(function (x) { return x.chk ? x.post === 'done' : x.st === 'ok'; }) ? 'done' : '', ns);
+      }));
+    });
+    // ③ リプライ
+    g.appendChild(el('b', 'pm-rh', T('③ リプライ', '③ 답글')));
+    cols.forEach(function (c) {
+      g.appendChild(withSns(c.k, c.d, function () {
+        if (!c.x) return none('—');
+        var day = c.x.day, ri = replyItems(day).filter(function (it) { return !!it.text; });
+        if (!ri.length) return none(T('この日の Reply なし', '이 날 Reply 없음'));
+        var ns = [];
+        ri.forEach(function (it) { if (it.label) ns.push(el('small', 'pm-cs', it.label + (it.done ? ' ✓' : ''))); ns.push(el('div', 'pm-txt pm-clip', it.text)); replyCtl(day, it).forEach(function (n) { ns.push(n); }); });
+        return cell(ri.every(function (it) { return !!it.done; }) ? 'done' : '', ns);
+      }));
+    });
+    box.appendChild(g);
+    box.appendChild(el('p', 'pm-meta', T('くわしく・編集・画像は、上の SNS の名前を押すと「SNSごと」の表示で開きます。', '자세히·편집·이미지는 위의 SNS 이름을 누르면 「SNS별」 보기로 열립니다.')));
+    L.appendChild(box);
     fitScreen();
   }
   // 1画面に収める（PC）：一覧の高さを窓の下までにし、左右それぞれの中でスクロール
@@ -298,7 +442,7 @@
       bt.addEventListener('click', function () { filter = x[0]; draw(); }); c.appendChild(bt);
     });
     var L = $('pmList'); L.textContent = ''; var lastWeek = ''; L.className = work ? 'pm-two' : ''; L.style.height = '';
-    if (work) { drawWork(L, t); return; }
+    if (work) { if (mode === 'all') drawWorkAll(L, t); else drawWork(L, t); return; }
     d.days.forEach(function (day, i) {
       var di = C.iso(day, d.month), img = C.hasImage(day), txt = hasText(day);
       if (work && di < t && !showPast) return;
@@ -484,7 +628,7 @@
     var out = [], rr = el('div', 'pm-row'), dn = it.done, pt = it.time || postTime(day);
     if (it.text) rr.appendChild(cpBtn(T('Reply をコピー', 'Reply 복사'), it.text));
     if (!dn && !replyOpen(day, it)) rr.appendChild(el('span', 'pm-meta', T('投稿（', '게시 (') + pt + T('）のあと、', ') 후 ') + hmOf(day, replyFrom(day, it)) + T(' から「リプライ投稿」を押せます', ' 부터 「답글 게시」를 누를 수 있습니다')));
-    else if (write && !(pending && pending.view)) { var db = el('button', dn ? 'pm-cp' : 'btn sm', dn ? T('投稿済みを取り消す', '게시 완료 취소') : T('リプライ投稿', '답글 게시')); db.type = 'button'; db.addEventListener('click', function () { mark(day, it.key, db); }); rr.appendChild(db); }
+    else if (write && !(pending && pending.view)) { var db = el('button', dn ? 'pm-cp' : 'btn sm', dn ? T('投稿済みを取り消す', '게시 완료 취소') : T('リプライ投稿', '답글 게시')); db.type = 'button'; var s0 = sns, d0 = doc; db.addEventListener('click', function () { withSns(s0, d0, function () { mark(day, it.key, db); }); }); rr.appendChild(db); }
     out.push(rr);
     if (dn) out.push(el('p', 'pm-done', T('✓ リプライ投稿済み ', '✓ 답글 게시 완료 ') + when(dn)));
     else out.push(el('p', 'pm-meta' + (replyLate(day, it) ? ' pm-late' : ''), T('リプライの目安 ', '답글 기준 ') + replyWin(day, it) + (rNext(C.iso(day, mOf(day))) ? T('（翌朝 ', ' (다음 날 아침 ') + rNext(C.iso(day, mOf(day))).at.replace(/^0/, '') + T(' に確認。タスクの「20時リプ」）', ' 확인. 태스크 「20시 답글」)') : T('（予約投稿のずれも見込んだ時間）', ' (예약 게시 오차 포함)'))));
@@ -701,7 +845,7 @@
   // 最新を読み直してから、その日の replyDone だけ変えて保存（ほかの人の編集を消さないため）
   // その日の replyDone（リプライ完了）。予約済みは予約管理ボードの記録（bookToggle）
   function mark(day, k, btn) {
-    var key = doc.sns + '-' + mOf(day), at = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16), di = C.iso(day, mOf(day));
+    var key = doc.sns + '-' + mOf(day), at = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 16), di = C.iso(day, mOf(day)), cid = rid(), csn = sns;
     var isReply = k === 'reply' || k.indexOf('reply:') === 0;
     btn.disabled = true; var want = k === 'reply' ? !rDone(day) : null;
     C.get(proj, key).then(function (j) {
@@ -710,7 +854,7 @@
       var o = k === 'reply' ? x : k.indexOf('reply:') === 0 ? (x.slots || [])[+k.slice(6)] : (x.slots || [])[k];
       var f = isReply ? 'replyDone' : 'booked'; if (!o) throw { error: 'slot' };
       if (want === null ? o[f] : !want) delete o[f]; else o[f] = { at: at, by: me.id };
-      return C.put(proj, j).then(function (r) { if (!r.ok) throw r; if (want !== null) chSync(di, want); j.savedAt = r.at; j.savedBy = me.id; cache[key] = j; if (doc.month === j.month) doc = j; keepOpen = di; draw(); toast(!o[f] ? T('取り消しました', '취소했습니다') : isReply ? T('リプライ投稿済みにしました', '답글 게시 완료로 했습니다') : T('予約済みにしました', '예약 완료로 했습니다')); });
+      return C.put(proj, j).then(function (r) { if (!r.ok) throw r; if (want !== null) chSync(di, want, cid, csn); j.savedAt = r.at; j.savedBy = me.id; cache[key] = j; if (doc && doc.sns === j.sns && doc.month === j.month) doc = j; keepOpen = di; draw(); toast(!o[f] ? T('取り消しました', '취소했습니다') : isReply ? T('リプライ投稿済みにしました', '답글 게시 완료로 했습니다') : T('予約済みにしました', '예약 완료로 했습니다')); });
     }).catch(function (j) { btn.disabled = false; toast(T('保存できませんでした', '저장하지 못했습니다') + (j && (j.error || j.status) ? err(j) : '')); });
   }
   function field(f, label, value, rows) { f.appendChild(el('label', null, label)); var x = el(rows ? 'textarea' : 'input'); if (rows) x.rows = rows; else x.type = 'text'; x.value = value || ''; f.appendChild(x); return x; }
