@@ -471,7 +471,7 @@
   function fill(w, day, i, inToday) {
     if (w.childNodes.length) return;
     if (!inToday) w.appendChild(imgBox(day));  // 今日の箱では①に出している
-    if (day.memo) w.appendChild(el('p', 'pm-memo', '📝 ' + day.memo));
+    if (day.memo && !inToday) w.appendChild(el('p', 'pm-memo', '📝 ' + day.memo));  // 今日の箱では①に出している
     (day.slots || []).forEach(function (s, k) {
       if (NOSHOW.test(s.label || '')) return;  // 次善策の投稿は出さない（2026-12-08 remitech「B次善策とかいらない」）
       var b = el('div', 'pm-slot');
@@ -680,7 +680,7 @@
     });
   }
   function imgBox(day) {
-    var box = el('div', 'pm-img'), di = C.iso(day, mOf(day)), name = sns + '-' + mOf(day), spec = C.imgSpec(sns);
+    var box = el('div', 'pm-img'), di = C.iso(day, mOf(day)), name = sns + '-' + mOf(day), spec = C.imgSpec(sns, proj);
     var upload = function (f) {
       if (!f || !/^image\//.test(f.type)) { toast(T('画像のファイルをえらんでください', '이미지 파일을 고르세요')); return; }
       box.classList.add('busy');
@@ -818,8 +818,12 @@
     var step = function (n, title, done, sub, nodes) { var s = el('div', 'pm-step' + (done ? ' done' : '')), h = el('div'); h.appendChild(el('b', null, n + ' ' + title + (done ? ' ✓' : ''))); if (sub) h.appendChild(el('small', null, sub)); s.appendChild(h); var a = el('div', 'pm-sa'); nodes.forEach(function (x) { a.appendChild(x); }); s.appendChild(a); g.appendChild(s); };
     var txt = hasText(day), sl = (day.slots || []).filter(function (s) { return s.en && !NOSHOW.test(s.label || ''); }), br = bookRows(day);
     // 本文を見せてからコピー（2026-12-09 実データの画面で「何をコピーするか見えない」）
-    step('①', T('投稿文', '게시 문구'), txt, txt ? sl.map(function (s) { return (s.time || '') + ' ' + (s.label || ''); }).join('・') + (C.hasImage(day) ? T('・画像あり', '·이미지 있음') : T('・画像なし', '·이미지 없음')) : T('まだありません', '아직 없습니다'),
-      [].concat.apply([], sl.map(function (s) { return [el('div', 'pm-txt pm-clip', s.en), cpBtn(T('投稿文をコピー', '문구 복사') + (sl.length > 1 ? ' ' + (s.time || '') : ''), s.en)]; })).concat([imgBox(day)]));
+    var one = sl.length > 1 && sl.every(function (s) { return s.time === sl[0].time; });  // 同じ時刻の何本か（REEL のスレッド）は「17:00 投稿・3本」
+    step('①', T('投稿文', '게시 문구'), txt, txt ? (one ? (sl[0].time || '') + T(' 投稿・', ' 게시·') + sl.length + T('本', '개') : sl.map(function (s) { return (s.time || '') + ' ' + (s.label || ''); }).join('・')) + (C.hasImage(day) ? T('・画像あり', '·이미지 있음') : T('・画像なし', '·이미지 없음')) : T('まだありません', '아직 없습니다'),
+      // 同じ時刻に何本もある（REEL のスレッド Feed 1〜5）ときは、名前を出して「まとめてコピー」も（2026-12-18 統一で REEL を移した）
+      [].concat.apply([], sl.map(function (s) { var same = sl.some(function (o) { return o !== s && o.time === s.time; }); return (same ? [el('small', 'pm-cs', s.label || '')] : []).concat([el('div', 'pm-txt pm-clip', s.en), cpBtn(T('投稿文をコピー', '문구 복사') + (sl.length > 1 ? ' ' + (same ? s.label || '' : s.time || '') : ''), s.en)]); }))
+        .concat(sl.length > 1 && sl.every(function (s) { return s.time === sl[0].time; }) ? [cpBtn(T('本文をまとめてコピー', '본문 모두 복사'), sl.map(function (s) { return s.en; }).join('\n\n'))] : [])
+        .concat(day.memo ? [el('p', 'pm-memo', '📝 ' + day.memo)] : []).concat([imgBox(day)]));
     // 予約は②にまとめ、1行＝1つの大きいボタン（2026-12-10 remitech 案 B「1行が大きいボタン」）。上に予約する場所（posts.json の bookTools、remitech「Typefully…設定が必要かも」）
     var tl = toolEl();
     step('②', T('予約', '예약'), br.length && br.every(function (x) { return x.chk ? x.post === 'done' : x.st === 'ok'; }), br.length ? '' : T('この日の予約の行はありません', '이 날 예약 행이 없습니다'), (tl ? [tl] : []).concat(br.slice().sort(function (a, b) { return (a.r.showTime || a.r.time || '') < (b.r.showTime || b.r.time || '') ? -1 : 1; }).map(function (x) { return bookBigEl(day, x); })));

@@ -55,7 +55,9 @@
   function imgDel(project, sns, date) { return imgCall({ op: 'delete', project: project, sns: sns, date: date }); }
   function imgLink(project, sns, date) { return imgCall({ op: 'link', project: project, sns: sns, date: date }); }
   // 規格（2026-11-23 remitech：画像 1080x1440。X だけ 1920x1080（2026-12-02））
-  function imgSpec(sns) { return sns === 'x' ? [1920, 1080] : [1080, 1440]; }
+  // REEL・YUYU は自分の規格（2026-12-18 投稿管理の統一で移した。REEL X 1672×941・IG 1080×1350、YUYU 4:5 の 1080×1350）
+  var SPEC = { reel: { x: [1672, 941], ig: [1080, 1350] }, yuyu: { x: [1080, 1350], ig: [1080, 1350] } };
+  function imgSpec(sns, project) { return (SPEC[project] || {})[sns] || (sns === 'x' ? [1920, 1080] : [1080, 1440]); }
   // 動画の一時置き場（2026-12-09。プロジェクトごとに1本・3日で消える）。meta = { w, h, dur }
   function vidPut(project, file, meta) {
     meta = meta || {};
