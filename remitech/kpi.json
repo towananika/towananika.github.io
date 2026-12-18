@@ -6436,7 +6436,7 @@
       "channel": "hiyoko",
       "platform": "TT",
       "followers": 193,
-      "hearts": 2295,
+      "hearts": 2297,
       "videos": 220,
       "source": "auto"
     },
@@ -6444,8 +6444,11 @@
       "date": "2026-12-18",
       "channel": "hiyoko",
       "platform": "X",
-      "followers": 385,
-      "following": 262,
+      "followers": 412,
+      "following": 307,
+      "views7": 1634,
+      "eng7": 213,
+      "posts7": 14,
       "source": "auto"
     },
     {
@@ -6453,7 +6456,7 @@
       "channel": "nacha",
       "platform": "TT",
       "followers": 56,
-      "hearts": 3712,
+      "hearts": 3715,
       "videos": 168,
       "source": "auto"
     },
@@ -6461,8 +6464,11 @@
       "date": "2026-12-18",
       "channel": "nacha",
       "platform": "X",
-      "followers": 143,
+      "followers": 144,
       "following": 122,
+      "views7": 535,
+      "eng7": 52,
+      "posts7": 7,
       "source": "auto"
     },
     {
@@ -6471,7 +6477,7 @@
       "platform": "YT",
       "followers": 32,
       "videos": 168,
-      "views": 21473,
+      "views": 21489,
       "source": "auto"
     },
     {
@@ -6491,7 +6497,7 @@
       "platform": "X",
       "followers": 372,
       "following": 2164,
-      "views7": 30,
+      "views7": 31,
       "eng7": 2,
       "posts7": 1,
       "source": "auto"
@@ -6502,13 +6508,13 @@
       "platform": "X",
       "followers": 33,
       "following": 32,
-      "views7": 63,
-      "eng7": 5,
+      "views7": 31,
+      "eng7": 3,
       "posts7": 2,
       "source": "auto"
     }
   ],
-  "updated": "2026-12-17T16:34:48.423474+00:00",
+  "updated": "2026-12-18T01:19:29.550680+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -6518,12 +6524,10 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-18T01:32:00+09:00",
+    "ran": "2026-12-18T10:19:10+09:00",
     "ok": 8,
     "failed": [
-      "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "hiyoko YouTube: 前回 99 → 今回 19。差が大きすぎるので書かなかった",
-      "nacha X: この7日の投稿の数が取れなかった（フォロワーは記録）"
+      "hiyoko YouTube: 前回 99 → 今回 19。差が大きすぎるので書かなかった"
     ]
   }
 }
