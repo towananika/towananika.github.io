@@ -240,17 +240,28 @@
   function wkly() { return proj in WEEKLY; }
   var wkW = null;  // いまの wk が週1の形か
   function anch(iso) { return wkly() ? iso.slice(0, 8) + '01' : monOf(iso); }
+  // 週1は下へスクロールすると次の月も続けて出す（2026-12-18 remitech「下にスクロールダウンすればつぎの日付も見えるように」「月を単位にロード」）。wkN＝出している月の数
+  var wkN = 2, wkSc = 0, WK_MAX = 12;
+  function spanMonths() { var out = [], y = +wk.slice(0, 4), m = +wk.slice(5, 7) - 1, n = wkly() ? wkN : 1; for (var i = 0; i < n; i++) out.push(new Date(Date.UTC(y, m + i, 1)).toISOString().slice(0, 7)); return out; }
   function spanDates() {
     if (!wkly()) { var a = []; for (var i = 0; i < 7; i++) a.push(addD(wk, i)); return a; }
-    var out = [], d = wk, m = wk.slice(0, 7); while (d.slice(0, 7) === m) { if (new Date(d + 'T00:00:00Z').getUTCDay() === WEEKLY[proj]) out.push(d); d = addD(d, 1); } return out;
+    var out = [], d = wk, end = spanEnd(); while (d <= end) { if (new Date(d + 'T00:00:00Z').getUTCDay() === WEEKLY[proj]) out.push(d); d = addD(d, 1); } return out;
   }
-  function spanEnd() { if (!wkly()) return addD(wk, 6); var y = +wk.slice(0, 4), m = +wk.slice(5, 7); return wk.slice(0, 8) + String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0'); }
+  function spanEnd() { if (!wkly()) return addD(wk, 6); var ms = spanMonths(), lm = ms[ms.length - 1], y = +lm.slice(0, 4), m = +lm.slice(5, 7); return lm + '-' + String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0'); }
+  // 週1の左の一覧：月の見出し・下の「次の月も見る」・スクロールで次の月を足す。描き直してもスクロールの位置を保つ
+  function wkMonthHead(list, iso, prev) { if (wkly() && (!prev || prev.slice(0, 7) !== iso.slice(0, 7))) list.appendChild(el('p', 'pm-mh', T(+iso.slice(5, 7) + '月', +iso.slice(5, 7) + '월') + (iso.slice(0, 4) !== wk.slice(0, 4) ? ' ' + iso.slice(0, 4) : ''))); }
+  function wkMore(left) {
+    if (!wkly()) return;
+    if (wkN < WK_MAX) { var mb = el('button', 'pm-cp pm-more', T('▼ 次の月も見る', '▼ 다음 달도 보기')); mb.type = 'button'; mb.addEventListener('click', function () { wkSc = left.scrollTop; wkN++; draw(); }); left.appendChild(mb); }
+    left.addEventListener('scroll', function () { wkSc = left.scrollTop; if (wkN < WK_MAX && !loadingWk && left.scrollTop + left.clientHeight >= left.scrollHeight - 24) { wkN++; draw(); } });
+    setTimeout(function () { left.scrollTop = wkSc; }, 0);
+  }
   function stepSpan(n) { if (!wkly()) return addD(wk, 7 * n); var y = +wk.slice(0, 4), m = +wk.slice(5, 7) - 1 + n; return new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 10); }
   // 左の上の行（◀ 期間 ▶ 今週・今月へ）
   function spanNav(nav, t, go) {
     var w = wkly(), pv = el('button', 'pm-cp', '◀'); pv.type = 'button'; pv.title = w ? T('前の月', '지난달') : T('前の週', '지난주'); pv.addEventListener('click', function () { go(stepSpan(-1)); });
     var nx = el('button', 'pm-cp', '▶'); nx.type = 'button'; nx.title = w ? T('次の月', '다음 달') : T('次の週', '다음 주'); nx.addEventListener('click', function () { go(stepSpan(1)); });
-    var sh = function (x) { return +x.slice(5, 7) + '/' + +x.slice(8); }, lb = el('b', null, w ? T(+wk.slice(5, 7) + '月・週1', +wk.slice(5, 7) + '월·주 1회') : sh(wk) + ' 〜 ' + sh(addD(wk, 6)));  // 左は細いので曜日なし
+    var sh = function (x) { return +x.slice(5, 7) + '/' + +x.slice(8); }, lb = el('b', null, w ? T(+wk.slice(5, 7) + '月〜・週1', +wk.slice(5, 7) + '월~·주 1회') : sh(wk) + ' 〜 ' + sh(addD(wk, 6)));  // 左は細いので曜日なし
     nav.appendChild(pv); nav.appendChild(lb); nav.appendChild(nx);
     if (wk === anch(t)) lb.appendChild(el('span', 'pm-tw', w ? T('今月', '이번 달') : T('今週', '이번 주')));
     else { var tw = el('button', 'pm-cp', w ? T('今月へ', '이번 달로') : T('今週へ', '이번 주로')); tw.type = 'button'; tw.addEventListener('click', function () { go(anch(t)); }); nav.appendChild(tw); }
@@ -267,17 +278,18 @@
   function dayAt(iso) { var m = iso.slice(0, 7), d = cache[sns + '-' + m]; if (!d || !d.days) return null; var key = +iso.slice(5, 7) + '/' + +iso.slice(8); for (var i = 0; i < d.days.length; i++) if (d.days[i].date === key) { MON.set(d.days[i], d.month); return { day: d.days[i], i: i, doc: d }; } return null; }
   // 週にかかる月（前の月・次の月）がまだなら読んでから描く
   function needMonths() {
-    var ms = [wk.slice(0, 7), spanEnd().slice(0, 7)], t = C.todayKst(); [addD(t, -3).slice(0, 7)].forEach(function (m) { if (ms.indexOf(m) < 0) ms.push(m); });
+    var ms = spanMonths(), t = C.todayKst(); if (ms.indexOf(spanEnd().slice(0, 7)) < 0) ms.push(spanEnd().slice(0, 7)); [addD(t, -3).slice(0, 7)].forEach(function (m) { if (ms.indexOf(m) < 0) ms.push(m); });
     return ms.filter(function (m) { return !(sns + '-' + m in cache) && names.indexOf(sns + '-' + m) >= 0; });
   }
   var loadingWk = false;
   function drawWork(L, t) {
-    if (wkW !== wkly()) { wk = ''; sel = ''; wkW = wkly(); }  // 週1⇔毎日のプロジェクトに替えたときは今日の期間から
+    if (wkW !== wkly()) { wk = ''; sel = ''; wkN = 2; wkSc = 0; wkW = wkly(); }  // 週1⇔毎日のプロジェクトに替えたときは今日の期間から
     wk = anch(wk || t);
     var need = needMonths();
     if (need.length) {
       if (!loadingWk) { loadingWk = true; Promise.all(need.map(function (m) { return C.get(proj, sns + '-' + m).then(function (j) { if (j.status === 200 && j.days) { delete j.status; cache[sns + '-' + m] = j; } else cache[sns + '-' + m] = null; }, function () { cache[sns + '-' + m] = null; }); })).then(function () { loadingWk = false; draw(); }); }
-      L.appendChild(el('p', 'card note2', T('読み込み中…', '불러오는 중…'))); return;
+      // 週1で下に足した月だけを読んでいるときは、画面を消さずにそのまま描く（読めたら描き直す）
+      if (!(wkly() && need.every(function (m) { return m > wk.slice(0, 7); }))) { L.appendChild(el('p', 'card note2', T('読み込み中…', '불러오는 중…'))); return; }
     }
     need.forEach(function (m) { cache[sns + '-' + m] = null; });
     var ds = spanDates();
@@ -291,10 +303,11 @@
     al.onclick = function () { if (tl[0]) openDay(tl[0][0]); };
     // 左：週の一覧
     var left = el('section', 'card pm-wl'), nav = el('div', 'pm-wkn');
-    var go = function (n) { wk = n; sel = ''; editing = null; draw(); };
+    var go = function (n) { wk = n; sel = ''; editing = null; wkN = 2; wkSc = 0; draw(); };
     spanNav(nav, t, go);
     left.appendChild(nav);
-    ds.forEach(function (iso) {
+    ds.forEach(function (iso, q) {
+      wkMonthHead(left, iso, ds[q - 1]);
       var x = dayAt(iso), row = el('button', 'pm-wr' + (iso === sel ? ' on' : '') + (iso < t ? ' past' : '')); row.type = 'button';
       var dt = new Date(iso + 'T00:00:00Z'), dd = el('b', null, +iso.slice(5, 7) + '/' + +iso.slice(8)); dd.appendChild(el('small', null, DOWS[dt.getUTCDay()] + (iso === t ? T('・今日', '·오늘') : ''))); row.appendChild(dd);
       if (x) {
@@ -309,6 +322,7 @@
       row.addEventListener('click', function () { sel = iso; editing = null; keepOpen = ''; draw(); });
       left.appendChild(row);
     });
+    wkMore(left);
     if (SHOW_VID) left.appendChild(vidBox());
     L.appendChild(left);
     // 右：選んだ日
@@ -326,7 +340,7 @@
   function snsAll() { return (snsNow && snsNow.list) || []; }
   function snsHas(k) { return names.some(function (n) { return n.indexOf(k + '-') === 0; }); }
   function needAll() {
-    var t = C.todayKst(), ms = [wk.slice(0, 7), spanEnd().slice(0, 7), addD(t, -3).slice(0, 7)], out = [];
+    var t = C.todayKst(), ms = spanMonths().concat([spanEnd().slice(0, 7), addD(t, -3).slice(0, 7)]), out = [];
     snsAll().forEach(function (k) { ms.forEach(function (m) { var n = k + '-' + m; if (!(n in cache) && names.indexOf(n) >= 0 && out.indexOf(n) < 0) out.push(n); }); });
     return out;
   }
@@ -346,12 +360,12 @@
   var SNS_SHORT = { x: 'X', ig: 'IG', fb: 'FB', tt: 'TT', yt: 'YT', th: 'TH', tg: 'TG' };
   var ST_MARK = { ok: '✓', tmp: '仮', late: '!', todo: '・', na: '–' };
   function drawWorkAll(L, t) {
-    if (wkW !== wkly()) { wk = ''; sel = ''; wkW = wkly(); }  // 週1⇔毎日のプロジェクトに替えたときは今日の期間から
+    if (wkW !== wkly()) { wk = ''; sel = ''; wkN = 2; wkSc = 0; wkW = wkly(); }  // 週1⇔毎日のプロジェクトに替えたときは今日の期間から
     wk = anch(wk || t);
     var need = needAll(), list = snsAll();
     if (need.length || !R) {
       if (!loadingWk) { loadingWk = true; Promise.all(need.map(function (n) { return C.get(proj, n).then(function (j) { if (j.status === 200 && j.days) { delete j.status; cache[n] = j; } else cache[n] = null; }, function () { cache[n] = null; }); }).concat(R ? [] : [loadBook()])).then(function () { loadingWk = false; if (doc) draw(); else drawAllOnly(); }); }
-      L.appendChild(el('p', 'card note2', T('読み込み中…', '불러오는 중…'))); return;
+      if (!(R && wkly() && need.every(function (n) { return n.slice(-7) > wk.slice(0, 7); }))) { L.appendChild(el('p', 'card note2', T('読み込み中…', '불러오는 중…'))); return; }
     }
     var ds = spanDates();
     if (!sel || ds.indexOf(sel) < 0) sel = ds.indexOf(t) >= 0 ? t : (ds.filter(function (d) { return d >= t && t >= wk; })[0] || ds[0] || wk);
@@ -362,11 +376,12 @@
     al.onclick = function () { if (tl[0]) { wk = anch(tl[0][0]); sel = tl[0][0]; draw(); } };
     // 左：週の一覧（1日1行に SNS ごとの印）
     var left = el('section', 'card pm-wl pm-wla'), nav = el('div', 'pm-wkn');
-    var go = function (n) { wk = n; sel = ''; draw(); if (!doc) drawAllOnly(); };
+    var go = function (n) { wk = n; sel = ''; wkN = 2; wkSc = 0; draw(); if (!doc) drawAllOnly(); };
     spanNav(nav, t, go);
     left.appendChild(nav);
     var hd = el('div', 'pm-wr pm-wrh'); hd.appendChild(el('b')); var hs = el('span', 'pm-sd'); list.forEach(function (k) { hs.appendChild(el('i', null, SNS_SHORT[k] || k)); }); hd.appendChild(hs); left.appendChild(hd);
-    ds.forEach(function (iso) {
+    ds.forEach(function (iso, q) {
+      wkMonthHead(left, iso, ds[q - 1]);
       var row = el('button', 'pm-wr' + (iso === sel ? ' on' : '') + (iso < t ? ' past' : '')); row.type = 'button';
       var dt = new Date(iso + 'T00:00:00Z'), dd = el('b', null, +iso.slice(5, 7) + '/' + +iso.slice(8)); dd.appendChild(el('small', null, DOWS[dt.getUTCDay()] + (iso === t ? T('・今日', '·오늘') : ''))); row.appendChild(dd);
       var sd = el('span', 'pm-sd');
@@ -375,6 +390,7 @@
       row.addEventListener('click', function () { sel = iso; keepOpen = ''; draw(); if (!doc) drawAllOnly(); });
       left.appendChild(row);
     });
+    wkMore(left);
     left.appendChild(el('p', 'pm-meta pm-lg', T('✓ 済み・仮 仮チェック・! 過ぎたのにまだ・– 企画なし', '✓ 완료·仮 임시·! 시간 지남·– 기획 없음')));
     L.appendChild(left);
     // 右：選んだ日（行＝①②③、列＝SNS）
