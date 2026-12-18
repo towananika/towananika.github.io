@@ -23,8 +23,9 @@ import { PROJ, CHECK_DAYS, kstDay, esc, md, chName, profUrl, results as likeResu
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
+// フォローバックの上限（2026-12-18 本人「通知、お知らせできてるフォローバックは上限30人にしよ」「フォローバックはフォローとは別のカウントを刷ること」「タスクでは別に表示しない」）：X・IG とも1日30人、フォロー追加10人とは別に数える
 // 最初の点検：IG は60日（2026-12-17 remitech「IGは60日に確定」）、X は30日のまま。フォローバックの上限：X は1日10人、IG はなし（remitech「IGでフォローバックの制限はなし」「フォロー追加カウンターには入らず」）
-export const FIRST = { X: 30, IG: 60 }, FB_LIMIT = { X: 10, IG: null }, RECENT_DAYS = 30, NEXT_DAYS = 180;
+export const FIRST = { X: 30, IG: 60 }, FB_LIMIT = { X: 30, IG: 30 }, RECENT_DAYS = 30, NEXT_DAYS = 180;
 export const FIRST_DAYS = FIRST.X, FB_PER_DAY = FB_LIMIT.X;
 // 点検・解除などの作業をするのは HIYOKO と NACHA だけ（2026-12-17 本人「フォロー管理はHIYOKOとNACHAのみ」）。
 // ほかのプロジェクト（REEL・YUYU など）も登録は残す（本人「フォロー管理にはいれておいて。フォロー管理の作業をしないだけ」）→ 画面では「作業対象外」。
