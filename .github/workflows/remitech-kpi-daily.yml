@@ -43,6 +43,13 @@ jobs:
         working-directory: remitech
         run: python3 tools/kpi_daily.py
 
+      # 投稿ごとの反応（X だけ。投稿分析 A 案、2026-12-18〜）→ remitech/post_stats.json。失敗してもフォロワー数の記録は止めない
+      - name: 投稿ごとの反応を記録（X）
+        if: ${{ !inputs.manual }}
+        continue-on-error: true
+        working-directory: remitech
+        run: python3 tools/post_stats.py
+
       - name: 手で読んだ数を記録（IG・FB）
         if: ${{ inputs.manual }}
         working-directory: remitech
@@ -50,15 +57,17 @@ jobs:
           MANUAL: ${{ inputs.manual }}
         run: python3 tools/kpi_daily.py --manual "$MANUAL"
 
-      - name: 変更があればコミット（kpi.json だけ）
+      - name: 変更があればコミット（kpi.json と post_stats.json だけ）
         run: |
-          if git diff --quiet -- remitech/kpi.json; then
+          git add -N remitech/post_stats.json 2>/dev/null || true
+          if git diff --quiet -- remitech/kpi.json remitech/post_stats.json; then
             echo "変更なし"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add remitech/kpi.json
+          [ -f remitech/post_stats.json ] && git add remitech/post_stats.json
           git commit -m "KPI: フォロワー数の毎日記録 ($(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST)"
           for i in 1 2 3; do
             git pull --rebase -q origin main && git push && exit 0
