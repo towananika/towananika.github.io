@@ -49,6 +49,11 @@ def youtube(url):
     about = url.rstrip("/") + "/about"
     req = urllib.request.Request(about, headers={"User-Agent": UA, "Accept-Language": "en-US,en;q=0.9"})
     html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "ignore")
+    # いまの見出し（"accessibilityLabel":"99 subscribers, 228 videos"）を最初に探す。
+    # 下の予備の検索は、おすすめ欄の別チャンネル（例 19 subscribers）を拾うことがあったので後回し。
+    a = re.search(r'"accessibilityLabel":"([\d.,]+[KM]?) subscribers?, ([\d.,]+[KM]?) videos?"', html)
+    if a:
+        return num(a.group(1)), num(a.group(2))
     # 画面の見出し部分（"xx subscribers" と "yy videos" が並ぶ所）を先に探す
     m = re.search(r'"content":"([\d.,]+[KM]?) subscribers".{0,400}?"content":"([\d.,]+[KM]?) videos"', html)
     if not m:
