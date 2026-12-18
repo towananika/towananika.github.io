@@ -320,7 +320,7 @@
     if (!hasText(day) && !br.length) return 'na';
     var bOk = br.every(function (y) { return y.st === 'ok' || y.st === 'skip'; }), bTmp = br.some(function (y) { return y.st === 'tmp'; }) && br.every(function (y) { return y.st !== 'todo'; });
     var rOk = ri.every(function (y) { return !!y.done; });
-    if (bOk && rOk && hasText(day)) return 'ok';
+    if (bOk && rOk) return 'ok';  // 文が企画に無くても、予約とリプライが済めば済み
     if ((iso < t && hasText(day) && br.some(function (y) { return y.st === 'todo'; })) || ri.some(function (y) { return !y.done && replyLate(day, y) && iso >= '2026-12-09'; })) return 'late';
     if (bTmp && rOk) return 'tmp';
     return 'todo';
