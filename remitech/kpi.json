@@ -6445,8 +6445,8 @@
       "channel": "hiyoko",
       "platform": "X",
       "followers": 412,
-      "following": 307,
-      "views7": 1634,
+      "following": 309,
+      "views7": 1639,
       "eng7": 213,
       "posts7": 14,
       "source": "auto"
@@ -6521,7 +6521,7 @@
       "source": "auto"
     }
   ],
-  "updated": "2026-12-18T01:20:15.394980+00:00",
+  "updated": "2026-12-18T01:30:44.874324+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -6531,10 +6531,8 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-18T10:19:10+09:00",
-    "ok": 8,
-    "failed": [
-      "hiyoko YouTube: 前回 99 → 今回 19。差が大きすぎるので書かなかった"
-    ]
+    "ran": "2026-12-18T10:29:57+09:00",
+    "ok": 9,
+    "failed": []
   }
 }
