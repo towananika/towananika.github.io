@@ -345,6 +345,7 @@
       "shareFixed": ["IG Stories (https://www.instagram.com/stories/reelofficialch/)"],
       "id": "reel",
       "name": "REEL",
+      "bookTools": {"x": {"name": "X", "url": "https://x.com/compose/post"}, "ig": {"name": "Meta Business Suite", "url": "https://business.facebook.com/latest/"}},
       "tagline": "",
       "links": [
         {
@@ -413,6 +414,7 @@
     {
       "id": "yuyu",
       "name": "Yuyu Kannondo",
+      "bookTools": {"x": {"name": "X", "url": "https://x.com/compose/post"}, "ig": {"name": "Meta Business Suite（IG・FB）", "url": "https://business.facebook.com/latest/"}},
       "tagline": "",
       "links": [
         {
@@ -434,6 +436,7 @@
     {
       "id": "ret",
       "name": "RET",
+      "bookTools": {"x": {"name": "X", "url": "https://x.com/compose/post"}, "ig": {"name": "Instagram", "url": "https://www.instagram.com/"}},
       "tagline": "",
       "links": [
         {
