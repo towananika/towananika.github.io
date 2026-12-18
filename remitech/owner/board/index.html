@@ -366,7 +366,7 @@ thead .rowh .toh{position:absolute;right:50px;top:50%;transform:translateY(-50%)
 <script type="module">
 import { renderWho } from '/remitech/owner/owner-nav.js?v=15';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
-import * as R from './rules.js?v=9';
+import * as R from './rules.js?v=10';
 // 投稿予約ボード（/remitech/owner/board/。オーナーだけが見る。2026-12-01 remitech指定で /board/ から移した）：すべてのプロジェクトの投稿予約（リミテクハブの予約タブと同じ記録）。ログインなしで見られる（状況だけ。本文は出さない）
 // - 行の決まり：/remitech/book_rows.json（チャンネルごとの予約の行。返信・確認の行は出さない）
 // - 予約の記録：ハブの公開 /book の slots（キー「チャンネル|日付|SNS|時刻」、scheduled・posted・skip）
@@ -1234,6 +1234,8 @@ BOARDS.forEach((el) => el.addEventListener('contextmenu', (e) => { const th = !e
 window.boardRowOff = (ch, row, on) => setRowOff(ch, String(row), on !== false);
 // AI 用（2026-12-11）：Chrome のコンソールから boardNeed('nacha', '2026-12-13', 行の番号, '理由') で付け、理由を '' にすると外す。行の番号は丸の data-row
 window.boardNeed = (ch, date, row, reason) => setNeed({ ch, date, row: String(row) }, reason, true);
+// AI 用（2026-12-18）：仮チェック（黄）を入れる。boardTmp('hiyoko', '2026-12-20', 行の番号, true)。false で外す。丸のメニューの「仮チェック」と同じ（確定はオーナー）
+window.boardTmp = (ch, date, row, on = true) => setTmp({ ch, date, row: String(row) }, on !== false);
 // 「投稿しない」を書く：枠（slots）に skip（予約完了は外す）、理由は memos「skip|枠の鍵」。v が空ならまだに戻す
 async function setSkip(f, v) {
   const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];
