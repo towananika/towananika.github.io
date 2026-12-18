@@ -94,7 +94,7 @@ footer{font-size:12px;color:var(--muted);padding:16px 0 70px}
     <b>段階</b>（下ほど上の段階で、上の段階は下の段階の権限を全部持ちます）
     <ol>
       <li><span class="lv">一般</span><span>ログインなし・役割なし。公開のページを見るだけ</span></li>
-      <li><span class="lv">関係者</span><span>一般の全部 ＋ 組織図など関係者だけのページ。予約管理の丸は押せない</span></li>
+      <li><span class="lv">関係者</span><span>一般の全部 ＋ 組織図など関係者以上のページ。予約管理の丸は押せない</span></li>
       <li><span class="lv admin">管理者</span><span>関係者の全部 ＋ 付けたアカウントの予約管理の丸を押せる</span></li>
       <li><span class="lv owner">オーナー</span><span>全部（この役割と権限・共有リンク・組織図の編集など）</span></li>
     </ol>
@@ -180,7 +180,7 @@ function draw() {
       <button class="btn del" type="button" data-del="${i}">削除</button></span></div>
       <span class="lbl">ログインのメール（1行に1つ。50まで。共有リンクで入った人もここに出る）</span><textarea data-i="${i}" data-f="emails" spellcheck="false" autocomplete="off" placeholder="name@example.com">${esc(r.emails.join('\n'))}</textarea>
       ${admin ? `<span class="lbl">押せるアカウント</span><label class="chk"><input type="checkbox" data-i="${i}" data-f="all"${all ? ' checked' : ''}> 全部</label>
-      <div class="acc">${boxes}</div>` : '<p class="note">関係者は関係者だけのページ（組織図など）を見られます。予約管理の丸は押せません（押せるようにするときは段階を管理者に）。</p>'}</section>`;
+      <div class="acc">${boxes}</div>` : '<p class="note">関係者は関係者以上のページ（組織図など）を見られます。予約管理の丸は押せません（押せるようにするときは段階を管理者に）。</p>'}</section>`;
   }).join('');
   $('codeOff').checked = !!cfg.codeOff;
   $('baseAll').checked = !!cfg.baseAll; $('baseNone').checked = !cfg.baseAll;
