@@ -367,8 +367,10 @@
     var box = el('section', 'card pm-det pm-all'), h = el('h2', null, dl(sel)); if (sel === t) h.appendChild(el('span', 'pm-tw', T('今日', '오늘')));
     var theme = ''; list.forEach(function (k) { var x = withSns(k, null, function () { return dayAt(sel); }); if (!theme && x && x.day.theme) theme = x.day.theme; });
     if (theme) h.appendChild(el('small', null, theme)); box.appendChild(h);
-    var g = el('div', 'pm-grid'); g.style.gridTemplateColumns = '76px repeat(' + list.length + ',minmax(0,1fr))';
     var cols = list.map(function (k) { var x = withSns(k, null, function () { return dayAt(sel); }); return { k: k, x: x, d: x ? x.doc : null }; });
+    // その日に何もない SNS の列は細く（文がある SNS を広く読めるように）
+    var busy = function (c) { return !!c.x && withSns(c.k, c.d, function () { return hasText(c.x.day) || bookRows(c.x.day).length > 0; }); };
+    var g = el('div', 'pm-grid'); g.style.gridTemplateColumns = '76px ' + cols.map(function (c) { return busy(c) ? 'minmax(0,1fr)' : 'minmax(72px,.42fr)'; }).join(' ');
     g.appendChild(el('div'));
     cols.forEach(function (c) {
       var hb = el('button', 'pm-ch' + (c.x ? '' : ' na')); hb.type = 'button'; hb.title = T('この SNS だけで開く（くわしく・編集・画像）', '이 SNS만 열기 (자세히·편집·이미지)');
