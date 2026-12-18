@@ -6453,6 +6453,13 @@
     },
     {
       "date": "2026-12-18",
+      "channel": "hiyoko",
+      "platform": "YT",
+      "followers": 99,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-18",
       "channel": "nacha",
       "platform": "TT",
       "followers": 56,
@@ -6514,7 +6521,7 @@
       "source": "auto"
     }
   ],
-  "updated": "2026-12-18T01:19:29.550680+00:00",
+  "updated": "2026-12-18T01:20:15.394980+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
