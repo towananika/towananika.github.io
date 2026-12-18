@@ -35,7 +35,6 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 /* プロジェクトを選ぶと、そのプロジェクトの投稿管理をこのページの中に出す（2026-12-04 remitech指定：各ページへ行かずにここで管理） */
 /* プロジェクトと SNS はえらぶ欄2つだけ（2026-12-09 remitech「プロジェクト選択、SNS選択を作って シンプルにさせる」） */
 .psel{font:700 15px var(--f);color:var(--text);background:var(--panel);border:1px solid var(--line);border-left:5px solid color-mix(in srgb,var(--c,#5b7bb0) 65%,var(--mix));border-radius:9px;padding:7px 34px 7px 12px;min-width:150px;cursor:pointer;appearance:none;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M0 0l5 6 5-6z" fill="%235E656E"/></svg>');background-repeat:no-repeat;background-position:right 12px center}
-#snsSel{border-left-width:1px}
 .pane{display:block;width:100%;height:calc(100svh - 120px);min-height:560px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-top:14px}
 /* PC：枠の中でスクロールさせず、ページ全体で1回だけスクロール（枠の高さは中身に合わせる）。プロジェクトのカードは1行に（2026-12-09 remitech「投稿管理のUI改善が必要」） */
 @media (min-width:641px){
@@ -98,7 +97,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </div></header>
 
 <main class="wrap">
-  <div class="phead"><h1 data-ko="게시물 관리">投稿管理</h1><select class="psel" id="pick" aria-label="プロジェクト" data-ko-label="프로젝트"></select><select class="psel" id="snsSel" aria-label="SNS" hidden></select><a class="pguide" href="guide/" data-ko="설명서(일본어)">📖 説明書</a></div>
+  <div class="phead"><h1 data-ko="게시물 관리">投稿管理</h1><select class="psel" id="pick" aria-label="プロジェクト" data-ko-label="프로젝트"></select><a class="pguide" href="guide/" data-ko="설명서(일본어)">📖 説明書</a></div>
 
   <div id="gate" class="gate" hidden></div>
 
@@ -144,7 +143,6 @@ function choose(id) {
   try { localStorage.setItem('owner-posts-proj', id); } catch {}
   history.replaceState(null, '', '#' + id);
   $('pick').value = id; $('pick').style.setProperty('--c', c.color || '#5b7bb0');
-  $('snsSel').hidden = true;  // SNS は投稿管理（/remitech/plan/）が読みこんでから知らせてくる
   const page = POSTS[id];
   // プロジェクト名と SNS アカウントへのリンクのカードは出さない（2026-12-09 remitech「今の形では要らない」「ナチャと各SNSのリンクのこと」）。
   // SNS は下の投稿管理の上で選ぶ。ページがまだないプロジェクト（RET）だけ一言出す
@@ -155,12 +153,7 @@ function choose(id) {
   if (page) { if (f.dataset.src !== page) { f.dataset.src = page; f.src = page; } f.hidden = false; } else { f.hidden = true; f.removeAttribute('src'); f.dataset.src = ''; }
 }
 $('pick').addEventListener('change', (e) => choose(e.target.value));
-// SNS：中の投稿管理が一覧を知らせる → ここで選ぶと中へ伝える（企画のない SNS は「企画なし」）
-addEventListener('message', (e) => {
-  if (e.origin !== location.origin || !e.data || e.data.type !== 'pm-sns' || e.source !== $('pane').contentWindow) return;
-  const s = $('snsSel'); s.innerHTML = e.data.list.map(([k, n, has]) => `<option value="${esc(k)}">${esc(n)}${has ? '' : tr('（企画なし）', ' (기획 없음)')}</option>`).join(''); s.value = e.data.sns; s.hidden = !e.data.list.length;
-});
-$('snsSel').addEventListener('change', (e) => { try { $('pane').contentWindow.postMessage({ type: 'pm-set-sns', sns: e.target.value }, location.origin); } catch {} });
+// SNS は中の投稿管理のタブで選ぶ（2026-12-18 案 A。前はここにプルダウン）
 $('pane').addEventListener('load', () => {
   try {
     const d = $('pane').contentDocument; if (!d || !d.head) return;
