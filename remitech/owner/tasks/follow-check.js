@@ -102,8 +102,8 @@ export const lowOf = (e, today) => !!e && (e.low === true || (!!e.lastPost && e.
 export const exOf = (e) => !!e && e.ex === true;
 // BOTらしい（フォロー＞フォロワー・連投・エアドロや宣伝ばかり）。反応があれば残す、なければ優先して解除（本人「BOTでもいい影響に慣れればそのままにおく」）
 export const botOf = (e) => !!e && e.bot === true;
-// 解除は1アカウント1日5人まで（本人「解除は１日５人制限」）
-export const UNF_LIMIT = 5;
+// 解除は1アカウント1日10人まで（2026-12-18 本人がカードで「追加10・解除10・間隔ばらつき」を選択。前は「解除は１日５人制限」）
+export const UNF_LIMIT = 10;
 // アカウントごとの「雰囲気が合う」基準（本人「最初の表示する１行では短く、クリックして詳細がみれるように」）
 export const VIBE = {
   hiyoko: {
@@ -420,7 +420,7 @@ export function renderCheck(el, docs, regs) {
   // 雰囲気の基準（1行・押すと詳細）
   const vps = WORK.filter((p) => PFILTER === 'all' || PFILTER === p);
   const vibe = ['order', 'cls'].includes(FILTER) && vps.length ? `<div class="card fcvibe">${vps.map((p) => `<details><summary><b>${esc(PROJ[p])}</b> ${tr('雰囲気が合う', '분위기 맞음')}：${esc(VIBE[p].short())}</summary><ul>${VIBE[p].items().map((t) => `<li>${esc(t)}</li>`).join('')}</ul></details>`).join('')}</div>` : '';
-  // 解除は1アカウント1日5人：今日の数と、今日やる分（残り）だけを先頭に
+  // 解除は1アカウント1日10人：今日の数と、今日やる分（残り）だけを先頭に
   const today = kstDay(), done = {};
   for (const p of WORK) for (const ch of ['X', 'IG']) done[`${p}|${ch}`] = Object.values(regs[p]?.people?.[ch] || {}).filter((x) => x.state === 'gone' && x.goneAt === today).length;
   let lim = '';
