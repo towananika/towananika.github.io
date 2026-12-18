@@ -162,6 +162,15 @@ a.go{position:absolute;top:-6px;right:-9px;z-index:1;display:grid;place-items:ce
 .skipmenu a.goi{display:block;padding:5px 8px;line-height:1.4;min-height:0;border-radius:8px;color:var(--link);text-decoration:none;font-size:14px}.skipmenu a.goi:hover,.skipmenu a.goi:focus-visible{background:var(--panel2)}
 a.go:hover,a.go:focus-visible{background:var(--wip);color:var(--on);outline:none}
 a.go::before{content:"";position:absolute;inset:-4px}
+.gcn{position:absolute;top:-6px;left:-9px;z-index:1;min-width:14px;height:14px;padding:0 2px;box-sizing:border-box;border-radius:7px;background:var(--text);color:var(--panel);font:700 9px/14px var(--f);text-align:center;font-style:normal;pointer-events:none}  /* まとめた行：その日の本数（左上、2026-12-18） */
+.gd{cursor:pointer}.mlt{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+.grppop{position:fixed;z-index:25;max-width:calc(100vw - 16px);background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.22);padding:6px 10px 10px;font-size:13px}
+.grppop p{margin:2px 0 8px;font-size:12px;color:var(--muted);white-space:nowrap}
+.grppop .gis{display:flex;gap:12px;flex-wrap:wrap}
+.grppop .gi{display:grid;justify-items:center;gap:5px;min-width:40px}
+.grppop .gtm{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.grppop .gc{display:block;padding:6px 8px 4px}
+.grppop .d{width:28px;height:28px}.grppop .gow{width:28px}.grppop .d.made::after{font-size:10px}
 /* 非アクティブの行（2026-12-17 remitech「灰色とかそれらしきデザにしてわかりやすく」）：行の地に灰色の斜線、名前もうすく。丸は予定なし（灰）と同じ */
 tr.inact td,tr.inact th.rowh,tr.inact th[scope="row"]{background:color-mix(in srgb,var(--muted) 11%,var(--panel))}
 tr.inact th.rowh .rn,tr.inact th.rowh .rt,tr.inact th[scope="row"]{color:var(--muted)}
@@ -342,6 +351,7 @@ thead .rowh .toh{position:absolute;right:50px;top:50%;transform:translateY(-50%)
     <p class="out" id="out" aria-live="polite"></p>
     <p class="toast" id="toast" role="status" aria-live="polite"></p>
     <div class="skipmenu" id="skipmenu" role="menu" hidden></div>
+    <div class="grppop" id="grpPop" role="dialog" hidden></div>
     <!-- 表の右上の前月・次月（2026-12-10 remitech「予約管理のテーブルの右上に矢印を作り、前月来月に移動できるのはどうか」）。スマホは下の7日ずつの ‹› -->
     <div class="mnav" id="mnav"><button type="button" class="jump" id="mNow" data-t="mNow" hidden>今月へ</button><button type="button" id="mPrev" aria-label="前の月">‹</button><b id="mLabel"></b><button type="button" id="mNext" aria-label="次の月">›</button></div>
     <div class="sk" id="bsk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…" style="margin:8px 0 16px"><i class="w4"></i><i class="k"></i><i class="k"></i><i class="k"></i></div>
@@ -356,7 +366,7 @@ thead .rowh .toh{position:absolute;right:50px;top:50%;transform:translateY(-50%)
 <script type="module">
 import { renderWho } from '/remitech/owner/owner-nav.js?v=15';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
-import * as R from './rules.js?v=8';
+import * as R from './rules.js?v=9';
 // 投稿予約ボード（/remitech/owner/board/。オーナーだけが見る。2026-12-01 remitech指定で /board/ から移した）：すべてのプロジェクトの投稿予約（リミテクハブの予約タブと同じ記録）。ログインなしで見られる（状況だけ。本文は出さない）
 // - 行の決まり：/remitech/book_rows.json（チャンネルごとの予約の行。返信・確認の行は出さない）
 // - 予約の記録：ハブの公開 /book の slots（キー「チャンネル|日付|SNS|時刻」、scheduled・posted・skip）
@@ -393,6 +403,7 @@ const I18N = {
     opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/old/">リミテクハブ（旧バージョン）</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
     toolTip: '予約先：{t}（ここで予約・投稿し、予約を確認）。押すと開く', toolH: '予約先', toolUnk: '予約先はまだ登録されていません',
     tbd: '現在FBは予約機能が使えないため、投稿時間の設定が必要（提案：17時または翌日09時）',
+    multi: '複数', multiTip: (t) => `この行は1日に複数の投稿（${t}）。丸にマウスを乗せる・押すと、時刻ごとの丸が出ます`, multiDay: (n, t) => `${n}本（${t}）。乗せる・押すと時刻ごとの丸`, grpHead: (d, n) => `${d}（${n}本）`,
     words: [], owners: {} },
   ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝다음으로(아직→예약 완료→게시 확인. 앞날은 예약 완료까지) ・ 더블클릭／길게 누르기／오른쪽 클릭＝다른 표시', save: '저장', ch: 'SNS・콘텐츠・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
@@ -417,6 +428,7 @@ const I18N = {
     // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
     toolTip: '예약처: {t} (여기서 예약·게시하고 예약 확인). 누르면 열림', toolH: '예약처', toolUnk: '예약처가 아직 등록되지 않았습니다',
     tbd: '현재 FB는 예약 기능을 쓸 수 없어서 게시 시간을 정해야 합니다(제안: 17시 또는 다음 날 09시)',
+    multi: '복수', multiTip: (t) => `이 행은 하루에 여러 게시(${t}). 동그라미에 마우스를 올리거나 누르면 시각별 동그라미가 나옵니다`, multiDay: (n, t) => `${n}개(${t}). 올리거나 누르면 시각별 동그라미`, grpHead: (d, n) => `${d}(${n}개)`,
     words: R.KO_WORDS,
     owners: { 'ウニョン': '은영', 'ソヒョン': '서현', 'スハ': '수하', 'ヘジョン': '혜정' },
     opsT: 'SNS 운영 방침(관계자 전용)', opsHint: '운영 방침은 관계자만 볼 수 있습니다. <a href="/remitech/old/">리미테크 허브(구버전)</a>에 관계자로 로그인하면 여기에 나옵니다.', opsUpd: '업데이트' },
@@ -428,6 +440,8 @@ const tOwner = (n) => T().owners[n] || n;
 // 時刻が「未定」の行は * を付け、表の下に注記を出す（2026-12-09 remitech指定）
 const isTbd = (r) => (r.showTime || r.time || '') === '未定';
 const timeHtml = (r) => esc(tw(r.showTime || r.time || '')) + (isTbd(r) ? `<span class="ast" title="${esc(T().tbd)}">*</span>` : '');
+// まとめた行の時刻は「複数」。乗せると時刻の一覧（2026-12-18）
+const grpTime = (rs) => `<span class="mlt" title="${esc(T().multiTip(rs.map((r) => tw(r.showTime || r.time || '')).join('・')))}">${esc(T().multi)}</span>`;
 function applyLang() {
   document.documentElement.lang = lang;
   $('whoSel').innerHTML = `<option value="">${T().whoOff}</option>` + PEOPLE.map((n) => `<option value="${esc(n)}">${esc(tOwner(n))}</option>`).join(''); $('whoSel').value = assign ? ASSIGNEE : '';
@@ -626,7 +640,9 @@ const toHtml = (c, r) => {
   return `<a class="pto${tag ? ' tg' : ''}${(t.icon || {}).badge ? ' hb' : ''}" href="${esc(t.url)}" target="_blank" rel="noopener" title="${esc(tip)}" aria-label="${esc(tip)}">${toolIco(t)}${tag}</a>`;
 };
 const pfIconList = (list) => list.map((pf) => { const n = esc(R.PF_NAME[pf] || PF[pf] || pf), g = 'igg' + (++pfSeq); return PF_SVG[pf] ? `<svg class="pfi" viewBox="0 0 24 24" role="img" aria-label="${n}"><title>${n}</title>${PF_SVG[pf].replace(/igg/g, g)}</svg>` : `<b>${n}</b>`; }).join('');
-const nameText = (ch, r) => { const n = nameOf(ch, r); return n.pf + (n.kind ? ' ' + tw(n.kind) : ''); };
+// まとめた行（同じSNS・同じ種類で時刻だけちがう）の1本は、名前のあとに時刻を付けて区別する（2026-12-18）
+const nameText = (ch, r) => { const n = nameOf(ch, r); return n.pf + (n.kind ? ' ' + tw(n.kind) : '') + (R.groupSizeOf(rowsOf(ch), ch, r) > 1 ? ' ' + tw(r.showTime || r.time || '') : ''); };
+const grpsOf = (ch) => R.rowGroups(rowsOf(ch), ch);
 const state = (ch, r, date, opt) => R.stateIn({ slots, memos, local, yuyu }, ch, r, date, opt);
 
 // 1つの枠（行×日）の丸。表とスマホの1日表示で同じものを使う（2026-12-05）
@@ -659,10 +675,27 @@ function cellOf(c, r, ri, d, today) {
   // 確認すべき箇所が1つだけなら数字は出さない（2026-12-17 remitech「チェックするのが１つの場合、数字不要」）
   const goEl = go.length > 1 ? `<i class="gon" aria-hidden="true" title="${esc(T().goTip)}">${go.length}</i>` : '';
   const aiEl = (nd ? needAi(c.id, r, d) : !!mt && mt.ai && (mdn || prep || npc)) ? `<i class="aib" title="${esc(T().aiTip)}">AI</i>` : '';
-  return { s, ow, late, rs, title, dot: goEl || aiEl ? `<span class="gow">${dot1}${goEl}${aiEl}</span>` : dot1 };
+  // まとめた行の丸で、どの1本を表に出すか（小さいほど先：要対応→赤→GO・確認中→仮チェック→不完全→まだ→予約済み→投稿確認→しない→予定なし）
+  const rank = nd ? 0 : ps === 'miss' || late ? 1 : ps === 'done' ? 7 : rs || s === 'skip' ? 8 : s === 'off' ? 9 : s === 'tmp' ? 3 : s === 'ok' ? 6 : wp || mdn ? 2 : prep ? 4 : 5;
+  return { s, ow, late, rs, title, rank, core: dot1, dot: goEl || aiEl ? `<span class="gow">${dot1}${goEl}${aiEl}</span>` : dot1 };
 }
+// まとめた行の1日の丸（2026-12-18 remitech「複数投稿は、一行にし、ボタンにカーソルを乗せ、各時間のボタンがみれるようにする」）。
+// その日に2本以上あれば、いちばん先に見るべき1本の見た目の丸＋左上に本数。乗せる（スマホは押す・長押し）と時刻ごとの丸（openGrp）。1本だけの日はその丸をそのまま出す
+function groupCell(c, rows, ris, d, today) {
+  const xs = ris.map((ri) => ({ ri, r: rows[ri], x: cellOf(c, rows[ri], ri, d, today) })), on = xs.filter((o) => o.x.s !== 'off');
+  if (on.length <= 1) return (on[0] || xs[0]).x;
+  const top = on.slice().sort((a, b) => a.x.rank - b.x.rank)[0].x;
+  const m = /^<(?:button type="button"|i) class="d([^"]*)"[^>]*>([\s\S]*)<\/(?:button|i)>$/.exec(top.core) || ['', '', ''];
+  const times = on.map((o) => tw(o.r.showTime || o.r.time || '')).join('・'), nm = nameOf(c.id, rows[ris[0]]);
+  const title = esc(`${c.name} ${nm.pf}${nm.kind ? ' ' + tw(nm.kind) : ''} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().multiDay(on.length, times)}`);
+  const dot = `<span class="gow grp"><button type="button" class="d gd${m[1]}" data-g="${esc(c.id)}|${ris.join('.')}|${d}" aria-haspopup="dialog" aria-label="${title}">${m[2]}</button><i class="gcn" aria-hidden="true">${on.length}</i></span>`;
+  return { s: top.s, title, rank: top.rank, core: dot, dot, subs: on };
+}
+// 表のマスの鍵（t|ch|行|日、w|…、p|…）から丸を作る。行が「1.2.3」ならまとめた行
+const cellByKey = (k, today) => { const [, ch, ri, d] = k.split('|'), c = chans.find((x) => x.id === ch), rows = c && rowsOf(ch); if (!rows) return null; if (ri.includes('.')) { const ris = ri.split('.').map(Number); return ris.every((i) => rows[i]) ? groupCell(c, rows, ris, d, today) : null; } return rows[+ri] ? cellOf(c, rows[+ri], +ri, d, today) : null; };
 
 function render(scroll) {
+  closeGrp();
   mnav(); drawn.clear(); drawnDay = localDate(new Date());
   const tv = adminView();  // 予約先は管理の画面だけ（2026-12-11 remitech「予約先を時刻の左に表示し、一般画面では非表示」）
   const m = $('month').value, only = $('proj').value, today = localDate(new Date());
@@ -673,21 +706,24 @@ function render(scroll) {
   for (const c of chans) {
     if (only && c.id !== only) continue;
     const rows = rowsOf(c.id); if (!rows.length) continue;
-    let plan = 0, ok = 0; const body = rows.map((r, ri) => {
+    const gs = grpsOf(c.id);  // 同じSNS・同じ種類の複数の時刻は1行（2026-12-18）
+    const body = gs.map((g) => {
+      const ri = g[0], r = rows[ri], gk = g.join('.'), multi = g.length > 1;
       const own = OWNER[c.id + '|' + r.label] || '';
-      const cells = dates.map((d) => { const x = cellOf(c, r, ri, d, today), s = x.s; if (s !== 'off' && s !== 'skip') { plan++; if (s !== 'todo') ok++; }
-        drawn.set(`t|${c.id}|${ri}|${d}`, x.dot + '\n' + x.title);
-        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}" data-k="t|${c.id}|${ri}|${d}">${x.dot}</td>`; }).join('');
+      const cells = dates.map((d) => { const x = multi ? groupCell(c, rows, g, d, today) : cellOf(c, r, ri, d, today);
+        drawn.set(`t|${c.id}|${gk}|${d}`, x.dot + '\n' + x.title);
+        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}" data-k="t|${c.id}|${gk}|${d}">${x.dot}</td>`; }).join('');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
       // 非アクティブの行は灰色の見た目だけで、文字の札は出さない（2026-12-17 remitech「非アクティブにするとき、非アクティブの文字不要」）。運用一時中止（rules.js PAUSE）は札を出す
       const pz = R.pauseOf ? R.pauseOf(c.id, r) : null, pzt = (pz ? `<span class="tag pz">${esc(lang === 'ko' ? pz.ko : pz.ja)}</span>` : '');
       const nm = nameOf(c.id, r);
-      const label = `<span class="rn">${pfIconsLink(c, r)}${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}${pzt}</span><span class="rt">${timeHtml(r)}</span>${tv ? `<span class="rto">${toHtml(c, r)}</span>` : ''}`;
+      const label = `<span class="rn">${pfIconsLink(c, r)}${nm.kind ? `<small>${esc(tw(nm.kind))}</small>` : ''}${who}${pzt}</span><span class="rt">${multi ? grpTime(g.map((i) => rows[i])) : timeHtml(r)}</span>${tv ? `<span class="rto">${toHtml(c, r)}</span>` : ''}`;
       const tip = T().tip[c.id + '|' + tw(r.label)];
-      return `<th class="rowh${tv ? ' tv' : ''}" scope="row"${tip ? ` title="${esc(tip)}"` : ''}${inaAttr(c, r, ri)}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
+      return `<th class="rowh${tv ? ' tv' : ''}" scope="row"${tip ? ` title="${esc(tip)}"` : ''}${inaAttr(c, r, gk)}>${label}${tip ? ' <small>ⓘ</small>' : ''}</th>${cells}</tr>`;
     });
-    const head = `<th class="pjh" rowspan="${rows.length}" scope="rowgroup" style="--c:${esc(c.color || '#5b7bb0')}" title="${esc(c.name)}"><b>${esc(c.name.length > 8 ? c.id.toUpperCase() : c.name)}</b></th>`;  // 予約済みの数（N/M）は出さない（2026-12-07 remitech指定）
-    html += body.map((b, i) => `<tr style="--c:${esc(c.color || '#5b7bb0')}"${i === body.length - 1 || rowOff(c.id, rows[i]) ? ` class="${[i === body.length - 1 ? 'last' : '', rowOff(c.id, rows[i]) ? 'inact' : ''].join(' ').trim()}"` : ''}>` + (i ? '' : head) + b).join('');
+    const gOff = (g) => g.every((i) => rowOff(c.id, rows[i]));
+    const head = `<th class="pjh" rowspan="${gs.length}" scope="rowgroup" style="--c:${esc(c.color || '#5b7bb0')}" title="${esc(c.name)}"><b>${esc(c.name.length > 8 ? c.id.toUpperCase() : c.name)}</b></th>`;  // 予約済みの数（N/M）は出さない（2026-12-07 remitech指定）
+    html += body.map((b, i) => `<tr style="--c:${esc(c.color || '#5b7bb0')}"${i === body.length - 1 || gOff(gs[i]) ? ` class="${[i === body.length - 1 ? 'last' : '', gOff(gs[i]) ? 'inact' : ''].join(' ').trim()}"` : ''}>` + (i ? '' : head) + b).join('');
   }
   $('tbl').innerHTML = html + '</tbody>';
   // 表の下の注記（時刻「未定」の *）はなくした。理由は * にマウスを乗せると出る（2026-12-17 remitech「印のみかたが説明書にあるので、予約管理の下にはきれいにすれば」）
@@ -718,9 +754,9 @@ const unesc = (h) => { const t = document.createElement('textarea'); t.innerHTML
 function patch() {
   const today = localDate(new Date());
   if (today !== drawnDay) { render(false); return; }  // 日付が変わった（「今日」の列が動く）ときだけ全体
-  for (const td of document.querySelectorAll('#tbl td[data-k], #dayList td[data-k]')) {
-    const [, ch, ri, d] = td.dataset.k.split('|'), c = chans.find((x) => x.id === ch), r = c && rowsOf(ch)[+ri]; if (!r) continue;
-    const x = cellOf(c, r, +ri, d, today), v = x.dot + '\n' + x.title;
+  for (const td of document.querySelectorAll('#tbl td[data-k], #dayList td[data-k], #grpPop [data-k]')) {
+    const x = cellByKey(td.dataset.k, today); if (!x) continue;
+    const v = x.dot + '\n' + x.title;
     if (drawn.get(td.dataset.k) === v) continue;
     drawn.set(td.dataset.k, v);
     const had = td.contains(document.activeElement);
@@ -778,14 +814,16 @@ function renderDay() {
   let body = '', plan = 0, ok = 0;
   for (const c of chans) {
     if (only && c.id !== only) continue;
-    const rows = rowsOf(c.id).map((r, ri) => ({ r, ri, xs: days.map((d) => cellOf(c, r, ri, d, today)) })).filter((o) => o.xs.some((x) => x.s !== 'off') || (canIna(c.id, o.r) && rowOff(c.id, o.r)));  // 非アクティブの行も、戻せる人には出す
+    const all = rowsOf(c.id);
+    const rows = grpsOf(c.id).map((g) => { const ri = g[0], r = all[ri], multi = g.length > 1; return { r, ri: g.join('.'), g, multi, xs: days.map((d) => (multi ? groupCell(c, all, g, d, today) : cellOf(c, r, ri, d, today))) }; })
+      .filter((o) => o.xs.some((x) => x.s !== 'off') || (canIna(c.id, o.r) && o.g.every((i) => rowOff(c.id, all[i]))));  // 非アクティブの行も、戻せる人には出す。同じSNS・同じ種類の複数の時刻は1行（2026-12-18）
     if (!rows.length) continue;
     let po = 0, pp = 0;
-    const tr = rows.map(({ r, ri, xs }) => {
+    const tr = rows.map(({ r, ri, g, multi, xs }) => {
       const nm = nameOf(c.id, r);
       xs.forEach((x) => { if (x.s !== 'off' && x.s !== 'skip') { pp++; if (x.s !== 'todo') po++; } });
-      const ro = rowOff(c.id, r);
-      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"${ro ? ' class="inact"' : ''}><th scope="row"${inaAttr(c, r, ri)}>${pfIconsLink(c, r)}${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}<span class="wt">${tv ? toHtml(c, r) : ''}<span>${timeHtml(r)}</span></span></th>` +
+      const ro = g.every((i) => rowOff(c.id, all[i]));
+      return `<tr style="--c:${esc(c.color || '#5b7bb0')}"${ro ? ' class="inact"' : ''}><th scope="row"${inaAttr(c, r, ri)}>${pfIconsLink(c, r)}${nm.kind ? ` <small>${esc(tw(nm.kind))}</small>` : ''}<span class="wt">${tv ? toHtml(c, r) : ''}<span>${multi ? grpTime(g.map((i) => all[i])) : timeHtml(r)}</span></span></th>` +
         xs.map((x, i) => { drawn.set(`w|${c.id}|${ri}|${days[i]}`, x.dot + '\n' + x.title); return `<td class="${days[i] === today ? 'today' : ''}${days[i] < today ? ' past' : ''}" title="${x.title}" data-k="w|${c.id}|${ri}|${days[i]}">${x.dot}</td>`; }).join('') + '</tr>';
     }).join('');
     plan += pp; ok += po;
@@ -949,10 +987,10 @@ async function confirmSlots(list) {
 $('fixBtn').addEventListener('click', () => confirmSlots(tmpList.slice()));
 // 押し方（2026-12-04 remitech指定）：1回クリック＝予約完了の切り替え、ダブルクリック（スマホは長押しか2回タップ）＝「投稿しない」の理由を選ぶ。
 // ダブルクリックと見分けるため、1回クリックは少し（0.28秒）待ってから動かす。「投稿しない」の丸は1回でも理由のメニューを開く
-const BOARDS = [$('tbl'), $('dayList')];
+const BOARDS = [$('tbl'), $('dayList'), $('grpPop')];  // grpPop＝まとめた行の時刻ごとの丸（2026-12-18）
 let clickTimer = 0, pressTimer = 0, longDone = false, lastBtn = null, lastAt = 0;
 BOARDS.forEach((el) => el.addEventListener('click', (e) => {
-  const b = e.target.closest('button.d'); if (!b) return;
+  const b = e.target.closest('button.d:not(.gd)'); if (!b) return;
   if (longDone) { longDone = false; return; }
   if (assign) { setOwner(b); return; }
   if (b.classList.contains('skip') || b.classList.contains('p-miss') || b.classList.contains('need')) { openSkip(b); return; }
@@ -961,13 +999,44 @@ BOARDS.forEach((el) => el.addEventListener('click', (e) => {
   clearTimeout(clickTimer); lastBtn = b; lastAt = now; clickTimer = setTimeout(() => { clickTimer = 0; toggle(b); }, 280);
 }));
 BOARDS.forEach((el) => el.addEventListener('pointerdown', (e) => {
-  const b = e.target.closest('button.d'); if (!b || assign || e.pointerType === 'mouse') return;
+  const b = e.target.closest('button.d:not(.gd)'); if (!b || assign || e.pointerType === 'mouse') return;
   clearTimeout(pressTimer); longDone = false;
   pressTimer = setTimeout(() => { longDone = true; clearTimeout(clickTimer); clickTimer = 0; if (navigator.vibrate) navigator.vibrate(15); openSkip(b); }, 500);
 }));
 ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => BOARDS.forEach((el) => el.addEventListener(ev, () => clearTimeout(pressTimer))));
 // 右クリック（パソコン）でも理由のメニュー。長押しで出るスマホのメニューは止める
-BOARDS.forEach((el) => el.addEventListener('contextmenu', (e) => { const b = e.target.closest('button.d'); if (!b || assign) return; e.preventDefault(); if (!longDone) openSkip(b); }));
+BOARDS.forEach((el) => el.addEventListener('contextmenu', (e) => { const b = e.target.closest('button.d:not(.gd)'); if (!b || assign) return; e.preventDefault(); if (!longDone) openSkip(b); }));
+// まとめた行の時刻ごとの丸（2026-12-18 remitech「ボタンにカーソルを乗せ、各時間のボタンがみれるようにする」）。
+// パソコン：丸に乗せると開き、離れると閉じる（押すと開いたまま）。スマホ：押す・長押しで開き、外を押すと閉じる。
+// 中の丸は表の丸と同じ（押す・右クリック・長押し・印・仮チェック・素材など、記録は時刻ごとの枠のまま）
+var grpFor = '', grpPin = false, grpT = 0;  // var：render（先に呼ばれることがある）から closeGrp を呼ぶため
+function openGrp(btn, pin) {
+  const [ch, gk, d] = btn.dataset.g.split('|'), c = chans.find((x) => x.id === ch), rows = rowsOf(ch), ris = gk.split('.').map(Number), today = localDate(new Date());
+  if (!c || !ris.every((i) => rows[i])) return;
+  for (const k of [...drawn.keys()]) if (k[0] === 'p') drawn.delete(k);
+  const items = ris.map((ri) => { const r = rows[ri], x = cellOf(c, r, ri, d, today); if (x.s === 'off') return ''; const k = `p|${ch}|${ri}|${d}`; drawn.set(k, x.dot + '\n' + x.title);
+    return `<div class="gi"><span class="gtm">${timeHtml(r)}</span><span class="gc" data-k="${k}" title="${x.title}">${x.dot}</span></div>`; }).filter(Boolean);
+  const nm = nameOf(ch, rows[ris[0]]), m = $('grpPop');
+  m.innerHTML = `<p>${esc(c.name.length > 8 ? c.id.toUpperCase() : c.name)} ${esc(nm.pf)}${nm.kind ? ' ' + esc(tw(nm.kind)) : ''} ${esc(T().grpHead(`${+d.slice(5, 7)}/${+d.slice(8)}`, items.length))}</p><div class="gis">${items.join('')}</div>`;
+  m.setAttribute('aria-label', m.querySelector('p').textContent);
+  m.hidden = false; grpFor = btn.dataset.g; grpPin = !!pin;
+  const b = btn.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(innerWidth - w - 8, b.left + b.width / 2 - w / 2)) + 'px';
+  m.style.top = (b.bottom + 6 + h < innerHeight ? b.bottom + 6 : Math.max(8, b.top - h - 6)) + 'px';
+}
+function closeGrp() { clearTimeout(grpT); if (!grpFor) return; $('grpPop').hidden = true; grpFor = ''; grpPin = false; for (const k of [...drawn.keys()]) if (k[0] === 'p') drawn.delete(k); }
+const grpLeave = () => { clearTimeout(grpT); grpT = setTimeout(() => { if (grpFor && !grpPin && !menuFor && !$('grpPop').matches(':hover')) closeGrp(); }, 350); };
+[$('tbl'), $('dayList')].forEach((el) => {
+  el.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('button.gd'); if (!b) return; clearTimeout(grpT); if (grpFor !== b.dataset.g && !menuFor) grpT = setTimeout(() => { if (!grpPin || !grpFor) openGrp(b); }, 120); });
+  el.addEventListener('pointerout', (e) => { if (e.pointerType !== 'mouse') return; const b = e.target.closest('button.gd'); if (!b || b.contains(e.relatedTarget)) return; if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#grpPop')) { clearTimeout(grpT); return; } grpLeave(); });
+  el.addEventListener('click', (e) => { const b = e.target.closest('button.gd'); if (!b) return; if (grpFor === b.dataset.g && grpPin) closeGrp(); else openGrp(b, true); });
+  el.addEventListener('contextmenu', (e) => { const b = e.target.closest('button.gd'); if (!b) return; e.preventDefault(); openGrp(b, true); });
+});
+$('grpPop').addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') clearTimeout(grpT); });
+$('grpPop').addEventListener('pointerout', (e) => { if (e.pointerType !== 'mouse' || $('grpPop').contains(e.relatedTarget) || (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('button.gd'))) return; grpLeave(); });
+document.addEventListener('pointerdown', (e) => { if (grpFor && !e.target.closest('#grpPop, #skipmenu, button.gd')) closeGrp(); }, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && grpFor && !menuFor) closeGrp(); });
+$('board').addEventListener('scroll', () => { if (grpFor && !menuFor) closeGrp(); });
 // 理由のメニュー
 let menuFor = null;
 function openSkip(btn) {
@@ -1136,9 +1205,9 @@ function canIna(ch, r) { return adminView() && isOwner() && canEdit(ch, r); }
 // 行の名前に印だけ付け、右クリック（スマホは長押し）でメニュー（2026-12-17 remitech「非アクティブが雑になってる。UI表示としては見えないようにするのが良いかも。右クリックで非アクティブにするとか」）
 function inaAttr(c, r, ri) { return canIna(c.id, r) ? ` data-ina="${esc(c.id)}" data-row="${ri}"` : ''; }
 function openRowMenu(th) {
-  const ch = th.dataset.ina, r = rowsOf(ch)[+th.dataset.row]; if (!r || !fresh) return;
-  const on = !!rowOff(ch, r), m = $('skipmenu'); menuFor = { ch, row: th.dataset.row, ina: true };
-  m.innerHTML = `<p>${esc(nameText(ch, r))}</p><button type="button" role="menuitem" data-r="ina:${on ? 0 : 1}"><i class="${on ? 'd' : 'inasw'}"></i>${esc(on ? T().inaOff : T().inaOn)}</button>`;
+  const ch = th.dataset.ina, ris = th.dataset.row.split('.'), r = rowsOf(ch)[+ris[0]]; if (!r || !fresh) return;  // まとめた行は「1.2.3」＝全部まとめて切りかえ（2026-12-18）
+  const on = ris.every((i) => rowOff(ch, rowsOf(ch)[+i])), m = $('skipmenu'), nm = nameOf(ch, r); menuFor = { ch, row: th.dataset.row, ina: true };
+  m.innerHTML = `<p>${esc(ris.length > 1 ? nm.pf + (nm.kind ? ' ' + tw(nm.kind) : '') + '（' + T().multi + '）' : nameText(ch, r))}</p><button type="button" role="menuitem" data-r="ina:${on ? 0 : 1}"><i class="${on ? 'd' : 'inasw'}"></i>${esc(on ? T().inaOff : T().inaOn)}</button>`;
   m.hidden = false;
   const b = th.getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
   m.style.left = Math.max(12, Math.min(innerWidth - w - 12, b.left + 24)) + 'px';
@@ -1146,6 +1215,7 @@ function openRowMenu(th) {
   m.querySelector('button').focus();
 }
 async function setRowOff(ch, ri, on) {
+  if (String(ri).includes('.')) { for (const i of String(ri).split('.')) await setRowOff(ch, i, on); return; }  // まとめた行（2026-12-18）
   const r = rowsOf(ch)[+ri]; if (!r || !canIna(ch, r)) { say(T().noRight); return; }
   const k = R.rowKeyOf(ch, r), before = memos[k], today = localDate(new Date());
   const gs = R.rowOffRanges(memos, ch, r).filter((g) => !(g.from === today && !g.to && !on));  // 今日つけてすぐ戻したときは期間ごと消す

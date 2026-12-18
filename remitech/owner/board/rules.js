@@ -42,6 +42,17 @@ export function rowsIn(groups, ch) {
   return (groups.find((g) => g.channel === ch)?.rows || []).filter((r) => !r.reply && !r.check && !(HIDE[ch] || []).some((h) => h === r.label || h === r.label + ' ' + r.time))
     .slice().sort((a, b) => pfRank(a) - pfRank(b) || kindRank(a) - kindRank(b) || (a.time || '').localeCompare(b.time || ''));  // SNS順（X→IG→FB…）、IG はフィード→ストーリー→ほか、あとは時刻順（2026-12-07 remitech指定）
 }
+// 同じSNS・同じ種類で時刻だけちがう行は、画面では1行にまとめる（2026-12-18 remitech「予約管理で同じプラットフォーム（TIKTOKなど）で、複数投稿は、一行にし、ボタンにカーソルを乗せ、各時間のボタンがみれるようにする」）。
+// 記録（枠の鍵）と丸の data-row（rowsIn の番号）はまとめる前のまま。午前・午後を名前に出す行（AMPM）はまとめない。
+// groupKeyOf：まとめる鍵（'' はまとめない）。rowGroups：rowsIn の結果を [[番号,…],…] に（並びは最初の行の位置）
+export const groupKeyOf = (ch, r) => { const pf = (r.platforms || ['X']).join('+'); return AMPM.includes(ch + '|' + (r.platforms || ['X'])[0]) ? '' : `${pf}|${r.label || ''}`; };
+export function rowGroups(rows, ch) {
+  const m = new Map(), out = [];
+  rows.forEach((r, i) => { const k = groupKeyOf(ch, r) || '#' + i; if (!m.has(k)) { const g = []; m.set(k, g); out.push(g); } m.get(k).push(i); });
+  return out;
+}
+// その行が何本の行のまとまりか（1 ならまとめない行）
+export const groupSizeOf = (rows, ch, r) => { const k = groupKeyOf(ch, r); return k ? rows.filter((x) => groupKeyOf(ch, x) === k).length : 1; };
 // 仮チェックの確定（memos「ok|枠の鍵」が owner:… か role:…）
 export const fixedIn = (memos, ch, r, date) => { const v = memos['ok|' + slotKeyOf(ch, r, date)]; return typeof v === 'string' && (v.startsWith('owner') || v.startsWith('role:')); };  // role: は green の役割が確定した印（2026-12-07）
 // その日の状態：ok 予約済み / todo まだ / skip 投稿しない / off 予定なし（投稿予約ボードは予約できたかだけを出す。ハブの予約タブと同じ）

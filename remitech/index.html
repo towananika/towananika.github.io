@@ -145,7 +145,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <script type="module">
 import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=15';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
-import { rowsIn, stateIn, nameOf, KO_WORDS } from '/remitech/owner/board/rules.js?v=8';
+import { rowsIn, stateIn, nameOf, KO_WORDS, groupKeyOf } from '/remitech/owner/board/rules.js?v=9';
 const $ = (id) => document.getElementById(id);
 // 前のリミテクハブ（#tab=… や #/… つき）のリンクで来たら、旧バージョンのその画面へ
 if (location.hash && location.hash !== '#') location.replace('/remitech/old/' + location.hash);
@@ -181,7 +181,7 @@ function tile(el, { left, total, items, more, late, allDone }) {
   const big = !total ? tr('今日の予定はありません', '오늘은 예정이 없습니다') : left ? tr(`あと ${left}件`, `${left}건 남음`) : '✓ ' + allDone;
   el.insertAdjacentHTML('beforeend', `<div class="big">${esc(big)}</div>` +
     (total ? `<span class="bar"><i style="width:${Math.round(done / total * 100)}%"></i></span>` : '') +
-    (items.length ? `<ul>${items.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}${more ? `<li><span>${esc(tr(`ほか ${more}件`, `외 ${more}건`))}</span></li>` : ''}</ul>` : '') +
+    (items.length ? `<ul>${items.map(([a, b, lab, tip]) => `<li${tip ? ` title="${esc(tip)}"` : ''}><b>${esc(lab || a)}</b><span>${esc(b)}</span></li>`).join('')}${more ? `<li><span>${esc(tr(`ほか ${more}件`, `외 ${more}건`))}</span></li>` : ''}</ul>` : '') +
     (late ? `<p class="late">${esc(late)}</p>` : ''));
 }
 function fail(el) { el.querySelectorAll(':scope > :not(.hd)').forEach((x) => x.remove()); el.querySelector('em').textContent = ''; el.insertAdjacentHTML('beforeend', `<p class="wait">${esc(tr('読みこめませんでした。押すとページを開きます。', '불러오지 못했습니다. 누르면 페이지를 엽니다.'))}</p>`); }
@@ -200,16 +200,20 @@ async function bookToday(today) {
   const groups = rows.groups || [];
   // 前の7日に残っている「まだ」も数える（予約管理では赤い枠）
   const past = []; for (let i = 1; i <= 7; i++) { const d = new Date(today + 'T00:00:00'); d.setDate(d.getDate() - i); past.push(ymd(d)); }
-  let total = 0, lateN = 0; const todo = [];
+  let total = 0, lateN = 0, leftN = 0; const todo = [];
+  // 同じSNS・同じ種類で今日まだが2本以上（HIYOKO TikTok 11・14・17・20時など）は1行で、時刻は「複数」（2026-12-18 remitech「ダッシュボードで表示される時刻については複数とし、ボタンの詳細から確認できるように」）。各時刻は予約管理の丸に乗せる・押すと見える
+  const grp = new Map();
   for (const c of chans) for (const r of rowsIn(groups, c.id)) {
     const s = stateIn(ctx, c.id, r, today);
     if (s === 'ok' || s === 'tmp') total++;
-    else if (s === 'todo') { total++; const n = nameOf(c.id, r); todo.push([r.showTime || r.time || '', `${c.name} ${n.pf}${n.kind ? ' ' + kw(n.kind) : ''}`]); }
+    else if (s === 'todo') { total++; leftN++; const n = nameOf(c.id, r), gk = c.id + '|' + (groupKeyOf(c.id, r) || Math.random()), t = r.showTime || r.time || '';
+      if (grp.has(gk)) grp.get(gk).times.push(t); else { const it = { times: [t], name: `${c.name} ${n.pf}${n.kind ? ' ' + kw(n.kind) : ''}` }; grp.set(gk, it); todo.push(it); } }
     for (const d of past) if (stateIn(ctx, c.id, r, d) === 'todo') lateN++;
   }
+  todo.forEach((it, i) => { it.times.sort(); todo[i] = it.times.length > 1 ? [it.times[0], it.name + tr(`（${it.times.length}本）`, ` (${it.times.length}개)`), tr('複数', '복수'), it.times.join('・')] : [it.times[0], it.name]; });
   todo.sort((a, b) => a[0].localeCompare(b[0]));
   const MAX = 4;
-  tile($('tBook'), { left: todo.length, total, items: todo.slice(0, MAX), more: Math.max(0, todo.length - MAX), allDone: tr('今日の予約は全部済み', '오늘 예약은 모두 완료'), late: lateN ? tr(`前の7日に、まだの枠が ${lateN}件あります`, `지난 7일에 아직인 칸이 ${lateN}건 있습니다`) : '' });
+  tile($('tBook'), { left: leftN, total, items: todo.slice(0, MAX), more: Math.max(0, todo.length - MAX), allDone: tr('今日の予約は全部済み', '오늘 예약은 모두 완료'), late: lateN ? tr(`前の7日に、まだの枠が ${lateN}件あります`, `지난 7일에 아직인 칸이 ${lateN}건 있습니다`) : '' });
 }
 async function taskToday(today) {
   const [c, srv] = await Promise.all([get('/remitech/chores.json', { cache: 'no-cache' }), get(API, { cache: 'no-store' })]);
