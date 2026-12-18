@@ -238,6 +238,7 @@
   // 週1投稿のプロジェクト（2026-12-18 remitech「RET投稿では週１なので、カレンダーの日付は週１の専用で」）：左の一覧は 1か月の投稿日（曜日）だけ、◀▶ は月ごと
   var WEEKLY = { ret: 6 };  // 値＝投稿の曜日（0＝日〜6＝土）。RET は毎週土曜 09:00
   function wkly() { return proj in WEEKLY; }
+  var wkW = null;  // いまの wk が週1の形か
   function anch(iso) { return wkly() ? iso.slice(0, 8) + '01' : monOf(iso); }
   function spanDates() {
     if (!wkly()) { var a = []; for (var i = 0; i < 7; i++) a.push(addD(wk, i)); return a; }
@@ -271,7 +272,8 @@
   }
   var loadingWk = false;
   function drawWork(L, t) {
-    wk = anch(wk || t);  // プロジェクトを替えたとき（週1⇔毎日）も期間のはじめにそろえる
+    if (wkW !== wkly()) { wk = ''; sel = ''; wkW = wkly(); }  // 週1⇔毎日のプロジェクトに替えたときは今日の期間から
+    wk = anch(wk || t);
     var need = needMonths();
     if (need.length) {
       if (!loadingWk) { loadingWk = true; Promise.all(need.map(function (m) { return C.get(proj, sns + '-' + m).then(function (j) { if (j.status === 200 && j.days) { delete j.status; cache[sns + '-' + m] = j; } else cache[sns + '-' + m] = null; }, function () { cache[sns + '-' + m] = null; }); })).then(function () { loadingWk = false; draw(); }); }
@@ -344,7 +346,8 @@
   var SNS_SHORT = { x: 'X', ig: 'IG', fb: 'FB', tt: 'TT', yt: 'YT', th: 'TH', tg: 'TG' };
   var ST_MARK = { ok: '✓', tmp: '仮', late: '!', todo: '・', na: '–' };
   function drawWorkAll(L, t) {
-    wk = anch(wk || t);  // プロジェクトを替えたとき（週1⇔毎日）も期間のはじめにそろえる
+    if (wkW !== wkly()) { wk = ''; sel = ''; wkW = wkly(); }  // 週1⇔毎日のプロジェクトに替えたときは今日の期間から
+    wk = anch(wk || t);
     var need = needAll(), list = snsAll();
     if (need.length || !R) {
       if (!loadingWk) { loadingWk = true; Promise.all(need.map(function (n) { return C.get(proj, n).then(function (j) { if (j.status === 200 && j.days) { delete j.status; cache[n] = j; } else cache[n] = null; }, function () { cache[n] = null; }); }).concat(R ? [] : [loadBook()])).then(function () { loadingWk = false; if (doc) draw(); else drawAllOnly(); }); }
