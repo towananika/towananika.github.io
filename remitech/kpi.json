@@ -6547,9 +6547,97 @@
       "eng7": 3,
       "posts7": 2,
       "source": "auto"
+    },
+    {
+      "date": "2026-12-19",
+      "channel": "hiyoko",
+      "platform": "TT",
+      "followers": 193,
+      "hearts": 2315,
+      "videos": 223,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-19",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 412,
+      "following": 309,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-19",
+      "channel": "hiyoko",
+      "platform": "YT",
+      "followers": 102,
+      "videos": 231,
+      "views": 58834,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-19",
+      "channel": "nacha",
+      "platform": "TT",
+      "followers": 56,
+      "hearts": 3717,
+      "videos": 168,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-19",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 143,
+      "following": 122,
+      "views7": 523,
+      "eng7": 52,
+      "posts7": 7,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-19",
+      "channel": "nacha",
+      "platform": "YT",
+      "followers": 32,
+      "videos": 168,
+      "views": 21596,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-19",
+      "channel": "reel",
+      "platform": "X",
+      "followers": 774,
+      "following": 826,
+      "views7": 125,
+      "eng7": 19,
+      "posts7": 7,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-19",
+      "channel": "ret",
+      "platform": "X",
+      "followers": 371,
+      "following": 2154,
+      "views7": 37,
+      "eng7": 2,
+      "posts7": 1,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-19",
+      "channel": "yuyu",
+      "platform": "X",
+      "followers": 33,
+      "following": 31,
+      "views7": 43,
+      "eng7": 4,
+      "posts7": 2,
+      "source": "auto"
     }
   ],
-  "updated": "2026-12-18T02:05:31.964158+00:00",
+  "updated": "2026-12-18T16:15:47.997575+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -6559,8 +6647,10 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-18T10:29:57+09:00",
+    "ran": "2026-12-19T01:14:20+09:00",
     "ok": 9,
-    "failed": []
+    "failed": [
+      "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）"
+    ]
   }
 }
