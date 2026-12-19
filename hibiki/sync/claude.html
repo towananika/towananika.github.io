@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claudeに全部渡す — とわなにか</title>
+<meta name="description" content="非公開の記録をまとめてClaudeに渡す。">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#5f7358">
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --sage:#5f7358; --sage-soft:#e2e8dd; --blue:#52708e; --red:#a8553f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
+            --wood:#c99f74; --sage:#9db394; --sage-soft:#26301f; --blue:#8fb0cf; --red:#e08b70; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Apple SD Gothic Neo",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:28px 16px 32px; }
+  .top { display:flex; justify-content:space-between; align-items:baseline; }
+  .brand { color:var(--sage); font-size:14px; letter-spacing:.1em; font-weight:600; text-decoration:none; }
+  .date { color:var(--muted); font-size:13px; }
+  h1 { font-size:28px; margin:16px 0 0; }
+  .btn { display:block; width:100%; border:0; border-radius:14px; padding:14px; font:inherit; font-weight:600; cursor:pointer;
+         background:var(--sage); color:#fff; margin-top:10px; }
+  .btn.sub { background:var(--bg); color:var(--text); border:1px solid var(--border); }
+  textarea { width:100%; height:96px; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--text);
+             font:12px/1.4 ui-monospace,monospace; padding:10px; resize:vertical; word-break:break-all; }
+  .step { display:flex; gap:10px; align-items:center; font-size:15px; margin:0 0 10px; }
+  .step i { flex:none; width:26px; height:26px; border-radius:50%; background:var(--sage-soft); color:var(--sage); font-style:normal;
+            font-weight:700; display:grid; place-items:center; font-size:13px; }
+  .msg { font-size:13px; color:var(--sage); min-height:18px; margin:10px 0 0; text-align:center; }
+  .msg.err { color:var(--red); }
+  .note { font-size:13px; color:var(--muted); margin:12px 0 0; }
+  footer { color:var(--muted); font-size:13px; margin-top:18px; text-align:center; }
+  input { width:100%; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--text); font:inherit; padding:12px; }
+  .state { display:flex; align-items:center; gap:12px; font-size:16px; font-weight:600; }
+  .state i { width:14px; height:14px; border-radius:50%; background:var(--border); flex:none; }
+  .state.on i { background:var(--sage); }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-top:14px; }
+  .sum { font-size:14px; margin:4px 0 0; }
+</style>
+<script src="../sync.js"></script>
+</head>
+<body>
+<main>
+  <div class="top"><a class="brand" href="./">← ログイン</a></div>
+  <h1>Claudeに全部渡す</h1>
+  <p class="note">暗号の記録と、この端末の記録を1つのファイルにまとめます。スマホでもできます。作るのはこの端末の中だけで、どこにも送りません。</p>
+  <section class="card">
+    <p class="step"><i>1</i>まとめる</p>
+    <button class="btn" id="ex-make">まとめる</button>
+    <div id="ex-out" hidden>
+      <p class="sum" id="ex-sum"></p>
+      <p class="step" style="margin-top:14px"><i>2</i>Claude のチャットに渡す</p>
+      <button class="btn" id="ex-file">ファイルで保存</button>
+      <button class="btn sub" id="ex-copy">コピー</button>
+    </div>
+    <p class="msg" id="ex-msg" role="status"></p>
+  </section>
+  <p class="note">保存したファイルを Claude のプロジェクトのチャットに添付すると、Claude が非公開の共有フォルダに写して、いつでも読めるようにします。合言葉でもログインしている端末だと、新しい暗号の記録まで開けます。</p>
+</main>
+<script src="export.js?v=1"></script>
+</body>
+</html>
