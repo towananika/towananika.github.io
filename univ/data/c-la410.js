@@ -1,5 +1,5 @@
 /* LA 410 学際研究（Interdisciplinary Studies）。4年 秋（S7）の選択科目（2026-12-06 ひびき「LA 410と490を作る」、そのあと「学際研究と卒業研究はやらなくてもいい」→ 必修ではなく選択、区分は教養）。
-   とわなは大学院の準備より実践の力：本物の問題を、2つ以上の分野を合わせて考え、自分の問題で小さく試せる計画にする。研究員や大学院を考える人は LA 490 卒業プロジェクトへつなげられる。
+   現来は大学院の準備より実践の力：本物の問題を、2つ以上の分野を合わせて考え、自分の問題で小さく試せる計画にする。研究員や大学院を考える人は LA 490 卒業プロジェクトへつなげられる。
    1つの分野では解けない問い → 多分野・学際・超学際（ペラグラ）→ 問題をしぼる → 分野ごとのレンズ（シカゴの熱波）→ 分野をまたいで調べる → 分野がぶつかる（ラパ・ヌイ）→ 共通の土台（ティンバーゲンの4つの問い）→ 統合（バングラデシュのヒ素）→ 方法を組み合わせる（マリエンタール）→ チームで（境界物）→ 社会と一緒に（フリント）→ 内側の人にたしかめる（空腹の裁判官）→ 混ざった読み手に伝える（フンボルト）→ 行動計画。
    この科目の形：どの分野が要る？（点にならない）→ この講の答え → 分野のつなぎ方 → 自分の問題で一歩（14講で自分の問題の計画が1つできる）→ まとめ。
    LAS 101（創発・T字型・まちがったつなぎ方・数える研究と聞く研究）、LAS 115（よい問いの条件）、LA 105（書き方・引用・ソーカル）、SCI 101（ジョン・スノウ）、HUM 100（ホルト＝ランスタッド）、LAS 310（川に場所を）、LAS 230（2003年のヨーロッパの熱波）の話は使わない。本文はオリジナル（AI と一緒に）。 */
@@ -8,7 +8,7 @@
   const ID = 'cap401';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LA 410', title: '学際研究', titleT: 'Interdisciplinary Studies', credits: 3, cat: 'gen' }; (la.levels.find(l => l.id === 'S7') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on standard introductions to interdisciplinary research and widely reported cases. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on standard introductions to interdisciplinary research and widely reported cases. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

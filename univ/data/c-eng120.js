@@ -5,7 +5,7 @@
 (() => {
   const en = (window.LANG_PACKS || {}).en; if (!en) return;
   const lv = en.levels.find(l => l.id === 'S2'); if (!lv || lv.subjects.some(s => s.id === 'bas')) return;
-  const SRC = 'Original text written for Towana University (AI-assisted), based on C. K. Ogden’s Basic English (1930) and plain-language guides.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on C. K. Ogden’s Basic English (1930) and plain-language guides.';
   const U = (id, title, titleT, icon, hook, text, gloss, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss, qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const units = [
     U('bw1', '850語で何でも言う：Basic English という実験', '850 words for everything: the Basic English experiment', '🧪',

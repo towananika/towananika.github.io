@@ -1,14 +1,14 @@
-/* LAS 255 年金制度入門（Introduction to Pension Systems）。教養選択（2026-12-10 ひびき「韓国のみのものより、年金制度に関する普遍的なものを講座として作れるはず。これは社会教養かな」→ カード「とわな大学の教養（人間と社会）」）。
+/* LAS 255 年金制度入門（Introduction to Pension Systems）。教養選択（2026-12-10 ひびき「韓国のみのものより、年金制度に関する普遍的なものを講座として作れるはず。これは社会教養かな」→ カード「現来大学の教養（人間と社会）」）。
    2年 S4、7つの学び「人間と社会」（ga: 'soc'）、主な分野は社会科学部（fac: 'soc'）。
    1つの国の制度の説明ではなく、どの国の年金にも通じるしくみ：なぜ年金があるか → お金の集め方（賦課・積立、給付建て・拠出建て）と人口 → どれくらいもらえるか・世界くらべ・運用・人の心 → 改革・老後の貧困・働き方の変化・自分の老後。
    この科目の形：どう思う？（点にならない）→ この講の答え → 年金のしくみ → 自分の年金で → まとめ。
-   IFPK（財務設計協会）の講座の中身は使わない（とわなに載せない、本人 2026-12-10）。本文はオリジナル（AI と一緒に）。数字は OECD「Pensions at a Glance 2025」・Mercer CFA Institute Global Pension Index 2025 などの公表値を丸めたもの。 */
+   IFPK（財務設計協会）の講座の中身は使わない（現来に載せない、本人 2026-12-10）。本文はオリジナル（AI と一緒に）。数字は OECD「Pensions at a Glance 2025」・Mercer CFA Institute Global Pension Index 2025 などの公表値を丸めたもの。 */
 (() => {
   const la = (window.LANG_PACKS || {}).la; if (!la || !la.levels) return;
   const ID = 'las255';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 255', title: '年金制度入門', titleT: 'Introduction to Pension Systems', credits: 3, cat: 'gen', area: 'society', fac: 'soc', ga: 'soc' }; (la.levels.find(l => l.id === 'S4') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on standard pension economics and public data such as OECD Pensions at a Glance 2025 and the Mercer CFA Institute Global Pension Index 2025. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on standard pension economics and public data such as OECD Pensions at a Glance 2025 and the Mercer CFA Institute Global Pension Index 2025. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

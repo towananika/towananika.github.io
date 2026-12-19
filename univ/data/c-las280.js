@@ -7,7 +7,7 @@
   const ID = 'las280';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 280', title: '時間の学際研究', titleT: 'Time Across the Disciplines', credits: 3, cat: 'gen', area: 'humanities', fac: 'hum', ga: 'cul' }; (la.levels.find(l => l.id === 'S4') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on standard research in physics, history, psychology and anthropology. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on standard research in physics, history, psychology and anthropology. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

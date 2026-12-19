@@ -2094,7 +2094,7 @@ TW_EDW('lhl', '2027-01', {
   "lh1": [
     "The text says spreading study over time helps people remember more weeks later; this is the spacing effect.",
     "After a long session the words feel familiar, so people think they have learned them well.",
-    "Towana repeats words after one day, then a few days, then longer, following the spacing effect."
+    "Genrai repeats words after one day, then a few days, then longer, following the spacing effect."
   ],
   "lh2": [
     "In the 2006 study, re-reading helped a little after five minutes, but recall practice won after a week.",

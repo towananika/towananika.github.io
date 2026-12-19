@@ -8,7 +8,7 @@
   const ID = 'las350';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 350', title: '複雑系科学', titleT: 'Introduction to Complex Systems', credits: 3, cat: 'gen', area: 'science', fac: 'nat', ga: 'num' }; (la.levels.find(l => l.id === 'S6') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on standard introductions to complex systems, chaos and network science and widely reported studies. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on standard introductions to complex systems, chaos and network science and widely reported studies. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

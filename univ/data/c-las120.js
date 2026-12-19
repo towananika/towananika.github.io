@@ -7,7 +7,7 @@
   const ID = 'las120';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 120', title: '化学入門', titleT: 'Introduction to Chemistry', credits: 3, cat: 'gen', area: 'science', fac: 'nat', ga: 'nat' }; (la.levels.find(l => l.id === 'S1') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on standard introductory chemistry and well-documented history. Numbers are rounded. Do not try reactions at home.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on standard introductory chemistry and well-documented history. Numbers are rounded. Do not try reactions at home.';
   const units = [], J = {}, F = {};
   const L = (id, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     units.push({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([a1, a2, bad]) => ({ q: a1, a: a2, bad, star: 3 })) });
