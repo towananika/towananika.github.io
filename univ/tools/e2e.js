@@ -147,6 +147,20 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       const all = await p.evaluate(() => [...document.getElementById('tw-js').content.querySelectorAll('script')].map(s => s.getAttribute('src')).filter(s => /^data\/ed\/.+-\d{4}-\d{2}\.js$/.test(s)).length), r = { all, got: seen.size };
       ok((want === 'none' ? r.got === 0 : r.got === r.all) && !errs.length, '科目の版 ' + day.slice(0, 7) + '：読んだ版 ' + r.got + '/' + r.all, errs.slice(0, 1).join('')); await ctx.close();
     }
+    // 7b. 新しい版を先に学ぶ（2026-12-19）：科目のページで選ぶ → その版のファイルを読む → もどせる。ほかの端末で選んだ記録が来ても、その版になる
+    {
+      const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+      await p.clock.setFixedTime(new Date('2026-12-20T10:00:00'));
+      await p.goto(B + 'univ/learn/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
+      await p.evaluate(() => { localStorage.clear(); const T = window.__T; T.S.lang = 'la'; T.quickStart(T.PACKS.la); const r = T.regOf(T.PACKS.la), cur = r.terms[r.term]; if (!cur.includes('las101')) cur[0] = 'las101'; localStorage.setItem('towana-lang-v1', JSON.stringify(T.S)); });
+      const st = () => p.evaluate(() => { let sj; Object.values(window.LANG_PACKS).forEach(pk => (pk.levels || []).forEach(l => l.subjects.forEach(x => { if (x.id === 'las101' && x.units) sj = x; }))); return (sj.ed || '-') + ' ' + sj.units[0].qs.length + '問'; });
+      await p.goto(B + 'univ/learn/#course/las101'); await ready(p); await p.waitForSelector('#edPre'); const a = await st();
+      await p.click('#edPre'); await p.waitForLoadState('load'); await ready(p); await p.waitForSelector('#edBack'); const b2 = await st();
+      await p.click('#edBack'); await p.waitForLoadState('load'); await ready(p); await p.waitForSelector('#edPre'); const c = await st();
+      await p.evaluate(() => { const S = JSON.parse(localStorage.getItem('towana-lang-v1')), r = S.reg.la; r.pre = { las101: r.eds.las101 }; r.eds.las101 = '2027-04'; localStorage.setItem('towana-lang-v1', JSON.stringify(S)); localStorage.removeItem('towana-pre'); sessionStorage.clear(); });
+      await p.reload(); await p.waitForTimeout(1500); await ready(p); await p.waitForSelector('#edBack'); const d = await st();
+      ok(a === '- 3問' && b2 === '2027-04 5問' && c === '- 3問' && d === '2027-04 5問' && !errs.length, '新しい版を先に学ぶ（選ぶ・もどす・ほかの端末）', [a, b2, c, d].join(' → ') + (errs[0] ? ' ' + errs[0] : '')); await ctx.close();
+    }
     // 8. オフライン：サービスワーカーが入れば、ネットなしでも開く（app.js は自動操作のブラウザでは登録しないので、その印を消す）
     {
       const ctx = await b.newContext(); await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));

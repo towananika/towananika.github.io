@@ -4,7 +4,10 @@
    読まなくても画面は同じ（その月になれば自動で読む）。/univ/ も learn/・dept/ など（boot.js が index.html の体を入れる）も、このファイルで読む。 */
 (() => {
   const d = new Date(), now = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
-  const later = src => { const m = /^data\/ed\/.+-(\d{4}-\d{2})\.js(\?|$)/.exec(src || ''); return !!m && m[1] > now; };
+  // 新しい版を先に選んだ科目（2026-12-19 ひびき、カード「新しい版に切りかえる」）：towana-pre = { 科目id: 版 }（app.js edPreMark が書く）。その科目の版のファイルは、その版まで読む
+  let pre = {}; try { pre = JSON.parse(localStorage.getItem('towana-pre') || '{}') || {}; } catch (_) { pre = {}; }
+  const mine = (src, m) => Object.entries(pre).some(([id, e]) => m <= e && new RegExp('^data/ed/' + id + '(-[a-z]+)?-' + m + '\\.js(\\?|$)').test(src));
+  const later = src => { const m = /^data\/ed\/.+-(\d{4}-\d{2})\.js(\?|$)/.exec(src || ''); return !!m && m[1] > now && !mine(src, m[1]); };
   const tp = document.getElementById('tw-js'); if (!tp) return;
   for (const s of tp.content.querySelectorAll('script')) {
     const src = s.getAttribute('src'); if (!src || later(src)) continue;
