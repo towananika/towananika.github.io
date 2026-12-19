@@ -92,13 +92,17 @@
   <div class="boards" id="boards"></div>
 
   <div class="boards" style="margin-top:14px">
+    <div class="card wide" id="mmpi"></div>
     <div class="card wide" id="box"><div class="hb-sk" role="status" aria-label="読み込み中（ログインした端末だけで開けます）"><i class="w4"></i><i></i><i class="w8"></i><i class="w6"></i></div></div>
     <div class="card wide" id="ai" style="display:none"></div>
     <div class="card wide" id="secs" style="display:none"></div>
   </div>
 </main>
+<script src="mmpi.js?v=1"></script>
 <script>
-var MD = "";
+var MD = "", LAST_D = null;
+// 心理検査（MMPI）を入れた・直したら、説明書（MD）を作り直す（mmpi.js から呼ぶ、2026-12-19）
+window.hbAboutRefresh = function () { if (LAST_D) show(LAST_D); };
 function strip(md) { return md.split(/\n(?=## )/).filter(function (s) { return !/^## [^\n]*🔒/.test(s); }).join("\n"); }
 function copy(t, how, targetId) {
   var m = document.getElementById(targetId || "msg");
@@ -110,8 +114,10 @@ function fallback(t) { var a = document.createElement("textarea"); a.value = t; 
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 function show(D) {
   var box = document.getElementById("box");
-  if (!D || !D.md) { MD = ""; document.getElementById("secs").style.display = "none"; document.getElementById("secs").replaceChildren(); aiDraw(null); box.innerHTML = '<p class="lock">AI用プロフィール（暗号化）を開けませんでした。<a href="../sync/">ログインを確認</a></p>'; return; }
-  MD = D.md;
+  if (!D || !D.md) { MD = ""; LAST_D = null; document.getElementById("secs").style.display = "none"; document.getElementById("secs").replaceChildren(); aiDraw(null); box.innerHTML = '<p class="lock">AI用プロフィール（暗号化）を開けませんでした。<a href="../sync/">ログインを確認</a></p>'; return; }
+  LAST_D = D;
+  var mm = window.hbMmpiMd ? window.hbMmpiMd() : "";
+  MD = mm ? D.md.replace(/\s*$/, "") + "\n\n" + mm : D.md;
   box.innerHTML = '<div class="bhead"><p class="btitle">AIに渡す説明書<span class="bsub">コピーして、AIとの会話の最初に貼ってください</span></p></div>' +
     '<div class="btns">' +
     '<button class="act main" id="all"><b>全文コピー</b><span>自分用のAIに。お金・人間関係も含む</span></button>' +
