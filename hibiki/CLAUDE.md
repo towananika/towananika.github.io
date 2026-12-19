@@ -15,6 +15,7 @@
 - リポジトリは公開。住所・お金の額・人生のできごとなど個人のことは平文で置かない。
 - `private/<name>.json` に暗号で置く: `node tools/seal.mjs <平文.json> <name>`。平文は共有フォルダ（`/mnt/project-files/hibiki/private/`、`economy/private/`）に置き、リポジトリには入れない。
 - ページでは `HibikiSync.open("<name>").then(...)` で読む。null ならロック表示。
+- 箱は2つ（2026-12-19 本人が「AI用のカギを足す」を選んだ）：本人のカギ `private/owner.pub.json`（ページが開く）と、AI用のカギ `private/ai.pub.json`（秘密カギは共有フォルダ `hibiki/private/ai-key.jwk`、リポジトリに入れない）。Claude は `node tools/unseal.mjs <name>`（全部は `--all <出力フォルダ>`）で開ける＝どのスレッドでも・スマホから頼まれても読める。AI用の箱がない古い記録は、平文か `sync/claude.html` のファイルから `node tools/seal.mjs <平文> <name> --add-ai` で足す（本人用の箱は変えない）。
 
 ## いまあるページ（AI用の地図、2026-12-04 に整理）
 分類は2つを別々に持つ（本人の希望 2026-12-04）。①人が見る分類＝入口 `index.html` の `GROUPS`（見やすさ優先、出すページをしぼる）。②AIが使う地図＝この節（全ページ・保存の鍵・暗号の記録・転送ページまで書く。親→子は「→」）。2つの並びは同じでなくてよい。ページを足す・動かすときは両方を直す。
