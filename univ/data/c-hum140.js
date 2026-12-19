@@ -9,7 +9,7 @@
   const ID = 'hum140';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'HUM 140', title: '生きる意味の心理学', titleT: 'The Psychology of Meaning in Life', credits: 3, cat: 'gen', area: 'society', fac: 'soc', ga: 'soc' }; (la.levels.find(l => l.id === 'S2') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on well-known published studies in psychology. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on well-known published studies in psychology. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

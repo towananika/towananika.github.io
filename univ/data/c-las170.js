@@ -7,7 +7,7 @@
   const ID = 'las170';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 170', title: '文法学入門', titleT: 'Introduction to Grammar', credits: 3, cat: 'gen', area: 'humanities', fac: 'hum', ga: 'lang' }; (la.levels.find(l => l.id === 'S1') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on standard linguistics and grammar research and widely reported cases. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on standard linguistics and grammar research and widely reported cases. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

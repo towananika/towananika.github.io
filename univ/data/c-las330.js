@@ -8,7 +8,7 @@
   const ID = 'las330';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 330', title: 'リスクと不確実性', titleT: 'Risk and Uncertainty', credits: 3, cat: 'gen', area: 'society', fac: 'soc', ga: 'logic' }; (la.levels.find(l => l.id === 'S6') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on standard introductions to risk, probability and decision-making and widely reported cases. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on standard introductions to risk, probability and decision-making and widely reported cases. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

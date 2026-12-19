@@ -7,7 +7,7 @@
   const ID = 'las101';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 101', title: '教養学入門', titleT: 'Introduction to Liberal Studies', credits: 3, cat: 'gen', area: 'thinking', fac: 'hum', ga: 'logic' }; (la.levels.find(l => l.id === 'S1') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on widely known history of the disciplines and published studies. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on widely known history of the disciplines and published studies. Numbers are rounded.';
   const units = [], J = {}, F = {};
   // L(講, 絵, 題, 英題, つかみ, つかみ日, 本文, 本文日, 問い, 問い日, 形)
   const L = (id, icon, title, titleT, hook, h, text, x, qs, q, f) => {

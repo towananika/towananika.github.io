@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la || !la.levels) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'la110') sj = x; }));
   if (!sj) { sj = { id: 'la110', code: 'LA 110', title: '学習科学入門', titleT: 'Introduction to the Science of Learning', credits: 3, cat: 'gen', area: 'thinking' }; (la.levels.find(l => l.id === 'S2') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on published research on learning and memory. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on published research on learning and memory. Numbers are rounded.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const units = [
     // ---- 1. 記憶のしくみ ----
