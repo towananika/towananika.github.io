@@ -1391,17 +1391,24 @@
   /* 学期（2026-12-06 ひびき「季節による学期は、実際に学生ならその日程になるので、それを認識したうえで、オンライン勉強のスケジュールを作れるように助ける。
      お仕事されている方なら、それには違うものなので、学期は受講した日が属する学期からその次の学期までを基本とする」→ アメリカの大学のクォーター制（スタンフォード型）に「それにしてみよ」）：
      秋 9/22〜12/12 · 冬 1/5〜3/20 · 春 3/30〜6/12 · 夏 6/22〜8/22。あいだは休み。
-     今学期＝申請した日が入るクォーター（休みの間なら次のクォーター）から、その次のクォーターの終わりまで（例：12月6日に申請 → 秋〜冬、3月20日まで） */
+     今学期＝申請した日が入るクォーター（休みの間なら次のクォーター）から、その次のクォーターの終わりまで（例：12月6日に申請 → 秋〜冬、3月20日まで）
+     表示は1つ（2026-12-20 ひびき「学期表示を秋学期、冬学期など１つにする。また、受講する科目は、１学期は自動延長できる。これは、秋学期の期末に受講するなど、受講する期間に関係なく勉強できるようにするため」）：
+     学期の名前は申請したクォーターだけ（n＝「秋学期」）。そのクォーターの終わり（qe）までに終わらない科目は、自動で次のクォーター（xn）の終わり（e）まで1回だけ延長。
+     期限（e・autoEnd）は前と同じ。週の計画の目標（planEnd）は、クォーターが6週以上のこっていれば qe、短い時（期末の申請）と延長中は e */
   const QTR = [['冬', '01-05', '03-20'], ['春', '03-30', '06-12'], ['夏', '06-22', '08-22'], ['秋', '09-22', '12-12']];
   const qtrsAround = d => { const y = +d.slice(0, 4), out = []; for (let yy = y - 1; yy <= y + 1; yy++) QTR.forEach(([n, a, b]) => out.push({ n, s: yy + '-' + a, e: yy + '-' + b })); return out; };
   function termSpan(s0) {
     const qs = qtrsAround(s0), i = qs.findIndex(q => q.e >= s0), q = qs[i], nx = qs[i + 1];   // q：s0 が入るか、休みなら次のクォーター
-    return { s: s0 > q.s ? s0 : q.s, e: nx.e, n: t('{0}〜{1}学期', t(q.n), t(nx.n)) };
+    return { s: s0 > q.s ? s0 : q.s, e: nx.e, qe: q.e, n: t('{0}学期', t(q.n)), xn: t('{0}学期', t(nx.n)) };
   }
+  const PLAN_MIN_DAYS = 42;   // クォーターの残りがこれより短い時は、延長の終わりまでで計画する
+  const extOn = d => !!d && today() > termSpan(d.s).qe && today() <= d.e;   // 延長中（申請したクォーターは終わり、次のクォーターの終わりまで）
+  const planEnd = d => { const sp = termSpan(d.s); return !extOn(d) && today() <= sp.qe && dayDiff(d.s, sp.qe) + 1 >= PLAN_MIN_DAYS ? sp.qe : d.e; };
+  const extNote = d => { const sp = termSpan(d.s); return t('{0}：{1} → {2}。終わらない科目は、自動で{3}の終わり（{4}）まで延長', sp.n, dShort(d.s), dShort(sp.qe), sp.xn, dShort(d.e)); };
   const termDates = r => { const d = (r.dates || {})[r.term]; if (d) { const sp = termSpan(d.s); if (d.e !== sp.e || d.s !== sp.s) { d.s = sp.s; d.e = sp.e; } } return d; };   // 前の決まりの記録も、クォーターに合わせる
   function termName(p) {
     const ph = phase(p), r = regOf(p), d = r && r.term ? termDates(r) : null;
-    if (d && (ph === 'study' || ph === 'ext')) return t('{0}年', Math.min(4, Math.ceil(curSem(p) / 2))) + ' ' + termSpan(d.s).n;
+    if (d && (ph === 'study' || ph === 'ext')) return t('{0}年', Math.min(4, Math.ceil(curSem(p) / 2))) + ' ' + termSpan(d.s).n + (extOn(d) ? ' · ' + t('延長中') : '');
     return ph === 'new' ? t('入学前') : ph === 'grad' ? t('卒業') : ph === 'xfer' ? t('準学士 · 編入学テスト待ち') : tlName(p, tlCode(p));
   }
   /* 成績は期末試験を終えてから（2026-12-06 ひびき「成績は期末試験を完了したら確認できる。その前までは確認できないように」）。
@@ -2013,7 +2020,7 @@
           <div class="chipsrow">${CUES.map(c => `<button class="fchip ${plan.cue === c ? 'on' : ''}" data-cue="${esc(c)}">${t(c)}</button>`).join('')}</div>
           <p class="small">${t('1回')}</p>
           <div class="chipsrow">${[10, 15, 20, 30, 45, 60].map(m => `<button class="fchip ${plan.min === m ? 'on' : ''}" data-min="${m}">${t('{0} 分', m)}</button>`).join('')}</div>
-          <p class="small">${t('学期：{0} → {1}（{2}週）', esc(dShort(dates.s)), esc(dShort(dates.e)), Math.ceil((dayDiff(dates.s, dates.e) + 1) / 7))}</p>
+          <p class="small">${esc(extNote(dates))}</p>
           ${plan.days.length ? `<p class="small">${t('この予定で、アプリで週 約{0}分。のこりは読む・聞くなどの自習で。', plan.days.length * plan.min)}</p>` : `<p class="small">${t('曜日を選ばなくても申請できます。あとでメニューから決められます。')}</p>`}
         </div>`;
     };
@@ -4438,8 +4445,8 @@
   const attWhy = () => `<details class="attwhy"><summary>${t('なぜ毎日少しずつ？')}</summary><p class="small">${t('同じ時間なら、まとめて1回より、間をあけて何回かに分けたほうが長く覚えています（Cepeda ほか 2006）。習慣は毎日のくり返しでできますが、1日休んでもこわれません（Lally ほか 2010）。だから連続記録ではなく、週ごとの出席にしています。')}</p><p class="small">${t('出席：週の予定の日数まで、学んだ日を数えます（どの曜日でも）。学期に2週は、やむを得ない欠席として数えません。出席は成績表に出ますが、GPA には入りません。')}</p></details>`;
   function termWeek(r) {
     const d = termDates(r); if (!d) return null;
-    const n = Math.max(2, Math.ceil((dayDiff(d.s, d.e) + 1) / 7));   // 学期の週の数（申請した日で 13〜26 週）
-    return { w: Math.max(1, Math.min(n, Math.floor(dayDiff(d.s, today()) / 7) + 1)), n, s: d.s, e: d.e, over: today() > d.e };
+    const pe = planEnd(d), n = Math.max(2, Math.ceil((dayDiff(d.s, pe) + 1) / 7));   // 学期の週の数（クォーターの終わりまで。期末の申請・延長中は延長の終わりまで）
+    return { w: Math.max(1, Math.min(n, Math.floor(dayDiff(d.s, today()) / 7) + 1)), n, s: d.s, e: pe, over: today() > d.e };
   }
   // おかえりモード：前に学んだ日から3日以上あいたら。3日学ぶか、7日たつと終わる
   function lightOn(p) {
@@ -4701,7 +4708,7 @@
        終わらせる日（r.goal.due）を決めると、科目ごとに「今週の日曜までに第N講まで」を出す。週のはじめ（月曜）までの合格数から、残りを残りの週で等分。
        グラフは進み具合の棒に、今週の分を色を変えて重ねるだけ。言葉は日付と「今週 あと N 講」だけ */
     // 修了日は学期（春夏秋冬）の終わりに自動で（2026-12-06 ひびき「学習完了日は学期によって区分される。春夏秋冬」「自動に」）
-    const td = reg ? termDates(r) : null, gl = td ? { sc: 'all', due: td.e } : null, gIds = gl ? goalIds(p, gl) : [];
+    const td = reg ? termDates(r) : null, gl = td ? { sc: 'all', due: planEnd(td) } : null, gIds = gl ? goalIds(p, gl) : [];
     const wLeft = gl && tw ? Math.max(1, tw.n - tw.w + 1) : 0;   // ブロックの数と合わせる（今週をふくむ残りの週）
     // 学期の週ごとの計画（2026-12-06 ひびき「学期によってグラフをブロックに」「学期期間により、ブロックはことなる」）：
     // 学期の週の数だけブロック。講は最後の週（期末）の前までに等分、最後のブロックは期末
@@ -5920,7 +5927,7 @@
         ${tb('pro')}
         <p><a class="go ghost" href="${urlOf('academics')}">学部と学科をくわしく見る →</a></p>`; })(),
         calendar: `        <table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
-        <p class="small">年4回（クォーター制）。学期のあいだは休みです。申請した日の学期から、次の学期の終わりまでが1つの学期になります。</p>`
+        <p class="small">年4回（クォーター制）。学期のあいだは休みです。学期は申請した日の学期1つ（秋学期など）。その学期に終わらない科目は、自動で次の学期の終わりまで1回延長されます（学期の終わりに申請しても、期間を気にせず学べるように）。</p>`
       };
       if (sub) {
         h = AB[sub];   // 前へ・次へ はなし（2026-12-06 ひびき「次へ使命　これ要らない」）
@@ -6088,7 +6095,7 @@
         basics: statusSections(['enter', 'stay'], false), leave: statusSections(['leave']), quit: statusSections(['quit', 'out']), disc: statusSections(['disc'], false),
         requirements: `<ul class="strl">${STATUS_ITEMS.filter(x => x[0] === 'grad').map(([, t0, x]) => `<li><b>${t0}</b>：${x}</li>`).join('')}</ul>` + gradRulesHtml(),   // 卒業要件は 学籍 の下（2026-12-06 ひびき「学籍に卒業要件をいれたい」）。古い academics/requirements/ は転送
         calendar: `${mine && (regOf(mine).dates || {})[regOf(mine).term] && (regOf(mine).terms[regOf(mine).term] || []).length ? `<p><button class="go ghost" data-ics="1">📅 今学期をカレンダーに入れる</button></p><p class="small">学期の初日と最終日（学ぶ曜日と時間を決めた人は、毎週の予定も）を、スマホやパソコンのカレンダーに入れるファイルです。</p>` : ''}<table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
-        <p class="small">年4回（クォーター制）。学期のあいだは休みです。申請した日の学期から、次の学期の終わりまでが1つの学期になります。</p>`,
+        <p class="small">年4回（クォーター制）。学期のあいだは休みです。学期は申請した日の学期1つ（秋学期など）。その学期に終わらない科目は、自動で次の学期の終わりまで1回延長されます（学期の終わりに申請しても、期間を気にせず学べるように）。</p>`,
         certificates: `<ul class="strl"><li><b>成績証明書</b>：成績タブのメニュー「印刷」から。PDF にも保存できます。</li><li><b>卒業証明書</b>：卒業すると、卒業タブに印刷のボタンが出ます。</li><li>証明書には、とわな大学がまだ公的な認定を受けていないことを書いています。単位・成績・学位は、とわな大学の正直な学びの記録です。</li></ul>`,
         learning: `<h2 class="group">時間の使い方</h2><ul class="strl"><li>マイページの「わたしの週」で、学ぶ曜日を決めておくと続けやすくなります。授業は週ごとに分かれていて、遅れても受けられます。</li><li>長く1回より、短く何回も。1回20〜30分で区切ると、覚えたことが残りやすくなります。</li></ul>
         <h2 class="group">覚えて、思い出す</h2><ul class="strl"><li>読み返すより、思い出すほうが記憶に残ります（テスト効果）。講のおわりの小テストと「今日の復習」を使ってください。</li><li>まちがえた問題は、数日あけてもう一度。間をあけるほど長く残ります。</li></ul>
@@ -6288,8 +6295,8 @@
     const g = r.goal, dates = (r.dates || {})[r.term];
     if (edit || !g) {
       if (!edit) return `<button class="rndc goalc0" id="goalSet"><span class="ri" aria-hidden="true">🎯</span><span><b>${t('目標と締切日を決める')}</b><span class="small">${t('進み具合をグラフで追って、締切に間に合いそうかがわかります')}</span></span></button>`;
-      const sc = (g && g.sc) || 'all', due = (g && g.due) || (dates && dates.e > today() ? dates.e : shiftDay(today(), 30));
-      const quick = [[t('2週間後'), shiftDay(today(), 14)], [t('1か月後'), shiftDay(today(), 30)]].concat(dates && dates.e > today() ? [[t('学期の終わり'), dates.e]] : []);
+      const pe = dates && dates.e > today() ? planEnd(dates) : null, sc = (g && g.sc) || 'all', due = (g && g.due) || pe || shiftDay(today(), 30);
+      const quick = [[t('2週間後'), shiftDay(today(), 14)], [t('1か月後'), shiftDay(today(), 30)]].concat(pe ? [[t('学期の終わり'), pe]] : []).concat(pe && pe !== dates.e ? [[t('延長の終わり'), dates.e]] : []);
       return `<div class="goalc" id="goalBox"><p class="k">🎯 ${t('わたしの目標')}</p>
         <p class="small">${t('何を')}</p><div class="chipsrow">${['all'].concat(ids).map(id => { const x = id === 'all' ? null : infoOf(p, id); return `<button class="fchip ${sc === id ? 'on' : ''}" data-gsc="${esc(id)}">${id === 'all' ? t('今学期の全科目') : esc(x ? x.code : id)}</button>`; }).join('')}</div>
         <p class="small">${t('いつまでに')}</p><div class="chipsrow">${quick.map(([l, v]) => `<button class="fchip ${due === v ? 'on' : ''}" data-gdue="${v}">${l}</button>`).join('')}
@@ -6361,7 +6368,7 @@
         <div class="chipsrow">${CUES.map(c => `<button class="fchip ${plan.cue === c ? 'on' : ''}" data-wcue="${esc(c)}">${t(c)}</button>`).join('')}</div>
         <p class="small">${t('1回')}</p>
         <div class="chipsrow">${[10, 15, 20, 30, 45, 60].map(m => `<button class="fchip ${plan.min === m ? 'on' : ''}" data-wmin="${m}">${t('{0} 分', m)}</button>`).join('')}</div>
-        ${dates ? `<p class="small">${t('学期：{0} → {1}（{2}週）', esc(dShort(dates.s)), esc(dShort(dates.e)), Math.ceil((dayDiff(dates.s, dates.e) + 1) / 7))}</p>` : ''}
+        ${dates ? `<p class="small">${esc(extNote(dates))}</p>` : ''}
         ${plan.days.length ? `<p class="small">${t('この予定で、アプリで週 約{0}分。のこりは読む・聞くなどの自習で。', plan.days.length * plan.min)}</p>` : ''}
       </div></details>`;
   }

@@ -653,7 +653,7 @@ Object.assign(window.LANG_UI.en, { 'ミニテスト': 'Mini-test', '授業': 'Cl
 Object.assign(window.LANG_UI.en, { '冬学期': 'Winter term', '春学期': 'Spring term', '夏学期': 'Summer term', '秋学期': 'Fall term' });
 Object.assign(window.LANG_UI.en, { '知識マップ': 'Knowledge map', 'わたし': 'Me', '{0} 科目 · {1} 講': '{0} courses · {1} lectures', '{0} 講に出てくる': 'in {0} lectures', '授業を開く': 'Open the class', '授業に合格すると、ここに知識が広がります。': 'Pass a class and your knowledge grows here.' });
 // 季節の学期（2026-12-06）
-Object.assign(window.LANG_UI.en, { '冬': 'Winter', '春': 'Spring', '夏': 'Summer', '秋': 'Fall', '{0}〜{1}学期': '{0}–{1} term', '第{0}週 / {1}': 'Week {0} / {1}', '学期：{0} → {1}（{2}週）': 'Term: {0} → {1} ({2} weeks)' });
+Object.assign(window.LANG_UI.en, { '冬': 'Winter', '春': 'Spring', '夏': 'Summer', '秋': 'Fall', '{0}〜{1}学期': '{0}–{1} term', '{0}学期': '{0} term', '延長中': 'extended', '延長の終わり': 'End of extension', '{0}：{1} → {2}。終わらない科目は、自動で{3}の終わり（{4}）まで延長': '{0}: {1} → {2}. Unfinished courses extend automatically to the end of the {3} ({4})', '第{0}週 / {1}': 'Week {0} / {1}', '学期：{0} → {1}（{2}週）': 'Term: {0} → {1} ({2} weeks)' });
 Object.assign(window.LANG_UI.en, { '今週 第{0}講まで（あと {1}）': 'This week: to Lecture {0} ({1} to go)' });
 Object.assign(window.LANG_UI.en, { '科目をさがす': 'Search courses', '見つかりません': 'No courses found' });
 // 「受講申請」→「科目選択」（2026-12-06 ひびき「科目選択にしよ」）
