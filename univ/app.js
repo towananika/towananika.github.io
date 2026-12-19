@@ -208,7 +208,7 @@
           ['susp', 'dis', 'placeBlock'].forEach(f => { if ((v[f] || '') > (a[f] || '')) a[f] = v[f]; }); if (v.past && !a.past) a.past = v.past; S.integ[k] = a; }); }
         try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* なし */ }
         // 変わった時だけ、いまのページを描き直す（課・テストの途中は描き直さない）
-        if (!R && !frozen && (stab(S) !== before || sideCh)) { Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); }); route(); }
+        if (!R && !frozen && (stab(S) !== before || sideCh)) { Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); }); edPreMark(); route(); }
       }
       return S;
     }
@@ -1228,12 +1228,32 @@
       Object.values(PACKS).forEach(pk => { delete pk._sj; });
     });
   }
+  /* 新しい版を先に学ぶ（2026-12-19 ひびき「教養学入門の勉強をしている。学習経験を向上してほしい」→ カード「新しい版に切りかえる」）。
+     申請した月の版のまま終えるのが基本。そのうえで、用意ずみの新しい版（data/ed/<科目>-YYYY-MM.js。まだその月でなくても）を、本人が科目のページで選べる。
+     r.pre[科目] = 選ぶ前の版（もどす時に使う）、r.eds[科目] = 選んだ版。この端末の localStorage towana-pre に写し、load.js がその版までのファイルを読む。
+     講は同じ id なので、合格した講・点・単位はそのまま。もどすと前の版の問いにもどる */
+  const edFiles = id => { const tp = document.getElementById('tw-js'); if (!tp || !id) return []; const re = new RegExp('^data/ed/' + id + '(?:-[a-z]+)?-(\\d{4}-\\d{2})\\.js(?:\\?|$)'); return [...tp.content.querySelectorAll('script')].map(x => (re.exec(x.getAttribute('src') || '') || [])[1]).filter(Boolean); };
+  const edNewest = id => edFiles(id).sort().pop() || '';
+  const preMap = () => { const m = {}; Object.values(S.reg || {}).forEach(r => Object.keys((r && r.pre) || {}).forEach(id => { if (r.eds && r.eds[id]) m[id] = r.eds[id]; })); return m; };
+  function edPreMark() {   // towana-pre を記録に合わせる。選んだ版のファイルをまだ読んでいない（ほかの端末で選んだ）時は、1回だけ読みなおす
+    const m = preMap(), js = JSON.stringify(m); let was = '{}';
+    try { was = localStorage.getItem('towana-pre') || '{}'; if (js !== was) localStorage.setItem('towana-pre', js); } catch (_) { return; }
+    const lack = Object.entries(m).some(([id, e]) => Object.values(PACKS).some(pk => (pk.levels || []).some(l => (l.subjects || []).some(sj => sj && sj.id === id && sj.units && edOf(sj) < e))));
+    let tried = ''; try { tried = sessionStorage.getItem('towana-pre-rl') || ''; } catch (_) { tried = js; }
+    if (lack && tried !== js) { try { sessionStorage.setItem('towana-pre-rl', js); } catch (_) { return; } location.reload(); }
+  }
+  function edPreSet(p, id, on) {   // 新しい版にする（on）／前の版にもどす。読みなおして、その版のファイルを読む
+    const r = regOf(p); r.eds = r.eds || {}; r.pre = r.pre || {};
+    if (on) { const nw = edNewest(id); if (!nw) return; if (!r.pre[id]) r.pre[id] = r.eds[id] || ED0; r.eds[id] = nw; }
+    else if (r.pre[id]) { r.eds[id] = r.pre[id]; delete r.pre[id]; }
+    regTouch(r); save(); edPreMark(); location.reload();
+  }
   /* まだ出ていない版（sj.ed が今月より先。例：12月に入れた2027年1月版）は、科目を申請していない人にも見せない（2026-12-06）。
      起動の時に、その月に出ている版（TW_ED の古い版）に入れかえる。申請した人は、このあと edApply が申請した月の版にそろえる。 */
   function edHideFuture() {
-    const month = today().slice(0, 7);
+    const month = today().slice(0, 7), pm = preMap();
     Object.values(PACKS).forEach(pk => (pk.levels || []).forEach(l => (l.subjects || []).forEach(sj => {
-      if (!sj || !sj.units || sj._ed || edOf(sj) <= month) return;
+      if (!sj || !sj.units || sj._ed || edOf(sj) <= month || pm[sj.id]) return;   // 新しい版を先に選んだ科目は、そのまま（edPreSet）
       const e = edFor(sj, month), old = ((window.TW_ED || {})[sj.id] || {})[e]; if (!old || !old.units) return;
       sj.units = old.units; sj._ed = e; edSjp(sj, old); edGl(sj);
       if (old.ja) Object.assign(window.LA_JA = window.LA_JA || {}, old.ja);
@@ -2669,7 +2689,7 @@
         <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}（${crHours(sj.credits)}）· ${t(CATS[catOf(sj)])}${gen7Of(sj) && pack().id === UNI ? ' · ' + t('教養必修（{0}）', t(gaNm(gen7Of(sj)))) : ''} · ${t('{0}年の科目', yearOf(x.l))}${langDept(pack()) || sj.xl ? ' · ' + t('英語のレベル') + ' ' + esc(x.lv) : ''}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
         <h1 class="syt">${esc(nm(sj))}</h1>
         ${endedBox(p, sj)}
-        <p class="small edl">${esc(edName(edFor(sj, today().slice(0, 7))))}${took && took !== edFor(sj, today().slice(0, 7)) ? ' · ' + t('あなたが受け始めた版：{0}', esc(edName(took))) : ''}</p>
+        <p class="small edl">${esc(edName(edFor(sj, today().slice(0, 7))))}${took && took !== edFor(sj, today().slice(0, 7)) ? ' · ' + ((regOf(p).pre || {})[id] ? t('あなたが学ぶ版：{0}（新しい版を選びました）', esc(edName(took))) : t('あなたが受け始めた版：{0}', esc(edName(took)))) : ''}</p>
         ${nm(sj, 'desc') ? `<p class="sydesc">${esc(nm(sj, 'desc'))}</p>` : ''}
         ${sj.pow ? `<p class="sypow"><b>${uiLang() === 'ja' ? '鍛える力' : 'Skill you build'}</b>${uiLang() === 'ja' ? '：' : ': '}${esc(sj.pow[uiLang() === 'ja' ? 0 : 1])}</p>` : ''}
         <h2 class="group">${t('この科目でできるようになること')}</h2>
@@ -2688,7 +2708,7 @@
         <ul class="syl-l">${us.map(u => `<li><b>${esc(nm(u))}</b>${u.src || u.lines || u.text ? `<br><span class="small">${u.src ? esc(u.src) : t(u.lines ? 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。' : 'とわな大学のオリジナル（AI を使って作成）。')}</span>` : ''}</li>`).join('')}</ul>
         ${sj.tts ? `<p class="small">${t('授業は英語で行います。読み上げはその言語の声です。')}</p>` : ''}
         <h2 class="group">${t('版と改善')}</h2>
-        <p class="small">${t('科目の内容は、月の区切りで直したり新しくしたりします（変えない月もあります）。誤字の直しはいつでも。')} ${t('学習目標と合格基準（80%）はどの版でも同じです。月ごとに変わるのは例・話・データ・説明・問題だけです。')} ${t('あなたが学ぶのは、受講を申請した月の版です。学期の途中で新しい版が出ても、申請した版のまま終えられます。')}</p>
+        <p class="small">${t('科目の内容は、月の区切りで直したり新しくしたりします（変えない月もあります）。誤字の直しはいつでも。')} ${t('学習目標と合格基準（80%）はどの版でも同じです。月ごとに変わるのは例・話・データ・説明・問題だけです。')} ${t('あなたが学ぶのは、受講を申請した月の版です。学期の途中で新しい版が出ても、申請した版のまま終えられます。')} ${t('用意ずみの新しい版があれば、科目のページで選んで先に学べます（いつでももどせます）。')}</p>
       </section>`;
     const fromReg = syllabus.from === 'reg'; syllabus.from = '';
     document.getElementById('back').onclick = fromReg ? () => regScreen() : home;
@@ -4259,6 +4279,9 @@
     const nx = us.find(u => !passed(p.id, u) && unitOpen(u) && !rtW(u)), aud = ((r.audit || {})[r.term] || []).includes(id);
     const gone = goneFor(p, sj) && !hasCr(p, sj);   // 閉講して、もう単位をとれない：講は見返せるが、次の講・はじめの力チェック・期末は出さない
     const inCur = ((r.terms || {})[r.term] || []).includes(id), canAu = (inCur || aud) && !(r.closed || {})[r.term] && !subjectDone(p, sj);   // 単位／単位外はこのページで（2026-12-06 ひびき「科目選択ページでは選択に集中」）
+    edSync(p); const tk = edTook(p, id) || edFor(sj, today().slice(0, 7)), nwEd = edNewest(id), isPre = !!(r.pre || {})[id];   // 新しい版を先に学ぶ（edPreSet、2026-12-19）
+    const edBox = gone || subjectDone(p, sj) || !(inCur || aud) ? '' : isPre ? `<p class="small edpre">✨ ${t('新しい版（{0}）で学んでいます', esc(edName(tk)))} · <button class="linkb" id="edBack">${t('前の版（{0}）にもどす', esc(edName(r.pre[id])))}</button></p>`
+      : nwEd && nwEd > tk ? `<section class="prebox edpre"><h3>✨ ${t('新しい版があります（{0}）', esc(edName(nwEd)))}</h3><p>${t('いまは {0} で学んでいます。新しい版は、問いと解説・例を良くした版です。合格した講と点はそのまま残り、いつでも前の版にもどせます。', esc(edName(tk)))}</p><button class="go ghost" id="edPre">${t('新しい版で学ぶ')}</button></section>` : '';
     app.innerHTML = `<section class="home course">
       <div class="where"><button class="back" id="back">← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('科目のページ')}</b></div>
       <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}${aud && !canAu ? ' · ' + t('単位外') : ''}</p>
@@ -4270,6 +4293,7 @@
       ${sj.cram ? `<a class="go ghost cram" href="${esc(sj.cram)}">📝 ${uiLang() === 'ja' ? '試験前のまとめ・模擬テスト' : 'Exam review and practice test (Japanese)'}</a>` : ''}
       ${preChkOpen(p, sj) && !gone ? `<section class="prebox prechk"><h3>🧭 ${t('はじめの力チェック')}</h3><p>${t('学ぶ前に、いまの力を {0} 問で記録します（約{1}分・成績に入りません）。期末のあと、どれだけ伸びたかが分かります。', finPer(sj) * sj.goals.length, Math.max(3, Math.round(finPer(sj) * sj.goals.length / 2)))}</p><button class="go ghost" id="cPre">${t('はじめる')}</button></section>`
         : gainOf(p, sj) ? gainHtml(gainOf(p, sj)) : preOf(p, sj) ? `<p class="small gainl">${t('はじめの力 {0} 点（{1}）。期末のあと、伸びを見せます。', preOf(p, sj).sc, dLong(preOf(p, sj).d))}</p>` : ''}
+      ${edBox}
       ${cGoals(p, sj)}
       ${exBox(p, sj, ls)}
       <h2 class="group">${t('講')}</h2>
@@ -4284,6 +4308,8 @@
     const $ = k => document.getElementById(k);
     $('back').onclick = home;
     if ($('cNext')) $('cNext').onclick = () => startUnit(nx.id);
+    if ($('edPre')) $('edPre').onclick = () => edPreSet(p, id, true);
+    if ($('edBack')) $('edBack').onclick = () => edPreSet(p, id, false);
     if ($('cPre')) $('cPre').onclick = () => startPre(id);
     if ($('cChk')) $('cChk').onclick = () => startChk(id);
     app.querySelectorAll('.unit').forEach(b => b.onclick = () => startUnit(b.dataset.u));
@@ -6612,6 +6638,7 @@
   // 途中で閉じた課・テストを先に片づけてから、URL のページへ（入学していない時などは海図へ）
   edHideFuture();   // まだ出ていない版は見せない
   Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); });   // 申請した月の版で学ぶ
+  edPreMark();   // 新しい版を先に選んだ科目（ほかの端末で選んだ時は読みなおす）
   c1ToB2();
   unifyDepts();
   liveRecover();

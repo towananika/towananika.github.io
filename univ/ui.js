@@ -571,6 +571,13 @@ Object.assign(window.LANG_UI.en, {
   '科目の内容は、月の区切りで直したり新しくしたりします（変えない月もあります）。誤字の直しはいつでも。': 'Course content is fixed or improved at the turn of each month (some months it does not change). Typos are fixed any time.',
   'あなたが学ぶのは、受講を申請した月の版です。学期の途中で新しい版が出ても、申請した版のまま終えられます。': 'You study the edition of the month you registered for the course. If a new edition comes out during the term, you finish in the edition you registered for.'
 });
+// 新しい版を先に学ぶ（2026-12-19）
+Object.assign(window.LANG_UI.en, {
+  '新しい版（{0}）で学んでいます': 'You are studying the new {0}', '前の版（{0}）にもどす': 'Go back to the {0}', '新しい版があります（{0}）': 'A new edition is ready ({0})',
+  'いまは {0} で学んでいます。新しい版は、問いと解説・例を良くした版です。合格した講と点はそのまま残り、いつでも前の版にもどせます。': 'You are studying the {0}. The new edition has better questions, explanations and examples. Lectures you passed and your scores stay, and you can go back at any time.',
+  '新しい版で学ぶ': 'Study the new edition', 'あなたが学ぶ版：{0}（新しい版を選びました）': 'Your edition: {0} (you chose the new edition)',
+  '用意ずみの新しい版があれば、科目のページで選んで先に学べます（いつでももどせます）。': 'When a new edition is ready, you can choose it early on the course page (and go back at any time).'
+});
 // わたしの伸ばしどころ（2026-12-05）
 Object.assign(window.LANG_UI.en, {
   'わたしの伸ばしどころ': 'Where you can grow',
