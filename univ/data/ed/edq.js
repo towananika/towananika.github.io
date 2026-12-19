@@ -76,4 +76,13 @@
     if (!each(id, ed, u => { const w = (en || {})[u.id]; return w ? Object.assign({}, u, { qs: (u.qs || []).map((q, i) => w[i] ? Object.assign({}, q, { why: w[i] }) : q) }) : u; })) return;
     Object.entries(ja || {}).forEach(([k, wj]) => { if (JA[k] && JA[k].q) JA[k] = Object.assign({}, JA[k], { q: JA[k].q.map((x, i) => wj[i] ? [x[0], x[1], x[2], wj[i]] : x) }); });
   };
+  // 講の本文の終わりに段落を足す（2026-12-19 ひびき「教養学入門のコンテンツを強化」。1講＝約10分の量に足りない本文を、深める段落で足す）：
+  // TW_EDA(科目id, '2027-04', { 講id: 英語の段落 }, { 講id: 日本語の段落 })。前の版の学生には前の本文（snap）
+  // 終わりでなく、本文の中のある文の前に入れる時は [その文の始め, 段落]（英語は前に空白をつける）
+  window.TW_EDA = (id, ed, en, ja) => {
+    const JA = window.LA_JA = window.LA_JA || {};
+    const put = (t, a, sp) => { if (!Array.isArray(a)) return t + sp + a; const i = t.indexOf(a[0]); return i < 0 ? t + sp + a[1] : t.slice(0, i) + a[1] + sp + t.slice(i); };
+    if (!each(id, ed, u => { const a = (en || {})[u.id]; return a && u.text ? Object.assign({}, u, { text: put(u.text, a, ' ') }) : u; })) return;
+    Object.entries(ja || {}).forEach(([k, a]) => { if (JA[k] && JA[k].x && (en || {})[k]) JA[k] = Object.assign({}, JA[k], { x: put(JA[k].x, a, '') }); });
+  };
 })();
