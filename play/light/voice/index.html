@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="光の子の世界：リナ・ハル・セラの声の聞きくらべ。AI音声（Kokoro、Apache 2.0）で作った18の声から、キャラごとに合う3つをえらんだ。">
-<meta name="claude:search" content="Voice comparison page for Hikari no Ko characters Rina (fighter), Haru (warrior), Sera (knight): 18 Japanese AI voices made with Kokoro-82M (Apache-2.0) by blending and pitch-shifting 4 base voices, measured pitch, intonation range, breathiness and ASR clarity, 3 picks per character with 3 realistic lines each; user can pick and save a voice.">
+<meta name="description" content="光の子の世界：リナ・ハル・ユナの声の聞きくらべ。AI音声（Kokoro、Apache 2.0）で作った18の声から、キャラごとに合う3つをえらんだ。">
+<meta name="claude:search" content="Voice comparison page for Hikari no Ko characters Rina (fighter), Haru (warrior), Yuna (knight): 18 Japanese AI voices made with Kokoro-82M (Apache-2.0) by blending and pitch-shifting 4 base voices, measured pitch, intonation range, breathiness and ASR clarity, 3 picks per character with 3 realistic lines each; user can pick and save a voice.">
 <meta name="theme-color" content="#0d0f1f">
 <meta name="robots" content="noindex">
 <title>キャラの声・聞きくらべ | 光の子の世界</title>
@@ -69,13 +69,13 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
 <li>企画書の話し方から、3人の声の設計を決めた（下の表）。</li>
 <li>18の声すべてで同じセリフを読ませ、高さ・抑揚・息・聞きとりを機械で測った（耳の好みでなく、数で合わせる）。</li>
 <li>キャラごとに設計に近い順に点をつけ、上から3つ。3人で同じ声を使わないようにした。</li>
-<li>話す速さはキャラごとに変えた（リナは速め、大事な1行だけゆっくり。ハルはゆっくり。セラは少しゆっくり）。</li>
+<li>話す速さはキャラごとに変えた（リナは速め、大事な1行だけゆっくり。ハルはゆっくり。ユナは少しゆっくり）。</li>
 </ol>
 <div class="scroll"><table>
 <tr><th>キャラ</th><th>声の設計</th><th>点のつけ方（ねらい）</th></tr>
 <tr><td>リナ</td><td>少し低めで息の多い声。早口、大事なことはゆっくり</td><td>高さ 240Hz 近く・抑揚 110 以上・息が多い</td></tr>
 <tr><td>ハル</td><td>少し高めでやわらかい。返事の前に間がある</td><td>高さ 295Hz 近く・抑揚 115 近く・息が多め</td></tr>
-<tr><td>セラ</td><td>落ち着いた中くらいの高さ。息が少なく、はっきり</td><td>高さ 250Hz 近く・抑揚 100 近く・息が少ない</td></tr>
+<tr><td>ユナ</td><td>落ち着いた中くらいの高さ。息が少なく、はっきり</td><td>高さ 250Hz 近く・抑揚 100 近く・息が少ない</td></tr>
 </table></div>
 <p class="small">どの組み合わせも聞きとり 95% 以上。気に入った声は「この声にする」で、この端末に残ります（いまはこのページだけで使う記録）。</p>
 
@@ -90,17 +90,17 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
 <h2 id="ail">AIL</h2>
 <pre>ail@0.4 doc:play/light/voice asof:2026-12-20
 claim: voices = 18 (4 base + 6 blends 50/50 + 8 pitch ±2st) | src: Kokoro-82M Apache-2.0 | conf: high
-claim: pick rina=B(v02) haru=C+D(v10) sera=A↓(v11), 3 each, no overlap | src: score on f0/range/breath/ASR vs voice design | conf: med
+claim: pick rina=B(v02) haru=C+D(v10) yuna=A↓(v11), 3 each, no overlap | src: score on f0/range/breath/ASR vs voice design | conf: med
 claim: clarity all picks ≥95% (kana match, faster-whisper small) | src: measured 2026-12-20 | conf: high
 claim: AI voice = draft only; production = human VA, no imitation of real voices | src: plan #voice (user 2026-12-20) | conf: high</pre>
 </div>
 <script>
 const VOICES=[{"id": "v01", "lab": "A", "kind": "もとの声", "src": "jf_alpha", "f0": 284, "rng": 120, "br": 19, "cl": 100}, {"id": "v02", "lab": "B", "kind": "もとの声", "src": "jf_gongitsune", "f0": 243, "rng": 111, "br": 30, "cl": 98}, {"id": "v03", "lab": "C", "kind": "もとの声", "src": "jf_nezumi", "f0": 252, "rng": 82, "br": 37, "cl": 100}, {"id": "v04", "lab": "D", "kind": "もとの声", "src": "jf_tebukuro", "f0": 347, "rng": 154, "br": 35, "cl": 100}, {"id": "v05", "lab": "A+B", "kind": "2つの声をまぜた", "src": "jf_alpha+jf_gongitsune", "f0": 252, "rng": 113, "br": 26, "cl": 100}, {"id": "v06", "lab": "A+C", "kind": "2つの声をまぜた", "src": "jf_alpha+jf_nezumi", "f0": 250, "rng": 105, "br": 30, "cl": 100}, {"id": "v07", "lab": "A+D", "kind": "2つの声をまぜた", "src": "jf_alpha+jf_tebukuro", "f0": 303, "rng": 132, "br": 30, "cl": 100}, {"id": "v08", "lab": "B+C", "kind": "2つの声をまぜた", "src": "jf_gongitsune+jf_nezumi", "f0": 248, "rng": 99, "br": 32, "cl": 100}, {"id": "v09", "lab": "B+D", "kind": "2つの声をまぜた", "src": "jf_gongitsune+jf_tebukuro", "f0": 297, "rng": 137, "br": 32, "cl": 100}, {"id": "v10", "lab": "C+D", "kind": "2つの声をまぜた", "src": "jf_nezumi+jf_tebukuro", "f0": 302, "rng": 124, "br": 38, "cl": 100}, {"id": "v11", "lab": "A↓", "kind": "高さを2半音下げた", "src": "jf_alpha@-2", "f0": 253, "rng": 106, "br": 14, "cl": 100}, {"id": "v12", "lab": "A↑", "kind": "高さを2半音上げた", "src": "jf_alpha@+2", "f0": 317, "rng": 135, "br": 18, "cl": 95}, {"id": "v13", "lab": "B↓", "kind": "高さを2半音下げた", "src": "jf_gongitsune@-2", "f0": 214, "rng": 99, "br": 26, "cl": 100}, {"id": "v14", "lab": "B↑", "kind": "高さを2半音上げた", "src": "jf_gongitsune@+2", "f0": 269, "rng": 126, "br": 25, "cl": 100}, {"id": "v15", "lab": "C↓", "kind": "高さを2半音下げた", "src": "jf_nezumi@-2", "f0": 224, "rng": 71, "br": 32, "cl": 95}, {"id": "v16", "lab": "C↑", "kind": "高さを2半音上げた", "src": "jf_nezumi@+2", "f0": 284, "rng": 87, "br": 33, "cl": 100}, {"id": "v17", "lab": "D↓", "kind": "高さを2半音下げた", "src": "jf_tebukuro@-2", "f0": 313, "rng": 139, "br": 26, "cl": 97}, {"id": "v18", "lab": "D↑", "kind": "高さを2半音上げた", "src": "jf_tebukuro@+2", "f0": 390, "rng": 174, "br": 41, "cl": 97}];
-const CHARS={"rina": {"speed": [1.1, 1.1, 0.95], "lines": ["え、もう始まってる？ ごめん、走ってきた。", "さっきのは言いすぎた。……ごめん。", "大丈夫。ロープはわたしが持ってるから、手をのばして。"], "voices": [{"id": "v02", "cl": 98}, {"id": "v08", "cl": 99}, {"id": "v03", "cl": 99}]}, "haru": {"speed": [0.9, 0.88, 0.92], "lines": ["うん……いいと思う。みんながそれでいいなら。", "あのね。ほんとは、ちょっとだけ怖かった。", "待って。わたしも、言いたいことがある。"], "voices": [{"id": "v10", "cl": 99}, {"id": "v09", "cl": 99}, {"id": "v07", "cl": 97}]}, "sera": {"speed": [0.95, 0.95, 0.92], "lines": ["おはようございます。今日の集合は、川の北側でしたよね。", "家のことは、わたしが自分で話します。みんなは悪くないから。", "お父さま。わたしは、この計画には反対です。"], "voices": [{"id": "v11", "cl": 96}, {"id": "v06", "cl": 99}, {"id": "v05", "cl": 99}]}};
+const CHARS={"rina": {"speed": [1.1, 1.1, 0.95], "lines": ["え、もう始まってる？ ごめん、走ってきた。", "さっきのは言いすぎた。……ごめん。", "大丈夫。ロープはわたしが持ってるから、手をのばして。"], "voices": [{"id": "v02", "cl": 98}, {"id": "v08", "cl": 99}, {"id": "v03", "cl": 99}]}, "haru": {"speed": [0.9, 0.88, 0.92], "lines": ["うん……いいと思う。みんながそれでいいなら。", "あのね。ほんとは、ちょっとだけ怖かった。", "待って。わたしも、言いたいことがある。"], "voices": [{"id": "v10", "cl": 99}, {"id": "v09", "cl": 99}, {"id": "v07", "cl": 97}]}, "yuna": {"speed": [0.95, 0.95, 0.92], "lines": ["おはようございます。今日の集合は、川の北側でしたよね。", "家のことは、わたしが自分で話します。みんなは悪くないから。", "お父さま。わたしは、この計画には反対です。"], "voices": [{"id": "v11", "cl": 96}, {"id": "v06", "cl": 99}, {"id": "v05", "cl": 99}]}};
 const INFO={
  rina:{name:'リナ',role:'ファイター',img:'../plan/akari-chara.jpg',talk:'思ったことをすぐ口に出す。短く言い切る。あとで言いすぎたと気づく',design:'少し低めで息の多い声。早口、大事なことはゆっくり'},
  haru:{name:'ハル',role:'ウォーリア',img:'../../../triathlon/assets/characters/portraits-20261101/warrior.png',talk:'返事が少し遅れる。まず相手に合わせて、本音はあとから小さく言う',design:'少し高めでやわらかい声。ゆっくり、返事の前に間がある'},
- sera:{name:'セラ',role:'ナイト',img:'../../../triathlon/assets/characters/knight-20261031.png',talk:'家ではていねい語。仲間の前では少しずつくずれていく',design:'落ち着いた中くらいの高さ。息が少なく、はっきり'}
+ yuna:{name:'ユナ',role:'ナイト',img:'../../../triathlon/assets/characters/knight-20261031.png',talk:'家ではていねい語。仲間の前では少しずつくずれていく',design:'落ち着いた中くらいの高さ。息が少なく、はっきり'}
 };
 const KEY='play-light-voice-v1';
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
