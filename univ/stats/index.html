@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ブランドへの階段 · 現来大学</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../policy.css">
+<!-- オーナーだけが見る数字のページ（2026-12-20 ひびき「世界一のブランド価値を持つものを作ってみたい」→ 道は現来大学）。
+     学生のメニューには出さない。数字は hibiki-sync の /towana/stats（名前・メールなしの人数だけ。hibiki/worker/towana-stats.js）。
+     階段の決まりは Claude Doc「世界一のブランドへの道」。いまの段は自動では決めず、2段目（自分以外の10人が4週つづける）だけ数字で見る。 -->
+<style>
+.doc .steps { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 8px; }
+.steps li { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--card); display: grid; grid-template-columns: 34px 1fr; gap: 10px; align-items: start; }
+.steps li .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--sea-soft); color: var(--sea); }
+.steps li.done .n { background: var(--ok-soft); color: var(--ok); }
+.steps li.now { border-color: var(--lamp); box-shadow: 0 0 0 2px var(--lamp-soft); }
+.steps li b { display: block; }
+.steps li small { color: var(--muted); }
+.bar { height: 10px; border-radius: 5px; background: var(--line); overflow: hidden; margin: 6px 0 2px; }
+.bar i { display: block; height: 100%; background: var(--ok); width: 0; }
+.nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 12px 0; }
+.nums div { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--card); }
+.nums div b { font-size: 24px; display: block; }
+.nums div small { color: var(--muted); }
+button { font: inherit; padding: 10px 16px; border-radius: 10px; border: 1px solid var(--sea); background: var(--sea); color: #fff; cursor: pointer; }
+#msg { color: var(--muted); }
+</style>
+<script type="module" src="/triathlon/login/auth.js?v=0.29"></script>
+</head>
+<body>
+<main class="doc">
+  <p class="crest"><img src="../logo.svg" alt="">現来大学 · オーナーだけ</p>
+  <h1>ブランドへの階段</h1>
+  <p class="meta" id="asof">世界一のブランドへ、外の数字で一段ずつ</p>
+
+  <p id="msg">読みこみ中…</p>
+  <p id="login" hidden><button type="button" onclick="triLogin()">Google でログイン</button></p>
+
+  <div class="nums" id="nums" hidden></div>
+
+  <ol class="steps" id="steps">
+    <li class="done"><span class="n">1</span><div><b>自分が毎日使う</b><small>2026-12-02 から使いつづけている</small></div></li>
+    <li class="now"><span class="n">2</span><div><b>自分以外の10人が4週つづける</b><div class="bar"><i id="bar2"></i></div><small id="s2">—</small></div></li>
+    <li><span class="n">3</span><div><b>1,000人・名前で探して来る人がいる</b><small>名前での検索・人にすすめたい度合い</small></div></li>
+    <li><span class="n">4</span><div><b>お金を払っても使う人がいる</b><small>ここで初めて「もうけ」が0でなくなる</small></div></li>
+    <li><span class="n">5</span><div><b>小さな分野で1位</b><small>利用者数・続く割合・すすめたい度合いでくらべる</small></div></li>
+    <li><span class="n">6</span><div><b>分野を広げる</b><small>学び → 仕事・暮らし・遊び。世界のランキングへの道</small></div></li>
+  </ol>
+  <p><small>数字は名前・メールなし。ログインして記録を保存した日だけを数える（くわしくは <a href="../privacy/">Privacy Policy</a>）。「4週つづいた」＝はじめての日から28日以上あとにも記録を保存した人。</small></p>
+</main>
+<script>
+const W = 'https://hibiki-sync.jaykim-can.workers.dev/towana/stats';
+const $ = (id) => document.getElementById(id);
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+async function load(u) {
+  if (!u) { $('msg').textContent = 'オーナーのアカウントでログインすると数字が出ます。'; $('login').hidden = false; return; }
+  $('login').hidden = true; $('msg').textContent = '読みこみ中…';
+  try {
+    const tk = await window.triToken();
+    const r = await fetch(W, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: '{}' });
+    const j = await r.json();
+    if (j.error === 'forbidden') { $('msg').textContent = 'このページはオーナーだけが見られます。'; return; }
+    if (!r.ok || j.error) throw new Error(j.error || r.status);
+    const o = j.others, goal = 10;
+    $('msg').textContent = '';
+    $('asof').textContent = new Date(j.asOf).toLocaleDateString('ja-JP') + ' の数字（自分以外）';
+    $('nums').hidden = false;
+    $('nums').innerHTML = [
+      [o.learners, '記録を保存した人'],
+      [o.active7, '最近7日に来た人'],
+      [o.kept28 + ' / ' + o.cohort28, '4週つづいた人 / 判定できる人'],
+      [pct(o.kept28, o.cohort28), '4週つづく割合']
+    ].map(([v, t]) => `<div><b>${v}</b><small>${t}</small></div>`).join('');
+    $('bar2').style.width = Math.min(100, o.kept28 / goal * 100) + '%';
+    $('s2').textContent = `いま ${o.kept28} 人 / 10 人` + (o.kept28 >= goal ? '（達成！次は3段目）' : `（あと ${goal - o.kept28} 人）`);
+  } catch (e) { $('msg').textContent = '数字を読めませんでした（' + e.message + '）。少しあとでもう一度。'; }
+}
+document.addEventListener('tri-user', (e) => load(e.detail));
+setTimeout(() => { if (!window.TRI_USER) load(null); }, 2500);
+</script>
+</body>
+</html>
