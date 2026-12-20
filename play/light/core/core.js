@@ -5,6 +5,9 @@
 //   予告＝ボスの大技だけ（地面の円＝強打、⏳＝ためる）。3色のスキルを続けて使うと白（ためるを止められるのは白だけ）。
 // 前の版（顔を押して予告に答える）は v1/ に残してある。数字の決め方は play/tools/core-sim.js。
 // 決まり：開けた場所・隠れない・相手はしずめる（倒さない）・負けても何も失わない。
+// 2026-12-20 ひびき「オートチェスで戦略的な移動、判断などできればいいな」→ 並び（3×3の盤）を足した。
+//   戦いの前と、ボスの波の前に、3人を盤に置く。列（前・中・後ろ）で届く・ねらわれるが変わり、段（上・中・下）の散らし方で強打に入る人数が変わる。
+//   3人はその並びのまま進む（いちばん前の列の子が届くまで）。代わりに「ココの玉で強打の構えを止める」をやめた（強打の答えは並びかユナの盾）。
 (function (root) {
   'use strict';
   // 野原は横 x（右へ進む）・たて y 0〜20。1u ≒ 歩幅くらい
@@ -19,7 +22,7 @@
     { id: 'mio', name: 'ミオ', c: 1, weapon: '弓', range: 30, dps: 5, hp: 100,
       ex: { name: 'ねらい撃ち', cost: 3, aim: 'foe', em: '🏹', what: '遠くの相手1人にいちばん大きく効く' } },
     { id: 'coco', name: 'ココ', c: 1, weapon: '投げる', range: 20, dps: 4, hp: 110,
-      ex: { name: 'まぶしい玉', cost: 2, aim: 'area', r: 9, em: '✳️', what: '円の中の相手を3秒止める（強打の構えも止まる）' } },
+      ex: { name: 'まぶしい玉', cost: 2, aim: 'area', r: 9, em: '✳️', what: '円の中の相手を3秒止める' } },
     { id: 'sora', name: 'ソラ', c: 2, weapon: '鈴の杖', range: 22, dps: 3, hp: 110,
       ex: { name: 'やすらぎの鈴', cost: 2, aim: 'area', r: 14, em: '🔔', what: '円の中の仲間を回復' } }
   ];
@@ -30,6 +33,8 @@
     { id: 'hie', name: 'ひとりの冷えの影', c: 2, week: 3, place: '夜の屋上', say: 'ひとりで閉じこもる人から、こぼれた影', hp: 900, atk: 0.97, slamEvery: 9, small: 3 },
     { id: 'mado', name: '窓の影', c: 3, week: 4, place: '学校の中庭', say: '影が集まった、眠り灯のかけら', hp: 960, atk: 0.93, slamEvery: 9, small: 4, boss: true }
   ];
+  // 盤：列 col 0＝前・1＝中・2＝後ろ（前から何u下がるか）、段 row 0＝上・1＝中・2＝下（野原のたて y）
+  const COLX = [0, -7, -14], ROWY = [3, 10, 17];
   const P = {
     dt: 0.05, limit: 180,
     cost0: 3, costMax: 10, costRate: 0.55, // 1秒に0.55（約1.8秒で1つ）
@@ -49,21 +54,54 @@
   function say(b, k, x) { b.en = (b.en || 0) + 1; b.ev.push(Object.assign({ k, t: b.t, i: b.en }, x || {})); if (b.ev.length > 60) b.ev.shift(); }
   const d2 = (a, x, y) => Math.hypot(a.x - x, (a.y - y) * 1.2);
 
-  function newBattle(foeId, teamIds, seed) {
+  // はじめの並び（何も置かないとき）：届く距離の短い順に前から、みんな中の段（＝固まる。強打に全員入る）
+  function autoPlace(teamIds) {
+    const order = teamIds.map((id, i) => ({ i, r: (ALLIES.find((x) => x.id === id) || {}).range || 0 })).sort((p, q) => p.r - q.r);
+    const out = []; order.forEach((o, k) => { out[o.i] = { col: Math.min(2, k), row: 1 }; });
+    return out;
+  }
+  function okPlace(pl, n) {
+    if (!Array.isArray(pl) || pl.length < n) return false;
+    const seen = new Set();
+    for (let i = 0; i < n; i++) { const q = pl[i]; if (!q || !(q.col >= 0 && q.col <= 2 && q.row >= 0 && q.row <= 2)) return false; const k = (q.col | 0) * 3 + (q.row | 0); if (seen.has(k)) return false; seen.add(k); }
+    return true;
+  }
+  function setPlace(b, pl) {
+    if (!okPlace(pl, b.team.length)) pl = autoPlace(b.team.map((a) => a.id));
+    b.team.forEach((a, i) => { a.col = pl[i].col | 0; a.row = pl[i].row | 0; a.x = b.ax + COLX[a.col]; a.y = ROWY[a.row]; });
+  }
+  function newBattle(foeId, teamIds, seed, place) {
     const f = FOES.find((x) => x.id === foeId) || FOES[0];
-    const ys = [6, 10, 14];
-    const team = teamIds.slice(0, 3).map((id, i) => {
+    const team = teamIds.slice(0, 3).map((id) => {
       const a = ALLIES.find((x) => x.id === id);
-      return { id: a.id, name: a.name, c: a.c, x: 10 - a.range * 0.15, y: ys[i], hp: a.hp, max: a.hp, range: a.range, dps: a.dps, ex: a.ex, guard: 0, flash: 0 };
+      return { id: a.id, name: a.name, c: a.c, x: 0, y: 10, col: 0, row: 1, hp: a.hp, max: a.hp, range: a.range, dps: a.dps, ex: a.ex, guard: 0, flash: 0 };
     });
     const b = {
-      v: 2, t: 0, def: f, foeId: f.id, team, foes: [], wave: 0, cost: P.cost0,
+      v: 3, t: 0, def: f, foeId: f.id, team, foes: [], wave: 0, cost: P.cost0, ax: 14, phase: null,
       chain: [], whiteT: 0, slamNext: 0, gatherNext: -1,
       st: { ex: 0, white: 0, broke: 0, slams: 0, slamOK: 0, gathers: 0 },
       ev: [], over: null, seed: (seed >>> 0) || 1, r: null, fx: [], pops: []
     };
+    setPlace(b, place);
     nextWave(b);
     return b;
+  }
+  // 並びの見立て（画面の助言用）：強打の円にいちばん多く入る人数、前の列が戦う間合いで届かない子
+  function placeInfo(teamIds, pl) {
+    const m = teamIds.map((id, i) => ({ id, a: ALLIES.find((x) => x.id === id), x: COLX[pl[i].col], y: ROWY[pl[i].row], col: pl[i].col }));
+    let slamMax = 0;
+    for (const p of m) slamMax = Math.max(slamMax, m.filter((q) => d2(q, p.x, p.y) <= P.slamR).length);
+    const fc = Math.min(...m.map((q) => q.col)), stop = Math.min(...m.filter((q) => q.col === fc).map((q) => q.a.range));
+    const noReach = m.filter((q) => q.a.range < stop + (COLX[fc] - q.x)).map((q) => q.id);
+    const front = m.filter((q) => q.col === fc).map((q) => q.id);
+    return { slamMax, noReach, front };
+  }
+  // ボスの波の前の並べ直し（b.phase==='place' のあいだ時間は止まる）
+  function place(b, pl) {
+    if (b.phase !== 'place') return false;
+    setPlace(b, pl);
+    b.phase = null; nextWave(b);
+    return true;
   }
   function front(b) { const al = alive(b); return al.length ? Math.max(...al.map((a) => a.x)) : 0; }
   function alive(b) { return b.team.filter((a) => a.hp > 0); }
@@ -112,11 +150,10 @@
       tgt = nearestFoe(b, x, y); if (!tgt) { b.cost += k.cost; b.st.ex--; return { ok: false }; }
       x = tgt.x; y = tgt.y;
       hurtFoe(b, tgt, (a.id === 'rina' ? P.rinaHit : P.mioHit) * mul, a.id);
-      if (a.id === 'rina') { a.x = Math.max(a.x, tgt.x - 4); }
     } else if (a.id === 'haru') {
       for (const e of foesAlive(b)) if (d2(e, x, y) <= k.r) hurtFoe(b, e, P.haruHit * mul, a.id);
     } else if (a.id === 'coco') {
-      for (const e of foesAlive(b)) if (d2(e, x, y) <= k.r) { hurtFoe(b, e, P.cocoHit * mul, a.id); e.stun = Math.max(e.stun, P.stunT); if (e.wind && e.wind.k === 'slam') { e.wind = null; b.st.slamOK++; say(b, 'stopSlam'); } }
+      for (const e of foesAlive(b)) if (d2(e, x, y) <= k.r) { hurtFoe(b, e, P.cocoHit * mul, a.id); e.stun = Math.max(e.stun, P.stunT); }
     } else if (a.id === 'yuna') {
       for (const m of alive(b)) if (d2(m, x, y) <= k.r) m.guard = P.guardT;
     } else if (a.id === 'sora') {
@@ -140,21 +177,23 @@
   function chainState(b) { return b.chain.filter((q) => b.t - q.t <= P.chainT).map((q) => q.c); }
 
   function step(b, dt) {
-    if (b.over) return;
+    if (b.over || b.phase) return;
     dt = dt || P.dt;
     b.t += dt;
     b.cost = Math.min(P.costMax, b.cost + P.costRate * dt);
     if (b.whiteT > 0) b.whiteT = Math.max(0, b.whiteT - dt);
     const al = alive(b), fa = foesAlive(b);
-    // 仲間：近い相手に向かって進み、届けば自動で攻める
+    // 仲間：並びのまま進む。いちばん前の列の子がみな相手に届いたら止まり、届く子はみな自動で攻める
+    const near = (a) => { let tg = null, bd = 1e9; for (const e of fa) { const d = Math.abs(e.x - a.x); if (d < bd) { bd = d; tg = e; } } return tg; };
+    const fc = al.length ? Math.min(...al.map((a) => a.col)) : 0;
+    const go = !fa.length || al.some((a) => a.col === fc && !(near(a) && near(a).x - a.x <= a.range));
+    if (go) b.ax += P.allySpeed * dt;
     for (const a of al) {
       if (a.guard > 0) a.guard = Math.max(0, a.guard - dt);
       if (a.flash > 0) a.flash -= dt;
-      let tg = null, bd = 1e9;
-      for (const e of fa) { const d = Math.abs(e.x - a.x); if (d < bd) { bd = d; tg = e; } }
-      if (!tg) { a.x += P.allySpeed * dt; a.mv = true; a.tg = null; continue; }
-      if (tg.x - a.x > a.range) { a.x += P.allySpeed * dt; a.mv = true; a.tg = null; }
-      else { a.mv = false; a.tg = tg; hurtFoe(b, tg, a.dps * dt * (b.whiteT > 0 ? P.whiteMul : 1)); }
+      a.x = b.ax + COLX[a.col]; a.mv = go;
+      const tg = near(a);
+      if (tg && tg.x - a.x <= a.range) { a.tg = tg; hurtFoe(b, tg, a.dps * dt * (b.whiteT > 0 ? P.whiteMul : 1)); } else a.tg = null;
     }
     if (b.over) return;
     // 相手
@@ -173,7 +212,7 @@
     if (bo && !b.over) {
       if (b.gatherNext < 0 && bo.hp / bo.max <= P.gatherAt) b.gatherNext = b.t;
       if (bo.wind) {
-        if (bo.stun <= 0 || bo.wind.k === 'gather') bo.wind.left -= dt;
+        bo.wind.left -= dt;
         if (bo.wind.left <= 0) {
           const w = bo.wind; bo.wind = null;
           if (w.k === 'slam') {
@@ -194,7 +233,7 @@
         }
       }
     }
-    if (!foesAlive(b).length && b.wave < 3) nextWave(b);
+    if (!foesAlive(b).length && b.wave < 3) { if (b.wave === 2) { b.phase = 'place'; say(b, 'place'); } else nextWave(b); }
     if (b.t >= P.limit && !b.over) { b.over = 'lose'; say(b, 'time'); }
   }
   function result(b) {
@@ -202,6 +241,6 @@
     return { win: b.over === 'win', time: Math.round(b.t), ex: s.ex, white: s.white, broke: s.broke, gathers: s.gathers, slams: s.slams, slamOK: s.slamOK };
   }
 
-  const api = { ALLIES, FOES, P, rng, newBattle, step, ex, canEx, white, chainState, hasRGB, result, boss, alive, foesAlive, nearestFoe, front, d2 };
+  const api = { ALLIES, FOES, P, COLX, ROWY, autoPlace, okPlace, place, placeInfo, rng, newBattle, step, ex, canEx, white, chainState, hasRGB, result, boss, alive, foesAlive, nearestFoe, front, d2 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LightCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);
