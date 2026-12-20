@@ -8,7 +8,7 @@
   const ID = 'las320';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 320', title: '生命倫理学', titleT: 'Introduction to Bioethics', credits: 3, cat: 'gen', area: 'humanities', fac: 'hum', ga: 'eth' }; (la.levels.find(l => l.id === 'S5') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on standard introductions to bioethics and widely reported cases. Numbers are rounded; laws change, so check current rules.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on standard introductions to bioethics and widely reported cases. Numbers are rounded; laws change, so check current rules.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

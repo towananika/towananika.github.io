@@ -1,14 +1,14 @@
 /* ECO 310 中級マクロ経済学（2026-12-05 ひびき「…高級マクロ経済を追加して。ひびきページのお勉強ページに有るものをつぐの」）。
    教養学科・経済の系統、3年秋学期の専攻選択。ひびきの勉強ページの「上級マクロ経済論」（hibiki/study/notes/macro0・macro8〜15）を引き継ぐ。
-   とわなは入門〜中級だけ（「応用は扱わない」）。中身は米国の大学の Intermediate Macroeconomics と同じなので、名前は「中級マクロ経済学」。
+   現来は入門〜中級だけ（「応用は扱わない」）。中身は米国の大学の Intermediate Macroeconomics と同じなので、名前は「中級マクロ経済学」。
    0講（土台）を2講に、8講の消費を3講に、10講の労働を2講に、15講の成長を2講に分けて14講：選ぶことと限界 → 経済全体の道具 → 消費の平準化 → 利子と恒常所得 →
    リカードの等価定理と借入制約 → 投資 → 労働供給 → 労働需要と失業 → お金と中央銀行 → 貨幣の中立性 → 景気循環 → 価格の硬直性 → ソロー・モデル → 収束と内生的成長。
-   とわなの形：1行の答え（LA_FMT.b）→ 説明 → まとめ（s）。学習目標4つ、80点で合格。本文はオリジナル（AI と一緒に書いた）。depts.js より前に読む。 */
+   現来の形：1行の答え（LA_FMT.b）→ 説明 → まとめ（s）。学習目標4つ、80点で合格。本文はオリジナル（AI と一緒に書いた）。depts.js より前に読む。 */
 (() => {
   const la = (window.LANG_PACKS || {}).la; if (!la || !la.levels) return;
   const lv = la.levels.find(l => l.id === 'S5') || la.levels[4]; if (!lv) return;
   if (lv.subjects.some(x => x.id === 'eco310')) return;
-  const SRC = 'Original text written for Towana University (AI-assisted), based on widely taught ideas in intermediate macroeconomics and the economists named in the text. Checked 2026-12-05.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on widely taught ideas in intermediate macroeconomics and the economists named in the text. Checked 2026-12-05.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const units = [
     U('lmq1', '選ぶことと「あと1つ」', 'Choices and the margin', '⚖️', 'Why do economists keep asking what happens if you add just one more?',

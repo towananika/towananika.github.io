@@ -2,12 +2,12 @@
    教養学科・経済の系統、2年春学期の専攻選択。ひびきの勉強ページ（hibiki/study/digital.html の15章と notes/ch7〜15）を引き継ぐ。
    15章を14講に（ロックインとネットワーク効果を1講に）：特徴 → ロックインとネットワーク効果 → 信頼 → 値段 → プラットフォーム → AI → ブロックチェーン →
    ゲーム → メディア → 共有経済 → 移動 → 豊かさを測る → 仕事の未来 → 格差。
-   とわなの形：1行の答え（LA_FMT.b）→ 説明 → まとめ（s）。学習目標4つ、80点で合格。本文はオリジナル（AI と一緒に書いた）。数字は丸めてある。depts.js より前に読む。 */
+   現来の形：1行の答え（LA_FMT.b）→ 説明 → まとめ（s）。学習目標4つ、80点で合格。本文はオリジナル（AI と一緒に書いた）。数字は丸めてある。depts.js より前に読む。 */
 (() => {
   const la = (window.LANG_PACKS || {}).la; if (!la || !la.levels) return;
   const lv = la.levels.find(l => l.id === 'S4') || la.levels[3]; if (!lv) return;
   if (lv.subjects.some(x => x.id === 'eco220')) return;
-  const SRC = 'Original text written for Towana University (AI-assisted), based on widely taught ideas in the economics of digital markets and the studies named in the text. Numbers are rounded. Checked 2026-12-05.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on widely taught ideas in the economics of digital markets and the studies named in the text. Numbers are rounded. Checked 2026-12-05.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const units = [
     U('ldx1', 'デジタル経済の特徴', 'What makes the digital economy different', '💡', 'Why did music go from CDs you buy to songs you stream?',

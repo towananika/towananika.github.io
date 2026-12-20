@@ -9,7 +9,7 @@
   const ID = 'hum120';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'HUM 120', title: 'デジタル時代の心', titleT: 'The Mind in the Digital Age', credits: 3, cat: 'gen', area: 'society', fac: 'soc', ga: 'soc' }; (la.levels.find(l => l.id === 'S1') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on well-known published studies in psychology and media research. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on well-known published studies in psychology and media research. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

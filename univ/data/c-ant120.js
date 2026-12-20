@@ -9,7 +9,7 @@
   const ID = 'ant120';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'ANT 120', title: '人類の進化', titleT: 'Human Evolution', credits: 3, cat: 'gen', area: 'science', fac: 'nat', ga: 'nat' }; (la.levels.find(l => l.id === 'S2') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Towana University (AI-assisted), based on well-known discoveries and published studies. Dates and numbers are rounded.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on well-known discoveries and published studies. Dates and numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

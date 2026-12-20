@@ -124,7 +124,7 @@ Object.assign(window.LANG_UI.en, {
   '次は3年の科目選択です。': 'Next is junior-year course registration.', '弱い分野の語を {0} 語、復習に入れました（補強）。{1} からまた受けられます。': 'We added {0} words from your weak skills to review (practice). You can retake it from {1}.',
   '科目選択へ': 'Go to course registration', '補強の復習': 'Practice weak skills', '{0} 取得': 'earned {0}',
   '専攻必須': 'Major required', '専攻選択': 'Major elective', '教養': 'General education', 'どの分野でも': 'Any area', '合計': 'Total',
-  '申請中': 'In progress', '番号': 'No.', '科目': 'Course', '分野': 'Area', '単位': 'Credits', '成績': 'Grade', 'とわな大学': 'Towana University', 'いま': 'Now',
+  '申請中': 'In progress', '番号': 'No.', '科目': 'Course', '分野': 'Area', '単位': 'Credits', '成績': 'Grade', '現来大学': 'Genrai University', 'いま': 'Now',
   '認定（入学時・認定テスト）': 'Credit by placement or exam', 'いまの学期': 'This term', '単位外（申請していない科目）': 'Non-credit (not registered)',
   '受かった記録は残りますが、単位と GPA には入りません。': 'Your passes are recorded, but they do not count toward credits or GPA.',
   '成績は島ごとの最高点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。': 'Grade = average of your best score on each island: A 93%+, A- 90%+, B+ 87%+, B 83%+, B- 80%+ (pass). A registered course not passed when the term ends is an F. GPA: A=4.0 … B-=2.7, F=0. T = credit by placement or exam.',
@@ -227,7 +227,7 @@ Object.assign(window.LANG_UI.en, {
   'その日のうちなら、いつでも。': 'Any time that day.', 'きっかけ（任意）': 'Cue (optional)', 'いつでもどうぞ。': 'Any time.', 'カレンダーに入れる': 'Add to calendar',
   'マイページ': 'My page', 'ホーム': 'Home', 'コース': 'Courses', 'ほかの言語': 'Departments', 'ホーム画面に追加': 'Add to Home Screen', '別の端末へ移す': 'Move to another device',
   'ログインしなくても、記録をファイルに書き出して、別の端末で読み込めます。ファイルはあなたの手元にだけあります。': 'Without logging in, you can save your record as a file and load it on another device. The file stays with you.',
-  '記録を書き出す': 'Save my record', '記録を読み込む': 'Load a record', 'とわなの記録のファイルではないようです。': 'This does not look like a Towana record file.',
+  '記録を書き出す': 'Save my record', '記録を読み込む': 'Load a record', '現来の記録のファイルではないようです。': 'This does not look like a Genrai record file.',
   '{0} に書き出した記録です。': 'This record was saved on {0}.', 'この端末の記録を、このファイルで置きかえる': 'Replace the record on this device with this file',
   '本当に置きかえますか？ もう一度押すと、この端末の今の記録は消えます。': 'Are you sure? Tap again and the record on this device will be replaced.', '読み込めませんでした。': 'Could not load the file.', '名前（この端末だけ）': 'Name (this device only)', '学びたい言語': 'Languages I want to learn', '第1': '1st', '第2': '2nd', '第3': '3rd',
   'もっとくわしく（任意）': 'More about me (optional)', 'いつまでに': 'Goal date',
@@ -307,7 +307,7 @@ Object.assign(window.LANG_UI.en, {
   'あなたを{0}の{1}年生として、入学を許可します。': 'You are admitted to the {0} as a Year {1} student.',
   '学年': 'Year', '{0} 単位ぶん': '{0} credits', '認定した単位': 'Credits granted', '入学日': 'Date of entry', '卒業予定日': 'Expected graduation', '空欄': 'blank',
   '学期は自分のペースで進むので、卒業予定日は空けておきます。': 'You move through terms at your own pace, so this is left blank.',
-  'とわな大学 入学課': 'Office of Admissions, Towana University',
+  '現来大学 入学課': 'Office of Admissions, Genrai University',
   '次は、科目選択と、学ぶ約束の署名です。': 'Next: register for courses, then sign your study pledge.',
   '入学して、科目選択へ': 'Accept and register', '学ぶ約束': 'Study pledge',
   '{0}年生として、ここでしっかり学ぶことを約束します。': 'As a Year {0} student, I promise to do my best here.', '署名する': 'Sign', 'My Campus へ': 'Go to My Campus'
@@ -345,7 +345,7 @@ Object.assign(window.LANG_UI.en, {
   '何があったか': 'What happened?', 'あてはまるものを選んでください（いくつでも）。正直に選んでも、処分は重くなりません。': 'Pick what fits (as many as you like). An honest answer never makes the result heavier.',
   '電話や用事で、離れるしかなかった': 'I had to step away (a call, the door…)', '点数が心配で、あせっていた': 'I was worried about my score', '答えをたしかめたくなった': 'I wanted to check an answer', '決まりをよく知らなかった': 'I did not know the rules well', '疲れていた・急いでいた': 'I was tired or in a hurry', 'ほかの理由': 'Something else',
   '次は、どうすれば？': 'What would help next time?', 'ありがとう。まちがいは学びの一部です。大事なのは、次にどうするかです。助けになりそうなものを選んでください。': 'Thank you. Mistakes are part of learning. What matters is what you do next. Pick what would help.',
-  '休んだ元気な時にテストを受ける': 'Take tests when I am rested', 'テストの前に弱い目標を復習する': 'Review my weak goals before a test', 'テストの前にスマホを消音にする': 'Silence my phone before a test', '一度にまとめずに、毎日少しずつ学ぶ': 'Study a little every day, not all at once', 'まちがっていると思う問いは、調べずにテストのあとで伝える': 'If a question looks wrong, tell Towana after the test instead of looking it up', '始める前に少し休む': 'Take a short break before I start',
+  '休んだ元気な時にテストを受ける': 'Take tests when I am rested', 'テストの前に弱い目標を復習する': 'Review my weak goals before a test', 'テストの前にスマホを消音にする': 'Silence my phone before a test', '一度にまとめずに、毎日少しずつ学ぶ': 'Study a little every day, not all at once', 'まちがっていると思う問いは、調べずにテストのあとで伝える': 'If a question looks wrong, tell Genrai after the test instead of looking it up', '始める前に少し休む': 'Take a short break before I start',
   '誠実さ講座': 'Integrity lesson', 'もう一度選んでください。': 'Try again.', '約束': 'Promise', 'おかえりなさい': 'Welcome back',
   '回復相談を終えました。成績表に記録されます。': 'You finished the recovery session. It is noted on your transcript.',
   '{0} から、授業とテストにもどれます。それまでは復習ができます。': 'You can return to classes and tests on {0}. Until then, review is open.', '授業とテストに、またもどれます。': 'Classes and tests are open to you again.',
@@ -355,9 +355,9 @@ Object.assign(window.LANG_UI.en, {
   '回復相談が受けられます。約10分、あなたのための時間です。': 'A recovery session is open for you. About 10 minutes, just for you.'
 });
 Object.assign(window.LANG_UI.en, { 'レベル {0}': 'Level {0}', 'いまのレベル': 'Your level' });
-Object.assign(window.LANG_UI.en, { '出典：': 'Source: ', 'とわな大学のオリジナル（AI を使って作成）。人物と出来事は架空です。': 'Original text written for Towana University (AI-assisted). The people and events are fictional.', 'とわな大学のオリジナル（AI を使って作成）。': 'Original text written for Towana University (AI-assisted).' });
+Object.assign(window.LANG_UI.en, { '出典：': 'Source: ', '現来大学のオリジナル（AI を使って作成）。人物と出来事は架空です。': 'Original text written for Genrai University (AI-assisted). The people and events are fictional.', '現来大学のオリジナル（AI を使って作成）。': 'Original text written for Genrai University (AI-assisted).' });
 Object.assign(window.LANG_UI.en, { '副専攻': 'Minor', '自由選択': 'Free electives' });
-Object.assign(window.LANG_UI.en, { '総単位に数える': 'Counts toward total credits', 'とわなに同じ科目がない（総単位にだけ数える）': 'No matching Towana course (counts toward total credits only)' });
+Object.assign(window.LANG_UI.en, { '総単位に数える': 'Counts toward total credits', '現来に同じ科目がない（総単位にだけ数える）': 'No matching Genrai course (counts toward total credits only)' });
 Object.assign(window.LANG_UI.en, {
   '成績は島ごとの最初の1回の点の平均：A 93%〜、A- 90%〜、B+ 87%〜、B 83%〜、B- 80%〜（合格）。学期を終えた時にまだ合格していない科目は F。GPA は A=4.0 … B-=2.7、F=0。T は認定。': 'Quiz grade = average of your first try on each island (you can practice again, but the first try counts): A 93%+, A- 90%+, B+ 87%+, B 83%+, B- 80%+ (pass). A registered course not passed when the term ends is an F. GPA: A=4.0 … B-=2.7, F=0. T = credit by placement or exam.',
   '技能ごとの英語レベル': 'English level by skill', '語彙': 'Vocabulary', '読む': 'Reading', '聞く': 'Listening', '文法と書く': 'Grammar and writing',
@@ -377,7 +377,7 @@ Object.assign(window.LANG_UI.en, {
   'くわしく（任意・英語で）': 'Details (optional, in English)', '報告を送る（GitHub が開きます）': 'Send the report (opens GitHub)',
   '報告は公開されます。名前や個人の情報は書かないでください。': 'Reports are public. Do not write your name or personal information.', '報告ずみ': 'Reported',
   '出席 {0}%': 'Attendance {0}%', 'なぜ毎日少しずつ？': 'Why a little every day?',
-  '同じ時間なら、まとめて1回より、間をあけて何回かに分けたほうが長く覚えています（Cepeda ほか 2006）。習慣は毎日のくり返しでできますが、1日休んでもこわれません（Lally ほか 2010）。だから連続記録ではなく、週ごとの出席にしています。': 'For the same total time, study spread over several days is remembered longer than one long session (Cepeda et al., 2006). Habits grow from daily repetition, but missing one day does not break them (Lally et al., 2010). So Towana counts weekly attendance, not a streak.',
+  '同じ時間なら、まとめて1回より、間をあけて何回かに分けたほうが長く覚えています（Cepeda ほか 2006）。習慣は毎日のくり返しでできますが、1日休んでもこわれません（Lally ほか 2010）。だから連続記録ではなく、週ごとの出席にしています。': 'For the same total time, study spread over several days is remembered longer than one long session (Cepeda et al., 2006). Habits grow from daily repetition, but missing one day does not break them (Lally et al., 2010). So Genrai counts weekly attendance, not a streak.',
   '出席：週の予定の日数まで、学んだ日を数えます（どの曜日でも）。学期に2週は、やむを得ない欠席として数えません。出席は成績表に出ますが、GPA には入りません。': 'Attendance: each week, the days you study count, up to the number of days in your week plan (any day of the week). Two weeks each term are excused. Attendance is shown on your transcript but is not part of your GPA.',
   '出席 {0}%（{1}週・やむを得ない欠席 {2}週を除く）': 'Attendance {0}% ({1} weeks, {2} excused)',
   'シラバス': 'Syllabus', '英語のレベル': 'English level', '目標 {0}': 'target {0}',
@@ -433,11 +433,11 @@ window.LANG_UI.ja = {
   'Tap start. Your first class begins right away.': '「はじめる」を押すと、すぐに最初の授業です。',
   'Taught in clear English. They count as general education credits.': 'わかりやすい英語の授業。一般教養の単位になります。',
   'Today, {0}: one class.': '今日の{0}：授業をひとつ。',
-  'Towana University is not an accredited university yet. Its degrees, credits and GPA are its own honest records of learning.': 'とわな大学は、まだ公的な認定を受けていません。学位・単位・GPA は、学びの正直な記録です。',
-  'Towana is free, with no ads. If it helps your work or life,': 'とわなは無料で、広告もありません。仕事や暮らしの役に立ったら、',
+  'Genrai University is not an accredited university yet. Its degrees, credits and GPA are its own honest records of learning.': '現来大学は、まだ公的な認定を受けていません。学位・単位・GPA は、学びの正直な記録です。',
+  'Genrai is free, with no ads. If it helps your work or life,': '現来は無料で、広告もありません。仕事や暮らしの役に立ったら、',
   'you can support it': '応援できます',
   'Used for Liberal Arts classes. Language classes stay in the language you study.': '教養の授業と画面に使います。言語の学科は、学ぶ言語ですべて表示します。',
-  'Welcome to Towana! I will study with you.': 'とわなへようこそ！ いっしょに勉強します。',
+  'Welcome to Genrai! I will study with you.': '現来へようこそ！ いっしょに勉強します。',
   'When will you study today?': '今日はいつ勉強する？',
   'Morning': '朝', 'Lunch': '昼', 'Evening': '夕方', 'Night': '夜',
   'You can study in more than one department. Each keeps its own courses and credits.': '複数の学科で学べます。科目と単位は学科ごとです。',
@@ -445,15 +445,15 @@ window.LANG_UI.ja = {
   'You finished a whole level. I am so proud!': 'レベルをひとつ終えました。とてもうれしい！',
   'about {0} min': '約{0}分', 'change': '変える', 'on pace': '予定どおり', 'not measured': '測っていません',
   'Word origin': '語源', 'Your goal': 'あなたの目標',
-  '{0} minutes of study. Time for a {1}-minute break?': '{0}分勉強しました。{1}分休けいしませんか？', 'A short break helps you focus again. Stand up, drink water, look far away.': '短い休けいで、また集中できます。立って、水を飲んで、遠くを見ましょう。', 'Take a break': '休けいする', 'Keep going': 'つづける', 'Break': '休けい', 'Back to study': '勉強にもどる', 'Break over': '休けいおわり', 'Breaks': '休けい', 'Off': 'オフ', '{0} min study · {1} min break': '{0}分勉強 · {1}分休けい', 'After this much study, Towana suggests a short break at the end of a class.': 'この時間勉強すると、授業の終わりに短い休けいをすすめます。',
+  '{0} minutes of study. Time for a {1}-minute break?': '{0}分勉強しました。{1}分休けいしませんか？', 'A short break helps you focus again. Stand up, drink water, look far away.': '短い休けいで、また集中できます。立って、水を飲んで、遠くを見ましょう。', 'Take a break': '休けいする', 'Keep going': 'つづける', 'Break': '休けい', 'Back to study': '勉強にもどる', 'Break over': '休けいおわり', 'Breaks': '休けい', 'Off': 'オフ', '{0} min study · {1} min break': '{0}分勉強 · {1}分休けい', 'After this much study, Genrai suggests a short break at the end of a class.': 'この時間勉強すると、授業の終わりに短い休けいをすすめます。',
   '{0} minutes of study. Now a {1}-minute break.': '{0}分勉強しました。ここで{1}分の休けいです。', 'Classes open again at {0}.': '{0} に授業がまた開きます。', 'Start the break': '休けいを始める',
   'Classes open again when the timer ends.': 'タイマーが終わると、授業がまた開きます。', 'You can turn breaks off in My Page.': '休けいはマイページでオフにできます。', 'Home': 'ホーム',
   'Your brain keeps working while you rest. This is part of learning.': '休んでいる間も、脳は覚えたことを整理しています。これも勉強のうちです。', 'Stand up and stretch. Look at something far away.': '立って、のびをしましょう。遠くを見て。',
   'Drink some water. You did good work.': '水を一杯どうぞ。よくがんばりました。', 'Close your eyes for a minute. Breathe slowly.': '1分だけ目を閉じて、ゆっくり息をしましょう。', 'Walk a little. Moving helps memory.': '少し歩きましょう。体を動かすと覚えやすくなります。',
   'Your rhythm': 'あなたのリズム', 'Your answers stay steady even after {0} minutes.': '{0}分たっても、答えの正しさと速さは落ちていません。', 'After about {0} minutes, your accuracy falls by {1} points.': '{0}分ごろから、正答率が {1} 点下がります。',
   'After about {0} minutes, you answer more slowly.': '{0}分ごろから、答えるのがおそくなります。', 'Suggestion: {0} min study · {1} min break. (from {2} classes)': 'おすすめ：{0}分勉強 · {1}分休けい（{2}回の授業から）', 'You use this rhythm.': 'このリズムを使っています。', 'Use {0} + {1}': '{0} + {1} を使う',
-  'To suggest your rhythm, Towana needs some longer study sessions (20 minutes or more).': 'リズムを出すには、20分以上続けて勉強した記録がもう少し要ります。',
-  'Towana learns your rhythm as you study: when your answers slow down or start to slip. Suggestion after {0} classes ({1} so far).': '勉強しながら、答えがおそくなったり、まちがいが増えたりする時間を見つけます。{0}回の授業のあとに提案します（いま {1} 回）。',
+  'To suggest your rhythm, Genrai needs some longer study sessions (20 minutes or more).': 'リズムを出すには、20分以上続けて勉強した記録がもう少し要ります。',
+  'Genrai learns your rhythm as you study: when your answers slow down or start to slip. Suggestion after {0} classes ({1} so far).': '勉強しながら、答えがおそくなったり、まちがいが増えたりする時間を見つけます。{0}回の授業のあとに提案します（いま {1} 回）。',
   'When it is on, a break starts after this much study, and classes stay closed until the break ends.': 'オンにすると、この時間勉強したら休けいが始まり、終わるまで授業は開きません。', 'The rhythm record stays on this device only.': 'リズムの記録はこの端末の中だけに置きます。',
   'Human Studies, Psychology, Economics, Linguistics, Science, History': '人間学・心理学・経済学・言語学・科学・歴史', 'Mind, memory, emotion and relationships': '心・記憶・感情・人間関係', 'Big questions, logic and ethics': '大きな問い・論理・倫理', 'How AI works, how to use it, and its ethics': 'AI のしくみ・使い方・倫理', 'English from zero to B2': 'ゼロから B2 までの英語',
   'You can study in more than one department. Each keeps its own courses and credits.': 'いくつの学科でも学べます。科目と単位は学科ごとに別です。',
@@ -497,7 +497,7 @@ Object.assign(window.LANG_UI.en, {
   '指やマウスで、署名欄に名前を書きます': 'Sign in the box with a finger or mouse', '書き直す': 'Clear and redo',
   '日付': 'Date', '学籍番号': 'Student ID', '名前と署名はこの端末にだけ残ります。': 'Your name and signature stay only on this device.',
   '署名して入学する': 'Sign and enroll', 'あとで署名する': 'Sign later', '理念を読む': 'read the mission', '名前': 'name', '署名': 'signature',
-  'あと：{0}': 'Still to do: {0}', '署名できます': 'Ready to sign', '署名しました。ようこそ、とわな大学へ。': 'Signed. Welcome to Towana University.',
+  'あと：{0}': 'Still to do: {0}', '署名できます': 'Ready to sign', '署名しました。ようこそ、現来大学へ。': 'Signed. Welcome to Genrai University.',
   '署名済み': 'Signed', '入学の署名の記録': 'Matriculation record', '署名した日': 'Signed on', '学科': 'Department',
   'この記録はこの端末にだけ残ります。': 'This record stays only on this device.', '授業へ進む': 'Go to class',
   '誠実さの宣誓': 'Honor statement', '理念を読み、約束を書き写して署名すると、2回目からの授業に進めます。約2分。': 'Read the mission, copy the pledge and sign to unlock your next classes. About 2 minutes.',
@@ -669,7 +669,7 @@ Object.assign(window.LANG_UI.en, { '選択した科目': 'Selected courses', '�
 // ミニテストの結果・聞き取りの科目（2026-12-06）
 Object.assign(window.LANG_UI.en, { 'この講のポイント': 'Key points of this lecture', '答え': 'Answer', '本文より': 'From the text', 'まちがえた {0} 問は、復習に入れました。': 'The {0} you missed went into your review.', 'マイ学習へ': 'My Learning', 'まちがい': 'Wrong', '聞く前に': 'Before you listen', 'この講の音': 'Sounds in this lecture', 'この講の型': 'Patterns in this lecture', 'この講の部品': 'Word parts in this lecture', '週 約{0}時間': 'about {0} h a week', '目安は {0}〜{1} 単位（1単位＝毎週1時間）。': 'Aim for {0}–{1} credits (1 credit = about 1 hour a week). ', '前の学期の成績が優秀（GPA {0}）なので、今学期は {1} 単位までとれます。': 'Your last term was excellent (GPA {0}), so you can take up to {1} credits this term.', '上限は {0} 単位。前の学期の GPA が {1} 以上なら {2} 単位まで。': 'The limit is {0} credits; {2} if your last term GPA was {1} or higher.' });
 // 登録金（2026-12-06）
-Object.assign(window.LANG_UI.en, { '登録金': 'Tuition', '科目': 'Course', '単位': 'Credits', '登録金（{0} 単位 × {1}）': 'Tuition ({0} credits × {1})', 'とわな支援金（全額）': 'Towana grant (full)', 'お支払い': 'You pay', '0ドルで登録を確定する': 'Confirm registration for $0', 'カードの入力や支払いはありません。登録金の全額を、とわな支援金でまかないます。': 'No card and no payment. The Towana grant covers all of your tuition.', '登録を確定しました': 'Registration confirmed', 'お支払い {0}': 'paid {0}', '今学期の科目がまだ確定していません。科目選択で科目を確定すると、登録金が出ます。': 'Your courses for this term are not confirmed yet. Confirm them in Course selection to see your tuition.', '科目選択へ': 'Go to course selection', '登録金の決め方（仮）': 'How tuition is set (provisional)', 'とわな支援金': 'Towana grant', '確定する（{0}）': 'Confirm ({0})', '確定済み（{0}）': 'Confirmed ({0})', '学籍': 'Enrollment', '入学のとき（1回だけ）': 'When you enter (once)', '出願料': 'Application fee', '入学金': 'Enrollment fee', '出願料の払い戻し（入学したので）': 'Application fee refund (you enrolled)', 'とわな支援金（入学金の全額）': 'Towana grant (full enrollment fee)', '登録金（学期ごと）': 'Tuition (each term)' });
+Object.assign(window.LANG_UI.en, { '登録金': 'Tuition', '科目': 'Course', '単位': 'Credits', '登録金（{0} 単位 × {1}）': 'Tuition ({0} credits × {1})', '現来支援金（全額）': 'Genrai grant (full)', 'お支払い': 'You pay', '0ドルで登録を確定する': 'Confirm registration for $0', 'カードの入力や支払いはありません。登録金の全額を、現来支援金でまかないます。': 'No card and no payment. The Genrai grant covers all of your tuition.', '登録を確定しました': 'Registration confirmed', 'お支払い {0}': 'paid {0}', '今学期の科目がまだ確定していません。科目選択で科目を確定すると、登録金が出ます。': 'Your courses for this term are not confirmed yet. Confirm them in Course selection to see your tuition.', '科目選択へ': 'Go to course selection', '登録金の決め方（仮）': 'How tuition is set (provisional)', '現来支援金': 'Genrai grant', '確定する（{0}）': 'Confirm ({0})', '確定済み（{0}）': 'Confirmed ({0})', '学籍': 'Enrollment', '入学のとき（1回だけ）': 'When you enter (once)', '出願料': 'Application fee', '入学金': 'Enrollment fee', '出願料の払い戻し（入学したので）': 'Application fee refund (you enrolled)', '現来支援金（入学金の全額）': 'Genrai grant (full enrollment fee)', '登録金（学期ごと）': 'Tuition (each term)' });
 Object.assign(window.LANG_UI.en, { '教養大学': 'College of Liberal Arts', '人文大学': 'College of Humanities', '社会科学大学': 'College of Social Sciences', '理学大学': 'College of Science', '工科大学': 'College of Engineering', '医療保健大学': 'College of Health Sciences', '経営大学': 'Business School', '法科大学': 'Law School', '教育大学': 'College of Education', '芸術大学': 'College of the Arts' });   // 〇〇大学（2026-12-07）
 Object.assign(window.LANG_UI.en, { '学費': 'Fees', '入学時（1回のみ）': 'When you enter (once)', '出願料の返還（入学のため）': 'Application fee refund (you enrolled)', '入学金の免除（全額）': 'Enrollment fee waived (full)', 'お支払い額': 'Amount due', '授業料（学期ごと）': 'Tuition (each term)', '授業料（定額）': 'Tuition (flat rate)', '取る科目の数にかかわらず同じ額です（いまは {0} 科目・{1} 単位）': 'Same amount however many courses you take (now {0} courses, {1} credits)', '授業料の免除（全額）': 'Tuition waived (full)', '履修登録を確定する（お支払い額 {0}）': 'Confirm registration (amount due {0})', 'カードの入力や支払いはありません。授業料は全額免除です。': 'No card and no payment. Your tuition is fully waived.', '履修登録を確定しました': 'Registration confirmed', 'お支払い額 {0}': 'amount due {0}', '今学期の科目がまだ確定していません。科目選択で科目を確定すると、授業料が表示されます。': 'Your courses for this term are not confirmed yet. Confirm them in Course selection to see your tuition.', '授業料の決め方（仮）': 'How tuition is set (provisional)', '学費の免除について': 'About fee waivers' });   // 学費の用語（2026-12-07）
 // 学習体験の改善（2026-12-07）：科目のページの学習目標・授業の目標・ミニテストの結果

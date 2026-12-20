@@ -94,7 +94,7 @@
   function notesMd(A) {
     const byU = {}; uniq(A).forEach(sj => (sj.units || []).forEach((u, i) => { byU[u.id] = byU[u.id] || { sj, u, i }; }));
     const ns = Object.entries(A.S.note || {}).filter(([k]) => k.startsWith(A.p.id + '|'));
-    return `# とわな大学 学習ノート（${A.today()}）\n\n` + ns.map(([k, n]) => { const x = byU[k.split('|')[1]]; return `## ${x ? (x.sj.code || '') + ' ' + A.nm(x.sj) + ' · 第' + (x.i + 1) + '講 ' + A.nm(x.u) : k}\n\n` + (n.t ? `- メモ：${n.t}\n` : '') + (n.q ? `- 疑問：${n.q}\n` : '') + (n.e ? `- 自分の言葉で：${n.e}\n` : '') + (x && terms(x.u).length ? `- 関連する語：${terms(x.u).map(g => g[0]).join('、')}\n` : '') + `- 日付：${n.d || ''}\n`; }).join('\n');
+    return `# 現来大学 学習ノート（${A.today()}）\n\n` + ns.map(([k, n]) => { const x = byU[k.split('|')[1]]; return `## ${x ? (x.sj.code || '') + ' ' + A.nm(x.sj) + ' · 第' + (x.i + 1) + '講 ' + A.nm(x.u) : k}\n\n` + (n.t ? `- メモ：${n.t}\n` : '') + (n.q ? `- 疑問：${n.q}\n` : '') + (n.e ? `- 自分の言葉で：${n.e}\n` : '') + (x && terms(x.u).length ? `- 関連する語：${terms(x.u).map(g => g[0]).join('、')}\n` : '') + `- 日付：${n.d || ''}\n`; }).join('\n');
   }
 
   // 20 学習ノート：講を読む画面（と、ライブラリの「本文を読む」）の下に。書くとすぐ保存（1つ2000字まで）

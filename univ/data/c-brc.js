@@ -9,7 +9,7 @@
   let sj = null; en.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'brc') sj = x; }));
   if (!sj || sj.units.length >= 14) return;
   const by = {}; sj.units.forEach(u => { by[u.id] = u; });
-  const SRC = 'Original script written for Towana University (AI-assisted). The people are fictional.';
+  const SRC = 'Original script written for Genrai University (AI-assisted). The people are fictional.';
   const H = 'この講の型';
   const S = (id, title, titleT, icon, pre, rule, lines, gloss, qs) => ({ id, title, titleT, icon, kind: 'story', pre, rule: Object.assign({ h: H }, rule), lines, src: SRC, gloss, qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   Object.assign(by.bc1, { pre: 'Listen: how does Mina answer, and what does she ask back?', rule: { h: H, n: '短く答えて、同じ質問を返すのが型。答えだけだと会話が止まります。', nT: 'Answer short, then ask the same question back. An answer alone stops the talk.', ex: [['How’s it going?', 'Pretty good. How about you?'], ['Any plans for the weekend?', 'Nothing much. You?'], ['I’m tired.', 'I know what you mean.']] } });

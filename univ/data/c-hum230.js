@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'hum230') sj = x; }));
   if (!sj) return;
-  const SRC = 'Original text written for Towana University (AI-assisted), based on published studies in the psychology of well-being. Numbers are rounded. Not medical advice.';
+  const SRC = 'Original text written for Genrai University (AI-assisted), based on published studies in the psychology of well-being. Numbers are rounded. Not medical advice.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const units = [
     // ---- 1. 心は幸せを読みちがえる ----
