@@ -217,7 +217,47 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
   let B = null, seen = 0, raf = 0, last = 0, acc = 0, msgT = 0, sel = -1, cam = 0;
   // 見せ方（2026-12-20 本人カード「基本＋スキルのカットイン」）：骨で動くキャラ・ダメージの数字・当たった光・大技で一瞬止まる・スキルのカットイン
   const RIG = window.LightRig;
-  let stopT = 0, floats = [], shots = [], cut = null, allyPopT = 0;
+  let stopT = 0, floats = [], shots = [], cut = null, allyPopT = 0, bits = [];
+  // 色ごとの破片（2026-12-20 本人カード「色ごとの破片」。IG の #gamevfx のしくみだけ）：赤＝火の粉・緑＝葉・青＝水しぶき・白＝3色がまざって白
+  const CID = (id) => (C.ALLIES.find((a) => a.id === id) || {}).c;
+  function burst(x, y, c, n, pow, delay) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = (0.6 + Math.random()) * pow;
+      const b = { x, y, z: 2.2 + Math.random() * 1.2, vx: Math.cos(a) * v, vy: Math.sin(a) * v * 0.4, vz: 0, c, t0: B.t + (delay || 0), life: 0.5 + Math.random() * 0.4, r: Math.random() * 6 };
+      if (c === 0) { b.vz = 2 + Math.random() * 3; b.life += 0.2; }
+      else if (c === 1) { b.vz = 1.5 + Math.random() * 2; b.life += 0.5; }
+      else if (c === 2) { b.vz = 4 + Math.random() * 4; }
+      else { b.vx *= 1.6; b.vy *= 1.6; b.vz = (Math.random() - 0.3) * 4; }
+      bits.push(b);
+    }
+    if (bits.length > 180) bits.splice(0, bits.length - 180);
+  }
+  function stepBits(dt) {
+    for (const b of bits) {
+      if (B.t < b.t0) continue;
+      b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt;
+      if (b.c === 0) { b.vz = Math.max(0.8, b.vz - 3 * dt); b.vx *= 0.96; }
+      else if (b.c === 1) { b.vz -= 2.2 * dt; b.vz = Math.max(b.vz, -1.2); b.vx = Math.sin((B.t + b.r) * 6) * 1.5; b.r += dt * 3; }
+      else if (b.c === 2) { b.vz -= 14 * dt; }
+      else { b.vx *= 0.9; b.vy *= 0.9; b.vz *= 0.9; }
+      if (b.z < 0) { b.z = 0; b.vz = 0; b.vx *= 0.5; }
+    }
+    bits = bits.filter((b) => B.t - b.t0 < b.life);
+  }
+  const BITCOL = [['#ff5a2a', '#ffb347', '#ffd36b'], ['#5fd98b', '#9be37a', '#2fae6a'], ['#6aa8ff', '#bfe0ff', '#4f7dff'], ['#ffffff', '#fff6d8', '#ffffff']];
+  function drawBits(u) {
+    for (const b of bits) {
+      if (B.t < b.t0) continue;
+      const p = (B.t - b.t0) / b.life, X = sx(b.x), Y = sy(b.y) - b.z * u, col = BITCOL[b.c][Math.floor(b.r * 7) % 3];
+      ctx.globalAlpha = Math.max(0, 1 - p * p);
+      ctx.fillStyle = col;
+      if (b.c === 0) { const w = 0.32 * u * (1 - p * 0.6); ctx.fillRect(X - w / 2, Y - w / 2, w, w); }
+      else if (b.c === 1) { ctx.save(); ctx.translate(X, Y); ctx.rotate(b.r); ctx.beginPath(); ctx.ellipse(0, 0, 0.42 * u, 0.18 * u, 0, 0, 7); ctx.fill(); ctx.restore(); }
+      else if (b.c === 2) { ctx.beginPath(); ctx.arc(X, Y, 0.22 * u * (1 - p * 0.4), 0, 7); ctx.fill(); }
+      else { const r = 0.35 * u * (1 - p * 0.5); ctx.beginPath(); ctx.moveTo(X, Y - r * 2); ctx.lineTo(X + r * 0.5, Y); ctx.lineTo(X, Y + r * 2); ctx.lineTo(X - r * 0.5, Y); ctx.closePath(); ctx.moveTo(X - r * 2, Y); ctx.lineTo(X, Y + r * 0.5); ctx.lineTo(X + r * 2, Y); ctx.lineTo(X, Y - r * 0.5); ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+  }
   const VA = new Map(), VF = new Map(); // 仲間・相手ごとの見せ方の状態
   const va = (a) => { if (!VA.has(a)) VA.set(a, { atk0: 0, prev: 0, skill0: -9, hit0: -9 }); return VA.get(a); };
   const vf = (e) => { if (!VF.has(e)) VF.set(e, { fl: 0, kx: 0, sq: 0 }); return VF.get(e); };
@@ -233,7 +273,7 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
   function start() {
     B = C.newBattle(S.foe, S.team, (Date.now() & 0xffffff) + 1);
     seen = 0; acc = 0; last = 0; msgT = 0; sel = -1; cam = C.front(B) - 16;
-    stopT = 0; floats = []; shots = []; cut = null; allyPopT = 0; VA.clear(); VF.clear();
+    stopT = 0; floats = []; shots = []; cut = null; allyPopT = 0; bits = []; VA.clear(); VF.clear();
     show('sBattle'); fitCanvas();
     $('cards').innerHTML = '';
     B.team.forEach((a, i) => {
@@ -294,14 +334,14 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
     }
     if (B) {
       const al = C.alive(B), back = al.length ? Math.min(...al.map((a) => a.x)) : 0, want = Math.min(C.front(B) - 16, back - 4); cam += (want - cam) * Math.min(1, dt * 3);
-      readEvents(); feel(); hud(); draw();
+      readEvents(); feel(dt); hud(); draw();
     }
     if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').textContent = ''; }
     if (B && B.over) { setTimeout(finish, 900); return; }
     raf = requestAnimationFrame(loop);
   }
   // 数字・光・攻撃の動きを作る（しくみは変えない、見せるだけ）
-  function feel() {
+  function feel(dt) {
     while (B.pops.length) {
       const q = B.pops.shift(), n = Math.round(q.n);
       const white = q.big === 'white';
@@ -310,6 +350,8 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
       if (e) { const v = vf(e); v.fl = 0.1; v.kx = 1.2; v.sq = 1; }
       if (n >= 40 || white) hitstop(0.07);
       shots.push({ k: 'spark', x: q.x, y: q.y, t0: B.t, c: white ? '#ffffff' : '#ffe9a8', big: true });
+      if (white) { [0, 1, 2].forEach((c) => burst(q.x, q.y, c, 5, 3)); burst(q.x, q.y, 3, 10, 4, 0.12); }
+      else { const c = CID(q.big); if (c != null) burst(q.x, q.y, c, n >= 40 ? 14 : 8, n >= 40 ? 4 : 3); }
     }
     for (const a of B.team) {
       if (a.hp <= 0) continue;
@@ -318,8 +360,8 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
       const ph = ((B.t - v.atk0) / sw[0]) % 1;
       if (v.prev < sw[1] && ph >= sw[1]) {
         const e = a.tg;
-        if (a.range > 12) shots.push({ k: a.id, x0: a.x + 1, y0: a.y - 0.5, x: e.x, y: e.y, t0: B.t });
-        else { const f = vf(e); f.fl = Math.max(f.fl, 0.05); f.kx = Math.max(f.kx, 0.4); shots.push({ k: 'spark', x: e.x - 1, y: e.y, t0: B.t, c: '#ffffff' }); }
+        if (a.range > 12) { shots.push({ k: a.id, x0: a.x + 1, y0: a.y - 0.5, x: e.x, y: e.y, t0: B.t }); burst(e.x, e.y, a.c, 3, 2, 0.17); }
+        else { const f = vf(e); f.fl = Math.max(f.fl, 0.05); f.kx = Math.max(f.kx, 0.4); shots.push({ k: 'spark', x: e.x - 1, y: e.y, t0: B.t, c: '#ffffff' }); burst(e.x - 1, e.y, a.c, 4, 2.2); }
         if ((e.got || 0) >= 1) { float(e.x + (Math.random() - 0.5) * 2, e.y, Math.round(e.got), '#f4f5ff', 1.6, 0.9); e.got = 0; }
       }
       v.prev = ph;
@@ -331,6 +373,7 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
     for (const v of VF.values()) { v.fl = Math.max(0, v.fl - 0.016); v.kx *= 0.85; v.sq *= 0.85; }
     floats = floats.filter((f) => B.t - f.t0 < 0.9 || stopT > 0);
     shots = shots.filter((q) => B.t - q.t0 < 0.4);
+    stepBits(Math.min(0.05, dt || 0));
   }
   function hud() {
     const bo = C.boss(B), f = B.def;
@@ -441,6 +484,7 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
         else { ctx.beginPath(); ctx.arc(cx, cy, 0.45 * u, 0, 7); ctx.fill(); }
       }
     }
+    drawBits(u);
     // ダメージの数字
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const f of floats) {
