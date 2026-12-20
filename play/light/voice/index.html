@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="光の子の世界：リナ・ハル・ユナの声の聞きくらべ。AI音声（Kokoro、Apache 2.0）で作った18の声から、キャラごとに合う3つをえらんだ。">
-<meta name="claude:search" content="Voice comparison page for Hikari no Ko characters Rina (fighter), Haru (warrior), Yuna (knight): 18 Japanese AI voices made with Kokoro-82M (Apache-2.0) by blending and pitch-shifting 4 base voices, measured pitch, intonation range, breathiness and ASR clarity, 3 picks per character with 3 realistic lines each; user can pick and save a voice.">
+<meta name="description" content="光の子の世界：リナ・ハル・ユナの声の聞きくらべ。無料で公開してよいキャラ向けAI音声（AivisSpeech・VOICEVOX）の30の声から、キャラごとに合う3つをえらんだ。">
+<meta name="claude:search" content="Voice comparison page for Hikari no Ko characters Rina (fighter), Haru (warrior), Yuna (knight): 30 Japanese anime-style AI voices from AivisSpeech (ACML 1.0 / CC0 models from AivisHub) and VOICEVOX (per-character terms, credit required), measured pitch, intonation range, breathiness and ASR clarity, 3 picks per character with 3 realistic lines each, licence and credit per voice; user can pick and save a voice. Replaced an earlier Kokoro version.">
 <meta name="theme-color" content="#0d0f1f">
 <meta name="robots" content="noindex">
 <title>キャラの声・聞きくらべ | 光の子の世界</title>
 <!-- 2026-12-20 本人「キャラの声作るのもできる？」「基本日本語で先に」「音声色々作って、キャラに似合う合わせに配置」。
-     音声は Kokoro-82M（Apache-2.0）で作った AI 音声のたたき台。作り方はページ下と play/CLAUDE.md。 -->
+     第1版は Kokoro（本人「声の作り方はちょっと違うな。無料で使える他のバージョンのがあれば良いかも」でやめた）。
+     第2版はキャラ向けの AivisSpeech と VOICEVOX。作り方はページ下と play/CLAUDE.md。 -->
 <style>
 :root{--bg:#0d0f1f;--panel:#181b33;--tile:#222645;--line:#353a66;--ink:#f4f5ff;--sub:#a9afd6;--acc:#ffd36b;
   --r:#ff6a5c;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
@@ -52,51 +53,53 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
 <div class="wrap">
 <div class="top"><a href="../plan/#voice">← 企画書（キャラの声）</a><a href="../">ひかりのこ で遊ぶ →</a></div>
 <h1>キャラの声・聞きくらべ</h1>
-<p class="lead">18の声を作って、3人それぞれに合う声を3つずつえらびました。</p>
-<p class="note">ここの声は<b>AI音声のたたき台</b>（Kokoro というオープンな音声合成で作った、だれでも使えて公開してよい声）です。実在の声優・有名人の声には似せていません。本番は人の声優にお願いする予定です（<a href="../plan/#voice">企画書</a>）。▶ で音が出ます。</p>
+<p class="lead">キャラ向けのAI音声で30の声を作って、3人それぞれに合う声を3つずつえらびました。</p>
+<p class="note">ここの声は<b>AI音声のたたき台</b>です。アニメ・ゲームのキャラ向けに作られた、無料で使えて公開してよい音声合成（AivisSpeech と VOICEVOX）で作りました。声を当てた人が使ってよいと決めた声だけで、実在の声優・有名人に<b>似せて</b>作った声ではありません。本番は人の声優にお願いする予定です（<a href="../plan/#voice">企画書</a>）。▶ で音が出ます。</p>
 
 <div id="chars"></div>
 
-<h2>18の声（ぜんぶ）</h2>
-<p class="small">もとの声 A・B・C・D の4つから、2つずつまぜた声（光をまぜるのと同じ考え）と、高さを少し上げ下げした声を作りました。セリフはどれも「おはよう。今日、川のほうに行ってみない？ 帰りにパンでも買おうよ。」</p>
+<h2>30の声（ぜんぶ）</h2>
+<p class="small">AivisSpeech（17声）と VOICEVOX（13声）の、若い女性の声。セリフはどれも「おはよう。今日、川のほうに行ってみない？ 帰りにパンでも買おうよ。」</p>
 <div class="scroll"><table id="all">
-<tr><th></th><th>声</th><th>作り方</th><th>高さ</th><th>抑揚</th><th>息</th><th>聞きとり</th><th>えらんだキャラ</th></tr>
+<tr><th></th><th>声</th><th>しくみ</th><th>高さ</th><th>抑揚</th><th>息</th><th>聞きとり</th><th>えらんだキャラ</th><th>使ってよい条件</th><th>クレジット</th></tr>
 </table></div>
 <p class="small">高さ＝声の高さのまん中（Hz）。抑揚＝高い音と低い音の幅（Hz。大きいほど表情が大きい）。息＝声のうち息やざらつきの多さの目安。聞きとり＝音声認識（Whisper）で文字に戻して、もとのセリフとどれだけ合ったか（読みで比べた）。</p>
 
 <h2>えらび方</h2>
 <ol>
 <li>企画書の話し方から、3人の声の設計を決めた（下の表）。</li>
-<li>18の声すべてで同じセリフを読ませ、高さ・抑揚・息・聞きとりを機械で測った（耳の好みでなく、数で合わせる）。</li>
+<li>30の声すべてで同じセリフを読ませ、高さ・抑揚・息・聞きとりを機械で測った。</li>
 <li>キャラごとに設計に近い順に点をつけ、上から3つ。3人で同じ声を使わないようにした。</li>
 <li>話す速さはキャラごとに変えた（リナは速め、大事な1行だけゆっくり。ハルはゆっくり。ユナは少しゆっくり）。</li>
 </ol>
 <div class="scroll"><table>
 <tr><th>キャラ</th><th>声の設計</th><th>点のつけ方（ねらい）</th></tr>
-<tr><td>リナ</td><td>少し低めで息の多い声。早口、大事なことはゆっくり</td><td>高さ 240Hz 近く・抑揚 110 以上・息が多い</td></tr>
-<tr><td>ハル</td><td>少し高めでやわらかい。返事の前に間がある</td><td>高さ 295Hz 近く・抑揚 115 近く・息が多め</td></tr>
-<tr><td>ユナ</td><td>落ち着いた中くらいの高さ。息が少なく、はっきり</td><td>高さ 250Hz 近く・抑揚 100 近く・息が少ない</td></tr>
+<tr><td>リナ</td><td>少し低めで息の多い声。表情が大きい。早口、大事なことはゆっくり</td><td>高さ 280Hz 近く・抑揚 150 以上・息が多い</td></tr>
+<tr><td>ハル</td><td>少し高めでやわらかい。返事の前に間がある</td><td>高さ 350Hz 近く・抑揚 160 近く</td></tr>
+<tr><td>ユナ</td><td>落ち着いた中くらいの高さ。息が少なく、はっきり</td><td>高さ 290Hz 近く・抑揚 110 近く・息が少ない</td></tr>
 </table></div>
-<p class="small">どの組み合わせも聞きとり 95% 以上。気に入った声は「この声にする」で、この端末に残ります（いまはこのページだけで使う記録）。</p>
+<p class="small">えらんだ9つの声は、どれも聞きとり 92% 以上。気に入った声は「この声にする」で、この端末に残ります（いまはこのページだけで使う記録）。</p>
 
-<h2>音声のもと・決まり</h2>
+<h2>音声のもと・使ってよい条件</h2>
 <ul class="small">
-<li>音声合成：Kokoro-82M（hexgrad、Apache License 2.0。モデルと声のデータを自由に使え、公開もできる）。日本語の読みは misaki（MIT）。</li>
-<li>もとの声 A＝jf_alpha、B＝jf_gongitsune、C＝jf_nezumi、D＝jf_tebukuro（Kokoro に入っている日本語の女性の声）。</li>
-<li>聞きとりの確かめ：faster-whisper small（MIT）。高さ：librosa の pyin。</li>
-<li>セリフは現実の人らしく（口ぐせ・決めゼリフなし）。実在の人の声をまねしない。AI の声だと書いて出す。</li>
+<li><b>AivisSpeech</b>（Aivis Project。ソフトはクレジット不要・商用可）。声のモデルは AivisHub から、使ってよい条件が <b>ACML 1.0</b>（だれでも商用・非商用で使える。クレジットは任意。話者の「本人・公式」だと誤解させる使い方などは禁止）か <b>CC0</b>（自由）のものだけ。作者がクレジットをお願いしている声は、その表記を表に書いた。</li>
+<li><b>VOICEVOX</b>（ソフトは商用・非商用可）。声はキャラごとに規約があり、表にある13声は「VOICEVOX:キャラ名」と書けば商用・非商用で使える声だけ（ゲームを除く声・商用に事前の確認がいる声は入れていない）。VOICEVOX の声は有名なキャラの声なので、聞く人がそのキャラを思い出すことがある。</li>
+<li>どちらの声も、声を当てた人が使ってよいと決めて出している。実在の人に「似せて」作ってはいない。本番で使うときは、えらんだ声の規約をもう一度読む。</li>
+<li>第1版の声（Kokoro）は「声の作り方はちょっと違う」とのことでやめた。</li>
+<li>測り方：高さは librosa の pyin、聞きとりは faster-whisper small（MIT）。</li>
+<li>セリフは現実の人らしく（口ぐせ・決めゼリフなし）。AI の声だと書いて出す。</li>
 </ul>
 
 <h2 id="ail">AIL</h2>
-<pre>ail@0.4 doc:play/light/voice asof:2026-12-20
-claim: voices = 18 (4 base + 6 blends 50/50 + 8 pitch ±2st) | src: Kokoro-82M Apache-2.0 | conf: high
-claim: pick rina=B(v02) haru=C+D(v10) yuna=A↓(v11), 3 each, no overlap | src: score on f0/range/breath/ASR vs voice design | conf: med
-claim: clarity all picks ≥95% (kana match, faster-whisper small) | src: measured 2026-12-20 | conf: high
-claim: AI voice = draft only; production = human VA, no imitation of real voices | src: plan #voice (user 2026-12-20) | conf: high</pre>
+<pre>ail@0.4 doc:play/light/voice asof:2026-12-20 v2
+claim: v1 Kokoro rejected (user: 作り方ちょっと違う) → v2 = AivisSpeech(17, ACML1.0/CC0) + VOICEVOX(13, credit req) = 30 young female voices | src: AivisHub API, VOICEVOX speaker_info policy | conf: high
+claim: picks rina=四国めたん/みちのくあいり/さつき haru=春日部つむぎ/猫使ビィ/わかな yuna=zonoko/小夜/凛音エル, no overlap | src: score on f0/range/breath/ASR vs voice design | conf: med
+claim: clarity all picks ≥92% (kana match, faster-whisper small) | src: measured 2026-12-20 | conf: high
+claim: AI voice = draft only; production = human VA; recheck each voice's terms before release | src: plan #voice | conf: high</pre>
 </div>
 <script>
-const VOICES=[{"id": "v01", "lab": "A", "kind": "もとの声", "src": "jf_alpha", "f0": 284, "rng": 120, "br": 19, "cl": 100}, {"id": "v02", "lab": "B", "kind": "もとの声", "src": "jf_gongitsune", "f0": 243, "rng": 111, "br": 30, "cl": 98}, {"id": "v03", "lab": "C", "kind": "もとの声", "src": "jf_nezumi", "f0": 252, "rng": 82, "br": 37, "cl": 100}, {"id": "v04", "lab": "D", "kind": "もとの声", "src": "jf_tebukuro", "f0": 347, "rng": 154, "br": 35, "cl": 100}, {"id": "v05", "lab": "A+B", "kind": "2つの声をまぜた", "src": "jf_alpha+jf_gongitsune", "f0": 252, "rng": 113, "br": 26, "cl": 100}, {"id": "v06", "lab": "A+C", "kind": "2つの声をまぜた", "src": "jf_alpha+jf_nezumi", "f0": 250, "rng": 105, "br": 30, "cl": 100}, {"id": "v07", "lab": "A+D", "kind": "2つの声をまぜた", "src": "jf_alpha+jf_tebukuro", "f0": 303, "rng": 132, "br": 30, "cl": 100}, {"id": "v08", "lab": "B+C", "kind": "2つの声をまぜた", "src": "jf_gongitsune+jf_nezumi", "f0": 248, "rng": 99, "br": 32, "cl": 100}, {"id": "v09", "lab": "B+D", "kind": "2つの声をまぜた", "src": "jf_gongitsune+jf_tebukuro", "f0": 297, "rng": 137, "br": 32, "cl": 100}, {"id": "v10", "lab": "C+D", "kind": "2つの声をまぜた", "src": "jf_nezumi+jf_tebukuro", "f0": 302, "rng": 124, "br": 38, "cl": 100}, {"id": "v11", "lab": "A↓", "kind": "高さを2半音下げた", "src": "jf_alpha@-2", "f0": 253, "rng": 106, "br": 14, "cl": 100}, {"id": "v12", "lab": "A↑", "kind": "高さを2半音上げた", "src": "jf_alpha@+2", "f0": 317, "rng": 135, "br": 18, "cl": 95}, {"id": "v13", "lab": "B↓", "kind": "高さを2半音下げた", "src": "jf_gongitsune@-2", "f0": 214, "rng": 99, "br": 26, "cl": 100}, {"id": "v14", "lab": "B↑", "kind": "高さを2半音上げた", "src": "jf_gongitsune@+2", "f0": 269, "rng": 126, "br": 25, "cl": 100}, {"id": "v15", "lab": "C↓", "kind": "高さを2半音下げた", "src": "jf_nezumi@-2", "f0": 224, "rng": 71, "br": 32, "cl": 95}, {"id": "v16", "lab": "C↑", "kind": "高さを2半音上げた", "src": "jf_nezumi@+2", "f0": 284, "rng": 87, "br": 33, "cl": 100}, {"id": "v17", "lab": "D↓", "kind": "高さを2半音下げた", "src": "jf_tebukuro@-2", "f0": 313, "rng": 139, "br": 26, "cl": 97}, {"id": "v18", "lab": "D↑", "kind": "高さを2半音上げた", "src": "jf_tebukuro@+2", "f0": 390, "rng": 174, "br": 41, "cl": 97}];
-const CHARS={"rina": {"speed": [1.1, 1.1, 0.95], "lines": ["え、もう始まってる？ ごめん、走ってきた。", "さっきのは言いすぎた。……ごめん。", "大丈夫。ロープはわたしが持ってるから、手をのばして。"], "voices": [{"id": "v02", "cl": 98}, {"id": "v08", "cl": 99}, {"id": "v03", "cl": 99}]}, "haru": {"speed": [0.9, 0.88, 0.92], "lines": ["うん……いいと思う。みんながそれでいいなら。", "あのね。ほんとは、ちょっとだけ怖かった。", "待って。わたしも、言いたいことがある。"], "voices": [{"id": "v10", "cl": 99}, {"id": "v09", "cl": 99}, {"id": "v07", "cl": 97}]}, "yuna": {"speed": [0.95, 0.95, 0.92], "lines": ["おはようございます。今日の集合は、川の北側でしたよね。", "家のことは、わたしが自分で話します。みんなは悪くないから。", "お父さま。わたしは、この計画には反対です。"], "voices": [{"id": "v11", "cl": 96}, {"id": "v06", "cl": 99}, {"id": "v05", "cl": 99}]}};
+const VOICES=[{"id": "n01", "eng": "AivisSpeech", "name": "zonoko", "style": "ノーマル", "lic": "AivisSpeech・CC0（自由）", "cr": "なし（CC0）", "f0": 290, "rng": 84, "br": 20, "cl": 100}, {"id": "n02", "eng": "AivisSpeech", "name": "かりん", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 318, "rng": 176, "br": 40, "cl": 100}, {"id": "n03", "eng": "AivisSpeech", "name": "さつき", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 311, "rng": 177, "br": 43, "cl": 100}, {"id": "n04", "eng": "AivisSpeech", "name": "すみれ", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 400, "rng": 188, "br": 43, "cl": 100}, {"id": "n05", "eng": "AivisSpeech", "name": "ほのか", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 258, "rng": 122, "br": 44, "cl": 100}, {"id": "n06", "eng": "AivisSpeech", "name": "まい", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "任意", "f0": 269, "rng": 126, "br": 40, "cl": 97}, {"id": "n07", "eng": "AivisSpeech", "name": "まお", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "AivisSpeech: まお", "f0": 407, "rng": 196, "br": 76, "cl": 88}, {"id": "n08", "eng": "AivisSpeech", "name": "まお", "style": "おちつき", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "AivisSpeech: まお", "f0": 423, "rng": 221, "br": 72, "cl": 100}, {"id": "n09", "eng": "AivisSpeech", "name": "みちのくあいり", "style": "標準", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声：上戸恵里（作者の表記）", "f0": 322, "rng": 193, "br": 83, "cl": 100}, {"id": "n10", "eng": "AivisSpeech", "name": "もえ", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 338, "rng": 246, "br": 52, "cl": 100}, {"id": "n11", "eng": "AivisSpeech", "name": "るな", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "任意", "f0": 408, "rng": 377, "br": 80, "cl": 100}, {"id": "n12", "eng": "AivisSpeech", "name": "れな", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 392, "rng": 266, "br": 56, "cl": 100}, {"id": "n13", "eng": "AivisSpeech", "name": "わかな", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 322, "rng": 153, "br": 38, "cl": 100}, {"id": "n14", "eng": "AivisSpeech", "name": "コハク", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "AivisSpeech: コハク", "f0": 400, "rng": 145, "br": 59, "cl": 95}, {"id": "n15", "eng": "AivisSpeech", "name": "凛音エル", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "任意", "f0": 285, "rng": 143, "br": 42, "cl": 100}, {"id": "n16", "eng": "AivisSpeech", "name": "桜音", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "任意", "f0": 450, "rng": 254, "br": 61, "cl": 100}, {"id": "n17", "eng": "AivisSpeech", "name": "花音", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "任意", "f0": 368, "rng": 238, "br": 78, "cl": 100}, {"id": "n18", "eng": "VOICEVOX", "name": "四国めたん", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:四国めたん", "f0": 297, "rng": 168, "br": 65, "cl": 100}, {"id": "n19", "eng": "VOICEVOX", "name": "春日部つむぎ", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:春日部つむぎ", "f0": 334, "rng": 163, "br": 62, "cl": 100}, {"id": "n20", "eng": "VOICEVOX", "name": "雨晴はう", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:雨晴はう", "f0": 361, "rng": 126, "br": 41, "cl": 100}, {"id": "n21", "eng": "VOICEVOX", "name": "波音リツ", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:波音リツ", "f0": 225, "rng": 119, "br": 35, "cl": 100}, {"id": "n22", "eng": "VOICEVOX", "name": "冥鳴ひまり", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:冥鳴ひまり", "f0": 246, "rng": 87, "br": 14, "cl": 89}, {"id": "n23", "eng": "VOICEVOX", "name": "九州そら", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:九州そら", "f0": 254, "rng": 140, "br": 30, "cl": 89}, {"id": "n24", "eng": "VOICEVOX", "name": "小夜/SAYO", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:小夜/SAYO", "f0": 285, "rng": 95, "br": 31, "cl": 100}, {"id": "n25", "eng": "VOICEVOX", "name": "猫使ビィ", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:猫使ビィ", "f0": 364, "rng": 145, "br": 34, "cl": 100}, {"id": "n26", "eng": "VOICEVOX", "name": "中部つるぎ", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:中部つるぎ", "f0": 194, "rng": 106, "br": 45, "cl": 89}, {"id": "n27", "eng": "VOICEVOX", "name": "東北きりたん", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:東北きりたん", "f0": 227, "rng": 106, "br": 36, "cl": 100}, {"id": "n28", "eng": "VOICEVOX", "name": "夜語トバリ", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:夜語トバリ", "f0": 208, "rng": 124, "br": 16, "cl": 100}, {"id": "n29", "eng": "VOICEVOX", "name": "暁記ミタマ", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:暁記ミタマ", "f0": 190, "rng": 61, "br": 9, "cl": 89}, {"id": "n30", "eng": "VOICEVOX", "name": "里石ユカ", "style": "つぼみ", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:里石ユカ（つぼみ）", "f0": 213, "rng": 49, "br": 33, "cl": 100}];
+const CHARS={"rina": {"speed": [1.1, 1.1, 0.95], "lines": ["え、もう始まってる？ ごめん、走ってきた。", "さっきのは言いすぎた。……ごめん。", "大丈夫。ロープはわたしが持ってるから、手をのばして。"], "voices": [{"id": "n18", "cl": 99}, {"id": "n09", "cl": 96}, {"id": "n03", "cl": 98}]}, "haru": {"speed": [0.9, 0.88, 0.92], "lines": ["うん……いいと思う。みんながそれでいいなら。", "あのね。ほんとは、ちょっとだけ怖かった。", "待って。わたしも、言いたいことがある。"], "voices": [{"id": "n19", "cl": 97}, {"id": "n25", "cl": 97}, {"id": "n13", "cl": 96}]}, "yuna": {"speed": [0.95, 0.95, 0.92], "lines": ["おはようございます。今日の集合は、川の北側でしたよね。", "家のことは、わたしが自分で話します。みんなは悪くないから。", "お父さま。わたしは、この計画には反対です。"], "voices": [{"id": "n01", "cl": 99}, {"id": "n24", "cl": 99}, {"id": "n15", "cl": 99}]}};
 const INFO={
  rina:{name:'リナ',role:'ファイター',img:'../plan/akari-chara.jpg',talk:'思ったことをすぐ口に出す。短く言い切る。あとで言いすぎたと気づく',design:'少し低めで息の多い声。早口、大事なことはゆっくり'},
  haru:{name:'ハル',role:'ウォーリア',img:'../../../triathlon/assets/characters/portraits-20261101/warrior.png',talk:'返事が少し遅れる。まず相手に合わせて、本音はあとから小さく言う',design:'少し高めでやわらかい声。ゆっくり、返事の前に間がある'},
@@ -132,20 +135,20 @@ for(const [c,d] of Object.entries(CHARS)){
     stop();
     [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));
     const x=d.voices[sel],v=V[x.id];
-    why.textContent=`声 ${v.lab}（${v.kind}）　高さ ${v.f0}Hz・抑揚 ${v.rng}・息 ${v.br}%・聞きとり ${x.cl}%`;
+    why.textContent=`${v.name}（${v.eng}・${v.style}）　高さ ${v.f0}Hz・抑揚 ${v.rng}・息 ${v.br}%・聞きとり ${x.cl}%　クレジット：${v.cr}`;
     lines.textContent='';
     d.lines.forEach((t,j)=>{const r=el('div','line');r.append(pbtn(`audio/${c}-${sel+1}-${j+1}.mp3`,inf.name+'のセリフ'+(j+1)),el('span',null,'「'+t+'」'));lines.append(r)});
     const on=saved[c]===x.id;pick.className='pick'+(on?' done':'');pick.textContent=on?'✓ この声にした':'この声にする';
   }
-  d.voices.forEach((x,k)=>{const b=el('button',null,(k?'候補'+(k+1):'おすすめ')+'：声 '+V[x.id].lab);b.type='button';b.addEventListener('click',()=>{sel=k;show()});tabs.append(b)});
+  d.voices.forEach((x,k)=>{const b=el('button',null,(k?'候補'+(k+1):'おすすめ')+'：'+V[x.id].name);b.type='button';b.addEventListener('click',()=>{sel=k;show()});tabs.append(b)});
   pick.addEventListener('click',()=>{const id=d.voices[sel].id;if(saved[c]===id)delete saved[c];else saved[c]=id;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}show()});
   show();box.append(card);
 }
 const tb=document.getElementById('all');
 for(const v of VOICES){
-  const tr=el('tr');const td0=el('td');td0.append(pbtn(`audio/${v.id}.mp3`,'声 '+v.lab));tr.append(td0);
-  tr.append(el('td',null,'声 '+v.lab),el('td',null,v.kind),el('td',null,v.f0+'Hz'),el('td',null,String(v.rng)),el('td',null,v.br+'%'),el('td',null,v.cl+'%'));
-  const td=el('td',null,(used[v.id]||[]).join('、'));tr.append(td);tb.append(tr);
+  const tr=el('tr');const td0=el('td');td0.append(pbtn(`audio/${v.id}.mp3`,v.name));tr.append(td0);
+  tr.append(el('td',null,v.name+(v.style==='ノーマル'||v.style==='標準'?'':'（'+v.style+'）')),el('td',null,v.eng),el('td',null,v.f0+'Hz'),el('td',null,String(v.rng)),el('td',null,v.br+'%'),el('td',null,v.cl+'%'));
+  tr.append(el('td',null,(used[v.id]||[]).join('、')),el('td',null,v.lic),el('td',null,v.cr));tb.append(tr);
 }
 </script>
 </body>
