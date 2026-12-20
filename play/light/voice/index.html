@@ -63,7 +63,13 @@ details.old[open]>summary h2::after{content:" －"}
 <p class="lead">キャラ向けのAI音声で30の声を作って、3人それぞれに合う声を3つずつえらびました。</p>
 <p class="note">ここの声は<b>AI音声のたたき台</b>です。アニメ・ゲームのキャラ向けに作られた、無料で使えて公開してよい音声合成（AivisSpeech と VOICEVOX）で作りました。声を当てた人が使ってよいと決めた声だけで、実在の声優・有名人に<b>似せて</b>作った声ではありません。本番は人の声優にお願いする予定です（<a href="../plan/#voice">企画書</a>）。▶ で音が出ます。</p>
 
+<p class="small" style="text-align:center">このページの中：<a href="#design">説明文から新しい声（試作）</a>・<a href="#systems">ほかの声のしくみ（くらべ）</a>・<a href="#kokoro">前の版</a></p>
 <div id="chars"></div>
+
+<h2 id="design">試作：説明文から新しい声（Qwen3-TTS）</h2>
+<p class="small">本人「声の仕組みでほかのもあるかしらべて」。だれかの声をもとにせず、<b>「どんな声か」を文で書くと、その場で新しい声を作る</b>しくみ（ボイスデザイン）で試した。Qwen3-TTS（Apache 2.0＝商用・公開可、日本語・韓国語・中国語も話せる）。1つの再生で3つのセリフを続けて話す。</p>
+<div id="qchars"></div>
+<p class="small">いまは毎回ちがう声が生まれるので、気に入った声が見つかったら、その声を「もと」にして同じ声で話しつづけさせる（同じしくみの別モデルでできる）。</p>
 
 <h2>30の声（ぜんぶ）</h2>
 <p class="small">AivisSpeech（17声）と VOICEVOX（13声）の、若い女性の声。セリフはどれも「おはよう。今日、川のほうに行ってみない？ 帰りにパンでも買おうよ。」</p>
@@ -95,6 +101,25 @@ details.old[open]>summary h2::after{content:" －"}
 </table></div>
 <p class="small">えらんだ9つの声は、どれも聞きとり 92% 以上。気に入った声は「この声にする」で、この端末に残ります（いまはこのページだけで使う記録）。</p>
 
+<h2 id="systems">ほかの声のしくみ（くらべ）</h2>
+<p class="small">2026-12-20 に調べた、無料で使える日本語の音声合成。◎＝とてもよい ○＝よい △＝条件つき ×＝むかない。</p>
+<div class="scroll"><table>
+<tr><th>しくみ</th><th>ゲームで公開</th><th>キャラ向き</th><th>声を新しく作る</th><th>メモ</th></tr>
+<tr><td><b>Irodori-TTS v5</b></td><td>◎ MIT</td><td>○</td><td>◎ 説明文で作る</td><td>日本語専用・2026年12月の最新。声の説明と話し方の説明を分けて書け、[息まじりに笑う] のような指示も入れられる。なりすまし・ディープフェイクは禁止。ここでは入れる手順が止められて、まだ試せていない</td></tr>
+<tr><td><b>Qwen3-TTS</b></td><td>◎ Apache 2.0</td><td>○</td><td>◎ 説明文で作る</td><td><a href="#design">上で試作</a>。日本語・韓国語・中国語も同じ声で話せる</td></tr>
+<tr><td>AivisSpeech</td><td>◎ ACML・CC0 の声</td><td>◎</td><td>△ 自分の声を学習させる</td><td>上の30声で使用。声ごとにライセンスを見る</td></tr>
+<tr><td>VOICEVOX</td><td>○ クレジット必須</td><td>◎</td><td>× 決まったキャラの声</td><td>有名なキャラの声なので、そのキャラを思い出させる</td></tr>
+<tr><td>COEIROINK</td><td>△ キャラごとの規約</td><td>◎</td><td>△ MYCOEIROINK で自分の声</td><td>VOICEVOX に似たしくみ</td></tr>
+<tr><td>Style-Bert-VITS2（JVNV）</td><td>○ CC BY-SA 4.0</td><td>○ 感情のスタイル</td><td>△ 学習が必要</td><td>表記と同じ条件での公開が必要。プログラムは AGPL</td></tr>
+<tr><td>Japanese Parler-TTS</td><td>△ 独自（条件つきで商用可）</td><td>△</td><td>○ 説明文で作る</td><td>2024年。女性の声が中心</td></tr>
+<tr><td>GPT-SoVITS</td><td>○ MIT</td><td>○</td><td>△ 5秒の声をまねる</td><td>もとの声が必要。人の声を使うなら本人の許しが要る</td></tr>
+<tr><td>CosyVoice</td><td>△ 要確認</td><td>○</td><td>△ 声をまねる</td><td>日・韓・中。ライセンスは公式でまだ確かめていない</td></tr>
+<tr><td>Fish Speech（S1-mini）</td><td>× 非商用だけ</td><td>○</td><td>△ 声をまねる</td><td>モデルが CC BY-NC-SA</td></tr>
+<tr><td>Gemini TTS（無料枠）</td><td>△ 規約があいまい</td><td>○</td><td>△ 用意された声＋話し方の指示</td><td>オープンではない。無料枠の商用利用について Google ははっきり答えていない</td></tr>
+<tr><td>Kokoro</td><td>◎ Apache 2.0</td><td>△</td><td>△ 声をまぜる</td><td><a href="#kokoro">前の版</a>で使用</td></tr>
+</table></div>
+<p class="small"><b>おすすめの次の一歩</b>：説明文で新しい声を作れる Irodori-TTS（日本語がいちばん自然）か Qwen3-TTS（3つの言葉が話せる）で、3人の声を1つずつ決める。決めた声をもとにして全部のセリフを作る。だれかの声に似せないので、オリジナルのキャラの声にしやすい。</p>
+
 <h2>音声のもと・使ってよい条件</h2>
 <ul class="small">
 <li><b>AivisSpeech</b>（Aivis Project。ソフトはクレジット不要・商用可）。声のモデルは AivisHub から、使ってよい条件が <b>ACML 1.0</b>（だれでも商用・非商用で使える。クレジットは任意。話者の「本人・公式」だと誤解させる使い方などは禁止）か <b>CC0</b>（自由）のものだけ。作者がクレジットをお願いしている声は、その表記を表に書いた。</li>
@@ -110,6 +135,8 @@ details.old[open]>summary h2::after{content:" －"}
 claim: v1 Kokoro rejected (user: 作り方ちょっと違う) → v2 = AivisSpeech(17, ACML1.0/CC0) + VOICEVOX(13, credit req) = 30 young female voices | src: AivisHub API, VOICEVOX speaker_info policy | conf: high
 claim: picks rina=四国めたん/みちのくあいり/さつき haru=春日部つむぎ/猫使ビィ/わかな yuna=zonoko/小夜/凛音エル, no overlap | src: score on f0/range/breath/ASR vs voice design | conf: med
 claim: clarity all picks ≥92% (kana match, faster-whisper small) | src: measured 2026-12-20 | conf: high
+claim: other systems 2026-12-20: Irodori-TTS v5 (MIT, ja, voice caption) and Qwen3-TTS VoiceDesign (Apache-2.0, ja/ko/zh) can design NEW voices from text; Fish S1-mini NC only; Gemini free-tier terms unclear | src: HF model cards, forum | conf: med
+claim: qwen prototype 3x3 designed voices, clarity 95-99% | src: measured 2026-12-20 | conf: high
 claim: AI voice = draft only; production = human VA; recheck each voice's terms before release | src: plan #voice | conf: high</pre>
 </div>
 <script>
@@ -182,6 +209,14 @@ const KCHARS={"rina": {"speed": [1.1, 1.1, 0.95], "lines": ["え、もう始ま�
   for(const v of KVOICES){const tr=el('tr');const td=el('td');td.append(pbtn(`audio/kokoro/${v.id}.mp3`,'前の版 声 '+v.lab));
     tr.append(td,el('td',null,'声 '+v.lab),el('td',null,v.kind),el('td',null,v.f0+'Hz'),el('td',null,String(v.rng)),el('td',null,v.br+'%'),el('td',null,v.cl+'%'));tb.append(tr)}
 })();
+
+/* 試作：説明文から新しい声（Qwen3-TTS） */
+const QCHARS={"rina": [{"d": "17歳の女の子。少し低めでかすれた、息の多い声。明るく早口で、言い切る話し方。", "f0": 289, "rng": 155, "cl": 99, "sec": 12.6}, {"d": "元気な高校生の女の子。中くらいの高さで張りのある声。テンポが速く、気持ちがそのまま声に出る。", "f0": 435, "rng": 194, "cl": 95, "sec": 15.0}, {"d": "スポーツ部の女子高生。少しハスキーで低め。笑いをふくんだ、さっぱりした話し方。", "f0": 261, "rng": 128, "cl": 96, "sec": 14.2}], "haru": [{"d": "16歳の女の子。少し高めでやわらかく、小さめの声。ゆっくりで、話し出す前に少し間がある。", "f0": 260, "rng": 263, "cl": 97, "sec": 15.1}, {"d": "おとなしい女子高生。ふんわりした甘めの声。遠慮がちで、語尾が小さくなる。", "f0": 202, "rng": 82, "cl": 98, "sec": 12.4}, {"d": "やさしい女の子。高めで透明感のある声。ためらいながら、ゆっくり話す。", "f0": 290, "rng": 201, "cl": 98, "sec": 11.8}], "yuna": [{"d": "17歳の女の子。落ち着いた中くらいの高さの、澄んだ声。ていねい語を自然に話し、はっきり発音する。", "f0": 433, "rng": 157, "cl": 99, "sec": 20.9}, {"d": "育ちのよい女子高生。凛とした声で、息が少なく、ゆっくりていねいに話す。", "f0": 241, "rng": 85, "cl": 98, "sec": 19.0}, {"d": "まじめな生徒会長の女の子。少し低めで芯のある声。気持ちをおさえて静かに話す。", "f0": 221, "rng": 67, "cl": 99, "sec": 22.0}]};
+(function(){const box=document.getElementById('qchars');
+  for(const [c,vs] of Object.entries(QCHARS)){const inf=INFO[c];const w=el('div','kc');w.append(el('h3',null,inf.name+'　'+inf.role));
+    vs.forEach((v,k)=>{const r=el('div','line');r.append(pbtn(`audio/qwen/${c}-${k+1}.mp3`,inf.name+' 試作'+(k+1)));
+      const t=el('span');t.append(el('span',null,'説明：「'+v.d+'」'),el('br'),el('span','small',`高さ ${v.f0}Hz・抑揚 ${v.rng}・聞きとり ${v.cl}%`));r.append(t);w.append(r)});
+    box.append(w)}})();
 </script>
 </body>
 </html>
