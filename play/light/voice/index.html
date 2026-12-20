@@ -60,10 +60,25 @@ details.old[open]>summary h2::after{content:" －"}
 <div class="wrap">
 <div class="top"><a href="../plan/#voice">← 企画書（キャラの声）</a><a href="../">ひかりのこ で遊ぶ →</a></div>
 <h1>キャラの声・聞きくらべ</h1>
-<p class="lead">キャラ向けのAI音声で30の声を作って、3人それぞれに合う声を3つずつえらびました。</p>
-<p class="note">ここの声は<b>AI音声のたたき台</b>です。アニメ・ゲームのキャラ向けに作られた、無料で使えて公開してよい音声合成（AivisSpeech と VOICEVOX）で作りました。声を当てた人が使ってよいと決めた声だけで、実在の声優・有名人に<b>似せて</b>作った声ではありません。本番は人の声優にお願いする予定です（<a href="../plan/#voice">企画書</a>）。▶ で音が出ます。</p>
+<p class="lead">いまのおすすめは第3版：自然な話し方8割・アニメらしさ2割で、研究で魅力が確かめられた声の型に合わせた声です。</p>
+<p class="note">ここの声は<b>AI音声のたたき台</b>です。第3版は、声の説明文から新しい声を作る Qwen3-TTS（Apache 2.0）、第2版はキャラ向けの AivisSpeech と VOICEVOX で作りました。どれも無料で使えて公開してよく、実在の声優・有名人に<b>似せて</b>作った声ではありません。本番は人の声優にお願いする予定です（<a href="../plan/#voice">企画書</a>）。▶ で音が出ます。</p>
 
-<p class="small" style="text-align:center">このページの中：<a href="#design">説明文から新しい声（試作）</a>・<a href="#systems">ほかの声のしくみ（くらべ）</a>・<a href="#kokoro">前の版</a></p>
+<p class="small" style="text-align:center">このページの中：<a href="#v3">第3版（現実8・キャラ2）</a>・<a href="#design">説明文から新しい声（試作）</a>・<a href="#systems">ほかの声のしくみ（くらべ）</a>・<a href="#kokoro">前の版</a></p>
+<h2 id="v3">第3版：現実8・キャラ2（声の魅力の研究から）</h2>
+<p class="small">本人「声は現実８キャラ２が良いと思うけど、実際に声の魅力が検証されたもののスタイルにすべきだよ」（2026-12-20）。自然な話し方を8割、アニメらしさを2割にして、研究で魅力が確かめられた声の型に合わせた。</p>
+<div class="note">
+<b>確かめられている声の型</b>
+<ul style="margin:4px 0 0">
+<li><b>高さは平均より少し上</b>：日本の研究で、女性の声の魅力は約280〜290Hzがいちばん高く、それより低くても高くても下がった（<a href="https://www.jstage.jst.go.jp/article/hpsj/11/1/11_3/_article/-char/ja">田中 2022</a>、男子大学生が評価）。アニメの女の子の声は多くが350Hz以上なので、この「少しだけ上」が現実8・キャラ2にあたる。</li>
+<li><b>やわらかい息まじり</b>：女性の声は、押しつけた声→ふつう→息まじりの順に魅力的と評価された。高さを上げすぎると子どもっぽくなり逆効果（<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3634748/">Xu ほか 2013</a>）。</li>
+<li><b>なめらかで澄んだ声</b>：多くの声を平均した声ほど魅力的と評価され、その声はざらつきが少なかった（<a href="https://www.gla.ac.uk/news/archiveofnews/2010/january/headline_137748_en.html">Bruckert ほか 2010</a>）。</li>
+</ul>
+<p class="small" style="margin:6px 0 0">注意：どれも少人数・限られた言葉の実験で、男性の評価者が多い。人気ゲームの声のくわしいデータは公開されていないので、研究を土台にした。</p>
+</div>
+<p class="small">作り方：説明文から新しい声を作る Qwen3-TTS で1人4つ作り、高さ・なめらかさ（HNR）・話す速さ・聞きとりを測った。型の帯（約280〜295Hz）にいちばん近いものを選び、高さを1半音以内・速さを1割以内だけ整えたものが「おすすめ」。ほかの3つは、そのままの声（高いほどキャラ寄り）。</p>
+<div id="v3chars"></div>
+
+<h2>第2版：キャラ向けAI音声（AivisSpeech・VOICEVOX）</h2>
 <div id="chars"></div>
 
 <h2 id="design">試作：説明文から新しい声（Qwen3-TTS）</h2>
@@ -137,6 +152,7 @@ claim: picks rina=四国めたん/みちのくあいり/さつき haru=春日部
 claim: clarity all picks ≥92% (kana match, faster-whisper small) | src: measured 2026-12-20 | conf: high
 claim: other systems 2026-12-20: Irodori-TTS v5 (MIT, ja, voice caption) and Qwen3-TTS VoiceDesign (Apache-2.0, ja/ko/zh) can design NEW voices from text; Fish S1-mini NC only; Gemini free-tier terms unclear | src: HF model cards, forum | conf: med
 claim: qwen prototype 3x3 designed voices, clarity 95-99% | src: measured 2026-12-20 | conf: high
+claim: v3 (user: 現実8キャラ2 + verified attractiveness) = Qwen3 VoiceDesign, target F0 ~280-295Hz (Tanaka 2022 peak 280-290 JP), breathy-soft (Xu 2013), smooth/high HNR (Bruckert 2010); picks rina 279 haru 295 yuna 286 Hz, clarity >=97% | src: parselmouth+whisper 2026-12-20 | conf: med
 claim: AI voice = draft only; production = human VA; recheck each voice's terms before release | src: plan #voice | conf: high</pre>
 </div>
 <script>
@@ -217,6 +233,21 @@ const QCHARS={"rina": [{"d": "17歳の女の子。少し低めでかすれた、
     vs.forEach((v,k)=>{const r=el('div','line');r.append(pbtn(`audio/qwen/${c}-${k+1}.mp3`,inf.name+' 試作'+(k+1)));
       const t=el('span');t.append(el('span',null,'説明：「'+v.d+'」'),el('br'),el('span','small',`高さ ${v.f0}Hz・抑揚 ${v.rng}・聞きとり ${v.cl}%`));r.append(t);w.append(r)});
     box.append(w)}})();
+
+/* 第3版：現実8・キャラ2 */
+const V3={"rina": {"desc": "17歳の女の子。同年代の平均より少しだけ高い、明るい声。テンポはやや速めで、思ったことをはっきり言う。ふだんは笑いをふくんだ話し方。実際にいそうな自然な話し方で、アニメのような演技は少しだけ。声はやわらかく軽い息まじりで、かすれやざらつきはなく、なめらかで澄んでいる。高すぎず、子どもっぽくない。", "lines": ["え、もう始まってる？ ごめん、走ってきた。", "さっきのは言いすぎた。……ごめん。", "大丈夫。ロープはわたしが持ってるから、手をのばして。"], "best": {"f0": 279, "hnr": 13.0, "rate": 5.9, "cl": 98, "src": 3}, "cand": [{"k": 1, "f0": 349, "hnr": 18.1, "rate": 4.7, "cl": 94}, {"k": 2, "f0": 371, "hnr": 17.7, "rate": 6.3, "cl": 97}, {"k": 3, "f0": 293, "hnr": 14.6, "rate": 5.5, "cl": 98}, {"k": 4, "f0": 415, "hnr": 13.6, "rate": 5.9, "cl": 97}]}, "haru": {"desc": "16歳の女の子。同年代の平均より少し高めの、いちばんやわらかい声。小さめの声量で、ゆっくり、話し出す前に少し間がある。実際にいそうな自然な話し方で、アニメのような演技は少しだけ。声はやわらかく軽い息まじりで、かすれやざらつきはなく、なめらかで澄んでいる。高すぎず、子どもっぽくない。", "lines": ["うん……いいと思う。みんながそれでいいなら。", "あのね。ほんとは、ちょっとだけ怖かった。", "待って。わたしも、言いたいことがある。"], "best": {"f0": 295, "hnr": 17.8, "rate": 5.4, "cl": 97, "src": 2}, "cand": [{"k": 1, "f0": 398, "hnr": 18.1, "rate": 6.3, "cl": 97}, {"k": 2, "f0": 286, "hnr": 18.3, "rate": 5.8, "cl": 96}, {"k": 3, "f0": 377, "hnr": 19.0, "rate": 6.2, "cl": 98}, {"k": 4, "f0": 345, "hnr": 15.7, "rate": 5.8, "cl": 98}]}, "yuna": {"desc": "17歳の女の子。同年代の平均より少しだけ高い、落ち着いた声。ていねい語を自然に話し、一語ずつはっきり発音する。テンポはふつう。実際にいそうな自然な話し方で、アニメのような演技は少しだけ。声はやわらかく軽い息まじりで、かすれやざらつきはなく、なめらかで澄んでいる。高すぎず、子どもっぽくない。", "lines": ["おはようございます。今日の集合は、川の北側でしたよね。", "家のことは、わたしが自分で話します。みんなは悪くないから。", "お父さま。わたしは、この計画には反対です。"], "best": {"f0": 286, "hnr": 16.9, "rate": 7.1, "cl": 99, "src": 3}, "cand": [{"k": 1, "f0": 357, "hnr": 15.7, "rate": 7.0, "cl": 99}, {"k": 2, "f0": 236, "hnr": 16.0, "rate": 7.2, "cl": 99}, {"k": 3, "f0": 301, "hnr": 18.1, "rate": 7.1, "cl": 99}, {"k": 4, "f0": 452, "hnr": 17.5, "rate": 6.5, "cl": 99}]}};
+(function(){const box=document.getElementById('v3chars');
+  const tag=f=>f<270?'低め':f<=305?'型の帯の中':f<=360?'少しキャラ寄り':'キャラ寄り（高い）';
+  for(const [c,d] of Object.entries(V3)){const inf=INFO[c];const card=el('section','char');
+    const img=el('img');img.src=inf.img;img.alt=inf.name;img.loading='lazy';card.append(img);
+    const b=el('div');card.append(b);b.append(el('h3',null,inf.name+'　'+inf.role));
+    b.append(el('p','small','声の説明：「'+d.desc+'」'));
+    const r=el('div','line');r.append(pbtn(`audio/v3/${c}-best.mp3`,inf.name+' 第3版おすすめ'));
+    r.append(el('span',null,`おすすめ（候補${d.best.src}を整えた）：高さ ${d.best.f0}Hz・なめらかさ ${d.best.hnr}dB・速さ ${d.best.rate}拍/秒・聞きとり ${d.best.cl}%`));b.append(r);
+    b.append(el('p','why','セリフ：'+d.lines.map(t=>'「'+t+'」').join(' ')));
+    for(const x of d.cand){const q=el('div','line');q.append(pbtn(`audio/v3/${c}-${x.k}.mp3`,inf.name+' 第3版候補'+x.k));
+      q.append(el('span','small',`候補${x.k}（そのまま）：${x.f0}Hz［${tag(x.f0)}］・なめらかさ ${x.hnr}dB・速さ ${x.rate}拍/秒`));b.append(q)}
+    box.append(card)}})();
 </script>
 </body>
 </html>
