@@ -146,6 +146,24 @@
   details.fold > summary h2 { margin:0; } details.fold > summary small { display:block; font-size:13px; color:var(--muted); margin-top:2px; }
   details.fold[open] > summary { margin-bottom:10px; }
   .prod b { font-size:15px; } .prod em { font-style:normal; font-size:13px; font-weight:800; } .prod small { font-size:12px; color:var(--muted); }
+  /* 判断ノート #journal（2026-12-20） */
+  .jseg { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
+  .jseg.c3 { grid-template-columns:repeat(3,1fr); } .jseg.c2 { grid-template-columns:repeat(2,1fr); }
+  .jseg button { font:inherit; font-size:13px; padding:7px 2px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); cursor:pointer; }
+  .jseg button.on { background:var(--wood); border-color:var(--wood); color:#fff; font-weight:700; }
+  .jf { display:grid; gap:8px; margin-top:10px; } .jf > label, .jf > .jq { font-size:13px; color:var(--muted); display:grid; gap:4px; }
+  .jf input[type=text] { font:inherit; font-size:14px; padding:8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); min-width:0; }
+  .jf input[type=range] { width:100%; accent-color:var(--wood); }
+  .jf button.go { font:inherit; font-size:14px; font-weight:700; padding:9px; border-radius:10px; border:0; background:var(--wood); color:#fff; cursor:pointer; }
+  .jf button.go:disabled { opacity:.45; cursor:default; }
+  .je { border-top:1px solid var(--border); padding:8px 0; font-size:14px; } .je:first-child { border-top:0; }
+  .je .jh { display:flex; gap:6px; align-items:baseline; flex-wrap:wrap; } .je .jh small { color:var(--muted); font-size:12px; }
+  .je .jh button { margin-left:auto; border:0; background:none; color:var(--muted); font-size:15px; cursor:pointer; padding:0 2px; }
+  .je p { margin:2px 0 0; font-size:13px; color:var(--muted); }
+  .jt { font-size:11px; font-weight:700; border-radius:999px; padding:1px 7px; white-space:nowrap; }
+  .jt.k { color:var(--wood); background:var(--wood-soft); } .jt.ok { color:var(--sage); background:var(--sage-soft); } .jt.ng { color:var(--red); background:var(--red-soft); } .jt.b { color:var(--blue); background:var(--blue-soft); }
+  .jdue { background:var(--blue-soft); border-radius:12px; padding:10px 12px; margin:10px 0; }
+  .jdue > b { display:block; font-size:13px; color:var(--blue); margin-bottom:4px; }
 </style>
 </head>
 <body>
@@ -284,6 +302,26 @@
   </details></div>
 
 
+  <div class="card" id="journal">
+    <h2>判断ノート（わたしの実績）</h2>
+    <p class="note" style="margin:0 0 10px">プロは「記録」で信用される。買う・売る・待つ・変えるを決めたら1行。見直しの日に結果を書くと、<b style="color:var(--text)">腕か運か</b>が分かれる。</p>
+    <div class="vs" id="jstat" style="grid-template-columns:repeat(3,1fr)"></div>
+    <div id="jdue"></div>
+    <div class="jf" id="jform">
+      <div class="jseg" id="jk"><button data-v="買う">買う</button><button data-v="売る">売る</button><button data-v="待つ">待つ</button><button data-v="変える">変える</button></div>
+      <label>何を<input type="text" id="jw" maxlength="60" placeholder="例：毎日の積立を SPYM＋QQQM に"></label>
+      <label>なぜ（1行）<input type="text" id="jy" maxlength="120" placeholder="例：プロの9割は指数に負ける。手数料も安い"></label>
+      <div class="jq">わたしのルールどおり？<span class="jseg c2" id="jr"><button data-v="1">はい</button><button data-v="0">いいえ・ルールにない</button></span></div>
+      <div class="jq">いまの気分<span class="jseg c3" id="jm"><button data-v="😌">😌 落ち着き</button><button data-v="😨">😨 こわい</button><button data-v="🤩">🤩 わくわく</button></span></div>
+      <label><span>自信 <b id="jcv" style="color:var(--text)">70%</b></span><input type="range" id="jc" min="50" max="100" step="10" value="70"></label>
+      <div class="jq">見直す日<span class="jseg c3" id="jv"><button data-v="3">3か月後</button><button data-v="6" class="on">半年後</button><button data-v="12">1年後</button></span></div>
+      <button class="go" id="jadd" disabled>記録する</button>
+    </div>
+    <details class="more" id="jall"><summary>これまでの記録 ›</summary><div id="jlist"></div></details>
+    <p class="note">結果がよくても、ルール外なら「運」。結果がわるくても、ルールどおりなら「やり方はOK」。見るのは結果より<b style="color:var(--text)">ルールどおり率</b>。<a href="mind.html" style="color:inherit">わたしのルール ›</a></p>
+  </div>
+
+
   <h2 class="shelf" id="think">考え方</h2>
   <div class="card rel">
     <a href="mind.html"><b>投資の考え方 ›</b><small>方針・4つの決まり・わたしのルール・下がった時に見る3つ・当てにいくと・バフェット</small></a>
@@ -356,6 +394,7 @@
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
     var T = [];
     if (window.hbSellN) T.push(["売る・減らすが " + window.hbSellN + " 件。下の赤い行から", "#anssell", 1]);
+    if (window.hbJDue) T.push(["判断ノートの見直しが " + window.hbJDue + " 件。結果を1つ選ぶだけ", "#journal", 1]);
     if (window.hbDipGo) T.push(["下落買いの線に来た株が " + window.hbDipGo + " か所" + (window.hbDipOld ? "（" + window.hbDipOld + "の値段。買う前に今の値段で）" : "") + "。点数を確かめて3分の1ずつ", "#dip", 0]);
     $("anstodo").innerHTML = T.concat(ANS.todo).map(function (t) { return '<a href="' + t[1] + '"' + (t[2] ? ' class="hot"' : '') + '>' + t[0] + '</a>'; }).join("");
     var now = new Date(), N = ANS.next.map(function (x) { return x.slice(); }), F = [];
@@ -598,6 +637,64 @@
         D.forEach(function (d) { var x = q[d[1]]; if (x && x.price && x.high) { d[2] = (x.price / x.high - 1) * 100; any = true; } });
         if (any) { when = "いまの値段"; draw(); }
       }).catch(function () {});
+  })();
+  // 判断ノート #journal（2026-12-20）：決めた時に1行 → 見直しの日に結果 → ルールどおりか×結果で「腕・運」を分ける。
+  // 記録はこの端末の hibiki-invest-journal-v1（sync.js で端末どうしをそろえる。リポジトリには入らない）
+  // 1件 = { id, d:決めた日, k:買う|売る|待つ|変える, w:何を, y:なぜ, r:1|0 ルールどおり, m:気分, c:自信%, v:見直す日, o:{ s:2|1|0 よかった|ふつう|わるかった, l:学び, d:見直した日 } }
+  (function () {
+    var JK = "hibiki-invest-journal-v1", J = [], st = { k: "", r: "", m: "", v: "6" };
+    try { J = JSON.parse(localStorage.getItem(JK)) || []; } catch (e) {}
+    function save() { try { localStorage.setItem(JK, JSON.stringify(J)); } catch (x) {} }
+    var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    function ymd(t) { return t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2); }
+    function addM(n) { var t = new Date(); t.setMonth(t.getMonth() + n); return ymd(t); }
+    function md(d) { return (+d.slice(5, 7)) + "/" + (+d.slice(8)); }
+    var OUT = ["わるかった", "ふつう", "よかった"];
+    function verdict(e) { if (!e.o) return null; var good = e.o.s === 2, bad = e.o.s === 0;
+      if (e.r) return good ? ["腕", "ok"] : bad ? ["不運・やり方はOK", "b"] : ["ルールどおり", "ok"];
+      return good ? ["運（くり返さない）", "ng"] : bad ? ["学び", "ng"] : ["ルール外", "ng"]; }
+    function row(e, due) {
+      var v = verdict(e), h = '<div class="je"><div class="jh"><span class="jt k">' + esc(e.k) + '</span><b>' + esc(e.w) + '</b><small>' + md(e.d) + (+e.d.slice(0, 4) !== new Date().getFullYear() ? "・" + e.d.slice(0, 4) : "") + " " + esc(e.m || "") + " 自信" + e.c + "%</small>" +
+        (due ? "" : '<button data-del="' + e.id + '" title="消す">×</button>') + '</div>';
+      h += '<p>' + (e.y ? "なぜ：" + esc(e.y) : "") + ' <span class="jt ' + (e.r ? "ok" : "ng") + '">' + (e.r ? "ルールどおり" : "ルール外") + '</span>' +
+        (v ? ' <span class="jt ' + v[1] + '">' + OUT[e.o.s] + "→" + v[0] + "</span>" : ' <span style="font-size:12px">見直し ' + md(e.v) + "</span>") + "</p>";
+      if (v && e.o.l) h += "<p>学び：" + esc(e.o.l) + "</p>";
+      if (due) h += '<div class="jf" style="margin-top:6px"><input type="text" id="jl' + e.id + '" maxlength="120" placeholder="学び（なくてもよい）"><span class="jseg c3">' +
+        [2, 1, 0].map(function (s) { return '<button data-rev="' + e.id + '" data-s="' + s + '">' + OUT[s] + "</button>"; }).join("") + "</span></div>";
+      return h + "</div>";
+    }
+    function draw() {
+      var today = ymd(new Date()), due = J.filter(function (e) { return !e.o && e.v <= today; }),
+          done = J.filter(function (e) { return e.o; }), ok = J.length ? Math.round(J.filter(function (e) { return e.r; }).length / J.length * 100) : 0;
+      $("jstat").innerHTML = '<div style="background:var(--wood-soft)"><b>' + J.length + '</b><small>記録した判断</small></div>' +
+        '<div style="background:var(--sage-soft)"><b>' + (J.length ? ok + "%" : "—") + '</b><small>ルールどおり率</small></div>' +
+        '<div style="background:var(--blue-soft)"><b>' + (J.length ? Math.round(done.length / J.length * 100) + "%" : "—") + '</b><small>見直し済み</small></div>';
+      $("jdue").innerHTML = due.length ? '<div class="jdue"><b>見直しの日が来た判断（' + due.length + "件）</b>" + due.map(function (e) { return row(e, 1); }).join("") + "</div>" : "";
+      var L = J.slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : b.id - a.id; });
+      $("jlist").innerHTML = L.length ? L.map(function (e) { return row(e, 0); }).join("") : '<p class="note" style="margin:0">まだなし。最初の1行は、いちばん最近決めたことで。</p>';
+      $("jall").querySelector("summary").textContent = "これまでの記録（" + J.length + "件） ›";
+      window.hbJDue = due.length; if (window.hbTodo) window.hbTodo();
+    }
+    function seg(id, key) { $(id).addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; e.preventDefault();
+      st[key] = b.dataset.v; [].forEach.call($(id).children, function (x) { x.classList.toggle("on", x === b); }); ready(); }); }
+    function ready() { $("jadd").disabled = !(st.k && $("jw").value.trim() && st.r !== ""); }
+    seg("jk", "k"); seg("jr", "r"); seg("jm", "m"); seg("jv", "v");
+    $("jw").addEventListener("input", ready);
+    $("jc").addEventListener("input", function () { $("jcv").textContent = $("jc").value + "%"; });
+    $("jadd").addEventListener("click", function () {
+      J.push({ id: Date.now(), d: ymd(new Date()), k: st.k, w: $("jw").value.trim(), y: $("jy").value.trim(), r: +st.r, m: st.m, c: +$("jc").value, v: addM(+st.v) });
+      save(); $("jw").value = ""; $("jy").value = ""; st.k = ""; st.r = ""; st.m = "";
+      ["jk", "jr", "jm"].forEach(function (id) { [].forEach.call($(id).children, function (x) { x.classList.remove("on"); }); });
+      ready(); draw(); $("jall").open = true;
+    });
+    $("journal").addEventListener("click", function (e) {
+      var b = e.target.closest("button[data-rev],button[data-del]"); if (!b) return;
+      if (b.dataset.del) { var i = J.findIndex(function (x) { return String(x.id) === b.dataset.del; }); if (i >= 0 && confirm("この記録を消しますか？")) { J.splice(i, 1); save(); draw(); } return; }
+      var e2 = J.find(function (x) { return String(x.id) === b.dataset.rev; }); if (!e2) return;
+      var l = $("jl" + e2.id); e2.o = { s: +b.dataset.s, l: l ? l.value.trim() : "", d: ymd(new Date()) }; save(); draw();
+    });
+    addEventListener("storage", function (e) { if (e.key === JK) { try { J = JSON.parse(e.newValue) || []; } catch (x) {} draw(); } });
+    draw();
   })();
   // 上の目次：いま見ている棚を色で示す。閉じた中（所得など）へ飛ぶときは開く
   (function () {
