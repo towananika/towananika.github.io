@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="光の歌（試作）：ベートーヴェン「歓喜の歌」に、いまのビートとシンセを重ねた曲。赤・緑・青の国の音がそろうと白になる。">
+<meta name="theme-color" content="#0d0f1f">
+<title>光の歌（試作） | ひかりのこ</title>
+<!-- 2026-12-20 ひびき「クラシックと現代をあわせることはできるか」。音のしくみは music.js（LightMusic）。
+     ここは画面：再生（先読みの予約）・3国のボタン・弾くモード・光の絵・WAV の保存。
+     弾くモードのいちばんよい点だけ localStorage play-light-music-v1（{ best }）。 -->
+<style>
+:root{--bg:#0d0f1f;--panel:#181b33;--tile:#222645;--line:#353a66;--ink:#f4f5ff;--sub:#a9afd6;--acc:#ffd36b;--acc-ink:#2b1d00;
+  --r:#ff6a5c;--g:#5fd98b;--b:#6aa8ff;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% 0,#1b1f45 0,var(--bg) 70%);color:var(--ink);font:400 15px/1.6 var(--f);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:var(--sub)}
+.wrap{max-width:520px;margin:0 auto;padding:14px 16px 40px}
+.top{display:flex;justify-content:space-between;font-size:13px;color:var(--sub)}
+h1{font-size:26px;margin:16px 0 2px;text-align:center;letter-spacing:.15em}
+.lead{text-align:center;color:var(--sub);font-size:13.5px;margin:0 0 10px}
+canvas{display:block;width:100%;aspect-ratio:1/1;max-height:360px;margin:0 auto;border-radius:20px;background:#07081a}
+.now{text-align:center;font-size:14px;min-height:24px;margin:8px 0 2px}
+.bars{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:6px 0 12px}
+.bars i{height:6px;border-radius:3px;background:var(--tile)}
+.bars i.on{background:var(--acc)}
+.play{display:block;width:100%;background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:14px;padding:13px;font-size:16px}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.ly{background:var(--tile);border:2px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;font-size:14px;font-weight:700}
+.ly small{display:block;font-weight:400;color:var(--sub);font-size:11.5px;line-height:1.35;margin-top:2px}
+.ly[aria-pressed=true].r{border-color:var(--r);box-shadow:0 0 14px #ff6a5c66}
+.ly[aria-pressed=true].g{border-color:var(--g);box-shadow:0 0 14px #5fd98b66}
+.ly[aria-pressed=true].b{border-color:var(--b);box-shadow:0 0 14px #6aa8ff66}
+.ghost{display:block;width:100%;margin-top:10px;background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:11px;font-size:14.5px}
+.tap{display:block;width:100%;margin-top:10px;padding:26px 10px;border-radius:20px;background:linear-gradient(90deg,var(--r),var(--g),var(--b));color:#0b0b14;font-weight:800;font-size:20px;letter-spacing:.06em;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tap small{display:block;font-weight:400;font-size:12px;letter-spacing:0}
+.tap:active{transform:scale(.98)}
+.stat{text-align:center;font-size:13px;color:var(--sub);margin-top:6px;min-height:20px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:16px;font-size:13px;color:var(--sub)}
+.note b{color:var(--ink)}
+.note ul{margin:6px 0 0;padding-left:1.2em}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="./">← ひかりのこ</a><span>試作</span></div>
+  <h1>光の歌</h1>
+  <p class="lead">クラシック「歓喜の歌」× いまのビート。<br>3つの国の音がそろうと、白い光の曲になる。</p>
+  <canvas id="cv" width="720" height="720" aria-label="赤・緑・青の光が音に合わせて重なる絵"></canvas>
+  <div class="now" id="now">▶ を押すと、光の子ひとりの音から始まります</div>
+  <div class="bars" id="bars"></div>
+  <div id="inst" hidden>
+    <button class="tap" id="tap">♪ 光が線に来たら押す<small>スペース・F・J キーでも</small></button>
+    <div class="stat" id="score"></div>
+  </div>
+  <button class="play" id="play">▶ 物語で聞く（ひとり → 3国 → 白）</button>
+  <div class="row">
+    <button class="ly r" data-k="red" aria-pressed="false">🔴 赤の国<small>ビートと低音<br>（いま）</small></button>
+    <button class="ly g" data-k="green" aria-pressed="false">🟢 緑の国<small>弦の分散和音<br>（クラシック）</small></button>
+    <button class="ly b" data-k="blue" aria-pressed="false">🔵 青の国<small>歓喜の歌の旋律<br>（シンセ）</small></button>
+  </div>
+  <button class="ghost" id="playMode">🎹 歓喜の歌を自分で弾く（青の国のパート）</button>
+  <button class="ghost" id="save">💾 曲を保存（WAV・約80秒）</button>
+  <div class="note">
+    <b>聞きかた</b>：▶ で物語どおりに重なります（4小節ごとに 赤 → 緑 → 青 が来て、2周目で白）。途中で国のボタンを押すと、自分で足したり抜いたりできます。3つそろうと白（合唱・鐘・シンバル）が入ります。<br><b>弾く</b>：🎹 で、赤と緑の伴奏に合わせて自分が旋律を弾きます。1小節お手本のあと、落ちてくる青い光が線に来たら押すと、その音が鳴ります。ぴったりが続くと白（合唱と鐘）が加わります。いちばんよい点はこの端末だけに残ります。
+    <ul>
+      <li>旋律：ベートーヴェン「歓喜の歌」（交響曲第9番、1824年。作曲者の死後200年近く＝自由に使える）</li>
+      <li>和音・リズム・音色：この試作で作ったもの。音はすべてブラウザがその場で作っています（音のファイルなし）。</li>
+      <li>iPhone はマナーモードだと鳴らないことがあります。</li>
+    </ul>
+  </div>
+</div>
+<script src="music.js"></script>
+<script>
+(() => {
+  'use strict';
+  const M = window.LightMusic, $ = (s) => document.querySelector(s);
+  const cv = $('#cv'), cx = cv.getContext('2d'), now = $('#now'), bars = $('#bars'), playBtn = $('#play'), modeBtn = $('#playMode');
+  for (let i = 0; i < M.BARS; i++) bars.appendChild(document.createElement('i'));
+  const KEY = 'play-light-music-v1'; // { best: 0〜100 } 弾くモードのいちばんよい光
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+  let ctx = null, eng = null, playing = false, mode = 'listen', story = true, step = 0, nextT = 0, timer = 0;
+  const manual = { red: false, green: false, blue: false };
+  const NAME = { red: '赤', green: '緑', blue: '青' };
+  const PLAY_FROM = (M.BARS - 1) * 16, PLAY_START = M.BARS * 16, PLAY_END = M.BARS * 32; // お手本1小節 → 16小節弾く
+  let targets = [], recent = [], judge = { text: '', t: 0, kind: '' }, whiteOn = false;
+  const PRE = '▶ 物語で聞く（ひとり → 3国 → 白）';
+
+  const lat = () => (ctx ? (ctx.outputLatency || 0) + (ctx.baseLatency || 0) : 0);
+  const heard = () => (ctx ? ctx.currentTime - lat() : 0);
+  function layersNow(bar) {
+    if (mode === 'play') return ['base', 'red', 'green', 'blue'].concat(whiteOn ? ['white'] : []);
+    if (story) return M.storyAt(bar);
+    const l = ['base']; for (const k of ['red', 'green', 'blue']) if (manual[k]) l.push(k);
+    if (manual.red && manual.green && manual.blue) l.push('white');
+    return l;
+  }
+  function apply(bar) {
+    const l = layersNow(bar); eng.setLayers(l);
+    if (mode === 'play') return;
+    if (story) for (const k of ['red', 'green', 'blue']) manual[k] = l.includes(k);
+    document.querySelectorAll('.ly').forEach((b) => b.setAttribute('aria-pressed', String(l.includes(b.dataset.k))));
+    const who = ['red', 'green', 'blue'].filter((k) => l.includes(k)).map((k) => NAME[k]);
+    now.textContent = l.includes('white') ? '⚪ 3つの国がそろって、白い光の歌' : who.length ? '光の子 ＋ ' + who.join('・') + 'の国' : '光の子ひとり';
+  }
+  function tick() {
+    while (nextT < ctx.currentTime + 0.15) {
+      if (mode === 'play' && step >= PLAY_END + 8) { finish(); return; }
+      if (step % 16 === 0) {
+        const bar = Math.floor(step / 16);
+        if (mode === 'listen' && story) apply(bar);
+        if (mode === 'play') { eng.autoMelody = step < PLAY_START; if (step === PLAY_START) now.textContent = 'さあ、あなたの番'; }
+        bars.querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', i === bar % M.BARS));
+      }
+      if (mode === 'play' && step >= PLAY_END) { step++; nextT += M.STEP; continue; } // 最後は余韻だけ
+      eng.scheduleStep(step, nextT); step++; nextT += M.STEP;
+    }
+  }
+  async function boot() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { now.textContent = 'このブラウザでは音を出せません'; return false; }
+    if (!ctx) { ctx = new AC(); eng = M.create(ctx); }
+    await ctx.resume(); return true;
+  }
+  async function start() {
+    if (!(await boot())) return;
+    stopAll(); mode = 'listen'; story = true; eng.autoMelody = true; step = 0; nextT = ctx.currentTime + 0.08; playing = true;
+    apply(0); timer = setInterval(tick, 25); tick();
+    playBtn.textContent = '■ とめる';
+  }
+  function stopAll() {
+    clearInterval(timer); playing = false; if (eng) eng.setLayers([], undefined, 0.3);
+    playBtn.textContent = PRE; playBtn.hidden = false; $('.row').hidden = false; modeBtn.textContent = '🎹 歓喜の歌を自分で弾く（青の国のパート）'; $('#inst').hidden = true;
+    if (mode === 'play') { mode = 'listen'; targets = []; }
+  }
+  playBtn.addEventListener('click', () => { if (playing && mode === 'listen') { stopAll(); now.textContent = 'とまりました'; } else start(); });
+  document.querySelectorAll('.ly').forEach((b) => b.addEventListener('click', async () => {
+    const k = b.dataset.k;
+    if (!playing || mode !== 'listen') await start();
+    story = false; manual[k] = !manual[k]; apply(Math.floor(step / 16));
+  }));
+  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { stopAll(); now.textContent = 'とまりました'; } });
+
+  // ── 弾くモード ──
+  async function startPlay() {
+    if (!(await boot())) return;
+    stopAll(); mode = 'play'; story = false; whiteOn = false; recent = [];
+    step = PLAY_FROM; nextT = ctx.currentTime + 0.15; playing = true;
+    const base = nextT - PLAY_FROM * M.STEP;
+    targets = M.notes().map(([st, m, d]) => ({ t: base + (PLAY_START + st) * M.STEP, m, d, r: '' }));
+    eng.autoMelody = true; apply(0);
+    $('#inst').hidden = false; playBtn.hidden = true; $('.row').hidden = true; modeBtn.textContent = '■ 弾くのをやめる';
+    document.querySelectorAll('.ly').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    now.textContent = '1小節お手本 → そのあと、あなたが弾きます'; score();
+    timer = setInterval(tick, 25); tick();
+  }
+  modeBtn.addEventListener('click', () => { if (mode === 'play' && playing) { stopAll(); now.textContent = 'とまりました'; } else startPlay(); });
+  function tap() {
+    if (mode !== 'play' || !playing) return;
+    const h = heard(); let best = null;
+    for (const n of targets) if (!n.r && Math.abs(n.t - h) < 0.22 && (!best || Math.abs(n.t - h) < Math.abs(best.t - h))) best = n;
+    if (!best) { judge = { text: '…まだ', t: h, kind: 'early' }; return; }
+    const dt = Math.abs(best.t - h);
+    best.r = dt < 0.07 ? 'perfect' : dt < 0.14 ? 'good' : 'off';
+    eng.playNote(best.m, ctx.currentTime + 0.005, best.d);
+    judge = { text: best.r === 'perfect' ? 'ぴったり！' : best.r === 'good' ? 'いいね' : 'ちょっとずれ', t: h, kind: best.r };
+    rate(best.r);
+  }
+  function rate(r) {
+    recent.push(r === 'perfect' || r === 'good' ? 1 : 0); if (recent.length > 8) recent.shift();
+    const want = recent.length >= 6 && recent.reduce((a, b) => a + b, 0) / recent.length >= 0.75;
+    if (want !== whiteOn) { whiteOn = want; apply(0); }
+    score();
+  }
+  function counts() { const c = { perfect: 0, good: 0, off: 0, miss: 0 }; for (const n of targets) if (n.r) c[n.r]++; return c; }
+  const pct = (c) => Math.round(((c.perfect + 0.6 * c.good + 0.3 * c.off) / targets.length) * 100);
+  function score() {
+    const c = counts();
+    $('#score').textContent = `ぴったり ${c.perfect} ・ いいね ${c.good} ・ ずれ ${c.off} ・ のがし ${c.miss}` + (whiteOn ? ' ・ ⚪白が来ています' : '') + (saved.best ? ` ｜ いちばん ${saved.best}%` : '');
+  }
+  function finish() {
+    for (const n of targets) if (!n.r) n.r = 'miss';
+    const c = counts(), p = pct(c), isBest = p > (saved.best || 0);
+    if (isBest) { saved.best = p; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
+    clearInterval(timer); playing = false; eng.setLayers([], undefined, 1.2);
+    now.textContent = `白い光 ${p}%` + (isBest ? '（いちばん！）' : '') + (p >= 90 ? ' — 3国の歌になりました' : p >= 60 ? ' — もう少しで白' : ' — もう一度？');
+    modeBtn.textContent = '🎹 もう一度弾く'; playBtn.hidden = false; $('.row').hidden = false; score();
+  }
+  const tapBtn = $('#tap');
+  tapBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); tap(); });
+  document.addEventListener('keydown', (e) => {
+    if (mode !== 'play' || !playing || e.repeat) return;
+    if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyF' || e.code === 'KeyJ') { e.preventDefault(); tap(); }
+  });
+
+  // 保存：OfflineAudioContext で物語どおり32小節を作って WAV に
+  $('#save').addEventListener('click', async () => {
+    const btn = $('#save'); btn.disabled = true; btn.textContent = '⏳ 作っています…';
+    try {
+      const buf = await M.render(32);
+      const blob = wav(buf), a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = 'hikari-no-uta.wav'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      btn.textContent = '✅ 保存しました（hikari-no-uta.wav）';
+    } catch (e) { btn.textContent = '⚠️ 保存できませんでした'; console.error(e); }
+    btn.disabled = false;
+  });
+  function wav(buf) {
+    const ch = buf.numberOfChannels, n = buf.length, sr = buf.sampleRate, dv = new DataView(new ArrayBuffer(44 + n * ch * 2));
+    const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, 'RIFF'); dv.setUint32(4, 36 + n * ch * 2, true); w(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true);
+    dv.setUint32(24, sr, true); dv.setUint32(28, sr * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, n * ch * 2, true);
+    const d = []; for (let c = 0; c < ch; c++) d.push(buf.getChannelData(c));
+    let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const x = Math.max(-1, Math.min(1, d[c][i])); dv.setInt16(o, x < 0 ? x * 0x8000 : x * 0x7fff, true); o += 2; }
+    return new Blob([dv], { type: 'audio/wav' });
+  }
+
+  // 光の絵：音が鳴るたびにその国の光がふくらむ。3つそろうと真ん中が白く広がる。
+  // 弾くモードでは、上から青い光（旋律の音）が落ちてきて、下の線に来たときに押す。
+  const glow = { base: 0, red: 0, green: 0, blue: 0, white: 0 }, level = { base: 0, red: 0, green: 0, blue: 0, white: 0 };
+  const COL = { red: [255, 70, 60], green: [60, 230, 110], blue: [70, 130, 255] }, POS = { red: [-1, 0.6], green: [1, 0.6], blue: [0, -1.1] };
+  function draw() {
+    const W = cv.width, H = cv.height, t = ctx ? ctx.currentTime : 0;
+    if (eng) {
+      const evs = eng.events; while (evs.length && evs[0].t <= t) { const e = evs.shift(); glow[e.layer] = Math.max(glow[e.layer], e.power); }
+      for (const k in level) level[k] += ((eng.on[k] && playing ? 1 : 0) - level[k]) * 0.06;
+    }
+    for (const k in glow) glow[k] *= 0.9;
+    cx.globalCompositeOperation = 'source-over'; cx.fillStyle = mode === 'play' && targets.length ? 'rgba(7,8,26,0.7)' : 'rgba(7,8,26,0.35)'; cx.fillRect(0, 0, W, H);
+    cx.globalCompositeOperation = 'lighter';
+    const inPlay = mode === 'play' && targets.length, cy = inPlay ? H * 0.36 : H / 2, R = W * (inPlay ? 0.14 : 0.2);
+    const c0 = W / 2, gap = W * (inPlay ? 0.07 : 0.1) * (1 - level.white * 0.7);
+    dot(c0, cy, W * (0.05 + 0.02 * glow.base + 0.03 * level.base), [255, 236, 190], 0.5 + 0.3 * level.base);
+    for (const k of ['red', 'green', 'blue']) {
+      const [px, py] = POS[k], a = level[k]; if (a < 0.02) continue;
+      dot(c0 + px * gap, cy + py * gap, R * (0.75 + 0.25 * glow[k]) * (0.6 + 0.4 * a), COL[k], 0.55 * a + 0.35 * glow[k] * a);
+    }
+    if (level.white > 0.02) dot(c0, cy, R * (1.1 + 0.4 * glow.white) * level.white, [255, 255, 255], 0.25 * level.white + 0.25 * glow.white);
+    if (inPlay) drawLane(W, H);
+    requestAnimationFrame(draw);
+  }
+  function drawLane(W, H) {
+    const h = heard(), lineY = H * 0.86, speed = H * 0.32; // 1秒で H の32%落ちる
+    cx.globalCompositeOperation = 'source-over';
+    cx.fillStyle = 'rgba(255,255,255,0.5)'; cx.fillRect(W * 0.08, lineY - 2, W * 0.84, 4);
+    for (const n of targets) {
+      if (n.r === '' && h - n.t > 0.22) { n.r = 'miss'; judge = { text: 'のがした', t: h, kind: 'miss' }; rate('miss'); }
+      const y = lineY - (n.t - h) * speed; if (y < -40 || y > H + 40) continue;
+      const x = W / 2 + (n.m - 64) * W * 0.045, r = W * 0.028;
+      if (n.r === 'perfect' || n.r === 'good') { if (h - n.t < 0.5) { cx.globalCompositeOperation = 'lighter'; dot(x, lineY, r * 3 * (1 - (h - n.t)), [190, 220, 255], 0.9); cx.globalCompositeOperation = 'source-over'; } continue; }
+      cx.fillStyle = n.r === 'miss' ? 'rgba(120,130,170,0.35)' : n.r === 'off' ? 'rgba(140,170,255,0.6)' : '#6aa8ff';
+      cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill();
+      if (!n.r) { cx.strokeStyle = 'rgba(255,255,255,0.8)'; cx.lineWidth = 3; cx.stroke(); }
+    }
+    if (judge.text && h - judge.t < 0.7) {
+      cx.globalAlpha = 1 - (h - judge.t) / 0.7; cx.fillStyle = judge.kind === 'perfect' ? '#ffd36b' : judge.kind === 'good' ? '#bfe0ff' : '#a9afd6';
+      cx.font = `700 ${Math.round(W * 0.06)}px "Hiragino Sans","Noto Sans JP",sans-serif`; cx.textAlign = 'center'; cx.fillText(judge.text, W / 2, lineY - H * 0.06); cx.globalAlpha = 1;
+    }
+  }
+  function dot(x, y, r, [cr, cg, cb], a) {
+    const g = cx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(${cr},${cg},${cb},${Math.min(1, a)})`); g.addColorStop(0.55, `rgba(${cr},${cg},${cb},${Math.min(1, a) * 0.45})`); g.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
+    cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fill();
+  }
+  requestAnimationFrame(draw);
+  window.__lightMusicTest = { tap, get targets() { return targets; }, get ctx() { return ctx; }, heard }; // 自動テスト用
+})();
+</script>
+</body>
+</html>
