@@ -44,6 +44,11 @@ textarea{width:100%;min-height:60px;background:var(--tile);border:1px solid var(
   <h1>あそび場</h1>
   <p class="lead">人生を生きる。自分を強くする。世界を創る。</p>
 
+  <a class="game" href="light/">
+    <h2>ひかりのこ<small>光をまぜると白</small></h2>
+    <p>一生そばにいる光の子を育て、9人の仲間の光とまぜて影をはらう。輪にぴったり合わせて応援しよう。</p>
+    <span class="tag" id="lightTag">あそぶ</span>
+  </a>
   <a class="game" href="life/">
     <h2>LIFE<small>人生を生きる</small></h2>
     <p>ランダムな国と家に生まれ、選びながら一生を歩く。最後に自分の物差しで振り返る。</p>
@@ -76,7 +81,7 @@ textarea{width:100%;min-height:60px;background:var(--tile);border:1px solid var(
   </a>
 
   <section class="rate" id="rate-life">
-    <h3>LIFE を評価する（100点）</h3>
+    <h3><select id="which" style="font:inherit;background:var(--tile);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:2px 6px"><option value="life">LIFE</option><option value="light">ひかりのこ</option></select> を評価する（100点）</h3>
     <p class="small">遊んだあとに、1〜5で押す。ジャンルが好きかどうかと、作りの良し悪しは分けて考える。記録はこの端末だけに残る。</p>
     <div id="rows"></div>
     <div class="total" id="total">— 点</div>
@@ -98,15 +103,17 @@ function band(p){ return p>=90?'重点開発候補':p>=80?'継続開発候補':p
 function draw(){
   $('rows').innerHTML=ITEMS.map(([k,n,w])=>`<div class="row"><span>${n} <small>${w}点</small></span><div class="opts">${[1,2,3,4,5].map(v=>`<button data-k="${k}" data-v="${v}" class="${cur[k]===v?'on':''}">${v}</button>`).join('')}</div></div>`).join('');
   const p=score(); $('total').textContent=p==null?'— 点':`${p} 点・${band(p)}`;
-  const h=(db.life||[]).slice(-5).reverse(); $('hist').textContent=h.length?'これまで：'+h.map(x=>`${x.date} ${x.score}点`).join(' / '):'';
+  const h=(db[$('which').value]||[]).slice(-5).reverse(); $('hist').textContent=h.length?'これまで：'+h.map(x=>`${x.date} ${x.score}点`).join(' / '):'';
 }
 $('rows').onclick=(e)=>{ const b=e.target.closest('button[data-k]'); if(!b) return; cur[b.dataset.k]=+b.dataset.v; draw(); };
 $('saveRate').onclick=()=>{
   const p=score(); if(p==null){ $('total').textContent='6つとも押してください'; return; }
-  (db.life=db.life||[]).push({date:new Date().toISOString().slice(0,10),score:p,items:{...cur},memo:$('memo').value.trim()});
+  const w=$('which').value; (db[w]=db[w]||[]).push({date:new Date().toISOString().slice(0,10),score:p,items:{...cur},memo:$('memo').value.trim()});
   try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){}
   $('memo').value=''; for(const k in cur) delete cur[k]; draw(); $('total').textContent=`記録しました（${p}点）`;
 };
+$('which').onchange=draw;
+try{ const lv=JSON.parse(localStorage.getItem('play-light-v1')); if(lv&&lv.g) $('lightTag').textContent=`つづきから（${lv.g.season}季め・${lv.g.day}日め）`; }catch(e){}
 try{ const sv=JSON.parse(localStorage.getItem('play-life-v1')); if(sv&&sv.cur&&!sv.cur.dead) $('lifeTag').textContent=`つづきから（${sv.cur.age}歳）`; }catch(e){}
 draw();
 })();
