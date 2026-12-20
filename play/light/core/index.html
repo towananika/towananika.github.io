@@ -144,6 +144,7 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
 </div>
 
 <script src="core.js"></script>
+<script src="rig.js"></script>
 <script>
 (function () {
   'use strict';
@@ -214,6 +215,14 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
 
   // ---- 戦い
   let B = null, seen = 0, raf = 0, last = 0, acc = 0, msgT = 0, sel = -1, cam = 0;
+  // 見せ方（2026-12-20 本人カード「基本＋スキルのカットイン」）：骨で動くキャラ・ダメージの数字・当たった光・大技で一瞬止まる・スキルのカットイン
+  const RIG = window.LightRig;
+  let stopT = 0, floats = [], shots = [], cut = null, allyPopT = 0;
+  const VA = new Map(), VF = new Map(); // 仲間・相手ごとの見せ方の状態
+  const va = (a) => { if (!VA.has(a)) VA.set(a, { atk0: 0, prev: 0, skill0: -9, hit0: -9 }); return VA.get(a); };
+  const vf = (e) => { if (!VF.has(e)) VF.set(e, { fl: 0, kx: 0, sq: 0 }); return VF.get(e); };
+  function float(x, y, txt, col, size, rise) { floats.push({ x, y, txt, col, size, t0: B.t, rise: rise || 1 }); if (floats.length > 40) floats.shift(); }
+  function hitstop(t) { stopT = Math.max(stopT, t); }
   const VIEW = 40; // 画面の横幅（u）
   const cv = $('cv'), ctx = cv.getContext('2d');
   function fitCanvas() { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.width * d); }
@@ -224,6 +233,7 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
   function start() {
     B = C.newBattle(S.foe, S.team, (Date.now() & 0xffffff) + 1);
     seen = 0; acc = 0; last = 0; msgT = 0; sel = -1; cam = C.front(B) - 16;
+    stopT = 0; floats = []; shots = []; cut = null; allyPopT = 0; VA.clear(); VF.clear();
     show('sBattle'); fitCanvas();
     $('cards').innerHTML = '';
     B.team.forEach((a, i) => {
@@ -257,15 +267,19 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
   function readEvents() {
     for (const e of B.ev) {
       if (e.i <= seen) continue; seen = e.i;
-      if (e.k === 'ex') { const a = C.ALLIES.find((x) => x.id === e.id); SFX.ex(a.c); say(`${a.name}「${a.ex.name}」`, COL[a.c]); }
+      if (e.k === 'ex') {
+        const a = C.ALLIES.find((x) => x.id === e.id); SFX.ex(a.c); say(`${a.name}「${a.ex.name}」`, COL[a.c]);
+        cut = { id: a.id, name: a.name, skill: a.ex.name, c: a.c, t0: B.t, wall: performance.now() };
+        const m = B.team.find((x) => x.id === e.id); if (m) va(m).skill0 = B.t;
+      }
       else if (e.k === 'wave') { if (e.n === 3) say('影のもとが出てきた', '#d9c4ff'); else if (e.n > 1) say(`${e.n}つめの波`, '#a9afd6'); }
       else if (e.k === 'slam') { say('赤い円に強打が来る！ 盾か玉で止めよう', '#ff8a7a'); SFX.warn(); }
       else if (e.k === 'stopSlam') { say('構えを止めた！', '#fff'); SFX.safe(); }
       else if (e.k === 'slamSafe') { say('強打をふせいだ', '#fff'); SFX.safe(); }
-      else if (e.k === 'slamHit') { say('強打を受けた', '#ff8a7a'); SFX.hit(); }
+      else if (e.k === 'slamHit') { say('強打を受けた', '#ff8a7a'); SFX.hit(); hitstop(0.1); }
       else if (e.k === 'gather') { say('⏳ ためている。赤・緑・青をつないで白を！', '#d9c4ff'); SFX.gather(); }
-      else if (e.k === 'gatherHit') { say('ためた光を受けた', '#ff8a7a'); SFX.hit(); }
-      else if (e.k === 'break') { say('白で「ためる」をくずした！', '#fff'); SFX.white(); }
+      else if (e.k === 'gatherHit') { say('ためた光を受けた', '#ff8a7a'); SFX.hit(); hitstop(0.12); }
+      else if (e.k === 'break') { say('白で「ためる」をくずした！', '#fff'); SFX.white(); hitstop(0.14); }
       else if (e.k === 'white') { say('白の時間', '#fff'); SFX.white(); }
       else if (e.k === 'down') { say(`${NAME(e.id)}が休んだ`, '#ff8a7a'); }
     }
@@ -273,17 +287,50 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
   function loop(ts) {
     if (!last) last = ts;
     let dt = Math.min(0.1, (ts - last) / 1000); last = ts;
-    if (!document.hidden && B && !B.over) {
+    if (stopT > 0) { stopT -= dt; dt = 0; } // ヒットストップ：みんな一瞬止まる
+    if (!document.hidden && B && !B.over && dt > 0) {
       acc += dt;
       while (acc >= C.P.dt) { C.step(B, C.P.dt); acc -= C.P.dt; if (B.over) break; }
     }
     if (B) {
-      const want = C.front(B) - 16; cam += (want - cam) * Math.min(1, dt * 3);
-      readEvents(); hud(); draw();
+      const al = C.alive(B), back = al.length ? Math.min(...al.map((a) => a.x)) : 0, want = Math.min(C.front(B) - 16, back - 4); cam += (want - cam) * Math.min(1, dt * 3);
+      readEvents(); feel(); hud(); draw();
     }
     if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').textContent = ''; }
     if (B && B.over) { setTimeout(finish, 900); return; }
     raf = requestAnimationFrame(loop);
+  }
+  // 数字・光・攻撃の動きを作る（しくみは変えない、見せるだけ）
+  function feel() {
+    while (B.pops.length) {
+      const q = B.pops.shift(), n = Math.round(q.n);
+      const white = q.big === 'white';
+      float(q.x, q.y, (white ? '' : '') + n, white ? '#ffffff' : '#ffd36b', white ? 2.6 : (n >= 40 ? 2.3 : 1.8), 1.3);
+      const e = C.foesAlive(B).find((f) => Math.abs(f.x - q.x) < 0.01 && Math.abs(f.y - q.y) < 0.01) || null;
+      if (e) { const v = vf(e); v.fl = 0.1; v.kx = 1.2; v.sq = 1; }
+      if (n >= 40 || white) hitstop(0.07);
+      shots.push({ k: 'spark', x: q.x, y: q.y, t0: B.t, c: white ? '#ffffff' : '#ffe9a8', big: true });
+    }
+    for (const a of B.team) {
+      if (a.hp <= 0) continue;
+      const v = va(a), sw = RIG.SWING[RIG.SKINS[a.id].weapon];
+      if (!a.tg) { v.atk0 = B.t; v.prev = 0; continue; }
+      const ph = ((B.t - v.atk0) / sw[0]) % 1;
+      if (v.prev < sw[1] && ph >= sw[1]) {
+        const e = a.tg;
+        if (a.range > 12) shots.push({ k: a.id, x0: a.x + 1, y0: a.y - 0.5, x: e.x, y: e.y, t0: B.t });
+        else { const f = vf(e); f.fl = Math.max(f.fl, 0.05); f.kx = Math.max(f.kx, 0.4); shots.push({ k: 'spark', x: e.x - 1, y: e.y, t0: B.t, c: '#ffffff' }); }
+        if ((e.got || 0) >= 1) { float(e.x + (Math.random() - 0.5) * 2, e.y, Math.round(e.got), '#f4f5ff', 1.6, 0.9); e.got = 0; }
+      }
+      v.prev = ph;
+    }
+    if (B.t - allyPopT > 0.7) {
+      allyPopT = B.t;
+      for (const a of B.team) if ((a.got || 0) >= 1) { const n = Math.round(a.got); float(a.x, a.y, n, '#ff8a7a', n >= 20 ? 2 : 1.4, 0.8); if (n >= 20) va(a).hit0 = B.t; a.got = 0; }
+    }
+    for (const v of VF.values()) { v.fl = Math.max(0, v.fl - 0.016); v.kx *= 0.85; v.sq *= 0.85; }
+    floats = floats.filter((f) => B.t - f.t0 < 0.9 || stopT > 0);
+    shots = shots.filter((q) => B.t - q.t0 < 0.4);
   }
   function hud() {
     const bo = C.boss(B), f = B.def;
@@ -343,7 +390,9 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
       // 足もとの影
       ctx.fillStyle = '#00000055'; ctx.beginPath(); ctx.ellipse(x, y, 2.4 * u * k, 0.8 * u * k, 0, 0, 7); ctx.fill();
       if (foe) {
-        const big = e.kind === 'boss', r = (big ? 4.6 : 2.2) * u * k, cy = y - r * 1.05 + Math.sin(B.t * 3 + e.x) * 0.15 * u;
+        const vv = vf(e), big = e.kind === 'boss', r = (big ? 4.6 : 2.2) * u * k * (1 - vv.sq * 0.08), cy = y - r * 1.05 + Math.sin(B.t * 3 + e.x) * 0.15 * u;
+        const lunge = e.tg && !e.wind ? Math.max(0, Math.sin(B.t * 5 + e.x)) * 0.5 * u : 0;
+        ctx.save(); ctx.translate(vv.kx * u - lunge, 0);
         const gg = ctx.createRadialGradient(x, cy, r * 0.2, x, cy, r * 1.6);
         gg.addColorStop(0, COL[e.c] + 'aa'); gg.addColorStop(0.55, '#1a153055'); gg.addColorStop(1, '#00000000');
         ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, cy, r * 1.6, 0, 7); ctx.fill();
@@ -351,6 +400,8 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
         ctx.fillStyle = '#ffffffcc'; ctx.beginPath(); ctx.arc(x - r * 0.3, cy - r * 0.15, r * 0.09, 0, 7); ctx.arc(x + r * 0.3, cy - r * 0.15, r * 0.09, 0, 7); ctx.fill();
         if (e.kind === 'shooter') { ctx.fillStyle = '#fff8'; ctx.font = `${1.1 * u}px sans-serif`; ctx.fillText('・・', x, cy + r * 0.45); }
         if (!big) { ctx.fillStyle = '#ffffff22'; ctx.fillRect(x - 1.6 * u, cy - r - 0.9 * u, 3.2 * u, 0.35 * u); ctx.fillStyle = '#d9d4ff'; ctx.fillRect(x - 1.6 * u, cy - r - 0.9 * u, 3.2 * u * e.hp / e.max, 0.35 * u); }
+        if (vv.fl > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(0.85, vv.fl * 9)})`; ctx.beginPath(); ctx.ellipse(x, cy, r * 0.85, r, 0, 0, 7); ctx.fill(); }
+        ctx.restore();
         if (e.stun > 0) { ctx.font = `${1.4 * u}px sans-serif`; ctx.fillText('✳️', x + r * 0.7, cy - r * 0.9); }
         if (big && e.wind) {
           ctx.font = `${2.6 * u}px sans-serif`; ctx.fillText(e.wind.k === 'slam' ? '✊' : '⏳', x, cy - r - 2 * u);
@@ -360,14 +411,68 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
           }
         }
       } else {
-        const r = 2.1 * u * k, cy = y - r * 1.15;
-        if (e.guard > 0) { ctx.strokeStyle = '#cfe0ff'; ctx.lineWidth = 3; ctx.beginPath(); for (let j = 0; j <= 6; j++) { const t = j / 6 * Math.PI * 2; ctx.lineTo(x + Math.cos(t) * r * 1.6, cy + Math.sin(t) * r * 1.6); } ctx.stroke(); }
-        ctx.fillStyle = COL[e.c]; ctx.beginPath(); ctx.arc(x, cy, r, 0, 7); ctx.fill();
-        if (e.flash > 0) { ctx.strokeStyle = '#ff8a7a'; ctx.lineWidth = 3; ctx.stroke(); }
-        ctx.fillStyle = '#0b0b14'; ctx.font = `bold ${1.5 * u * k}px sans-serif`; ctx.fillText(e.name[0], x, cy + 0.05 * u);
-        ctx.fillStyle = '#ffffff22'; ctx.fillRect(x - 1.6 * u, cy - r - 0.8 * u, 3.2 * u, 0.35 * u); ctx.fillStyle = '#8ef0b0'; ctx.fillRect(x - 1.6 * u, cy - r - 0.8 * u, 3.2 * u * e.hp / e.max, 0.35 * u);
+        const h = 8 * u * k, v = va(e), sw = RIG.SWING[RIG.SKINS[e.id].weapon];
+        let pose = 'idle', pp = 0;
+        if (B.t - v.skill0 < 0.6) { pose = 'skill'; pp = (B.t - v.skill0) / 0.6; }
+        else if (B.t - v.hit0 < 0.35) { pose = 'hit'; pp = (B.t - v.hit0) / 0.35; }
+        else if (e.tg) { pose = 'attack'; pp = ((B.t - v.atk0) / sw[0]) % 1; }
+        else if (e.mv) pose = 'walk';
+        if (e.guard > 0) { const r = h * 0.5, cy = y - h * 0.45; ctx.strokeStyle = '#cfe0ff'; ctx.lineWidth = 3; ctx.beginPath(); for (let j = 0; j <= 6; j++) { const t = j / 6 * Math.PI * 2; ctx.lineTo(x + Math.cos(t) * r, cy + Math.sin(t) * r * 1.1); } ctx.stroke(); }
+        RIG.draw(ctx, x, y, h, e.id, { pose, t: B.t + e.y, p: pp, face: 1 });
+        const by = y - h * 0.98;
+        ctx.fillStyle = '#ffffff22'; ctx.fillRect(x - 1.6 * u, by, 3.2 * u, 0.35 * u); ctx.fillStyle = '#8ef0b0'; ctx.fillRect(x - 1.6 * u, by, 3.2 * u * e.hp / e.max, 0.35 * u);
       }
     }
+    // 飛ぶもの・当たった光
+    for (const q of shots) {
+      const p = (B.t - q.t0) / 0.4;
+      if (q.k === 'spark') {
+        const r = (q.big ? 2.2 : 1.2) * u * (0.4 + p), cx = sx(q.x), cy = sy(q.y) - 2.2 * u;
+        ctx.globalAlpha = 1 - p; ctx.strokeStyle = q.c; ctx.lineWidth = q.big ? 4 : 2.5; ctx.beginPath();
+        for (let j = 0; j < 8; j++) { const t = j / 8 * Math.PI * 2; ctx.moveTo(cx + Math.cos(t) * r * 0.4, cy + Math.sin(t) * r * 0.4); ctx.lineTo(cx + Math.cos(t) * r, cy + Math.sin(t) * r); }
+        ctx.stroke(); ctx.globalAlpha = 1;
+      } else {
+        const k2 = Math.min(1, p * 2.2); if (k2 >= 1) continue;
+        const x = q.x0 + (q.x - q.x0) * k2, yy = q.y0 + (q.y - q.y0) * k2, arc = q.k === 'coco' ? -Math.sin(k2 * Math.PI) * 3 : 0;
+        const cx = sx(x), cy = sy(yy) - 2.6 * u + arc * u;
+        const col = q.k === 'mio' ? '#e9f5d0' : q.k === 'coco' ? '#8fe3c8' : '#ffd36b';
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2;
+        if (q.k === 'mio') { ctx.beginPath(); ctx.moveTo(cx - 1.4 * u, cy); ctx.lineTo(cx, cy); ctx.stroke(); }
+        else { ctx.beginPath(); ctx.arc(cx, cy, 0.45 * u, 0, 7); ctx.fill(); }
+      }
+    }
+    // ダメージの数字
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const f of floats) {
+      const p = Math.min(1, (B.t - f.t0) / 0.9), pop = p < 0.15 ? 1 + (0.15 - p) * 3 : 1;
+      ctx.globalAlpha = p > 0.6 ? 1 - (p - 0.6) / 0.4 : 1;
+      ctx.font = `800 ${f.size * u * pop}px ${getComputedStyle(document.body).fontFamily}`;
+      const X = sx(f.x), Y = sy(f.y) - 7 * u - p * 2.2 * u * f.rise;
+      ctx.lineWidth = 4; ctx.strokeStyle = '#0b0b14cc'; ctx.strokeText(f.txt, X, Y); ctx.fillStyle = f.col; ctx.fillText(f.txt, X, Y);
+    }
+    ctx.globalAlpha = 1;
+    drawCut(W, H, u);
+  }
+  // スキルのカットイン（0.55秒。戦いは止めない）
+  function drawCut(W, H) {
+    if (!cut) return;
+    const p = (B.t - cut.t0) / 0.55, pw = (performance.now() - cut.wall) / 550, q = Math.max(p, pw);
+    if (q >= 1) { cut = null; return; }
+    const inK = Math.min(1, q / 0.18), outK = q > 0.8 ? (q - 0.8) / 0.2 : 0;
+    const off = (1 - inK) * -W + outK * W, y0 = H * 0.06, bh = H * 0.2;
+    ctx.save(); ctx.translate(off, 0);
+    ctx.beginPath(); ctx.moveTo(0, y0 + bh * 0.25); ctx.lineTo(W, y0); ctx.lineTo(W, y0 + bh * 0.75); ctx.lineTo(0, y0 + bh); ctx.closePath();
+    const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, COL[cut.c] + 'ee'); g.addColorStop(1, COL[cut.c] + '99');
+    ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.save(); ctx.clip();
+    RIG.draw(ctx, W * 0.2, y0 + bh * 2.25, bh * 2.4, cut.id, { pose: 'skill', t: B.t, p: 0.5, face: 1 });
+    ctx.restore();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.font = `800 ${bh * 0.3}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.lineWidth = 4; ctx.strokeStyle = '#0b0b14aa'; ctx.strokeText(cut.skill, W * 0.42, y0 + bh * 0.42); ctx.fillStyle = '#fff'; ctx.fillText(cut.skill, W * 0.42, y0 + bh * 0.42);
+    ctx.font = `700 ${bh * 0.18}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.strokeText(cut.name, W * 0.43, y0 + bh * 0.68); ctx.fillText(cut.name, W * 0.43, y0 + bh * 0.68);
+    ctx.restore();
   }
   function finish() {
     const r = C.result(B), f = B.def;

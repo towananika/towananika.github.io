@@ -387,6 +387,12 @@ section{border-bottom:1px solid var(--line);padding:16px 0}
     <li><span class="d an">先の方針</span><b>ちびはパーツの組み替えで作る</b>：髪・顔（目・眉・口）・服・小物を部品に分け、組み替えていろいろなキャラを作れる形にしておく（本人「ちび型のばあい、３Dゲームで髪とか、顔、服など変えられればいろんなキャラが作れるかも」）。あなたのキャラづくりにもそのまま使える。いまは企画だけで、開発はしない。</li>
     <li>水彩（6）：物語の大事な場面の1枚絵。</li>
   </ul>
+  <h3>骨格：3Dモデルの前に、骨と部品で動かす（2026-12-20、本人「最初からキャラ３Dもモデリングは大変なので、骨格、構造のみを適用しよう」）</h3>
+  <ul>
+    <li>キャラは頭・胴・腕・脚の部品に分け、<b>骨</b>で動かす（2Dの骨格アニメ）。試作の戦いでは、歩く・攻撃で踏みこむ・当たってのけぞる・スキルで光る、を骨で動かしている（<a href="../core/">白の試作</a>）。</li>
+    <li>骨の名前は、3Dの人型モデルの決まり（VRM の humanoid：hips・spine・chest・neck・head・腕・脚）と同じにした。あとで 3D（VRoid など）にしたとき、同じ動きをそのまま渡せる。</li>
+    <li>見た目は骨にのせる<b>部品</b>（髪・服・武器・小物）だけ。部品をかえると別のキャラになる＝<a href="#art">ちびの部品交換</a>と同じ考え。いまは図形で描いたたたき台で、清書した絵の部品に差しかえられる。</li>
+  </ul>
   <h3>体のつくり</h3>
   <ul>
     <li>頭身は年齢に合った自然な比率を目安にする（高校生 約6〜6.5、大人 約6.5〜7）。</li>
@@ -672,6 +678,7 @@ section{border-bottom:1px solid var(--line);padding:16px 0}
   <p class="k">2026-12-20 本人「おすすめで」→ 見て応援 ＋ ここぞの1発。そのあと本人「剣でも受ける？銃はNIKKEとかブル赤もやってるから差別化が必要かも」「いいね。ただ、光については、シーズンの名前であって、光る必要はない」。</p>
   <p><b>差別化</b>：ブルーアーカイブも NIKKE も、仲間はみんな銃。ここでは<b>9つのクラスごとに武器がちがう</b>（拳・剣・盾と槍・弓と銃・短剣・魔法・回復）。銃だけのゲームにしない。<b>ちがう武器・ちがう色の仲間がそろうほど強い</b>のが売り。</p>
   <p><b>試してみる</b>：<a href="../core/">白の試作</a>（第2版＝ブルーアーカイブ型：仲間は自分で進み、たまるコストでスキルカードを押して「どこに」をえらぶ。赤・緑・青のスキルを続けると白）。2026-12-20 本人「ゲームのこの仕方はブル赤ではないようだ」で作り直した。第1版（予告に顔を押す）は <a href="../core/v1/">こちら</a>。</p>
+  <p><b>手ごたえの見せ方</b>（2026-12-20 本人「動作どかダメージとかみえたらいいかも」→ カードで「基本＋スキルのカットイン」）：ダメージの数字・当たった光・大きな一撃で一瞬止まる・スキルを押すと顔の帯が0.5秒横切る。画面のゆれは毎回だと慣れてしまうので入れない。</p>
   <p><b>「光」について</b>：光はシーズン（世界）の名前。武器や技が光って見える必要はない。「白」は、赤・緑・青の仲間が3人そろって技をつなぐこと。</p>
   <div class="scroll"><table>
     <tr><th>色</th><th>クラス（武器）</th><th>戦いでの役</th></tr>
@@ -1215,6 +1222,7 @@ claim: BA = chara art for story + 3D chibi in battle (same 2-look shape as ours)
 claim: take the best of each East Asian region (JP chara/story/seasons/fan art; KR webtoon vertical, fast ops, play with friends; mainland big worlds + traditional beauty, no gacha; TW local memory stories, night markets; HK/Macau action, dense town life) | src: user 2026-12-20 10:39 | conf: high
 claim: gamer romance = girls, cars, guns, machines; guns = 光銃 light shots that calm (no death), cars/machines from parts, workshop, ancient war machine mystery; none via gacha (proposal) | src: user 2026-12-20 10:40 | conf: high(axes) / proposal(forms)
 num: stated vs revealed romance: men top motives competition+destruction (QF 466k); Steam 2025 top played CS2/Dota2/PUBG, 14% of hours on same-year games; NIKKE >$1.5B (JP ~half); GTA V 210M+; MK8DX 5.45M JP; AC6 3M (2.8M in 2 months) | src: QF, PC Gamer, Inven, Wikipedia, Gematsu | conf: med
+claim: chars = 2D skeleton rig (bones named like VRM humanoid) + swappable parts, no 3D modeling yet; battle feedback = damage numbers, hit flash, ~0.07s hitstop on big hits, 0.55s skill cut-in, no screen shake | src: user 2026-12-20 13:17-13:19 + card | conf: high
 claim: flagship(proposal) = Rina; 3 rules from user-shared post (1 color, silhouette w/ hair+item, look/inside gap), source chars' colors/hair/items not used; Rina = vermilion 朱 only + black/white, nape tied w/ vermilion athletic tape + oversized rolled jersey sleeves + taped fists + light child on shoulder, gap = roughest-looking but best at first aid/taping (ties to rescue-team ending); 6-char table so colors/silhouettes/gaps don't overlap; test = silhouette name-guess ~90% | src: user 2026-12-20 13:09 「適用しよ」 | conf: high(decision) / proposal(details)
 claim: decision(proposal) = core is girls w/ story (no body emphasis); cars/machines = own/customize/story items, not main mode; guns = entry to small friendly competition; big machine = video key scene | src: analysis 2026-12-20 | conf: med</pre>
 </details></section>
