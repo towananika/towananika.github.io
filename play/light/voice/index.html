@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="光の子の世界：リナ・ハル・セラの声の聞きくらべ。AI音声（Kokoro、Apache 2.0）で作った18の声から、キャラごとに合う3つをえらんだ。">
+<meta name="claude:search" content="Voice comparison page for Hikari no Ko characters Rina (fighter), Haru (warrior), Sera (knight): 18 Japanese AI voices made with Kokoro-82M (Apache-2.0) by blending and pitch-shifting 4 base voices, measured pitch, intonation range, breathiness and ASR clarity, 3 picks per character with 3 realistic lines each; user can pick and save a voice.">
+<meta name="theme-color" content="#0d0f1f">
+<meta name="robots" content="noindex">
+<title>キャラの声・聞きくらべ | 光の子の世界</title>
+<!-- 2026-12-20 本人「キャラの声作るのもできる？」「基本日本語で先に」「音声色々作って、キャラに似合う合わせに配置」。
+     音声は Kokoro-82M（Apache-2.0）で作った AI 音声のたたき台。作り方はページ下と play/CLAUDE.md。 -->
+<style>
+:root{--bg:#0d0f1f;--panel:#181b33;--tile:#222645;--line:#353a66;--ink:#f4f5ff;--sub:#a9afd6;--acc:#ffd36b;
+  --r:#ff6a5c;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#1b1f45 0,var(--bg) 60%);color:var(--ink);font:400 16px/1.8 var(--f);overflow-x:clip}
+a{color:var(--acc)}
+.wrap{max-width:860px;margin:0 auto;padding:12px 16px 60px}
+.top{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--sub)}
+.top a{color:var(--sub);text-decoration:none}
+h1{font-size:clamp(24px,5vw,32px);margin:22px 0 4px;text-align:center;letter-spacing:.06em}
+.lead{color:var(--sub);text-align:center;margin:0 0 16px}
+h2{font-size:20px;margin:28px 0 6px}
+p{margin:0 0 10px}
+.small{font-size:13px;color:var(--sub)}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--sub)}
+.char{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--r);border-radius:14px;padding:14px;margin:14px 0;display:grid;grid-template-columns:110px 1fr;gap:14px}
+.char img{width:110px;height:165px;object-fit:contain;object-position:top}
+.char h3{margin:0;font-size:19px}
+@media (max-width:520px){.char{grid-template-columns:72px 1fr}.char img{width:72px;height:108px}}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tabs button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--tile);color:var(--ink);border-radius:99px;padding:3px 12px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);color:#2b1d00;border-color:var(--acc);font-weight:700}
+.why{font-size:13px;color:var(--sub);margin:0 0 6px}
+.line{display:flex;align-items:center;gap:10px;margin:6px 0}
+.play{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--r);color:#fff;font-size:15px;cursor:pointer}
+.play.on{background:var(--acc);color:#2b1d00}
+.pick{font:inherit;font-size:14px;margin-top:8px;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:10px;padding:4px 12px;cursor:pointer}
+.pick.done{background:var(--acc);color:#2b1d00;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.5}
+th,td{border-bottom:1px solid var(--line);padding:6px 6px;text-align:left;vertical-align:middle;white-space:nowrap}
+th{color:var(--sub)}
+td .play{width:32px;height:32px;font-size:12px;background:#4a5099}
+.tag{display:inline-block;font-size:12px;border-radius:99px;padding:0 7px;background:var(--tile);border:1px solid var(--line);color:var(--sub);margin-left:4px}
+ol,ul{padding-left:1.3em}
+pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a href="../plan/#voice">← 企画書（キャラの声）</a><a href="../">ひかりのこ で遊ぶ →</a></div>
+<h1>キャラの声・聞きくらべ</h1>
+<p class="lead">18の声を作って、3人それぞれに合う声を3つずつえらびました。</p>
+<p class="note">ここの声は<b>AI音声のたたき台</b>（Kokoro というオープンな音声合成で作った、だれでも使えて公開してよい声）です。実在の声優・有名人の声には似せていません。本番は人の声優にお願いする予定です（<a href="../plan/#voice">企画書</a>）。▶ で音が出ます。</p>
+
+<div id="chars"></div>
+
+<h2>18の声（ぜんぶ）</h2>
+<p class="small">もとの声 A・B・C・D の4つから、2つずつまぜた声（光をまぜるのと同じ考え）と、高さを少し上げ下げした声を作りました。セリフはどれも「おはよう。今日、川のほうに行ってみない？ 帰りにパンでも買おうよ。」</p>
+<div class="scroll"><table id="all">
+<tr><th></th><th>声</th><th>作り方</th><th>高さ</th><th>抑揚</th><th>息</th><th>聞きとり</th><th>えらんだキャラ</th></tr>
+</table></div>
+<p class="small">高さ＝声の高さのまん中（Hz）。抑揚＝高い音と低い音の幅（Hz。大きいほど表情が大きい）。息＝声のうち息やざらつきの多さの目安。聞きとり＝音声認識（Whisper）で文字に戻して、もとのセリフとどれだけ合ったか（読みで比べた）。</p>
+
+<h2>えらび方</h2>
+<ol>
+<li>企画書の話し方から、3人の声の設計を決めた（下の表）。</li>
+<li>18の声すべてで同じセリフを読ませ、高さ・抑揚・息・聞きとりを機械で測った（耳の好みでなく、数で合わせる）。</li>
+<li>キャラごとに設計に近い順に点をつけ、上から3つ。3人で同じ声を使わないようにした。</li>
+<li>話す速さはキャラごとに変えた（リナは速め、大事な1行だけゆっくり。ハルはゆっくり。セラは少しゆっくり）。</li>
+</ol>
+<div class="scroll"><table>
+<tr><th>キャラ</th><th>声の設計</th><th>点のつけ方（ねらい）</th></tr>
+<tr><td>リナ</td><td>少し低めで息の多い声。早口、大事なことはゆっくり</td><td>高さ 240Hz 近く・抑揚 110 以上・息が多い</td></tr>
+<tr><td>ハル</td><td>少し高めでやわらかい。返事の前に間がある</td><td>高さ 295Hz 近く・抑揚 115 近く・息が多め</td></tr>
+<tr><td>セラ</td><td>落ち着いた中くらいの高さ。息が少なく、はっきり</td><td>高さ 250Hz 近く・抑揚 100 近く・息が少ない</td></tr>
+</table></div>
+<p class="small">どの組み合わせも聞きとり 95% 以上。気に入った声は「この声にする」で、この端末に残ります（いまはこのページだけで使う記録）。</p>
+
+<h2>音声のもと・決まり</h2>
+<ul class="small">
+<li>音声合成：Kokoro-82M（hexgrad、Apache License 2.0。モデルと声のデータを自由に使え、公開もできる）。日本語の読みは misaki（MIT）。</li>
+<li>もとの声 A＝jf_alpha、B＝jf_gongitsune、C＝jf_nezumi、D＝jf_tebukuro（Kokoro に入っている日本語の女性の声）。</li>
+<li>聞きとりの確かめ：faster-whisper small（MIT）。高さ：librosa の pyin。</li>
+<li>セリフは現実の人らしく（口ぐせ・決めゼリフなし）。実在の人の声をまねしない。AI の声だと書いて出す。</li>
+</ul>
+
+<h2 id="ail">AIL</h2>
+<pre>ail@0.4 doc:play/light/voice asof:2026-12-20
+claim: voices = 18 (4 base + 6 blends 50/50 + 8 pitch ±2st) | src: Kokoro-82M Apache-2.0 | conf: high
+claim: pick rina=B(v02) haru=C+D(v10) sera=A↓(v11), 3 each, no overlap | src: score on f0/range/breath/ASR vs voice design | conf: med
+claim: clarity all picks ≥95% (kana match, faster-whisper small) | src: measured 2026-12-20 | conf: high
+claim: AI voice = draft only; production = human VA, no imitation of real voices | src: plan #voice (user 2026-12-20) | conf: high</pre>
+</div>
+<script>
+const VOICES=[{"id": "v01", "lab": "A", "kind": "もとの声", "src": "jf_alpha", "f0": 284, "rng": 120, "br": 19, "cl": 100}, {"id": "v02", "lab": "B", "kind": "もとの声", "src": "jf_gongitsune", "f0": 243, "rng": 111, "br": 30, "cl": 98}, {"id": "v03", "lab": "C", "kind": "もとの声", "src": "jf_nezumi", "f0": 252, "rng": 82, "br": 37, "cl": 100}, {"id": "v04", "lab": "D", "kind": "もとの声", "src": "jf_tebukuro", "f0": 347, "rng": 154, "br": 35, "cl": 100}, {"id": "v05", "lab": "A+B", "kind": "2つの声をまぜた", "src": "jf_alpha+jf_gongitsune", "f0": 252, "rng": 113, "br": 26, "cl": 100}, {"id": "v06", "lab": "A+C", "kind": "2つの声をまぜた", "src": "jf_alpha+jf_nezumi", "f0": 250, "rng": 105, "br": 30, "cl": 100}, {"id": "v07", "lab": "A+D", "kind": "2つの声をまぜた", "src": "jf_alpha+jf_tebukuro", "f0": 303, "rng": 132, "br": 30, "cl": 100}, {"id": "v08", "lab": "B+C", "kind": "2つの声をまぜた", "src": "jf_gongitsune+jf_nezumi", "f0": 248, "rng": 99, "br": 32, "cl": 100}, {"id": "v09", "lab": "B+D", "kind": "2つの声をまぜた", "src": "jf_gongitsune+jf_tebukuro", "f0": 297, "rng": 137, "br": 32, "cl": 100}, {"id": "v10", "lab": "C+D", "kind": "2つの声をまぜた", "src": "jf_nezumi+jf_tebukuro", "f0": 302, "rng": 124, "br": 38, "cl": 100}, {"id": "v11", "lab": "A↓", "kind": "高さを2半音下げた", "src": "jf_alpha@-2", "f0": 253, "rng": 106, "br": 14, "cl": 100}, {"id": "v12", "lab": "A↑", "kind": "高さを2半音上げた", "src": "jf_alpha@+2", "f0": 317, "rng": 135, "br": 18, "cl": 95}, {"id": "v13", "lab": "B↓", "kind": "高さを2半音下げた", "src": "jf_gongitsune@-2", "f0": 214, "rng": 99, "br": 26, "cl": 100}, {"id": "v14", "lab": "B↑", "kind": "高さを2半音上げた", "src": "jf_gongitsune@+2", "f0": 269, "rng": 126, "br": 25, "cl": 100}, {"id": "v15", "lab": "C↓", "kind": "高さを2半音下げた", "src": "jf_nezumi@-2", "f0": 224, "rng": 71, "br": 32, "cl": 95}, {"id": "v16", "lab": "C↑", "kind": "高さを2半音上げた", "src": "jf_nezumi@+2", "f0": 284, "rng": 87, "br": 33, "cl": 100}, {"id": "v17", "lab": "D↓", "kind": "高さを2半音下げた", "src": "jf_tebukuro@-2", "f0": 313, "rng": 139, "br": 26, "cl": 97}, {"id": "v18", "lab": "D↑", "kind": "高さを2半音上げた", "src": "jf_tebukuro@+2", "f0": 390, "rng": 174, "br": 41, "cl": 97}];
+const CHARS={"rina": {"speed": [1.1, 1.1, 0.95], "lines": ["え、もう始まってる？ ごめん、走ってきた。", "さっきのは言いすぎた。……ごめん。", "大丈夫。ロープはわたしが持ってるから、手をのばして。"], "voices": [{"id": "v02", "cl": 98}, {"id": "v08", "cl": 99}, {"id": "v03", "cl": 99}]}, "haru": {"speed": [0.9, 0.88, 0.92], "lines": ["うん……いいと思う。みんながそれでいいなら。", "あのね。ほんとは、ちょっとだけ怖かった。", "待って。わたしも、言いたいことがある。"], "voices": [{"id": "v10", "cl": 99}, {"id": "v09", "cl": 99}, {"id": "v07", "cl": 97}]}, "sera": {"speed": [0.95, 0.95, 0.92], "lines": ["おはようございます。今日の集合は、川の北側でしたよね。", "家のことは、わたしが自分で話します。みんなは悪くないから。", "お父さま。わたしは、この計画には反対です。"], "voices": [{"id": "v11", "cl": 96}, {"id": "v06", "cl": 99}, {"id": "v05", "cl": 99}]}};
+const INFO={
+ rina:{name:'リナ',role:'ファイター',img:'../plan/akari-chara.jpg',talk:'思ったことをすぐ口に出す。短く言い切る。あとで言いすぎたと気づく',design:'少し低めで息の多い声。早口、大事なことはゆっくり'},
+ haru:{name:'ハル',role:'ウォーリア',img:'../../../triathlon/assets/characters/portraits-20261101/warrior.png',talk:'返事が少し遅れる。まず相手に合わせて、本音はあとから小さく言う',design:'少し高めでやわらかい声。ゆっくり、返事の前に間がある'},
+ sera:{name:'セラ',role:'ナイト',img:'../../../triathlon/assets/characters/knight-20261031.png',talk:'家ではていねい語。仲間の前では少しずつくずれていく',design:'落ち着いた中くらいの高さ。息が少なく、はっきり'}
+};
+const KEY='play-light-voice-v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const V=Object.fromEntries(VOICES.map(v=>[v.id,v]));
+const audio=new Audio();let curBtn=null;
+function stop(){if(curBtn){curBtn.classList.remove('on');curBtn.textContent='▶'}curBtn=null}
+audio.addEventListener('ended',stop);audio.addEventListener('error',stop);
+function play(btn,src){
+  if(curBtn===btn){audio.pause();stop();return}
+  stop();audio.src=src;audio.play().catch(stop);curBtn=btn;btn.classList.add('on');btn.textContent='■';
+}
+function el(t,cls,txt){const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function pbtn(src,label){const b=el('button','play','▶');b.type='button';b.setAttribute('aria-label',label+'を再生');b.addEventListener('click',()=>play(b,src));return b}
+const used={};
+const box=document.getElementById('chars');
+for(const [c,d] of Object.entries(CHARS)){
+  const inf=INFO[c];d.voices.forEach((x,k)=>{(used[x.id]=used[x.id]||[]).push(inf.name+(k?'':'（おすすめ）'))});
+  const card=el('section','char');card.id=c;
+  const img=el('img');img.src=inf.img;img.alt=inf.name;img.loading='lazy';card.append(img);
+  const body=el('div');card.append(body);
+  body.append(el('h3',null,inf.name+'　'+inf.role));
+  body.append(el('p','small','話し方：'+inf.talk));
+  body.append(el('p','small','声の設計：'+inf.design));
+  const tabs=el('div','tabs');body.append(tabs);
+  const why=el('p','why');const lines=el('div');const pick=el('button','pick');pick.type='button';
+  body.append(why,lines,pick);
+  let sel=Math.max(0,d.voices.findIndex(x=>x.id===saved[c]));
+  function show(){
+    stop();
+    [...tabs.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===sel));
+    const x=d.voices[sel],v=V[x.id];
+    why.textContent=`声 ${v.lab}（${v.kind}）　高さ ${v.f0}Hz・抑揚 ${v.rng}・息 ${v.br}%・聞きとり ${x.cl}%`;
+    lines.textContent='';
+    d.lines.forEach((t,j)=>{const r=el('div','line');r.append(pbtn(`audio/${c}-${sel+1}-${j+1}.mp3`,inf.name+'のセリフ'+(j+1)),el('span',null,'「'+t+'」'));lines.append(r)});
+    const on=saved[c]===x.id;pick.className='pick'+(on?' done':'');pick.textContent=on?'✓ この声にした':'この声にする';
+  }
+  d.voices.forEach((x,k)=>{const b=el('button',null,(k?'候補'+(k+1):'おすすめ')+'：声 '+V[x.id].lab);b.type='button';b.addEventListener('click',()=>{sel=k;show()});tabs.append(b)});
+  pick.addEventListener('click',()=>{const id=d.voices[sel].id;if(saved[c]===id)delete saved[c];else saved[c]=id;try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}show()});
+  show();box.append(card);
+}
+const tb=document.getElementById('all');
+for(const v of VOICES){
+  const tr=el('tr');const td0=el('td');td0.append(pbtn(`audio/${v.id}.mp3`,'声 '+v.lab));tr.append(td0);
+  tr.append(el('td',null,'声 '+v.lab),el('td',null,v.kind),el('td',null,v.f0+'Hz'),el('td',null,String(v.rng)),el('td',null,v.br+'%'),el('td',null,v.cl+'%'));
+  const td=el('td',null,(used[v.id]||[]).join('、'));tr.append(td);tb.append(tr);
+}
+</script>
+</body>
+</html>
