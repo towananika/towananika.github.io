@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="白の試作：仲間は自分で進んで戦う。たまるコストでスキルカードを押し、いつ・どこに使うかを決める。赤・緑・青のスキルをつなぐと白。">
+<meta name="description" content="白の試作：3×3の盤に3人を並べ、仲間は並びのまま進んで戦う。たまるコストでスキルカードを押し、いつ・どこに使うかを決める。赤・緑・青のスキルをつなぐと白。">
 <meta name="theme-color" content="#0d0f1f">
 <title>白の試作 | ひかりのこ | あそび場</title>
-<!-- 2026-12-20 第2版。ひびき「ゲームのこの仕方はブル赤ではないようだ」→ 戦い方をブルーアーカイブ型（しくみだけ）に作り直した。
+<!-- 2026-12-20 第3版（並びと奥行きの背景）。第2版：ひびき「ゲームのこの仕方はブル赤ではないようだ」→ 戦い方をブルーアーカイブ型（しくみだけ）に作り直した。
      中身は core.js（試しは node play/tools/core-sim.js）。記録は localStorage play-light-core-v2（{ v, foe, team, best, rates, sound }）。
      前の版（顔を押して予告に答える）は v1/。 -->
 <style>
@@ -81,6 +81,21 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
 .rate button span{display:block;font-size:26px}
 .thanks{color:var(--acc);font-size:13px;min-height:20px;margin-top:6px}
 .ally .ex{display:block;color:var(--ink);font-size:11.5px;margin-top:2px}
+/* 並べる盤（ななめから見下ろす） */
+.stage{perspective:700px;margin:-44px 0 0;padding:0}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;transform:rotateX(38deg);transform-origin:50% 100%;background:linear-gradient(#2a3a33,#1d2a26);border-radius:18px;padding:10px;position:relative;box-shadow:0 18px 28px #0008}
+.cell{aspect-ratio:1.25/1;border-radius:12px;background:#ffffff10;border:1px dashed #ffffff33;display:grid;place-items:center;font-size:12px;color:#ffffff66}
+.cell.has{border-style:solid;border-color:#ffffff88;background:#ffffff1c}
+.cell .who{text-align:center;color:var(--ink);font-size:12.5px;line-height:1.2;font-weight:700}
+.cell .who .dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:17px;margin:0 auto 2px;box-shadow:0 6px 8px #0007}
+.cell.pick{box-shadow:0 0 0 3px var(--acc) inset}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:11.5px;color:var(--sub);margin-top:4px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.chip{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center;font-size:12.5px}
+.chip small{display:block;color:var(--sub);font-size:11px}
+.tips{font-size:13px;margin:8px 2px 0;line-height:1.55}
+.tips b{font-weight:700}
+.next{font-size:13px;color:var(--sub);text-align:center;margin:2px 0 6px}
 </style>
 </head>
 <body>
@@ -90,13 +105,14 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
   <!-- えらぶ -->
   <section id="sPick">
     <h1>白の試作</h1>
-    <p class="lead">戦いだけを遊べる試作（第2版）。楽しいかどうかを確かめるためのもの。</p>
+    <p class="lead">戦いだけを遊べる試作（第3版：並び）。楽しいかどうかを確かめるためのもの。</p>
     <div class="card">
       <ol class="how">
         <li>仲間3人は<b>自分で前に進んで戦う</b>。</li>
         <li>下の<b>コスト</b>がたまったら、<b>スキルのカード</b>を押して、野原の<b>どこに使うか</b>をタップ。</li>
         <li><b>赤・緑・青</b>のスキルを6秒のうちに続けて使うと<b>白</b>（みんな強くなる）。</li>
-        <li>ボスの予告：<b style="color:#ff8a7a">赤い円＝強打</b>（ユナの盾かココの玉で止める）、<b style="color:#d9c4ff">⏳＝ためる</b>（白でしか止まらない）。</li>
+        <li>戦いの前とボスの前に、<b>3×3の盤に3人を置く</b>。前の列ほどねらわれ、後ろの列は遠くまで届く子でないと届かない。</li>
+        <li>ボスの予告：<b style="color:#ff8a7a">赤い円＝強打</b>（円の中の仲間みんなに当たる。並びを散らすか、ユナの盾で）、<b style="color:#d9c4ff">⏳＝ためる</b>（白でしか止まらない）。</li>
       </ol>
       <p class="small" style="margin:6px 0 0">開けた場所で戦う。影はしずめるだけ。負けても何も失わない。</p>
     </div>
@@ -105,8 +121,20 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
     <h2>2. 6人から3人をえらぶ</h2>
     <div class="team" id="team"></div>
     <p class="warn" id="warn"></p>
-    <button class="btn" id="go" disabled>しずめに行く</button>
+    <button class="btn" id="go" disabled>並べに行く</button>
     <p class="small" style="text-align:center;margin-top:14px"><a href="v1/" style="color:var(--sub)">前の版（予告に顔を押して答える）</a></p>
+  </section>
+
+  <!-- 並べる（2026-12-20 本人「オートチェスで戦略的な移動、判断などできればいいな」） -->
+  <section id="sPlace" hidden>
+    <h2 id="plT" style="text-align:center;margin-top:6px">3人を並べる</h2>
+    <p class="next" id="plNext"></p>
+    <p class="small" style="text-align:right;margin:0 4px;color:#ffb3a8">影はこちらから来る →</p>
+    <div class="stage"><div class="board" id="board"></div></div>
+    <div class="cols"><span>後ろ</span><span>中</span><span>前</span></div>
+    <div class="chips" id="chips"></div>
+    <p class="tips" id="tips"></p>
+    <button class="btn" id="plGo">この並びで始める</button>
   </section>
 
   <!-- 戦い -->
@@ -209,7 +237,6 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
     let w = '';
     if (!ok) w = `あと${3 - S.team.length}人えらぶ`;
     else if (!C.hasRGB(S.team)) w = '赤・緑・青が1人ずついないと、白が出せない（ためるが止まらない）';
-    else if (!S.team.includes('yuna') && !S.team.includes('coco')) w = '強打を止められる子（ユナ・ココ）がいない。回復でしのぐ戦いになる';
     $('warn').textContent = w;
   }
 
@@ -248,7 +275,7 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
   function drawBits(u) {
     for (const b of bits) {
       if (B.t < b.t0) continue;
-      const p = (B.t - b.t0) / b.life, X = sx(b.x), Y = sy(b.y) - b.z * u, col = BITCOL[b.c][Math.floor(b.r * 7) % 3];
+      const p = (B.t - b.t0) / b.life, X = sx(b.x, b.y), Y = sy(b.y) - b.z * u, col = BITCOL[b.c][Math.floor(b.r * 7) % 3];
       ctx.globalAlpha = Math.max(0, 1 - p * p);
       ctx.fillStyle = col;
       if (b.c === 0) { const w = 0.32 * u * (1 - p * 0.6); ctx.fillRect(X - w / 2, Y - w / 2, w, w); }
@@ -263,17 +290,198 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
   const vf = (e) => { if (!VF.has(e)) VF.set(e, { fl: 0, kx: 0, sq: 0 }); return VF.get(e); };
   function float(x, y, txt, col, size, rise) { floats.push({ x, y, txt, col, size, t0: B.t, rise: rise || 1 }); if (floats.length > 40) floats.shift(); }
   function hitstop(t) { stopT = Math.max(stopT, t); }
-  const VIEW = 40; // 画面の横幅（u）
+  let VIEW = 40; // 画面の横幅（u）。ボスと白のとき少し寄る（37・35.5）
   const cv = $('cv'), ctx = cv.getContext('2d');
-  function fitCanvas() { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.width * d); }
-  function show(id) { ['sPick', 'sBattle', 'sRes'].forEach((x) => { $(x).hidden = x !== id; }); window.scrollTo(0, 0); }
-  const sx = (x) => (x - cam) / VIEW * cv.width;
+  function fitCanvas() { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.width * d); buildBg(); }
+  function show(id) { ['sPick', 'sPlace', 'sBattle', 'sRes'].forEach((x) => { $(x).hidden = x !== id; }); window.scrollTo(0, 0); }
+  const sx = (x, y) => cv.width / 2 + (x - cam - VIEW / 2) / VIEW * cv.width * PS(y); // 奥ほどすぼまる
   const sy = (y) => cv.height * (0.3 + y / 20 * 0.6);
-  const sc = () => cv.width / VIEW; // 1u の画面上の長さ
+  const sc = () => cv.width / VIEW; // 1u の画面上の長さ（まん中の段）
+  // ---- 背景（2026-12-20 本人「背景を２Dの綺麗で３Dのように見せられるなら没入できるかも」）
+  // 企画書 #scenery：現実寄りの東アジアの町を、実物より明るく清潔に。1枚絵＋奥・手前の重ね。カメラは目の高さ。
+  // 奥行きの出し方：重ねの視差（遠い町や山はゆっくり、手前の草は速く）・遠いほどかすむ（空気遠近）・
+  //   地面の線が奥へすぼまる（奥ほど小さく PS）・足もとの影・ボスと白のときカメラが少し寄る。絵はすべてその場で描く（素材なし）。
+  const SCN = {
+    aseri: { sky: ['#f19a7a', '#f9c9a6', '#f6e2cb'], haze: '#f3d6c0', far: '#b88a8f', mid: '#5d4250', g0: '#d2bea8', g1: '#9f8a77', sun: [0.8, 0.2, 0.06, '#fff0c4'], kind: 'plaza', lights: 1 },
+    awase: { sky: ['#73b6fb', '#b6dcff', '#e6f5ff'], haze: '#dbeeff', far: '#92b2c6', mid: '#41704f', g0: '#a5d17f', g1: '#6c9e55', sun: [0.25, 0.14, 0.04, '#fffbe8'], kind: 'river' },
+    hie: { sky: ['#080d2a', '#1b2460', '#3b4290'], haze: '#3a4288', far: '#272e66', mid: '#141938', g0: '#5c6178', g1: '#383c50', moon: [0.2, 0.13, 0.035], kind: 'roof', lights: 2 },
+    mado: { sky: ['#86c6ff', '#c6e5ff', '#f2f9ff'], haze: '#e8f4ff', far: '#a6c0d4', mid: '#eef0f4', g0: '#e2d1b0', g1: '#c0a780', sun: [0.7, 0.12, 0.045, '#fffdf0'], kind: 'school' }
+  };
+  const HZ = 0.3; // 地平（野原の奥）の高さ（画面の割合）
+  const PS = (y) => 0.85 + 0.15 * (y == null ? 10 : y) / 10; // 奥 0.85 → 手前 1.15
+  let LAY = null;
+  function mixc(a, b, t) { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), Bc = p(b); return '#' + A.map((v, i) => Math.round(v + (Bc[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+  function layer(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
+  function buildBg() {
+    if (!B) return;
+    const sc0 = SCN[B.def.id] || SCN.aseri, W = cv.width, H = cv.height, LW = W * 2, hz = H * HZ, r = C.rng(B.def.id.length * 977 + 5);
+    const sky = layer(W, Math.ceil(hz + 2), (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, sc0.sky[0]); gr.addColorStop(0.6, sc0.sky[1]); gr.addColorStop(1, sc0.sky[2]);
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      if (sc0.sun) { const [x, y, rr, c] = sc0.sun, rg = g.createRadialGradient(x * w, y * H, 0, x * w, y * H, rr * W * 5); rg.addColorStop(0, c); rg.addColorStop(0.18, c + 'cc'); rg.addColorStop(1, c + '00'); g.fillStyle = rg; g.fillRect(0, 0, w, h); }
+      if (sc0.moon) { const [x, y, rr] = sc0.moon; g.fillStyle = '#f4f1ff'; g.beginPath(); g.arc(x * w, y * H, rr * W, 0, 7); g.fill(); g.fillStyle = sc0.sky[0]; g.beginPath(); g.arc(x * w + rr * W * 0.45, y * H - rr * W * 0.2, rr * W * 0.9, 0, 7); g.fill();
+        for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(255,255,255,${0.2 + r() * 0.6})`; g.fillRect(r() * w, r() * h * 0.8, 1.5, 1.5); } }
+      if (!sc0.moon) for (let i = 0; i < 6; i++) { const cx = r() * w, cy = h * (0.15 + r() * 0.45), cw = W * (0.08 + r() * 0.12); g.fillStyle = 'rgba(255,255,255,0.35)'; for (let j = 0; j < 5; j++) { g.beginPath(); g.ellipse(cx + (j - 2) * cw * 0.25, cy + Math.sin(j) * cw * 0.05, cw * 0.28, cw * 0.11, 0, 0, 7); g.fill(); } }
+    });
+    // 遠景：町なみ・山・橋（いちばんかすむ）
+    const far = layer(LW, Math.ceil(hz + 2), (g, w, h) => {
+      const base = h;
+      if (sc0.kind === 'river' || sc0.kind === 'school') {
+        for (const [amp, yy, col] of [[0.05, 0.62, mixc(sc0.far, sc0.haze, 0.45)], [0.035, 0.78, sc0.far]]) {
+          g.fillStyle = col; g.beginPath(); g.moveTo(0, base);
+          for (let x = 0; x <= w; x += 8) g.lineTo(x, h * yy - Math.sin(x / w * Math.PI * 6) * H * amp - Math.sin(x / w * Math.PI * 14 + 1) * H * amp * 0.35);
+          g.lineTo(w, base); g.fill();
+        }
+        if (sc0.kind === 'river') { const by = h * 0.86; g.strokeStyle = mixc('#5f6f7f', sc0.haze, 0.4); g.lineWidth = Math.max(2, H * 0.008); g.beginPath(); g.moveTo(0, by); g.lineTo(w, by); g.stroke(); g.lineWidth = Math.max(1, H * 0.003);
+          for (let x = 0; x < w; x += W * 0.12) { g.beginPath(); g.arc(x + W * 0.06, by + W * 0.06, W * 0.06, Math.PI, 0); g.stroke(); } }
+      } else {
+        let x = 0;
+        while (x < w) {
+          const bw = W * (0.04 + r() * 0.07), bh = H * (sc0.kind === 'roof' ? 0.08 + r() * 0.17 : 0.05 + r() * 0.12);
+          g.fillStyle = mixc(sc0.far, sc0.haze, r() * 0.35); g.fillRect(x, base - bh, bw, bh);
+          if (sc0.lights) for (let yy = base - bh + H * 0.012; yy < base - H * 0.01; yy += H * 0.016) for (let xx = x + bw * 0.12; xx < x + bw * 0.85; xx += bw * 0.2) if (r() < (sc0.lights === 2 ? 0.45 : 0.25)) { g.fillStyle = sc0.lights === 2 ? '#ffe7a0' : '#ffe9c4aa'; g.fillRect(xx, yy, Math.max(1.5, bw * 0.08), Math.max(1.5, H * 0.006)); }
+          x += bw + W * r() * 0.012;
+        }
+        if (sc0.kind === 'roof') { const tx = w * 0.3; g.fillStyle = mixc(sc0.far, '#000000', 0.2); g.fillRect(tx, base - H * 0.3, W * 0.012, H * 0.3); g.fillStyle = '#ff5a5a'; g.beginPath(); g.arc(tx + W * 0.006, base - H * 0.3, W * 0.006, 0, 7); g.fill(); }
+      }
+      // 空気遠近：かすみを重ねる
+      const hg = g.createLinearGradient(0, h * 0.4, 0, h); hg.addColorStop(0, sc0.haze + '00'); hg.addColorStop(1, sc0.haze + (sc0.kind === 'roof' ? '66' : '99'));
+      g.fillStyle = hg; g.fillRect(0, 0, w, h);
+    });
+    // 中景：電柱と電線・街灯・店先／土手の木／屋上のフェンス／校舎
+    const mid = layer(LW, Math.ceil(hz + H * 0.02), (g, w, h) => {
+      const base = hz + H * 0.01;
+      const tree = (x, s) => { g.fillStyle = mixc(sc0.kind === 'school' ? '#4f7f57' : '#3f6b4a', sc0.haze, 0.2); g.fillRect(x - s * 0.06, base - s * 0.5, s * 0.12, s * 0.5); for (const [dx, dy, rr] of [[0, 0.75, 0.42], [-0.28, 0.55, 0.3], [0.3, 0.58, 0.32]]) { g.beginPath(); g.arc(x + dx * s, base - dy * s, rr * s, 0, 7); g.fill(); } };
+      if (sc0.kind === 'plaza') {
+        for (let x = 0; x < w; x += W * (0.12 + r() * 0.1)) { const bw = W * (0.08 + r() * 0.06), bh = H * (0.06 + r() * 0.05); g.fillStyle = mixc('#e9dccd', sc0.haze, 0.25); g.fillRect(x, base - bh, bw, bh); g.fillStyle = ['#e46a5a', '#5aa0d8', '#f2c04a', '#7cc48a'][Math.floor(r() * 4)]; g.fillRect(x, base - bh, bw, bh * 0.22); g.fillStyle = '#ffe7b080'; g.fillRect(x + bw * 0.12, base - bh * 0.6, bw * 0.76, bh * 0.45); }
+        const poles = []; for (let x = W * 0.1; x < w; x += W * 0.42) poles.push(x);
+        g.strokeStyle = sc0.mid; g.lineWidth = Math.max(2, W * 0.007);
+        for (const x of poles) { g.beginPath(); g.moveTo(x, base); g.lineTo(x, base - H * 0.27); g.stroke(); g.beginPath(); g.moveTo(x - W * 0.02, base - H * 0.25); g.lineTo(x + W * 0.02, base - H * 0.25); g.stroke(); }
+        g.lineWidth = Math.max(1, W * 0.0018);
+        for (let k = 0; k < 3; k++) for (let i = 0; i < poles.length; i++) { const a = poles[i], b2 = poles[i + 1] || poles[0] + w; g.beginPath(); g.moveTo(a, base - H * (0.25 - k * 0.012)); g.quadraticCurveTo((a + b2) / 2, base - H * (0.2 - k * 0.012), b2, base - H * (0.25 - k * 0.012)); g.stroke(); }
+        for (let x = W * 0.3; x < w; x += W * 0.42) { g.strokeStyle = sc0.mid; g.lineWidth = Math.max(1.5, W * 0.004); g.beginPath(); g.moveTo(x, base); g.lineTo(x, base - H * 0.14); g.lineTo(x + W * 0.025, base - H * 0.14); g.stroke(); const lg = g.createRadialGradient(x + W * 0.025, base - H * 0.135, 0, x + W * 0.025, base - H * 0.135, W * 0.05); lg.addColorStop(0, '#fff3c8'); lg.addColorStop(1, '#fff3c800'); g.fillStyle = lg; g.fillRect(x - W * 0.03, base - H * 0.19, W * 0.11, W * 0.11); }
+        for (let x = W * 0.2; x < w; x += W * (0.3 + r() * 0.2)) tree(x, H * 0.12);
+      } else if (sc0.kind === 'river') {
+        g.fillStyle = mixc('#7fae68', sc0.haze, 0.3); g.beginPath(); g.moveTo(0, base); for (let x = 0; x <= w; x += 10) g.lineTo(x, base - H * 0.03 - Math.sin(x / w * Math.PI * 4) * H * 0.006); g.lineTo(w, base); g.fill();
+        for (let x = W * 0.05; x < w; x += W * (0.1 + r() * 0.16)) tree(x, H * (0.09 + r() * 0.06));
+        for (let x = W * 0.45; x < w; x += W * 0.9) { g.strokeStyle = '#4a5560'; g.lineWidth = Math.max(1.5, W * 0.004); g.beginPath(); g.moveTo(x, base); g.lineTo(x, base - H * 0.13); g.stroke(); g.fillStyle = '#fffbe0'; g.beginPath(); g.arc(x, base - H * 0.135, W * 0.008, 0, 7); g.fill(); }
+      } else if (sc0.kind === 'roof') {
+        g.fillStyle = '#4b5068'; g.fillRect(W * 0.15, base - H * 0.12, W * 0.12, H * 0.09); g.fillStyle = '#5d6380'; g.beginPath(); g.ellipse(W * 0.21, base - H * 0.12, W * 0.06, H * 0.015, 0, 0, 7); g.fill();
+        for (let x = W * 0.6; x < w; x += W * 0.55) { g.fillStyle = '#585e78'; g.fillRect(x, base - H * 0.045, W * 0.07, H * 0.04); g.strokeStyle = '#7a809c'; g.beginPath(); g.arc(x + W * 0.035, base - H * 0.025, H * 0.013, 0, 7); g.stroke(); }
+        g.strokeStyle = '#8a90b4aa'; g.lineWidth = Math.max(1.5, W * 0.003);
+        g.beginPath(); g.moveTo(0, base - H * 0.07); g.lineTo(w, base - H * 0.07); g.moveTo(0, base - H * 0.004); g.lineTo(w, base - H * 0.004); g.stroke();
+        for (let x = 0; x < w; x += W * 0.06) { g.beginPath(); g.moveTo(x, base); g.lineTo(x, base - H * 0.075); g.stroke(); }
+        g.strokeStyle = '#8a90b433'; g.lineWidth = 1; for (let x = 0; x < w; x += W * 0.012) { g.beginPath(); g.moveTo(x, base); g.lineTo(x + H * 0.066, base - H * 0.066); g.moveTo(x, base - H * 0.066); g.lineTo(x + H * 0.066, base); g.stroke(); }
+      } else {
+        for (let x0 = 0; x0 < w; x0 += W) {
+          const bx = x0 + W * 0.08, bw = W * 0.84, bh = H * 0.2;
+          g.fillStyle = mixc(sc0.mid, sc0.haze, 0.1); g.fillRect(bx, base - bh, bw, bh);
+          g.fillStyle = '#d6dce5'; g.fillRect(bx, base - bh, bw, H * 0.012);
+          for (let fl = 0; fl < 3; fl++) for (let i = 0; i < 12; i++) { g.fillStyle = '#9fc4e6'; g.fillRect(bx + bw * (0.03 + i * 0.08), base - bh + H * (0.03 + fl * 0.055), bw * 0.055, H * 0.035); }
+          g.fillStyle = '#f7f8fa'; g.beginPath(); g.arc(bx + bw / 2, base - bh - H * 0.002, H * 0.025, 0, 7); g.fill(); g.strokeStyle = '#555'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx + bw / 2, base - bh); g.lineTo(bx + bw / 2, base - bh - H * 0.015); g.moveTo(bx + bw / 2, base - bh); g.lineTo(bx + bw / 2 + H * 0.01, base - bh); g.stroke();
+        }
+        for (let x = W * 0.05; x < w; x += W * (0.18 + r() * 0.1)) tree(x, H * 0.1);
+      }
+      const hg = g.createLinearGradient(0, 0, 0, h); hg.addColorStop(0, sc0.haze + '00'); hg.addColorStop(1, sc0.haze + '40'); g.fillStyle = hg; g.fillRect(0, 0, w, h);
+    });
+    // 手前：草・花・柵（速く動き、少しぼける）
+    const near = layer(LW, Math.ceil(H * 0.16), (g, w, h) => {
+      g.filter = 'blur(' + Math.max(1, Math.round(W / 300)) + 'px)';
+      const dark = mixc(sc0.g1, '#000000', 0.45);
+      if (sc0.kind === 'roof') { g.fillStyle = dark; g.fillRect(0, h * 0.55, w, h * 0.08); for (let x = 0; x < w; x += W * 0.14) g.fillRect(x, h * 0.35, W * 0.012, h * 0.65); }
+      else {
+        for (let x = 0; x < w; x += W * 0.012) { const gh = h * (0.25 + r() * 0.5); g.strokeStyle = mixc(sc0.kind === 'plaza' ? '#4f6b45' : '#3f7a45', '#000000', 0.3 + r() * 0.2); g.lineWidth = Math.max(2, W * 0.005); g.beginPath(); g.moveTo(x, h); g.quadraticCurveTo(x + W * 0.01, h - gh * 0.6, x + (r() - 0.3) * W * 0.03, h - gh); g.stroke(); }
+        for (let i = 0; i < 18; i++) { g.fillStyle = ['#ffd36b', '#ff9fb2', '#ffffff', '#b9a6ff'][Math.floor(r() * 4)]; g.beginPath(); g.arc(r() * w, h * (0.45 + r() * 0.35), W * 0.007, 0, 7); g.fill(); }
+      }
+    });
+    LAY = { sc: sc0, sky, far, mid, near, LW };
+  }
+  function drawBg() {
+    const W = cv.width, H = cv.height, hz = H * HZ, L = LAY, sc0 = L.sc, U = W / VIEW;
+    ctx.drawImage(L.sky, 0, 0);
+    const tile = (img, f, y) => { const o = ((cam * U * f) % L.LW + L.LW) % L.LW; ctx.drawImage(img, -o, y); ctx.drawImage(img, L.LW - o, y); };
+    tile(L.far, 0.12, 0);
+    // 地面：奥がかすみ、手前は濃い
+    let g = ctx.createLinearGradient(0, hz, 0, H); g.addColorStop(0, mixc(sc0.g0, sc0.haze, 0.45)); g.addColorStop(0.35, sc0.g0); g.addColorStop(1, sc0.g1);
+    ctx.fillStyle = g; ctx.fillRect(0, hz, W, H - hz);
+    if (sc0.kind === 'river') { // 奥を流れる川
+      const ry = sy(-0.4), rh = (sy(1.6) - sy(-0.4));
+      g = ctx.createLinearGradient(0, ry, 0, ry + rh); g.addColorStop(0, '#8fc4ef'); g.addColorStop(1, '#5d9bd1'); ctx.fillStyle = g; ctx.fillRect(0, ry, W, rh);
+      ctx.strokeStyle = '#ffffff66'; ctx.lineWidth = 1.5; for (let i = 0; i < 14; i++) { const x = ((i * 97 - cam * U * 0.9 + B.t * 18) % W + W) % W, yy = ry + rh * ((i * 37) % 10) / 10; ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + W * 0.03, yy); ctx.stroke(); }
+    }
+    // 地面の線：奥へすぼまる（目地・タイル・コンクリートの継ぎ目）
+    const step = sc0.kind === 'plaza' ? 4 : sc0.kind === 'roof' ? 6 : 8, y0 = sc0.kind === 'river' ? 2 : 0;
+    ctx.strokeStyle = sc0.kind === 'roof' ? '#00000030' : '#ffffff2a'; ctx.lineWidth = Math.max(1, W / 500);
+    for (let x = Math.floor((cam - 10) / step) * step; x < cam + VIEW + 12; x += step) { ctx.beginPath(); ctx.moveTo(sx(x, y0), sy(y0)); ctx.lineTo(sx(x, 22), sy(22)); ctx.stroke(); }
+    if (sc0.kind !== 'river') for (let yy = 0; yy <= 22; yy += sc0.kind === 'plaza' ? 2.5 : 5) { ctx.beginPath(); ctx.moveTo(0, sy(yy)); ctx.lineTo(W, sy(yy)); ctx.stroke(); }
+    tile(L.mid, 0.45, 0);
+    // 地平のかすみ（奥の地面と中景をなじませる）
+    g = ctx.createLinearGradient(0, hz - H * 0.04, 0, hz + H * 0.1); g.addColorStop(0, sc0.haze + '00'); g.addColorStop(0.4, sc0.haze + '55'); g.addColorStop(1, sc0.haze + '00');
+    ctx.fillStyle = g; ctx.fillRect(0, hz - H * 0.04, W, H * 0.14);
+    if (B.whiteT > 0) { ctx.fillStyle = `rgba(255,255,255,${0.08 + 0.05 * Math.sin(B.t * 8)})`; ctx.fillRect(0, 0, W, H); }
+  }
+  function drawNear() {
+    const W = cv.width, H = cv.height, L = LAY, U = W / VIEW;
+    const o = ((cam * U * 1.35) % L.LW + L.LW) % L.LW, y = H - L.near.height;
+    ctx.drawImage(L.near, -o, y); ctx.drawImage(L.near, L.LW - o, y);
+    const g = ctx.createRadialGradient(W / 2, H * 0.55, W * 0.35, W / 2, H * 0.55, W * 0.8); g.addColorStop(0, '#00000000'); g.addColorStop(1, L.sc.kind === 'roof' ? '#00000070' : '#0000003a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
+  // ---- 並べる（3×3の盤。列 col 0＝前・2＝後ろ、段 row 0＝奥・2＝手前）
+  let PL = null, plSel = -1, plMid = false;
+  const tkey = () => S.team.join('-');
+  const reach = (r) => r <= 9 ? '近い' : r < 25 ? '中くらい' : '遠い';
+  function openPlace(mid) {
+    plMid = mid; plSel = -1;
+    S.place = S.place || {};
+    PL = mid ? B.team.map((a) => ({ col: a.col, row: a.row })) : ((S.place[tkey()] && C.okPlace(S.place[tkey()], 3)) ? S.place[tkey()].map((q) => Object.assign({}, q)) : C.autoPlace(S.team));
+    const f = C.FOES.find((x) => x.id === S.foe);
+    $('plT').textContent = mid ? 'ボスが来る。並べ直せる' : '3人を並べる';
+    $('plNext').innerHTML = mid ? `<b style="color:${COL[f.c]}">${f.name}</b>：赤い円の強打（円の中の仲間みんなに当たる）と、⏳ためる。時間は止まっている。`
+      : `${f.place}。小さな影の波が2つ（・・は遠くから撃つ影）のあと、<b style="color:${COL[f.c]}">${f.name}</b>。`;
+    $('plGo').textContent = mid ? 'この並びで続ける' : 'この並びで始める';
+    show('sPlace'); drawPlace();
+  }
+  function drawPlace() {
+    const ids = plMid ? B.team.map((a) => a.id) : S.team;
+    const board = $('board'); board.innerHTML = '';
+    for (let row = 0; row < 3; row++) for (let d = 0; d < 3; d++) {
+      const col = 2 - d, i = PL.findIndex((q) => q.col === col && q.row === row);
+      const c = document.createElement('button');
+      c.className = 'cell' + (i >= 0 ? ' has' : '') + (i >= 0 && i === plSel ? ' pick' : '');
+      if (i >= 0) { const a = C.ALLIES.find((x) => x.id === ids[i]), down = plMid && B.team[i].hp <= 0; c.innerHTML = `<div class="who"><div class="dot c${a.c}" style="${down ? 'opacity:.35' : ''}">${a.ex.em}</div>${a.name}</div>`; }
+      c.onclick = () => {
+        if (plSel < 0) { if (i >= 0) { plSel = i; SFX.sel(); } drawPlace(); return; }
+        if (i >= 0 && i !== plSel) PL[i] = { col: PL[plSel].col, row: PL[plSel].row };
+        PL[plSel] = { col, row }; plSel = -1; SFX.sel(); drawPlace();
+      };
+      board.appendChild(c);
+    }
+    $('chips').innerHTML = '';
+    ids.forEach((id, i) => {
+      const a = C.ALLIES.find((x) => x.id === id), b = document.createElement('button');
+      b.className = 'chip' + (i === plSel ? ' on' : '');
+      b.innerHTML = `<b style="color:${COL[a.c]}">${a.name}</b><small>届く：${reach(a.range)}・体力${a.hp}</small>`;
+      b.onclick = () => { plSel = plSel === i ? -1 : i; SFX.sel(); drawPlace(); };
+      $('chips').appendChild(b);
+    });
+    const inf = C.placeInfo(ids, PL), nm = (id) => C.ALLIES.find((x) => x.id === id).name;
+    const sc = ['', '#8ef0b0', '#ffd36b', '#ff8a7a'][inf.slamMax];
+    const t = [];
+    t.push(`いちばん前：<b>${inf.front.map(nm).join('・')}</b>（影にねらわれやすい。3人はこの子が届くところまで進む）`);
+    t.push(inf.noReach.length ? `<b style="color:#ff8a7a">${inf.noReach.map(nm).join('・')}は届かない</b>（後ろすぎる。前の子より遠くまで届く子だけ後ろへ）` : '<span style="color:#8ef0b0">みんな届く</span>');
+    t.push(`強打の円に入るのは<b style="color:${sc}">いちばん多くて${inf.slamMax}人</b>（段を散らすと少なくなる。固まると盾・回復はまとめて届く）`);
+    $('tips').innerHTML = (plSel >= 0 ? '<span style="color:#ffd36b">動かす先のマスをタップ</span><br>' : '子をタップしてから、動かす先のマスをタップ<br>') + t.join('<br>');
+  }
+  $('plGo').onclick = () => {
+    if (plMid) { C.place(B, PL); show('sBattle'); last = 0; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+    else { S.place = S.place || {}; S.place[tkey()] = PL; save(); start(); }
+  };
   function start() {
-    B = C.newBattle(S.foe, S.team, (Date.now() & 0xffffff) + 1);
-    seen = 0; acc = 0; last = 0; msgT = 0; sel = -1; cam = C.front(B) - 16;
-    stopT = 0; floats = []; shots = []; cut = null; allyPopT = 0; bits = []; VA.clear(); VF.clear();
+    B = C.newBattle(S.foe, S.team, (Date.now() & 0xffffff) + 1, PL);
+    seen = 0; acc = 0; last = 0; msgT = 0; sel = -1; VIEW = 40; cam = C.front(B) - 16;
+    stopT = 0; floats = []; shots = []; cut = null; allyPopT = 0; bits = []; VA.clear(); VF.clear(); LAY = null;
     show('sBattle'); fitCanvas();
     $('cards').innerHTML = '';
     B.team.forEach((a, i) => {
@@ -298,7 +506,7 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
     e.preventDefault();
     if (!B || B.over || sel < 0) return;
     const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * cv.width, py = (e.clientY - r.top) / r.height * cv.height;
-    const x = cam + px / cv.width * VIEW, y = Math.max(0, Math.min(20, ((py / cv.height) - 0.3) / 0.6 * 20));
+    const y = Math.max(0, Math.min(20, ((py / cv.height) - 0.3) / 0.6 * 20)), x = cam + VIEW / 2 + (px - cv.width / 2) / (cv.width * PS(y)) * VIEW;
     const i = sel; sel = -1;
     if (!C.ex(B, i, x, y).ok) { SFX.no(); say('いまは使えない', '#a9afd6'); }
   });
@@ -313,8 +521,7 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
         const m = B.team.find((x) => x.id === e.id); if (m) va(m).skill0 = B.t;
       }
       else if (e.k === 'wave') { if (e.n === 3) say('影のもとが出てきた', '#d9c4ff'); else if (e.n > 1) say(`${e.n}つめの波`, '#a9afd6'); }
-      else if (e.k === 'slam') { say('赤い円に強打が来る！ 盾か玉で止めよう', '#ff8a7a'); SFX.warn(); }
-      else if (e.k === 'stopSlam') { say('構えを止めた！', '#fff'); SFX.safe(); }
+      else if (e.k === 'slam') { say('赤い円に強打が来る！ ユナの盾でまもろう', '#ff8a7a'); SFX.warn(); }
       else if (e.k === 'slamSafe') { say('強打をふせいだ', '#fff'); SFX.safe(); }
       else if (e.k === 'slamHit') { say('強打を受けた', '#ff8a7a'); SFX.hit(); hitstop(0.1); }
       else if (e.k === 'gather') { say('⏳ ためている。赤・緑・青をつないで白を！', '#d9c4ff'); SFX.gather(); }
@@ -330,10 +537,12 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
     if (stopT > 0) { stopT -= dt; dt = 0; } // ヒットストップ：みんな一瞬止まる
     if (!document.hidden && B && !B.over && dt > 0) {
       acc += dt;
-      while (acc >= C.P.dt) { C.step(B, C.P.dt); acc -= C.P.dt; if (B.over) break; }
+      while (acc >= C.P.dt) { C.step(B, C.P.dt); acc -= C.P.dt; if (B.over || B.phase) break; }
     }
+    if (B && B.phase === 'place') { readEvents(); acc = 0; openPlace(true); return; }
     if (B) {
-      const al = C.alive(B), back = al.length ? Math.min(...al.map((a) => a.x)) : 0, want = Math.min(C.front(B) - 16, back - 4); cam += (want - cam) * Math.min(1, dt * 3);
+      const vt = B.whiteT > 0 ? 35.5 : C.boss(B) ? 37 : 40; VIEW += (vt - VIEW) * Math.min(1, dt * 1.2); // ボスと白でゆっくり寄る
+      const al = C.alive(B), back = al.length ? Math.min(...al.map((a) => a.x)) : 0, want = Math.min(C.front(B) - VIEW * 0.4, back - 4); cam += (want - cam) * Math.min(1, dt * 3);
       readEvents(); feel(dt); hud(); draw();
     }
     if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').textContent = ''; }
@@ -393,34 +602,26 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
     });
     cv.classList.toggle('aim', sel >= 0);
   }
-  const SKY = { aseri: ['#4a2f55', '#1c1630'], awase: ['#24435a', '#111a2a'], hie: ['#121733', '#07091a'], mado: ['#2c2f55', '#0e1024'] };
   function draw() {
     const W = cv.width, H = cv.height, u = sc();
-    const sk = SKY[B.def.id] || SKY.aseri;
-    let g = ctx.createLinearGradient(0, 0, 0, H * 0.3); g.addColorStop(0, sk[0]); g.addColorStop(1, sk[1]);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 0.3);
-    g = ctx.createLinearGradient(0, H * 0.3, 0, H); g.addColorStop(0, '#1d2a2a'); g.addColorStop(1, '#141c1c');
-    ctx.fillStyle = g; ctx.fillRect(0, H * 0.3, W, H * 0.7);
-    // 地面のしるし（進んでいるのがわかるように）
-    ctx.strokeStyle = '#ffffff10'; ctx.lineWidth = 1;
-    for (let x = Math.floor(cam / 10) * 10; x < cam + VIEW + 10; x += 10) { ctx.beginPath(); ctx.moveTo(sx(x), H * 0.3); ctx.lineTo(sx(x), H); ctx.stroke(); }
-    if (B.whiteT > 0) { ctx.fillStyle = `rgba(255,255,255,${0.06 + 0.04 * Math.sin(B.t * 8)})`; ctx.fillRect(0, 0, W, H); }
+    if (!LAY) buildBg();
+    drawBg();
     // スキルの跡
     for (const f of B.fx) {
       const age = B.t - f.t; if (age > 0.7) continue;
       ctx.globalAlpha = 1 - age / 0.7;
       ctx.strokeStyle = COL[f.c]; ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.ellipse(sx(f.x), sy(f.y), f.r * u, f.r * u * 0.6 / 1.2, 0, 0, 7); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(sx(f.x, f.y), sy(f.y), f.r * u * PS(f.y), f.r * u * PS(f.y) * 0.6 / 1.2, 0, 0, 7); ctx.stroke();
       ctx.fillStyle = COL[f.c] + '33'; ctx.fill();
       ctx.globalAlpha = 1;
     }
     // ボスの予告
     const bo = C.boss(B);
     if (bo && bo.wind && bo.wind.k === 'slam') {
-      const w = bo.wind, p = 1 - w.left / w.T, rx = C.P.slamR * u, ry = rx * 0.6 / 1.2;
-      ctx.fillStyle = 'rgba(255,90,80,0.15)'; ctx.beginPath(); ctx.ellipse(sx(w.x), sy(w.y), rx, ry, 0, 0, 7); ctx.fill();
+      const w = bo.wind, p = 1 - w.left / w.T, rx = C.P.slamR * u * PS(w.y), ry = rx * 0.6 / 1.2;
+      ctx.fillStyle = 'rgba(255,90,80,0.15)'; ctx.beginPath(); ctx.ellipse(sx(w.x, w.y), sy(w.y), rx, ry, 0, 0, 7); ctx.fill();
       ctx.strokeStyle = '#ff6a5c'; ctx.lineWidth = 3; ctx.stroke();
-      ctx.fillStyle = 'rgba(255,90,80,0.35)'; ctx.beginPath(); ctx.ellipse(sx(w.x), sy(w.y), rx * p, ry * p, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,90,80,0.35)'; ctx.beginPath(); ctx.ellipse(sx(w.x, w.y), sy(w.y), rx * p, ry * p, 0, 0, 7); ctx.fill();
     }
     // 並べる（奥＝y が小さいほうから）
     const ents = [];
@@ -429,9 +630,10 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
     ents.sort((p, q) => p.e.y - q.e.y);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const { e, foe } of ents) {
-      const x = sx(e.x), y = sy(e.y), k = 0.75 + e.y / 20 * 0.35;
+      const x = sx(e.x, e.y), y = sy(e.y), k = PS(e.y) * 0.93;
       // 足もとの影
-      ctx.fillStyle = '#00000055'; ctx.beginPath(); ctx.ellipse(x, y, 2.4 * u * k, 0.8 * u * k, 0, 0, 7); ctx.fill();
+      const sg = ctx.createRadialGradient(x, y, 0, x, y, 2.6 * u * k); sg.addColorStop(0, '#00000070'); sg.addColorStop(1, '#00000000');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(x, y, 2.6 * u * k, 0.85 * u * k, 0, 0, 7); ctx.fill();
       if (foe) {
         const vv = vf(e), big = e.kind === 'boss', r = (big ? 4.6 : 2.2) * u * k * (1 - vv.sq * 0.08), cy = y - r * 1.05 + Math.sin(B.t * 3 + e.x) * 0.15 * u;
         const lunge = e.tg && !e.wind ? Math.max(0, Math.sin(B.t * 5 + e.x)) * 0.5 * u : 0;
@@ -466,18 +668,19 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
         ctx.fillStyle = '#ffffff22'; ctx.fillRect(x - 1.6 * u, by, 3.2 * u, 0.35 * u); ctx.fillStyle = '#8ef0b0'; ctx.fillRect(x - 1.6 * u, by, 3.2 * u * e.hp / e.max, 0.35 * u);
       }
     }
+    drawNear();
     // 飛ぶもの・当たった光
     for (const q of shots) {
       const p = (B.t - q.t0) / 0.4;
       if (q.k === 'spark') {
-        const r = (q.big ? 2.2 : 1.2) * u * (0.4 + p), cx = sx(q.x), cy = sy(q.y) - 2.2 * u;
+        const r = (q.big ? 2.2 : 1.2) * u * (0.4 + p), cx = sx(q.x, q.y), cy = sy(q.y) - 2.2 * u;
         ctx.globalAlpha = 1 - p; ctx.strokeStyle = q.c; ctx.lineWidth = q.big ? 4 : 2.5; ctx.beginPath();
         for (let j = 0; j < 8; j++) { const t = j / 8 * Math.PI * 2; ctx.moveTo(cx + Math.cos(t) * r * 0.4, cy + Math.sin(t) * r * 0.4); ctx.lineTo(cx + Math.cos(t) * r, cy + Math.sin(t) * r); }
         ctx.stroke(); ctx.globalAlpha = 1;
       } else {
         const k2 = Math.min(1, p * 2.2); if (k2 >= 1) continue;
         const x = q.x0 + (q.x - q.x0) * k2, yy = q.y0 + (q.y - q.y0) * k2, arc = q.k === 'coco' ? -Math.sin(k2 * Math.PI) * 3 : 0;
-        const cx = sx(x), cy = sy(yy) - 2.6 * u + arc * u;
+        const cx = sx(x, yy), cy = sy(yy) - 2.6 * u + arc * u;
         const col = q.k === 'mio' ? '#e9f5d0' : q.k === 'coco' ? '#8fe3c8' : '#ffd36b';
         ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2;
         if (q.k === 'mio') { ctx.beginPath(); ctx.moveTo(cx - 1.4 * u, cy); ctx.lineTo(cx, cy); ctx.stroke(); }
@@ -491,7 +694,7 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
       const p = Math.min(1, (B.t - f.t0) / 0.9), pop = p < 0.15 ? 1 + (0.15 - p) * 3 : 1;
       ctx.globalAlpha = p > 0.6 ? 1 - (p - 0.6) / 0.4 : 1;
       ctx.font = `800 ${f.size * u * pop}px ${getComputedStyle(document.body).fontFamily}`;
-      const X = sx(f.x), Y = sy(f.y) - 7 * u - p * 2.2 * u * f.rise;
+      const X = sx(f.x, f.y), Y = sy(f.y) - 7 * u - p * 2.2 * u * f.rise;
       ctx.lineWidth = 4; ctx.strokeStyle = '#0b0b14cc'; ctx.strokeText(f.txt, X, Y); ctx.fillStyle = f.col; ctx.fillText(f.txt, X, Y);
     }
     ctx.globalAlpha = 1;
@@ -543,8 +746,8 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
     const n = S.rates.length, fun = S.rates.filter((x) => x.v >= 3).length;
     $('thanks').textContent = `記録しました（この端末だけ）。これまで ${n}回、うち「たのしい」以上 ${Math.round(100 * fun / n)}%`;
   }));
-  $('go').onclick = start;
-  $('again').onclick = start;
+  $('go').onclick = () => openPlace(false);
+  $('again').onclick = () => openPlace(false);
   $('back').onclick = () => { show('sPick'); drawPick(); };
   window.addEventListener('resize', () => { if (!$('sBattle').hidden) fitCanvas(); });
   drawPick();
