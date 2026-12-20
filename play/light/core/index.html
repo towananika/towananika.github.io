@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="白の試作：相手の予告を読んで、答える子の顔を押し、赤・緑・青をつないで白にする。光の子の世界の戦いだけを遊べる試作。">
+<meta name="description" content="白の試作：仲間は自分で進んで戦う。たまるコストでスキルカードを押し、いつ・どこに使うかを決める。赤・緑・青のスキルをつなぐと白。">
 <meta name="theme-color" content="#0d0f1f">
 <title>白の試作 | ひかりのこ | あそび場</title>
-<!-- 2026-12-20 ひびき「おすすめで」→ 企画書の本質だけを遊べる試作（コードは企画の確かめのため）。
-     中身は core.js（試しは node play/tools/core-sim.js）。記録は localStorage play-light-core-v1（{ v, foe, team, best, rates }）。 -->
+<!-- 2026-12-20 第2版。ひびき「ゲームのこの仕方はブル赤ではないようだ」→ 戦い方をブルーアーカイブ型（しくみだけ）に作り直した。
+     中身は core.js（試しは node play/tools/core-sim.js）。記録は localStorage play-light-core-v2（{ v, foe, team, best, rates, sound }）。
+     前の版（顔を押して予告に答える）は v1/。 -->
 <style>
+
 :root{--bg:#0d0f1f;--panel:#181b33;--tile:#222645;--line:#353a66;--ink:#f4f5ff;--sub:#a9afd6;--acc:#ffd36b;--acc-ink:#2b1d00;
   --r:#ff6a5c;--g:#5fd98b;--b:#6aa8ff;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -47,24 +49,30 @@ h2{font-size:16px;margin:14px 0 6px}
 .hud .nm{white-space:nowrap}
 .hp{flex:1;height:10px;border-radius:6px;background:var(--tile);overflow:hidden}
 .hp b{display:block;height:100%;background:linear-gradient(90deg,#9b8cff,#d9d4ff);border-radius:6px;transition:width .15s}
-canvas{display:block;width:100%;aspect-ratio:6/5;border-radius:18px;background:#090b18}
-.msg{text-align:center;min-height:26px;font-weight:700;margin:6px 0 2px;font-size:16px}
-.row{display:flex;align-items:center;gap:10px;margin:4px 0}
-.gauge{display:flex;gap:6px}
-.gauge i{width:22px;height:22px;border-radius:50%;background:var(--tile);border:1px solid var(--line)}
-.gauge i.f{background:radial-gradient(circle,#fff 0,#ffe9a8 60%,#ffd36b 100%);border-color:#fff;box-shadow:0 0 10px #fff8}
-.white{flex:1;padding:12px;border-radius:14px;font-weight:800;font-size:17px;letter-spacing:.1em;background:var(--tile);color:var(--sub);border:1px solid var(--line)}
-.white.ready{background:linear-gradient(90deg,var(--r),var(--g),var(--b));color:#0b0b14;border-color:#fff;animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 18px #fff}}
-.faces{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
-.face{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 4px 8px;text-align:center;overflow:hidden;min-height:118px}
-.face .dot{width:52px;height:52px;border-radius:50%;margin:0 auto 2px;display:grid;place-items:center;font-size:24px}
-.face .n{font-weight:700;font-size:14px}
-.face .bar{height:6px;border-radius:4px;background:var(--tile);margin:5px 8px 0;overflow:hidden}
-.face .bar b{display:block;height:100%;background:#8ef0b0}
-.face .rest{position:absolute;inset:0;background:#0d0f1fcc;display:grid;place-items:center;font-size:13px;color:var(--sub)}
-.face:active{transform:scale(.97)}
-.face.hit{box-shadow:0 0 0 3px #fff inset}
+canvas{display:block;width:100%;aspect-ratio:1/1;border-radius:18px;background:#090b18;touch-action:none}
+canvas.aim{box-shadow:0 0 0 3px var(--acc)}
+.msg{text-align:center;min-height:24px;font-weight:700;margin:5px 0 2px;font-size:15px}
+.row{display:flex;align-items:center;gap:8px;margin:4px 0}
+.chain{display:flex;gap:5px;align-items:center;font-size:12px;color:var(--sub)}
+.chain i{width:16px;height:16px;border-radius:50%;background:var(--tile);border:1px solid var(--line)}
+.chain i.on0{background:var(--r);border-color:#fff}.chain i.on1{background:var(--g);border-color:#fff}.chain i.on2{background:var(--b);border-color:#fff}
+.cost{flex:1;display:flex;align-items:center;gap:6px}
+.cost .bar{flex:1;height:14px;border-radius:8px;background:var(--tile);border:1px solid var(--line);overflow:hidden;position:relative}
+.cost .bar b{display:block;height:100%;background:linear-gradient(90deg,#7ec8ff,#c9e8ff)}
+.cost .bar u{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#0d0f1f 0 10%)}
+.cost .n{font-weight:800;font-size:18px;min-width:22px;text-align:right}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.cardx{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 4px 7px;text-align:center;overflow:hidden;min-height:112px}
+.cardx .dot{width:46px;height:46px;border-radius:50%;margin:0 auto 2px;display:grid;place-items:center;font-size:22px}
+.cardx .n{font-weight:700;font-size:13.5px;line-height:1.3}
+.cardx .s{font-size:11px;color:var(--sub);line-height:1.3}
+.cardx .c{position:absolute;top:5px;left:7px;font-weight:800;font-size:15px;color:#c9e8ff}
+.cardx .bar{height:5px;border-radius:4px;background:var(--tile);margin:4px 8px 0;overflow:hidden}
+.cardx .bar b{display:block;height:100%;background:#8ef0b0}
+.cardx.off{opacity:.45}
+.cardx.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc) inset}
+.cardx.down::after{content:"休んでいる";position:absolute;inset:0;background:#0d0f1ff2;display:grid;place-items:center;font-size:13px;color:var(--sub)}
+.cardx:active{transform:scale(.97)}
 /* 結果 */
 .res{text-align:center}
 .res h2{font-size:24px;margin:8px 0 2px}
@@ -72,23 +80,25 @@ canvas{display:block;width:100%;aspect-ratio:6/5;border-radius:18px;background:#
 .rate button{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:8px 2px;font-size:11.5px;color:var(--sub)}
 .rate button span{display:block;font-size:26px}
 .thanks{color:var(--acc);font-size:13px;min-height:20px;margin-top:6px}
+.ally .ex{display:block;color:var(--ink);font-size:11.5px;margin-top:2px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a href="../">← ひかりのこ</a><a href="../plan/#sum">企画書</a><button id="snd" class="small" aria-label="音">🔈 音あり</button></div>
+  <div class="top"><a href="../">← ひかりのこ</a><a href="../plan/#battle">企画書</a><button id="snd" class="small" aria-label="音">🔈 音あり</button></div>
 
   <!-- えらぶ -->
   <section id="sPick">
     <h1>白の試作</h1>
-    <p class="lead">企画の「本質」だけを遊べる試作。楽しいかどうかを確かめるためのもの。</p>
+    <p class="lead">戦いだけを遊べる試作（第2版）。楽しいかどうかを確かめるためのもの。</p>
     <div class="card">
       <ol class="how">
-        <li>相手の頭の上に<b>次の手（予告）</b>が出る。</li>
-        <li>まわりの輪が的に重なる瞬間に、<b>その予告に強い子の顔</b>を押す。早めでも「いいね」、ぴったりなら「ぴったり」。</li>
-        <li>白ゲージが3つたまったら<b>白</b>。相手が「⏳ためる」ときにぶつけると2倍。</li>
+        <li>仲間3人は<b>自分で前に進んで戦う</b>。</li>
+        <li>下の<b>コスト</b>がたまったら、<b>スキルのカード</b>を押して、野原の<b>どこに使うか</b>をタップ。</li>
+        <li><b>赤・緑・青</b>のスキルを6秒のうちに続けて使うと<b>白</b>（みんな強くなる）。</li>
+        <li>ボスの予告：<b style="color:#ff8a7a">赤い円＝強打</b>（ユナの盾かココの玉で止める）、<b style="color:#d9c4ff">⏳＝ためる</b>（白でしか止まらない）。</li>
       </ol>
-      <p class="small" style="margin:6px 0 0">答えた子は少しひと息つく。負けても何も失わない。</p>
+      <p class="small" style="margin:6px 0 0">開けた場所で戦う。影はしずめるだけ。負けても何も失わない。</p>
     </div>
     <h2>1. 相手をえらぶ</h2>
     <div class="foes" id="foes"></div>
@@ -96,16 +106,19 @@ canvas{display:block;width:100%;aspect-ratio:6/5;border-radius:18px;background:#
     <div class="team" id="team"></div>
     <p class="warn" id="warn"></p>
     <button class="btn" id="go" disabled>しずめに行く</button>
+    <p class="small" style="text-align:center;margin-top:14px"><a href="v1/" style="color:var(--sub)">前の版（予告に顔を押して答える）</a></p>
   </section>
 
   <!-- 戦い -->
   <section id="sBattle" hidden>
     <div class="hud"><span class="nm" id="foeName"></span><span class="hp"><b id="foeHp"></b></span></div>
-    <canvas id="cv" width="600" height="500"></canvas>
+    <canvas id="cv"></canvas>
     <div class="msg" id="msg"></div>
-    <div class="row"><div class="gauge" id="gauge"><i></i><i></i><i></i></div><button class="white" id="whiteBtn">白</button></div>
-    <div class="faces" id="faces"></div>
-    <p class="small" style="text-align:center;margin:8px 0 0">顔の左上の絵が、その子のいちばん強い予告</p>
+    <div class="row">
+      <div class="chain" id="chain"><i></i><i></i><i></i><span id="whiteTxt"></span></div>
+      <div class="cost"><span class="bar"><b id="costBar"></b><u></u></span><span class="n" id="costN">0</span></div>
+    </div>
+    <div class="cards" id="cards"></div>
   </section>
 
   <!-- 結果 -->
@@ -135,10 +148,10 @@ canvas{display:block;width:100%;aspect-ratio:6/5;border-radius:18px;background:#
 (function () {
   'use strict';
   const C = window.LightCore, $ = (id) => document.getElementById(id);
-  const KEY = 'play-light-core-v1';
+  const KEY = 'play-light-core-v2';
   const COL = ['#ff6a5c', '#5fd98b', '#6aa8ff', '#b48cff'];
-  let S = { v: 1, foe: 'aseri', team: ['yuna', 'coco', 'sora'], best: {}, rates: [] };
-  try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = Object.assign(S, x); } catch (e) {}
+  let S = { v: 2, foe: 'aseri', team: ['yuna', 'coco', 'sora'], best: {}, rates: [] };
+  try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 2) S = Object.assign(S, x); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   let sound = S.sound !== false;
   $('snd').textContent = sound ? '🔈 音あり' : '🔇 音なし';
@@ -156,11 +169,12 @@ canvas{display:block;width:100%;aspect-ratio:6/5;border-radius:18px;background:#
     } catch (e) {}
   }
   const SFX = {
-    perfect: () => { tone(880, 0.18, 'triangle', 0.14); tone(1320, 0.22, 'sine', 0.08, 0.05); },
-    good: () => tone(660, 0.15, 'triangle', 0.11),
-    half: () => tone(330, 0.15, 'square', 0.05),
-    miss: () => tone(140, 0.25, 'sawtooth', 0.07),
-    early: () => tone(220, 0.08, 'square', 0.04),
+    ex: (c) => tone([523, 659, 784][c] || 600, 0.18, 'triangle', 0.12),
+    sel: () => tone(990, 0.05, 'sine', 0.05),
+    no: () => tone(200, 0.08, 'square', 0.04),
+    safe: () => { tone(880, 0.18, 'triangle', 0.12); tone(1320, 0.22, 'sine', 0.07, 0.05); },
+    hit: () => tone(140, 0.25, 'sawtooth', 0.07),
+    warn: () => tone(330, 0.3, 'square', 0.05),
     white: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.9, 'sine', 0.08, i * 0.06)),
     win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 1.2, 'triangle', 0.08, i * 0.12)),
     gather: () => tone(110, 0.6, 'sine', 0.12)
@@ -172,8 +186,8 @@ canvas{display:block;width:100%;aspect-ratio:6/5;border-radius:18px;background:#
     C.FOES.forEach((f) => {
       const b = document.createElement('button');
       b.className = 'foe' + (S.foe === f.id ? ' on' : '');
-      const fav = f.boss ? 'いろいろ＋⏳' : f.fav.map((k) => C.KINDS[k].em).join(' ') + ' ⏳';
-      b.innerHTML = `<b style="color:${COL[f.c]}">${f.name}</b><small>${f.week}週目・${f.place}</small><span class="em">${fav}</span><small>${f.say}</small>`;
+      const pb = S.best[f.id];
+      b.innerHTML = `<b style="color:${COL[f.c]}">${f.name}</b><small>${f.week}週目・${f.place}${pb ? `・最短 ${pb.time}秒` : ''}</small><small>${f.say}</small>`;
       b.onclick = () => { S.foe = f.id; save(); drawPick(); };
       $('foes').appendChild(b);
     });
@@ -181,7 +195,7 @@ canvas{display:block;width:100%;aspect-ratio:6/5;border-radius:18px;background:#
     C.ALLIES.forEach((a) => {
       const b = document.createElement('button');
       b.className = 'ally' + (S.team.includes(a.id) ? ' on' : '');
-      b.innerHTML = `<div class="dot c${a.c}">${C.KINDS[a.best].em}</div>${a.name}<small>${a.weapon}<br>${C.KINDS[a.best].name}に強い</small>`;
+      b.innerHTML = `<div class="dot c${a.c}">${a.ex.em}</div>${a.name}<small>${a.weapon}・コスト${a.ex.cost}</small><span class="ex">${a.ex.name}</span><small>${a.ex.what}</small>`;
       b.onclick = () => {
         const i = S.team.indexOf(a.id);
         if (i >= 0) S.team.splice(i, 1); else { if (S.team.length >= 3) S.team.shift(); S.team.push(a.id); }
@@ -191,49 +205,66 @@ canvas{display:block;width:100%;aspect-ratio:6/5;border-radius:18px;background:#
     });
     const ok = S.team.length === 3;
     $('go').disabled = !ok;
-    $('warn').textContent = !ok ? `あと${3 - S.team.length}人えらぶ` : (C.hasRGB(S.team) ? '' : '赤・緑・青が1人ずついないと、白が出せない（それでも行ける）');
+    let w = '';
+    if (!ok) w = `あと${3 - S.team.length}人えらぶ`;
+    else if (!C.hasRGB(S.team)) w = '赤・緑・青が1人ずついないと、白が出せない（ためるが止まらない）';
+    else if (!S.team.includes('yuna') && !S.team.includes('coco')) w = '強打を止められる子（ユナ・ココ）がいない。回復でしのぐ戦いになる';
+    $('warn').textContent = w;
   }
 
   // ---- 戦い
-  let B = null, seen = 0, raf = 0, last = 0, acc = 0, msgT = 0;
+  let B = null, seen = 0, raf = 0, last = 0, acc = 0, msgT = 0, sel = -1, cam = 0;
+  const VIEW = 40; // 画面の横幅（u）
   const cv = $('cv'), ctx = cv.getContext('2d');
-  function fitCanvas() { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.width * 5 / 6 * d); }
+  function fitCanvas() { const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.width * d); }
   function show(id) { ['sPick', 'sBattle', 'sRes'].forEach((x) => { $(x).hidden = x !== id; }); window.scrollTo(0, 0); }
+  const sx = (x) => (x - cam) / VIEW * cv.width;
+  const sy = (y) => cv.height * (0.3 + y / 20 * 0.6);
+  const sc = () => cv.width / VIEW; // 1u の画面上の長さ
   function start() {
     B = C.newBattle(S.foe, S.team, (Date.now() & 0xffffff) + 1);
-    seen = 0; acc = 0; last = 0; msgT = 0;
+    seen = 0; acc = 0; last = 0; msgT = 0; sel = -1; cam = C.front(B) - 16;
     show('sBattle'); fitCanvas();
-    const f = C.FOES.find((x) => x.id === S.foe);
-    $('foeName').textContent = f.name; $('foeName').style.color = COL[f.c];
-    $('faces').innerHTML = '';
+    $('cards').innerHTML = '';
     B.team.forEach((a, i) => {
       const b = document.createElement('button');
-      b.className = 'face'; b.id = 'face' + i;
-      b.innerHTML = `<div class="dot c${a.c}">${C.KINDS[a.best].em}</div><div class="n">${a.name}</div><div class="bar"><b></b></div><div class="rest" hidden></div>`;
-      b.addEventListener('pointerdown', (e) => { e.preventDefault(); act(i); });
-      $('faces').appendChild(b);
+      b.className = 'cardx'; b.id = 'card' + i;
+      b.innerHTML = `<span class="c">${a.ex.cost}</span><div class="dot c${a.c}">${a.ex.em}</div><div class="n">${a.name}</div><div class="s">${a.ex.name}</div><div class="bar"><b></b></div>`;
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); pick(i); });
+      $('cards').appendChild(b);
     });
-    say('予告を読んで、強い子の顔を押そう');
+    say('仲間は自分で進む。コストがたまったらカードを押そう');
     cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
-  function act(i) {
+  function pick(i) {
     if (!B || B.over) return;
-    C.press(B, i);
-    const el = $('face' + i); el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 140);
+    if (sel === i) { sel = -1; say(''); return; }
+    if (!C.canEx(B, i)) { SFX.no(); const a = B.team[i]; say(a.hp <= 0 ? `${a.name}は休んでいる` : `コストが${a.ex.cost}まだたまっていない`, '#a9afd6'); return; }
+    sel = i; SFX.sel();
+    const a = B.team[i];
+    say(a.ex.aim === 'foe' ? '野原の相手をタップ' : (a.id === 'yuna' || a.id === 'sora' ? '守りたい仲間のあたりをタップ' : '相手が集まっている所をタップ'), '#ffd36b');
   }
-  $('whiteBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); if (B) C.white(B); });
-  function say(t, col) { $('msg').textContent = t; $('msg').style.color = col || ''; msgT = 1.6; }
+  cv.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (!B || B.over || sel < 0) return;
+    const r = cv.getBoundingClientRect(), px = (e.clientX - r.left) / r.width * cv.width, py = (e.clientY - r.top) / r.height * cv.height;
+    const x = cam + px / cv.width * VIEW, y = Math.max(0, Math.min(20, ((py / cv.height) - 0.3) / 0.6 * 20));
+    const i = sel; sel = -1;
+    if (!C.ex(B, i, x, y).ok) { SFX.no(); say('いまは使えない', '#a9afd6'); }
+  });
+  function say(t, col) { $('msg').textContent = t; $('msg').style.color = col || ''; msgT = t ? 2.2 : 0; }
   const NAME = (id) => (C.ALLIES.find((a) => a.id === id) || {}).name || '';
   function readEvents() {
     for (const e of B.ev) {
       if (e.i <= seen) continue; seen = e.i;
-      const K = e.kind ? C.KINDS[e.kind] : null;
-      if (e.k === 'perfect') { say(`ぴったり！ ${K.em} 白+2`, '#fff'); SFX.perfect(); }
-      else if (e.k === 'good') { say(`いいね ${K.em} 白+1`, '#ffd36b'); SFX.good(); }
-      else if (e.k === 'half') { say(`${NAME(e.id)}では合わない（半分だけ）`, '#ffb37a'); SFX.half(); }
-      else if (e.k === 'early') { say('はやい（まだ輪が遠い）', '#a9afd6'); SFX.early(); }
-      else if (e.k === 'miss') { say(`${C.KINDS[e.kind].em} ${C.KINDS[e.kind].name}を受けた`, '#ff8a7a'); SFX.miss(); }
-      else if (e.k === 'gather') { say('⏳ ためている。白をぶつけるなら今', '#d9c4ff'); SFX.gather(); }
+      if (e.k === 'ex') { const a = C.ALLIES.find((x) => x.id === e.id); SFX.ex(a.c); say(`${a.name}「${a.ex.name}」`, COL[a.c]); }
+      else if (e.k === 'wave') { if (e.n === 3) say('影のもとが出てきた', '#d9c4ff'); else if (e.n > 1) say(`${e.n}つめの波`, '#a9afd6'); }
+      else if (e.k === 'slam') { say('赤い円に強打が来る！ 盾か玉で止めよう', '#ff8a7a'); SFX.warn(); }
+      else if (e.k === 'stopSlam') { say('構えを止めた！', '#fff'); SFX.safe(); }
+      else if (e.k === 'slamSafe') { say('強打をふせいだ', '#fff'); SFX.safe(); }
+      else if (e.k === 'slamHit') { say('強打を受けた', '#ff8a7a'); SFX.hit(); }
+      else if (e.k === 'gather') { say('⏳ ためている。赤・緑・青をつないで白を！', '#d9c4ff'); SFX.gather(); }
+      else if (e.k === 'gatherHit') { say('ためた光を受けた', '#ff8a7a'); SFX.hit(); }
       else if (e.k === 'break') { say('白で「ためる」をくずした！', '#fff'); SFX.white(); }
       else if (e.k === 'white') { say('白の時間', '#fff'); SFX.white(); }
       else if (e.k === 'down') { say(`${NAME(e.id)}が休んだ`, '#ff8a7a'); }
@@ -246,74 +277,112 @@ canvas{display:block;width:100%;aspect-ratio:6/5;border-radius:18px;background:#
       acc += dt;
       while (acc >= C.P.dt) { C.step(B, C.P.dt); acc -= C.P.dt; if (B.over) break; }
     }
-    if (B) { readEvents(); hud(); draw(); }
+    if (B) {
+      const want = C.front(B) - 16; cam += (want - cam) * Math.min(1, dt * 3);
+      readEvents(); hud(); draw();
+    }
     if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('msg').textContent = ''; }
-    if (B && B.over) { setTimeout(finish, 700); return; }
+    if (B && B.over) { setTimeout(finish, 900); return; }
     raf = requestAnimationFrame(loop);
   }
   function hud() {
-    $('foeHp').style.width = (100 * B.foe.hp / B.foe.max).toFixed(1) + '%';
-    [...$('gauge').children].forEach((x, i) => x.classList.toggle('f', i < B.gauge));
-    const w = $('whiteBtn'); w.classList.toggle('ready', C.canWhite(B));
-    w.textContent = B.whiteT > 0 ? `白の時間 ${Math.ceil(B.whiteT)}` : (C.hasRGB(B.team.map((a) => a.id)) ? '白' : '白（3色が要る）');
+    const bo = C.boss(B), f = B.def;
+    if (bo) { $('foeName').textContent = f.name; $('foeName').style.color = COL[f.c]; $('foeHp').style.width = (100 * bo.hp / bo.max).toFixed(1) + '%'; }
+    else { $('foeName').textContent = `波 ${B.wave}/3`; $('foeName').style.color = ''; $('foeHp').style.width = B.wave === 3 ? '0%' : '100%'; }
+    $('costBar').style.width = (B.cost / C.P.costMax * 100).toFixed(1) + '%';
+    $('costN').textContent = Math.floor(B.cost);
+    const ch = C.chainState(B);
+    [...$('chain').querySelectorAll('i')].forEach((x, c) => { x.className = ch.includes(c) ? 'on' + c : ''; });
+    $('whiteTxt').textContent = B.whiteT > 0 ? `白 ${Math.ceil(B.whiteT)}` : '';
     B.team.forEach((a, i) => {
-      const el = $('face' + i); if (!el) return;
-      el.querySelector('.bar b').style.width = a.hp + '%';
-      const r = el.querySelector('.rest');
-      if (a.hp <= 0) { r.hidden = false; r.textContent = '休んでいる'; }
-      else if (a.rest > 0) { r.hidden = false; r.textContent = `ひと息 ${Math.ceil(a.rest)}`; }
-      else r.hidden = true;
+      const el = $('card' + i); if (!el) return;
+      el.querySelector('.bar b').style.width = (a.hp / a.max * 100) + '%';
+      el.classList.toggle('down', a.hp <= 0);
+      el.classList.toggle('off', a.hp > 0 && B.cost < a.ex.cost);
+      el.classList.toggle('sel', sel === i);
     });
+    cv.classList.toggle('aim', sel >= 0);
   }
+  const SKY = { aseri: ['#4a2f55', '#1c1630'], awase: ['#24435a', '#111a2a'], hie: ['#121733', '#07091a'], mado: ['#2c2f55', '#0e1024'] };
   function draw() {
-    const W = cv.width, H = cv.height, u = W / 600;
-    ctx.clearRect(0, 0, W, H);
-    // 開けた場所：空と地面
-    const f = C.FOES.find((x) => x.id === S.foe);
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, f.id === 'hie' || f.id === 'mado' ? '#141a3a' : '#2a2350'); sky.addColorStop(1, '#0b0d1c');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#ffffff08'; ctx.fillRect(0, H * 0.74, W, H * 0.26);
-    if (B.whiteT > 0) { ctx.fillStyle = `rgba(255,255,255,${0.08 + 0.05 * Math.sin(B.t * 8)})`; ctx.fillRect(0, 0, W, H); }
-    // 影（相手）
-    const fx = W / 2, fy = H * (B.foe.flyT > 0 ? 0.38 : 0.55) + Math.sin(B.t * 2) * 6 * u, fr = 70 * u;
-    const g = ctx.createRadialGradient(fx, fy, 4 * u, fx, fy, fr * 1.5);
-    g.addColorStop(0, COL[f.c] + 'cc'); g.addColorStop(0.5, '#1a1530cc'); g.addColorStop(1, '#00000000');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(fx, fy, fr * 1.5, 0, 7); ctx.fill();
-    ctx.fillStyle = '#0a0814'; ctx.beginPath(); ctx.ellipse(fx, fy, fr * 0.8, fr * 0.95, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = '#ffffffcc'; ctx.beginPath(); ctx.arc(fx - 18 * u, fy - 10 * u, 5 * u, 0, 7); ctx.arc(fx + 18 * u, fy - 10 * u, 5 * u, 0, 7); ctx.fill();
-    if (B.foe.shellT > 0) { ctx.strokeStyle = '#cfd8ff'; ctx.lineWidth = 5 * u; ctx.beginPath(); for (let k = 0; k <= 6; k++) { const a = k / 6 * Math.PI * 2; ctx.lineTo(fx + Math.cos(a) * fr * 1.1, fy + Math.sin(a) * fr * 1.1); } ctx.stroke(); }
-    ctx.fillStyle = '#ffffff10'; ctx.beginPath(); ctx.ellipse(fx, H * 0.8, fr, 10 * u, 0, 0, 7); ctx.fill();
-    // 予告と輪
-    for (const r of B.rings) {
-      const left = r.t0 + r.T - B.t; if (left > r.T) continue;
-      const x = r.slot === 0 ? W * 0.27 : r.slot === 1 ? W * 0.73 : W / 2, y = r.slot === 2 ? H * 0.2 : H * 0.22;
-      const R0 = 34 * u, rr = R0 + Math.max(0, left) / r.T * 110 * u;
-      const inWin = left <= C.P.early && left >= -C.P.perfect, perfect = Math.abs(left) <= C.P.perfect;
-      ctx.fillStyle = '#0d0f1fdd'; ctx.beginPath(); ctx.arc(x, y, R0, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#ffffff55'; ctx.lineWidth = 3 * u; ctx.beginPath(); ctx.arc(x, y, R0, 0, 7); ctx.stroke();
-      ctx.strokeStyle = perfect ? '#ffffff' : inWin ? '#ffd36b' : (r.kind === 'gather' ? '#b48cff' : '#a9afd6');
-      ctx.lineWidth = (perfect ? 7 : 4) * u; ctx.beginPath(); ctx.arc(x, y, rr, 0, 7); ctx.stroke();
-      ctx.font = `${30 * u}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = '#fff'; ctx.fillText(C.KINDS[r.kind].em, x, y + 1 * u);
-      if (r.kind === 'gather') { ctx.font = `bold ${22 * u}px sans-serif`; ctx.fillStyle = '#d9c4ff'; ctx.fillText(Math.max(0, Math.ceil(left)), x, y + R0 + 22 * u); }
-      else { ctx.font = `${16 * u}px sans-serif`; ctx.fillStyle = '#d6daf8'; ctx.fillText(C.KINDS[r.kind].name, x, y + R0 + 18 * u); }
+    const W = cv.width, H = cv.height, u = sc();
+    const sk = SKY[B.def.id] || SKY.aseri;
+    let g = ctx.createLinearGradient(0, 0, 0, H * 0.3); g.addColorStop(0, sk[0]); g.addColorStop(1, sk[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * 0.3);
+    g = ctx.createLinearGradient(0, H * 0.3, 0, H); g.addColorStop(0, '#1d2a2a'); g.addColorStop(1, '#141c1c');
+    ctx.fillStyle = g; ctx.fillRect(0, H * 0.3, W, H * 0.7);
+    // 地面のしるし（進んでいるのがわかるように）
+    ctx.strokeStyle = '#ffffff10'; ctx.lineWidth = 1;
+    for (let x = Math.floor(cam / 10) * 10; x < cam + VIEW + 10; x += 10) { ctx.beginPath(); ctx.moveTo(sx(x), H * 0.3); ctx.lineTo(sx(x), H); ctx.stroke(); }
+    if (B.whiteT > 0) { ctx.fillStyle = `rgba(255,255,255,${0.06 + 0.04 * Math.sin(B.t * 8)})`; ctx.fillRect(0, 0, W, H); }
+    // スキルの跡
+    for (const f of B.fx) {
+      const age = B.t - f.t; if (age > 0.7) continue;
+      ctx.globalAlpha = 1 - age / 0.7;
+      ctx.strokeStyle = COL[f.c]; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(sx(f.x), sy(f.y), f.r * u, f.r * u * 0.6 / 1.2, 0, 0, 7); ctx.stroke();
+      ctx.fillStyle = COL[f.c] + '33'; ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    // ボスの予告
+    const bo = C.boss(B);
+    if (bo && bo.wind && bo.wind.k === 'slam') {
+      const w = bo.wind, p = 1 - w.left / w.T, rx = C.P.slamR * u, ry = rx * 0.6 / 1.2;
+      ctx.fillStyle = 'rgba(255,90,80,0.15)'; ctx.beginPath(); ctx.ellipse(sx(w.x), sy(w.y), rx, ry, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#ff6a5c'; ctx.lineWidth = 3; ctx.stroke();
+      ctx.fillStyle = 'rgba(255,90,80,0.35)'; ctx.beginPath(); ctx.ellipse(sx(w.x), sy(w.y), rx * p, ry * p, 0, 0, 7); ctx.fill();
+    }
+    // 並べる（奥＝y が小さいほうから）
+    const ents = [];
+    for (const e of C.foesAlive(B)) ents.push({ e, foe: true });
+    for (const a of B.team) if (a.hp > 0) ents.push({ e: a, foe: false });
+    ents.sort((p, q) => p.e.y - q.e.y);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const { e, foe } of ents) {
+      const x = sx(e.x), y = sy(e.y), k = 0.75 + e.y / 20 * 0.35;
+      // 足もとの影
+      ctx.fillStyle = '#00000055'; ctx.beginPath(); ctx.ellipse(x, y, 2.4 * u * k, 0.8 * u * k, 0, 0, 7); ctx.fill();
+      if (foe) {
+        const big = e.kind === 'boss', r = (big ? 4.6 : 2.2) * u * k, cy = y - r * 1.05 + Math.sin(B.t * 3 + e.x) * 0.15 * u;
+        const gg = ctx.createRadialGradient(x, cy, r * 0.2, x, cy, r * 1.6);
+        gg.addColorStop(0, COL[e.c] + 'aa'); gg.addColorStop(0.55, '#1a153055'); gg.addColorStop(1, '#00000000');
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, cy, r * 1.6, 0, 7); ctx.fill();
+        ctx.fillStyle = '#0a0814'; ctx.beginPath(); ctx.ellipse(x, cy, r * 0.85, r, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#ffffffcc'; ctx.beginPath(); ctx.arc(x - r * 0.3, cy - r * 0.15, r * 0.09, 0, 7); ctx.arc(x + r * 0.3, cy - r * 0.15, r * 0.09, 0, 7); ctx.fill();
+        if (e.kind === 'shooter') { ctx.fillStyle = '#fff8'; ctx.font = `${1.1 * u}px sans-serif`; ctx.fillText('・・', x, cy + r * 0.45); }
+        if (!big) { ctx.fillStyle = '#ffffff22'; ctx.fillRect(x - 1.6 * u, cy - r - 0.9 * u, 3.2 * u, 0.35 * u); ctx.fillStyle = '#d9d4ff'; ctx.fillRect(x - 1.6 * u, cy - r - 0.9 * u, 3.2 * u * e.hp / e.max, 0.35 * u); }
+        if (e.stun > 0) { ctx.font = `${1.4 * u}px sans-serif`; ctx.fillText('✳️', x + r * 0.7, cy - r * 0.9); }
+        if (big && e.wind) {
+          ctx.font = `${2.6 * u}px sans-serif`; ctx.fillText(e.wind.k === 'slam' ? '✊' : '⏳', x, cy - r - 2 * u);
+          if (e.wind.k === 'gather') {
+            ctx.strokeStyle = '#b48cff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, cy, r * (1.2 + 0.5 * (1 - e.wind.left / e.wind.T)), 0, 7); ctx.stroke();
+            ctx.font = `bold ${1.8 * u}px sans-serif`; ctx.fillStyle = '#d9c4ff'; ctx.fillText(Math.ceil(e.wind.left), x + r + 1.5 * u, cy - r - 2 * u);
+          }
+        }
+      } else {
+        const r = 2.1 * u * k, cy = y - r * 1.15;
+        if (e.guard > 0) { ctx.strokeStyle = '#cfe0ff'; ctx.lineWidth = 3; ctx.beginPath(); for (let j = 0; j <= 6; j++) { const t = j / 6 * Math.PI * 2; ctx.lineTo(x + Math.cos(t) * r * 1.6, cy + Math.sin(t) * r * 1.6); } ctx.stroke(); }
+        ctx.fillStyle = COL[e.c]; ctx.beginPath(); ctx.arc(x, cy, r, 0, 7); ctx.fill();
+        if (e.flash > 0) { ctx.strokeStyle = '#ff8a7a'; ctx.lineWidth = 3; ctx.stroke(); }
+        ctx.fillStyle = '#0b0b14'; ctx.font = `bold ${1.5 * u * k}px sans-serif`; ctx.fillText(e.name[0], x, cy + 0.05 * u);
+        ctx.fillStyle = '#ffffff22'; ctx.fillRect(x - 1.6 * u, cy - r - 0.8 * u, 3.2 * u, 0.35 * u); ctx.fillStyle = '#8ef0b0'; ctx.fillRect(x - 1.6 * u, cy - r - 0.8 * u, 3.2 * u * e.hp / e.max, 0.35 * u);
+      }
     }
   }
   function finish() {
-    const r = C.result(B), f = C.FOES.find((x) => x.id === S.foe);
+    const r = C.result(B), f = B.def;
     show('sRes');
     $('resT').textContent = r.win ? `${f.name}をしずめた` : (B.ev.some((e) => e.k === 'time') ? '時間切れ（何も失わない）' : '今回はしずめられなかった（何も失わない）');
-    $('resLine').textContent = `読み ${r.read}/${r.intents}・ぴったり ${r.perfect}・白 ${r.white}回（くずし ${r.broke}）・${r.time}秒`;
+    $('resLine').textContent = `スキル ${r.ex}回・白 ${r.white}回（ためるをくずす ${r.broke}/${r.gathers}）・強打をふせぐ ${r.slamOK}/${r.slams}・${r.time}秒`;
     const pb = S.best[f.id];
     let note = '';
     if (r.win) {
-      if (!pb || r.time < pb.time) { note = pb ? `前の自分より ${pb.time - r.time}秒はやい` : 'はじめてしずめた'; S.best[f.id] = { time: r.time, read: r.read, intents: r.intents }; }
+      if (!pb || r.time < pb.time) { note = pb ? `前の自分より ${pb.time - r.time}秒はやい` : 'はじめてしずめた'; S.best[f.id] = { time: r.time }; }
       else note = `いちばんはやかったのは ${pb.time}秒`;
       SFX.win();
     }
     $('resBest').textContent = note;
-    S.lastRes = { t: Date.now(), foe: f.id, team: S.team.slice(), win: r.win, read: r.read, intents: r.intents, perfect: r.perfect, white: r.white, broke: r.broke, time: r.time };
+    S.lastRes = Object.assign({ t: Date.now(), foe: f.id, team: S.team.slice() }, r);
     $('thanks').textContent = ''; [...$('rate').children].forEach((b) => b.classList.remove('on'));
     save();
   }
