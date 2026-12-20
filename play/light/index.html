@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="ひかりのこ：自分の光の子を育てて、仲間の光とまぜて、影をはらう。ちがう光をまぜると白になる。">
+<meta name="theme-color" content="#0d0f1f">
+<title>ひかりのこ | あそび場</title>
+<!-- 2026-12-20 ひびき「まずは私が楽しめるものを作ろう」。中身は light.js（試しは node play/tools/light-sim.js）。
+     セーブは localStorage play-light-v1（{ g, phase, picks, fr }）。形を変えたら g.v を上げて読みこみで変換する（消さない）。 -->
+<style>
+:root{--bg:#0d0f1f;--panel:#181b33;--tile:#222645;--line:#353a66;--ink:#f4f5ff;--sub:#a9afd6;--acc:#ffd36b;--acc-ink:#2b1d00;
+  --r:#ff6a5c;--g:#5fd98b;--b:#6aa8ff;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% 0,#1b1f45 0,var(--bg) 70%);color:var(--ink);font:400 15px/1.6 var(--f);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+.top{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--sub)}
+.top a{color:var(--sub);text-decoration:none}
+h1{font-size:28px;margin:18px 0 4px;text-align:center;letter-spacing:.15em}
+.lead{text-align:center;color:var(--sub);margin:0 0 14px}
+canvas{display:block;width:100%;border-radius:18px;background:#090b18;touch-action:manipulation}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
+.bars{display:grid;gap:5px;margin:6px 0}
+.bar{display:grid;grid-template-columns:28px 1fr 34px;align-items:center;gap:6px;font-size:13px}
+.bar i{display:block;height:9px;border-radius:5px;background:var(--tile);overflow:hidden}
+.bar i b{display:block;height:100%;border-radius:5px}
+.say{text-align:center;margin:8px 0;min-height:26px;font-size:15px}
+.say::before{content:"「"}.say::after{content:"」"}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.act{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:left}
+.act .em{font-size:22px}
+.act small{display:block;color:var(--sub);font-size:12px}
+.act.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.act.used{opacity:.35}
+.btn{display:block;width:100%;background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:14px;padding:13px;margin-top:12px;font-size:16px}
+.btn:disabled{opacity:.4}
+.btn.ghost{background:var(--tile);color:var(--ink);border:1px solid var(--line);font-weight:400}
+.fr{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.f{background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center;font-size:13px}
+.f .dot{width:30px;height:30px;border-radius:50%;margin:2px auto 4px;box-shadow:0 0 14px currentColor}
+.f small{display:block;color:var(--sub);font-size:11px;line-height:1.35;min-height:30px}
+.f.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.mix{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub)}
+.mix canvas{width:96px;height:96px;flex:0 0 96px;border-radius:12px}
+.mix b{color:var(--ink);font-size:16px}
+.cheer{display:block;width:100%;margin-top:10px;padding:18px;border-radius:18px;background:linear-gradient(90deg,var(--r),var(--g),var(--b));color:#0b0b14;font-weight:800;font-size:20px;letter-spacing:.1em}
+.stat{display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub);margin:6px 2px 0}
+.res{text-align:center}
+.res h2{font-size:26px;margin:6px 0}
+.small{font-size:12.5px;color:var(--sub)}
+input{width:100%;background:var(--tile);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:inherit;font-size:16px;padding:10px;text-align:center}
+.cols{display:flex;gap:4px;justify-content:center;margin:2px 0 6px}
+.cols span{font-size:11px;padding:0 6px;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">← あそび場</a><span id="dayTxt"></span></div>
+
+  <!-- はじめて -->
+  <section id="sStart" hidden>
+    <h1>ひかりのこ</h1>
+    <p class="lead">赤・緑・青の光は、まぜると白になる。</p>
+    <canvas id="cStart" width="520" height="300"></canvas>
+    <div class="card">
+      <p class="small">あなたが生まれたとき、小さな光の子も生まれた。一生そばにいる相棒。毎日いっしょに過ごして育て、9人の仲間の光とまぜて、町にしのびよる影をはらおう。</p>
+      <input id="nameIn" maxlength="12" placeholder="光の子の名前（あとで変えられない）">
+      <button class="btn" id="goStart">いっしょに生きる</button>
+    </div>
+  </section>
+
+  <!-- 育てる -->
+  <section id="sHome" hidden>
+    <canvas id="cHome" width="520" height="300"></canvas>
+    <p class="say" id="say"></p>
+    <div class="card">
+      <div class="bars" id="bars"></div>
+      <p class="small" id="stageTxt"></p>
+    </div>
+    <div class="card">
+      <p class="small" style="margin:0 0 8px">今日はなにをして過ごす？ <b id="pickN">あと3つ</b></p>
+      <div class="acts" id="acts"></div>
+      <button class="btn" id="goFriends" disabled>仲間をえらぶ</button>
+    </div>
+  </section>
+
+  <!-- 仲間 -->
+  <section id="sFriends" hidden>
+    <div class="card">
+      <p class="small" style="margin:0 0 6px">いっしょに戦う仲間の光の子を<b>2人</b>。足りない色を足すと、白い光が強くなる。</p>
+      <div class="fr" id="fr"></div>
+    </div>
+    <div class="card mix">
+      <canvas id="cMix" width="192" height="192"></canvas>
+      <div><div>白い光の強さ <b id="whiteN">—</b></div><div>色のそろい <b id="balN">—</b></div><div id="foeTxt"></div></div>
+    </div>
+    <button class="btn" id="goBattle" disabled>光あわせへ</button>
+    <button class="btn ghost" id="backHome">もどる</button>
+  </section>
+
+  <!-- 光あわせ -->
+  <section id="sBattle" hidden>
+    <canvas id="cBattle" width="520" height="360"></canvas>
+    <div class="stat"><span id="bGlow"></span><span id="bWhite"></span></div>
+    <button class="cheer" id="cheer">おうえん！</button>
+    <p class="small" style="text-align:center">輪がぴったり重なった瞬間に押すと、強い光。敵の番に押すと守れる。</p>
+  </section>
+
+  <!-- 結果 -->
+  <section id="sRes" hidden>
+    <div class="card res">
+      <canvas id="cRes" width="520" height="220"></canvas>
+      <h2 id="resH"></h2>
+      <p id="resP"></p>
+      <button class="btn" id="goNext">つぎの日へ</button>
+    </div>
+    <p class="small" id="hist"></p>
+  </section>
+</div>
+<script src="light.js?v=1"></script>
+<script>
+(function(){
+'use strict';
+const L=window.Light, KEY='play-light-v1', $=(id)=>document.getElementById(id);
+const COLS=['#ff6a5c','#5fd98b','#6aa8ff'], CN=['赤','緑','青'];
+let S=load();
+function load(){ try{ const o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.g&&o.g.v===1) return o; }catch(e){} return null; }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function show(id){ for(const s of ['sStart','sHome','sFriends','sBattle','sRes']) $(s).hidden=s!==id; window.scrollTo(0,0); }
+
+// ---- 光の子を描く（2D。色は rgb の割合、明るさは育ち） ----
+function lightCol(rgb,a){ const m=Math.max(1,...rgb); return `rgba(${rgb.map(v=>Math.round(70+185*v/m)).join(',')},${a})`; }
+function drawLight(c,x,y,r,rgb,t,o={}){
+  c.save();
+  const pulse=1+Math.sin(t/600+(o.ph||0))*0.04, R=r*pulse;
+  c.globalCompositeOperation='lighter';
+  const g=c.createRadialGradient(x,y,R*0.1,x,y,R*2.2);
+  g.addColorStop(0,lightCol(rgb,0.95)); g.addColorStop(0.35,lightCol(rgb,0.55)); g.addColorStop(1,lightCol(rgb,0));
+  c.fillStyle=g; c.beginPath(); c.arc(x,y,R*2.2,0,7); c.fill();
+  c.globalCompositeOperation='source-over';
+  const core=c.createRadialGradient(x-R*0.3,y-R*0.35,R*0.1,x,y,R);
+  core.addColorStop(0,'#fff'); core.addColorStop(1,lightCol(rgb,1));
+  c.fillStyle=core; c.beginPath(); c.arc(x,y,R,0,7); c.fill();
+  if(o.face!==false){
+    const blink=(Math.floor((t+(o.ph||0)*900)/2600)%5===0)&&((t/2600)%1<0.06);
+    c.fillStyle='#1a1530';
+    for(const s of [-1,1]){ c.beginPath(); if(blink) c.ellipse(x+s*R*0.3,y-R*0.05,R*0.12,R*0.03,0,0,7); else c.ellipse(x+s*R*0.3,y-R*0.08,R*0.09,R*0.14,0,0,7); c.fill(); }
+    c.strokeStyle='#1a1530'; c.lineWidth=Math.max(1.5,R*0.06); c.lineCap='round';
+    c.beginPath(); c.arc(x,y+R*0.12,R*0.18,0.2*Math.PI,0.8*Math.PI); c.stroke();
+    c.fillStyle='rgba(255,120,150,.35)'; for(const s of [-1,1]){ c.beginPath(); c.ellipse(x+s*R*0.52,y+R*0.14,R*0.12,R*0.07,0,0,7); c.fill(); }
+  }
+  if(o.stage===3){ c.fillStyle='rgba(255,255,255,.9)'; for(let i=0;i<3;i++){ const a=t/900+i*2.1; c.beginPath(); c.arc(x+Math.cos(a)*R*1.45,y+Math.sin(a)*R*1.45,R*0.07,0,7); c.fill(); } }
+  c.restore();
+}
+function drawFoe(c,x,y,r,t,boss,calm){
+  c.save();
+  if(boss){
+    const g=c.createRadialGradient(x,y,r*0.2,x,y,r*1.9); g.addColorStop(0,calm?'rgba(120,150,255,.9)':'rgba(40,30,80,1)'); g.addColorStop(0.5,'rgba(60,40,120,.6)'); g.addColorStop(1,'rgba(20,10,40,0)');
+    c.fillStyle=g; c.beginPath(); c.arc(x,y,r*1.9,0,7); c.fill();
+    c.fillStyle=calm?'#9fb4ff':'#140f2b'; c.beginPath(); c.arc(x,y,r,0,7); c.fill();
+    c.strokeStyle=calm?'#2a2550':'#7f74c9'; c.lineWidth=3; c.lineCap='round';
+    for(const s of [-1,1]){ c.beginPath(); c.arc(x+s*r*0.35,y,r*0.16,0.15*Math.PI,0.85*Math.PI); c.stroke(); }   // 眠った目
+  } else {
+    c.fillStyle='rgba(12,10,28,.92)'; c.beginPath();
+    for(let i=0;i<=24;i++){ const a=i/24*Math.PI*2, w=r*(1+0.13*Math.sin(a*5+t/300)); const px=x+Math.cos(a)*w, py=y+Math.sin(a)*w*1.1; i?c.lineTo(px,py):c.moveTo(px,py); }
+    c.fill(); c.strokeStyle='rgba(140,120,220,.5)'; c.lineWidth=2; c.stroke();
+    c.fillStyle='#e9e4ff'; for(const s of [-1,1]){ c.beginPath(); c.ellipse(x+s*r*0.3,y-r*0.1,r*0.1,r*0.05,s*0.3,0,7); c.fill(); }
+  }
+  c.restore();
+}
+function stars(c,w,h,t){ c.fillStyle='#090b18'; c.fillRect(0,0,w,h); for(let i=0;i<40;i++){ const x=(i*97%w), y=(i*53%h), a=0.25+0.25*Math.sin(t/800+i); c.fillStyle=`rgba(255,255,255,${a})`; c.fillRect(x,y,1.6,1.6); } }
+
+// ---- はじめて ----
+function startScreen(){
+  show('sStart');
+  const c=$('cStart').getContext('2d');
+  loop('cStart',(t)=>{ stars(c,520,300,t);
+    c.globalCompositeOperation='lighter';
+    const pts=[[-1,0],[1,0],[0,1]].map(([a,b],i)=>[260+Math.cos(t/1400+i*2.09)*70,150+Math.sin(t/1400+i*2.09)*55]);
+    pts.forEach(([x,y],i)=>{ const g=c.createRadialGradient(x,y,4,x,y,90); g.addColorStop(0,COLS[i]); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.beginPath(); c.arc(x,y,90,0,7); c.fill(); });
+    c.globalCompositeOperation='source-over';
+    drawLight(c,260,150,26,[5,5,5],t);
+  });
+}
+$('goStart').onclick=()=>{ const n=$('nameIn').value.trim()||'ひかりのこ'; S={ g:L.newGame(n,(Date.now()%1e9)+1), phase:'grow', picks:[], fr:[] }; save(); home(); };
+
+// ---- 育てる ----
+function bars(){
+  const g=S.g; $('bars').innerHTML=[0,1,2].map(k=>`<div class="bar"><span style="color:${COLS[k]}">${CN[k]}</span><i><b style="width:${Math.min(100,g.rgb[k]/Math.max(30,...g.rgb)*100)}%;background:${COLS[k]}"></b></i><span>${g.rgb[k]}</span></div>`).join('');
+  const st=L.stage(g.rgb); $('stageTxt').textContent=`${g.name}：${L.STAGE[st]}（光の合計 ${L.total(g.rgb)}）`+(st<3?` ・次の姿まで ${st===1?70-L.total(g.rgb):150-L.total(g.rgb)}`:'');
+}
+function dayTxt(){ const g=S.g; $('dayTxt').textContent=`${g.season}季め・${g.day}日め`+(L.isBoss(g)?'・眠り灯の夜':''); }
+function home(){
+  if(S.phase==='friends'){ friends(); return; }
+  show('sHome'); dayTxt(); bars();
+  const g=S.g, off=L.offers(g);
+  $('say').textContent=S.picks.length?L.ACTS.find(a=>a.id===S.picks[S.picks.length-1]).say:(L.isBoss(g)?'今夜、眠り灯が目をさます。白い光を、つくろう':['きょうも、いっしょ','なにしよっか','おはよう！'][g.day%3]);
+  $('acts').innerHTML=off.map(a=>`<button class="act ${S.picks.includes(a.id)?'used':''}" data-id="${a.id}"><span class="em">${a.em}</span> ${a.name}<small>${a.d.map((v,k)=>v?`<span style="color:${COLS[k]}">${CN[k]}+${v}</span>`:'').join(' ')}</small></button>`).join('');
+  const left=3-S.picks.length; $('pickN').textContent=left?`あと${left}つ`:'そろった！'; $('goFriends').disabled=left>0;
+  const c=$('cHome').getContext('2d');
+  loop('cHome',(t)=>{ stars(c,520,300,t); const st=L.stage(g.rgb); drawLight(c,260,150,[0,22,32,42][st],g.rgb,t,{stage:st}); });
+}
+$('acts').onclick=(e)=>{
+  const b=e.target.closest('.act'); if(!b||b.classList.contains('used')||S.picks.length>=3) return;
+  S.picks.push(b.dataset.id); L.grow(S.g,[b.dataset.id]); save(); home();
+};
+$('goFriends').onclick=()=>{ S.phase='friends'; S.fr=[]; save(); friends(); };
+
+// ---- 仲間 ----
+function friends(){
+  show('sFriends'); dayTxt(); const g=S.g;
+  $('fr').innerHTML=L.FRIENDS.map(f=>{ const rgb=L.friendRgb(f,g.day,g.season); return `<button class="f ${S.fr.includes(f.id)?'on':''}" data-id="${f.id}"><div class="dot" style="color:${lightCol(rgb,1)};background:${lightCol(rgb,1)}"></div>${f.name}の子<small>${f.line}</small></button>`; }).join('');
+  const b=L.battleStart(g,S.fr);
+  $('whiteN').textContent=S.fr.length===2?b.white:'—'; $('balN').textContent=S.fr.length===2?Math.round(b.bal*100)+'%':'—';
+  $('foeTxt').innerHTML=`今日の相手：<b>${b.foe.name}</b>（強さ ${b.foe.max}）`;
+  $('goBattle').disabled=S.fr.length!==2;
+  const c=$('cMix').getContext('2d');
+  loop('cMix',(t)=>{ c.fillStyle='#090b18'; c.fillRect(0,0,192,192); c.globalCompositeOperation='lighter';
+    b.team.forEach((m,i)=>{ const a=i*2.094-1.57+t/3000, x=96+Math.cos(a)*30, y=96+Math.sin(a)*30, gr=c.createRadialGradient(x,y,5,x,y,62); gr.addColorStop(0,lightCol(m.rgb,0.9)); gr.addColorStop(1,lightCol(m.rgb,0)); c.fillStyle=gr; c.beginPath(); c.arc(x,y,62,0,7); c.fill(); });
+    c.globalCompositeOperation='source-over'; });
+}
+$('fr').onclick=(e)=>{ const b=e.target.closest('.f'); if(!b) return; const id=b.dataset.id, i=S.fr.indexOf(id); if(i>=0) S.fr.splice(i,1); else { if(S.fr.length>=2) S.fr.shift(); S.fr.push(id); } save(); friends(); };
+$('backHome').onclick=()=>{ S.phase='grow'; save(); home(); };
+
+// ---- 光あわせ ----
+const STEP=1000, WIN=[1.0,1.6];
+let B=null, cur=null;
+function pos(i){ return [[120,200],[80,110],[80,290]][i]; }
+$('goBattle').onclick=()=>battle();
+function battle(){
+  show('sBattle'); B=L.battleStart(S.g,S.fr); B.fx=[]; B.msg=''; B.msgT=0; nextStep(performance.now());
+  const c=$('cBattle').getContext('2d');
+  loop('cBattle',(t)=>{
+    const now=performance.now();
+    if(cur&&now-cur.t0>=STEP&&!B.over) resolve(now);
+    stars(c,520,360,t);
+    const foeX=400, foeY=190, fr=B.boss?52:46, calm=B.over&&B.won&&B.boss;
+    drawFoe(c,foeX+(B.shake>now?Math.sin(now/20)*5:0),foeY,fr*(0.55+0.45*B.foe.hp/B.foe.max)+(calm?0:0),t,B.boss,calm);
+    // 白い光の合図：3つが真ん中に寄って重なる
+    const wf=B.fx.find(f=>f.kind==='white'&&now-f.t<900), k=wf?Math.min(1,(now-wf.t)/400):0;
+    B.team.forEach((m,i)=>{ let [x,y]=pos(i); if(wf){ x+=(150-x)*k; y+=(200-y)*k; } const st=i===0?L.stage(m.rgb):2; drawLight(c,x,y,i===0?[0,16,22,28][st]:17,m.rgb,t,{ph:i,stage:st}); });
+    // 当てた光のすじ
+    for(const f of B.fx){ const a=now-f.t; if(a>500) continue;
+      c.save(); c.globalCompositeOperation='lighter'; c.globalAlpha=1-a/500;
+      if(f.kind==='foe'){ c.strokeStyle=f.guard?'rgba(160,220,255,.9)':'rgba(120,80,220,.8)'; c.lineWidth=f.guard?10:6; c.beginPath(); c.arc(120,200,60+a/4,Math.PI*0.6,Math.PI*1.4); c.stroke(); }
+      else { const [x,y]=f.kind==='white'?[150,200]:pos(f.who); c.strokeStyle=f.kind==='white'?'#fff':lightCol(B.team[f.who].rgb,1); c.lineWidth=f.kind==='white'?22:(f.cheer?9:4); c.lineCap='round'; c.beginPath(); c.moveTo(x+20,y); c.lineTo(foeX-20,foeY); c.stroke(); }
+      c.restore();
+      if(a<480){ c.fillStyle=f.kind==='foe'?'#c9b8ff':'#fff'; c.font='700 20px system-ui'; c.textAlign='center'; const tx=f.kind==='foe'?120:foeX, ty=(f.kind==='foe'?150:120)-a/12; c.fillText((f.kind==='foe'?'-':'')+f.dmg,tx,ty); }
+    }
+    // 応援の輪
+    if(cur&&!B.over){ const p=Math.min(1,(now-cur.t0)/STEP), who=cur.who; const [x,y]=who===3?[120,200]:pos(who); const base=who===3?40:(who===0?26:17); const r=base*(3.2-2.2*p);
+      c.strokeStyle=cur.tapped?(cur.ok?'#ffd36b':'rgba(255,255,255,.25)'):(who===3?'#b6c8ff':'#fff'); c.lineWidth=3; c.beginPath(); c.arc(x,y,r,0,7); c.stroke();
+      c.setLineDash([4,5]); c.strokeStyle='rgba(255,255,255,.35)'; c.beginPath(); c.arc(x,y,base*1.3,0,7); c.stroke(); c.setLineDash([]); }
+    // 上：敵の強さ
+    c.fillStyle='rgba(255,255,255,.12)'; c.fillRect(300,30,200,10); c.fillStyle=B.boss?'#8f7dff':'#b9b3d9'; c.fillRect(300,30,200*B.foe.hp/B.foe.max,10);
+    c.fillStyle='#fff'; c.font='13px system-ui'; c.textAlign='left'; c.fillText(B.foe.name,300,24);
+    // 下：光（みんなの体力）と白ゲージ
+    c.fillStyle='rgba(255,255,255,.12)'; c.fillRect(20,330,220,10); c.fillStyle='#ffe39a'; c.fillRect(20,330,220*B.glow/B.glowMax,10);
+    const gw=c.createLinearGradient(280,0,500,0); gw.addColorStop(0,COLS[0]); gw.addColorStop(.5,COLS[1]); gw.addColorStop(1,COLS[2]);
+    c.fillStyle='rgba(255,255,255,.12)'; c.fillRect(280,330,220,10); c.fillStyle=B.gauge>=100?'#fff':gw; c.fillRect(280,330,220*B.gauge/100,10);
+    if(B.msgT>now){ c.fillStyle='#ffd36b'; c.font='800 26px system-ui'; c.textAlign='center'; c.fillText(B.msg,260,70); }
+    $('bGlow').textContent=`みんなの光 ${B.glow}/${B.glowMax}`; $('bWhite').textContent=B.gauge>=100?'白い光、いける！':`白い光 ${B.gauge}%（強さ ${B.white}）`;
+    if(B.over&&!B.endT) B.endT=now+1200;
+    if(B.endT&&now>B.endT){ stopLoop(); result(); }
+  });
+}
+function nextStep(now){ if(B.over){ cur=null; return; } cur={ t0:now, who:B.turn%4, tapped:false, ok:false }; }
+function resolve(now){
+  const ev=L.step(B,cur.ok); if(ev){ ev.t=now; B.fx.push(ev); if(B.fx.length>12) B.fx.shift(); if(ev.kind!=='foe') B.shake=now+250;
+    if(ev.kind==='white'){ B.msg='白い光！'; B.msgT=now+900; } else if(ev.kind==='foe'&&ev.guard){ B.msg='まもった！'; B.msgT=now+600; } }
+  nextStep(now);
+}
+function tap(){
+  if(!cur||cur.tapped||!B||B.over) return; cur.tapped=true;
+  const p=Math.min(1,(performance.now()-cur.t0)/STEP), ratio=3.2-2.2*p; cur.ok=ratio>=WIN[0]&&ratio<=WIN[1];
+  B.msg=cur.ok?(cur.who===3?'まもって！':'いいね！'):'はやい…'; B.msgT=performance.now()+500;
+}
+$('cheer').onclick=tap; $('cBattle').addEventListener('pointerdown',tap);
+document.addEventListener('keydown',(e)=>{ if(!$('sBattle').hidden&&(e.code==='Space'||e.code==='Enter')){ e.preventDefault(); tap(); } });
+
+// ---- 結果 ----
+function result(){
+  const g=S.g, b=B, fr=S.fr.slice(), out=L.finish(g,b,fr);
+  S.phase='grow'; S.picks=[]; S.fr=[]; save();
+  show('sRes'); dayTxt();
+  const f=L.FRIENDS.find(x=>x.id===fr[Math.floor(Math.random()*2)]);
+  if(out.calmed){ $('resH').textContent='眠り灯が、しずまった'; $('resP').innerHTML=`9人の光をまぜた白い光が、古い灯の層をつつんだ。眠り灯は消えずに、小さな青い光になって眠った。<br>${f.name}の子「${f.line}」<br><b>${g.season}季めへ。影は、また少し強くなる。</b>`; }
+  else if(b.won){ $('resH').textContent='影をはらった'; $('resP').innerHTML=`${f.name}の子「${f.line}」<br>${g.name}の光が、ほんの少し強くなった（3色 +1）。`; }
+  else { $('resH').textContent=b.boss?'眠り灯に、光を吸われた':'今日は、とどかなかった'; $('resP').innerHTML=b.boss?'白い光が足りない。色をそろえて、輪にぴったり合わせて、もう一度。':'それでも明日は来る。'+g.name+'は「つぎは、もっとそろえよう」と言った。'; }
+  const st=L.stage(g.rgb);
+  $('hist').textContent=`これまで：勝ち ${g.wins}回・眠り灯をしずめた ${g.calmed}回`;
+  const c=$('cRes').getContext('2d');
+  loop('cRes',(t)=>{ stars(c,520,220,t); drawLight(c,b.won?230:260,110,[0,22,32,42][st],g.rgb,t,{stage:st}); if(out.calmed) drawLight(c,320,120,14,[10,14,40],t,{ph:2}); });
+}
+$('goNext').onclick=()=>{ stopLoop(); home(); };
+
+// ---- 描画のくり返し（画面ごとに1つ） ----
+let raf=0, gen=0;
+function loop(id,fn){ stopLoop(); const my=++gen; const go=(t)=>{ if(my!==gen) return; fn(t); if(my===gen) raf=requestAnimationFrame(go); }; raf=requestAnimationFrame(go); }
+function stopLoop(){ gen++; if(raf) cancelAnimationFrame(raf); raf=0; }
+
+if(S) home(); else startScreen();
+})();
+</script>
+</body>
+</html>
