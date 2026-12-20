@@ -3317,7 +3317,6 @@
       else { const weakG = fin.goals.map((g, i) => g[1] < g[2] ? i : -1).filter(i => i >= 0); a.textContent = t('弱い目標を復習'); a.onclick = () => startGoalReview(fsj.id, weakG); }
     }
     else document.getElementById('again').onclick = () => mode === 'unit' ? (star >= 2 || rtNew ? (nextU ? startUnit(nextU.id) : home()) : startUnit(unit.id)) : mode === 'test' ? startTest(lvl.id) : (reviewList().length ? startReview() : home());
-    if (mode === 'unit' && isUni(p0) && window.TW_DASH) { try { window.TW_DASH.lvAsk(twApi(), unit); } catch (e) { /* なし */ } }   // 理解度の自己評価（計画 12）
     R = null;
     window.scrollTo(0, 0);
   }

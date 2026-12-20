@@ -1,14 +1,12 @@
 /* 学習ダッシュボード（2026-12-13 ひびき「とわな大学を生涯学習基盤に」計画 08 ダッシュボード・09 学習再開・11 誤答ノート・12 理解度・13 学習計画・14 履修管理・15 学習統計）。
    app.js の dashPage（#dash）が画面の枠を作り、ここが中身を作る。app.js の中にはさわらず、twApi() の窓口 A だけを使う（計画 02：新しい機能は別のファイルに）。
-   記録：S.miss（誤答ノート、app.js missNote）・S.dq（日ごとの正答）・S.lv（理解度の自己評価 { v, d }）・S.pl（{ at, want:[科目id], m:講/月, y:単位/年, wk:分/週 }）。どれもクラウドと合わせる（LANG_STATE.merge）。
+   記録：S.miss（誤答ノート、app.js missNote）・S.dq（日ごとの正答）・S.lv（理解度の自己評価 { v, d }。2026-12-20 ひびき「この部分は削除」で入力欄と表示を外した。前の記録は消さずに合わせるだけ）・S.pl（{ at, want:[科目id], m:講/月, y:単位/年, wk:分/週 }）。どれもクラウドと合わせる（LANG_STATE.merge）。
    単位・修了・成績の決まりは変えない（見せるだけ）。 */
 (() => {
-  const LV = ['未学習', '認知：用語を知っている', '理解：意味が分かる', '説明：自分の言葉で説明できる', '応用：別の問題に使える', '発展：批判・分析・新しい考察ができる'];
   const pc = x => Math.round(x * 100) + '%', mins = s => Math.round((s || 0) / 60);
   const unitCourse = A => { const m = {}; A.sjInfo(A.p).forEach(({ sj }) => (sj.units || []).forEach(u => { if (!m[u.id]) m[u.id] = sj; })); return m; };
   // 確認による理解度（問いの記録から自動で）：0 未学習・1 学んだ（まだ合格していない）・2 合格（80%以上）。3 以上は自分の言葉・課題で確かめるもので、自動では付けない
   const chkLv = (A, u) => { const k = A.p.id + '|' + u.id, st = A.S.units[k] || 0; if (st >= 2) return 2; const x = A.knowU(A.p.id, u.id); return st || x.n ? 1 : 0; };
-  const selfLv = (A, u) => ((A.S.lv || {})[A.p.id + '|' + u.id] || {}).v || 0;
   const avg = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
   const weekStart = (A, d) => { const [y, m, dd] = d.split('-').map(Number), w = new Date(y, m - 1, dd).getDay(); return A.shiftDay(d, -((w + 6) % 7)); };   // 月曜はじまり
 
@@ -20,7 +18,7 @@
       const us = (x.sj.units || []), n = us.length, ok = us.filter(u => A.passed(A.p.id, u)).length, done = A.subjectDone(A.p, x.sj);
       const fs = us.map(u => (A.S.first || {})[A.p.id + '|' + u.id]).filter(v => v != null);
       const st = done ? (us.some(u => due.has(u.id)) ? 'rev' : 'done') : st0;
-      rows.push({ id, x, n, ok, st, acc: avg(fs), ck: avg(us.map(u => chkLv(A, u))), sf: avg(us.map(u => selfLv(A, u)).filter(v => v)) });
+      rows.push({ id, x, n, ok, st, acc: avg(fs), ck: avg(us.map(u => chkLv(A, u))) });
     };
     cur.forEach(id => row(id, 'now'));
     pl.forEach(id => row(id, 'plan'));
@@ -62,7 +60,7 @@
       <h2 class="group">${t('履修')}</h2>
       ${rows.length ? `<table class="tr prof dscrs"><tr><th></th><th>${t('講')}</th><th>${t('最初の点')}</th><th>${t('理解度')}</th></tr>${rows.map(x => `<tr><th><a href="#" data-crs="${esc(x.id)}">${esc(x.x.sj.code || '')} ${esc(A.nm(x.x.sj))}</a><br><span class="small">${t(ST[x.st])}</span></th>
         <td>${x.ok}/${x.n}<br><span class="meter"><i style="width:${pc(x.n ? x.ok / x.n : 0)}"></i></span></td><td>${x.acc != null ? Math.round(x.acc) + '%' : '—'}</td>
-        <td class="small">${t('確認')} Lv${x.ck != null ? x.ck.toFixed(1) : '0'}${x.sf != null ? '<br>' + t('自己') + ' Lv' + x.sf.toFixed(1) : ''}</td></tr>`).join('')}</table>` : `<p class="small">${t('まだ科目がありません。')}</p>`}
+        <td class="small">${t('確認')} Lv${x.ck != null ? x.ck.toFixed(1) : '0'}</td></tr>`).join('')}</table>` : `<p class="small">${t('まだ科目がありません。')}</p>`}
       <p class="small">${t('理解度：確認＝問いの記録から（0 未学習・1 学んだ・2 合格）。自己＝講のあとに自分でつけた段階（1〜5）。Lv3 説明・Lv4 応用・Lv5 発展は、自分の言葉や課題で確かめるので自動ではつけません。')}</p>
       <details class="rules"><summary>${t('履修予定に科目を足す')}</summary>
         <p class="mvrow"><input id="dsWant" list="dsAll" placeholder="${t('科目の番号か名前')}" style="flex:1;min-width:12em"><datalist id="dsAll">${all.map(sj => `<option value="${esc((sj.code || '') + ' ' + A.nm(sj))}">`).join('')}</datalist><button class="back" id="dsWantAdd">${t('足す')}</button></p>
@@ -96,15 +94,5 @@
     document.querySelectorAll('[data-unwant]').forEach(b => { b.onclick = () => { const o = pl(); o.want = o.want.filter(x => x !== b.dataset.unwant); o.at = Date.now(); A.save(); again(); }; });
   }
 
-  // 講のあとの自己評価（計画 12）：結果の画面の下に1〜5を出す。押すと S.lv に残る（確認の結果とは別に記録）
-  function lvAsk(A, u) {
-    if (!u) return; const sec = document.querySelector('#app section') || document.getElementById('app'); if (!sec || document.getElementById('lvAsk')) return;
-    const k = A.p.id + '|' + u.id, cur = ((A.S.lv || {})[k] || {}).v || 0;
-    const box = document.createElement('div'); box.id = 'lvAsk'; box.className = 'inote soft';
-    box.innerHTML = `<p class="small"><b>${A.t('この講、どこまで分かった？（自己評価・任意）')}</b></p><p class="chipsrow">${[1, 2, 3, 4, 5].map(v => `<button class="fchip${v === cur ? ' on' : ''}" data-lv="${v}" title="${A.esc(A.t(LV[v]))}">Lv${v} ${A.esc(A.t(LV[v].split('：')[0]))}</button>`).join('')}</p><p class="small" id="lvMsg" aria-live="polite"></p>`;
-    sec.appendChild(box);
-    box.querySelectorAll('[data-lv]').forEach(b => { b.onclick = () => { A.S.lv = A.S.lv || {}; A.S.lv[k] = { v: +b.dataset.lv, d: A.today() }; A.save(); box.querySelectorAll('[data-lv]').forEach(x => x.classList.toggle('on', x === b)); document.getElementById('lvMsg').textContent = A.t('記録しました：') + A.t(LV[+b.dataset.lv]); }; });
-  }
-
-  window.TW_DASH = { html, bind, lvAsk, LV };
+  window.TW_DASH = { html, bind };
 })();
