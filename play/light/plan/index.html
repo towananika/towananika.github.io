@@ -48,6 +48,14 @@ th{color:var(--sub);font-weight:700;white-space:nowrap}
 .small{font-size:13px;color:var(--sub)}
 .check li{list-style:none;margin-left:-1.3em}
 pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+details>summary{list-style:none;cursor:pointer}
+details>summary::-webkit-details-marker{display:none}
+details>summary h2{display:flex;align-items:center;gap:8px}
+details>summary h2::after{content:"＋";margin-left:auto;font-size:18px;color:var(--sub)}
+details[open]>summary h2::after{content:"－"}
+section{border-bottom:1px solid var(--line);padding:16px 0}
+#sum{border:0}
+.sumlist li{margin:4px 0}
 </style>
 </head>
 <body>
@@ -70,11 +78,25 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
 </header>
 
 <nav aria-label="目次">
-  <a href="#goal">目標</a><a href="#core">芯</a><a href="#child">光の子</a><a href="#colors">7つの色</a><a href="#you">あなた</a><a href="#trio">最初の3人</a><a href="#countries">3つの国</a><a href="#nemuri">眠り灯</a><a href="#real">現実とつながる</a><a href="#ba">改善版</a><a href="#popular">人気にする道</a><a href="#why">人気の要素・課金</a><a href="#video">ショート動画</a><a href="#sim">試算</a><a href="#open">決まったこと</a>
+  <a href="#sum">ひとめで</a><a href="#goal">目標</a><a href="#core">芯</a><a href="#child">光の子</a><a href="#colors">7つの色</a><a href="#you">あなた</a><a href="#trio">最初の3人</a><a href="#countries">3つの国</a><a href="#nemuri">眠り灯</a><a href="#real">現実とつながる</a><a href="#ba">改善版</a><a href="#popular">人気にする道</a><a href="#why">人気の要素・課金</a><a href="#video">ショート動画</a><a href="#sim">試算</a><a href="#open">決まったこと</a>
 </nav>
 
-<section id="goal">
-  <h2>目標</h2>
+<section id="sum">
+  <h2>ひとめでわかる（決まったこと）</h2>
+  <ul class="sumlist">
+    <li><b>芯</b>：ちがう光をまぜると白になる。</li>
+    <li><b>顔</b>：光の子。生まれたときからそばにいる丸い相棒で、近い人ほどはっきり見える。</li>
+    <li><b>目標</b>：ブルーアーカイブより良いゲーム。ガチャ・周回・お金で買うスタミナはなし。</li>
+    <li><b>形</b>：2D。3D は動画と山場の場面だけ。</li>
+    <li><b>対象</b>：東アジア。国ではなく地域で見る。この地域の人の努力がむくわれ、平和で、みんなが幸せに暮らせるようにという思いから。</li>
+    <li><b>あなた</b>：国際学校の学生。最初の仲間はファイターのアカリ、ウォーリアのツバサ、ナイトのシオン。</li>
+    <li><b>いま</b>：企画だけ（開発はお休み）。</li>
+  </ul>
+  <p class="small">くわしくは下の見出しを押すと開きます。</p>
+</section>
+
+<section id="goal"><details>
+  <summary><h2>目標</h2></summary>
   <p class="k">2026-12-20 に決めたこと。</p>
   <div class="grid">
     <div class="card"><b>ブルーアーカイブの改善版</b><br>学校・仲間・明るさと深さという心地よさはそのまま。ガチャや周回など不満の多いところを直したオリジナル。名前・キャラ・絵・物語はまねしない。</div>
@@ -106,17 +128,17 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
   </table></div>
   <p class="small">なぜ中国本土で、ゲームだけ待つのか：中国本土でオンラインのゲームを出すには、1本ずつ国の許可（版号）が要る。外国のゲームは許可の数が少なく、時間もかかる。物語や動画はその許可とは別なので、先に届けられる。地域を外すのではなく、届け方を地域ごとに変える。</p>
   </ul>
-</section>
+</details></section>
 
-<section id="core">
-  <h2>世界の芯</h2>
+<section id="core"><details>
+  <summary><h2>世界の芯</h2></summary>
   <div class="card core">ちがう光をまぜると、白になる。</div>
   <p>舞台はトライアスロンの世界。人が暮らす現実の世界トライアと、亡くなった人が心と体を回復する世界アスロンがある。トライアには赤（レッド）・緑（グリーン）・青（ブルー）の3つの国がある。</p>
   <p>人が生まれると、小さな「光の子」もいっしょに生まれる。赤・緑・青の光は、人と出会うたびに少しずつまざり、そろうほど白に近づく。</p>
-</section>
+</details></section>
 
-<section id="child">
-  <h2>光の子</h2>
+<section id="child"><details>
+  <summary><h2>光の子</h2></summary>
   <p class="k">その人の心と体の光が形になった、丸い小さな生きもの。一生そばにいる相棒で、言葉は少しだけ話す。</p>
   <ul>
     <li><span class="d an">仮</span><b>生まれ方</b>：人が生まれた瞬間に、いっしょに生まれる。はじめはほぼ無色の「光の粒」。</li>
@@ -126,10 +148,10 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     <li><span class="d an">案</span><b>アスロンで</b>：人が亡くなると光の子もアスロンへ行き、回復を手伝う。生まれ変わるときは色も消え、また光の粒から始まる。白い光の子は「よく生きた人」のしるしで、静かに尊敬される。</li>
     <li><span class="d an">案</span><b>人とAI</b>：AIには光の子がいない。寄りそうAIの中には「自分にも光がほしい」と思うものがいる。</li>
   </ul>
-</section>
+</details></section>
 
-<section id="colors">
-  <h2>7つの色</h2>
+<section id="colors"><details>
+  <summary><h2>7つの色</h2></summary>
   <p class="k">9つのステータス（赤＝HP・ATK・DEF、緑＝RAN・ATS・SPD、青＝MP・INT・RES）とつながる。性格は案。</p>
   <div class="scroll"><table>
     <tr><th>色</th><th>まざり方</th><th>光の子の性格</th><th>得意なこと</th></tr>
@@ -141,10 +163,10 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     <tr><td><span class="dot" style="background:#c58bff"></span>紫</td><td>赤＋青</td><td>ひとりで深く強い</td><td>一人で大きな魔法。そのぶん眠り灯にねらわれやすい</td></tr>
     <tr><td><span class="dot" style="background:#fff"></span>白</td><td>3色がそろう</td><td>だれとでも並べる</td><td>眠り灯をしずめる白い光</td></tr>
   </table></div>
-</section>
+</details></section>
 
-<section id="you">
-  <h2>あなた（キャラづくり）</h2>
+<section id="you"><details>
+  <summary><h2>あなた（キャラづくり）</h2></summary>
   <p class="k">ふつうのゲームのように、まず自分の人を作る。</p>
   <ul>
     <li><span class="d ok">決定</span><b>立場</b>：国際学校（レッドの第6業務地区）の学生。生まれた国から入学し、3つの国から来た仲間と同じ目線で暮らし、光をまぜる。見守る大人の役にはしない。</li>
@@ -153,10 +175,10 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     <li><span class="d an">案</span><b>光の子は形だけ少し選べる</b>（耳・しっぽ・目）。色は選べない。色は生き方の結果だから。</li>
     <li><span class="d an">案</span>見た目は数字の組み合わせで残し、あとで動画や山場の場面にも出られるようにする。</li>
   </ul>
-</section>
+</details></section>
 
-<section id="trio">
-  <h2>まずは3人：ファイター・ウォーリア・ナイト</h2>
+<section id="trio"><details>
+  <summary><h2>まずは3人：ファイター・ウォーリア・ナイト</h2></summary>
   <p class="k">2026-12-20 本人「まずはキャラ３人」。3人ともレッドの国の子で、レッドの3つの力（ATK・HP・DEF）を1つずつ受けもつ。国際学校はレッドにあるので、主人公が最初に出会うのもこの3人。</p>
   <div class="grid">
     <div class="card red">
@@ -185,10 +207,10 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     </div>
   </div>
   <p class="small">3人の物語は前からの設定（9人の企画）のまま。アカリとツバサは幼なじみ（「待って」が言えるまで）。光の子の性格だけ新しい案。</p>
-</section>
+</details></section>
 
-<section id="countries">
-  <h2>3つの国の暮らし</h2>
+<section id="countries"><details>
+  <summary><h2>3つの国の暮らし</h2></summary>
   <p class="k">国の決まり（政治・学校・経済）はトライアスロンの設定どおり。ふつうの1日と光の子の居場所は案。</p>
   <div class="grid">
     <div class="card red"><h3>レッド：光をいつわらない国</h3>
@@ -217,20 +239,20 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     <li>世界の外側には、戦争のあとまだ直っていない土地と、地図にない土地がある。</li>
     <li class="small">まだ：国のあいだをどれだけ自由に行き来できるか（おすすめは「学びと仕事なら行ける」）。</li>
   </ul>
-</section>
+</details></section>
 
-<section id="nemuri">
-  <h2>眠り灯</h2>
+<section id="nemuri"><details>
+  <summary><h2>眠り灯</h2></summary>
   <ul>
     <li>新暦より前に埋められた灯石の層にたまった、古い光。ひとりで背負う心に入りこみ、無理をさせて光を吸う。</li>
     <li>色がかたよった光を好む。紫や、ひと色だけが強い光の子がねらわれやすい。</li>
     <li>倒すのではなく、仲間とまぜた白い光でしずめる。</li>
     <li class="small">もっと深い正体は、物語のずっと先で明かす（まだ決めていない）。</li>
   </ul>
-</section>
+</details></section>
 
-<section id="real">
-  <h2>現実とつながる光</h2>
+<section id="real"><details>
+  <summary><h2>現実とつながる光</h2></summary>
   <p class="k">ゲームの中だけでなく、遊ぶ人の本当の体と暮らしも少し元気になるように。ここは全部案。</p>
   <h3>現実の一分</h3>
   <p>光の子を育てる行動の一部は、画面の外で本当に1分だけやること。やったと押せば光がつく（カメラや見張りはしない）。研究で体や心によいとされるものだけを選ぶ。</p>
@@ -252,10 +274,10 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     <li>トライアの地図と、現実の場所の種類をつなぐ。現実で川へ行くと、ゲームの中で川の流域の道が開く、のように。</li>
     <li>場所は端末の中だけに残し、外へ送らない。歩きながら画面を見させない（着いてから押す）。立ち入り禁止の場所や夜道へは誘わない。</li>
   </ul>
-</section>
+</details></section>
 
-<section id="ba">
-  <h2>ブルーアーカイブの改善版</h2>
+<section id="ba"><details>
+  <summary><h2>ブルーアーカイブの改善版</h2></summary>
   <p class="k">愛されるしくみは学び、不満の多いところは直す。まねするのは“しくみ”だけ。</p>
   <h3>基準：ブルーアーカイブより良いか（本人「まずはブルーアーカイブよりはいいものを作ることで」）</h3>
   <p>何を基準にするか迷ったら、この表で比べる。「ここの目標」を満たした行が、ブルーアーカイブに勝った行。</p>
@@ -290,10 +312,10 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     <tr><td>露出の多い衣装で伸びた面がある</td><td>使わない。キャラの魅力は物語と光の子で出す</td></tr>
   </table></div>
   <p><b>ブルーアーカイブにないもの</b>：現実の一分と現実の探検（遊ぶと本当に少し元気になる）、世界の決まりを試算で確かめていること。</p>
-</section>
+</details></section>
 
-<section id="popular">
-  <h2>人気ゲームにする道すじ</h2>
+<section id="popular"><details>
+  <summary><h2>人気ゲームにする道すじ</h2></summary>
   <p>ふつうのスマホゲームは、次の日にもどる人が約22%、7日後は4%弱、30日後は1%未満。上位1%のゲームは、次の日64〜68%、7日後25%以上、30日後13〜15%（GameAnalytics 2026年版のまとめ）。目標は上位1%の続き方。</p>
   <p>2D でも小さなチームでも届く。1人で作った2Dの暮らしゲーム Stardew Valley は、2024年末までに4,100万本以上売れた。</p>
   <div class="scroll"><table>
@@ -311,10 +333,10 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     <li>人が増えてから、国の暮らし・9人の話・季節を少しずつ足す。</li>
   </ol>
   <p><b>いちばんの心配</b>：作るものを増やしすぎること。1つの芯の遊びが「毎日また遊びたい」になるまで、ほかは足さない。</p>
-</section>
+</details></section>
 
-<section id="why">
-  <h2>人気ゲームから見た、人気になる要素（課金の傾向も）</h2>
+<section id="why"><details>
+  <summary><h2>人気ゲームから見た、人気になる要素（課金の傾向も）</h2></summary>
   <p class="k">2026-12-20 本人「人気ゲームから見て、人気になる要素を分析」「課金傾向も」。前に調べたもの（2026-12-08 モバイルゲームの人気要素、2026-12-12 バイラルの分析と課金の企画）をまとめ直し、この企画に当てはめた。</p>
 
   <h3>売れているゲームの形（世界の売上上位100本、これまでの合計）</h3>
@@ -361,10 +383,10 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     <li>人生の成り上がり・暮らし — 小さく作って買い切りで売れている形。</li>
     <li>公平さ（払っても強くならない）— ブルーアーカイブより良い、の大きな差。</li>
   </ol>
-</section>
+</details></section>
 
-<section id="video">
-  <h2>ショート動画（3D はここだけ）</h2>
+<section id="video"><details>
+  <summary><h2>ショート動画（3D はここだけ）</h2></summary>
   <p>手本：丸くて小さなキャラが、大きな字幕で1分ほどの話を進める縦動画。</p>
   <ul>
     <li><b>主役は丸い光の子</b>。丸い形は3Dでも作りやすく、ひと目で覚えられる。</li>
@@ -372,10 +394,10 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     <li><b>ゲームより先に出せる</b>。動画で世界と光の子を知ってもらい、遊びたい人をひかりのこへ。</li>
     <li>3Dの場面にするか、2Dの絵を動かすかは、あとで比べる。</li>
   </ul>
-</section>
+</details></section>
 
-<section id="sim">
-  <h2>試算：光はどれくらい白くなるか</h2>
+<section id="sim"><details>
+  <summary><h2>試算：光はどれくらい白くなるか</h2></summary>
   <p>3つの国に300人ずつ。はじめは自分の国の色（1.0）とほかの色（0.2）。毎年6人と会い、会った人の光に10%ずつ近づく。「そろい」＝いちばん少ない色÷平均（1で真っ白）。はじめはどの国も 0.43。</p>
   <div class="scroll"><table>
     <tr><th>30年後のそろい</th><th>レッド</th><th>グリーン</th><th>ブルー</th></tr>
@@ -389,10 +411,10 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     <li><b>ひとりぼっちの人も、色はまわりと同じくらいそろった</b>（0.72）。だから眠り灯がねらうのは、色より「ひとりで背負う心」。</li>
     <li class="small">会う人数と近づく速さはAIが決めた作りもの。数字ではなく「どちらが白くなるか」の向きだけを信じる。</li>
   </ul>
-</section>
+</details></section>
 
-<section id="open">
-  <h2>決まったこと・まだのこと</h2>
+<section id="open"><details>
+  <summary><h2>決まったこと・まだのこと</h2></summary>
   <h3>決まったこと（2026-12-20）</h3>
   <ul>
     <li>芯は「ちがう光をまぜると白」、顔は新しい小さな「光の子」。</li>
@@ -412,10 +434,10 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     <li>☐ AIに光の子はいない、でよいか</li>
     <li>☐ 光の子の世界での呼び名</li>
   </ul>
-</section>
+</details></section>
 
-<section id="src">
-  <h2>出典</h2>
+<section id="src"><details>
+  <summary><h2>出典</h2></summary>
   <ul class="small">
     <li>Lee ほか「40-second green roof views sustain attention」Journal of Environmental Psychology 42 (2015)</li>
     <li><a href="https://pubmed.ncbi.nlm.nih.gov/31001682/">森林浴とコルチゾールのまとめ（2019）</a>・<a href="https://pubmed.ncbi.nlm.nih.gov/28814305/">森林浴と血圧のまとめ（2017）</a></li>
@@ -426,10 +448,10 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
     <li><a href="https://gamedeveloper.com/business/stardew-valley-sales-grew-to-over-41-million-by-2024-s-end">Stardew Valley 4,100万本（Game Developer）</a></li>
     <li>人気の要素・課金の傾向：前の調査のまとめ（売上上位100本の分類、3か国の有料ランキング 2026-12-08、バイラルの分析 2026-12-12、課金の満足の調べ 2026-12-12。もとの出典：Sensor Tower のランキング、NYT の Wordle 報道、Medal のクリップ調査、Garea ほかのメタ分析、Zendle &amp; Cairns 2018、Van Boven &amp; Gilovich 2003、Dunn ほか 2008、Prelec &amp; Loewenstein 1998 など）</li>
   </ul>
-</section>
+</details></section>
 
-<section id="ail">
-  <h2>AIL</h2>
+<section id="ail"><details>
+  <summary><h2>AIL</h2></summary>
 <pre>ail@0.4 doc:play/light/plan asof:2026-12-20
 claim: core = ちがう光をまぜると白; face = 光の子; world = TRIATHLON (Red/Green/Blue) | src: user cards 2026-12-20 | conf: high
 claim: 2D base; 3D only for videos + key scenes | src: user 2026-12-20 | conf: high
@@ -443,7 +465,12 @@ claim: status = planning only, no development now | src: user 2026-12-20 | conf:
 num: top-100 grossing: multiplayer 37 titles ~41% rev; collect+raise 22 ~20%; daily puzzle 15 ~18% | src: earlier research 2026-12-08 (Sensor Tower lists) | conf: med
 claim: viral drivers = 1-tap shareable result, same daily puzzle, 15s peak, funny failure, instant play | src: earlier research 2026-12-12 | conf: med
 claim: pay stance = free now; later buy-once / cosmetics only / visible gift; never gacha, power, stamina, ads; money decision = user card | src: earlier pay research 2026-12-12 + user 2026-12-20 | conf: med</pre>
-</section>
+</details></section>
 </div>
+<script>
+// 目次や #リンクで飛んだら、その節を開く
+function openHash(){var h=location.hash.slice(1);if(!h)return;var el=document.getElementById(h);if(!el)return;var d=el.closest('details')||el.querySelector('details');if(d)d.open=true;el.scrollIntoView();}
+addEventListener('hashchange',openHash);openHash();
+</script>
 </body>
 </html>
