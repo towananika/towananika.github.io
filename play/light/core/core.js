@@ -60,7 +60,7 @@
       v: 2, t: 0, def: f, foeId: f.id, team, foes: [], wave: 0, cost: P.cost0,
       chain: [], whiteT: 0, slamNext: 0, gatherNext: -1,
       st: { ex: 0, white: 0, broke: 0, slams: 0, slamOK: 0, gathers: 0 },
-      ev: [], over: null, seed: (seed >>> 0) || 1, r: null, fx: []
+      ev: [], over: null, seed: (seed >>> 0) || 1, r: null, fx: [], pops: []
     };
     nextWave(b);
     return b;
@@ -85,15 +85,18 @@
   }
   function boss(b) { return b.foes.find((e) => e.kind === 'boss' && e.hp > 0) || null; }
   function nearestFoe(b, x, y) { let best = null, bd = 1e9; for (const e of foesAlive(b)) { const d = d2(e, x, y); if (d < bd) { bd = d; best = e; } } return best; }
-  function hurtFoe(b, e, n) {
+  // 見せ方のため（画面だけが使う。数字・光）：大きな一撃は b.pops、ふだんの攻めは e.got にためる
+  function hurtFoe(b, e, n, big) {
     if (!e || e.hp <= 0 || n <= 0) return;
+    n = Math.min(n, e.hp);
     e.hp = Math.max(0, e.hp - n);
+    if (big) { b.pops.push({ x: e.x, y: e.y, n, big, t: b.t, foe: true }); if (b.pops.length > 30) b.pops.shift(); } else e.got = (e.got || 0) + n;
     if (e.hp <= 0) { say(b, 'calm', { kind: e.kind }); if (e.kind === 'boss' && !b.over) { b.over = 'win'; say(b, 'win'); } }
   }
   function hurtAlly(b, a, n) {
     if (!a || a.hp <= 0 || n <= 0) return;
     if (a.guard > 0) n *= 0.15;
-    a.hp = Math.max(0, a.hp - n); a.flash = 0.2;
+    a.hp = Math.max(0, a.hp - n); a.flash = 0.2; a.got = (a.got || 0) + n;
     if (a.hp <= 0) say(b, 'down', { id: a.id });
     if (!alive(b).length && !b.over) { b.over = 'lose'; say(b, 'lose'); }
   }
@@ -108,12 +111,12 @@
     if (a.id === 'rina' || a.id === 'mio') {
       tgt = nearestFoe(b, x, y); if (!tgt) { b.cost += k.cost; b.st.ex--; return { ok: false }; }
       x = tgt.x; y = tgt.y;
-      hurtFoe(b, tgt, (a.id === 'rina' ? P.rinaHit : P.mioHit) * mul);
+      hurtFoe(b, tgt, (a.id === 'rina' ? P.rinaHit : P.mioHit) * mul, a.id);
       if (a.id === 'rina') { a.x = Math.max(a.x, tgt.x - 4); }
     } else if (a.id === 'haru') {
-      for (const e of foesAlive(b)) if (d2(e, x, y) <= k.r) hurtFoe(b, e, P.haruHit * mul);
+      for (const e of foesAlive(b)) if (d2(e, x, y) <= k.r) hurtFoe(b, e, P.haruHit * mul, a.id);
     } else if (a.id === 'coco') {
-      for (const e of foesAlive(b)) if (d2(e, x, y) <= k.r) { hurtFoe(b, e, P.cocoHit * mul); e.stun = Math.max(e.stun, P.stunT); if (e.wind && e.wind.k === 'slam') { e.wind = null; b.st.slamOK++; say(b, 'stopSlam'); } }
+      for (const e of foesAlive(b)) if (d2(e, x, y) <= k.r) { hurtFoe(b, e, P.cocoHit * mul, a.id); e.stun = Math.max(e.stun, P.stunT); if (e.wind && e.wind.k === 'slam') { e.wind = null; b.st.slamOK++; say(b, 'stopSlam'); } }
     } else if (a.id === 'yuna') {
       for (const m of alive(b)) if (d2(m, x, y) <= k.r) m.guard = P.guardT;
     } else if (a.id === 'sora') {
@@ -131,8 +134,8 @@
   function white(b) {
     b.whiteT = P.whiteT; b.st.white++;
     const bo = boss(b);
-    if (bo && bo.wind && bo.wind.k === 'gather') { bo.wind = null; b.st.broke++; hurtFoe(b, bo, P.breakHit); say(b, 'break'); }
-    else { for (const e of foesAlive(b)) hurtFoe(b, e, P.whiteHit); say(b, 'white'); }
+    if (bo && bo.wind && bo.wind.k === 'gather') { bo.wind = null; b.st.broke++; hurtFoe(b, bo, P.breakHit, 'white'); say(b, 'break'); }
+    else { for (const e of foesAlive(b)) hurtFoe(b, e, P.whiteHit, 'white'); say(b, 'white'); }
   }
   function chainState(b) { return b.chain.filter((q) => b.t - q.t <= P.chainT).map((q) => q.c); }
 
@@ -149,9 +152,9 @@
       if (a.flash > 0) a.flash -= dt;
       let tg = null, bd = 1e9;
       for (const e of fa) { const d = Math.abs(e.x - a.x); if (d < bd) { bd = d; tg = e; } }
-      if (!tg) { a.x += P.allySpeed * dt; continue; }
-      if (tg.x - a.x > a.range) a.x += P.allySpeed * dt;
-      else hurtFoe(b, tg, a.dps * dt * (b.whiteT > 0 ? P.whiteMul : 1));
+      if (!tg) { a.x += P.allySpeed * dt; a.mv = true; a.tg = null; continue; }
+      if (tg.x - a.x > a.range) { a.x += P.allySpeed * dt; a.mv = true; a.tg = null; }
+      else { a.mv = false; a.tg = tg; hurtFoe(b, tg, a.dps * dt * (b.whiteT > 0 ? P.whiteMul : 1)); }
     }
     if (b.over) return;
     // 相手
@@ -162,8 +165,8 @@
       let tg = null, bd = 1e9;
       for (const a of alive(b)) { const d = d2(a, e.x, e.y); if (d < bd) { bd = d; tg = a; } }
       if (!tg) break;
-      if (bd > e.range) { e.x -= e.speed * dt; e.y += Math.sign(tg.y - e.y) * Math.min(Math.abs(tg.y - e.y), e.speed * 0.4 * dt); }
-      else hurtAlly(b, tg, e.dps * dt);
+      if (bd > e.range) { e.x -= e.speed * dt; e.y += Math.sign(tg.y - e.y) * Math.min(Math.abs(tg.y - e.y), e.speed * 0.4 * dt); e.tg = null; }
+      else { e.tg = tg; hurtAlly(b, tg, e.dps * dt); }
       if (b.over) return;
     }
     // ボスの大技（予告）：強打＝地面の円、ためる＝⏳
