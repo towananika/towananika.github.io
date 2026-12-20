@@ -21,18 +21,36 @@
     if (!art || u.kind !== 'read') return;
     const qs = pickQs(A, u); if (!qs.length) return;
     const { t, esc } = A;
+    const K = 'ABCDEFGH';
     const html = qs.map((it, n) => {
       const j = A.jaC(it), q = j ? j[0] : it.q, a = j ? j[1] : it.a, bad = j ? j[2] : it.bad, why = j ? j[3] : it.why;
       const opts = A.shuffle([a].concat(bad || []));
-      return `<div class="warmq" data-n="${n}"><p>${esc(q)}</p><div class="preo">${opts.map(o => `<button type="button" class="warmb" data-ok="${o === a ? 1 : 0}">${esc(o)}</button>`).join('')}</div>
-        <p class="warmr" hidden>${t('正しい答え：')}<b>${esc(a)}</b>${why ? '<br>' + esc(why) : ''}</p></div>`;
+      return `<div class="warmq" data-n="${n}"><p class="warmqq"><span class="warmno">${qs.length > 1 ? `${n + 1}/${qs.length}` : 'Q'}</span>${esc(q)}</p>
+        <div class="warmo">${opts.map((o, i) => `<button type="button" class="warmb" data-ok="${o === a ? 1 : 0}"><span class="warmk" aria-hidden="true">${K[i]}</span><span class="warmt">${esc(o)}</span></button>`).join('')}</div>
+        <div class="warmr" hidden role="status"><p class="warmv"></p>${why ? `<p class="warmy">${esc(why)}</p>` : ''}</div></div>`;
     }).join('');
-    art.insertAdjacentHTML('afterbegin', `<section class="prebox warmbox"><h3>🧠 ${t('前の講を思い出す')} <span class="small">${t('点にならない')}</span></h3>
-      <p class="small">${t('読む前に、前の講の問いを思い出してみよう。思い出すほど、長く覚えていられます。')}</p>${html}</section>`);
-    art.querySelectorAll('.warmq').forEach(w => w.querySelectorAll('.warmb').forEach(b => b.onclick = () => {
-      w.querySelectorAll('.warmb').forEach(x => { x.disabled = true; if (x.dataset.ok === '1') x.classList.add('ok'); });
-      if (b.dataset.ok !== '1') b.classList.add('ng');
-      const r = w.querySelector('.warmr'); r.hidden = false; r.insertAdjacentText('afterbegin', b.dataset.ok === '1' ? '✓ ' : '✗ ');   // 正しい答えと「なぜ」はどちらでも出す
+    // 2026-12-20 ひびき「講座前のミニテストのUIを改善してほしい」：本文と見分けがつく面・問いの番号・A〜D の印・答えたあとの ✓✗ と解説の囲み
+    art.insertAdjacentHTML('afterbegin', `<section class="warmbox" aria-label="${t('前の講を思い出す')}"><div class="warmh"><h3>🧠 ${t('前の講を思い出す')}</h3><span class="warmtag">${t('点にならない')}</span></div>
+      <p class="warmlead">${t('読む前に、前の講の問いを思い出してみよう。思い出すほど、長く覚えていられます。')}</p>${html}<p class="warmend" hidden></p></section>`);
+    const box = art.querySelector('.warmbox');
+    box.querySelectorAll('.warmq').forEach(w => w.querySelectorAll('.warmb').forEach(b => b.onclick = () => {
+      const good = b.dataset.ok === '1';
+      w.classList.add('done');
+      w.querySelectorAll('.warmb').forEach(x => {
+        x.disabled = true;
+        if (x.dataset.ok === '1') { x.classList.add('ok'); x.querySelector('.warmk').textContent = '✓'; }
+        else if (x === b) { x.classList.add('ng'); x.querySelector('.warmk').textContent = '✗'; }
+      });
+      // 正しい答えと「なぜ」はどちらでも出す
+      const r = w.querySelector('.warmr'), v = r.querySelector('.warmv');
+      r.classList.add(good ? 'ok' : 'ng');
+      v.innerHTML = good ? `✓ <b>${t('思い出せた！')}</b>` : `✗ <b>${t('おしい。正しい答えは ✓ の選択肢です。')}</b>`;   // 答えは緑の選択肢に出ているので、くり返さない
+      r.hidden = false;
+      const all = [...box.querySelectorAll('.warmq')], dn = all.filter(x => x.classList.contains('done'));
+      if (dn.length === all.length) {
+        const e = box.querySelector('.warmend'), g = box.querySelectorAll('.warmb.ng').length;
+        e.textContent = t('{0}問中 {1}問 思い出せました。では、本文を読もう ↓', all.length, all.length - g); e.hidden = false;
+      }
     }));
   }
   window.TW_WARM = { box, pickQs };

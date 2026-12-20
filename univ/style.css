@@ -2784,15 +2784,36 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .trtake .trx { border: 0; background: none; font-size: 20px; line-height: 1; padding: 0 4px; cursor: pointer; color: inherit; }
 .trtake .trb { display: flex; gap: 8px; flex-wrap: wrap; }
 .trtake .trb .go { margin: 0; flex: 1 1 0; width: auto; min-width: 0; display: inline-flex; justify-content: center; padding: 8px 16px; border-radius: 999px; text-decoration: none; font-size: 15px; }
-/* 前の講を思い出す（2026-12-17、js/warm.js） */
-.psg-text .warmbox { border-left: 4px solid var(--sea); }
-.psg-text .warmq { margin: 10px 0 0; }
-.psg-text .warmb { text-align: left; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; }
+/* 前の講を思い出す（2026-12-17、js/warm.js）。2026-12-20 ひびき「講座前のミニテストのUIを改善してほしい」：
+   本文と見分けがつく うすい面（--tint）＋ 問いごとの白いカード、問いの番号、A〜D の印、答えたら ✓✗ と解説の囲み。本文より少し小さい字（16px）で場所をとりすぎない */
+.psg-text .warmbox { background: var(--tint, var(--sea-soft)); border-radius: 12px; padding: 14px 14px 12px; margin: 0 0 22px; font-size: 16px; line-height: 1.6; }
+.psg-text .warmh { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; }
+.psg-text .warmh h3 { margin: 0; font-size: 16px; color: var(--sea); }
+.psg-text .warmtag { font-size: 12px; line-height: 1; padding: 4px 8px; border-radius: 99px; background: var(--card); color: var(--muted); border: 1px solid var(--line); }
+.psg-text .warmlead { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+.psg-text .warmq { margin: 12px 0 0; background: var(--card); border-radius: 10px; padding: 12px; box-shadow: var(--shadow); }
+.psg-text .warmqq { margin: 0 0 10px; font-weight: 700; display: flex; gap: 8px; align-items: baseline; }
+.psg-text .warmno { flex: none; font-size: 12px; font-weight: 700; color: var(--sea); background: var(--sea-soft); border-radius: 6px; padding: 2px 6px; font-variant-numeric: tabular-nums; }
+.psg-text .warmo { display: flex; flex-direction: column; gap: 8px; }
+.psg-text .warmb { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--line-strong, var(--line)); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; cursor: pointer; transition: border-color .15s, background .15s, opacity .15s; }
+.psg-text .warmb:not(:disabled):hover { border-color: var(--sea); background: var(--sea-soft); }
+.psg-text .warmb:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+.psg-text .warmk { flex: none; width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line-strong, var(--line)); font-size: 12px; font-weight: 700; color: var(--muted); display: grid; place-items: center; }
+.psg-text .warmt { overflow-wrap: anywhere; }
 .psg-text .warmb:disabled { cursor: default; }
-.psg-text .warmb.ok { border-color: var(--ok); background: var(--ok-soft); font-weight: 700; }
+.psg-text .warmq.done .warmb:not(.ok):not(.ng) { opacity: .55; }
+.psg-text .warmb.ok { border-color: var(--ok); background: var(--ok-soft); font-weight: 700; opacity: 1; }
+.psg-text .warmb.ok .warmk { background: var(--ok); border-color: var(--ok); color: var(--card); }
 .psg-text .warmb.ng { border-color: var(--ng); background: var(--ng-soft); }
-.psg-text .warmr { margin: 10px 0 4px; line-height: 1.6; }
-.psg-text .warmq + .warmq { border-top: 1px solid var(--line); padding-top: 10px; }
+.psg-text .warmb.ng .warmk { background: var(--ng); border-color: var(--ng); color: var(--card); }
+.psg-text .warmr { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; border-left: 4px solid var(--sea); background: var(--sea-soft); font-size: 15px; line-height: 1.6; }
+.psg-text .warmr.ok { border-left-color: var(--ok); }
+.psg-text .warmr.ng { border-left-color: var(--ng); }
+.psg-text .warmr p { margin: 0; }
+.psg-text .warmr.ok .warmv { color: var(--ok); }
+.psg-text .warmr.ng .warmv { color: var(--ng); }
+.psg-text .warmr .warmy { margin-top: 4px; color: var(--ink); }
+.psg-text .warmend { margin: 12px 2px 0; font-size: 14px; font-weight: 700; color: var(--sea); }
 /* 解き直し（2026-12-17、js/retry.js）：まちがえた問いの解説・待つ画面 */
 .rtl { text-align: left; margin: 8px 0 12px; }
 .rtl ul { margin: 0; padding-left: 1.2em; }
