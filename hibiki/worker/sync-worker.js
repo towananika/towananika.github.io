@@ -15,6 +15,7 @@
 // 光さがし: /hikari/sync /hikari/wipe（トライアスロンのログインの人ごと。くわしくは hikari.js、2026-11-16）
 // あそび場 CITY の町: /city/get /city/put（ログインなし、合言葉ごと。play-city.js、2026-12-13）
 // とわな大学の学習記録: /towana/get /towana/put /towana/wipe（ログインの人ごと。くわしくは towana.js、2026-12-11）
+//   続けて使う人の数: /towana/stats（オーナーだけ。名前・メールなしの人数だけ。towana-stats.js、2026-12-20）
 // AI用の確認番号: /ai/issue /ai/read /ai/status /ai/revoke /ai/unlink /ai/forget（くわしくは ai-code.js、2026-11-13）
 //   GET /ai/read?code=1234&ai=名前 は URL を開くだけの AI 用（2026-11-17）
 // YUYU 管理資料: /yuyu/doc /yuyu/put /yuyu/mark（ログイン＋オーナーだけ。くわしくは yuyu.js、2026-11-30）
@@ -31,6 +32,7 @@ import { DurableObject } from "cloudflare:workers";
 import { aiHandle, isOwnerToken, tokenClaims, OWNER } from "./ai-code.js";
 import { hikariHandle } from "./hikari.js";
 import { towanaHandle, TOWANA_MAX } from "./towana.js";
+import { towanaSeen, towanaStats } from "./towana-stats.js";
 import { cityHandle, CITY_MAX, CITY_ID } from "./play-city.js";
 import { hiyokoHandle, hiyokoRank, HIYOKO_OWNER_EMAILS } from "./hiyoko.js";
 import { yuyuHandle } from "./yuyu.js";
@@ -191,7 +193,7 @@ async function hikari(action, request, env, origin) {
 
 // とわな大学の学習記録。ログインした人の uid ごとの箱にだけ読み書きする（ほかの人の箱は開けない）
 async function towana(action, request, env, origin) {
-  if (!["get", "put", "wipe"].includes(action)) return json({ error: "bad" }, 400, origin);
+  if (!["get", "put", "wipe", "stats"].includes(action)) return json({ error: "bad" }, 400, origin);
   if (!ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
   const guard = env.BOX.get(env.BOX.idFromName("guard"));
   const who = await sha(request.headers.get("CF-Connecting-IP") || "none");
@@ -201,7 +203,16 @@ async function towana(action, request, env, origin) {
   const text = await request.text();
   if (text.length > TOWANA_MAX + 4096) return json({ error: "too_big" }, 413, origin);
   let b = {}; try { b = text ? JSON.parse(text) : {}; } catch (e) { return json({ error: "bad_json" }, 400, origin); }
+  const stats = env.BOX.get(env.BOX.idFromName("towana-stats"));
+  if (action === "stats") {
+    if (claims.sub !== OWNER.uid || claims.email_verified !== true) return json({ error: "forbidden" }, 403, origin);
+    const res = json(await stats.towanaStats(await learner(OWNER.uid)), 200, origin);
+    res.headers.set("Cache-Control", "no-store");
+    return res;
+  }
   const out = await env.BOX.get(env.BOX.idFromName("towana:" + claims.sub)).towana(action, b || {});
+  // 記録を置けたら「この日に来た」とだけ数える（失敗しても学習の保存には関係しない）
+  if (action === "put" && out.ok) { try { await stats.towanaSeen(await learner(claims.sub)); } catch (e) {} }
   const res = json(out, out.error === "too_big" ? 413 : out.error ? 400 : 200, origin);
   res.headers.set("Cache-Control", "no-store");
   return res;
@@ -326,6 +337,10 @@ export class SyncBox extends DurableObject {
   // "towana:<uid>" の箱だけが使う
   async towana(action, input) { return towanaHandle(this.ctx.storage, action, input); }
 
+  // "towana-stats" の箱だけが使う（人数だけ。towana-stats.js）
+  async towanaSeen(hash) { return towanaSeen(this.ctx.storage, hash); }
+  async towanaStats(ownerHash) { return towanaStats(this.ctx.storage, ownerHash); }
+
   // "hikari:<uid>" の箱だけが使う
   async hikari(action, input) { return hikariHandle(this.ctx.storage, action, input); }
 
@@ -376,6 +391,12 @@ export class SyncBox extends DurableObject {
     await this.ctx.storage.put("keys", keys);
     return { keys };
   }
+}
+
+// 続けて使う人の数え方の鍵（uid を塩つきで SHA-256、先頭16字。元の uid には戻せない）
+async function learner(uid) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("genrai-learner:" + uid));
+  return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 16);
 }
 
 async function sha(s) {
