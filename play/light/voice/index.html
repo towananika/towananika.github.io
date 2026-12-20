@@ -47,6 +47,13 @@ td .play{width:32px;height:32px;font-size:12px;background:#4a5099}
 .tag{display:inline-block;font-size:12px;border-radius:99px;padding:0 7px;background:var(--tile);border:1px solid var(--line);color:var(--sub);margin-left:4px}
 ol,ul{padding-left:1.3em}
 pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+details.old{border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:24px 0;background:#141731}
+details.old>summary{cursor:pointer;list-style:none}
+details.old>summary::-webkit-details-marker{display:none}
+details.old>summary h2{margin:10px 0;font-size:18px}
+details.old>summary h2::after{content:" ＋";color:var(--sub)}
+details.old[open]>summary h2::after{content:" －"}
+.kc{margin:10px 0}.kc h3{margin:6px 0;font-size:16px}
 </style>
 </head>
 <body>
@@ -64,6 +71,14 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
 <tr><th></th><th>声</th><th>しくみ</th><th>高さ</th><th>抑揚</th><th>息</th><th>聞きとり</th><th>えらんだキャラ</th><th>使ってよい条件</th><th>クレジット</th></tr>
 </table></div>
 <p class="small">高さ＝声の高さのまん中（Hz）。抑揚＝高い音と低い音の幅（Hz。大きいほど表情が大きい）。息＝声のうち息やざらつきの多さの目安。聞きとり＝音声認識（Whisper）で文字に戻して、もとのセリフとどれだけ合ったか（読みで比べた）。</p>
+
+<details id="kokoro" class="old"><summary><h2>前の版（Kokoro の18声）</h2></summary>
+<p class="small">はじめに作った版。Kokoro（Apache 2.0）の日本語の女性の声4つ（A・B・C・D）から、2つずつまぜた声と、高さを2半音上げ下げした声で18声。本人「声の作り方はちょっと違うな」で、上のキャラ向けの声に作りなおした。くらべられるように残しておく。</p>
+<div id="kchars"></div>
+<div class="scroll"><table id="kall">
+<tr><th></th><th>声</th><th>作り方</th><th>高さ</th><th>抑揚</th><th>息</th><th>聞きとり</th></tr>
+</table></div>
+</details>
 
 <h2>えらび方</h2>
 <ol>
@@ -85,7 +100,7 @@ pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:1
 <li><b>AivisSpeech</b>（Aivis Project。ソフトはクレジット不要・商用可）。声のモデルは AivisHub から、使ってよい条件が <b>ACML 1.0</b>（だれでも商用・非商用で使える。クレジットは任意。話者の「本人・公式」だと誤解させる使い方などは禁止）か <b>CC0</b>（自由）のものだけ。作者がクレジットをお願いしている声は、その表記を表に書いた。</li>
 <li><b>VOICEVOX</b>（ソフトは商用・非商用可）。声はキャラごとに規約があり、表にある13声は「VOICEVOX:キャラ名」と書けば商用・非商用で使える声だけ（ゲームを除く声・商用に事前の確認がいる声は入れていない）。VOICEVOX の声は有名なキャラの声なので、聞く人がそのキャラを思い出すことがある。</li>
 <li>どちらの声も、声を当てた人が使ってよいと決めて出している。実在の人に「似せて」作ってはいない。本番で使うときは、えらんだ声の規約をもう一度読む。</li>
-<li>第1版の声（Kokoro）は「声の作り方はちょっと違う」とのことでやめた。</li>
+<li>第1版の声（Kokoro）は「声の作り方はちょっと違う」とのことで作りなおした。<a href="#kokoro">前の版</a>はたたんで残してある（音は <code>audio/kokoro/</code>）。</li>
 <li>測り方：高さは librosa の pyin、聞きとりは faster-whisper small（MIT）。</li>
 <li>セリフは現実の人らしく（口ぐせ・決めゼリフなし）。AI の声だと書いて出す。</li>
 </ul>
@@ -150,6 +165,23 @@ for(const v of VOICES){
   tr.append(el('td',null,v.name+(v.style==='ノーマル'||v.style==='標準'?'':'（'+v.style+'）')),el('td',null,v.eng),el('td',null,v.f0+'Hz'),el('td',null,String(v.rng)),el('td',null,v.br+'%'),el('td',null,v.cl+'%'));
   tr.append(el('td',null,(used[v.id]||[]).join('、')),el('td',null,v.lic),el('td',null,v.cr));tb.append(tr);
 }
+
+/* 前の版（Kokoro） */
+const KVOICES=[{"id": "v01", "lab": "A", "kind": "もとの声", "src": "jf_alpha", "f0": 284, "rng": 120, "br": 19, "cl": 100}, {"id": "v02", "lab": "B", "kind": "もとの声", "src": "jf_gongitsune", "f0": 243, "rng": 111, "br": 30, "cl": 98}, {"id": "v03", "lab": "C", "kind": "もとの声", "src": "jf_nezumi", "f0": 252, "rng": 82, "br": 37, "cl": 100}, {"id": "v04", "lab": "D", "kind": "もとの声", "src": "jf_tebukuro", "f0": 347, "rng": 154, "br": 35, "cl": 100}, {"id": "v05", "lab": "A+B", "kind": "2つの声をまぜた", "src": "jf_alpha+jf_gongitsune", "f0": 252, "rng": 113, "br": 26, "cl": 100}, {"id": "v06", "lab": "A+C", "kind": "2つの声をまぜた", "src": "jf_alpha+jf_nezumi", "f0": 250, "rng": 105, "br": 30, "cl": 100}, {"id": "v07", "lab": "A+D", "kind": "2つの声をまぜた", "src": "jf_alpha+jf_tebukuro", "f0": 303, "rng": 132, "br": 30, "cl": 100}, {"id": "v08", "lab": "B+C", "kind": "2つの声をまぜた", "src": "jf_gongitsune+jf_nezumi", "f0": 248, "rng": 99, "br": 32, "cl": 100}, {"id": "v09", "lab": "B+D", "kind": "2つの声をまぜた", "src": "jf_gongitsune+jf_tebukuro", "f0": 297, "rng": 137, "br": 32, "cl": 100}, {"id": "v10", "lab": "C+D", "kind": "2つの声をまぜた", "src": "jf_nezumi+jf_tebukuro", "f0": 302, "rng": 124, "br": 38, "cl": 100}, {"id": "v11", "lab": "A↓", "kind": "高さを2半音下げた", "src": "jf_alpha@-2", "f0": 253, "rng": 106, "br": 14, "cl": 100}, {"id": "v12", "lab": "A↑", "kind": "高さを2半音上げた", "src": "jf_alpha@+2", "f0": 317, "rng": 135, "br": 18, "cl": 95}, {"id": "v13", "lab": "B↓", "kind": "高さを2半音下げた", "src": "jf_gongitsune@-2", "f0": 214, "rng": 99, "br": 26, "cl": 100}, {"id": "v14", "lab": "B↑", "kind": "高さを2半音上げた", "src": "jf_gongitsune@+2", "f0": 269, "rng": 126, "br": 25, "cl": 100}, {"id": "v15", "lab": "C↓", "kind": "高さを2半音下げた", "src": "jf_nezumi@-2", "f0": 224, "rng": 71, "br": 32, "cl": 95}, {"id": "v16", "lab": "C↑", "kind": "高さを2半音上げた", "src": "jf_nezumi@+2", "f0": 284, "rng": 87, "br": 33, "cl": 100}, {"id": "v17", "lab": "D↓", "kind": "高さを2半音下げた", "src": "jf_tebukuro@-2", "f0": 313, "rng": 139, "br": 26, "cl": 97}, {"id": "v18", "lab": "D↑", "kind": "高さを2半音上げた", "src": "jf_tebukuro@+2", "f0": 390, "rng": 174, "br": 41, "cl": 97}];
+const KCHARS={"rina": {"speed": [1.1, 1.1, 0.95], "lines": ["え、もう始まってる？ ごめん、走ってきた。", "さっきのは言いすぎた。……ごめん。", "大丈夫。ロープはわたしが持ってるから、手をのばして。"], "voices": [{"id": "v02", "cl": 98}, {"id": "v08", "cl": 99}, {"id": "v03", "cl": 99}]}, "haru": {"speed": [0.9, 0.88, 0.92], "lines": ["うん……いいと思う。みんながそれでいいなら。", "あのね。ほんとは、ちょっとだけ怖かった。", "待って。わたしも、言いたいことがある。"], "voices": [{"id": "v10", "cl": 99}, {"id": "v09", "cl": 99}, {"id": "v07", "cl": 97}]}, "yuna": {"speed": [0.95, 0.95, 0.92], "lines": ["おはようございます。今日の集合は、川の北側でしたよね。", "家のことは、わたしが自分で話します。みんなは悪くないから。", "お父さま。わたしは、この計画には反対です。"], "voices": [{"id": "v11", "cl": 96}, {"id": "v06", "cl": 99}, {"id": "v05", "cl": 99}]}};
+(function(){
+  const KV=Object.fromEntries(KVOICES.map(v=>[v.id,v]));
+  const box=document.getElementById('kchars');
+  for(const [c,d] of Object.entries(KCHARS)){
+    const inf=INFO[c];const w=el('div','kc');w.append(el('h3',null,inf.name));
+    d.voices.forEach((x,k)=>{const v=KV[x.id];w.append(el('p','why',(k?'候補'+(k+1):'おすすめ')+'：声 '+v.lab+'（'+v.kind+'）'));
+      d.lines.forEach((t,j)=>{const r=el('div','line');r.append(pbtn(`audio/kokoro/${c}-${k+1}-${j+1}.mp3`,inf.name+' 前の版'),el('span',null,'「'+t+'」'));w.append(r)})});
+    box.append(w);
+  }
+  const tb=document.getElementById('kall');
+  for(const v of KVOICES){const tr=el('tr');const td=el('td');td.append(pbtn(`audio/kokoro/${v.id}.mp3`,'前の版 声 '+v.lab));
+    tr.append(td,el('td',null,'声 '+v.lab),el('td',null,v.kind),el('td',null,v.f0+'Hz'),el('td',null,String(v.rng)),el('td',null,v.br+'%'),el('td',null,v.cl+'%'));tb.append(tr)}
+})();
 </script>
 </body>
 </html>
