@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>글자수 세기 · 文字数カウンター · Character Counter | 間合い</title>
+<meta name="description" content="자기소개서·레포트 글자수 세기. 공백 포함/제외, 한글 2byte·UTF-8 바이트, 원고지 매수, 목표 글자수. 글은 어디에도 보내지 않습니다. 文字数カウンター（空白込み・除き、バイト数、原稿用紙）。">
+<link rel="canonical" href="https://towananika.github.io/tool/count/">
+<meta property="og:site_name" content="間合い / Maai">
+<meta property="og:title" content="글자수 세기 · 文字数カウンター · Character Counter">
+<meta property="og:url" content="https://towananika.github.io/tool/count/">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<!-- 中身は Gemini（Canvas）が作り、Claude が確かめて手直し（2026-12-21） -->
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --line:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --sea:#5b7d8a; --danger:#b84a39; --success:#4d7c5f; --radius:12px; --radius-sm:8px; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --line:#38332a; --text:#e8e2d6; --muted:#9a917f; --wood:#c19a70; --sea:#8fb0bd; --danger:#e06c5c; --success:#79b08e; } }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,"Segoe UI","Noto Sans JP","Noto Sans KR",sans-serif; background:var(--bg); color:var(--text); line-height:1.6; -webkit-font-smoothing:antialiased; padding:16px; display:flex; justify-content:center; min-height:100vh; }
+  .container { width:100%; max-width:640px; display:flex; flex-direction:column; gap:16px; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .topbar a { color:var(--muted); text-decoration:none; font-size:14px; }
+  header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding-bottom:4px; }
+  .title-group h1 { font-size:1.4rem; font-weight:700; letter-spacing:-0.01em; }
+  .privacy-note { font-size:0.8rem; color:var(--muted); margin-top:2px; }
+  .lang-switcher { display:flex; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); padding:2px; flex-shrink:0; }
+  .lang-btn { background:transparent; border:none; color:var(--muted); font-family:inherit; font-size:0.75rem; font-weight:600; padding:5px 8px; border-radius:6px; cursor:pointer; transition:all .15s ease; }
+  .lang-btn.active { background:var(--wood); color:#fff; }
+  @media (prefers-color-scheme: dark) { .lang-btn.active, .btn-primary { color:#1c1a16; } }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px; }
+  .goal-header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+  .goal-controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .goal-controls label { font-size:0.85rem; font-weight:600; color:var(--muted); }
+  .goal-input { width:90px; padding:6px 10px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--bg); color:var(--text); font-family:inherit; font-size:0.95rem; font-weight:600; text-align:right; }
+  .goal-input:focus { outline:2px solid var(--sea); outline-offset:1px; }
+  .goal-select { padding:6px 8px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--bg); color:var(--text); font-family:inherit; font-size:0.82rem; }
+  .goal-status { font-size:0.88rem; font-weight:700; color:var(--sea); font-variant-numeric:tabular-nums; }
+  .goal-status.over { color:var(--danger); } .goal-status.done { color:var(--success); }
+  .progress-track { width:100%; height:8px; background:var(--bg); border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+  .progress-fill { height:100%; width:0%; background:var(--sea); border-radius:999px; transition:width .2s ease, background-color .2s ease; }
+  .progress-fill.done { background:var(--success); } .progress-fill.over { background:var(--danger); }
+  .editor-wrapper { display:flex; flex-direction:column; gap:10px; }
+  textarea { width:100%; min-height:240px; resize:vertical; padding:14px; border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); color:var(--text); font-family:inherit; font-size:1rem; line-height:1.7; }
+  textarea:focus { outline:2px solid var(--wood); outline-offset:1px; }
+  textarea::placeholder { color:var(--muted); opacity:.8; }
+  .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
+  .checkbox-label { display:inline-flex; align-items:center; gap:8px; font-size:0.85rem; color:var(--muted); cursor:pointer; user-select:none; }
+  .checkbox-label input[type="checkbox"] { width:16px; height:16px; accent-color:var(--wood); cursor:pointer; }
+  .actions { display:flex; align-items:center; gap:8px; }
+  .btn { font-family:inherit; font-size:0.85rem; font-weight:600; padding:8px 14px; border-radius:var(--radius-sm); border:1px solid var(--line); background:var(--surface); color:var(--text); cursor:pointer; transition:background-color .15s ease, transform .05s ease; }
+  .btn:active { transform:translateY(1px); }
+  .btn-primary { background:var(--wood); border-color:var(--wood); color:#fff; }
+  .btn-danger { color:var(--danger); }
+  .feedback-msg { font-size:0.8rem; font-weight:600; color:var(--success); min-height:1.2em; text-align:right; }
+  .feedback-msg.error { color:var(--danger); }
+  .stats-grid-main { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  .stat-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 12px; display:flex; flex-direction:column; gap:4px; }
+  .stat-card.highlight { border-color:var(--sea); }
+  .stat-label { font-size:0.78rem; color:var(--muted); font-weight:600; }
+  .stat-value { font-size:1.75rem; font-weight:700; line-height:1.15; color:var(--text); font-variant-numeric:tabular-nums; }
+  .stat-card.highlight .stat-value { color:var(--sea); }
+  .stat-sub { font-size:0.72rem; color:var(--muted); }
+  .stats-grid-sub { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+  @media (min-width:480px) { .stats-grid-sub { grid-template-columns:repeat(4,1fr); } }
+  .stat-card.compact .stat-value { font-size:1.3rem; }
+  .notice-box { font-size:0.82rem; color:var(--muted); border-left:3px solid var(--wood); padding:8px 12px; background:var(--surface); border-radius:0 var(--radius-sm) var(--radius-sm) 0; }
+  .faq-section { display:flex; flex-direction:column; gap:8px; margin-top:4px; }
+  .faq-title { font-size:0.9rem; font-weight:700; color:var(--text); }
+  details { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-sm); padding:10px 12px; }
+  summary { font-size:0.85rem; font-weight:600; cursor:pointer; color:var(--text); list-style:none; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  summary::-webkit-details-marker { display:none; }
+  summary::after { content:"+"; font-size:1rem; color:var(--muted); font-weight:400; }
+  details[open] summary::after { content:"−"; }
+  details p { font-size:0.82rem; color:var(--muted); margin-top:8px; line-height:1.6; }
+  .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; padding:16px; z-index:100; }
+  .modal-backdrop.open { display:flex; }
+  .modal-card { background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:20px; width:100%; max-width:340px; box-shadow:0 12px 30px rgba(0,0,0,.2); }
+  .modal-card p { font-size:0.95rem; margin-bottom:16px; font-weight:600; }
+  .modal-actions { display:flex; justify-content:flex-end; gap:8px; }
+  footer { text-align:center; font-size:0.75rem; color:var(--muted); padding:8px 0 16px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar"><a href="../" id="ui-home">← 間合い</a></div>
+    <header>
+      <div class="title-group">
+        <h1 id="ui-title">글자수 세기</h1>
+        <p class="privacy-note" id="ui-privacy">작성한 글은 이 기기에서만 처리되며 외부로 전송되지 않습니다.</p>
+      </div>
+      <div class="lang-switcher" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="ko">한국어</button>
+        <button type="button" class="lang-btn" data-lang="ja">日本語</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </div>
+    </header>
+
+    <section class="card" aria-label="Goal">
+      <div class="goal-header">
+        <div class="goal-controls">
+          <label for="goal-input" id="ui-goal-label">목표 글자수</label>
+          <input type="number" id="goal-input" class="goal-input" min="0" step="100" value="1000" inputmode="numeric">
+          <select id="goal-mode" class="goal-select" aria-label="Goal mode">
+            <option value="withSpace" id="ui-opt-with-space">공백 포함</option>
+            <option value="noSpace" id="ui-opt-no-space">공백 제외</option>
+          </select>
+        </div>
+        <div class="goal-status" id="goal-status"></div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </section>
+
+    <section class="editor-wrapper">
+      <textarea id="text-input" spellcheck="false" placeholder=""></textarea>
+      <div class="toolbar">
+        <label class="checkbox-label">
+          <input type="checkbox" id="include-newline">
+          <span id="ui-include-newline">줄바꿈을 글자수에 포함</span>
+        </label>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="btn-copy">복사</button>
+          <button type="button" class="btn btn-danger" id="btn-clear">지우기</button>
+        </div>
+      </div>
+      <div class="feedback-msg" id="feedback-msg" aria-live="polite"></div>
+    </section>
+
+    <section class="stats-grid-main">
+      <div class="stat-card highlight"><span class="stat-label" id="ui-label-with-space">공백 포함</span><span class="stat-value" id="stat-with-space">0</span><span class="stat-sub" id="ui-unit-chars-1">자</span></div>
+      <div class="stat-card highlight"><span class="stat-label" id="ui-label-no-space">공백 제외</span><span class="stat-value" id="stat-no-space">0</span><span class="stat-sub" id="ui-unit-chars-2">자</span></div>
+      <div class="stat-card"><span class="stat-label" id="ui-label-euckr">한글 2byte (EUC-KR)</span><span class="stat-value" id="stat-euckr">0</span><span class="stat-sub">byte</span></div>
+      <div class="stat-card"><span class="stat-label" id="ui-label-utf8">UTF-8 (한글 3byte)</span><span class="stat-value" id="stat-utf8">0</span><span class="stat-sub">byte</span></div>
+    </section>
+
+    <section class="stats-grid-sub">
+      <div class="stat-card compact"><span class="stat-label" id="ui-label-words">단어 수</span><span class="stat-value" id="stat-words">0</span></div>
+      <div class="stat-card compact"><span class="stat-label" id="ui-label-lines">줄 수</span><span class="stat-value" id="stat-lines">0</span></div>
+      <div class="stat-card compact"><span class="stat-label" id="ui-label-paragraphs">문단 수</span><span class="stat-value" id="stat-paragraphs">0</span></div>
+      <div class="stat-card compact"><span class="stat-label" id="ui-label-reading">읽는 시간</span><span class="stat-value" id="stat-reading">0</span><span class="stat-sub" id="ui-unit-min">분 예상</span></div>
+    </section>
+
+    <section class="stats-grid-main">
+      <div class="stat-card compact"><span class="stat-label" id="ui-label-genko-200">200자 원고지 (한국식)</span><span class="stat-value" id="stat-genko-200">0.0</span><span class="stat-sub" id="ui-unit-sheets-1">매</span></div>
+      <div class="stat-card compact"><span class="stat-label" id="ui-label-genko-400">400자 원고지 (일본식)</span><span class="stat-value" id="stat-genko-400">0.0</span><span class="stat-sub" id="ui-unit-sheets-2">매</span></div>
+    </section>
+
+    <div class="notice-box" id="ui-byte-notice">바이트 계산 방식은 회사마다 다를 수 있으니 제출처의 기준을 꼭 확인하세요.</div>
+
+    <section class="faq-section">
+      <h2 class="faq-title" id="ui-faq-title">자주 묻는 질문 / 계산 방식</h2>
+      <details><summary id="ui-faq1-q"></summary><p id="ui-faq1-a"></p></details>
+      <details><summary id="ui-faq2-q"></summary><p id="ui-faq2-a"></p></details>
+      <details><summary id="ui-faq3-q"></summary><p id="ui-faq3-a"></p></details>
+    </section>
+
+    <footer><a href="../" id="ui-foot">間合い — 생활 도구</a> · <a href="../pdf/">PDF</a> · <a href="../photo/">📷 ID photo</a></footer>
+  </div>
+
+  <div class="modal-backdrop" id="clear-modal" role="dialog" aria-modal="true" aria-labelledby="modal-msg">
+    <div class="modal-card">
+      <p id="modal-msg"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="modal-cancel"></button>
+        <button type="button" class="btn btn-danger" id="modal-confirm"></button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "maai-count-text";
+  const LANG_KEY = "maai-count-lang";
+
+  const I18N = {
+    ja: {
+      home: "← 間合い", foot: "間合い — 生活の道具",
+      title: "文字数カウンター",
+      privacy: "文章はこの端末の中だけで数え、どこにも送りません。",
+      goalLabel: "目標字数", withSpace: "空白込み", noSpace: "空白除き",
+      placeholder: "ここに文章を入力するか、貼り付けてください",
+      includeNewline: "改行も文字数に入れる",
+      copy: "コピー", clear: "消す", copied: "コピーしました", copyFailed: "コピーできませんでした", cleared: "文章を消しました",
+      chars: "文字", euckr: "ハングル2byte式 (EUC-KR)", utf8: "UTF-8 (ハングル3byte)",
+      words: "単語数", lines: "行数", paragraphs: "段落数", reading: "読む時間", min: "分（目安）",
+      genko200: "200字原稿紙（韓国式）", genko400: "400字詰め原稿用紙", sheets: "枚",
+      remaining: (n) => `あと ${n.toLocaleString()} 字`, exact: "目標ぴったり！", over: (n) => `${n.toLocaleString()} 字オーバー`, noGoal: "目標なし",
+      byteNotice: "バイトの数え方は会社ごとに違うので、提出先の決まりを確かめてください。",
+      faqTitle: "よくある質問・数え方",
+      faq1Q: "ハングル2byte式（EUC-KR）と UTF-8 のちがいは？",
+      faq1A: "韓国の採用サイトの自己紹介書では、ハングル・漢字・かなを2byte、英数字・記号・空白を1byteで数える方式がよく使われます。UTF-8 ではハングル・漢字・かなが3byte、絵文字はふつう4byteです。どちらで数えるかは提出先によって違います。",
+      faq2Q: "絵文字はどう数えますか？",
+      faq2A: "目に見える1文字（書記素）を1文字として数えるので、👨‍👩‍👧‍👦 のような組み合わせ絵文字も1文字です。",
+      faq3Q: "読む時間はどう計算していますか？",
+      faq3A: "日本語・韓国語は1分に約500字、英語は1分に約200語として、だいたいの時間を出しています。",
+      modalMsg: "入力した文章をすべて消しますか？", cancel: "やめる"
+    },
+    ko: {
+      home: "← 間合い", foot: "間合い — 생활 도구",
+      title: "글자수 세기",
+      privacy: "작성한 글은 이 기기에서만 세고, 어디에도 보내지 않습니다.",
+      goalLabel: "목표 글자수", withSpace: "공백 포함", noSpace: "공백 제외",
+      placeholder: "여기에 글을 입력하거나 붙여넣으세요",
+      includeNewline: "줄바꿈도 글자수에 포함",
+      copy: "복사", clear: "지우기", copied: "복사했습니다", copyFailed: "복사하지 못했습니다", cleared: "내용을 지웠습니다",
+      chars: "자", euckr: "한글 2byte (EUC-KR)", utf8: "UTF-8 (한글 3byte)",
+      words: "단어 수", lines: "줄 수", paragraphs: "문단 수", reading: "읽는 시간", min: "분 (예상)",
+      genko200: "200자 원고지 (한국식)", genko400: "400자 원고지 (일본식)", sheets: "매",
+      remaining: (n) => `${n.toLocaleString()}자 남음`, exact: "목표 달성!", over: (n) => `${n.toLocaleString()}자 초과`, noGoal: "목표 없음",
+      byteNotice: "바이트 계산 방식은 회사마다 다를 수 있으니 제출처의 기준을 꼭 확인하세요.",
+      faqTitle: "자주 묻는 질문 / 계산 방식",
+      faq1Q: "한글 2byte(EUC-KR)와 UTF-8의 차이는?",
+      faq1A: "채용 사이트 자기소개서에서는 한글·한자를 2byte, 영문·숫자·기호·공백을 1byte로 세는 방식이 많이 쓰입니다. UTF-8은 한글·한자를 3byte, 이모지를 보통 4byte로 셉니다. 어느 쪽으로 세는지는 제출처마다 다릅니다.",
+      faq2Q: "이모지는 어떻게 세나요?",
+      faq2A: "눈에 보이는 한 글자(자소 클러스터)를 1자로 세므로, 👨‍👩‍👧‍👦 같은 조합 이모지도 1자입니다.",
+      faq3Q: "읽는 시간은 어떻게 계산하나요?",
+      faq3A: "한국어·일본어는 1분에 약 500자, 영어는 1분에 약 200단어를 기준으로 대략의 시간을 냅니다.",
+      modalMsg: "입력한 내용을 모두 지울까요?", cancel: "취소"
+    },
+    en: {
+      home: "← Maai", foot: "Maai — everyday tools",
+      title: "Character Counter",
+      privacy: "Your text is counted on this device and never sent anywhere.",
+      goalLabel: "Goal", withSpace: "With spaces", noSpace: "No spaces",
+      placeholder: "Type or paste your text here",
+      includeNewline: "Count line breaks as characters",
+      copy: "Copy", clear: "Clear", copied: "Copied", copyFailed: "Copy failed", cleared: "Text cleared",
+      chars: "chars", euckr: "Hangul 2-byte (EUC-KR)", utf8: "UTF-8 (Hangul 3-byte)",
+      words: "Words", lines: "Lines", paragraphs: "Paragraphs", reading: "Reading time", min: "min (est.)",
+      genko200: "200-char sheets (KR)", genko400: "400-char sheets (JP)", sheets: "sheets",
+      remaining: (n) => `${n.toLocaleString()} left`, exact: "Goal reached!", over: (n) => `${n.toLocaleString()} over`, noGoal: "No goal",
+      byteNotice: "Byte counting rules differ between companies. Check your submission guidelines.",
+      faqTitle: "FAQ / How it counts",
+      faq1Q: "Hangul 2-byte (EUC-KR) vs UTF-8?",
+      faq1A: "Korean job sites often count Hangul/CJK as 2 bytes and letters, digits, symbols and spaces as 1 byte. UTF-8 counts Hangul/CJK as 3 bytes and most emoji as 4. Which one applies depends on where you submit.",
+      faq2Q: "How are emoji counted?",
+      faq2A: "Each visible character (grapheme cluster) counts as 1, so combined emoji like 👨‍👩‍👧‍👦 count as 1.",
+      faq3Q: "How is reading time estimated?",
+      faq3A: "About 500 characters per minute for Korean/Japanese, or about 200 words per minute for English.",
+      modalMsg: "Clear all text?", cancel: "Cancel"
+    }
+  };
+
+  function detectLanguage() {
+    try { const s = localStorage.getItem(LANG_KEY); if (s && I18N[s]) return s; } catch (e) {}
+    const lang = (navigator.language || "en").toLowerCase();
+    if (lang.startsWith("ko")) return "ko";
+    if (lang.startsWith("ja")) return "ja";
+    return "en";
+  }
+  let currentLang = detectLanguage();
+
+  const $ = (id) => document.getElementById(id);
+  const textInput = $("text-input"), includeNewline = $("include-newline"), goalInput = $("goal-input"), goalMode = $("goal-mode");
+  const goalStatus = $("goal-status"), progressFill = $("progress-fill"), btnCopy = $("btn-copy"), btnClear = $("btn-clear");
+  const feedbackMsg = $("feedback-msg"), clearModal = $("clear-modal"), modalCancel = $("modal-cancel"), modalConfirm = $("modal-confirm");
+
+  const segmenter = typeof Intl !== "undefined" && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+  function countGraphemes(str) {
+    if (!str) return 0;
+    if (segmenter) { let n = 0; for (const _ of segmenter.segment(str)) n++; return n; }
+    return Array.from(str).length;
+  }
+  function getEucKrBytes(str) { let b = 0; for (const ch of str) b += ch.codePointAt(0) <= 0x7f ? 1 : 2; return b; }
+  const textEncoder = new TextEncoder();
+  const getUtf8Bytes = (str) => textEncoder.encode(str).length;
+
+  let feedbackTimer = null;
+  function showFeedback(msg, isError) {
+    feedbackMsg.textContent = msg;
+    feedbackMsg.classList.toggle("error", !!isError);
+    clearTimeout(feedbackTimer);
+    feedbackTimer = setTimeout(() => { feedbackMsg.textContent = ""; }, 2500);
+  }
+
+  const TEXT_IDS = {
+    "ui-home": "home", "ui-foot": "foot", "ui-title": "title", "ui-privacy": "privacy", "ui-goal-label": "goalLabel",
+    "ui-opt-with-space": "withSpace", "ui-opt-no-space": "noSpace", "ui-include-newline": "includeNewline",
+    "btn-copy": "copy", "btn-clear": "clear", "ui-label-with-space": "withSpace", "ui-label-no-space": "noSpace",
+    "ui-unit-chars-1": "chars", "ui-unit-chars-2": "chars", "ui-label-euckr": "euckr", "ui-label-utf8": "utf8",
+    "ui-label-words": "words", "ui-label-lines": "lines", "ui-label-paragraphs": "paragraphs", "ui-label-reading": "reading",
+    "ui-unit-min": "min", "ui-label-genko-200": "genko200", "ui-label-genko-400": "genko400",
+    "ui-unit-sheets-1": "sheets", "ui-unit-sheets-2": "sheets", "ui-byte-notice": "byteNotice", "ui-faq-title": "faqTitle",
+    "ui-faq1-q": "faq1Q", "ui-faq1-a": "faq1A", "ui-faq2-q": "faq2Q", "ui-faq2-a": "faq2A", "ui-faq3-q": "faq3Q", "ui-faq3-a": "faq3A",
+    "modal-msg": "modalMsg", "modal-cancel": "cancel", "modal-confirm": "clear"
+  };
+
+  function applyLanguage(lang, save) {
+    currentLang = lang;
+    document.documentElement.lang = lang;
+    if (save) { try { localStorage.setItem(LANG_KEY, lang); } catch (e) {} }
+    const t = I18N[lang];
+    document.querySelectorAll(".lang-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.lang === lang);
+      b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
+    });
+    for (const id in TEXT_IDS) $(id).textContent = t[TEXT_IDS[id]];
+    textInput.placeholder = t.placeholder;
+    document.title = t.title + " | " + (lang === "en" ? "Maai" : "間合い");
+    updateCounts();
+  }
+
+  function updateCounts() {
+    const normalized = textInput.value.replace(/\r\n?/g, "\n");
+    const targetText = includeNewline.checked ? normalized : normalized.replace(/\n/g, "");
+    const withSpaceCount = countGraphemes(targetText);
+    const noSpaceCount = countGraphemes(normalized.replace(/\s/g, ""));
+    const trimmed = normalized.trim();
+    const wordCount = trimmed ? trimmed.split(/\s+/).length : 0;
+    const lineCount = normalized === "" ? 0 : normalized.split("\n").length;
+    const paragraphCount = trimmed ? normalized.split(/\n+/).filter((p) => p.trim()).length : 0;
+    const readingMinutes = currentLang === "en" ? wordCount / 200 : withSpaceCount / 500;
+    const fmt = (n) => n.toLocaleString();
+
+    $("stat-with-space").textContent = fmt(withSpaceCount);
+    $("stat-no-space").textContent = fmt(noSpaceCount);
+    $("stat-euckr").textContent = fmt(getEucKrBytes(targetText));
+    $("stat-utf8").textContent = fmt(getUtf8Bytes(targetText));
+    $("stat-words").textContent = fmt(wordCount);
+    $("stat-lines").textContent = fmt(lineCount);
+    $("stat-paragraphs").textContent = fmt(paragraphCount);
+    $("stat-reading").textContent = readingMinutes === 0 ? "0" : readingMinutes < 0.1 ? "<0.1" : readingMinutes.toFixed(1);
+    $("stat-genko-200").textContent = (withSpaceCount / 200).toFixed(1);
+    $("stat-genko-400").textContent = (withSpaceCount / 400).toFixed(1);
+
+    const t = I18N[currentLang];
+    const goal = parseInt(goalInput.value, 10) || 0;
+    const current = goalMode.value === "withSpace" ? withSpaceCount : noSpaceCount;
+    progressFill.classList.remove("done", "over");
+    goalStatus.classList.remove("done", "over");
+    if (goal <= 0) { progressFill.style.width = "0%"; goalStatus.textContent = t.noGoal; return; }
+    progressFill.style.width = Math.min((current / goal) * 100, 100) + "%";
+    const diff = goal - current;
+    if (diff > 0) goalStatus.textContent = t.remaining(diff);
+    else if (diff === 0) { goalStatus.textContent = t.exact; progressFill.classList.add("done"); goalStatus.classList.add("done"); }
+    else { goalStatus.textContent = t.over(-diff); progressFill.classList.add("over"); goalStatus.classList.add("over"); }
+  }
+
+  function saveText() { try { localStorage.setItem(STORAGE_KEY, textInput.value); } catch (e) {} }
+  function loadText() { try { const s = localStorage.getItem(STORAGE_KEY); if (s !== null) textInput.value = s; } catch (e) {} }
+
+  async function copyText() {
+    const text = textInput.value, t = I18N[currentLang];
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(text); showFeedback(t.copied); return; } catch (e) {}
+    }
+    try {
+      const temp = document.createElement("textarea");
+      temp.value = text; temp.style.position = "fixed"; temp.style.left = "-9999px";
+      document.body.appendChild(temp); temp.focus(); temp.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(temp);
+      showFeedback(ok ? t.copied : t.copyFailed, !ok);
+    } catch (e) { showFeedback(t.copyFailed, true); }
+  }
+
+  document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => applyLanguage(b.dataset.lang, true)));
+  textInput.addEventListener("input", () => { saveText(); updateCounts(); });
+  includeNewline.addEventListener("change", updateCounts);
+  goalInput.addEventListener("input", updateCounts);
+  goalMode.addEventListener("change", updateCounts);
+  btnCopy.addEventListener("click", copyText);
+  btnClear.addEventListener("click", () => { if (textInput.value) clearModal.classList.add("open"); });
+  modalCancel.addEventListener("click", () => clearModal.classList.remove("open"));
+  modalConfirm.addEventListener("click", () => {
+    textInput.value = ""; saveText(); updateCounts();
+    clearModal.classList.remove("open");
+    showFeedback(I18N[currentLang].cleared);
+    textInput.focus();
+  });
+  clearModal.addEventListener("click", (e) => { if (e.target === clearModal) clearModal.classList.remove("open"); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") clearModal.classList.remove("open"); });
+
+  loadText();
+  applyLanguage(currentLang, false);
+})();
+</script>
+</body>
+</html>

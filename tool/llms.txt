@@ -8,6 +8,7 @@
 - [PDF 道具](https://towananika.github.io/tool/pdf/): PDF の結合・ページの取り出し・画像→PDF。ファイルを送らずブラウザ内で処理（日本語・韓国語・英語）
 - [画像の変換・圧縮](https://towananika.github.io/tool/img/): HEIC→JPG/PNG/WebP、長い辺の縮小、画質。ファイルを送らずブラウザ内で処理（日本語・韓国語・英語）
 - [証明写真メーカー](https://towananika.github.io/tool/photo/): パスポート・ビザ・マイナンバー・履歴書の写真。顔の大きさを規格に自動で合わせ、背景を白く、L判・4×6の印刷用シートも。写真を送らずブラウザ内で処理（日本語・韓国語・英語）
+- [文字数カウンター](https://towananika.github.io/tool/count/): 글자수 세기。空白込み・除き、한글2byte(EUC-KR)と UTF-8 のバイト数、原稿用紙の枚数、目標字数。文章を送らずブラウザ内で処理（韓国語・日本語・英語）
 - [音の机](https://towananika.github.io/tool/oto/): 機械の音をブラウザで合成して鳴らすページ
 
 ## 韓国語のページ
