@@ -244,6 +244,11 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
   let B = null, seen = 0, raf = 0, last = 0, acc = 0, msgT = 0, sel = -1, cam = 0;
   // 見せ方（2026-12-20 本人カード「基本＋スキルのカットイン」）：骨で動くキャラ・ダメージの数字・当たった光・大技で一瞬止まる・スキルのカットイン
   const RIG = window.LightRig;
+  // 2026-12-21 本人「ビジュアル開発ってまだだと思う。まずは、静止画でうけるものがよくて、それになる前には、絵文字など素早く使えるものを使おう」
+  //   → 見た目は絵文字（EMOJI=true）。骨格の人形（rig.js）と描いた背景（buildBg）は消さずにしまってある（false でもどる）。
+  const EMOJI = true;
+  const FOE_EM = { aseri: '⏰', awase: '🎭', hie: '🧊', mado: '🪟' };
+  const SCN_EM = { aseri: ['🏙️', '🌳', '🏪', '🌆', '🌳'], awase: ['🌳', '🌉', '🌳', '🏞️', '🌾'], hie: ['🏢', '🌃', '🏢', '🏬', '🏢'], mado: ['🏫', '🌳', '⚽', '🌳', '🌸'] };
   let stopT = 0, floats = [], shots = [], cut = null, allyPopT = 0, bits = [];
   // 色ごとの破片（2026-12-20 本人カード「色ごとの破片」。IG の #gamevfx のしくみだけ）：赤＝火の粉・緑＝葉・青＝水しぶき・白＝3色がまざって白
   const CID = (id) => (C.ALLIES.find((a) => a.id === id) || {}).c;
@@ -313,7 +318,7 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
   function mixc(a, b, t) { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), Bc = p(b); return '#' + A.map((v, i) => Math.round(v + (Bc[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
   function layer(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d'), w, h); return c; }
   function buildBg() {
-    if (!B) return;
+    if (!B || EMOJI) return;
     const sc0 = SCN[B.def.id] || SCN.aseri, W = cv.width, H = cv.height, LW = W * 2, hz = H * HZ, r = C.rng(B.def.id.length * 977 + 5);
     const sky = layer(W, Math.ceil(hz + 2), (g, w, h) => {
       const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, sc0.sky[0]); gr.addColorStop(0.6, sc0.sky[1]); gr.addColorStop(1, sc0.sky[2]);
@@ -418,6 +423,20 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
     // 地平のかすみ（奥の地面と中景をなじませる）
     g = ctx.createLinearGradient(0, hz - H * 0.04, 0, hz + H * 0.1); g.addColorStop(0, sc0.haze + '00'); g.addColorStop(0.4, sc0.haze + '55'); g.addColorStop(1, sc0.haze + '00');
     ctx.fillStyle = g; ctx.fillRect(0, hz - H * 0.04, W, H * 0.14);
+    if (B.whiteT > 0) { ctx.fillStyle = `rgba(255,255,255,${0.08 + 0.05 * Math.sin(B.t * 8)})`; ctx.fillRect(0, 0, W, H); }
+  }
+  // 絵文字の背景：空と地面の2色＋地平に場所の絵文字（ゆっくり流れる）＋奥へすぼまる線
+  function drawBgEmoji() {
+    const W = cv.width, H = cv.height, hz = H * HZ, sc0 = SCN[B.def.id] || SCN.aseri, U = W / VIEW;
+    let g = ctx.createLinearGradient(0, 0, 0, hz); g.addColorStop(0, sc0.sky[0]); g.addColorStop(1, sc0.sky[2]); ctx.fillStyle = g; ctx.fillRect(0, 0, W, hz);
+    g = ctx.createLinearGradient(0, hz, 0, H); g.addColorStop(0, sc0.g0); g.addColorStop(1, sc0.g1); ctx.fillStyle = g; ctx.fillRect(0, hz, W, H - hz);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = `${W * 0.07}px sans-serif`; ctx.fillText(sc0.moon ? '🌙' : '☀️', W * 0.82, H * 0.1);
+    const em = SCN_EM[B.def.id] || SCN_EM.aseri, gap = W * 0.2, d = cam * U * 0.3, off = ((d % gap) + gap) % gap, n0 = Math.floor(d / gap);
+    ctx.font = `${W * 0.11}px sans-serif`;
+    for (let i = -1; i < 7; i++) { const k = (((n0 + i) % em.length) + em.length) % em.length; ctx.fillText(em[k], i * gap - off + gap / 2, hz + W * 0.012); }
+    ctx.strokeStyle = sc0.kind === 'roof' ? '#00000030' : '#ffffff35'; ctx.lineWidth = Math.max(1, W / 500);
+    for (let x = Math.floor((cam - 10) / 8) * 8; x < cam + VIEW + 12; x += 8) { ctx.beginPath(); ctx.moveTo(sx(x, 0), sy(0)); ctx.lineTo(sx(x, 22), sy(22)); ctx.stroke(); }
     if (B.whiteT > 0) { ctx.fillStyle = `rgba(255,255,255,${0.08 + 0.05 * Math.sin(B.t * 8)})`; ctx.fillRect(0, 0, W, H); }
   }
   function drawNear() {
@@ -604,8 +623,7 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
   }
   function draw() {
     const W = cv.width, H = cv.height, u = sc();
-    if (!LAY) buildBg();
-    drawBg();
+    if (EMOJI) drawBgEmoji(); else { if (!LAY) buildBg(); drawBg(); }
     // スキルの跡
     for (const f of B.fx) {
       const age = B.t - f.t; if (age > 0.7) continue;
@@ -638,12 +656,17 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
         const vv = vf(e), big = e.kind === 'boss', r = (big ? 4.6 : 2.2) * u * k * (1 - vv.sq * 0.08), cy = y - r * 1.05 + Math.sin(B.t * 3 + e.x) * 0.15 * u;
         const lunge = e.tg && !e.wind ? Math.max(0, Math.sin(B.t * 5 + e.x)) * 0.5 * u : 0;
         ctx.save(); ctx.translate(vv.kx * u - lunge, 0);
-        const gg = ctx.createRadialGradient(x, cy, r * 0.2, x, cy, r * 1.6);
-        gg.addColorStop(0, COL[e.c] + 'aa'); gg.addColorStop(0.55, '#1a153055'); gg.addColorStop(1, '#00000000');
-        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, cy, r * 1.6, 0, 7); ctx.fill();
-        ctx.fillStyle = '#0a0814'; ctx.beginPath(); ctx.ellipse(x, cy, r * 0.85, r, 0, 0, 7); ctx.fill();
-        ctx.fillStyle = '#ffffffcc'; ctx.beginPath(); ctx.arc(x - r * 0.3, cy - r * 0.15, r * 0.09, 0, 7); ctx.arc(x + r * 0.3, cy - r * 0.15, r * 0.09, 0, 7); ctx.fill();
-        if (e.kind === 'shooter') { ctx.fillStyle = '#fff8'; ctx.font = `${1.1 * u}px sans-serif`; ctx.fillText('・・', x, cy + r * 0.45); }
+        if (!EMOJI || big) {
+          const gg = ctx.createRadialGradient(x, cy, r * 0.2, x, cy, r * 1.6);
+          gg.addColorStop(0, COL[e.c] + 'aa'); gg.addColorStop(0.55, '#1a153055'); gg.addColorStop(1, '#00000000');
+          ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, cy, r * 1.6, 0, 7); ctx.fill();
+          ctx.fillStyle = '#0a0814'; ctx.beginPath(); ctx.ellipse(x, cy, r * 0.85, r, 0, 0, 7); ctx.fill();
+        }
+        if (EMOJI) { ctx.textBaseline = 'middle'; ctx.font = `${r * (big ? 1.1 : 1.7)}px sans-serif`; ctx.fillText(big ? (FOE_EM[B.def.id] || '👁️') : e.kind === 'shooter' ? '🌘' : '🌑', x, cy + r * 0.05); }
+        else {
+          ctx.fillStyle = '#ffffffcc'; ctx.beginPath(); ctx.arc(x - r * 0.3, cy - r * 0.15, r * 0.09, 0, 7); ctx.arc(x + r * 0.3, cy - r * 0.15, r * 0.09, 0, 7); ctx.fill();
+          if (e.kind === 'shooter') { ctx.fillStyle = '#fff8'; ctx.font = `${1.1 * u}px sans-serif`; ctx.fillText('・・', x, cy + r * 0.45); }
+        }
         if (!big) { ctx.fillStyle = '#ffffff22'; ctx.fillRect(x - 1.6 * u, cy - r - 0.9 * u, 3.2 * u, 0.35 * u); ctx.fillStyle = '#d9d4ff'; ctx.fillRect(x - 1.6 * u, cy - r - 0.9 * u, 3.2 * u * e.hp / e.max, 0.35 * u); }
         if (vv.fl > 0) { ctx.fillStyle = `rgba(255,255,255,${Math.min(0.85, vv.fl * 9)})`; ctx.beginPath(); ctx.ellipse(x, cy, r * 0.85, r, 0, 0, 7); ctx.fill(); }
         ctx.restore();
@@ -663,12 +686,21 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
         else if (e.tg) { pose = 'attack'; pp = ((B.t - v.atk0) / sw[0]) % 1; }
         else if (e.mv) pose = 'walk';
         if (e.guard > 0) { const r = h * 0.5, cy = y - h * 0.45; ctx.strokeStyle = '#cfe0ff'; ctx.lineWidth = 3; ctx.beginPath(); for (let j = 0; j <= 6; j++) { const t = j / 6 * Math.PI * 2; ctx.lineTo(x + Math.cos(t) * r, cy + Math.sin(t) * r * 1.1); } ctx.stroke(); }
-        RIG.draw(ctx, x, y, h, e.id, { pose, t: B.t + e.y, p: pp, face: 1 });
-        const by = y - h * 0.98;
+        let by = y - h * 0.98;
+        if (EMOJI) {
+          // 絵文字の子：色の丸＋武器の絵文字。歩くと弾み、攻めると前へ、スキルで大きく、当たると後ろへ
+          const r = 2.3 * u * k, bob = pose === 'walk' ? Math.abs(Math.sin(B.t * 9 + e.y)) * 0.6 * u : 0;
+          const lean = pose === 'attack' ? Math.max(0, Math.sin(pp * Math.PI * 2)) * 0.8 * u : pose === 'hit' ? -0.7 * u : 0;
+          const big = pose === 'skill' ? 1 + 0.35 * Math.sin(pp * Math.PI) : 1, cx = x + lean, cy = y - r * 1.15 - bob;
+          ctx.fillStyle = COL[e.c]; ctx.beginPath(); ctx.arc(cx, cy, r * big, 0, 7); ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(2, u * 0.3); ctx.stroke();
+          ctx.textBaseline = 'middle'; ctx.font = `${r * 1.15 * big}px sans-serif`; ctx.fillText(e.ex.em, cx, cy + r * 0.06);
+          by = cy - r * big - 1.1 * u;
+        } else RIG.draw(ctx, x, y, h, e.id, { pose, t: B.t + e.y, p: pp, face: 1 });
         ctx.fillStyle = '#ffffff22'; ctx.fillRect(x - 1.6 * u, by, 3.2 * u, 0.35 * u); ctx.fillStyle = '#8ef0b0'; ctx.fillRect(x - 1.6 * u, by, 3.2 * u * e.hp / e.max, 0.35 * u);
       }
     }
-    drawNear();
+    if (!EMOJI) drawNear();
     // 飛ぶもの・当たった光
     for (const q of shots) {
       const p = (B.t - q.t0) / 0.4;
@@ -712,7 +744,8 @@ canvas.aim{box-shadow:0 0 0 3px var(--acc)}
     const g = ctx.createLinearGradient(0, 0, W, 0); g.addColorStop(0, COL[cut.c] + 'ee'); g.addColorStop(1, COL[cut.c] + '99');
     ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.stroke();
     ctx.save(); ctx.clip();
-    RIG.draw(ctx, W * 0.2, y0 + bh * 2.25, bh * 2.4, cut.id, { pose: 'skill', t: B.t, p: 0.5, face: 1 });
+    if (EMOJI) { const a = C.ALLIES.find((m) => m.id === cut.id), cx = W * 0.22, cy = y0 + bh * 0.5; ctx.fillStyle = '#ffffff55'; ctx.beginPath(); ctx.arc(cx, cy, bh * 0.4, 0, 7); ctx.fill(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `${bh * 0.52}px sans-serif`; ctx.fillText(a ? a.ex.em : '✨', cx, cy + bh * 0.03); }
+    else RIG.draw(ctx, W * 0.2, y0 + bh * 2.25, bh * 2.4, cut.id, { pose: 'skill', t: B.t, p: 0.5, face: 1 });
     ctx.restore();
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.font = `800 ${bh * 0.3}px ${getComputedStyle(document.body).fontFamily}`;
