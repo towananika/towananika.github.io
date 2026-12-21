@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年末精算 — とわなにか</title>
+<script src="../sync.js"></script>
+<meta name="description" content="会社員が年末精算で税金を取り戻す・減らすための控除の一覧（2026年分、2027年1月の精算）。">
+<style>
+  :root {
+    --bg: #f5f1e9;
+    --surface: #fbf9f4;
+    --border: #e2dac8;
+    --text: #2b2924;
+    --muted: #6b6355;
+    --wood: #85633f;
+    --wood-soft: #ece1d0;
+    --sage: #5f7358;
+    --sage-soft: #e2e8dd;
+    --red: #a8553f;
+    --shadow: 0 1px 2px rgba(43,41,36,.05), 0 16px 40px rgba(43,41,36,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1a16;
+      --surface: #242119;
+      --border: #38332a;
+      --text: #ede8dd;
+      --muted: #b8ae9a;
+      --wood: #c99f74;
+      --wood-soft: #382d20;
+      --sage: #9db394;
+      --sage-soft: #26301f;
+      --red: #d98a72;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.75; font-size: 16px;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  header p.kicker { color: var(--wood); font-size: 13px; letter-spacing: .08em; margin: 0; }
+  h1 { font-size: 28px; line-height: 1.35; margin: 4px 0 12px; }
+  h2 { font-size: 20px; margin: 0 0 8px; }
+  h3 { font-size: 16px; margin: 20px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  nav.toc a {
+    font-size: 14px; color: var(--wood); background: var(--wood-soft);
+    padding: 4px 12px; border-radius: 999px; text-decoration: none;
+  }
+  section.card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow);
+  }
+  .src { font-size: 13px; color: var(--muted); }
+  .src a { color: var(--wood); }
+  ul.points { padding-left: 20px; margin: 8px 0; }
+  ul.points li { margin-bottom: 6px; }
+  .note {
+    background: var(--sage-soft); border-radius: 12px; padding: 12px 14px; margin: 12px 0 0; font-size: 15px;
+  }
+  label.field { display: block; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .row input[type=range] { flex: 1; accent-color: var(--wood); }
+  .row output, .row input[type=number] {
+    min-width: 88px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); font-size: 16px;
+  }
+  input[type=number] {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; width: 120px;
+  }
+  .seg { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .seg button {
+    font: inherit; font-size: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .seg button[aria-pressed=true] { background: var(--wood); border-color: var(--wood); color: var(--surface); }
+  .result { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
+  .stat { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
+  .stat .k { font-size: 13px; color: var(--muted); }
+  .stat .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .up { color: var(--red); }
+  .good { color: var(--sage); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 32px; }
+</style>
+<style>
+  table.t { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  table.t th, table.t td { border-bottom: 1px solid var(--border); padding: 7px 4px; text-align: left; vertical-align: top; }
+  table.t th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  table.t td b { color: var(--wood); }
+  table.t small { color: var(--muted); font-size: 13px; }
+  .tag { display: inline-block; font-size: 12px; border-radius: 999px; padding: 0 8px; margin-left: 4px; font-weight: 600; }
+  .tag.c { background: var(--sage-soft); color: var(--sage); }
+  .tag.d { background: var(--wood-soft); color: var(--wood); }
+  .items { display: grid; gap: 10px; margin-top: 10px; }
+  .it { background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
+  .it .h b { color: var(--wood); font-size: 16px; }
+  .it .if, .it .ef { margin-top: 4px; line-height: 1.6; }
+  .it .if { font-size: 14px; color: var(--muted); }
+  .it .if span, .it .ef span { display: inline-block; font-size: 12px; font-weight: 600; border: 1px solid var(--border); border-radius: 6px; padding: 0 6px; margin-right: 6px; color: var(--muted); }
+  .steps { margin: 8px 0 0; padding-left: 22px; }
+  .steps li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker"><a href="./" style="color:inherit">とわなにか</a> ・ <a href="tax.html" style="color:inherit">税金</a></p>
+    <h1>年末精算<br>会社員が取り戻せる税</h1>
+    <p class="lead">会社員がいちばん効くのは ①年金口座（年金貯蓄・IRP）②住まい（月家賃・チョンセの借入・住宅請約）③カードの使い方 ④34歳以下なら中小企業の就職減免。2026年分は2027年1月に精算します。</p>
+  </header>
+
+  <nav class="toc">
+    <a href="#when">いつ・何をする</a>
+    <a href="#list">控除の一覧</a>
+    <a href="#calc">年金口座の計算</a>
+    <a href="#new">2026年分で変わったこと</a>
+    <a href="#next">2027年から</a>
+  </nav>
+
+  <section class="card" id="when">
+    <h2>いつ・何をする</h2>
+    <ol class="steps">
+      <li><b>12月31日まで</b>：年金口座に入れる・カードの使い方を決める。2026年分に入るのは年内に払った分だけ。</li>
+      <li><b>2027年1月15日</b>：国税庁ホームタックスの「年末精算簡素化サービス」が開く。</li>
+      <li><b>1月19日まで</b>：会社が一括で資料を受け取るなら、その同意をする。</li>
+      <li><b>1月〜2月</b>：自動で出ない書類（家賃の契約書と振込記録、眼鏡の領収書など）を会社に出す。</li>
+      <li><b>漏れたら</b>：5年以内なら、あとから「更正の請求」で取り戻せる。</li>
+    </ol>
+    <p class="note">「所得控除」は税金をかける元の額を減らす、「税額控除」は税金そのものから引く。同じ100万なら税額控除のほうが大きく効きます。</p>
+  </section>
+
+  <section class="card" id="list">
+    <h2>控除の一覧（2026年分）</h2>
+    <p class="src"><span class="tag c">税額</span>＝税額控除　<span class="tag d">所得</span>＝所得控除。「総給与」は税引き前の年収（非課税の手当を除く）。単位はウォン。</p>
+    <div class="items">
+      <div class="it"><div class="h"><b>中小企業の就職減免</b></div><div class="if"><span>条件</span>中小企業に就職したとき15〜34歳（兵役の期間は足せる）。2026年12月31日までの就職</div><div class="ef"><span>効く</span>5年間、所得税の90%を減免（年200万まで）。会社に申請書を出す。過去の分も5年以内なら取り戻せる</div></div>
+      <div class="it"><div class="h"><b>年金貯蓄・IRP</b> <span class="tag c">税額</span></div><div class="if"><span>条件</span>合わせて年900万まで（年金貯蓄は600万まで）</div><div class="ef"><span>効く</span>総給与5,500万以下は16.5%、超えると13.2%。900万で148万5千／118万8千が戻る。55歳前に引き出すと16.5%を返す</div></div>
+      <div class="it"><div class="h"><b>ISA満期のお金を年金口座へ</b> <span class="tag c">税額</span></div><div class="if"><span>条件</span>ISA満期から60日以内に移す</div><div class="ef"><span>効く</span>移した額の10%（300万まで）も上と同じ率で控除</div></div>
+      <div class="it"><div class="h"><b>月家賃</b> <span class="tag c">税額</span></div><div class="if"><span>条件</span>家を持たない世帯の世帯主（世帯員も可）・総給与8,000万以下・85㎡以下か基準時価4億以下・住民登録がその家</div><div class="ef"><span>効く</span>年1,000万まで。総給与5,500万以下17%、8,000万以下15%。最大170万。チョンセの保証金は対象外、毎月払う家賃だけ</div></div>
+      <div class="it"><div class="h"><b>チョンセの借入の返済</b> <span class="tag d">所得</span></div><div class="if"><span>条件</span>家を持たない世帯主・85㎡以下・金融機関から借りて家主の口座へ直接</div><div class="ef"><span>効く</span>返した元金と利子の40%。住宅請約と合わせて400万まで</div></div>
+      <div class="it"><div class="h"><b>住宅請約総合貯蓄</b> <span class="tag d">所得</span></div><div class="if"><span>条件</span>家を持たない世帯主（条件を満たす配偶者も）・総給与7,000万以下・銀行に「無住宅確認書」を出す</div><div class="ef"><span>効く</span>入れた額の40%（年300万まで）。月25万入れると満額の120万。税率15%の人で約20万戻る</div></div>
+      <div class="it"><div class="h"><b>カード・現金領収証</b> <span class="tag d">所得</span></div><div class="if"><span>条件</span>総給与の25%を超えて使った分から</div><div class="ef"><span>効く</span>クレジット15%・デビットと現金30%・伝統市場と大衆交通40%・本や公演やスポーツ施設30%（総給与7,000万以下）。基本300万＋市場・交通・文化で300万まで</div></div>
+      <div class="it"><div class="h"><b>医療費</b> <span class="tag c">税額</span></div><div class="if"><span>条件</span>総給与の3%を超えた分</div><div class="ef"><span>効く</span>15%（不妊治療30%）。眼鏡は1人50万まで。家族の分もまとめられる</div></div>
+      <div class="it"><div class="h"><b>保険料</b> <span class="tag c">税額</span></div><div class="if"><span>条件</span>保障型の保険</div><div class="ef"><span>効く</span>年100万まで12%＝最大12万</div></div>
+      <div class="it"><div class="h"><b>ふるさと寄付</b> <span class="tag c">税額</span></div><div class="if"><span>条件</span>住んでいる市・郡・区の外に寄付</div><div class="ef"><span>効く</span>10万までは全額戻る。さらに寄付額の30%の返礼品。10万を超える分は15%</div></div>
+      <div class="it"><div class="h"><b>寄付</b> <span class="tag c">税額</span></div><div class="if"><span>条件</span>認められた団体・宗教団体など</div><div class="ef"><span>効く</span>1,000万まで15%、超える分30%</div></div>
+      <div class="it"><div class="h"><b>扶養家族</b> <span class="tag d">所得</span></div><div class="if"><span>条件</span>親は60歳以上・年の所得100万以下（給与だけなら総給与500万以下）。同居でなくてもよい</div><div class="ef"><span>効く</span>1人150万。兄弟が同じ親を重ねて入れない</div></div>
+      <div class="it"><div class="h"><b>結婚</b> <span class="tag c">税額</span></div><div class="if"><span>条件</span>2024〜2026年に婚姻届を出した人（一生に1回）</div><div class="ef"><span>効く</span>1人50万（夫婦で100万）。2026年12月31日の届が最後</div></div>
+      <div class="it"><div class="h"><b>子ども</b> <span class="tag c">税額</span></div><div class="if"><span>条件</span>8歳以上の子、出産・養子の年</div><div class="ef"><span>効く</span>子の数に応じて。カード控除の基本の枠も子1人350万・2人以上400万に</div></div>
+    </div>
+  </section>
+
+  <section class="card" id="calc">
+    <h2>年金口座に入れると、いくら戻る？</h2>
+    <label class="field">総給与</label>
+    <div class="seg" id="pay"><button data-v="165">5,500万以下</button><button data-v="132">5,500万より上</button></div>
+    <label class="field">年金貯蓄（年、万ウォン、600万まで）</label>
+    <div class="row"><input type="range" id="ps" min="0" max="600" step="10"><output id="pso"></output></div>
+    <label class="field">IRP（年、万ウォン、合わせて900万まで）</label>
+    <div class="row"><input type="range" id="irp" min="0" max="900" step="10"><output id="irpo"></output></div>
+    <div class="result">
+      <div class="stat"><div class="k">控除の対象</div><div class="v" id="base"></div></div>
+      <div class="stat"><div class="k">戻る税（地方税込み）</div><div class="v good" id="back"></div></div>
+    </div>
+    <p class="src">55歳より前に引き出すと、控除を受けた分と増えた分に16.5%がかかります。3年以内に使うお金は入れない。値はこの端末とログインした端末に残ります。</p>
+  </section>
+
+  <section class="card" id="new">
+    <h2>2026年分（2027年1月の精算）で変わったこと</h2>
+    <ul class="points">
+      <li><b>月家賃</b>：住所が別の、家を持たない共働きの夫婦は、それぞれ控除を受けられる（夫婦で1,000万まで）。</li>
+      <li><b>カード</b>：総給与7,000万以下で子がいると、基本の枠が300万→子1人350万・2人以上400万。</li>
+      <li><b>教育費</b>：9歳未満（小学2年まで）の芸能・スポーツ教室も15%。所得のある大学生の子の学費も対象に。</li>
+      <li><b>保育手当の非課税</b>：働く人1人につき月20万 → 子1人につき月20万。</li>
+      <li><b>チョンセの借入</b>：金融機関から家主の口座へ直接入った場合も対象と明確に。</li>
+    </ul>
+  </section>
+
+  <section class="card" id="next">
+    <h2>2027年からの予定</h2>
+    <ul class="points">
+      <li><b>結婚</b>：税額控除（50万）は2026年の婚姻届で終わり。2027年1月1日からの婚姻届には現金の「婚姻支援金」1人50万（夫婦で100万）。予算は2026年12月2日に国会を通過、支給のもとになる法律はまだ審議中。届から1年以内に申請、支給は2027年後半から。</li>
+      <li><b>中小企業の就職減免</b>：2029年末までの就職に延ばし、地方の会社ほど期間を長くする案（政府の2026年税制改編案）。</li>
+    </ul>
+    <p class="src">もとにした資料：<a href="https://www.intn.co.kr/news/articleView.html?idxno=3001079" target="_blank" rel="noopener">日刊NTN（2026年の年末精算で変わる税法）</a>・<a href="https://www.dt.co.kr/article/12100919" target="_blank" rel="noopener">デジタルタイムズ（国税庁の2026年分の案内）</a>・<a href="https://www.fnnews.com/news/202612170700516379" target="_blank" rel="noopener">ファイナンシャルニュース</a>・<a href="https://news.mtn.co.kr/news-detail/2026080306202452980/share-modal" target="_blank" rel="noopener">MTN（2026年税制改編案）</a>・<a href="https://www.sisajournal.com/news/articleView.html?idxno=385631" target="_blank" rel="noopener">時事ジャーナル（婚姻支援金）</a>・<a href="https://kbam.co.kr/pension/guide/pension-tax-deduction-refund-guide" target="_blank" rel="noopener">KB資産運用（年金の税額控除）</a>（いずれも韓国語）。2026年12月21日に確かめました。会社の担当か国税相談センター（126）で最後に確認してください。</p>
+  </section>
+
+  <footer><a href="tax.html" style="color:inherit">‹ 税金</a></footer>
+</main>
+<script>
+(function () {
+  var K = "hibiki-yearend-v1", S = { pay: 165, ps: 600, irp: 300 };
+  try { var v = JSON.parse(localStorage.getItem(K)); if (v) for (var k in v) S[k] = v[k]; } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  function man(n) { n = Math.round(n * 10) / 10; return n.toLocaleString("ja-JP") + "万"; }
+  function draw() {
+    var ps = Math.min(S.ps, 600), base = Math.min(ps + S.irp, 900);
+    $("pso").textContent = man(S.ps); $("irpo").textContent = man(S.irp);
+    $("base").textContent = man(base);
+    $("back").textContent = man(base * S.pay / 1000);
+    [].forEach.call(document.querySelectorAll("#pay button"), function (b) { b.setAttribute("aria-pressed", +b.dataset.v === S.pay); });
+    try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {}
+  }
+  $("ps").value = S.ps; $("irp").value = S.irp;
+  $("ps").addEventListener("input", function () { S.ps = +this.value; draw(); });
+  $("irp").addEventListener("input", function () { S.irp = +this.value; draw(); });
+  [].forEach.call(document.querySelectorAll("#pay button"), function (b) { b.addEventListener("click", function () { S.pay = +b.dataset.v; draw(); }); });
+  draw();
+})();
+</script>
+<!--
+## AIL
+ail@0.4 doc:hibiki/money/yearend.html asof:2026-12-21 scope:2026年分(2027-01精算)
+claim: 簡素化サービス開通 2027-01-15, 一括提供の同意 1/19まで | src: 国税庁案内(デジタルタイムズ) | conf: high
+claim: 年金貯蓄+IRP 900万(年金貯蓄600万) 16.5%(総給与5,500万以下)/13.2% | src: KB資産運用 ほか | conf: high
+claim: 月家賃 1,000万 17%/15% 総給与8,000万以下; 2026分から住所別の共働き夫婦も各自 | src: NTN, 国税庁 | conf: high
+claim: 請約 40% 300万(所得控除) 総給与7,000万以下; チョンセ借入返済 40% 請約と合わせ400万 | src: 国税庁 2025分案内記事 | conf: medium
+claim: カード 25%超 15/30/40%, 基本300万(子1人350・2人400, 2026分〜) | src: NTN | conf: medium
+claim: 中小企業就職減免 15〜34歳 90% 年200万 5年, 2026-12-31就職まで; 2029延長は政府案 | src: MTN ほか | conf: medium
+claim: 結婚税額控除 50万/人 2024〜2026届; 2027〜 婚姻支援金 50万/人(予算通過・法律審議中) | src: 時事ジャーナル, 記事 | conf: medium
+claim: ふるさと寄付 10万全額+超過15%, 返礼品30% | src: 記憶(制度) | conf: medium
+claim: 本人の数字はこのページに書かない（公開リポジトリ） | src: CLAUDE.md | conf: high
+-->
+</body>
+</html>
