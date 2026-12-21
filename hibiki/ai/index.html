@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI — とわなにか</title>
+<meta name="description" content="AI活用力・課金・費用対効果・利用実績を見直す">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script src="../sync.js"></script>
+<meta name="theme-color" content="#85633f">
+<style>
+:root{--bg:#f5f1e9;--surface:#fbf9f4;--border:#e2dac8;--text:#2b2924;--muted:#6b6355;--wood:#85633f;--sage:#5f7358;--sage-soft:#e2e8dd;--blue:#52708e;--red:#a8553f;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1a16;--surface:#242119;--border:#38332a;--text:#ede8dd;--muted:#b8ae9a;--wood:#c99f74;--sage:#9db394;--sage-soft:#26301f;--blue:#8fb0cf;--red:#e08b70;--on:#1c1a16}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}main{max-width:480px;margin:0 auto;padding:24px 16px 56px}a{color:var(--blue)}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}h1{margin:14px 0 0;font-size:30px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}p{margin:6px 0 12px}.muted,small{font-size:13px;color:var(--muted)}.back{font-size:14px;color:var(--wood);text-decoration:none}.card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px;margin:14px 0}.hero{background:var(--sage-soft);border-color:var(--sage)}.metric{font-size:24px;color:var(--sage);font-weight:750;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.box{border:1px solid var(--border);border-radius:12px;padding:10px;min-width:0}.box b{display:block;font-size:19px;overflow-wrap:anywhere}.field{display:block;font-size:13px;color:var(--muted);font-weight:600}.field input,.field select{display:block;width:100%;min-width:0;margin-top:4px}input,select{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px;min-height:44px}button{min-height:44px;border:0;border-radius:10px;background:var(--wood);color:var(--on);font:inherit;font-weight:700;padding:8px 16px;cursor:pointer}.service{border-top:1px solid var(--border);padding-top:12px;margin-top:12px}.rowhead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.rowhead h3{margin:0}.result{font-size:13px;color:var(--sage);font-weight:650}.negative{color:var(--red)}.save{display:flex;align-items:center;gap:10px;margin-top:14px}.meter{height:12px;background:var(--border);border-radius:99px;overflow:hidden;margin:8px 0}.meter span{display:block;width:0;height:100%;background:var(--sage);transition:width .2s}.rubric{display:grid;gap:10px}.rubric label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}.rubric select{max-width:115px}.nav{display:flex;flex-wrap:wrap;gap:8px}.nav a{border:1px solid var(--border);border-radius:99px;padding:5px 10px;text-decoration:none;font-size:13px}.plan{padding:10px 0;border-top:1px solid var(--border)}.plan b{display:block}.plan p{font-size:13px;margin:2px 0}.plan a{font-size:13px}details{margin-top:10px}summary{cursor:pointer;font-weight:650}ol{padding-left:22px;font-size:14px}#status{color:var(--sage);font-size:13px}
+</style>
+</head>
+<body><main>
+<a class="back" href="../#tools">← ひびき</a>
+<h1>AI</h1><p class="muted">使うことより、成果を出すこと。必要なAIに、必要なだけ払う。</p>
+<nav class="nav" aria-label="ページ内の移動"><a href="#cost">課金判断</a><a href="#skill">活用力</a><a href="#plans">比較・情報</a></nav>
+<section class="card hero" aria-labelledby="decision-title">
+<h2 id="decision-title">今月の判断</h2>
+<div id="decision" class="metric" aria-live="polite">実績を入力する</div>
+<p id="decision-note" class="muted">有料プランの追加価値と、実際に払う金額を比べよう。</p>
+<div class="grid"><div class="box"><small>月額合計</small><b id="cost-total">—</b></div><div class="box"><small>追加価値の見積もり</small><b id="value-total">—</b></div><div class="box"><small>正味の短縮時間</small><b id="hour-total">—</b></div><div class="box"><small>支出上限の目安</small><b id="cap-total">—</b></div></div>
+</section>
+<section class="card" id="cost">
+<h2>利用実績・費用対効果</h2>
+<div class="grid"><label class="field">対象月<input type="month" id="month"></label><label class="field">使える月額（ウォン）<input type="number" id="budget" min="0" max="100000000" step="1" placeholder="未入力"></label><label class="field">1時間の価値（ウォン）<input type="number" id="rate" min="0" max="100000000" step="1" placeholder="未入力"></label></div>
+<p class="muted">無料・低額の代替手段と比べて、実際に増えた成果と短縮時間だけを入れる。修正・確認・待ち時間は差し引き、複数AIの短縮時間を二重に数えない。</p>
+<div id="services"></div>
+<div class="save"><button type="button" id="save">今月の記録を保存</button><span id="status" role="status" aria-live="polite"></span></div>
+<p class="muted">支出上限の目安＝使える月額と短縮時間の金額換算の小さい方。時間の価値は現金収入ではなく見積もり。学習・品質の効果は別に確認する。</p>
+</section>
+<section class="card" id="skill">
+<h2>AI活用力</h2><div id="score" class="metric">未評価</div><div class="meter" aria-hidden="true"><span id="bar"></span></div>
+<p class="muted">自己評価：0＝未経験、1＝試せる、2＝自力で使える、3＝繰り返し成果を出せる、4＝検証・改善して仕組みにできる。能力の診断ではなく、改善の目安。</p>
+<div class="rubric" id="rubric"></div><p id="skill-note" class="muted"></p>
+<details><summary>実践で確かめる</summary><ol><li>同じ依頼を無料・有料AIに渡す。</li><li>使える出力になった割合と、手直しを含む時間を測る。</li><li>学習・制作・開発・調査ごとに、再現できる手順を残す。</li><li>次の月に、上位プランの差が金額に見合うか見直す。</li></ol></details>
+</section>
+<section class="card" id="plans">
+<h2>AIサービス比較</h2><p class="muted">公式情報を2026-12-21に確認。米国の月額参考価格（税・韓国での請求額は契約画面で確認）。順位ではなく、用途と追加価値で選ぶ。</p>
+<div class="plan"><b>ChatGPT / Codex</b><p>Plus $20、Pro $100・$200・$500。調査、文書、画像、開発を一つの作業環境で試す候補。Proの週次利用枠と高速モードはプランで異なる。</p><a href="https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus">Plus公式</a> · <a href="https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers">Pro公式</a> · <a href="https://openai.com/business/pricing/">法人向け</a></div>
+<div class="plan"><b>Claude</b><p>Pro $20、Max $100、Ultra $200。長い文書やClaude Codeによる開発の比較候補。利用上限あり。</p><a href="https://claude.com/pricing">公式料金</a> · <a href="https://claude.com/changelog/ultra-plan">Ultraの詳細</a></div>
+<div class="plan"><b>Gemini / Google AI</b><p>Google AI Plus・Pro・Ultraなど。Google Workspace、資料調査、複数形式の入力を使う場合に比較。韓国の料金は公式契約画面で確認。</p><a href="https://one.google.com/intl/ko_kr/about/google-ai-plans/">韓国向け公式料金</a></div>
+<div class="plan"><b>画像・動画生成</b><p>月額だけでなく、採用できる作品1件あたりの費用、作り直し回数、商用利用条件を比べる。</p></div>
+<details><summary>情報収集・比較の観点</summary><ol><li>モデルの情報：推論、文章・画像・動画・コード、入力できる資料、速さ。</li><li>実務の品質：指示の正確さ、出典の裏取り、修正の少なさ、完成率。</li><li>利用制限：週あたりや日あたりの上限、追加クレジット、APIの別料金、更新・解約条件。</li><li>安全性：個人情報・仕事の資料の取り扱い、権限、公開範囲。</li></ol><p class="muted">まず既に使えるプランで実績を測り、足りない場合だけ一つ上のプランを1か月試す。上位プランのための二重契約は、別の成果が増えるときに限る。</p></details>
+<p class="muted">関連：<a href="../agi/">AGI観測所</a> · <a href="../ail/">AI言語（AIL）</a></p>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+const KEY='hibiki-ai-value-v1', names=['ChatGPT / Codex','Claude','Gemini','画像・動画・その他'], dims=['目的を明確にする','必要なAI・モデルを選ぶ','指示と資料を整理する','成果物を作り切る','誤りを検証・修正する','手順を再利用・改善する'];
+const el=id=>document.getElementById(id), currency=n=>Math.round(n).toLocaleString('ja-JP')+' ₩';
+const number=v=>v===''||v==null||!Number.isFinite(Number(v))||Number(v)<0?null:Number(v);
+const now=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit'}).formatToParts(new Date()), current=now.find(x=>x.type==='year').value+'-'+now.find(x=>x.type==='month').value;
+let history={};try{const stored=JSON.parse(localStorage.getItem(KEY)||'{}');if(stored&&typeof stored==='object'&&!Array.isArray(stored))history=stored}catch(e){}
+const services=el('services'), rubric=el('rubric');
+names.forEach((name,i)=>{const item=document.createElement('div');item.className='service';item.innerHTML='<div class="rowhead"><h3>'+name+'</h3><span id="r'+i+'" class="result">未評価</span></div><div class="grid"><label class="field">月額・追加費用（ウォン）<input id="c'+i+'" type="number" min="0" max="100000000" step="1" placeholder="0"></label><label class="field">追加の短縮時間（時間）<input id="h'+i+'" type="number" min="0" max="744" step="0.25" placeholder="0"></label></div>';services.appendChild(item)});
+dims.forEach((name,i)=>{const label=document.createElement('label');label.textContent=name;const select=document.createElement('select');select.id='s'+i;select.setAttribute('aria-label',name);['未評価','0','1','2','3','4'].forEach((t,j)=>{let option=document.createElement('option');option.value=j===0?'':t;option.textContent=t;select.appendChild(option)});label.appendChild(select);rubric.appendChild(label)});
+const fieldIds=['budget','rate',...names.flatMap((_,i)=>['c'+i,'h'+i]),...dims.map((_,i)=>'s'+i)];
+function load(month){const data=history[month]||{};fieldIds.forEach(id=>el(id).value=data[id]??'');el('status').textContent='';draw()}
+function snapshot(){const data={};fieldIds.forEach(id=>data[id]=el(id).value);return data}
+function assess(data){const rate=number(data.rate),budget=number(data.budget),rows=names.map((_,i)=>({cost:number(data['c'+i]),hours:number(data['h'+i])})),used=rows.filter(r=>r.cost!==null||r.hours!==null),complete=used.length>0&&rate!==null&&used.every(r=>r.cost!==null&&r.hours!==null),cost=rows.reduce((s,r)=>s+(r.cost||0),0),hours=rows.reduce((s,r)=>s+(r.hours||0),0),value=rate===null?null:rate*hours;return {rate,budget,rows,complete,cost,hours,value}}
+function draw(){const d=snapshot(),a=assess(d);el('cost-total').textContent=a.rows.some(r=>r.cost!==null)?currency(a.cost):'—';el('hour-total').textContent=a.rows.some(r=>r.hours!==null)?a.hours.toLocaleString('ja-JP')+' 時間':'—';el('value-total').textContent=a.complete?currency(a.value):'—';el('cap-total').textContent=a.complete&&a.budget!==null?currency(Math.min(a.value,a.budget)):'—';
+let verdict='実績を入力する',note='使ったサービスの費用・短縮時間と、1時間の価値を入力。';
+if(a.complete){if(a.budget!==null&&a.cost>a.budget){verdict='予算を超えている';note='利用するプランを減らし、予算内で最も成果のある組み合わせに。'}else if(a.cost>a.value){verdict='課金を見直す';note='時間換算の価値より費用が大きい。品質などの効果がなければ下げる。'}else if(a.cost===0){verdict='無料・既存枠で続ける';note='現状の成果を維持し、足りない機能や利用枠が出たときに比較する。'}else{verdict='継続を検討できる';note='入力した追加価値が費用以上。成果の質と利用上限も確認する。'}}
+el('decision').textContent=verdict;el('decision-note').textContent=note;
+a.rows.forEach((r,i)=>{const tag=el('r'+i), ready=r.cost!==null&&r.hours!==null&&a.rate!==null, difference=ready?r.hours*a.rate-r.cost:0;tag.textContent=ready?(r.cost===0?'追加費用なし':difference>=0?'価値 ≧ 費用':'価値 ＜ 費用'):'未評価';tag.classList.toggle('negative',ready&&difference<0)});
+const scores=dims.map((_,i)=>number(d['s'+i]));const done=scores.filter(v=>v!==null).length, points=scores.reduce((s,v)=>s+(v||0),0);el('score').textContent=done===6?points+' / 24 点':done+' / 6 項目評価';el('bar').style.width=(done===6?points/24*100:0)+'%';el('skill-note').textContent=done===6?'次に改善する項目：'+dims[scores.indexOf(Math.min(...scores))]:'全6項目を評価すると改善の候補が出ます。'}
+el('month').value=current;el('month').addEventListener('change',()=>{if(el('month').value)load(el('month').value)});fieldIds.forEach(id=>el(id).addEventListener('input',draw));
+el('save').addEventListener('click',()=>{const m=el('month').value;if(!/^[0-9]{4}-[0-9]{2}$/.test(m)){el('status').textContent='対象月を選んでください。';return}if(fieldIds.some(id=>!el(id).checkValidity())){el('status').textContent='入力範囲を確認してください。';return}try{const latest=JSON.parse(localStorage.getItem(KEY)||'{}');if(latest&&typeof latest==='object'&&!Array.isArray(latest))history=latest;history[m]=snapshot();localStorage.setItem(KEY,JSON.stringify(history));el('status').textContent='保存しました。'}catch(e){el('status').textContent='保存できませんでした。'}});
+load(current);
+})();
+</script>
+</body></html>
