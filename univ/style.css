@@ -2830,3 +2830,40 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .revl .revgo { margin-left: auto; font-size: 22px; line-height: 1; color: var(--sea); }
 .nightl { margin: 8px 0 12px; padding: 10px 14px; border-radius: 10px; background: #E9E6F5; color: #2E2A4A; font-size: 15px; line-height: 1.6; }
 @media (prefers-color-scheme: dark) { .nightl { background: #25223A; color: #DCD7F0; } }
+/* マイ学習の色と形（2026-12-21 ひびき「マイ学習ページで、色デザインと形の改善がしたい」→ カード B 分野の色の帯）
+   色の役割は3つだけ：紺＝押す（次の講）・緑＝できた（合格した講）・黄＝今週の分（まだ）。分野の色は行の左の細い帯だけ。
+   リンクはブラウザの青い下線をやめて紺、マイ学習の下のリンクは丸いボタン。6科目は今まで通り1画面に入る（390×844 で確かめた） */
+.srow { --cc: #215187; }
+.srow.f-lang { --cc: #0E7C7B; } .srow.f-hum { --cc: #6D4AA8; } .srow.f-soc { --cc: #B45309; } .srow.f-sci { --cc: #BE3455; } .srow.f-ea { --cc: #4D7C0F; }
+.shelf-home { --due: #F2D58C; }
+@media (prefers-color-scheme: dark) {
+  .srow { --cc: #8EB4FF; }
+  .srow.f-lang { --cc: #4FC1BF; } .srow.f-hum { --cc: #B79CF0; } .srow.f-soc { --cc: #F0A35C; } .srow.f-sci { --cc: #F08AA0; } .srow.f-ea { --cc: #A3CF5E; }
+  .shelf-home { --due: #7A6125; }
+}
+.shelf-home .shelf { border: 0; box-shadow: 0 0 0 1px #CBD3DE; border-radius: 14px; }
+.shelf-home .shelf .srow { position: relative; padding: 8px 12px 10px 16px; gap: 6px; border-top-color: #E3E8EF; }
+.shelf-home .shelf .srow::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--cc); }
+.shelf-home .shelf .srow .sgo { min-height: 40px; padding: 0 13px; border-radius: 10px; font-size: 14px; }
+.shelf-home .shelf .srow .wblk { gap: 3px; margin: 0; }
+.shelf-home .shelf .srow .wblk i { height: 8px; border-radius: 99px; box-shadow: none; background: linear-gradient(to right, var(--ok) var(--f), var(--fill) var(--f)); }
+.shelf-home .shelf .srow .wblk i.due { background: linear-gradient(to right, var(--ok) var(--f), var(--due) var(--f)); }
+.shelf-home .shelf .srow .wblk i.now { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--sea); }
+.shelf-home .addcrs { min-height: 48px; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--sea); color: var(--sea); font-size: 16px; }
+.shelf-home .addcrs:hover { background: var(--tint); }
+.shelf-home .dlinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.shelf-home .dlinks a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--tint); color: var(--sea); font-size: 14px; font-weight: 600; text-decoration: none; }
+.shelf-home .dlinks a:hover { text-decoration: underline; }
+.shelf-home .dlinks a:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+@media (prefers-color-scheme: dark) {
+  .shelf-home .shelf { box-shadow: 0 0 0 1px #3A4760; }
+  .shelf-home .shelf .srow { border-top-color: #2E3848; }
+  .shelf-home .addcrs { background: transparent; }
+}
+/* 学習ページの中の、組の名前（class）がないリンク：ブラウザの青（#0000EE）ではなく紺に。ほかの決まりがあればそちらが勝つ（:where で強さ0） */
+:where(body.tabbed #app a:not([class])) { color: var(--sea); }
+/* 学習のメニュー（ダッシュボード・ライブラリ・研究・実践の上の丸いボタン）：ブラウザの青をやめて紺。スマホで1行に横すべりにする形は js/ux.js の .twnav（3行に折り返して画面の上をうめていた） */
+.twnav .fchip { flex: none; color: var(--sea); text-decoration: none; }
+.twnav .fchip.on { background: var(--sea); border-color: var(--sea); color: var(--on-accent); }
+/* ダッシュボードの「つづきから」：2行になっても形がくずれないよう、丸ではなく角を丸めた四角に */
+#dsGo { width: 100%; border-radius: 14px; text-align: left; line-height: 1.5; padding: 12px 16px; }
