@@ -10,6 +10,7 @@
 //   （近い子が前、遠くまで届く子ほど後ろ、段を散らして強打に1人しか入らない）。
 //   並びの意味：すぐ使うと同じ押し方で、よい並びが はじめの並びより 4つの相手の平均で8ポイント以上勝つ（どの相手でも5ポイント以上は負けない）。
 //   近い子を後ろに置く（わるい並び）と、すぐ使うでも勝ち 60%以下。
+//   軽さ：はじめに読む index.html と core.js（と <script src> で読むもの）が圧縮して 30KB 以下。
 // 前の版の試しは play/tools/core-sim-v1.js。
 const C = require('../light/core/core.js');
 const N = +process.argv[2] || 300;
@@ -132,5 +133,20 @@ function show({ ok, rows }) {
   console.log(ok ? '合格' : '不合格');
   return ok;
 }
-if (require.main === module) process.exit(show(evaluate(N)) ? 0 : 1);
+// 軽さ（2026-12-21 本人「軽量化をしたい」）：はじめに読むもの（index.html・core.js）は圧縮して 30KB 以下。
+//   しまった絵（rig.js・art.js）は EMOJI=false のときだけ読むので数えない。
+function weight() {
+  const fs = require('fs'), path = require('path'), zlib = require('zlib');
+  const dir = path.join(__dirname, '../light/core');
+  const files = ['index.html', 'core.js'];
+  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  const extra = [...html.matchAll(/<script src="([^"]+)"/g)].map((m) => m[1]).filter((f) => !files.includes(f));
+  const all = files.concat(extra);
+  let raw = 0, gz = 0;
+  for (const f of all) { const b = fs.readFileSync(path.join(dir, f)); raw += b.length; gz += zlib.gzipSync(b, { level: 9 }).length; }
+  const ok = gz <= 30 * 1024;
+  console.log(`はじめに読む量：${all.join('・')} ＝ ${(raw / 1024).toFixed(1)}KB（圧縮 ${(gz / 1024).toFixed(1)}KB）${ok ? '' : '\t× 30KB をこえた'}`);
+  return ok;
+}
+if (require.main === module) { const a = show(evaluate(N)), w = weight(); process.exit(a && w ? 0 : 1); }
 module.exports = { play, evaluate, show, TEAMS };
