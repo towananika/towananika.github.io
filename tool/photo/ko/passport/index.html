@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>여권사진 만들기 (무료 · 사진 전송 없음) | 마아이</title>
+<meta name="description" content="휴대폰으로 찍은 사진 한 장으로 대한민국 여권사진을. 머리 크기 3.2~3.6cm에 자동으로 맞추고 배경을 흰색으로 바꿉니다.">
+<link rel="canonical" href="https://towananika.github.io/tool/photo/ko/passport/">
+<meta property="og:site_name" content="間合い / Maai">
+<meta property="og:title" content="여권사진 만들기 (무료 · 사진 전송 없음) | 마아이">
+<meta property="og:description" content="휴대폰으로 찍은 사진 한 장으로 대한민국 여권사진을. 머리 크기 3.2~3.6cm에 자동으로 맞추고 배경을 흰색으로 바꿉니다.">
+<meta property="og:url" content="https://towananika.github.io/tool/photo/ko/passport/">
+<link rel="icon" href="/tool/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/tool/photo/app.css">
+</head>
+<body>
+<main>
+  <header><a href="/tool/photo/">← 증명사진 만들기</a></header>
+  <h1>여권사진 만들기 (3.5×4.5cm)</h1>
+  <p class="lead">휴대폰으로 찍은 사진 한 장으로 대한민국 여권사진을. 머리 크기 3.2~3.6cm에 자동으로 맞추고 배경을 흰색으로 바꿉니다.</p>
+  <div class="safe" data-t="safe">🔒 写真はどこにも送りません。顔さがしも背景の白ぬりも、この端末のブラウザの中だけで行います。登録なし・無料。</div>
+
+  <section class="card">
+    <label class="f"><span data-t="kind">何の写真？</span>
+      <select id="kind"></select></label>
+    <div class="spec" id="specText"></div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/*,.heic,.heif">
+      <span data-t="drop">ここに写真を置くか、タップして選ぶ（正面・明るい場所・肩まで写った写真）</span>
+    </label>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="edit" hidden>
+    <div class="stage">
+      <div class="pv" id="pv"><canvas id="out"></canvas><canvas class="ov" id="ov"></canvas></div>
+      <div class="ctl">
+        <div><span data-t="head">頭の高さ（あご〜頭のてっぺん）</span></div>
+        <div class="meter" id="meter">—</div>
+        <label><span data-t="zoom">大きさ</span><input type="range" id="zoom" min="-25" max="25" step="0.5" value="0"></label>
+        <label><span data-t="tilt">かたむき</span><input type="range" id="tilt" min="-10" max="10" step="0.5" value="0"></label>
+        <label class="f"><span data-t="bg">背景</span>
+          <select id="bg">
+            <option value="#ffffff" data-t="bgWhite">白</option>
+            <option value="#ececec" data-t="bgGrey">うすいグレー</option>
+            <option value="#dde8f3" data-t="bgBlue">うすい青</option>
+            <option value="" data-t="bgOrig">元のまま</option>
+          </select></label>
+        <p class="note" data-t="drag">写真をドラッグすると位置を動かせます。点線の間に頭とあごが入れば規格どおりです。</p>
+        <button class="go sub" id="reset" data-t="reset">自動の位置にもどす</button>
+      </div>
+    </div>
+    <label class="f kb"><span data-t="kb">容量の上限（ネット申請用）</span>
+      <select id="kb"><option value="0" data-t="kbNone">なし</option><option value="100">100 KB</option><option value="200">200 KB</option><option value="240">240 KB</option><option value="500">500 KB</option><option value="1000">1 MB</option></select></label>
+    <button class="go" id="dl1" data-t="dl1">写真1枚を保存（JPG）</button>
+    <div class="row">
+      <button class="go sub" id="dlL" style="flex:1" data-t="dlL">L判の印刷用シート</button>
+      <button class="go sub" id="dl4" style="flex:1" data-t="dl4">4×6インチの印刷用シート</button>
+    </div>
+    <div class="reward" id="reward" hidden>
+      <div class="tag" data-t="ad">広告</div>
+      <p data-t="rewardQ">印刷用シートは、短い広告を見たあとで保存できます。1枚の保存はいつでも広告なしです。</p>
+      <div class="row"><button class="go" id="rewardYes" style="flex:1" data-t="rewardYes">広告を見て保存</button><button class="go sub" id="rewardNo" style="flex:1" data-t="rewardNo">やめる</button></div>
+    </div>
+    <p class="note" id="sheetNote" data-t="sheetNote">印刷は「原寸（100%）」で。用紙に合わせて拡大・縮小すると大きさが変わります。</p>
+  </section>
+
+  <aside class="sponsor" id="sponsor" hidden>
+    <div class="tag" data-t="ad">広告</div>
+    <div id="adSlot"></div>
+  </aside>
+
+  <section class="card">
+    <h2 data-t="tipsH">通りやすい写真のコツ</h2>
+    <ul class="tips">
+      <li data-t="tip1">明るい窓に向かって立つ（顔に影を作らない）。</li>
+      <li data-t="tip2">カメラは目の高さ・1.5mほど離れて。自撮りより人に撮ってもらうほうが顔がゆがまない。</li>
+      <li data-t="tip3">口を閉じて正面。前髪で眉や目をかくさない。メガネは反射に注意（国によっては外す）。</li>
+      <li data-t="tip4">背景は無地の壁がいちばんきれい。白ぬりは髪のまわりが少しぼやけることがあります。</li>
+    </ul>
+    <p class="note" data-t="disclaimer">大きさは各国の公表されている規格をもとにした目安です。申請の前に、出す先の最新の案内で確かめてください。</p>
+  </section>
+
+
+  <section class="card">
+    <h2>규격：여권사진</h2>
+    <table class="spec-t">
+      <tr><th>사진 크기</th><td>35 × 45 mm</td></tr>
+      <tr><th>머리 높이 (턱~정수리)</th><td>32–36 mm</td></tr>
+      <tr><th>배경</th><td>흰색</td></tr>
+      <tr><th>저장되는 픽셀 수 (300dpi)</th><td>413×531 px</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>자주 묻는 질문</h2>
+    <details><summary>사진이 어딘가로 전송되나요?</summary><p>아니요. 얼굴 찾기와 배경 바꾸기는 모두 이 기기의 브라우저 안에서만 합니다. 얼굴 인식 부품을 처음 한 번 불러올 뿐, 사진 자체는 어디에도 보내지 않습니다.</p></details>
+    <details><summary>여권사진 규격은?</summary><p>세로 45mm × 가로 35mm이고, 턱부터 정수리(머리카락 포함)까지 32~36mm입니다. 이 페이지는 자동으로 이 범위의 가운데에 맞추고, 범위 안인지 ✓로 보여 줍니다.</p></details>
+    <details><summary>인화는 어떻게 하나요?</summary><p>'4×6인치 인화용 시트'를 저장해서 사진 인화 앱이나 사진관에서 4×6(10×15cm)으로, 확대·축소 없이 인화하세요. 한 장에서 같은 사진 여러 장을 잘라 쓸 수 있습니다.</p></details>
+    <details><summary>온라인 신청에 용량 제한이 있으면?</summary><p>저장하기 전에 '용량 제한'을 고르면 화질을 자동으로 낮춰 그 크기 이하의 JPG로 저장합니다.</p></details>
+    <details><summary>반려될 수도 있나요?</summary><p>크기는 공개된 규격에 맞추지만, 그림자·표정·안경 반사·앞머리 등으로 반려될 수 있습니다. 신청 전에 제출처의 최신 안내를 꼭 확인하세요.</p></details>
+  </section>
+
+  <section class="card">
+    <h2>다른 용도</h2>
+    <ul class="uses">
+      <li><a href="/tool/photo/ko/id-card/">주민등록증·운전면허 사진 만들기</a></li>
+      <li><a href="/tool/photo/ko/resume/">이력서 반명함 사진 만들기 (3×4cm)</a></li>
+    </ul>
+  </section>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"사진이 어딘가로 전송되나요?","acceptedAnswer":{"@type":"Answer","text":"아니요. 얼굴 찾기와 배경 바꾸기는 모두 이 기기의 브라우저 안에서만 합니다. 얼굴 인식 부품을 처음 한 번 불러올 뿐, 사진 자체는 어디에도 보내지 않습니다."}},{"@type":"Question","name":"여권사진 규격은?","acceptedAnswer":{"@type":"Answer","text":"세로 45mm × 가로 35mm이고, 턱부터 정수리(머리카락 포함)까지 32~36mm입니다. 이 페이지는 자동으로 이 범위의 가운데에 맞추고, 범위 안인지 ✓로 보여 줍니다."}},{"@type":"Question","name":"인화는 어떻게 하나요?","acceptedAnswer":{"@type":"Answer","text":"'4×6인치 인화용 시트'를 저장해서 사진 인화 앱이나 사진관에서 4×6(10×15cm)으로, 확대·축소 없이 인화하세요. 한 장에서 같은 사진 여러 장을 잘라 쓸 수 있습니다."}},{"@type":"Question","name":"온라인 신청에 용량 제한이 있으면?","acceptedAnswer":{"@type":"Answer","text":"저장하기 전에 '용량 제한'을 고르면 화질을 자동으로 낮춰 그 크기 이하의 JPG로 저장합니다."}},{"@type":"Question","name":"반려될 수도 있나요?","acceptedAnswer":{"@type":"Answer","text":"크기는 공개된 규격에 맞추지만, 그림자·표정·안경 반사·앞머리 등으로 반려될 수 있습니다. 신청 전에 제출처의 최신 안내를 꼭 확인하세요."}}]}</script>
+  <footer>
+    <span data-t="foot">しくみ：顔と人物の切り分けは MediaPipe（Apache-2.0）。部品は最初に一度だけ読みこみ、写真そのものは送りません。</span>
+    · <a href="/tool/img/" data-t="toImg">HEIC→JPG・圧縮はこちら</a>
+  </footer>
+</main>
+<script>window.PHOTO_PAGE = {"lang":"ko","kind":"kr_passport"};</script>
+<script type="module" src="/tool/photo/app.js"></script>
+</body>
+</html>

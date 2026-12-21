@@ -1,0 +1,53 @@
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --line:#e2dac8; --text:#2b2924; --muted:#8a8271; --wood:#93704b; --sea:#5b7d8a; --ok:#3f8a5a; --ng:#c0392b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --line:#38332a; --text:#e8e2d6; --muted:#9a917f; --wood:#c19a70; --sea:#8fb0bd; --ok:#6cc08a; --ng:#e57364; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans JP","Noto Sans KR",sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:20px 16px 60px; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  header a { color:var(--muted); text-decoration:none; font-size:14px; }
+  .langs button { background:none; border:1px solid var(--line); color:var(--muted); border-radius:999px; padding:3px 10px; font-size:13px; cursor:pointer; }
+  .langs button[aria-pressed="true"] { color:var(--text); border-color:var(--wood); }
+  h1 { font-size:26px; margin:18px 0 4px; }
+  h2 { font-size:16px; margin:0 0 8px; }
+  .lead { color:var(--muted); margin:0 0 16px; font-size:15px; }
+  .safe { background:var(--surface); border:1px solid var(--line); border-left:4px solid var(--sea); border-radius:10px; padding:10px 14px; font-size:14px; margin-bottom:18px; }
+  section.card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  label.f { font-size:14px; display:block; }
+  select { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--text); font-size:15px; margin-top:4px; }
+  .spec { color:var(--muted); font-size:13px; margin-top:6px; }
+  .drop { display:block; border:2px dashed var(--line); border-radius:10px; padding:22px 12px; text-align:center; color:var(--muted); cursor:pointer; margin-top:12px; }
+  .drop.over { border-color:var(--wood); color:var(--text); }
+  .drop input { display:none; }
+  .stage { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+  .pv { position:relative; width:220px; max-width:100%; flex:none; touch-action:none; cursor:grab; user-select:none; }
+  .pv canvas { display:block; width:100%; height:auto; border-radius:4px; box-shadow:0 1px 4px rgba(0,0,0,.18); }
+  .pv canvas.ov { position:absolute; inset:0; pointer-events:none; box-shadow:none; }
+  .ctl { flex:1; min-width:200px; font-size:14px; }
+  .ctl input[type=range] { width:100%; }
+  .meter { margin:2px 0 10px; font-weight:700; }
+  .meter.ok { color:var(--ok); } .meter.ng { color:var(--ng); }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .go { width:100%; margin-top:10px; padding:13px; border:0; border-radius:10px; background:var(--wood); color:#fff; font-size:16px; font-weight:700; cursor:pointer; }
+  .go.sub { background:none; color:var(--text); border:1px solid var(--line); font-weight:400; font-size:15px; }
+  .go:disabled { opacity:.45; cursor:default; }
+  .msg { margin-top:10px; font-size:14px; min-height:1.4em; }
+  .msg.err { color:var(--ng); }
+  ul.tips { margin:6px 0 0; padding-left:20px; font-size:14px; }
+  .note { color:var(--muted); font-size:13px; }
+  .sponsor { border:1px dashed var(--line); border-radius:12px; padding:10px 14px; margin-bottom:14px; }
+  .sponsor .tag { font-size:11px; color:var(--muted); letter-spacing:.05em; }
+  footer { margin-top:28px; color:var(--muted); font-size:13px; }
+  footer a { color:var(--muted); }
+  .kb { margin-top:12px; }
+  .reward { border:1px dashed var(--line); border-radius:10px; padding:10px 12px; margin-top:10px; font-size:14px; }
+  .reward .tag { font-size:11px; color:var(--muted); }
+  .reward p { margin:4px 0; }
+  table.spec-t { border-collapse:collapse; width:100%; font-size:14px; }
+  table.spec-t th, table.spec-t td { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  table.spec-t th { color:var(--muted); font-weight:400; width:55%; }
+  details { border-bottom:1px solid var(--line); padding:8px 0; font-size:14px; }
+  summary { cursor:pointer; font-weight:700; }
+  details p { margin:6px 0 0; }
+  ul.uses { margin:0; padding-left:20px; font-size:14px; }
+  ul.uses a { color:var(--sea); }
