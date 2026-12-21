@@ -6,16 +6,26 @@
    app.js の読む画面（readScreen）が呼ぶ。app.js には twApi() の窓口だけ（計画 02）。 */
 (() => {
   const N = 2;
-  // 同じ科目で、この講より前の講の問いのうち、前に答えたもの（忘れかけている順に N 問）
+  /* 2026-12-21 ひびき「前の講を思い出すで、バグがあるみたい」：ここで答えても記録は変えないので、忘れかけている度合いも変わらず、
+     同じ科目の講を進むたびに同じ問いが出つづけていた。ここで答えた問いはこの端末に日付だけ残し（towana-warm。学習の記録・点には入れない）、
+     7日のあいだは、まだ出していない問いを先に出す（全部出したあとは、いちばん前に出した問いから） */
+  const LK = 'towana-warm', DAYS = 7;
+  const seenGet = () => { try { return JSON.parse(localStorage.getItem(LK) || '{}') || {}; } catch (e) { return {}; } };
+  function seenPut(A, k) {
+    const o = seenGet(), old = A.shiftDay(A.today(), -30); o[k] = A.today();
+    Object.keys(o).forEach(x => { if (!(o[x] >= old)) delete o[x]; });   // 30日より前のものは消す（小さく保つ）
+    try { localStorage.setItem(LK, JSON.stringify(o)); } catch (e) { /* なし */ }
+  }
+  // 同じ科目で、この講より前の講の問いのうち、前に答えたもの（このごろ出していない問いを先に、その中で忘れかけている順に N 問）
   function pickQs(A, u) {
     const p = A.p, sj = (p.levels || []).flatMap(l => l.subjects || []).find(s => (s.units || []).some(x => x.id === u.id));
     if (!sj) return [];
     const i = sj.units.findIndex(x => x.id === u.id), before = new Set(sj.units.slice(0, i).map(x => x.id));
     if (!before.size) return [];
-    const d = A.today();
+    const d = A.today(), seen = seenGet(), lim = A.shiftDay(d, -(DAYS - 1));
     return A.items().filter(it => it.kind === 'c' && !it.ord && !it.fx && before.has(it.unit) && A.S.items[it.k] && A.S.items[it.k].last && (it.bad || []).length)
-      .map(it => ({ it, r: A.itemR(A.S.items[it.k], d), x: Math.random() }))
-      .sort((a, b) => a.r - b.r || a.x - b.x).slice(0, N).map(o => o.it);
+      .map(it => { const w = seen[it.k] || ''; return { it, w: w >= lim ? w : '', r: A.itemR(A.S.items[it.k], d), x: Math.random() }; })
+      .sort((a, b) => (a.w > b.w) - (a.w < b.w) || a.r - b.r || a.x - b.x).slice(0, N).map(o => o.it);
   }
   function box(A, u, ja, art) {
     if (!art || u.kind !== 'read') return;
@@ -25,7 +35,7 @@
     const html = qs.map((it, n) => {
       const j = A.jaC(it), q = j ? j[0] : it.q, a = j ? j[1] : it.a, bad = j ? j[2] : it.bad, why = j ? j[3] : it.why;
       const opts = A.shuffle([a].concat(bad || []));
-      return `<div class="warmq" data-n="${n}"><p class="warmqq"><span class="warmno">${qs.length > 1 ? `${n + 1}/${qs.length}` : 'Q'}</span>${esc(q)}</p>
+      return `<div class="warmq" data-n="${n}" data-k="${esc(it.k)}"><p class="warmqq"><span class="warmno">${qs.length > 1 ? `${n + 1}/${qs.length}` : 'Q'}</span>${esc(q)}</p>
         <div class="warmo">${opts.map((o, i) => `<button type="button" class="warmb" data-ok="${o === a ? 1 : 0}"><span class="warmk" aria-hidden="true">${K[i]}</span><span class="warmt">${esc(o)}</span></button>`).join('')}</div>
         <div class="warmr" hidden role="status"><p class="warmv"></p>${why ? `<p class="warmy">${esc(why)}</p>` : ''}</div></div>`;
     }).join('');
@@ -35,7 +45,7 @@
     const box = art.querySelector('.warmbox');
     box.querySelectorAll('.warmq').forEach(w => w.querySelectorAll('.warmb').forEach(b => b.onclick = () => {
       const good = b.dataset.ok === '1';
-      w.classList.add('done');
+      w.classList.add('done'); seenPut(A, w.dataset.k);
       w.querySelectorAll('.warmb').forEach(x => {
         x.disabled = true;
         if (x.dataset.ok === '1') { x.classList.add('ok'); x.querySelector('.warmk').textContent = '✓'; }
