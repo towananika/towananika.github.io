@@ -1,4 +1,4 @@
-const CACHE_NAME = "maai-cache-v48";
+const CACHE_NAME = "maai-cache-v49";
 const CORE_FILES = ["./", "./index.html", "./about.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (event) => {
