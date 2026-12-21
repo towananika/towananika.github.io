@@ -34,7 +34,7 @@
     /* 計画 21：小さいボタンの押せる広さだけを広げる（見た目の高さは変えない。マイ学習の6科目が1画面に入る形はそのまま） */
     @media (pointer: coarse) { .shead, .linkb.trc, .stmjb { padding-top: 6px; padding-bottom: 6px; margin-top: -6px; margin-bottom: -6px; } }
     .know input[type=search], .dash input[type=number], .uxset button { min-height: 40px; }
-    .twnav { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; } .twnav a { text-decoration: none; }`;
+    .twnav { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; margin: 4px 0 14px; } .twnav::-webkit-scrollbar { display: none; } @media (min-width: 760px) { .twnav { flex-wrap: wrap; overflow: visible; } } .twnav a { text-decoration: none; }`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const bar = () => { const b = document.getElementById('rdbar'); if (!b) return; const h = document.documentElement.scrollHeight - innerHeight; b.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 100) + '%'; };
   function rdOff() { document.body.classList.remove('rdmode'); delete document.body.dataset.rd; const b = document.getElementById('rdbar'); if (b) b.remove(); removeEventListener('scroll', bar); }

@@ -4728,6 +4728,10 @@
     // 月の表示はなし（2026-12-06 ひびき「月表示はいらなくていい」「ブロックもシンプルに並べる」）：週のブロックを同じ間かくで並べるだけ。月の目もり・月の区切りのすき間・期末の前のすき間はなくした
     const wkT = (id, us) => (!gl || !tw || !gIds.includes(id)) ? null : planTo(us.length, tw.w);   // 今週の終わりまでに合格していたい講の数
     let gTot = 0, gGot = 0, gTgt = 0;
+    /* 分野の色（2026-12-21 ひびき「マイ学習ページで、色デザインと形の改善」→ カード B）：科目番号の頭の字で分野を決め、行の左に細い色の帯。
+       押すボタンは紺・できた＝緑・今週の分＝黄のまま（色の役割は変えない）。色は style.css の .srow.f-* */
+    const FIELD = { LA: 'la', LAS: 'la', GEN: 'la', ENG: 'lang', SPA: 'lang', FRE: 'lang', LIN: 'lang', HUM: 'hum', PHI: 'hum', LIT: 'hum', REL: 'hum', ART: 'hum', HIS: 'hum', ECO: 'soc', PSY: 'soc', SOC: 'soc', POL: 'soc', ANT: 'soc', SCI: 'sci', PHY: 'sci', BIO: 'sci', ENV: 'sci', STA: 'sci', DAT: 'sci', AI: 'sci', KOR: 'ea', JPN: 'ea', CHN: 'ea' };
+    const fieldOf = code => FIELD[String(code || '').split(' ')[0]] || 'la';
     const shelf = cur.concat(incIds.filter(id => !cur.includes(id)), audIds).map(id => {
       const x = infoOf(p, id), us = x.sj.units || [], got = us.filter(u => passed(p.id, u)).length, ni = us.findIndex(u => !passed(p.id, u) && unitOpen(u)), nx = us[ni];
       const tg = wkT(id, us); if (tg != null) { gTot += us.length; gGot += got; gTgt += Math.max(got, tg); }
@@ -4746,7 +4750,7 @@
             const w = k + 1, lo = planTo(us.length, w - 1), hi = planTo(us.length, w), last = tw && w === tw.n;
             const f = done ? 1 : last ? 0 : hi > lo ? Math.max(0, Math.min(1, (got - lo) / (hi - lo))) : got >= hi ? 1 : 0;
             return `<i class="${tw && w === tw.w && !done ? 'now' : ''} ${tw && w <= tw.w && f < 1 && !done ? 'due' : ''} ${last ? 'fx' : ''}" style="--f:${Math.round(f * 100)}%"></i>`; }).join('')}</span>`;
-      return `<li class="srow ${done ? 'done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}" title="${esc(x.code)}"><span class="sname"><b>${esc(nm(x.sj))}</b>${tag ? `<span class="stag">${esc(tag)}</span>` : ''}</span></button>${btn}</div>
+      return `<li class="srow f-${fieldOf(x.code)}${done ? ' done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}" title="${esc(x.code)}"><span class="sname"><b>${esc(nm(x.sj))}</b>${tag ? `<span class="stag">${esc(tag)}</span>` : ''}</span></button>${btn}</div>
         ${bar}</li>`;
     }).join('');
     const must = needReg ? ['reg', t('科目選択'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
@@ -4761,8 +4765,7 @@
         ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${shelf}</ul>` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
         <button class="addcrs" id="toReg2">＋ ${t('科目を追加・変更')}</button>
-        ${p.id === UNI ? `<p class="small dtree"><a href="${urlOf('tree')}">🌳 ${t('教養学ツリーで、自分の進み方を見る')} →</a></p>` : ''}
-        ${window.TW_DASH ? `<p class="small dtree"><a href="${urlOf('dash')}">📊 ${t('ダッシュボード')}</a> · <a href="${urlOf('know')}">📚 ${t('ライブラリ')}</a>${window.TW_LAB ? ` · <a href="${urlOf('lab')}">🧪 ${t('研究・実践')}</a>` : ''}</p>` : ''}
+        ${p.id === UNI || window.TW_DASH ? `<nav class="dlinks" aria-label="${t('学習のメニュー')}">${p.id === UNI ? `<a href="${urlOf('tree')}">🌳 ${t('教養学ツリー')}</a>` : ''}${window.TW_DASH ? `<a href="${urlOf('dash')}">📊 ${t('ダッシュボード')}</a><a href="${urlOf('know')}">📚 ${t('ライブラリ')}</a>${window.TW_LAB ? `<a href="${urlOf('lab')}">🧪 ${t('研究・実践')}</a>` : ''}` : ''}</nav>` : ''}
       </section>`;   // 2026-12-16 総レビュー：大学の学生には入口がなかった
     delete S.liveNote;   // 一度見せたら消す
     // 今日のタブは科目だけ（2026-12-05 ひびき「学習ページで科目以外は削除していいのでは？」）：次の授業・今日の復習・科目。今週・目標・単位は成績のタブ（progHtml）へ
