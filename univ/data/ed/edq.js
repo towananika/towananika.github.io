@@ -85,4 +85,13 @@
     if (!each(id, ed, u => { const a = (en || {})[u.id]; return a && u.text ? Object.assign({}, u, { text: put(u.text, a, ' ') }) : u; })) return;
     Object.entries(ja || {}).forEach(([k, a]) => { if (JA[k] && JA[k].x && (en || {})[k]) JA[k] = Object.assign({}, JA[k], { x: put(JA[k].x, a, '') }); });
   };
+  // 講の本文の一部を入れかえる（2026-12-21 ひびき「他の書籍や講座、類似の科目を調べ、その内容で、結構だいじなことを教育学入門で学べるようにしたい」。
+  // 1講＝約10分の量はそのままで、大事でない文を、大事な考えに入れかえる）：TW_EDT(科目id, '2027-04', { 講id: [[前の文, あとの文], …] }, { 講id: 日本語、同じ形 })。
+  // 前の文が見つからない時は何もしない（あとの文は空でよい＝消す）。前の版の学生には前の本文（snap）
+  window.TW_EDT = (id, ed, en, ja) => {
+    const JA = window.LA_JA = window.LA_JA || {};
+    const rep = (t, prs) => (prs || []).reduce((x, [a, b]) => typeof x === 'string' && x.includes(a) ? x.replace(a, b) : x, t);
+    if (!each(id, ed, u => { const r = (en || {})[u.id]; return r && typeof u.text === 'string' ? Object.assign({}, u, { text: rep(u.text, r) }) : u; })) return;
+    Object.entries(ja || {}).forEach(([k, r]) => { if (JA[k] && typeof JA[k].x === 'string' && (en || {})[k]) JA[k] = Object.assign({}, JA[k], { x: rep(JA[k].x, r) }); });
+  };
 })();
