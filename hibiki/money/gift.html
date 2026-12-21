@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>贈与（韓国） — とわなにか</title>
+<script src="../sync.js"></script>
+<meta name="description" content="韓国で家族からお金をもらうとき、税金をゼロか少なめにする合法的な方法（2026年12月の制度）。">
+<style>
+  :root {
+    --bg: #f5f1e9;
+    --surface: #fbf9f4;
+    --border: #e2dac8;
+    --text: #2b2924;
+    --muted: #6b6355;
+    --wood: #85633f;
+    --wood-soft: #ece1d0;
+    --sage: #5f7358;
+    --sage-soft: #e2e8dd;
+    --red: #a8553f;
+    --shadow: 0 1px 2px rgba(43,41,36,.05), 0 16px 40px rgba(43,41,36,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1a16;
+      --surface: #242119;
+      --border: #38332a;
+      --text: #ede8dd;
+      --muted: #b8ae9a;
+      --wood: #c99f74;
+      --wood-soft: #382d20;
+      --sage: #9db394;
+      --sage-soft: #26301f;
+      --red: #d98a72;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.75; font-size: 16px;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  header p.kicker { color: var(--wood); font-size: 13px; letter-spacing: .08em; margin: 0; }
+  h1 { font-size: 28px; line-height: 1.35; margin: 4px 0 12px; }
+  h2 { font-size: 20px; margin: 0 0 8px; }
+  h3 { font-size: 16px; margin: 20px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  nav.toc a {
+    font-size: 14px; color: var(--wood); background: var(--wood-soft);
+    padding: 4px 12px; border-radius: 999px; text-decoration: none;
+  }
+  section.card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow);
+  }
+  .src { font-size: 13px; color: var(--muted); }
+  .src a { color: var(--wood); }
+  ul.points { padding-left: 20px; margin: 8px 0; }
+  ul.points li { margin-bottom: 6px; }
+  .note {
+    background: var(--sage-soft); border-radius: 12px; padding: 12px 14px; margin: 12px 0 0; font-size: 15px;
+  }
+  label.field { display: block; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .row input[type=range] { flex: 1; accent-color: var(--wood); }
+  .row output, .row input[type=number] {
+    min-width: 88px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); font-size: 16px;
+  }
+  input[type=number] {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; width: 120px;
+  }
+  .seg { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .seg button {
+    font: inherit; font-size: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .seg button[aria-pressed=true] { background: var(--wood); border-color: var(--wood); color: var(--surface); }
+  .result { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
+  .stat { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
+  .stat .k { font-size: 13px; color: var(--muted); }
+  .stat .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .up { color: var(--red); }
+  .good { color: var(--sage); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 32px; }
+<style>
+  table.t { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0; }
+  table.t th, table.t td { border-bottom: 1px solid var(--border); padding: 6px 4px; text-align: left; vertical-align: top; }
+  table.t th { color: var(--muted); font-weight: 600; font-size: 13px; }
+  table.t td.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .big { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--wood); line-height: 1.2; }
+  .big small { font-size: 15px; color: var(--muted); font-weight: 400; }
+  .ways { display: grid; gap: 10px; margin-top: 8px; }
+  .way { background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 15px; }
+  .way b { color: var(--wood); }
+  .way .w { display: block; font-size: 13px; color: var(--red); margin-top: 2px; }
+  .chk { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; }
+  .chk input { accent-color: var(--wood); width: 18px; height: 18px; }
+  select { font: inherit; font-size: 15px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; max-width: 100%; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker"><a href="./" style="color:inherit">とわなにか</a> ・ 経済ノート</p>
+    <h1>贈与（韓国）<br>税金ゼロ・少なめにするには</h1>
+    <p class="lead">いちばん効くのは ①10年ごとの非課税の枠 ②結婚・出産の追加枠 ③きちんと返す借金 の3つ。どれも<b>申告して記録を残す</b>のが前提です。2026年12月の改正でも、この枠と税率は変わっていません。</p>
+  </header>
+
+  <nav class="toc">
+    <a href="#free">税金なしの枠</a>
+    <a href="#calc">税金の計算</a>
+    <a href="#ways">減らす方法</a>
+    <a href="#ng">やってはいけない</a>
+    <a href="#news">2026年の改正</a>
+  </nav>
+
+  <section class="card" id="free">
+    <h2>税金なしで渡せる枠（10年ごと）</h2>
+    <table class="t">
+      <tr><th>だれから → だれへ</th><th style="text-align:right">10年の枠</th></tr>
+      <tr><td>配偶者から（婚姻届を出した夫婦）</td><td class="n">6億</td></tr>
+      <tr><td>親・祖父母から成人の子・孫へ</td><td class="n">5,000万</td></tr>
+      <tr><td>親・祖父母から未成年の子・孫へ</td><td class="n">2,000万</td></tr>
+      <tr><td>子・孫から親・祖父母へ</td><td class="n">5,000万</td></tr>
+      <tr><td>そのほかの親族（兄弟、配偶者の親など）</td><td class="n">1,000万</td></tr>
+      <tr><td>結婚・出産の追加（自分の親・祖父母から、一生で）</td><td class="n">＋1億</td></tr>
+    </table>
+    <p class="note">父・母・祖父母は<b>全部で1つの枠</b>です（父5,000万＋母5,000万にはならない）。結婚の追加枠は婚姻届の前後2年、出産は生まれてから2年以内。結婚と出産を合わせて1億までです。</p>
+    <p class="src">単位はウォン。配偶者の親（義理の親）からは「そのほかの親族」の1,000万だけで、結婚の追加枠は使えません。</p>
+  </section>
+
+  <section class="card" id="calc">
+    <h2>いくら渡すと、税金はいくら？</h2>
+    <label class="field">だれから</label>
+    <select id="who">
+      <option value="adult">親から成人の子へ</option>
+      <option value="minor">親から未成年の子へ</option>
+      <option value="gp">祖父母から成人の孫へ（30%上乗せ）</option>
+      <option value="spouse">配偶者から</option>
+      <option value="other">そのほかの親族から</option>
+    </select>
+    <label class="field">受け取る額（10年の合計、万ウォン）</label>
+    <div class="row"><input type="number" id="amt" min="0" step="1000" value="10000"><span>万ウォン</span></div>
+    <label class="chk"><input type="checkbox" id="mar"> 結婚・出産の追加枠（1億）を使う</label>
+    <div class="result">
+      <div class="stat"><div class="k">税金なしの枠</div><div class="v" id="ded"></div></div>
+      <div class="stat"><div class="k">税金（期限内に申告）</div><div class="v" id="tax"></div></div>
+    </div>
+    <p class="src">税率：枠を引いた額が1億以下10%・5億以下20%・10億以下30%・30億以下40%・それより上50%。期限内（もらった月の末日から3か月以内）に申告すると3%引き。値はこの端末とログインした端末に残ります。</p>
+  </section>
+
+  <section class="card" id="ways">
+    <h2>税を減らす合法的な方法</h2>
+    <p class="src">上ほど、ふつうの家庭で効いて、リスクが小さい順です。</p>
+    <div class="ways">
+      <div class="way"><b>1. 早く始めて10年ごとに分ける</b><br>0歳2,000万 → 10歳2,000万 → 20歳5,000万 → 30歳5,000万で、30歳までに1億4,000万を税金なし。<span class="w">毎回申告して記録を残す。</span></div>
+      <div class="way"><b>2. 結婚・出産の追加枠</b><br>婚姻届の前後2年に、自分の親から追加で1億。基本の枠と合わせて1億5,000万。夫婦それぞれが自分の親から受ければ、2人で3億。<span class="w">基準は式の日ではなく婚姻届の日。</span></div>
+      <div class="way"><b>3. 借りる（借用書）</b><br>税法の「ちょうどよい利子」は年4.6%。無利子でも「元本×4.6%」が年1,000万未満なら贈与にならない＝約2億1,700万までは無利子でよい。3億なら年約1.27%以上の利子を払えば差が1,000万未満。<span class="w">借用書だけでは足りない。利子と元本を自分の口座から本当に返す記録が要る。</span></div>
+      <div class="way"><b>4. 値上がりしそうなうちに渡す</b><br>贈与した日の値段で税金が決まり、そのあと増えた分は受けた人のもの。上場株は贈与日の前後2か月の終値の平均で評価。<span class="w">下がった時期に渡すほど税が少ない。</span></div>
+      <div class="way"><b>5. もらう人を分ける</b><br>子・子の配偶者（義理の親から1,000万）・孫に分けると、枠が人数分になり、税率も低い段で止まる。<span class="w">名前だけ借りるのは違法（借名）。</span></div>
+      <div class="way"><b>6. 配偶者の6億の枠・共同名義</b><br>夫婦の間は10年で6億まで税金なし。家を共同名義で買うと、のちの税も分かれる。<span class="w">配偶者からもらった株を1年以内、不動産を10年以内に売ると、取得価額は元の持ち主のもので計算される。</span></div>
+      <div class="way"><b>7. ローン・保証金つきで家を渡す（負担付贈与）</b><br>借金の分は贈与税ではなく親の譲渡所得税になる。<span class="w">親が家を何軒も持つと2026年5月から譲渡税が重い。合計で比べる。</span></div>
+      <div class="way"><b>8. 家族から安く買う</b><br>時価との差が「時価の30%」と「3億」の小さいほうより少なければ、贈与税はかからない。<span class="w">親の側は5%以上安いと時価で譲渡税。2026年から取得税でも贈与あつかいになりうる。</span></div>
+      <div class="way"><b>9. 保険は契約者と受取人をそろえる</b><br>子が自分のお金で保険料を払い、子が受け取れば贈与でも相続でもない。<span class="w">親が払って子が受け取ると課税。</span></div>
+      <div class="way"><b>10. 創業資金の特例</b><br>60歳以上の親から18歳以上の子へ、創業資金なら5億を引いて10%だけ（上限50億、10人以上雇えば100億）。<span class="w">2年以内に創業。親が亡くなったとき相続に足し戻される。</span></div>
+      <div class="way"><b>11. 分けて払う（年賦延納）</b><br>税額が2,000万を超えると最長5年に分けて払える。<span class="w">税は減らない。手元のお金を残す道具。</span></div>
+      <div class="way"><b>12. 期限内に返す</b><br>申告期限内に返せば、最初の贈与も返却も課税されない。<span class="w">現金は対象外（返しても最初の贈与は残る）。</span></div>
+    </div>
+  </section>
+
+  <section class="card" id="ng">
+    <h2>調べられるところ・やってはいけないこと</h2>
+    <p>国税庁は「大きな買い物のお金がどこから来たか」を見ます。家を買うときの資金計画書は国税庁に渡り、1,000万以上の現金の出し入れも報告されます。</p>
+    <table class="t">
+      <tr><th>年齢</th><th style="text-align:right">住宅</th><th style="text-align:right">合計（10年）</th></tr>
+      <tr><td>30歳未満</td><td class="n">5,000万</td><td class="n">1億</td></tr>
+      <tr><td>30歳以上</td><td class="n">1億5,000万</td><td class="n">2億</td></tr>
+      <tr><td>40歳以上</td><td class="n">3億</td><td class="n">4億</td></tr>
+    </table>
+    <p class="src">この額より下なら、出どころを説明しなくても贈与とは推定されない目安（国税庁の事務処理規定）。ただし実際にもらったと分かれば、額が小さくても課税。</p>
+    <ul class="points">
+      <li><b>申告しない</b>：加算税20%（だますつもりなら40%）＋1日0.022%。</li>
+      <li><b>子や配偶者の名前の口座にお金を置く</b>：贈与として課税、金融実名法の罰も。</li>
+      <li><b>形だけの借用書</b>：利子・返済の記録がなければ贈与。</li>
+      <li><b>現金で手渡しして黙っている</b>：家や車を買ったときに聞かれ、加算税つきで追徴。</li>
+      <li><b>祝い金を多めに言う</b>：祝い金は原則として両親のもの。家の購入にあてると課税された例が多い。</li>
+    </ul>
+    <p class="note">国税庁が税を決められる期間は原則10年、申告しなかったときや不正は15年。「時間がたてば大丈夫」ではありません。</p>
+  </section>
+
+  <section class="card" id="news">
+    <h2>2026年の改正</h2>
+    <ul class="points">
+      <li><b>2026年12月2日</b>：国会を通った改正は、株の評価（株価を下げて安く渡すことの防止）と家業承継が中心。贈与の枠・税率・相続の一括控除5億は変わらず。</li>
+      <li><b>まだ法律になっていない</b>：成人の子の枠を1億に・最高税率を40%に・「もらう人ごと」に相続税を計算する案。ネットでは決まったように書く記事もあるので注意。</li>
+      <li><b>2026年1月から</b>：家族の間の安い売買は、取得税でも贈与あつかいになりうる。</li>
+      <li><b>2026年5月10日から</b>：家を何軒も持つ人の譲渡税の重い税率が復活。</li>
+    </ul>
+    <p class="src">もとにした資料：<a href="https://www.lawtimes.co.kr/news/articleView.html?idxno=213966" target="_blank" rel="noopener">法律新聞（税法改正の国会通過）</a>・<a href="https://www.intn.co.kr/news/articleView.html?idxno=3000735" target="_blank" rel="noopener">日刊NTN</a>・<a href="https://www.pwc.com/kr/ko/insights/issue-brief/samilpwc_gift-tax-parent-child.pdf" target="_blank" rel="noopener">サムイルPwC（親子の贈与）</a>・<a href="https://landvalueup.hankyung.com/issuecheck-2026-0528-0700/" target="_blank" rel="noopener">韓国経済（負担付贈与）</a>・<a href="https://www.sedaily.com/article/20043651" target="_blank" rel="noopener">ソウル経済（創業資金）</a>（いずれも韓国語）。2026年12月21日に確かめました。動く前に国税相談センター（126）で確認してください。</p>
+  </section>
+
+  <footer><a href="./" style="color:inherit">‹ 経済ノート</a></footer>
+</main>
+<script>
+(function () {
+  var K = "hibiki-gift-v1", S = { who: "adult", amt: 10000, mar: false };
+  try { var v = JSON.parse(localStorage.getItem(K)); if (v) for (var k in v) S[k] = v[k]; } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var DED = { adult: 5000, minor: 2000, gp: 5000, spouse: 60000, other: 1000 };
+  function man(n) {
+    n = Math.round(n);
+    if (n <= 0) return "0";
+    var oku = Math.floor(n / 10000), r = n % 10000, s = "";
+    if (oku) s += oku.toLocaleString("ja-JP") + "億";
+    if (r) s += r.toLocaleString("ja-JP") + "万";
+    return s;
+  }
+  function tax(base) {
+    if (base <= 0) return 0;
+    var T = [[10000, .1, 0], [50000, .2, 1000], [100000, .3, 6000], [300000, .4, 16000], [Infinity, .5, 46000]];
+    for (var i = 0; i < T.length; i++) if (base <= T[i][0]) return base * T[i][1] - T[i][2];
+  }
+  function draw() {
+    var canMar = S.who === "adult" || S.who === "minor" || S.who === "gp";
+    $("mar").disabled = !canMar;
+    var d = DED[S.who] + (canMar && S.mar ? 10000 : 0);
+    var t = tax(Math.max(0, S.amt - d));
+    if (S.who === "gp") t *= 1.3;
+    t *= 0.97;
+    $("ded").textContent = man(d);
+    $("tax").textContent = man(t);
+    try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {}
+  }
+  $("who").value = S.who; $("amt").value = S.amt; $("mar").checked = !!S.mar;
+  $("who").addEventListener("change", function () { S.who = this.value; draw(); });
+  $("amt").addEventListener("input", function () { S.amt = +this.value || 0; draw(); });
+  $("mar").addEventListener("change", function () { S.mar = this.checked; draw(); });
+  draw();
+})();
+</script>
+<!--
+## AIL
+ail@0.4 doc:hibiki/money/gift.html asof:2026-12-21
+claim: 贈与控除10年 配偶者/直系尊属→成年/未成年/直系卑属→尊属/その他親族 | num: 6億/5千万/2千万/5千万/1千万 | src: 相続税及び贈与税法53条, PwC | conf: high
+claim: 直系尊属の控除は父母祖父母で1つ | src: 同53条 | conf: high
+claim: 婚姻・出産控除 婚姻届±2年/出生2年 合わせて一生 | num: 1億 | src: 同53条の2 (2024-01〜) | conf: high
+claim: 税率10/20/30/40/50% 区切り1/5/10/30億, 申告控除3% | src: 同法 | conf: high
+claim: 2026-12-02 国会通過の改正は株評価・家業承継中心, 贈与控除・税率は不変 | src: 法律新聞, NTN | conf: high
+claim: 適正利子率4.6%, 差額年1千万未満は非課税 → 無利子≈2億1,739万 | src: 同41条の4 | conf: high
+claim: 贈与推定排除基準(住宅/合計) 30未満 5千万/1億, 30↑ 1.5億/2億, 40↑ 3億/4億 | src: 相続贈与税事務処理規定42条(2025-06) | conf: medium
+claim: 計算機は祖父母→孫30%加算のみ（未成年かつ20億超の40%は扱わない） | src: このページ | conf: high
+くわしい調べ: Claude Doc「韓国で贈与税をゼロ・少なめにする方法（2026年12月）」
+-->
+</body>
+</html>
