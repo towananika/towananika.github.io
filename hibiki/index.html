@@ -44,10 +44,10 @@
   /* 2. 検索 */
   .site-search { margin-top:16px; }
   .site-search label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  .search-field { display:flex; gap:4px; align-items:center; padding:2px 4px 2px 12px; border:1px solid var(--border); border-radius:999px; background:var(--surface); }
+  .search-field { display:flex; gap:4px; align-items:center; padding:2px 4px 2px 14px; border:2px solid var(--border); border-radius:999px; background:var(--surface); }
   .search-field::before { content:"🔍"; font-size:13px; opacity:.6; }
   .search-field:focus-within { outline:2px solid var(--blue); outline-offset:2px; }
-  .search-field input { flex:1; min-width:0; min-height:40px; font:inherit; font-size:16px; border:0; outline:0; color:var(--text); background:transparent; }
+  .search-field input { flex:1; min-width:0; min-height:46px; font:inherit; font-size:16px; border:0; outline:0; color:var(--text); background:transparent; }
   .search-field input::-webkit-search-cancel-button { display:none; }
   .search-field button { flex-shrink:0; min-height:34px; border:0; border-radius:999px; padding:0 12px; font:inherit; font-size:13px; cursor:pointer; color:var(--blue); background:var(--blue-soft); }
   #search-status { font-size:13px; color:var(--muted); margin:10px 2px; }
@@ -78,7 +78,11 @@
   .gi a b { display:block; font-size:15px; color:var(--gc); line-height:1.3; }
   .gi a small { display:block; font-size:12px; color:var(--muted); line-height:1.3; }
   .gi a:last-child:nth-child(odd) { grid-column:1 / -1; }
-  .g { margin-top:22px; border:1px solid var(--border); border-radius:18px; overflow:hidden; background:var(--surface); scroll-margin-top:12px; }
+  .gi a[aria-expanded="true"] { outline:2px solid var(--gc); outline-offset:-2px; }
+  .gi a .open { margin-left:auto; color:var(--gc); font-size:18px; transition:transform .15s; }
+  .gi a[aria-expanded="true"] .open { transform:rotate(90deg); }
+  .all-hint { margin:-6px 2px 10px; font-size:13px; color:var(--muted); }
+  .g { margin-top:12px; border:1px solid var(--border); border-radius:18px; overflow:hidden; background:var(--surface); scroll-margin-top:12px; }
   .g-head { display:flex; align-items:center; gap:10px; padding:12px 16px; background:var(--gc-soft); border-bottom:1px solid var(--border); }
   .g-head .ic { width:34px; height:34px; border-radius:10px; background:var(--surface); }
   .g-head h3 { margin:0; font-size:17px; color:var(--gc); line-height:1.3; }
@@ -103,8 +107,11 @@
   .people .ic { background:var(--red-soft); } .people svg { stroke:var(--red); }
   .more .ic { background:var(--blue-soft); } .more svg { stroke:var(--blue); }
   .new { font-style:normal; font-size:10px; font-weight:700; color:#fff; background:var(--red); border-radius:999px; padding:2px 7px; margin-left:6px; vertical-align:2px; }
-  .memo-card { margin-top:16px; padding:14px 16px; border-radius:16px; background:var(--surface); border:1px solid var(--border); }
-  .memo-card-head { display:flex; align-items:center; gap:8px; margin-bottom:6px; }
+  .memo-card { margin-top:20px; padding:14px 16px; border-radius:16px; background:var(--surface); border:1px solid var(--border); }
+  .memo-card-head { display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none; }
+  .memo-card-head::-webkit-details-marker { display:none; }
+  .memo-card-head::after { content:"›"; margin-left:auto; color:var(--muted); font-size:18px; transition:transform .15s; }
+  .memo-card[open] .memo-card-head { margin-bottom:6px; } .memo-card[open] .memo-card-head::after { transform:rotate(90deg); }
   .memo-badge { flex:none; white-space:nowrap; font-size:12px; font-weight:700; color:var(--blue); background:var(--blue-soft); padding:2px 8px; border-radius:999px; }
   .memo-card b { font-size:15px; color:var(--text); }
   .memo-card p { margin:0; font-size:13px; color:var(--muted); line-height:1.6; }
@@ -129,7 +136,7 @@
 
   <form id="site-search" class="site-search" role="search">
     <label for="site-query">ページ・教材を探す</label>
-    <div class="search-field"><input id="site-query" type="search" placeholder="探す（例：睡眠、仏教）" autocomplete="off" aria-controls="search-results"><button id="search-clear" type="button" hidden>消す</button><button type="submit">検索</button></div>
+    <div class="search-field"><input id="site-query" type="search" placeholder="探す（例：睡眠、投資）" autocomplete="off" aria-controls="search-results"><button id="search-clear" type="button" hidden>消す</button><button type="submit">検索</button></div>
   </form>
   <p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
   <div id="search-results" aria-label="検索結果" hidden></div>
@@ -143,14 +150,15 @@
     <nav id="tiles" class="tiles" aria-labelledby="fav-title"></nav>
 
     <h2 id="all-title">すべてのページ</h2>
-    <nav id="jump" class="gi" aria-label="グループへ移動"></nav>
+    <p class="all-hint">探すのがいちばん早い。見て選ぶときは分類を押す</p>
+    <nav id="jump" class="gi" aria-label="分類をひらく"></nav>
     <div id="groups"></div>
 
-    <aside class="memo-card" aria-label="スマートフォンの知恵">
-      <div class="memo-card-head">
+    <details class="memo-card">
+      <summary class="memo-card-head">
         <span class="memo-badge">スマホのメモ</span>
-        <b>メッセージと画像（MMS・カラーメール）</b>
-      </div>
+        <b>画像つきメッセージ（MMS）</b>
+      </summary>
       <p>通常のメッセージ（SMS）に写真やイラストを添付すると、自動的に「MMS（カラーメール）」に切り替わります。</p>
       <ul class="memo-list">
         <li><b>文字だけ</b>：SMS（通常のテキストメッセージ）</li>
@@ -160,7 +168,7 @@
       <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border); font-size:13px;">
         <a href="board/" style="color:var(--blue); font-weight:600; text-decoration:none;">ボードで投稿を見る・書く →</a>
       </div>
-    </aside>
+    </details>
   </div>
   <footer><a href="sync/" id="login">ログイン</a></footer>
 </main>
@@ -237,12 +245,32 @@ document.getElementById("tiles").innerHTML = ALL.filter(function (p) { return p.
   .map(function (p) { return '<a class="tile c-' + p.c + '" href="' + p.href + '">' + ic(p) + (p.short || p.name) + '</a>'; }).join("");
 // すべてのページ：グループへ飛ぶボタン＋一覧
 function gic(g) { return '<span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + g.icon + '</svg></span>'; }
-document.getElementById("jump").innerHTML = GROUPS.map(function (g) { return '<a class="c-' + g.c + '" href="#' + g.id + '">' + gic(g) + '<span><b>' + g.n + '</b><small>' + g.sub + '</small></span></a>'; }).join("");
+document.getElementById("jump").innerHTML = GROUPS.map(function (g) { return '<a class="c-' + g.c + '" href="#' + g.id + '" aria-controls="' + g.id + '" aria-expanded="false">' + gic(g) + '<span><b>' + g.n + '</b><small>' + g.sub + '</small></span><span class="open" aria-hidden="true">›</span></a>'; }).join("");
 document.getElementById("groups").innerHTML = GROUPS.map(function (g, i) {
-  return '<section class="g c-' + g.c + '" id="' + g.id + '" aria-labelledby="h-' + g.id + '"><div class="g-head">' + gic(g) + '<h3 id="h-' + g.id + '">' + g.n + '</h3><small>' + g.pages.length + 'ページ</small></div>' + g.pages.map(function (p) {
+  return '<section class="g c-' + g.c + '" id="' + g.id + '" hidden aria-labelledby="h-' + g.id + '"><div class="g-head">' + gic(g) + '<h3 id="h-' + g.id + '">' + g.n + '</h3><small>' + g.pages.length + 'ページ</small></div>' + g.pages.map(function (p) {
     return '<a class="item ' + p.key + '" href="' + p.href + '">' + ic(p) + '<span class="t"><b>' + p.name + '</b>' + (fresh(p) ? '<em class="new">NEW</em>' : '') + '<span>' + p.note + '</span></span><span class="chev" aria-hidden="true">›</span></a>';
   }).join("") + '</section>';
 }).join("");
+// 分類は1つずつひらく（ページを短く。2026-12-21）。下のページから ../#money で戻るとその分類がひらく
+function openGroup(id, scroll) {
+  GROUPS.forEach(function (g) {
+    var on = g.id === id;
+    document.getElementById(g.id).hidden = !on;
+    document.querySelector('#jump a[href="#' + g.id + '"]').setAttribute("aria-expanded", on ? "true" : "false");
+  });
+  var sec = id && document.getElementById(id);
+  if (sec && scroll) setTimeout(function () { sec.scrollIntoView({ block: "start" }); }, 0);
+}
+document.getElementById("jump").addEventListener("click", function (e) {
+  var a = e.target.closest("a"); if (!a) return;
+  e.preventDefault();
+  var id = a.getAttribute("href").slice(1), wasOpen = a.getAttribute("aria-expanded") === "true";
+  openGroup(wasOpen ? "" : id, false);
+  history.replaceState(null, "", wasOpen ? location.pathname + location.search : "#" + id);
+});
+function fromHash() { var id = location.hash.slice(1); if (GROUPS.some(function (g) { return g.id === id; })) openGroup(id, true); }
+window.addEventListener("hashchange", fromHash);
+fromHash();
 if (window.HibikiSync && HibikiSync.on()) document.getElementById("login").textContent = "ログイン中";
 </script>
 <script src="search/search.js"></script>
