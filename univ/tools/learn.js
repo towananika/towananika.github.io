@@ -9,12 +9,15 @@
 // 数えるもの（講の問い＝u.qs と LA_JA.q、期末だけの初見の問い＝u.fx と LA_JA.fx。英語と日本語）：
 //   ③ 人物年代 … 答えが人の名前か年で、問いが「だれ・いつ」を聞くもの、または選択肢の3つ以上が年のもの（低いほどよい。年そのものの計算・物語の登場人物も数えるので 0 にはならない）
 //   ③ 最長     … 正解が選択肢でいちばん長い問い（低いほどよい。でたらめなら25%）
+//   ③ 研究暗記 … 「〇〇の研究でわかったことは？」「その調査で何％？」のように、研究・出典の中身や数字を覚えているかだけを聞く問い
+//               （問いの文に場面・材料・引用がなく、なぜ・どう使うも聞かないもの。低いほどよい。2026-12-21 ひびき「覚えてないと答えられないものは良いものではない。問いから学べることがないから」）
+//               （問いの文が2文以上で、前の文に材料があるものも数えない）--rote をつけると、その問いを出す
 //   ④ なぜ     … 講の問いに「なぜ」（答えの理由）がある割合
 //   ④ 今       … 「今につなぐ」（LA_FMT.now / nowj）がある講の割合
 //   ⑤ 場面     … 講の問いのうち、人・場面・例を出して使わせる問い（quality.js の APP と同じ見方）の割合
 //   ⑤ 初見     … 読む講1つあたりの、期末だけの初見の問いの数
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const ROOT = path.join(__dirname, '..'), NOW = process.argv.includes('--now'), LIST = process.argv.includes('--list');
+const ROOT = path.join(__dirname, '..'), NOW = process.argv.includes('--now'), LIST = process.argv.includes('--list'), ROTE = process.argv.includes('--rote');
 const ARGS = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const ctx = vm.createContext({ console }); ctx.window = ctx; ctx.self = ctx;
@@ -34,31 +37,53 @@ const recall = (q, a, bad) => {
   if (opts.filter(o => YEAR.test(o)).length >= 3 && YEAR.test(A)) return true;
   return QWHO.test(q) && PERS.test(A);
 };
+// ③ 研究暗記（2026-12-21）：研究・出典をさして、その中身・数字・呼び名だけを聞く問い。場面・材料（引用や「〜と書いた」）・なぜ／どう使うがあれば数えない
+const SRC = '(stud(y|ies)|experiments?|research|researchers|surveys?|analys[ie]s|trials?|review|report|paper|polls?|census|book|chapter|article|essay|letter|speech|guide|guidance|page)';
+const R_EN = [
+  new RegExp('\\bwhat did (the |this |that |their |his |her |these |those |[A-Z][\\w’\'.-]+(’s|\'s)? )?(\\d{4} )?([\\w-]+ ){0,3}' + SRC + '\\b', 'i'),
+  /\bwhat did [A-Z][\w’'-]+( and [A-Z][\w’'-]+)?( [A-Z][\w’'-]+)? (find|show|discover|call|name|argue|say|claim|conclude|propose|suggest|notice|observe|report|write|mean|predict|measure|test|ask|count|see|learn|record|compare)\b/,
+  new RegExp('\\b(in|from|during) (the|this|that|a|an|their|[A-Z][\\w’\'-]+(’s|\'s)) ([\\w’\'–-]+ ){0,5}' + SRC + '\\b[^?]*\\b(what|which|how many|how much|how long|who|how often|how did)\\b', 'i'),
+  /\baccording to (?!the (lecture|text|reading|lesson)\b)(?!this (lecture|text|reading|lesson|course)\b)[^?]*\b(what|which|how many|how much|how long|how often|who)\b/i,
+  /\bwhat (term|name|word|label)\b[^?]*\b(did|does) [A-Z]/, /\bwhat did [A-Z][\w’'-]+ call\b/,
+  new RegExp('\\bhow (many|much|long)\\b[^?]*\\b' + SRC + '\\b', 'i'), new RegExp('\\b' + SRC + '\\b[^?]*\\bhow (many|much|long)\\b', 'i'),
+];
+const R_JA = [
+  /(研究|実験|調査|分析|報告|論文|研究者|チーム|本|章|記事|ガイド|ページ)(で|が|は|では|によると)[^？?]*(分かった|わかった|見つけた|見つかった|示した|明らかに|発見|起きた|どうなった|どうした|何|どれ|いくつ|何人|何％|何%|どれだけ|どのくらい|どの)/,
+  /何と呼ん|を何と|何という名/, /(?<!講)(によると|によれば)[^？?]*(何|どれ|いくつ|どれだけ|どのくらい|どの|だれ)/, /\d{4}年の(研究|実験|調査|分析|報告|論文)/,
+];
+const S_EN = /^(A|An|Your|Suppose|Imagine|If|You|Someone|Two|Three|Many|Some|In a (class|debate|meeting))\b|\byou\b|\byour\b|^[A-Z][a-z]+(,| is| has| wants| says| thinks| reads| works| keeps| plans| sees| feels| needs)/;
+const G_EN = /\b(finds?|found|shows?|showed|writes?|wrote|says?|said|argues?|argued|reports?|reported|notes?|noted|claims?|explains?|describes?|defines?|warns?|lists?|calls?|states?) that\b|[“"]/;
+const Y_EN = /\bwhy\b|\bexplains?\b|\bconclusion\b|\bpredict\b|might help|\bwhat does [^?]{0,30} show\?|what does this (suggest|show|mean|tell|imply)|what (would|should)|which (conclusion|lesson|principle|explanation|reading|rule|idea|of)|what lesson|best (explains|describes|fits)/i;
+const S_JA = /あなた|友だち|友人|同僚|上司|親|さん|くん|ミナ|ケン|ジュン|ユナ|クラスメート|夫婦|家族|人々が|多くの人|ある(人|学生|会社|店|町|市|国|チーム|家族|先生)|(学生|会社|店|市|町|チーム|病院|学校|政府)が/;
+const G_JA = /[「『]|と(書い|述べ|言っ|示し|報告し|説明し|定義し)|ことを(示|見つけ)|(分かった|わかった|見つけた|効いた|示した|だった)。/;
+const Y_JA = /説明|結論|役立|注意|予想|助け|なぜ|どうして|何を示|何が言え|どう考え|どうすべき|どうする|べき|教え|どれに(合|あた)|どの(考え|教え|原則|決まり|説明)|いちばん合う/;
+const MAT_EN = /[.!][”"’)]? [A-Z][^.]*\?$/, MAT_JA = /。.+[？?。]$/;
+const rote = (q, ja) => { q = String(q); if (ja ? MAT_JA.test(q) : MAT_EN.test(q)) return false; return ja ? R_JA.some(r => r.test(q)) && !S_JA.test(q) && !G_JA.test(q) && !Y_JA.test(q) : R_EN.some(r => r.test(q)) && !S_EN.test(q) && !G_EN.test(q) && !Y_EN.test(q); };
 const longest = (a, bad) => { const b = Array.isArray(bad) ? bad : [bad]; if (!b.length) return null; const L = [a, ...b].map(s => String(s).length); return L[0] > Math.max(...L.slice(1)); };
 
-const T = { q: 0, rc: 0, ln: 0, lq: 0, qs: 0, why: 0, app: 0, u: 0, now: 0, fx: 0 }, rows = [];
+const T = { q: 0, rc: 0, ro: 0, ln: 0, lq: 0, qs: 0, why: 0, app: 0, u: 0, now: 0, fx: 0 }, rows = [];
 for (const sj of all) {
   if (ARGS.length && !ARGS.includes(sj.id)) continue;
   const us = sj.units.filter(u => u.kind === 'read' && (u.qs || []).length); if (!us.length) continue;
-  const c = { q: 0, rc: 0, ln: 0, lq: 0, qs: 0, why: 0, app: 0, u: us.length, now: 0, fx: 0 };
-  const one = (q, a, bad, where) => { c.q++; if (recall(q, a, bad)) { c.rc++; if (LIST) console.log(`${sj.id}\t${where}\t${q} || ${a}`); } const r = longest(a, bad); if (r !== null) { c.lq++; if (r) c.ln++; } };
+  const c = { q: 0, rc: 0, ro: 0, ln: 0, lq: 0, qs: 0, why: 0, app: 0, u: us.length, now: 0, fx: 0 };
+  const one = (q, a, bad, where, ja) => { c.q++; if (recall(q, a, bad)) { c.rc++; if (LIST) console.log(`${sj.id}\t${where}\t${q} || ${a}`); } if (rote(q, ja)) { c.ro++; if (ROTE) console.log(`${sj.id}\t${where}\t${q} || ${a}`); } const r = longest(a, bad); if (r !== null) { c.lq++; if (r) c.ln++; } };
   for (const u of us) {
     const j = J[u.id] || {}, f = F[u.id] || {};
     (u.qs || []).forEach((x, i) => { one(x.q, x.a, x.bad, u.id + ' q' + i); c.qs++; if (x.why) c.why++; if (APP.test(x.q)) c.app++; });
     (u.fx || []).forEach((x, i) => { one(x.q, x.a, x.bad, u.id + ' x' + i); c.fx++; });
-    (j.q || []).forEach((x, i) => x && one(x[0], x[1], x[2], u.id + ' q' + i + ' ja'));
-    (j.fx || []).forEach((x, i) => x && one(x[0], x[1], x[2], u.id + ' x' + i + ' ja'));
+    (j.q || []).forEach((x, i) => x && one(x[0], x[1], x[2], u.id + ' q' + i + ' ja', 1));
+    (j.fx || []).forEach((x, i) => x && one(x[0], x[1], x[2], u.id + ' x' + i + ' ja', 1));
     if (f.now || f.nowj) c.now++;
   }
   Object.keys(T).forEach(k => T[k] += c[k]); rows.push([sj.id, c]);
 }
 const P = (a, b) => b ? Math.round(1000 * a / b) / 10 : 0;
-const line = c => [P(c.rc, c.q) + '%', P(c.ln, c.lq) + '%', P(c.why, c.qs) + '%', P(c.now, c.u) + '%', P(c.app, c.qs) + '%', Math.round(10 * c.fx / c.u) / 10];
-if (!LIST) {
-  console.log(['科目', '③人物年代↓', '③最長↓', '④なぜ', '④今', '⑤場面', '⑤初見/講'].join('\t'));
+const line = c => [P(c.rc, c.q) + '%', P(c.ro, c.q) + '%', P(c.ln, c.lq) + '%', P(c.why, c.qs) + '%', P(c.now, c.u) + '%', P(c.app, c.qs) + '%', Math.round(10 * c.fx / c.u) / 10];
+if (!LIST && !ROTE) {
+  console.log(['科目', '③人物年代↓', '③研究暗記↓', '③最長↓', '④なぜ', '④今', '⑤場面', '⑤初見/講'].join('\t'));
   rows.forEach(([id, c]) => console.log([id, ...line(c)].join('\t')));
 }
 console.log(`\n全${rows.length}科目（${NOW ? 'いまの版' : '次の版まで'}、問い ${T.q}・講 ${T.u}）`);
 const L = line(T);
-console.log(`③ 人物・年代を問う ${L[0]}（${T.rc}問）  ③ 正解がいちばん長い ${L[1]}（でたらめで25%）`);
-console.log(`④ なぜ ${L[2]}  ④ 今につなぐ ${L[3]}  ⑤ 場面の問い ${L[4]}  ⑤ 期末の初見 ${L[5]}問/講`);
+console.log(`③ 人物・年代を問う ${L[0]}（${T.rc}問）  ③ 研究・出典の暗記 ${L[1]}（${T.ro}問）  ③ 正解がいちばん長い ${L[2]}（でたらめで25%）`);
+console.log(`④ なぜ ${L[3]}  ④ 今につなぐ ${L[4]}  ⑤ 場面の問い ${L[5]}  ⑤ 期末の初見 ${L[6]}問/講`);

@@ -619,3 +619,6 @@ TW_EDR('his101', '2027-02', {
   "lhi2": {"1":["チンパンジーが木の実を割る新しい方法を見つけたが、死ぬとその技は消える。こうした発見が消えてしまうのはなぜ？","くわしく伝えて受け継ぐことができないから。",["チンパンジーは何も発見しないから。","ほかのチンパンジーがかくすから。","まちがって書かれるから。"],"くわしく伝えて残す言葉がなければ、かしこい発見も、見つけた本人と一緒に消えてしまう。"]},
   "lhi9": {"1":["村が、毎日穀物や羊を取引する何千人もの町に育つとする。そうした町に文字が必要になるのはなぜ？","町が大きくなりすぎて、記憶だけではたりなくなったから。",["たいくつで、楽しい物語を書いて、みんなで読み合いたかったから。","王さまが遊びで命じたから。","メールを送りたかったから。"],"町が大きくなると、記憶だけでは追いきれないほどのものと人を記録する必要が出た。"]}
 });
+
+// 研究・出典の暗記だけの問いを、考えれば答えられる問いに（2026-12-21 ひびき「覚えてないと答えられないものは良いものではない。問いから学べることがないから」）
+TW_EDR('his101', '2027-02', {"lhi6":{"0":["Iridium is rare on Earth's surface but common in asteroids. A thin clay layer laid down exactly when the dinosaurs vanished holds far more iridium than normal rock. What does this point to?","A large asteroid may have hit Earth at that moment.",["Dinosaurs ate iridium.","The clay formed slowly over millions of years, long after the dinosaurs were gone.","Early humans mined iridium."],"Luis and Walter Alvarez reasoned that so much iridium, at exactly that time, most likely came from a huge asteroid impact."]}}, {"lhi6":{"0":["イリジウムは地球の表面では少ないが、小惑星には多い。恐竜が消えたちょうどその時にできた薄い粘土の層に、ふつうの岩よりずっと多いイリジウムがある。これは何を指している？","その時、大きな小惑星が地球にぶつかったのかもしれない。",["恐竜がイリジウムを食べた。","粘土は恐竜がいなくなったずっとあとに、何百万年もかけてゆっくりできた。","昔の人がイリジウムをほった。"],"ルイスとウォルターのアルバレス親子は、ちょうどその時の多くのイリジウムは、大きな小惑星の衝突から来たと考えた。"]}});

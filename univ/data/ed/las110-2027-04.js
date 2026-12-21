@@ -931,3 +931,6 @@ TW_EDR('las110', '2027-04', {
   "lsb2": {"4":["母親と赤ちゃんが同じ冷たい風の中に出る。赤ちゃんのほうが早く体温をうしなうのはなぜ？","体重1キロあたりの皮ふが多いから",["血がとても冷たく、体があたたまらないから","息がゆっくりだから","法律で服がうすいから"],"小さな体は1キロあたりの皮ふ（面積）が多いので、熱が早くにげる。"]},
   "lsb3": {"1":["先生がクラスに1から100までを足させ、ガウスは数秒で終える。かぎになった考えは？","両はしから数を組にすると、どの組も同じ合計になる",["1つずつとても速く足す","電卓を使って、1から順番に一つずつ全部足していく","当てずっぽうで確かめる"],"両はしを組にすると、100回の足し算が1回のかけ算になる。構造が手間を消す。"]}
 });
+
+// 研究・出典の暗記だけの問いを、考えれば答えられる問いに（2026-12-21 ひびき「覚えてないと答えられないものは良いものではない。問いから学べることがないから」）
+TW_EDR('las110', '2027-04', {"lsb6":{"0":["In real accounts, about 30 percent of numbers start with 1. In one employee's expense claims, each first digit from 1 to 9 appears about equally often. What might this suggest?","The numbers may be invented, since people who make up numbers spread digits evenly.",["The employee is very honest.","Real accounts always start evenly with each digit from 1 to 9, so nothing here is wrong at all.","The calculator is broken."],"Benford's law says real-world numbers start with 1 far more often than 11 percent; auditors use this to spot invented figures."]}}, {"lsb6":{"0":["本物の帳簿では、数の約30%が1で始まる。ある社員の経費の申請では、1から9までの最初の数字が、ほぼ同じ回数ずつ出てくる。これは何を示すかもしれない？","数を作った人は数字を均等に散らしがちなので、作り話の数かもしれない。",["その社員はとても正直だ。","本物の帳簿はいつも1から9まで均等に始まるので、ここには何もおかしいところはない。","電卓がこわれている。"],"ベンフォードの法則では、本物の数は11%よりずっと多く1で始まる。監査する人は、作られた数を見つけるのにこれを使う。"]}});
