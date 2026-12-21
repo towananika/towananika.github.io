@@ -172,6 +172,16 @@
       return '<div class="life-row"><span>' + x.icon + '</span><div><b>' + e(x.k) + '</b>' + e(x.v) + '</div></div>';
     }).join("");
   }).catch(function () {});
+  // 2026-12-21: Antigravityの夢日記（2026-04-15）から足した分。1回だけ取りこむ
+  if (window.HibikiSync) HibikiSync.open("dreams-20261221").then(function (D) {
+    if (!D || !D.items) return;
+    var marker = "hibiki-dreams-20261221";
+    try { if (localStorage.getItem(marker)) return; } catch (e) { return; }
+    D.items.forEach(function (x) { if (!S.items.some(function (y) { return y.text === x.text; })) S.items.push({ id: uid(), text: x.text, at: x.at, done: "" }); });
+    S.items.sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+    try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(marker, "1"); } catch (e) { return; }
+    render();
+  }).catch(function () {});
   render();
 })();
 </script>
