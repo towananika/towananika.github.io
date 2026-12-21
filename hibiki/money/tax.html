@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>税金 — とわなにか</title>
+<script src="../sync.js"></script>
+<meta name="description" content="税金のことをまとめた入口：贈与・家の税・投資の税引き後・年末調整・税が戻る置き場所。">
+<style>
+  :root {
+    --bg: #f5f1e9;
+    --surface: #fbf9f4;
+    --border: #e2dac8;
+    --text: #2b2924;
+    --muted: #6b6355;
+    --wood: #85633f;
+    --wood-soft: #ece1d0;
+    --sage: #5f7358;
+    --sage-soft: #e2e8dd;
+    --red: #a8553f;
+    --shadow: 0 1px 2px rgba(43,41,36,.05), 0 16px 40px rgba(43,41,36,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1a16;
+      --surface: #242119;
+      --border: #38332a;
+      --text: #ede8dd;
+      --muted: #b8ae9a;
+      --wood: #c99f74;
+      --wood-soft: #382d20;
+      --sage: #9db394;
+      --sage-soft: #26301f;
+      --red: #d98a72;
+      --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.75; font-size: 16px;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  header p.kicker { color: var(--wood); font-size: 13px; letter-spacing: .08em; margin: 0; }
+  h1 { font-size: 28px; line-height: 1.35; margin: 4px 0 12px; }
+  h2 { font-size: 20px; margin: 0 0 8px; }
+  h3 { font-size: 16px; margin: 20px 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 24px; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+  nav.toc a {
+    font-size: 14px; color: var(--wood); background: var(--wood-soft);
+    padding: 4px 12px; border-radius: 999px; text-decoration: none;
+  }
+  section.card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+    padding: 20px; margin-bottom: 20px; box-shadow: var(--shadow);
+  }
+  .src { font-size: 13px; color: var(--muted); }
+  .src a { color: var(--wood); }
+  ul.points { padding-left: 20px; margin: 8px 0; }
+  ul.points li { margin-bottom: 6px; }
+  .note {
+    background: var(--sage-soft); border-radius: 12px; padding: 12px 14px; margin: 12px 0 0; font-size: 15px;
+  }
+  label.field { display: block; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .row { display: flex; align-items: center; gap: 12px; }
+  .row input[type=range] { flex: 1; accent-color: var(--wood); }
+  .row output, .row input[type=number] {
+    min-width: 88px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text); font-size: 16px;
+  }
+  input[type=number] {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; width: 120px;
+  }
+  .seg { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .seg button {
+    font: inherit; font-size: 14px; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .seg button[aria-pressed=true] { background: var(--wood); border-color: var(--wood); color: var(--surface); }
+  .result { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
+  .stat { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
+  .stat .k { font-size: 13px; color: var(--muted); }
+  .stat .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .up { color: var(--red); }
+  .good { color: var(--sage); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 32px; }
+</style>
+<style>
+  .tiles { display: grid; gap: 10px; }
+  a.tile {
+    display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  a.tile .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--wood-soft); display: grid; place-items: center; }
+  a.tile svg { width: 22px; height: 22px; fill: none; stroke: var(--wood); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  a.tile b { display: block; font-size: 17px; }
+  a.tile span.d { display: block; font-size: 14px; color: var(--muted); line-height: 1.5; }
+  a.tile .new { font-size: 12px; color: var(--surface); background: var(--red); border-radius: 999px; padding: 0 8px; margin-left: 6px; font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="kicker"><a href="./" style="color:inherit">とわなにか</a> ・ 経済ノート</p>
+    <h1>税金</h1>
+    <p class="lead">税金のことは、ここから。もらう・買う・増やす・戻すの4つの場面ごとに分けています。</p>
+  </header>
+
+  <div class="tiles">
+    <a class="tile" href="gift.html"><span class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1s6 1 6 1c2-4 6-4 6-1s-6 1-6 1"/></svg></span><span><b>贈与（韓国）<span class="new">NEW</span></b><span class="d">もらう：家族からもらうとき、税金をゼロ・少なめにする方法と計算</span></span></a>
+    <a class="tile" href="../invest/realestate.html#money"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg></span><span><b>家の税</b><span class="d">買う：何軒目かで変わる取得税・保有税・譲渡税</span></span></a>
+    <a class="tile" href="../invest/#real"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 20h16M6 16l4-5 3 3 5-7"/></svg></span><span><b>投資の税引き後</b><span class="d">増やす：税・費用・物価を引いた実質の年収益率のくらべ</span></span></a>
+    <a class="tile" href="choices.html"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12h2M3 9h18"/></svg></span><span><b>税が戻る置き場所</b><span class="d">増やす：年金貯蓄・IRP・ISA など、国の上乗せと税の戻り</span></span></a>
+    <a class="tile" href="support.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg></span><span><b>年末調整・使える制度</b><span class="d">戻す：家賃や借入金の控除など、申請すると戻る税</span></span></a>
+  </div>
+
+  <footer><a href="./" style="color:inherit">‹ 経済ノート</a></footer>
+</main>
+<!--
+## AIL
+ail@0.4 doc:hibiki/money/tax.html asof:2026-12-21
+claim: role = 税金の入口（本人「税金わくを作り、そこにいれよう」2026-12-21） | src: thread | conf: high
+claim: 中身はリンクだけ: gift.html / invest/realestate.html#money / invest/#real / choices.html / support.html | src: このページ | conf: high
+claim: 税の新しい資料はここにタイルを足す | src: 決め | conf: medium
+-->
+</body>
+</html>

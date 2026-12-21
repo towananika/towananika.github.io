@@ -246,6 +246,12 @@
     "keywords": "円 ウォン 為替 両替 レート 換算 通貨"
   },
   {
+    "url": "money/tax.html",
+    "title": "税金",
+    "description": "税金の入口：贈与・家の税・投資の税引き後・年末調整",
+    "keywords": "税金 税 贈与 取得税 譲渡税 年末調整 控除 節税"
+  },
+  {
     "url": "money/gift.html",
     "title": "贈与（韓国）",
     "description": "家族からお金をもらうとき、税金をゼロか少なめにする方法",
