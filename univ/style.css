@@ -2867,8 +2867,11 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .twnav .fchip.on { background: var(--sea); border-color: var(--sea); color: var(--on-accent); }
 /* ダッシュボードの「つづきから」：2行になっても形がくずれないよう、丸ではなく角を丸めた四角に */
 #dsGo { width: 100%; border-radius: 14px; text-align: left; line-height: 1.5; padding: 12px 16px; }
-/* 期末のボタン（2026-12-21 ひびき「まいがくしゅうで、期末ボタンが色ださいによくみえない」）：こげ茶に紺の字（2.5:1）だったのを、
-   ほかの押すボタンと同じ紺に白い字（8.1:1）にし、金の星と外側の金の輪で「期末」だとわかるように */
-.shelf-home .shelf .srow .sgo.fin { background: var(--sea); color: var(--on-accent, #fff); box-shadow: 0 0 0 2px var(--card), 0 0 0 4px #D9A030; margin-right: 4px; }
-.shelf-home .shelf .srow .sgo.fin::before { content: "★"; color: #F2C14E; margin-right: 5px; }
-@media (prefers-color-scheme: dark) { .shelf-home .shelf .srow .sgo.fin { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px #E8B54A; } .shelf-home .shelf .srow .sgo.fin::before { color: #7A4A00; } }
+/* マイ学習の「期末 ›」（2026-12-21 ひびき「期末は、科目詳細ページでやるようにしよ。」）：期末は科目のページで受けるので、ここは科目のページへ行くだけの枠のボタン。
+   前の こげ茶に紺の字（2.5:1、「色ださいによくみえない」）はやめた。紺の字と白い地で 8.1:1 */
+.shelf-home .shelf .srow .sgo.tocrs { background: var(--card); color: var(--sea); box-shadow: inset 0 0 0 1.5px var(--sea); }
+.shelf-home .shelf .srow .sgo.tocrs:hover { background: var(--tint); }
+/* 科目のページの期末試験（受けられる時）：点線のうすい箱ではなく、紺に白い字のはっきりしたボタンに（2026-12-21 期末は科目のページで） */
+button.testb.final:not(:disabled):not(.done) { border: 0; border-radius: 14px; background: var(--sea); color: var(--on-accent, #fff); box-shadow: none; }
+button.testb.final:not(:disabled):not(.done) b, button.testb.final:not(:disabled):not(.done) span, button.testb.final:not(:disabled):not(.done) .goalsl, button.testb.final:not(:disabled):not(.done) .incl { color: inherit; }
+button.testb.final:not(:disabled):not(.done):hover { filter: brightness(1.08); }

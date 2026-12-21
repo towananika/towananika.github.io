@@ -4286,7 +4286,7 @@
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('course/' + id);
     const sj = x.sj, us = sj.units || [], got = us.filter(u => passed(p.id, u)).length, r = regOf(p), ls = us.map(u => lecSt(p, sj, u));
     const nx = us.find(u => !passed(p.id, u) && unitOpen(u) && !rtW(u)), aud = ((r.audit || {})[r.term] || []).includes(id);
-    const gone = goneFor(p, sj) && !hasCr(p, sj);   // 閉講して、もう単位をとれない：講は見返せるが、次の講・はじめの力チェック・期末は出さない
+    const gone = goneFor(p, sj) && !hasCr(p, sj), finTop = !nx && !gone && needFinal(p, sj);   // finTop：講が終わって期末を受ける時は、期末のボタンを上（次の講のボタンの場所）に（2026-12-21）。閉講して、もう単位をとれない：講は見返せるが、次の講・はじめの力チェック・期末は出さない
     const inCur = ((r.terms || {})[r.term] || []).includes(id), canAu = (inCur || aud) && !(r.closed || {})[r.term] && !subjectDone(p, sj);   // 単位／単位外はこのページで（2026-12-06 ひびき「科目選択ページでは選択に集中」）
     edSync(p); const tk = edTook(p, id) || edFor(sj, today().slice(0, 7)), nwEd = edNewest(id), isPre = !!(r.pre || {})[id];   // 新しい版を先に学ぶ（edPreSet、2026-12-19）
     const edBox = gone || subjectDone(p, sj) || !(inCur || aud) ? '' : isPre ? `<p class="small edpre">✨ ${t('新しい版（{0}）で学んでいます', esc(edName(tk)))} · <button class="linkb" id="edBack">${t('前の版（{0}）にもどす', esc(edName(r.pre[id])))}</button></p>`
@@ -4298,7 +4298,7 @@
       ${endedBox(p, sj)}
       ${canAu ? `<div class="crtg" role="group" aria-label="${esc(t('単位'))}"><button class="${aud ? '' : 'on'}" data-crm="cr">${t('単位')}</button><button class="${aud ? 'on' : ''}" data-crm="au">${t('単位外')}</button></div><p class="small crmsg" id="crMsg" hidden></p>` : ''}
       <div class="cprog2"><span class="cbar"><i style="width:${us.length ? Math.round(got / us.length * 100) : 0}%"></i></span><span class="small">${t('合格した講 {0} / {1}', got, us.length)}</span></div>
-      ${nx && !gone ? `<button class="go big" id="cNext">▶ ${t('次の講：{0}', esc(nm(nx)))}</button>` : ''}
+      ${nx && !gone ? `<button class="go big" id="cNext">▶ ${t('次の講：{0}', esc(nm(nx)))}</button>` : finTop ? finalBtn(p, sj) : ''}
       ${sj.cram ? `<a class="go ghost cram" href="${esc(sj.cram)}">📝 ${uiLang() === 'ja' ? '試験前のまとめ・模擬テスト' : 'Exam review and practice test (Japanese)'}</a>` : ''}
       ${preChkOpen(p, sj) && !gone ? `<section class="prebox prechk"><h3>🧭 ${t('はじめの力チェック')}</h3><p>${t('学ぶ前に、いまの力を {0} 問で記録します（約{1}分・成績に入りません）。期末のあと、どれだけ伸びたかが分かります。', finPer(sj) * sj.goals.length, Math.max(3, Math.round(finPer(sj) * sj.goals.length / 2)))}</p><button class="go ghost" id="cPre">${t('はじめる')}</button></section>`
         : gainOf(p, sj) ? gainHtml(gainOf(p, sj)) : preOf(p, sj) ? `<p class="small gainl">${t('はじめの力 {0} 点（{1}）。期末のあと、伸びを見せます。', preOf(p, sj).sc, dLong(preOf(p, sj).d))}</p>` : ''}
@@ -4311,7 +4311,7 @@
           <span class="uicon ${/^[\w\-À-ɏ]+$/.test(u.icon) ? 'txt' + (u.icon.length > 3 ? ' long' : '') : ''}" aria-hidden="true">${open ? esc(u.icon) : '🔒'}</span>
           <span class="utext"><span class="uno">${t('第 {0} 講', i + 1)}</span><span class="uname">${esc(nm(u))}</span></span>
           ${ex ? `<span class="uex">${t('免除')}</span>` : ck ? `<span class="uex ufade">${t('確認で免除')}</span>` : (g < 2 && (x => x ? `<span class="uex ufade">🔁 ${t(window.TW_RT.ready(twApi(), x) ? '解き直し' : '解き直し待ち')}</span>` : '')(window.TW_RT && S.rt && S.rt[S.lang + '|' + u.id] && window.TW_RT.of(twApi(), u))) || `<span class="ustars" aria-label="${t('星 {0}', g)}">${stars(g)}</span>`}</button></li>`; }).join('')}</ul>
-      ${gone ? '' : finalBtn(p, sj)}
+      ${gone || finTop ? '' : finalBtn(p, sj)}
       <p><button class="linkb syl" data-syl="${esc(id)}">📄 ${t('シラバス')}</button></p>
     </section>`;
     const $ = k => document.getElementById(k);
@@ -4739,7 +4739,7 @@
       const fin = needFinal(p, x.sj), done = subjectDone(p, x.sj), tag = incIds.includes(id) ? 'I' : audIds.includes(id) ? t('単位外') : '';
       // 1科目1行（2026-12-06 ひびき「科目がひと目で見えない」）：名前・進み具合、右に「次の講」のボタン。科目番号・「6/14」・％は出さず週のブロックだけ、単位外の科目にだけ名前の右に小さな印（2026-12-06 ひびき）
       const btn = done ? `<span class="sdone">✓ ${t('修了')}</span>`
-        : fin ? `<button class="sgo fin" data-fin="${esc(id)}">${t('期末')}</button>`
+        : fin ? `<button class="sgo tocrs" data-crs="${esc(id)}">${t('期末')} ›</button>`   // 期末は科目のページで受ける（2026-12-21 ひびき「期末は、科目詳細ページでやるようにしよ。」）：ここは科目のページへ行くだけ
         : nx ? ((tr => `<button class="sgo${tr ? ' retry' : ''}" data-tu="${esc(nx.id)}" title="${esc(nm(nx))}${tr ? ' · ' + esc(t('合格は 80%')) : ''}">${tr ? '↻' : '▶'} ${t('第{0}講', ni + 1)}${tr ? ` <small>${tr}%</small>` : ''}</button>`)((S.units[p.id + '|' + nx.id] || 0) === 1 ? ((S.best || {})[p.id + '|' + nx.id] || 0) : 0)) : '';   // ミニテストが80%に届かなかった講は「↻ 第N講 67%」（2026-12-06 ひびき「1講勉強したのに、1講のままになっている」）
       // 進み具合は科目ごと（2026-12-06 ひびき「学習進捗は科目ごとに持つべき」）。今週の目標は文ではなくグラフで（「テキストではなく、グラフに」）：
       // 学期の週＝ブロック。合格した講でブロックが左から緑に埋まり、今週のブロックは枠で示す。最後のブロックは期末
