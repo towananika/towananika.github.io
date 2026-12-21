@@ -330,3 +330,6 @@ TW_EDR('eth201', '2027-01', {
   "eth201u2": {"2":["1900年ごろ、ある女性が社会の考えに反して女性の参政権を求める。相対主義が、彼女のような改革者をいつもまちがいにしてしまうのはなぜ？","自分の文化が認めることに逆らうから",["改革者はたいてい外国から来るから","改革者は決して勝たないから","改革者は事実を無視するから"],"「正しい＝自分の文化が認める」なら、認められた習わしに逆らう人は、定義によってまちがいになる。"]},
   "eth201u3": {"1":["友だちが「寄付したのは、自分がいい気分になりたかっただけだ」と言う。この友だちが使っている理論はどれ？","人の行いはすべて、本当は自分の得をねらっているという説",["だれでもまず人を助けるべきで、自分の得は考えてはいけないという説","動物は痛みを感じないという説","感情は行いに影響しないという説"],"心理的利己主義は、人の動機についての説明で、何をすべきかの決まりではない。"]}
 });
+
+// 研究・出典の暗記だけの問いを、考えれば答えられる問いに（2026-12-21 ひびき「覚えてないと答えられないものは良いものではない。問いから学べることがないから」）
+TW_EDR('eth201', '2027-01', {"eth201u3":{"3":["Psychological egoism says we help others only to stop our own bad feelings. If that were true, what would people who feel empathy do when they can easily walk away from a suffering stranger?","Walk away, since leaving would end their bad feelings too",["Help anyway, since empathy always makes people help others","Ask to be paid first","Laugh at the stranger"],"Batson found that many high-empathy people helped even when leaving was easy, which counts against psychological egoism."]}}, {"eth201u3":{"3":["心理的利己主義は、人が他人を助けるのは自分の嫌な気分を消すためだけだと言う。それが本当なら、共感を感じている人は、苦しむ見知らぬ人から簡単に立ち去れるときどうするはず？","立ち去る。立ち去っても嫌な気分は消えるから",["共感はいつも人を助けさせるので、それでも助ける","先にお金を求める","見知らぬ人を笑う"],"バトソンは、共感の強い人の多くが、立ち去るのが簡単でも助けたと見つけた。これは心理的利己主義に反する。"]}});
