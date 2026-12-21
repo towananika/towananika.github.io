@@ -145,12 +145,12 @@
         {
           "id": "nacha|X|fm5",
           "time": "11:55",
-          "task": "FOLLOW-5"
+          "task": "FOLLOW-20"
         },
         {
           "id": "nacha|X|f5",
           "time": "12:00",
-          "task": "FOLLOW+10"
+          "task": "FOLLOW+20"
         }
       ]
     },

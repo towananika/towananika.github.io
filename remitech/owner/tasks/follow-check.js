@@ -105,6 +105,9 @@ export const exOf = (e) => !!e && e.ex === true;
 export const botOf = (e) => !!e && e.bot === true;
 // 解除は1アカウント1日10人まで（2026-12-18 本人がカードで「追加10・解除10・間隔ばらつき」を選択。前は「解除は１日５人制限」）
 export const UNF_LIMIT = 10;
+// NACHA X だけ1日20人（2026-12-21 本人がカードで「1日20人に増やす」を選択。改善後2週で NACHA X だけ増え方が週+3.5→+15.5人に）
+export const UNF_LIMITS = { 'nacha|X': 20 };
+export const unfLimit = (p, ch) => UNF_LIMITS[`${p}|${ch}`] || UNF_LIMIT;
 // アカウントごとの「雰囲気が合う」基準（本人「最初の表示する１行では短く、クリックして詳細がみれるように」）
 export const VIBE = {
   hiyoko: {
@@ -214,7 +217,8 @@ export async function unfollow(p, ch, acct, o) {
   if (o.note) e.note = String(o.note).slice(0, 200);
   if (o.why) e.goneWhy = String(o.why).slice(0, 200);
   await putDoc(p, doc);
-  return { ok: true, acct: e.acct, today: before + 1, limit: UNF_LIMIT, over: before + 1 > UNF_LIMIT };
+  const lim = unfLimit(p, ch);
+  return { ok: true, acct: e.acct, today: before + 1, limit: lim, over: before + 1 > lim };
 }
 // 印を付け直す：{ keep:true|false, tag:'btc'|'', mutual:true|false }
 export async function mark(p, ch, acct, v) {
@@ -255,7 +259,7 @@ export async function followResult(p, ch, date, acct, back, by) {
   return { ok: true, back: false };
 }
 
-window.followCheck = { add, check, checks, unfollow, mark, markMany, remove, list, followResult, isOwn, FIRST, FB_LIMIT, RECENT_DAYS, NEXT_DAYS, REACT_MIN, REACT_DAYS, WORK, UNF_LIMIT };
+window.followCheck = { add, check, checks, unfollow, mark, markMany, remove, list, followResult, isOwn, FIRST, FB_LIMIT, RECENT_DAYS, NEXT_DAYS, REACT_MIN, REACT_DAYS, WORK, UNF_LIMIT, UNF_LIMITS, unfLimit };
 
 // ---- 画面用のまとめ ----
 export async function loadRegs() {
@@ -383,7 +387,7 @@ function rowHtml(r) {
     `<label>${tr('点検した日', '점검한 날')}<input type="date" name="date" value="${today}"></label></div>` +
     `<p class="foot" style="margin:0">${tr(`最近${RECENT_DAYS}日に投稿がある、または投稿数が前回と違う → ${NEXT_DAYS}日後にまた点検。どちらもない → 非アクティブなので解除する。`, `최근 ${RECENT_DAYS}일 안에 게시물이 있거나 게시물 수가 지난번과 다름 → ${NEXT_DAYS}일 후 다시 점검. 둘 다 없음 → 비활성이므로 언팔로우.`)}</p>` +
     `<div class="acts"><button type="submit" class="logbtn pri">${tr('点検を記録', '점검 기록')}</button><button type="button" class="logbtn" data-fc="close">${tr('閉じる', '닫기')}</button><span class="logmsg" data-msg></span></div></form>` : '';
-  if (r.over) parts.unshift(`<b>${tr(`今日の解除は${UNF_LIMIT}人に達した → 明日以降`, `오늘 언팔로우 ${UNF_LIMIT}명 도달 → 내일 이후`)}</b>`);
+  if (r.over) parts.unshift(`<b>${tr(`今日の解除は${unfLimit(r.p, r.ch)}人に達した → 明日以降`, `오늘 언팔로우 ${unfLimit(r.p, r.ch)}명 도달 → 내일 이후`)}</b>`);
   return `<li${r.over ? ' class="fcover"' : ''}>${head}<span class="its-acts">${btns}</span><span class="why">${parts.join('・')}</span>${form}</li>`;
 }
 
@@ -426,10 +430,10 @@ export function renderCheck(el, docs, regs) {
   for (const p of WORK) for (const ch of ['X', 'IG']) done[`${p}|${ch}`] = Object.values(regs[p]?.people?.[ch] || {}).filter((x) => x.state === 'gone' && x.goneAt === today).length;
   let lim = '';
   if (FILTER === 'order') {
-    const left = {}; for (const k of Object.keys(done)) left[k] = Math.max(0, UNF_LIMIT - done[k]);
+    const left = {}; for (const k of Object.keys(done)) left[k] = Math.max(0, unfLimit(...k.split('|')) - done[k]);
     for (const r of pick) { const k = `${r.p}|${r.ch}`; if (k in left) { r.over = left[k] <= 0; if (!r.over) left[k]--; } }
     pick.sort((a, b) => (a.over ? 1 : 0) - (b.over ? 1 : 0));
-    lim = `<p class="foot fclim">${tr(`解除は1アカウント1日${UNF_LIMIT}人まで。今日：`, `언팔로우는 계정당 하루 ${UNF_LIMIT}명까지. 오늘: `)}${Object.entries(done).filter(([k]) => vps.includes(k.split('|')[0])).map(([k, n]) => { const [p, ch] = k.split('|'); return `${esc(chName(p, ch))} ${n >= UNF_LIMIT ? `<b class="warn">${n}/${UNF_LIMIT}</b>` : `${n}/${UNF_LIMIT}`}`; }).join('・')}</p>`;
+    lim = `<p class="foot fclim">${tr(`解除は1アカウント1日${UNF_LIMIT}人まで（NACHA X は20人）。今日：`, `언팔로우는 계정당 하루 ${UNF_LIMIT}명까지(NACHA X는 20명). 오늘: `)}${Object.entries(done).filter(([k]) => vps.includes(k.split('|')[0])).map(([k, n]) => { const [p, ch] = k.split('|'), L = unfLimit(p, ch); return `${esc(chName(p, ch))} ${n >= L ? `<b class="warn">${n}/${L}</b>` : `${n}/${L}`}`; }).join('・')}</p>`;
   }
   const MAX = 200;
   const lst = pick.length
