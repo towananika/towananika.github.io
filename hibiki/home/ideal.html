@@ -54,12 +54,19 @@
   td { padding:4px 0; border-bottom:1px solid var(--border); } td:last-child { text-align:right; font-variant-numeric:tabular-nums; }
   ul { margin:6px 0 0; padding-left:1.2em; font-size:14px; line-height:1.7; }
   a { color:var(--sage); }
+  .hr { display:grid; grid-template-columns:1.6em 3.2em 1fr 2.4em; gap:6px; align-items:center; font-size:14px; padding:5px 0; border-bottom:1px solid var(--border); }
+  .hr .bar { height:12px; background:var(--border); border-radius:6px; overflow:hidden; }
+  .hr .bar i { display:block; height:100%; background:var(--sage); }
+  .hr b { text-align:right; font-variant-numeric:tabular-nums; }
+  .hr .sub { grid-column:3 / 5; font-size:12px; color:var(--muted); margin-top:-2px; }
+  .hr.mv b, .hr.mv span:nth-child(2) { color:var(--wood); }
+  #hmode button.on { background:var(--sage-soft); }
   footer { color:var(--muted); font-size:13px; margin-top:18px; text-align:center; line-height:1.6; }
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><a class="brand" href="./">← 住まい</a><span class="date">2026年12月9日 調べ・18日 共通の条件を足す</span></div>
+  <div class="top"><a class="brand" href="./">← 住まい</a><span class="date">2026年12月9日 調べ・18日 共通の条件・21日 人にやさしい地域</span></div>
   <h1>理想の住処</h1>
   <p class="lead">仕事に縛られなくなったら、どこに住む？ 研究で体にいいとわかっている環境と、わたしの暮らし方とお金で、韓国の川辺の町をくらべる。</p>
 
@@ -84,6 +91,25 @@
     <h2>順位</h2>
     <div class="btns" id="flt" style="margin:0 0 10px"><button type="button" data-f="all">全部</button><button type="button" data-f="cap">首都圏</button><button type="button" data-f="loc">地方</button></div>
     <div id="list"></div>
+  </section>
+
+  <section class="card" id="humane">
+    <h2>人にやさしい地域（全国17の市・道、2026年12月21日）</h2>
+    <p class="muted" style="margin:0 0 8px">わたしの条件ではなく、そこに住む<b>ふつうの人の体と心がどうなっているか</b>（結果）でくらべた。体＝年齢をそろえた死亡率・自分の健康の感じ方、心＝自殺率・ストレス・うつ。</p>
+    <div class="btns" id="hmode" style="margin:0 0 8px"><button type="button" data-m="bm" class="on">体と心だけ</button><button type="button" data-m="bmc">住まい代も入れる</button></div>
+    <div id="hlist"></div>
+    <p class="muted" style="margin:8px 0 0" id="hwhy"></p>
+    <details><summary>移転先の都市・気をつけること</summary>
+      <ul>
+        <li><b>公的機関の移転先</b>：世宗がいちばん上（体と心で3位）。2025年の自殺率16.6は全国でいちばん低い。<span style="color:var(--wood)">茶色</span>の行は移転先のある道：晋州＝慶南、全州（第3の金融中心地の候補）＝全北、羅州＝全南、金泉＝慶北、鎮川・陰城＝忠北、原州＝江原、西帰浦＝済州。</li>
+        <li><b>大学・大学院</b>（各行の🎓）：上位5つはどれも大きな国立大学と研究の大学院がある。一生学ぶなら、世宗（共同キャンパスの行政・政策の大学院）と大田（KAIST・研究所）が近くて強い。光州・大邱も国立の中心大学（全南大・慶北大）に夜と週末の大学院がある。放送大学の地域の学習館は全国の市・道にある。</li>
+        <li><b>ソウル</b>：死亡率・自殺率はいちばん低いが、ストレスは全国でいちばん高い。住まい代を入れると下のほうへ。</li>
+        <li><b>通勤</b>：首都圏は往復83分で、全国でいちばん長い（江原圏は52分。統計庁×携帯の位置情報、2023年6月）。点には入れていないが、首都圏の点はこの分だけ割り引いて見る。</li>
+        <li><b>お金と健康</b>：体の点は所得と強く結びつく。市・区の健康寿命の上位（盆唐・水枝・果川・瑞草・江南、72〜73歳）は家がいちばん高い町。「住めば健康になる」とまでは言えない。下位は霊光・高敞・影島（61〜62歳）。</li>
+        <li><b>ぶれ</b>：ストレス・うつ・健康の感じ方は調査なので、2025年と2026年の平均にした。2026年は光州と全南が1つの市（全南光州統合特別市）なので、光州の心の点には全南の分も入る。</li>
+        <li><b>停電・通信が止まったとき</b>：電気は全国1つの送電網なので、発電所の多い道でも大停電で家の電気が残るわけではない。1週間しのげるかは、水と食べ物の備え・低い建物・近所の人で決まる。点には入れない。</li>
+      </ul>
+    </details>
   </section>
 
   <section class="card">
@@ -139,6 +165,7 @@
       <li>30〜40代に選ばれている：行政安全部 住民登録の5歳きざみの人口で、2021年11月に25〜39歳だった人が、2026年11月（30〜44歳）に何%ふえたか。この年は亡くなる人がとても少ないので、ふえた分≒引っ越してきた分。市・区の値で点をつけ、洞の値は参考（洞は新しいアパートの入居や洞の分割で大きくぶれる）。新しいアパートがたくさん建つ町ほど大きく出る。</li>
       <li>成長：大学・大学院・大きな図書館に通えるか（目安）。世宗は共同キャンパス（ソウル大学 行政大学院、KDI国際政策大学院、高麗大学 行政大学院など、2026年3月に第1段階の入居完了）で高め。人口の伸びは「ただ人が増えても意味がない」ので外した。住民の所得が広く高いかは、市ごとの公式の表がまだ取れていない。</li>
       <li>首都圏の気温・日照：ソウル・水原・仁川の平年値。家の値段は区・市の平均（河南・江西・水原 霊通区・華城 東灘区・仁川 西区は1月の取引からの推定）。</li>
+      <li>人にやさしい地域：死亡率・自殺率は国家データ処「2024年 死亡原因統計」の市・道別の年齢標準化死亡率（表24）。ストレス・うつ・自分の健康の感じ方は疾病管理庁「地域社会健康調査」2025年・2026年の市・道の値の平均（「2026 地域健康統計ひと目で」要約）。それぞれ全国の中での位置にして、体2つ・心3つの平均を半々（住まい代も入れるときは3等分）。0〜100は17の中で最低0・最高100。住まい代は国土交通部の実取引から84㎡に直した市・道の平均（大将アパートの集計、2026年1〜12月の契約、12月1日時点）。健康寿命は韓国健康増進開発院「2023 健康寿命統計集」（疾病管理庁 首都圏の慢性疾患統計 2巻17号から）。メモ：共有フォルダ hibiki/home/humane-region/。</li>
       <li>重みの順（健康75%）：緑（Twohig-Bennett 2018、143研究のまとめ）→ 空気（WHO 2021：PM2.5が10上がると死亡約8%増。2026-12-09 本人「野外活動が少ない、空気清浄機を使えばいい」で重み14→7。家の中のPM2.5は外のおよそ半分〜7割で、HEPAの清浄機でさらに約半分になるが、散歩の時間と窓を開ける換気の時間は外の空気）→ 朝の光 → つながり（Holt-Lunstad 2015：孤独で死亡約26%増）→ 寒さ → 暑さ・坂。</li>
       <li>交通の便：ソウル・釜山・大邱・大田・光州の5つの大都市へ車で行く時間の平均（OSRM、半分）、KTX・SRT・GTXなど速い鉄道の駅までの車の時間（4分の1）、町の中の地下鉄・BRT・バスの便利さ（目安、4分の1）。本人「立地として健康のみは、交通で移動するときに大変なことになるのでは。バランスも必要」（2026-12-10）で重み14。</li>
       <li>ソウルまで：家からソウル南部までの、土曜の車かKTX・ITXの速いほう（目安）。</li>
@@ -349,6 +376,57 @@ document.getElementById("flt").addEventListener("click", function (e) {
 });
 document.querySelector('#flt [data-f="all"]').style.background = "var(--sage-soft)";
 drawW(); drawList();
+</script>
+<script>
+(() => {
+  // 人にやさしい地域（2026-12-21）。z = 全国17の中での位置（体: -死亡率と健康の感じ方の平均、心: -自殺・-ストレス・-うつの平均、安さ: -log(84㎡価格)）
+  const H = [
+    ["ソウル",1.614,-0.115,-2.863,12.91,0],["釜山",-0.807,0.096,-0.41,4.84,0],["大邱",0.596,0.457,-0.206,4.46,0],
+    ["仁川",-0.296,-0.991,-0.471,4.96,0],["光州",0.689,0.914,0.255,3.71,0],["大田",1.378,-0.352,-0.143,4.35,0],
+    ["蔚山",-0.572,-0.194,-0.073,4.23,0],["世宗",0.902,0.199,-0.914,5.92,1],["京畿",0.42,-0.28,-1.077,6.32,0],
+    ["江原",-0.922,-0.822,0.803,2.98,1],["忠北",-0.535,-0.109,0.517,3.34,1],["忠南",-0.505,-0.671,0.853,2.92,0],
+    ["全北",-0.362,-0.032,0.712,3.09,1],["全南",-0.564,0.461,1.173,2.57,1],["慶北",-0.828,0.333,1.153,2.59,1],
+    ["慶南",-0.777,0.931,0.656,3.16,1],["済州",0.57,0.175,0.035,4.05,1]
+  ];
+  const WHY = {
+    bm: "上位は光州・ソウル・世宗・大邱・大田。どの指標を1つ抜いても、この5つは7位以内に残る。下位の江原・仁川・忠南も14〜17位のまま。",
+    bmc: "住まい代を入れると、光州・全南・大田・大邱・慶南が上。ソウルは家が高すぎて16位、世宗は9位に下がる。"
+  };
+  // 主な大学・大学院（働きながら通える夜・週末の大学院は、どの道でも国立の中心大学にある）
+  const U = {
+    "ソウル":"ソウル大・延世大・高麗大・崇実大ほか多数", "釜山":"釜山大・釜慶大", "大邱":"慶北大・啓明大・DGIST",
+    "仁川":"仁荷大・仁川大・延世大 松島キャンパス", "光州":"全南大・朝鮮大・GIST（光州科学技術院）", "大田":"KAIST・忠南大・UST（研究所の大学院）",
+    "蔚山":"UNIST・蔚山大", "世宗":"共同キャンパス（ソウル大 行政大学院・KDI国際政策大学院・高麗大 行政大学院ほか）・高麗大 世宗、大田まで車30分",
+    "京畿":"成均館大 水原・亜洲大・ソウルの大学へ通える", "江原":"江原大（春川）・延世大 原州", "忠北":"忠北大（清州）",
+    "忠南":"公州大・檀国大 天安・順天郷大", "全北":"全北大（全州）・円光大", "全南":"順天大・木浦大・KENTECH（羅州）",
+    "慶北":"POSTECH（浦項）・嶺南大（慶山）・安東大", "慶南":"慶尚国立大（晋州）・昌原大", "済州":"済州大"
+  };
+  let mode = "bm";
+  const draw = () => {
+    const sc = H.map(([n,b,m,c,p,mv]) => ({ n, b, m, p, mv, t: mode === "bm" ? (b+m)/2 : (b+m+c)/3 }));
+    const lo = Math.min(...sc.map(x => x.t)), hi = Math.max(...sc.map(x => x.t));
+    sc.forEach(x => x.s = Math.round((x.t-lo)/(hi-lo)*100));
+    sc.sort((a,b) => b.t - a.t);
+    const f = v => Math.round((v + 2) / 4 * 100); // 体・心の目安（-2〜+2 を 0〜100）
+    const el = document.getElementById("hlist");
+    el.textContent = "";
+    sc.forEach((x,i) => {
+      const r = document.createElement("div"); r.className = "hr" + (x.mv ? " mv" : "");
+      r.innerHTML = `<span class="rk">${i+1}</span><span></span><div class="bar"><i style="width:${x.s}%"></i></div><b>${x.s}</b><span class="sub"></span><span class="sub"></span>`;
+      r.children[1].textContent = x.n;
+      r.children[4].textContent = `体 ${f(x.b)}・心 ${f(x.m)}・84㎡ ${x.p.toFixed(1)}億ウォン`;
+      r.children[5].textContent = "🎓 " + U[x.n];
+      el.appendChild(r);
+    });
+    document.getElementById("hwhy").textContent = WHY[mode];
+  };
+  document.querySelectorAll("#hmode button").forEach(bt => bt.addEventListener("click", () => {
+    mode = bt.dataset.m;
+    document.querySelectorAll("#hmode button").forEach(o => o.classList.toggle("on", o === bt));
+    draw();
+  }));
+  draw();
+})();
 </script>
 </body>
 </html>
