@@ -21,7 +21,7 @@
     if (!art || u.kind !== 'read') return;
     const qs = pickQs(A, u); if (!qs.length) return;
     const { t, esc } = A;
-    const K = 'ABCDEFGH';
+    const K = '123456789';   // 2026-12-21 ひびき「選択肢は数字で表示する」：A〜D から 1〜4 へ（数字キーでも選べる）
     const html = qs.map((it, n) => {
       const j = A.jaC(it), q = j ? j[0] : it.q, a = j ? j[1] : it.a, bad = j ? j[2] : it.bad, why = j ? j[3] : it.why;
       const opts = A.shuffle([a].concat(bad || []));

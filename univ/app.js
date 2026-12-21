@@ -1038,7 +1038,7 @@
         : s === 1 ? `<h1>${t('何があったか')}</h1><p class="lead">${t('あてはまるものを選んでください（いくつでも）。正直に選んでも、処分は重くなりません。')}</p>${chips(REC_WHY, st.why, 'w')}`
         : s === 2 ? `<h1>${t('次は、どうすれば？')}</h1><p class="lead">${t('ありがとう。まちがいは学びの一部です。大事なのは、次にどうするかです。助けになりそうなものを選んでください。')}</p>${chips(REC_HELP, st.help, 'h')}`
         : s === 3 ? `<h1>${t('誠実さ講座')} · ${st.qi + 1} / ${REC_QS.length}</h1><p class="lead">${esc(q.q)}</p>
-          <div class="opts one">${(q.opts = q.opts || shuffle([q.a].concat(q.bad))).map((o, i) => `<button class="opt" data-o="${i}"><span class="otext">${esc(o)}</span></button>`).join('')}</div>
+          <div class="opts one">${(q.opts = q.opts || shuffle([q.a].concat(q.bad))).map((o, i) => `<button class="opt" data-o="${i}"><span class="key">${i + 1}</span><span class="otext">${esc(o)}</span></button>`).join('')}</div>
           ${st.miss ? `<p class="small warn">${esc(q.why)} ${t('もう一度選んでください。')}</p>` : ''}`
         : s === 4 ? `<h1>${t('約束')}</h1><div class="pledgebox"><p class="ptext">${esc(REC_VOW)}</p>
             <label class="fld"><span>${t('上の文を、そのまま書き写してください')}</span><textarea id="vow" rows="2" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea></label>
@@ -2202,12 +2202,15 @@
      ② 夜の勉強：23時〜4時は寝ることをすすめる（睡眠中に記憶が整理される：Diekelmann & Born 2010）
      ③ 目を休める：休けいをオフにしていて、続けて20分学んだら、20秒遠くを見る（20-20-20。米国眼科学会のすすめ）
      休けいの画面にも、スマホを見ずに静かに休むと覚えたことが残りやすい（Dewar ほか 2012）を足した */
-  const HELPS = [['day', '📅', '1日の目安（60分）'], ['night', '🌙', '夜は寝ることをすすめる'], ['eye', '👀', '20分ごとに目を休める']];
+  /* ④ 体を動かす（2026-12-21 ひびき「健康かつ学習効率で研究で立証されたものをてきよう」）：休けいをオフにしていて、続けて30分学んだら、2〜3分立って歩く。
+     座りっぱなしを軽い歩きで区切ると、食後の血糖が下がる（Buffey ほか 2022 Sports Medicine のメタ分析。立つだけより歩くほうが効く） */
+  const HELPS = [['day', '📅', '1日の目安（60分）'], ['night', '🌙', '夜は寝ることをすすめる'], ['move', '🚶', '30分ごとに立って歩く'], ['eye', '👀', '20分ごとに目を休める']];
   const helpOn = k => !(S.helps && S.helps[k] === 0);
   function helpNote() {   // 結果の画面の一言（いちばん大事なもの1つだけ）
     const h = new Date().getHours(), m = minToday(), now = Date.now();
     if (helpOn('night') && (h >= 23 || h < 4)) return ['🌙', t('もう遅い時間です。眠っている間に、今日学んだことが記憶に整理されます。続きは明日の朝の復習で。')];
     if (helpOn('day') && m >= 60 && S.dayNote !== today()) { S.dayNote = today(); save(); return ['📅', t('今日はもう {0} 分学びました。続きは明日に分けたほうが、長く残ります。', m)]; }
+    if (helpOn('move') && brkOf()[0] === 'off' && S.bt && now - S.bt.since >= 30 * 60000 && (!S.moveAt || now - S.moveAt >= 30 * 60000)) { S.moveAt = now; S.eyeAt = now; save(); return ['🚶', t('続けて30分座って学びました。2〜3分、立って歩きましょう。遠くも見ると、目も休まります。')]; }
     if (helpOn('eye') && brkOf()[0] === 'off' && S.bt && now - S.bt.since >= 20 * 60000 && (!S.eyeAt || now - S.eyeAt >= 20 * 60000)) { S.eyeAt = now; save(); return ['👀', t('続けて20分学びました。20秒だけ、遠く（6メートルほど先）を見て目を休めましょう。')]; }
     return null;
   }
@@ -2307,7 +2310,7 @@
       } else if (qi < qs.length) {
         const q = qs[qi];
         app.innerHTML = `<section class="home rnd"><div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">🎲 ${qi + 1} / ${qs.length}</b></div>
-          <h2 class="rq">${esc(q.q)}</h2><div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="rAfter"></div></section>`;
+          <h2 class="rq">${esc(q.q)}</h2><div class="opts">${q.opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="key">${i + 1}</span><span class="otext">${esc(o)}</span></button>`).join('')}</div><div id="rAfter"></div></section>`;
         app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
           const right = q.opts[+b.dataset.i] === q.a; if (right) ok++;
           app.querySelectorAll('.opt').forEach(x => { x.disabled = true; if (q.opts[+x.dataset.i] === q.a) x.classList.add('right'); });
@@ -2491,7 +2494,7 @@
        F.lab = { ph: [英, 日], pre: [英, 日], tr: [英, 日] } 本文・まず考える・ためすの見出し。F.pre / F.prej = [問い, [選択肢], 結果]（点にならない予想・あなたならどうする）。
        F.tr / F.trj = 今週ためすこと・自分の勉強に使うこと など（まとめの前）。ない科目は今までどおり */
     const L = F.lab || {}, lab = (k, d) => L[k] ? L[k][ja ? 1 : 0] : d, pre = ja ? F.prej : F.pre, tr = ja ? F.trj : F.tr;
-    const preH = pre ? `<section class="prebox"><h3>${esc(lab('pre', t('まず考えよう')))}</h3><p>${esc(pre[0])}</p><div class="preo">${pre[1].map((o, i) => `<button type="button" class="preb" data-i="${i}">${esc(o)}</button>`).join('')}</div><p class="prer" hidden>${esc(pre[2])}</p></section>` : '';
+    const preH = pre ? `<section class="prebox"><h3>${esc(lab('pre', t('まず考えよう')))}</h3><p>${esc(pre[0])}</p><div class="preo">${pre[1].map((o, i) => `<button type="button" class="preb" data-i="${i}"><span class="key">${i + 1}</span><span>${esc(o)}</span></button>`).join('')}</div><p class="prer" hidden>${esc(pre[2])}</p></section>` : '';
     const trH = tr ? `<section class="sumbox trybox"><h3>${esc(lab('tr', t('ためしてみよう')))}</h3><p>${boldK(esc(tr), ks)}</p>${wrHtml(u, F, ja)}</section>` : '';
     return `${preH}${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${esc(lab('ph', t('物語と説明')))}</h3>${body}${more}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${trH}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}${hwHtml(u, F, ja)}`;
   }
@@ -2735,7 +2738,7 @@
         ${whereBar(null, R.unit)}
         <div class="bar"><button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button><b class="rt">${esc(jaU(u.id) ? u.title : nm(u))}</b>${canSpeakNow() && !jaU(u.id) ? `<button class="say" id="sayAll" aria-label="${t('読み上げ')}">🔊</button>` : '<span></span>'}</div>
         ${goalTag(R.unit)}
-        <p class="qlabel">${u.noGloss ? t('まず読む。') : t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>
+        ${u.noGloss ? '' : `<p class="qlabel">${t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>`}
         <article class="psg-text">${passageHtml(u, true)}</article>
         <p class="gloss" id="gloss" hidden></p>
         ${srcHtml(u)}
@@ -4555,6 +4558,16 @@
   }
   /* 今日の復習は別のページ（2026-12-05 ひびき「学習ページで今日の復習は他のページにして」）：learn/#review。
      今日のタブには出さない。プロフィールのメニュー「今日の復習」から開く。3問のあと、まだ復習がある時は「もっと復習する」 */
+  /* 学習ページの「今日の復習」の1行（2026-12-21 ひびき「学習ページの構成やUIを改善してほしい。健康かつ学習効率で研究で立証されたものをてきよう」）：
+     思い出す練習と間をあけた復習は、学び方の中でいちばん効果が確かめられている（Dunlosky ほか 2013 の10の学び方で「効果が高い」はこの2つだけ）。
+     復習は今までどおり別のページ（#review）。科目の棚の上に、復習があるときだけ1行の入口を出す（ないときは何も出さない）。
+     夜（23時〜4時）は、新しい講より眠ることをすすめる1行を同じ場所に（眠りが記憶を整理する：Diekelmann & Born 2010）。マイページの「夜は寝ることをすすめる」でオフ */
+  function revLine(p) {
+    const h = new Date().getHours(), night = helpOn('night') && (h >= 23 || h < 4);
+    const n = (v => v.ks.length - Math.min(v.i, v.ks.length))(trvInit(p)) || Math.min(reviewList().length, ROUND);
+    return `${night ? `<p class="nightl">🌙 ${t('もう遅い時間です。新しい講は明日にして、眠りましょう。眠っている間に、今日学んだことが記憶に整理されます。')}</p>` : ''}
+      ${n ? `<button class="revl" id="toRev"><span class="revk">🔁 ${t('今日の復習')}</span><b>${t('{0} 問', n)}</b><span class="small">${t('忘れかけたものから · 点はつかない')}</span><span class="revgo" aria-hidden="true">›</span></button>` : ''}`;
+  }
   function reviewPage() {
     clearInterval(timer); R = null; view = 'home'; focus(false); setHash('review'); paintHead();
     const p = pack(), rv = reviewList(), v = trvInit(p);
@@ -4744,6 +4757,7 @@
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b></p></div>` : ''}
         ${must ? `<button class="nextc" id="go"><span class="k">${t('次にやること')}</span><span class="nt">▶ ${esc(must[1])}</span><span class="small">${esc(must[2])}</span></button>` : ''}
         ${reg && shelf ? goalLine(gl, gTot, gGot, gTgt, wLeft, termName(p)) : ''}
+        ${shelf ? revLine(p) : ''}
         ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${shelf}</ul>` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
         <button class="addcrs" id="toReg2">＋ ${t('科目を追加・変更')}</button>
@@ -4758,6 +4772,7 @@
     if ($('go')) $('go').onclick = () => run(must ? must[0] : act[0]);
     app.querySelectorAll('[data-fin]').forEach(b => b.onclick = () => prepScreen(b.dataset.fin));
     if ($('toReg2')) $('toReg2').onclick = regScreen;
+    if ($('toRev')) $('toRev').onclick = reviewPage;
     if ($('toMap')) $('toMap').onclick = () => mapPage();
     if ($('rndGo')) $('rndGo').onclick = randomScreen;
     bindTrv(p);
@@ -5375,7 +5390,7 @@
     };
     const ask = (step, top, opts, right, part, next, extra) => {
       const os = shuffle(opts);
-      shell(step, `${top}<div class="opts one">${os.map((o, i) => `<button class="opt" data-i="${i}"><span class="otext">${esc(o)}</span></button>`).join('')}</div>`);
+      shell(step, `${top}<div class="opts one">${os.map((o, i) => `<button class="opt" data-i="${i}"><span class="key">${i + 1}</span><span class="otext">${esc(o)}</span></button>`).join('')}</div>`);
       if (extra) extra();
       app.querySelectorAll('.opt').forEach(b => b.onclick = () => {
         const ok = os[+b.dataset.i] === right; L.n[part]++; if (ok) L.sc[part]++;
@@ -6517,12 +6532,27 @@
 
 
   /* ---------- キーボード ---------- */
+  /* 数字キーで選ぶ（2026-12-21 ひびき「選択肢は数字で表示する。キーボードのナンバーキーで入力もできるように」）：
+     授業の問題のほか、前の講を思い出す・まず考えよう・今日の復習・ランダム勉強・誠実さ講座・適性ラボでも 1〜9 で選べる。
+     選ぶのは、まだ答えていない選択肢の組のうち、画面に見えているいちばん上の組（見えていなければ、いちばん上の組） */
+  const KEY_GROUPS = '.opts, .warmo, .preo';
+  function keyPick(k) {
+    const gs = [...app.querySelectorAll(KEY_GROUPS)].map(g => [...g.querySelectorAll('button')].filter(b => !b.closest('.opts.tf'))).filter(bs => bs.length && bs.every(b => !b.disabled));
+    if (!gs.length) return null;
+    const seen = g => { const r = g[0].getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; };
+    const g = gs.find(seen) || gs[0];
+    return g[k - 1] || null;
+  }
   document.addEventListener('keydown', e => {
-    if (!R || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (/^(TEXTAREA|INPUT)$/.test((e.target && e.target.tagName) || '')) return;   // 報告の欄に書いている時は、数字で答えない
-    if (R.mode === 'rush') { if (e.key === 'ArrowLeft' || e.key === 'o') rushAnswer(true); if (e.key === 'ArrowRight' || e.key === 'x') rushAnswer(false); return; }
-    if (R.done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); return; }
-    const k = +e.key; if (!R.done && k >= 1 && k <= 4) { const b = app.querySelector(`.opt[data-i="${k - 1}"]`); if (b) b.click(); }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^(TEXTAREA|INPUT|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable)) return;   // 報告の欄に書いている時は、数字で答えない
+    if (um && !um.hidden) return;
+    const k = /^[1-9]$/.test(e.key) ? +e.key : 0;
+    if (R && R.mode === 'rush') { if (e.key === 'ArrowLeft' || e.key === 'o') rushAnswer(true); if (e.key === 'ArrowRight' || e.key === 'x') rushAnswer(false); return; }
+    if (R && R.done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); return; }
+    if (!k || (R && R.done)) return;
+    const b = (R && app.querySelector(`.opt[data-i="${k - 1}"]:not(:disabled)`)) || keyPick(k);
+    if (b) { e.preventDefault(); b.click(); }
   });
 
   /* 右上のログイン（2026-12-03 ひびき「ログイン機能いれて」）：ログインはマイページにあったが見つけにくかった。
