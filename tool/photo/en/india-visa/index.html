@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>India visa photo maker — free, never uploaded | Maai</title>
+<meta name="description" content="Make a 2×2 inch (51×51 mm) photo for an Indian e-Visa or visa application, with a file size limit option for the online form.">
+<link rel="canonical" href="https://towananika.github.io/tool/photo/en/india-visa/">
+<meta property="og:site_name" content="間合い / Maai">
+<meta property="og:title" content="India visa photo maker — free, never uploaded | Maai">
+<meta property="og:description" content="Make a 2×2 inch (51×51 mm) photo for an Indian e-Visa or visa application, with a file size limit option for the online form.">
+<meta property="og:url" content="https://towananika.github.io/tool/photo/en/india-visa/">
+<link rel="icon" href="/tool/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/tool/photo/app.css">
+</head>
+<body>
+<main>
+  <header><a href="/tool/photo/">← ID photo maker</a></header>
+  <h1>India visa photo maker (2×2 inches)</h1>
+  <p class="lead">Make a 2×2 inch (51×51 mm) photo for an Indian e-Visa or visa application, with a file size limit option for the online form.</p>
+  <div class="safe" data-t="safe">🔒 写真はどこにも送りません。顔さがしも背景の白ぬりも、この端末のブラウザの中だけで行います。登録なし・無料。</div>
+
+  <section class="card">
+    <label class="f"><span data-t="kind">何の写真？</span>
+      <select id="kind"></select></label>
+    <div class="spec" id="specText"></div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="image/*,.heic,.heif">
+      <span data-t="drop">ここに写真を置くか、タップして選ぶ（正面・明るい場所・肩まで写った写真）</span>
+    </label>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+
+  <section class="card" id="edit" hidden>
+    <div class="stage">
+      <div class="pv" id="pv"><canvas id="out"></canvas><canvas class="ov" id="ov"></canvas></div>
+      <div class="ctl">
+        <div><span data-t="head">頭の高さ（あご〜頭のてっぺん）</span></div>
+        <div class="meter" id="meter">—</div>
+        <label><span data-t="zoom">大きさ</span><input type="range" id="zoom" min="-25" max="25" step="0.5" value="0"></label>
+        <label><span data-t="tilt">かたむき</span><input type="range" id="tilt" min="-10" max="10" step="0.5" value="0"></label>
+        <label class="f"><span data-t="bg">背景</span>
+          <select id="bg">
+            <option value="#ffffff" data-t="bgWhite">白</option>
+            <option value="#ececec" data-t="bgGrey">うすいグレー</option>
+            <option value="#dde8f3" data-t="bgBlue">うすい青</option>
+            <option value="" data-t="bgOrig">元のまま</option>
+          </select></label>
+        <p class="note" data-t="drag">写真をドラッグすると位置を動かせます。点線の間に頭とあごが入れば規格どおりです。</p>
+        <button class="go sub" id="reset" data-t="reset">自動の位置にもどす</button>
+      </div>
+    </div>
+    <label class="f kb"><span data-t="kb">容量の上限（ネット申請用）</span>
+      <select id="kb"><option value="0" data-t="kbNone">なし</option><option value="100">100 KB</option><option value="200">200 KB</option><option value="240">240 KB</option><option value="500">500 KB</option><option value="1000">1 MB</option></select></label>
+    <button class="go" id="dl1" data-t="dl1">写真1枚を保存（JPG）</button>
+    <div class="row">
+      <button class="go sub" id="dlL" style="flex:1" data-t="dlL">L判の印刷用シート</button>
+      <button class="go sub" id="dl4" style="flex:1" data-t="dl4">4×6インチの印刷用シート</button>
+    </div>
+    <div class="reward" id="reward" hidden>
+      <div class="tag" data-t="ad">広告</div>
+      <p data-t="rewardQ">印刷用シートは、短い広告を見たあとで保存できます。1枚の保存はいつでも広告なしです。</p>
+      <div class="row"><button class="go" id="rewardYes" style="flex:1" data-t="rewardYes">広告を見て保存</button><button class="go sub" id="rewardNo" style="flex:1" data-t="rewardNo">やめる</button></div>
+    </div>
+    <p class="note" id="sheetNote" data-t="sheetNote">印刷は「原寸（100%）」で。用紙に合わせて拡大・縮小すると大きさが変わります。</p>
+  </section>
+
+  <aside class="sponsor" id="sponsor" hidden>
+    <div class="tag" data-t="ad">広告</div>
+    <div id="adSlot"></div>
+  </aside>
+
+  <section class="card">
+    <h2 data-t="tipsH">通りやすい写真のコツ</h2>
+    <ul class="tips">
+      <li data-t="tip1">明るい窓に向かって立つ（顔に影を作らない）。</li>
+      <li data-t="tip2">カメラは目の高さ・1.5mほど離れて。自撮りより人に撮ってもらうほうが顔がゆがまない。</li>
+      <li data-t="tip3">口を閉じて正面。前髪で眉や目をかくさない。メガネは反射に注意（国によっては外す）。</li>
+      <li data-t="tip4">背景は無地の壁がいちばんきれい。白ぬりは髪のまわりが少しぼやけることがあります。</li>
+    </ul>
+    <p class="note" data-t="disclaimer">大きさは各国の公表されている規格をもとにした目安です。申請の前に、出す先の最新の案内で確かめてください。</p>
+  </section>
+
+
+  <section class="card">
+    <h2>Requirements：India visa photo</h2>
+    <table class="spec-t">
+      <tr><th>Photo size</th><td>51 × 51 mm</td></tr>
+      <tr><th>Head height (chin to top of head)</th><td>25–35 mm</td></tr>
+      <tr><th>Background</th><td>white</td></tr>
+      <tr><th>Saved pixels (300 dpi)</th><td>602×602 px</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Questions</h2>
+    <details><summary>Is my photo uploaded anywhere?</summary><p>No. Face finding and background whitening run inside your browser on your device. Only the face-finding parts load once; the photo itself is never sent.</p></details>
+    <details><summary>What size is a India visa photo?</summary><p>51×51 mm, with 25–35 mm from chin to the top of the head (hair included). This page centres your head in that range and shows a ✓ when it fits.</p></details>
+    <details><summary>How do I print it?</summary><p>Save the 4×6 inch print sheet and print it at actual size (no &quot;fit to page&quot;) at a drugstore photo counter or online print service. Cut the copies apart.</p></details>
+    <details><summary>The online form has a file size limit.</summary><p>Pick a size limit before saving and the JPG quality is lowered automatically to fit under it.</p></details>
+    <details><summary>Can it still be rejected?</summary><p>The size follows the published rules, but shadows, expression, glare on glasses or hair over the eyes can still get a photo rejected. Check the latest official instructions before you apply.</p></details>
+  </section>
+
+  <section class="card">
+    <h2>Other photos</h2>
+    <ul class="uses">
+      <li><a href="/tool/photo/en/us-passport/">US passport photo maker (2×2 inches)</a></li>
+      <li><a href="/tool/photo/en/uk-passport/">UK passport photo maker (35×45 mm)</a></li>
+      <li><a href="/tool/photo/en/schengen-visa/">Schengen visa photo maker (35×45 mm)</a></li>
+      <li><a href="/tool/photo/en/canada-passport/">Canadian passport photo maker (50×70 mm)</a></li>
+      <li><a href="/tool/photo/en/australia-passport/">Australian passport photo maker (35×45 mm)</a></li>
+      <li><a href="/tool/photo/en/china-visa/">China visa photo maker (33×48 mm)</a></li>
+    </ul>
+  </section>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is my photo uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Face finding and background whitening run inside your browser on your device. Only the face-finding parts load once; the photo itself is never sent."}},{"@type":"Question","name":"What size is a India visa photo?","acceptedAnswer":{"@type":"Answer","text":"51×51 mm, with 25–35 mm from chin to the top of the head (hair included). This page centres your head in that range and shows a ✓ when it fits."}},{"@type":"Question","name":"How do I print it?","acceptedAnswer":{"@type":"Answer","text":"Save the 4×6 inch print sheet and print it at actual size (no \"fit to page\") at a drugstore photo counter or online print service. Cut the copies apart."}},{"@type":"Question","name":"The online form has a file size limit.","acceptedAnswer":{"@type":"Answer","text":"Pick a size limit before saving and the JPG quality is lowered automatically to fit under it."}},{"@type":"Question","name":"Can it still be rejected?","acceptedAnswer":{"@type":"Answer","text":"The size follows the published rules, but shadows, expression, glare on glasses or hair over the eyes can still get a photo rejected. Check the latest official instructions before you apply."}}]}</script>
+  <footer>
+    <span data-t="foot">しくみ：顔と人物の切り分けは MediaPipe（Apache-2.0）。部品は最初に一度だけ読みこみ、写真そのものは送りません。</span>
+    · <a href="/tool/img/" data-t="toImg">HEIC→JPG・圧縮はこちら</a>
+  </footer>
+</main>
+<script>window.PHOTO_PAGE = {"lang":"en","kind":"in"};</script>
+<script type="module" src="/tool/photo/app.js"></script>
+</body>
+</html>
