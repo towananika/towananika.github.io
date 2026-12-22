@@ -18,6 +18,8 @@
 //   bk:r:<日付|行の鍵>  返信の枠の状態 { st: "video"|"skip"|"", memo }（2026-09-21 返信にもフリップ操作）
 //   bk:n:<枠の鍵>      予約タブで作った枠
 //   bk:t:<日付>|<チャンネル>  Telegram で共有済み true/false
+//   bs1:<種類>・bs1:ready  bk: を種類ごとに1行へまとめた写し（読む行数を減らすため。2026-12-22）。bk: を直接書いたら bs1:ready を消す
+//   cs1                /chores のふだんの返事（直近60日）の写し。書いたら消す（2026-12-22）
 //   cfg:codehash       画面で変えた編集用パスワードのハッシュ { salt, hash, at }
 //   rl:<IP>            パスワードの失敗回数 { n, exp }
 //   u:<id>             ログインする人 { id, salt, hash, iter, created, member }。PW は PBKDF2（10万回）で変えた形だけ（2026-10-08）
@@ -41,6 +43,7 @@ import { provisionAccount } from "./provision-account.mjs";
 import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf, cleanInvites, makeInvite, inviteView, joinInvite, cleanOrg } from "./board-roles.mjs";
 
 const DAYS_KEPT = 60;
+const SNAP_MAX = 800000;   // /book の写し1行の大きさの上限（文字数。Durable Object の1行は 2MB まで）
 const MAX_BODY = 1024;
 const MAX_BOOK_BODY = 4096;
 const BOOK_KINDS = { h: 1, a: 1, s: 1, n: 1, t: 1, l: 1, o: 1, m: 1, r: 1, v: 1, w: 1 };   // w = 画面で足した行（2026-09-28）   // v = 隠している行（2026-09-23）   // r = 返信の枠（2026-09-21）   // m = 枠のコメント（2026-09-21）   // o = 予約ボタンのラベル一覧（テキストと色）   // l = 予約タブの行に貼るリンク（2026-09-15）
@@ -57,8 +60,16 @@ export default {
         !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/theme|nacha\/daily|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
-    const stub = env.HUB.get(env.HUB.idFromName("main"));
-    return stub.fetch(request);
+    // Durable Object が落ちたとき（無料枠の1日の上限など）も、CORS つきの 503 で返す。前は Cloudflare の 1101 の画面で、理由が見えなかった（2026-12-22）
+    try {
+      const stub = env.HUB.get(env.HUB.idFromName("main"));
+      return await stub.fetch(request);
+    } catch (e) {
+      const msg = String((e && e.message) || e);
+      console.error("HubDO", url.pathname, msg);
+      const limit = /exceed|limit|quota/i.test(msg);
+      return json({ error: limit ? "limit" : "server", detail: limit ? msg.slice(0, 200) : "" }, 503, origin, { "Cache-Control": "no-store" });
+    }
   },
 };
 
@@ -67,6 +78,12 @@ export class HubDO extends DurableObject {
     super(ctx, env);
     this.env = env;
     this.migrated = false;
+    this.days = null;     // /chores の中身（メモリ）
+    this.daysV = 0;       // /chores を書くたびに増やす。読んでいる間に書かれたら、その写しは残さない
+    this.bookQ = Promise.resolve();   // /book の読み込みと書き込みは1つずつ
+    this.bk = null;       // /book の中身の写し（メモリ）。{ 種類: { 鍵: 値 } }
+    // 画面が45秒ごとに送る ping には、寝たまま自動で返す（起きている時間も無料枠に数えられるため。2026-12-22）
+    this.ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong"));
   }
 
   async fetch(request) {
@@ -172,14 +189,15 @@ export class HubDO extends DurableObject {
     if (this.seedChecked && Date.now() - this.seedChecked < 60000) return;
     this.seedChecked = Date.now();
     if (!this.env.CHORES) return;
-    const s = await this.env.CHORES.get("seed:bk", "json");
+    let s = null;
+    try { s = await this.env.CHORES.get("seed:bk", "json"); } catch (e) { return; }   // KV が使えないだけで、ほかの読み書きまで止めない
     if (!s || !s.id || !s.items || await this.ctx.storage.get("meta:seed:" + s.id)) return;
     let n = 0;
     for (const [k, v] of Object.entries(s.items)) {
       if (!/^bk:a:\d{4}-\d{2}-\d{2}$/.test(k) || typeof v !== "string" || v.length > 20) continue;
       const cur = await this.ctx.storage.get(k);
       if (s.onlyIfEmpty && typeof cur === "string" && cur) continue;
-      await this.ctx.storage.put(k, v);
+      await this.bookPut("a", k.slice(5), v);
       n++;
     }
     await this.ctx.storage.put("meta:seed:" + s.id, { at: new Date().toISOString(), n });
@@ -211,10 +229,18 @@ export class HubDO extends DurableObject {
   // 2026-09-21: 過去も見られるように ?from=YYYY-MM-DD&to=YYYY-MM-DD で期間を、?all=1 で全部を返す。
   // at は押した時刻 { 日付: { id: ISO } }（2026-09-21 より前の分は時刻がない）
   async list(origin, url) {
-    const all = await this.ctx.storage.list({ prefix: "d:" });
-    const times = await this.ctx.storage.list({ prefix: "dt:" });
     const from = url && url.searchParams.get("from"), to = url && url.searchParams.get("to");
     const everything = url && url.searchParams.get("all") === "1";
+    // ふだんの読み直し（引数なし）は、まとめた1行（cs1）だけを読む。書いたら save が消し、次の読みで作り直す（2026-12-22。bookData と同じ理由）
+    const plain = !from && !to && !everything;
+    const nc = { "Cache-Control": "no-store" };
+    if (plain) {
+      if (!this.days) this.days = (await this.ctx.storage.get("cs1")) || null;
+      if (this.days) return json(this.days, 200, origin, nc);
+    }
+    const ver = this.daysV;
+    const all = await this.ctx.storage.list({ prefix: "d:" });
+    const times = await this.ctx.storage.list({ prefix: "dt:" });
     let names = [...all.keys()].sort();
     if (from || to) {
       names = names.filter((n) => (!from || n.slice(2) >= from) && (!to || n.slice(2) <= to));
@@ -229,7 +255,12 @@ export class HubDO extends DurableObject {
       if (tv && Object.keys(tv).length) at[d] = tv;
     }
     const first = [...all.keys()].sort()[0];
-    return json({ done: out, at, first: first ? first.slice(2) : "" }, 200, origin, { "Cache-Control": "no-store" });
+    const res = { done: out, at, first: first ? first.slice(2) : "" };
+    if (plain && ver === this.daysV) {
+      this.days = res;
+      if (JSON.stringify(res).length < SNAP_MAX) await this.ctx.storage.put("cs1", res);
+    }
+    return json(res, 200, origin, nc);
   }
 
   async save(request, origin) {
@@ -251,16 +282,61 @@ export class HubDO extends DurableObject {
     const tday = (await this.ctx.storage.get(tkey)) || {};
     if (b.on) { if (!tday[b.id]) tday[b.id] = new Date().toISOString(); } else delete tday[b.id];
     if (Object.keys(tday).length) await this.ctx.storage.put(tkey, tday); else await this.ctx.storage.delete(tkey);
+    this.daysV++; this.days = null;
+    await this.ctx.storage.delete("cs1");
     this.broadcast("chores");
     return json({ ok: true, date: b.date, day }, 200, origin);
   }
 
   // ---- 予約タブ ----
+  // /book の中身は1件1行（bk:<種類>:<鍵>）で持つ。読むたびに全部の行を数えると無料枠（1日500万行の読み込み）を使い切るので、
+  // 種類ごとに1行へまとめた写し（bs1:<種類>）も持ち、読むときは写しだけを見る（2026-12-22。サーバーが止まった日の直し）。
+  // 正は bk: の行。写しは bs1:ready があるときだけ使い、なければ bk: から作り直す。bk: を書くときは必ず bookPut を通す
+  bookTurn(fn) {
+    const p = this.bookQ.then(fn);
+    this.bookQ = p.catch(() => {});
+    return p;
+  }
+  bookData() { return this.bk ? Promise.resolve(this.bk) : this.bookTurn(() => this.bookLoad()); }
+  async bookLoad() {
+    if (this.bk) return this.bk;
+    const kinds = Object.keys(BOOK_KINDS), bk = {};
+    const snap = await this.ctx.storage.get(["bs1:ready", ...kinds.map((k) => "bs1:" + k)]);
+    if (snap.get("bs1:ready")) {
+      for (const k of kinds) bk[k] = snap.get("bs1:" + k) || {};
+      return (this.bk = bk);
+    }
+    for (const k of kinds) bk[k] = {};
+    for (const [name, v] of await this.ctx.storage.list({ prefix: "bk:" })) {
+      const kind = name.slice(3, 4);
+      if (bk[kind]) bk[kind][name.slice(5)] = v;
+    }
+    // 1行に入るのは 2MB まで。近づいたら写しを作らず、前のとおり bk: を読む
+    if (kinds.every((k) => JSON.stringify(bk[k]).length < SNAP_MAX)) {
+      const put = { "bs1:ready": new Date().toISOString() };
+      for (const k of kinds) put["bs1:" + k] = bk[k];
+      await this.ctx.storage.put(put);
+    }
+    return (this.bk = bk);
+  }
+  // value が undefined なら消す
+  bookPut(kind, key, value) { return this.bookTurn(() => this.bookWrite(kind, key, value)); }
+  async bookWrite(kind, key, value) {
+    const bk = await this.bookLoad(), name = "bk:" + kind + ":" + key;
+    const next = Object.assign({}, bk[kind]);
+    if (value === undefined) delete next[key]; else next[key] = value;
+    const fits = JSON.stringify(next).length < SNAP_MAX;
+    await this.ctx.storage.transaction(async (tx) => {
+      if (value === undefined) await tx.delete(name); else await tx.put(name, value);
+      if (fits) await tx.put("bs1:" + kind, next); else await tx.delete("bs1:ready");
+    });
+    bk[kind] = next;
+  }
+
   async bookList(origin) {
     const out = { holidays: {}, assignees: {}, slots: {}, newSlots: {}, telegram: {}, links: {}, labels: [], memos: {}, replies: {}, hideRows: [], addRows: [] };
-    const all = await this.ctx.storage.list({ prefix: "bk:" });
-    for (const [name, v] of all) {
-      const kind = name.slice(3, 4), key = name.slice(5);
+    const bk = await this.bookData();
+    for (const kind of Object.keys(bk)) for (const [key, v] of Object.entries(bk[kind])) {
       if (kind === "h") out.holidays[key] = !!v;
       else if (kind === "a") out.assignees[key] = typeof v === "string" ? v : "";
       else if (kind === "s" && v) out.slots[key] = v;
@@ -341,7 +417,7 @@ export class HubDO extends DurableObject {
       var rst = rv.st === "video" || rv.st === "skip" ? rv.st : "";
       var rmemo = typeof rv.memo === "string" ? rv.memo.slice(-2000) : "";
       if (!rst && !rmemo) {
-        await this.ctx.storage.delete("bk:r:" + b.key);
+        await this.bookPut("r", b.key, undefined);
         this.broadcast("book");
         return json({ ok: true }, 200, origin);
       }
@@ -357,7 +433,7 @@ export class HubDO extends DurableObject {
       lu = typeof lu === "string" ? lu.trim().slice(0, 500) : "";
       if (lu && !/^https?:\/\/[^\s"'<>]+$/i.test(lu)) return json({ error: "value" }, 400, origin);
       if (!lu) {
-        await this.ctx.storage.delete("bk:l:" + b.key);
+        await this.bookPut("l", b.key, undefined);
         this.broadcast("book");
         return json({ ok: true }, 200, origin);
       }
@@ -372,7 +448,7 @@ export class HubDO extends DurableObject {
         color: String((l && l.color) || ""),
       })).filter((l) => /^[a-z0-9]{1,12}$/.test(l.id) && l.text && /^#[0-9a-fA-F]{6}$/.test(l.color));
     }
-    await this.ctx.storage.put("bk:" + b.kind + ":" + b.key, value);
+    await this.bookPut(b.kind, b.key, value);
     this.broadcast("book");
     return json({ ok: true }, 200, origin);
   }
