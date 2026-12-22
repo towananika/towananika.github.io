@@ -2880,3 +2880,18 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 button.testb.final:not(:disabled):not(.done) { border: 0; border-radius: 14px; background: var(--sea); color: var(--on-accent, #fff); box-shadow: none; }
 button.testb.final:not(:disabled):not(.done) b, button.testb.final:not(:disabled):not(.done) span, button.testb.final:not(:disabled):not(.done) .goalsl, button.testb.final:not(:disabled):not(.done) .incl { color: inherit; }
 button.testb.final:not(:disabled):not(.done):hover { filter: brightness(1.08); }
+/* 科目選択の「あなたへのおすすめ」（2026-12-22、js/rec.js） */
+.recs { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 16px; }
+.recs .rsh { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 4px; }
+.recs ul { list-style: none; margin: 0; padding: 0; }
+.recs li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.recs li > div { flex: 1; min-width: 0; }
+.recs .dtk { flex: none; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--sea); background: var(--card); color: var(--sea); font: inherit; font-weight: 700; cursor: pointer; }
+.recs li.on .dtk { background: var(--ok); border-color: var(--ok); color: #fff; }
+.recs li.full .dtk { opacity: .4; }
+.recs .rk { margin: 0; font-size: 12px; font-weight: 700; color: var(--sea); }
+.recs .rn { display: block; width: 100%; padding: 4px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; line-height: 1.4; cursor: pointer; }
+.recs .rn .code { font-size: 12px; color: var(--muted); }
+.recs .rw { margin: 0; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.recs > .small { margin: 8px 0 0; }
+.recs0 { margin: 0 0 12px; }
