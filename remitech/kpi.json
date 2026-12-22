@@ -6805,7 +6805,7 @@
       "channel": "hiyoko",
       "platform": "TT",
       "followers": 199,
-      "hearts": 2382,
+      "hearts": 2381,
       "videos": 231,
       "source": "auto"
     },
@@ -6877,7 +6877,7 @@
       "source": "auto"
     }
   ],
-  "updated": "2026-12-21T19:54:17.458789+00:00",
+  "updated": "2026-12-22T03:24:39.669957+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -6887,7 +6887,7 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-22T04:48:45+09:00",
+    "ran": "2026-12-22T12:20:44+09:00",
     "ok": 9,
     "failed": [
       "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
