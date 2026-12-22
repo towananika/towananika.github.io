@@ -1994,6 +1994,10 @@
     if (regScreen.draft && regScreen.draft.k === dk) regScreen.draft.sel.forEach(([id, v]) => sel.set(id, v));   // シラバスを見てもどった時は、選びかけをそのまま
     else { (r.terms[r.term] || rec).forEach(id => sel.set(id, 'cr')); ((r.audit || {})[r.term] || []).forEach(id => sel.set(id, 'au')); }
     regScreen.draft = null;
+    // あなたへのおすすめ（2026-12-22 ひびき「科目追加で、学生の分析により、おすすめの科目を提供するのはどうだろうか？」）：中身は js/rec.js。画面を開いた時に1回だけ決める（足しても並びは動かない）
+    const mineRec = (() => { if (regScreen.rec && regScreen.rec.k === dk && regScreen.rec.keep) { regScreen.rec.keep = false; return regScreen.rec.v; }
+      let v = null; try { v = window.TW_REC ? window.TW_REC.pick(twApi(), list, new Set(sel.keys()), { pre: LA_PRE, kei: keiOf, like: likeMap() }) : null; } catch (e) { /* なくても選べる */ }
+      regScreen.rec = { k: dk, v }; return v; })();
     const first = !r.terms[r.term];   // この学期にはじめて申請する時（変更ではない）
     let filter = rec.some(id => !(r.terms[r.term] || []).includes(id)) && !r.terms[r.term] ? 'rec' : 'new', edit = !!r.terms[r.term], planOpen = focusOn === 'plan';   // ふだんは「おすすめのまま申請」の1ボタン。変えたい人だけ一覧を開く（2026-12-03 ひびき「コース選択をもっとシンプルに」）
     // 週の予定（実行意図：いつ・何のあとに・何分。Gollwitzer & Sheeran 2006）。学期は申請した日から15週
@@ -2052,8 +2056,18 @@
       const groups = fks.map(k => [k, pool.filter(x => fOf(x) === k)]).concat(list.some(x => x.sj.xl) ? [['xl', list.filter(x => x.sj.xl)]] : []);
       const drow = x => { const id = x.sj.id, st = sel.get(id), u1 = (x.sj.units || [])[0], hk = u1 ? hookOf(u1) : '', ds = nm(x.sj, 'desc') || '';
         return `<li class="drow3 ${st ? 'on' : full ? 'full' : ''}" data-mj="${majorOf(x)}" data-q="${esc([x.code, nm(x.sj), x.sj.title || '', ds, hk].join(' ').toLowerCase())}"><button class="dtk" data-id="${esc(id)}" aria-pressed="${st ? 'true' : 'false'}" aria-label="${esc((st ? t('外す') : t('とる')) + ' ' + nm(x.sj))}">${st ? '✓' : '＋'}</button>
-          <details><summary><span class="code">${esc(x.code)}</span><span class="dn">${esc(nm(x.sj))}${rec.includes(id) ? ' <span class="tag rec">' + t('おすすめ') + '</span>' : ''}${st === 'au' ? ' <span class="tag">' + t('単位外') + '</span>' : ''}</span><span class="cr">${x.sj.credits}</span></summary>
+          <details><summary><span class="code">${esc(x.code)}</span><span class="dn">${esc(nm(x.sj))}${(mineRec && mineRec.list.some(y => y.x.sj.id === id)) ? ' <span class="tag rec">' + t('おすすめ') + '</span>' : rec.includes(id) ? ' <span class="tag rec">' + t('標準') + '</span>' : ''}${st === 'au' ? ' <span class="tag">' + t('単位外') + '</span>' : ''}</span><span class="cr">${x.sj.credits}</span></summary>
             ${ds ? `<p>${esc(ds)}</p>` : ''}${hk ? `<p class="dhook">💡 ${esc(hk)}</p>` : ''}<button class="link" data-syl="${esc(id)}">${t('シラバス')} ›</button></details></li>`; };
+      /* あなたへのおすすめ：深める（か固める）・つながる・広げる を1つずつ。理由はその学生の記録のことばと数字だけで書く。ふだんの一覧と同じ「＋」で足す */
+      const recWhy = y => { const ja = uiLang() === 'ja', ws = y.words.map(w => ja ? '「' + (w.j || w.w) + '」' : '“' + w.w + '”').join(ja ? '' : ', '), at = [...new Set(y.words.map(w => w.at))].sort((a, b) => a - b).join(ja ? '・' : ', '), f = t(fldName(y.f)), a = y.avg == null ? 0 : Math.round(y.avg);
+        const s = y.kind === 'deep' ? [t('{0}は、最初の1回の点が平均 {1}%（{2} 講）。次の科目に進めます。', f, a, y.lec)] : y.kind === 'base' ? [t('{0}は、最初の1回の点が平均 {1}%（{2} 講）。同じ分野の別の科目で、土台を固められます。', f, a, y.lec)] : y.kind === 'wide' ? [t('{0}は、まだ学んでいない分野です。', f)] : [];
+        if (y.like) s.push(t('ランダム勉強で「{0}」を面白いと答えています。', y.like));
+        if (ws) s.push(t('前に学んだ{0}が、第{1}講に出てきます。', ws, at)); return s.join(ja ? '' : ' '); };
+      const KIND = { deep: '深める', base: '固める', link: 'つながる', wide: '広げる' };
+      const recHtml = !mineRec ? '' : mineRec.need ? `<p class="small recs0">${t('あと {0} 講に合格すると、あなたの記録からのおすすめがここに出ます。', mineRec.need)}</p>` : !mineRec.list.length ? '' : `<section class="recs" aria-labelledby="recH"><p class="rsh"><b id="recH">${t('あなたへのおすすめ')}</b><button class="link" id="recSelf">${t('自己分析')} ›</button></p>
+        <ul>${mineRec.list.map(y => { const id = y.x.sj.id, on = sel.has(id); return `<li class="${on ? 'on' : full ? 'full' : ''}"><button class="dtk" data-id="${esc(id)}" aria-pressed="${on}" aria-label="${esc((on ? t('外す') : t('とる')) + ' ' + nm(y.x.sj))}">${on ? '✓' : '＋'}</button>
+          <div><p class="rk">${t(KIND[y.kind])}</p><button class="rn" data-syl="${esc(id)}"><span class="code">${esc(y.x.code)}</span> <b>${esc(nm(y.x.sj))}</b> ›</button><p class="rw">${esc(recWhy(y))}</p></div></li>`; }).join('')}</ul>
+        <p class="small">${t('合格した講 {0} の記録から選んでいます。目安なので、自由に選んでください。', mineRec.n)}</p></section>`;
       app.innerHTML = `
       <section class="home reg disc">
         <div class="where"><button class="back" id="regBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('科目選択')}</b></div>
@@ -2061,6 +2075,7 @@
         <div class="regbar" role="region" aria-label="${esc(t('今学期にとる科目'))}"><span class="rbi"><b>${t('{0} / {1} 科目', sel.size, MAX_COURSES)}</b><span>${t('{0} / {1} 単位', cr, maxCr(p))}${au ? ' · ' + t('単位外 {0}', au) : ''}</span>${fullMsg ? `<small class="warn" role="status">${fullMsg}</small>` : warn ? `<small class="warn">${warn}</small>` : ''}</span>
           <button class="go" id="doReg" ${cr && changed ? '' : 'disabled'}>${registered ? (changed ? t('変更を確定') : t('確定済み')) : t('確定する')}</button></div>
         ${selHtml}
+        ${recHtml}
         <div class="csearch"><input type="search" id="csq" placeholder="🔍 ${esc(t('科目をさがす'))}" aria-label="${esc(t('科目をさがす'))}" value="${esc(regScreen.q || '')}" autocomplete="off"></div>
         <div class="dtabs" role="tablist" aria-label="${esc(t('学部'))}">${['all'].concat(KEI.map(k => k[0]).filter(k => groups.some(([g]) => keiOf(g) === k))).map(k => `<button role="tab" class="${(regScreen.kei || 'all') === k ? 'on' : ''}" aria-selected="${(regScreen.kei || 'all') === k}" data-kei="${k}">${k === 'all' ? t('全体') : esc(t({ hum: '人文', soc: '社会科学', nat: '理学', eng: '工学', hea: '医療保健', bus: '経営', law: '法', edu: '教育', art: '芸術', gen: '教養' }[k] || KEI.find(x => x[0] === k)[1]))}</button>`).join('')}</div>
         <p class="small cnone" id="cnone" hidden>${t('見つかりません')}</p>
@@ -2072,7 +2087,8 @@
 `
         : `<p class="can">${t('いま申請できる科目がありません（受かったか、準備中です）。次の学期へ進めます。')}</p><div class="cta"><button class="go big" id="skipTerm">${t('次の学期へ')}</button></div>`}
       </section>`;
-      app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => { regScreen.draft = { k: dk, sel: [...sel] }; syllabus.from = 'reg'; syllabus(b.dataset.syl); });
+      app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => { regScreen.draft = { k: dk, sel: [...sel] }; if (regScreen.rec) regScreen.rec.keep = true; syllabus.from = 'reg'; syllabus(b.dataset.syl); });
+      const rs = document.getElementById('recSelf'); if (rs) rs.onclick = () => { regScreen.draft = { k: dk, sel: [...sel] }; if (regScreen.rec) regScreen.rec.keep = true; selfPage('reg'); };
       // 科目をさがす（2026-12-06 ひびき「科目の検索機能もつける」）：番号・名前・説明・分野で、打つたびにしぼる。空の分野はかくす
       // 学科でしぼる（2026-12-06 ひびき「科目選択でまずは、学科選択するように。基本は全体」）：ふつうは全体
       // 2026-12-06 ひびき「学科は学科分類による属したものにし、系列に集める」：学科＝科目の分野（経済学・心理学…）、系列＝韓国の大学の学科分類（人文・社会・自然・工学）＋教養。全体 → 系列 → 学科
@@ -3566,7 +3582,7 @@
     const qs = weightedPick(pool, ROUND).map(it => it.kind === 'c' ? readQ(p, it) : makeQ(it));
     if (qs.length) begin({ mode: 'review', qs }); else selfPage();
   }
-  function selfPage() {
+  function selfPage(from) {
     view = 'home'; focus(false); setHash('transcript/me');
     const d = selfData(), pc = x => Math.round(x * 100) + '%';
     const lean = a => { const m = a.mid != null ? a.mid : 0.5, v = a.pos - m, w = a.mid != null ? 0.12 : 0.1; return v >= w ? 'R' : v <= -w ? 'L' : ''; };
@@ -3589,7 +3605,7 @@
     const fRow = x => `<tr><th>${FLD[x.f] ? FLD[x.f][0] + ' ' : ''}${esc(t(fldName(x.f)))}</th><td>${pc(x.sh)}</td><td><span class="meter"><i style="width:${pc(x.sh)}"></i></span></td><td class="small">${x.fs != null ? t('最初の点 {0}%', Math.round(x.fs)) : ''}</td></tr>`;
     app.innerHTML = `
       <section class="home transcript gr2 self">
-        <div class="where"><button class="back" id="slBack">← <span class="ql">${t('成績')}</span></button><b class="tt">${t('自己分析')}</b></div>
+        <div class="where"><button class="back" id="slBack">← <span class="ql">${t(from === 'reg' ? '科目選択' : '成績')}</span></button><b class="tt">${t('自己分析')}</b></div>
         <p class="selfnow">${ok.length ? (tags.length ? t('いまのわたし：{0}', tags.join('／')) : t('いまのわたし：どの軸もまんなか')) : t('もう少し学ぶと、ここにあなたのかたよりが出ます。')}</p>
         <p class="small">${t('良い・悪いではなく、かたより（傾向）です。答え {0} 問 · 学んだ日 {1} 日 · 講 {2} の記録から。', d.n, d.days, d.lec)}</p>
         <ul class="specs">${d.ax.map(spec).join('')}</ul>
@@ -3601,7 +3617,7 @@
         ${tips.length ? `<h2 class="group">${t('提案')}</h2><ul class="tips">${tips.slice(0, 3).map(x => `<li>${x}</li>`).join('')}</ul>` : ''}
         <p class="small">${t('あなたの記録（この端末と、ログインしていればあなたのクラウド）だけから出しています。ほかの人には見えず、成績にも入りません。')}</p>
       </section>`;
-    document.getElementById('slBack').onclick = () => transcript();
+    document.getElementById('slBack').onclick = () => from === 'reg' ? regScreen() : transcript();
     const fb = document.getElementById('slFade'); if (fb) fb.onclick = () => fadeReview(fade);
     window.scrollTo(0, 0);
   }
@@ -4654,6 +4670,7 @@
   const REC_F = { love: ['psy101', 'hum130', 'lvus', 'b2d'], family: ['hum130', 'psy101', 'lvus'], friends: ['psy101', 'hum130', 'b2d'], pets: ['sci', 'sci101', 'his101'],
     sports: ['hlt', 'psy', 'lhl'], talk: ['b2d', 'c1d', 'brc', 'psy101', 'lin110'], modern: ['b2n', 'hum120', 'eco101', 'lvus'], travel: ['lvus', 'a2r', 'usu', 'his101'],
     science: ['sci', 'sci101', 'his101'], mind: ['psy', 'psy101', 'eco120', 'lhl'], money: ['b2v', 'eco101', 'eco120', 'eco130', 'eco210', 'eco220', 'eco310', 'b2n'], arts: ['art', 'ftv', 'stb', 'lin110'], food: ['a2life', 'hlt', 'sci101'] };
+  const likeMap = () => { const m = new Map(); if (RND) randProfile().xs.filter(x => x.box === 'grow' || x.box === 'nurture').sort((a, b) => b.int - a.int).forEach(x => (REC_F[x.f] || []).forEach(id => { if (!m.has(id)) m.set(id, rfName(x.f).replace(/^\S+\s/, '')); })); return m; };   // 科目 → 「面白い」と答えた分野
   function growRec(p) {
     if (!RND) return null;
     const grow = randProfile().xs.filter(x => x.box === 'grow').sort((a, b) => b.int - a.int);
