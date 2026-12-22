@@ -21,7 +21,7 @@
     document.documentElement.dataset.th = th || 'auto';
   }
   function apply() {
-    const a = document.getElementById('app'); if (a) a.style.zoom = U.fs && U.fs !== 100 ? U.fs / 100 : '';
+    const a = document.getElementById('app'); if (a) { const z = U.fs && U.fs !== 100 ? U.fs / 100 : ''; a.style.zoom = z; a.style.setProperty('--z', z || 1); }   // --z：画面の高さ（dvh）も zoom で大きくなるので、style.css で割りもどす
     theme(U.th);
   }
   // 読書モードの見た目（このファイルが入れる。style.css にはさわらない）

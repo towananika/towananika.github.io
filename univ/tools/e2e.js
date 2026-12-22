@@ -18,7 +18,7 @@ let fails = 0;
 const ok = (c, name, info) => { console.log((c ? '✓ ' : '✗ ') + name + (info ? '  ' + info : '')); if (!c) fails++; };
 // app.js の中（閉じた関数の中）を外から触れるように、最後の route(); の前に window.__T を差しこむ（テストの時だけ）
 const hook = ctx => ctx.route('**/univ/app.js', r => {
-  const s = fs.readFileSync(path.join(ROOT, 'univ/app.js'), 'utf8').replace(/\n {2}route\(\);\n(?![\s\S]*\n {2}route\(\);\n)/, '\n  window.__T = { S, get R() { return R; }, quickStart, PACKS, regOf, startUnit, nextUnit };\n  route();\n');
+  const s = fs.readFileSync(path.join(ROOT, 'univ/app.js'), 'utf8').replace(/\n {2}route\(\);\n(?![\s\S]*\n {2}route\(\);\n)/, '\n  window.__T = { S, get R() { return R; }, quickStart, PACKS, regOf, startUnit, nextUnit, sjInfo, begin, finalQs, showQ };\n  route();\n');
   return r.fulfill({ body: s, contentType: 'application/javascript' });
 });
 const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElementById('app') && !document.querySelector('#app > .sk'), null, { timeout: 60000 });
@@ -199,7 +199,24 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       const r3 = await p.evaluate(k => ({ rt: !!(window.__T.S.rt || {})[k], u: window.__T.S.units[k] || 0 }), k);
       ok(!r3.rt && r3.u >= 2 && !errs.length, '解き直し：全部正解で講に合格', JSON.stringify(r3) + errs.slice(0, 1).join('')); await ctx.close();
     }
-    // 10. まちがい方・なんとなく（2026-12-22、js/miss.js）：まちがい→もう一度で正解、正解→「なんとなくだった」が記録され、復習は早めにもどり、自己分析に出る
+    // 10. 期末の本文つきの問い（2026-12-22 ひびき「問いと本文がUIサイズによって重なって見えなくなっていた」）：画面と文字の大きさを変えても、問い・本文・選択肢が重ならず、カードからはみ出さない
+    {
+      const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const p = await ctx.newPage(), bad = []; let n = 0;
+      await p.goto(B + 'univ/admissions/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
+      await p.evaluate(() => { localStorage.clear(); const T = window.__T; T.S.lang = 'la'; T.quickStart(T.PACKS.la); });
+      await p.goto(B + 'univ/learn/#home'); await p.reload(); await ready(p);
+      await p.evaluate(() => { const T = window.__T, P = T.PACKS.la; T.regOf(P).pledge = { d: '2026-12-13' }; const sj = T.sjInfo(P).map(x => x.sj).find(s => s.goals && s.units && s.units.length);
+        T.begin({ mode: 'final', sj, oath: true, qs: T.finalQs(P, sj) }); const len = q => q.psgU && q.opts ? q.prompt.length + q.opts.join('').length : -1; T.R.i = T.R.qs.indexOf(T.R.qs.slice().sort((a, b) => len(b) - len(a))[0]); });
+      for (const z of [100, 130]) for (const [w, h] of [[320, 568], [390, 844], [844, 390], [1024, 600], [1280, 720], [1440, 900]]) for (const ans of [false, true]) {
+        await p.setViewportSize({ width: w, height: h }); n++;
+        const x = await p.evaluate(([z, ans]) => { window.TW_UX.get().fs = z; window.TW_UX.apply(); window.__T.showQ(); if (ans) document.querySelector('#app .opt').click();
+          const r = s => document.querySelector('#app ' + s).getBoundingClientRect(), a = r('.prompt'), b = r('.psgbox'), c = r('.opts'), d = r('.qcard'), hit = (m, k) => Math.min(m.right, k.right) - Math.max(m.left, k.left) > 1 && Math.min(m.bottom, k.bottom) - Math.max(m.top, k.top) > 1;
+          return hit(a, b) || hit(a, c) || hit(b, c) || Math.max(b.bottom, c.bottom) > d.bottom + 1 || c.top < d.top - 1; }, [z, ans]);
+        if (x) bad.push(`${w}x${h}/${z}%${ans ? '/答えた後' : ''}`);
+      }
+      ok(!bad.length, `期末：問い・本文・選択肢が重ならない（${n}通り）`, bad.join(' ')); await ctx.close();
+    }
+    // 11. まちがい方・なんとなく（2026-12-22、js/miss.js）：まちがい→もう一度で正解、正解→「なんとなくだった」が記録され、復習は早めにもどり、自己分析に出る
     {
       const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
       await p.goto(B + 'univ/admissions/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
