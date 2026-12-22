@@ -709,3 +709,27 @@ Object.assign(window.LANG_UI.en, { '解き直し': 'Retry', '解き直し待ち'
 Object.assign(window.LANG_UI.zh, { '解き直し': '重做', '解き直し待ち': '稍后重做', '解き直しは全部正解で合格': '重做时全部答对即合格', 'まちがえた問いの解説': '答错题目的解说', '解き直しは、次の講を終えたあとか、{0} からできます。': '学完下一课之后，或从 {0} 起可以重做。', '間をあけるほうが、長く覚えていられます。': '隔一段时间再做，记得更久。', 'まちがえた {0} 問の中身を、言い方や場面を変えた別の問いで解き直します。正解した問いは解き直しません。': '答错的 {0} 题的内容，会换一种说法或场景，用别的题目重做。答对的题不再重做。', '解き直しは、少しあとで': '稍后再重做', '本文を読み返す': '重读正文' });
 // 学習ページの改善（2026-12-21 ひびき「健康かつ学習効率で研究で立証されたものをてきよう」）：今日の復習の1行・夜の1行・30分ごとに歩く
 Object.assign(window.LANG_UI.en, { '忘れかけたものから · 点はつかない': 'Fading ones first · not graded', 'もう遅い時間です。新しい講は明日にして、眠りましょう。眠っている間に、今日学んだことが記憶に整理されます。': 'It is late. Leave new lectures for tomorrow and sleep: while you sleep, today\'s learning settles into memory.', '30分ごとに立って歩く': 'Walk every 30 min', '続けて30分座って学びました。2〜3分、立って歩きましょう。遠くも見ると、目も休まります。': 'You have sat and studied for 30 minutes. Stand up and walk for 2–3 minutes. Look far away to rest your eyes too.' });
+// わかり方・まちがい方（2026-12-22、js/miss.js）
+Object.assign(window.LANG_UI.en, { 'なんとなくだった': 'Just a hunch', 'なんとなく': 'Hunch', 'わかり方': 'How well you knew it', 'はっきり正解': 'Knew it', 'まちがい': 'Missed', '{0} 問': '{0} questions',
+  '答えた {0} 問。「なんとなく」は、正解のあとに「なんとなくだった」を押した {1} 問と、もう一度えらんで正解した {2} 問です。': '{0} answers. "Hunch" is {1} right answers you marked "Just a hunch" and {2} you got on the second try.',
+  'なんとなくが多い講：{0}': 'Lectures with the most hunches: {0}',
+  '正解しても自信がなかった時は、「つぎへ」の代わりに「なんとなくだった」を押してください。あと {0} 問答えると、はっきり・なんとなく・まちがいの割合が出ます。': 'When you were right but not sure, press "Just a hunch" instead of "Next". After {0} more answers, your shares of knew it, hunch and missed appear here.',
+  'まちがい方': 'How you miss', 'かたより：{0}': 'Tendency: {0}', 'はっきりしたかたよりは、まだありません': 'No clear tendency yet',
+  '最初に選んだまちがい {0} 問のうち、惜しいもの {1}・離れたもの {2}。でたらめに選ぶと、離れたものは {3} になります。': 'Of {0} first wrong picks, {1} were close and {2} were far off. Picking at random would give {3} far off.',
+  '最初に選んだまちがい {0} 問から。この問いには、離れた選択肢はほとんど出ていません。': 'From {0} first wrong picks. These questions had almost no far-off choices.', '正解の割合の多い順。右は答えた数です。': 'Highest accuracy first. On the right, the number of answers.',
+  'たて線は、同じ選択肢からでたらめに選んだ時の割合です。線より大きくこえた種類が、あなたのかたよりです。': 'The vertical line is the share you would get by picking at random from the same choices. A type well past the line is your tendency.',
+  'ほかの {0} 問は、選択肢の種類分けがまだの科目なので入れていません。': 'Another {0} are left out because the choices in those courses are not sorted into types yet.',
+  '「{0}」のまちがいを見る': 'See your "{0}" misses', 'あと {0} 問まちがえると、逆にしやすい・混ざりやすいなどの傾向が出ます。': 'After {0} more misses, tendencies such as reversing or mixing up appear here.',
+  '同じまちがいを2回以上（覚えちがいかもしれない）': 'The same miss twice or more (maybe learned wrong)', '聞かれ方と正解': 'Type of question and accuracy',
+  '意味や事実をたずねる問い': 'Asks for a meaning or fact', '理由をたずねる問い': 'Asks for a reason', '場面で使う問い': 'Uses it in a situation',
+  '混ざり': 'Mix-up', '逆': 'Reversed', '半分': 'Half right', '思いこみ': 'Assumption', '言いすぎ': 'Overstated', '離れた': 'Far off',
+  'となりの知識や、ほかの問いの答えと取りちがえた': 'Took a neighboring idea or another answer for this one', '向きや大小を反対にした': 'Turned the direction or size around',
+  '一部は合っているが、数・範囲・条件がちがう': 'Partly right, but the number, range or condition is off', 'ありそうな話だが、講の中身とはちがう': 'Sounds likely, but is not what the lecture says',
+  '「いつも・だけ・まったく」のような強すぎる言い方を選んだ': 'Chose wording that is too strong, like always, only or never', '中身を知っていれば外せるもの': 'Could be ruled out by knowing the lecture',
+  '似た2つをならべて、ちがいを1行で書くと、見分けやすくなります（くらべて学ぶ）。': 'Put the two similar ideas side by side and write the difference in one line.',
+  '「なぜそうなるか」を、→ でつないで1回書いてみると、向きを取りちがえにくくなります。': 'Write out why it happens once, step by step with arrows, to keep the direction straight.',
+  '答えを見る前に「どんな時に？どこまで？」を足して思い出すと、細かいところが残ります。': 'Before you look at the answers, also recall when it holds and how far.',
+  '選ぶ前に「本文のどこに書いてあった？」と1回だけ自分に聞いてみてください。': 'Before you choose, ask yourself once where the text said so.',
+  '強い言い方の選択肢は、あてはまらない例を1つさがしてから選ぶと外せます。': 'For a strongly worded choice, look for one counterexample first.',
+  'まだ中身に入る前かもしれません。問いより先に、講のまとめを読みなおすのが近道です。': 'The content may not be in yet. Rereading the lecture summary before the questions is the short way.' });
+Object.assign(window.LANG_UI.zh, { 'なんとなくだった': '凭感觉答的', 'なんとなく': '凭感觉', 'わかり方': '理解程度', 'はっきり正解': '确实会', 'まちがい': '答错', 'まちがい方': '答错的方式', '混ざり': '混淆', '逆': '相反', '半分': '对一半', '思いこみ': '想当然', '言いすぎ': '说得太绝对', '離れた': '差得远' });

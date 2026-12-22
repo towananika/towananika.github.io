@@ -186,6 +186,8 @@
         if (r.lp) { S.lp = S.lp || {}; Object.entries(r.lp).forEach(([k, v]) => { if (!S.lp[k] || v > S.lp[k]) S.lp[k] = v; }); }
         // 生涯学習基盤（2026-12-13）：誤答ノート S.miss・理解度の自己評価 S.lv（新しいほう）、日ごとの正答 S.dq（多いほう）、履修予定と目標 S.pl（あとで変えたほう）
         if (r.miss) { S.miss = S.miss || {}; Object.entries(r.miss).forEach(([k, v]) => { const a = S.miss[k]; if (!a || (v.d || '') > (a.d || '') || ((v.d || '') === (a.d || '') && (v.n || 0) > (a.n || 0))) S.miss[k] = v; }); }
+        if (r.gt) { S.gt = S.gt || {}; Object.entries(r.gt).forEach(([k, v]) => { S.gt[k] = Math.max(S.gt[k] || 0, v || 0); }); }   // なんとなく（2026-12-22）：数は多いほう、問いごとは新しいほう
+        if (r.gs) { S.gs = S.gs || {}; Object.entries(r.gs).forEach(([k, v]) => { const a = S.gs[k]; if (!a || (v.d || '') > (a.d || '') || ((v.d || '') === (a.d || '') && (v.n || 0) > (a.n || 0))) S.gs[k] = v; }); }
         if (r.lv) { S.lv = S.lv || {}; Object.entries(r.lv).forEach(([k, v]) => { const a = S.lv[k]; if (!a || (v.d || '') > (a.d || '')) S.lv[k] = v; }); }
         if (r.dq) { S.dq = S.dq || {}; Object.entries(r.dq).forEach(([d, v]) => { const a = S.dq[d]; if (!a || v[1] > a[1]) S.dq[d] = v; }); }
         if (r.pl && (!S.pl || (r.pl.at || 0) > (S.pl.at || 0))) S.pl = r.pl;
@@ -264,14 +266,36 @@
   }
   /* 誤答ノート（2026-12-13 計画 11）：まちがえた問いを、その時の問い・自分の答え・正解・なぜの写しといっしょに S.miss[問いのキー] に残す（版が変わっても、その時の形で読める）。
      あとで正解したら ok に日付。新しい200問まで。次の復習日は S.items（間隔反復）から */
-  function missNote(q, ok, btn) {
+  /* まちがい方の分析（2026-12-22 ひびき「回答で、正解不正解を分析して、パターンと傾向がわかるかもしれない」、js/miss.js）のために、次も残す：
+     o＝その時に出ていたまちがいの選択肢、h＝これまでに選んだまちがい（新しい4つ）、t＝[もう一度で正解した回数, もう一度えらんだ回数]。
+     first＝もう一度えらぶ前の、最初に選んだ答え */
+  function missNote(q, ok, btn, first) {
     const it = q && q.it; if (!it || !it.k) return; const M = S.miss = S.miss || {};
     if (ok) { if (M[it.k]) M[it.k].ok = today(); return; }
     const cl = (x, n) => String(x == null ? '' : x).replace(/\s+/g, ' ').trim().slice(0, n);
-    let mine = R.wrongTxt || (btn ? btn.textContent : '') || ((document.getElementById('tin') || {}).value || ''); const o = (q.opts || []).find(o => String(mine).endsWith(String(o))); if (o) mine = o;
-    const a = M[it.k] || { n: 0 };
-    M[it.k] = { n: (a.n || 0) + 1, d: today(), c: S.lang, u: it.unit || a.u, q: cl(q.prompt || q.label || it.q, 200), a: cl(q.answer, 120), m: cl(mine, 120), w: cl(q.why || it.why || it.def, 240) };
+    const optOf = b => { const v = q.opts && b && b.dataset ? q.opts[+(b.dataset.i != null ? b.dataset.i : b.dataset.ti)] : null; return v == null ? '' : v; };
+    let mine = first || optOf(btn) || (btn ? btn.textContent : '') || ((document.getElementById('tin') || {}).value || '');
+    const a = M[it.k] || { n: 0 }, e = { n: (a.n || 0) + 1, d: today(), c: S.lang, u: it.unit || a.u, q: cl(q.prompt || q.label || it.q, 200), a: cl(q.answer, 120), m: cl(mine, 120), w: cl(q.why || it.why || it.def, 240) };
+    if (it.kind === 'c' && q.opts) {
+      e.o = q.opts.filter(x => x !== q.answer).map(x => cl(x, 120));
+      e.h = (a.h || (a.m ? [a.m] : [])).concat(e.m).slice(-4);
+      const t0 = a.t || [0, 0]; if (first) e.t = [t0[0] + (optOf(btn) === q.answer ? 1 : 0), t0[1] + 1]; else if (a.t) e.t = a.t;
+    }
+    M[it.k] = e;
     const ks = Object.keys(M); if (ks.length > 200) ks.sort((x, y) => (M[x].d < M[y].d ? -1 : 1)).slice(0, ks.length - 200).forEach(x => { delete M[x]; });
+  }
+  /* 正解でも「なんとなく」（2026-12-22 ひびき「教養学入門で 完全にわかるわからないっていうより、ちょっとなんとなくって感じが多かった」）：
+     正解のあとの「なんとなくだった」は「つぎへ」の代わりに押す（押す回数はふえない）。点と合格は変えない。復習だけ早めにもどす。
+     S.gt＝{ c はっきり正解, g なんとなく正解, s もう一度で正解, w まちがい } の数、S.gs[問い]＝{ n なんとなくの回数, d 日, u 講 }（新しい200問） */
+  const gtAdd = (q, k) => { if (!q || !q.it || q.it.kind !== 'c' || !q.opts) return; const g = S.gt = S.gt || {}; g[k] = (g[k] || 0) + 1; };
+  const gutOk = q => !!(q && q.it && q.it.kind === 'c' && q.it.k && q.opts && !(R && (R.mode === 'place' || R.mode === 'pre')));
+  function gutNote(q) {
+    const it = q.it, g = S.gt = S.gt || {}, M = S.gs = S.gs || {}, a = M[it.k] || { n: 0 }, st = S.items[it.k];
+    g.c = Math.max(0, (g.c || 0) - 1); g.g = (g.g || 0) + 1;
+    M[it.k] = { n: a.n + 1, d: today(), u: it.unit };
+    if (st) st.box = Math.max(1, (st.box || 1) - 1);
+    const ks = Object.keys(M); if (ks.length > 200) ks.sort((x, y) => (M[x].d < M[y].d ? -1 : 1)).slice(0, ks.length - 200).forEach(x => { delete M[x]; });
+    save();
   }
   const accOf = k => { const a = (S.qt || {})[k]; return a && a[1] >= 6 ? a[0] / a[1] : null; };
   function pickT(list) {   // 正答率が低い形ほど出やすく（最大で約2倍）
@@ -2978,7 +3002,7 @@
     const q = R.qs[R.i], secs = (Date.now() - R.t0) / 1000;
     // まちがえたら、答えを見せる前に一度だけもう一度（自分で思い出すほうが残る）。2回目の正解は復習に戻す
     if (!ok && q.opts && q.opts.length > 2 && !R.retried && (R.mode === 'unit' || R.mode === 'review')) {
-      R.retried = true; R.wrongTxt = btn ? btn.textContent : ''; if (!(R.pre && R.pre === btn)) sfx.bad(); buzz(30);
+      R.retried = true; R.wrongTxt = (btn && q.opts[+btn.dataset.i]) || (btn ? btn.textContent : ''); if (!(R.pre && R.pre === btn)) sfx.bad(); buzz(30);
       if (btn) { btn.classList.add('wrong'); btn.disabled = true; }
       const h = document.getElementById('hinttext'); if (h) { h.textContent = t('おしい！ もう一度。'); h.hidden = false; }
       return;
@@ -2986,7 +3010,7 @@
     R.done = true;
     const second = R.retried && ok; if (second) ok = false;
     if (R.mode !== 'place' && !(R.pre && R.pre === btn)) { if (second) sfx.good(1); else if (ok) sfx.good(R.combo + 1); else sfx.bad(); }   // 音は記録・保存より先に（押した瞬間に鳴るように）   // 記録（復習）では「まちがい」のまま。点は半分（下）
-    if (R.mode !== 'place' && R.mode !== 'pre') { record(q.it, ok); noteAnswer(q, ok); missNote(q, ok, btn); }   // はじめの力チェックも、まだ習っていないので復習に入れない   // 力テストは習っていない語も出るので、復習には入れない
+    if (R.mode !== 'place' && R.mode !== 'pre') { record(q.it, ok); noteAnswer(q, ok); missNote(q, ok, btn, R.retried ? R.wrongTxt : ''); gtAdd(q, ok ? 'c' : second ? 's' : 'w'); }   // はじめの力チェックも、まだ習っていないので復習に入れない   // 力テストは習っていない語も出るので、復習には入れない
     let gain = 0, fast = false;
     if (ok) {
       R.ok++; R.combo++; R.maxCombo = Math.max(R.maxCombo, R.combo);
@@ -3017,8 +3041,10 @@
       ${!ok ? whyLine(q, btn) : ''}
       ${ok && q.it.kind === 'c' ? '' : second && q.it.kind === 'c' ? evLine(q.it) : `<p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="${t('読み上げ')}">🔊</button>` : ''}</p>`}
       ${whyHtml(q.it)}
-      <button class="go" id="next">${R.i + 1 < R.qs.length ? t('つぎへ') : t('けっかを見る')}</button>`;
+      <button class="go" id="next">${R.i + 1 < R.qs.length ? t('つぎへ') : t('けっかを見る')}</button>
+      ${ok && gutOk(q) ? `<button class="go ghost gut" id="nextG"><span class="key">0</span>${t('なんとなくだった')}</button>` : ''}`;
     sheet.hidden = false;
+    const ng = document.getElementById('nextG'); if (ng) ng.onclick = () => { gutNote(q); next(); };
     const sa = document.getElementById('sayAns'); if (sa) sa.onclick = () => speak(q.say);
     if (!ok && !['s', 'e', 'c'].includes(q.it.kind)) speak(q.say);
     const nx = document.getElementById('next'); nx.focus({ preventScroll: true }); nx.onclick = next;
@@ -3595,6 +3621,7 @@
         <ul class="specs">${d.ax.map(spec).join('')}</ul>
         ${d.fl.length ? `<h2 class="group">${t('分野のかたより')}</h2><table class="tr prof">${d.fl.slice(0, 8).map(fRow).join('')}</table>` : ''}
         ${d.kn.length ? knHtml(d, fade, kept) : ''}
+        <div id="slMiss"></div>
         ${mockHtml()}
         ${d.n >= 10 ? `<h2 class="group">${t('時間帯')}</h2><table class="tr prof">${d.sl.map(x => `<tr><th>${t(x.n)}</th><td>${pc(x.all / d.n)}</td><td><span class="meter"><i style="width:${pc(x.all / d.n)}"></i></span></td><td class="small">${x.all >= 10 ? t('正解 {0}', pc(x.ok / x.all)) : ''}</td></tr>`).join('')}</table><p class="small">${t('％は答えた数の割合。右は、その時間帯の正解の割合です。')}</p>` : ''}
         ${d.ty.length ? `<h2 class="group">${t('問いの形')}</h2><table class="tr prof">${d.ty.slice(0, 8).map(x => `<tr><th>${esc(t(x.k))}</th><td>${pc(x.r)}</td><td><span class="meter"><i style="width:${pc(x.r)}"></i></span></td><td class="small">${x.n}</td></tr>`).join('')}</table><p class="small">${t('正解の割合の多い順。右は答えた数です。')}${d.ret != null ? ' ' + t('7日以上たっても覚えていた：{0}', pc(d.ret)) : ''}</p>` : ''}
@@ -3603,6 +3630,7 @@
       </section>`;
     document.getElementById('slBack').onclick = () => transcript();
     const fb = document.getElementById('slFade'); if (fb) fb.onclick = () => fadeReview(fade);
+    if (window.TW_MS) window.TW_MS.mount(twApi(), document.getElementById('slMiss'));   // まちがい方（js/miss.js）
     window.scrollTo(0, 0);
   }
   /* わたしの伸ばしどころ（2026-12-05 ひびき「学生ごとに、すぐ学べること・学びづらいこと・苦手なことを探して伸ばす。学生に合った教育を」）
@@ -4547,13 +4575,13 @@
     box.querySelectorAll('[data-ti]').forEach(b => b.onclick = () => {
       const q = trvHtml.q, v = S.trv, ok = q.opts[+b.dataset.ti] === q.answer;
       try { ok ? sfx.good(1) : sfx.bad(); } catch (e) { /* なし */ }
-      record(q.it, ok); if (ok) v.ok++; v.i++; save();
+      record(q.it, ok); missNote(q, ok, b); gtAdd(q, ok ? 'c' : 'w'); if (ok) v.ok++; v.i++; save();
       box.querySelectorAll('[data-ti]').forEach(x => { x.disabled = true; if (q.opts[+x.dataset.ti] === q.answer) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
       const fb = document.getElementById('trvFb'); fb.className = 'tfb ' + (ok ? 'ok' : 'ng');
       fb.innerHTML = `<p class="verdict">${ok ? t(pick(['正解！', 'いいね！'])) : t('おしい。正しくは')}</p>
-        ${ok && q.it.kind === 'c' ? '' : `<p class="detail">${trvWhy(q)}</p>`}<button class="go" id="trvNx">${v.i < v.ks.length ? t('つぎへ') : t('おわり')}</button>`;
-      const nx = document.getElementById('trvNx'); nx.focus({ preventScroll: true });
-      nx.onclick = () => { box.outerHTML = trvHtml(p); bindTrv(p); };
+        ${ok && q.it.kind === 'c' ? '' : `<p class="detail">${trvWhy(q)}</p>`}<button class="go" id="trvNx">${v.i < v.ks.length ? t('つぎへ') : t('おわり')}</button>${ok && q.it.kind === 'c' ? `<button class="go ghost gut" id="trvG"><span class="key">0</span>${t('なんとなくだった')}</button>` : ''}`;
+      const nx = document.getElementById('trvNx'), go = () => { box.outerHTML = trvHtml(p); bindTrv(p); }; nx.focus({ preventScroll: true });
+      nx.onclick = go; const ng = document.getElementById('trvG'); if (ng) ng.onclick = () => { gutNote(q); go(); };
     });
   }
   /* 今日の復習は別のページ（2026-12-05 ひびき「学習ページで今日の復習は他のページにして」）：learn/#review。
@@ -6552,6 +6580,7 @@
     if (um && !um.hidden) return;
     const k = /^[1-9]$/.test(e.key) ? +e.key : 0;
     if (R && R.mode === 'rush') { if (e.key === 'ArrowLeft' || e.key === 'o') rushAnswer(true); if (e.key === 'ArrowRight' || e.key === 'x') rushAnswer(false); return; }
+    if (e.key === '0') { const g = document.getElementById('nextG') || document.getElementById('trvG'); if (g) { e.preventDefault(); g.click(); } return; }
     if (R && R.done && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); next(); return; }
     if (!k || (R && R.done)) return;
     const b = (R && app.querySelector(`.opt[data-i="${k - 1}"]:not(:disabled)`)) || keyPick(k);
