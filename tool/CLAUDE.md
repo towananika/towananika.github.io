@@ -7,6 +7,7 @@
 ## 構成
 - `index.html`（約6400行）: タイマーとカウンター。ほかに `about.html` `clarity.html` `jeonse.html` など独立ページ
 - `photo/`（証明写真メーカー）: 中身は `photo/app.js`・`app.css`。`photo/index.html` と用途ページ `photo/<lang>/<用途>/` は `node scripts/photo-pages.cjs` で作る（HTMLを直接書きかえない。共通の部分は `scripts/photo-tool.html`）。広告は `app.js` の `ADS`
+- `lunch/yeouido-restaurants.json`: 汝矣島の食事の店1,132件（公共データ）。サイトの外の昼ごはんアプリがアドレスで読むので、場所と項目名を変えない
 - `sw.js`: service worker（キャッシュ優先）。公開: https://towananika.github.io/tool/
 - 音の聴き比べ・実測: `Triathlon/tools/counter_accent.html`
 
