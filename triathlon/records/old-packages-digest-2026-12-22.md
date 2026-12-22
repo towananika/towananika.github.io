@@ -4,7 +4,7 @@
 
 2026年11月7日に作った開発版のまとめファイル（world-package、world-package-v2、world-package-v3、battle-package、team-battle-package、team-battle-improved）を見比べ、このリポジトリに残っていなかった企画の内容だけを抜き出した記録。
 
-- **ここにあるのは過去の案。** 今の設定と食い違うときは `dev/world-foundation.md` と `dev/dev-notes.txt` が優先。
+- **ここにあるのは過去の案。** 今の設定と食い違うときは `dev/ai-brief.txt`（設定の正本）と `dev/world-foundation.md` が優先。
 - 数値と式は試作・原案で、採用済みではない。
 - 6個の中身はほぼ同じで、違いは開発版の入口、世界観のページ、企画のページ、チーム模擬戦だけだった。
 
@@ -153,8 +153,8 @@ ail@0.4
 doc: "古いまとめファイルから残した内容（2026-10-25〜11-07）"
 asof: 2026-12-22
 
-claim: "過去の案の記録。食い違うときは dev/world-foundation.md と dev/dev-notes.txt が優先"
-src: triathlon/AGENTS.md
+claim: "過去の案の記録。食い違うときは dev/ai-brief.txt（設定の正本）と dev/world-foundation.md が優先"
+src: triathlon/dev/ai-brief.txt
 conf: high
 
 claim: "企画の中心は、生きている世界で暮らし、関わり、作ること。モンスターは中心にしない"
