@@ -2960,3 +2960,6 @@ button.testb.final:not(:disabled):not(.done):hover { filter: brightness(1.08); }
 .mu-htime { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; color: var(--sea); }
 .mu-hbar { background: var(--ok); }
 .mu-hnote { margin: 10px 0 0; opacity: .85; }
+.mu-acard { border-top: 3px solid var(--lamp); }
+.mu-av { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
+.mu-verse { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); font-size: 14px; line-height: 1.75; }
