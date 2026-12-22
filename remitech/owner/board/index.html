@@ -142,6 +142,11 @@ button.d.skip:hover::after{content:none}
 .d.need::before,.d.need::after{content:"";position:absolute;clip-path:polygon(50% 0,100% 100%,0 100%);animation:madeBlink 2s steps(1,end) infinite}
 .d.need::before{inset:-1px -2px 0;background:var(--bad);z-index:-2}.d.need::after{inset:3.5px 2.5px 2.5px;background:#fff;z-index:-1}
 td.past .d.need,.wk td.past .d.need{opacity:1}
+/* 作業中（2026-12-22 remitech「作業やるとき、作業中ってことがわかるように、予約管理で作業中にかえて」）：緑の太い輪＋「中」の点滅。タスクの作業中（緑の点滅）と同じ色・速さ。字は点滅中も消さない */
+.d.run{border:2px solid #3E8A68;color:var(--text);font-size:11px;line-height:1;animation:runBlink 2s steps(1,end) infinite}
+@keyframes runBlink{0%{background:color-mix(in srgb,#3E8A68 45%,var(--panel));border-color:#3E8A68}60%{background:var(--panel);border-color:color-mix(in srgb,#3E8A68 45%,var(--line))}}
+td.past .d.run,.wk td.past .d.run{opacity:1}
+.skipmenu .runwhy{color:#3E8A68;font-weight:700}
 .skipmenu .needwhy{color:var(--bad);font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}
 .skipmenu .needf{display:flex;flex-direction:column;gap:6px;padding:4px 8px 6px}
 .skipmenu button.addl{font-size:12px;color:var(--muted);padding:5px 8px}
@@ -397,7 +402,7 @@ const I18N = {
     g6: '黄色の点線の <i class="d tmp">✓</i> は<b>仮チェック</b>（AI やほかの人が入れた印）です。<b>確定はオーナーだけ</b>：オーナーでログインして仮チェックを押すと緑の <i class="d ok">✓</i> になります。「仮チェックを確定」ボタンでその月の分をまとめて確定できます。',
     lgTmp: '予約完了（AI）', fixAll: (n) => `仮チェックを確定（${n}件）`, fixDone: (n) => `${n}件を確定しました ✓`, onlyOwner: '確定済みの印を戻せるのはオーナーだけです（オーナーでログインしてください）。', tmpMsg: (d, l) => `${d} ${l}：仮チェック（オーナーの確定待ち）`, fixMsg: (d, l) => `${d} ${l}：確定 ✓`,
     g5: '丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると、<b>仮チェック</b>か「投稿しない」（理由つき）を選べます。オーナーでログインしたまま AI が作業するときも、ここから仮チェックを入れます。理由は字と色で分かれ、丸にマウスを乗せると理由が出ます。',
-    skipHead: (d, l) => `${d} ${l}`, skipSub: '投稿しない理由', tmpPick: '予約完了（AI）', wips: { img: 'イメージ確認中', txt: 'テキスト確認中' }, posts: { done: '投稿確認完了', miss: '投稿ミス・重大' }, lgNeed: '要対応（警告標識の点滅）', need: '要対応', needPick: '要対応（警告標識の点滅）…', needEdit: '要対応の理由を直す・外す…', needAsk: '何を解決すればよいか（短く）', needSave: '保存', needClear: '外す', wmark: { img: 'イ', txt: 'テ' }, wipMsg: (d, l, w) => `${d} ${l}：${w}`, skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
+    skipHead: (d, l) => `${d} ${l}`, skipSub: '投稿しない理由', tmpPick: '予約完了（AI）', wips: { img: 'イメージ確認中', txt: 'テキスト確認中' }, posts: { done: '投稿確認完了', miss: '投稿ミス・重大' }, lgNeed: '要対応（警告標識の点滅）', need: '要対応', needPick: '要対応（警告標識の点滅）…', run: '作業中', runMark: '中', runFrom: (t) => `${t}から`, needEdit: '要対応の理由を直す・外す…', needAsk: '何を解決すればよいか（短く）', needSave: '保存', needClear: '外す', wmark: { img: 'イ', txt: 'テ' }, wipMsg: (d, l, w) => `${d} ${l}：${w}`, skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
     reasons: { plan: '企画として投稿しない', img: 'Slackにイメージがない', dup: 'ほかの投稿と重なるので見送り', etc: 'その他' }, rmark: { plan: '休', img: '画', dup: '見', etc: '他' },
     tip: {},
     opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/old/">リミテクハブ（旧バージョン）</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
@@ -422,7 +427,7 @@ const I18N = {
     g6: '노란 점선의 <i class="d tmp">✓</i> 는 <b>임시 체크</b>(AI나 다른 사람이 넣은 표시)입니다. <b>확정은 오너만</b>: 오너로 로그인해서 임시 체크를 누르면 초록 <i class="d ok">✓</i> 가 됩니다. 「임시 체크 확정」 버튼으로 그 달 분을 한꺼번에 확정할 수 있습니다.',
     lgTmp: '예약 완료(AI)', fixAll: (n) => `임시 체크 확정(${n}건)`, fixDone: (n) => `${n}건을 확정했습니다 ✓`, onlyOwner: '확정된 표시를 되돌릴 수 있는 것은 오너뿐입니다(오너로 로그인해 주세요).', tmpMsg: (d, l) => `${d} ${l}: 임시 체크(오너 확정 대기)`, fixMsg: (d, l) => `${d} ${l}: 확정 ✓`,
     g5: '동그라미를 <b>더블클릭</b>(휴대폰은 <b>길게 누르기</b>나 두 번 탭)하면 <b>임시 체크</b>나 「게시 안 함」(이유 포함)을 고를 수 있습니다. 오너로 로그인한 채 AI가 작업할 때도 여기서 임시 체크를 넣습니다. 이유는 글자와 색으로 나뉘고, 동그라미에 마우스를 올리면 이유가 나옵니다.',
-    skipHead: (d, l) => `${d} ${l}`, skipSub: '게시 안 하는 이유', tmpPick: '예약 완료(AI)', wips: { img: '이미지 확인 중', txt: '텍스트 확인 중' }, posts: { done: '게시 확인 완료', miss: '게시 실수・중대' }, lgNeed: '조치 필요(경고 표지 깜빡임)', need: '조치 필요', needPick: '조치 필요(경고 표지 깜빡임)…', needEdit: '조치 필요 이유 고치기・해제…', needAsk: '무엇을 해결해야 하는지(짧게)', needSave: '저장', needClear: '해제', wmark: { img: '그', txt: '글' }, wipMsg: (d, l, w) => `${d} ${l}: ${w}`, skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
+    skipHead: (d, l) => `${d} ${l}`, skipSub: '게시 안 하는 이유', tmpPick: '예약 완료(AI)', wips: { img: '이미지 확인 중', txt: '텍스트 확인 중' }, posts: { done: '게시 확인 완료', miss: '게시 실수・중대' }, lgNeed: '조치 필요(경고 표지 깜빡임)', need: '조치 필요', needPick: '조치 필요(경고 표지 깜빡임)…', run: '작업 중', runMark: '중', runFrom: (t) => `${t}부터`, needEdit: '조치 필요 이유 고치기・해제…', needAsk: '무엇을 해결해야 하는지(짧게)', needSave: '저장', needClear: '해제', wmark: { img: '그', txt: '글' }, wipMsg: (d, l, w) => `${d} ${l}: ${w}`, skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
     reasons: { plan: '기획상 게시 안 함', img: 'Slack에 이미지가 없음', dup: '다른 게시물과 겹쳐서 보류', etc: '기타' }, rmark: { plan: '휴', img: '이', dup: '보', etc: '기' },
     tip: {},
     // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
@@ -569,6 +574,11 @@ const goOf = (ch, r, date) => String(memos['go|' + slotKeyOf(ch, r, date)] || ''
 const rowOff = (ch, r, date) => R.rowOffOf ? R.rowOffOf(memos, ch, r, date) : null;
 const needOf = (ch, r, date) => { const v = memos['need|' + slotKeyOf(ch, r, date)]; return typeof v === 'string' ? unAi(v).v.trim() : ''; };
 const needAi = (ch, r, date) => unAi(memos['need|' + slotKeyOf(ch, r, date)]).ai;
+// 作業中（2026-12-22 remitech「作業やるとき、作業中ってことがわかるように、予約管理で作業中にかえて」）：memos「run|枠の鍵」＝始めた時刻（ミリ秒。AI は頭に ai~）、空＝なし。
+// 付いている間はほかの印より前に緑の点滅で出す。RUN_MS（30分、タスクの作業中と同じ）過ぎたら出さない（止まったまま残らないように。長い作業は boardRun をもう一度）。予約・仮チェック・要対応・投稿しない・投稿確認を入れると外れる
+const RUN_MS = 30 * 60000;
+const runOf = (ch, r, date) => { const { ai, v } = unAi(memos['run|' + slotKeyOf(ch, r, date)]), at = +v, n = Date.now(); return at && n < at + RUN_MS && at < n + RUN_MS ? { at, ai } : null; };
+const runText = (w) => { const t = new Date(w.at); return `${T().run}${w.ai ? '（AI）' : ''} ${T().runFrom(`${t.getHours()}:${pad(t.getMinutes())}`)}`; };
 // 枠ごとの自由メモ（2026-12-17 remitech「素材の状況などメッセージをウェブで入力できるようにすれば使いやすいかも」「もし、私がメモしたいこともあるかもだし」）：memos「note|枠の鍵」。丸には出さず、マウスを乗せたときとメニューに出す
 const noteOf = (ch, r, date) => { const { ai, v } = unAi(memos['note|' + slotKeyOf(ch, r, date)]); return v.trim() ? { text: v.trim(), ai } : null; };
 // 担当者つき（2026-12-08 remitech「担当者のことも書かないとね」）：値は「img:スハ」。丸の色＝何を確認中か、丸の字＝担当者の頭文字
@@ -662,21 +672,22 @@ function cellOf(c, r, ri, d, today) {
   const shown = s === 'tmp' && !isOwner() ? 'ok' : s;
   const nd = s !== 'off' ? needOf(c.id, r, d) : '';
   const nt = noteOf(c.id, r, d);
-  const title = (nd ? `${esc(T().need)}：${esc(nd)} ／ ` : '') + `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${ps ? T().posts[ps] : wp ? esc(wipText(wp)) : late ? T().late : mdn ? T().made : prep ? T().prep + (mt && mt.note ? '：' + esc(mt.note) : '') : npc ? T().noPlan : off2 ? esc(lang === 'ko' ? off2.ko : off2.ja) : T().st[shown]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}` + (nt ? ` ／ ${esc(T().noteH)}${nt.ai ? '（AI）' : ''}：${esc(nt.text)}` : '');
+  const rn = s !== 'off' ? runOf(c.id, r, d) : null;  // 作業中はいちばん前（要対応は説明に残す）
+  const title = (rn ? `${esc(runText(rn))} ／ ` : '') + (nd ? `${esc(T().need)}：${esc(nd)} ／ ` : '') + `${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${ps ? T().posts[ps] : wp ? esc(wipText(wp)) : late ? T().late : mdn ? T().made : prep ? T().prep + (mt && mt.note ? '：' + esc(mt.note) : '') : npc ? T().noPlan : off2 ? esc(lang === 'ko' ? off2.ko : off2.ja) : T().st[shown]}${rs ? '（' + esc(reasonText(rs)) + '）' : ''}${ow ? ' / ' + T().owner + ' ' + tOwner(ow) : ''}` + (nt ? ` ／ ${esc(T().noteH)}${nt.ai ? '（AI）' : ''}：${esc(nt.text)}` : '');
   const dot0 = ps ? `<button type="button" class="d post p-${ps}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().posts[ps]}">${PMARK[ps]}</button>` : rs ? `<button type="button" class="d skip r-${rs.id}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${T().st.skip}（${esc(reasonText(rs))}）">${T().rmark[rs.id]}</button>` : s === 'todo' || s === 'tmp' || (s === 'ok' && hubOk && state(c.id, r, d, { hubOnly: true }) === 'ok') ? `<button type="button" class="d ${shown === 'ok' ? 'ok' : shown === 'tmp' ? 'tmp' : ''}${wp ? ' wip w-' + wp.id : ''}${mdn ? ' made' : ''}${prep ? ' prep' : ''}${npc ? ' np' : ''}${ow ? ' oth' : ''}${late ? ' late' : ''}${d === today ? ' now' : ''}" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${assign ? (ow === ASSIGNEE ? T().toUnassign : T().toAssign(tOwner(ASSIGNEE))) : shown === 'ok' ? T().toTodo : shown === 'tmp' ? T().st.tmp : wp ? esc(wipText(wp)) : T().toDone}">${s === 'ok' || s === 'tmp' ? '✓' : wp ? wipMark(wp) : mk}</button>` : `<i class="d ${s === 'todo' ? '' : s}${off2 && off2.row ? ' ina' : ''}">${s === 'ok' ? '✓' : s === 'skip' ? T().skipMark : ''}</i>`;
   // 要対応は、ほかの印より前に赤の点滅で出す（押すとメニューに理由）
-  const dot = nd ? `<button type="button" class="d need" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${esc(T().need)}（${esc(nd)}）">!</button>` : dot0;
+  const dot = rn ? `<button type="button" class="d run" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${esc(runText(rn))}">${T().runMark}</button>` : nd ? `<button type="button" class="d need" data-ch="${esc(c.id)}" data-row="${ri}" data-date="${d}" aria-label="${esc(c.name)} ${esc(nameText(c.id, r))} ${+d.slice(5, 7)}/${+d.slice(8)}：${esc(T().need)}（${esc(nd)}）">!</button>` : dot0;
   // 押せない人（未ログイン・担当でない行・一般表示）には、同じ見た目の押せない印で出す（2026-12-07 remitech指定）
   const edit = assign ? isOwner() : canEdit(c.id, r);
   const dot1 = edit ? dot : dot.replace(/^<button type="button" /, '<i ').replace(/<\/button>$/, '</i>');
   // 確認すべき箇所（memos go|）は丸の右クリック（スマホは長押し）メニューの上に並べる。丸の右上には件数だけを目印に出す（押せない）
   // （2026-12-17 remitech「その小さい２をクリックして表示されるのは、使いづらい。シンプルになるべき。その仮チェックのボックスの右クリックでみえようにするのは？」「数字の方法はいいかも」「数字はリンクってよりは、確認すべき箇所のこと」）
-  const go = !nd && s === 'tmp' && isOwner() ? goOf(c.id, r, d) : [];
+  const go = !rn && !nd && s === 'tmp' && isOwner() ? goOf(c.id, r, d) : [];
   // 確認すべき箇所が1つだけなら数字は出さない（2026-12-17 remitech「チェックするのが１つの場合、数字不要」）
   const goEl = go.length > 1 ? `<i class="gon" aria-hidden="true" title="${esc(T().goTip)}">${go.length}</i>` : '';
-  const aiEl = (nd ? needAi(c.id, r, d) : !!mt && mt.ai && (mdn || prep || npc)) ? `<i class="aib" title="${esc(T().aiTip)}">AI</i>` : '';
-  // まとめた行の丸で、どの1本を表に出すか（小さいほど先：要対応→赤→GO・確認中→仮チェック→不完全→まだ→予約済み→投稿確認→しない→予定なし）
-  const rank = nd ? 0 : ps === 'miss' || late ? 1 : ps === 'done' ? 7 : rs || s === 'skip' ? 8 : s === 'off' ? 9 : s === 'tmp' ? 3 : s === 'ok' ? 6 : wp || mdn ? 2 : prep ? 4 : 5;
+  const aiEl = !rn && (nd ? needAi(c.id, r, d) : !!mt && mt.ai && (mdn || prep || npc)) ? `<i class="aib" title="${esc(T().aiTip)}">AI</i>` : '';
+  // まとめた行の丸で、どの1本を表に出すか（小さいほど先：作業中→要対応→赤→GO・確認中→仮チェック→不完全→まだ→予約済み→投稿確認→しない→予定なし）
+  const rank = rn ? -1 : nd ? 0 : ps === 'miss' || late ? 1 : ps === 'done' ? 7 : rs || s === 'skip' ? 8 : s === 'off' ? 9 : s === 'tmp' ? 3 : s === 'ok' ? 6 : wp || mdn ? 2 : prep ? 4 : 5;
   return { s, ow, late, rs, title, rank, core: dot1, dot: goEl || aiEl ? `<span class="gow">${dot1}${goEl}${aiEl}</span>` : dot1 };
 }
 // まとめた行の1日の丸（2026-12-18 remitech「複数投稿は、一行にし、ボタンにカーソルを乗せ、各時間のボタンがみれるようにする」）。
@@ -956,7 +967,8 @@ async function toggle(btn) {
   toast(on ? (own ? T().fixMsg(dd, nameText(ch, r)) : T().tmpMsg(dd, nameText(ch, r))) : T().doneMsg(dd, nameText(ch, r), false));
 }
 // 予約済み・投稿しないにしたら、確認中の印は消す（裏で）
-const clearWip = (ch, r, date) => { const k = 'wip|' + slotKeyOf(ch, r, date); if (memos[k]) { memos[k] = ''; postMemo(k, ''); } };
+const clearRun = (ch, r, date) => { const k = 'run|' + slotKeyOf(ch, r, date); if (memos[k]) { memos[k] = ''; patch(); return postMemo(k, ''); } };
+const clearWip = (ch, r, date) => { clearRun(ch, r, date); const k = 'wip|' + slotKeyOf(ch, r, date); if (memos[k]) { memos[k] = ''; postMemo(k, ''); } };
 const postMemo = async (key, value) => {
   return bookPost({ kind: 'm', key, value });
 };
@@ -982,6 +994,7 @@ async function confirmSlots(list) {
     say(errText(err));
     return;
   }
+  list.forEach((x) => clearRun(x.ch, x.r, x.d));
   toast(list.length === 1 ? T().fixMsg(`${+list[0].d.slice(5, 7)}/${+list[0].d.slice(8)}`, nameText(list[0].ch, list[0].r)) : T().fixDone(n));
 }
 $('fixBtn').addEventListener('click', () => confirmSlots(tmpList.slice()));
@@ -993,7 +1006,7 @@ BOARDS.forEach((el) => el.addEventListener('click', (e) => {
   const b = e.target.closest('button.d:not(.gd)'); if (!b) return;
   if (longDone) { longDone = false; return; }
   if (assign) { setOwner(b); return; }
-  if (b.classList.contains('skip') || b.classList.contains('p-miss') || b.classList.contains('need')) { openSkip(b); return; }
+  if (b.classList.contains('skip') || b.classList.contains('p-miss') || b.classList.contains('need') || b.classList.contains('run')) { openSkip(b); return; }
   const now = Date.now();
   if (clickTimer && lastBtn === b && now - lastAt < 300) { clearTimeout(clickTimer); clickTimer = 0; openSkip(b); return; }
   clearTimeout(clickTimer); lastBtn = b; lastAt = now; clickTimer = setTimeout(() => { clickTimer = 0; toggle(b); }, 280);
@@ -1047,14 +1060,16 @@ function openSkip(btn) {
   const st = state(ch, r, date), cur = st === 'skip' ? reasonOf(ch, r, date) : null, wp = st === 'todo' ? wipOf(ch, r, date) : null, ps = postOf(ch, r, date), m = $('skipmenu');
   // 仮チェックの選択肢（2026-12-08 remitech「ダブルチェックで仮チェック選択肢を追加しよ」）：オーナーのログインのまま AI が作業しても、確定ではなく仮チェックを入れられる
   const nd = needOf(ch, r, date), mt0 = st === 'todo' ? matOf(ch, r, date) : null;
-  const gn = goOf(ch, r, date).length, nt0 = noteOf(ch, r, date);
+  const rn = runOf(ch, r, date), gn = goOf(ch, r, date).length, nt0 = noteOf(ch, r, date);
   m.innerHTML = `<p>${esc(T().skipHead(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r)))}</p>` +
+    (rn ? `<p class="runwhy">${esc(runText(rn))}</p>` : '') +
     (nd ? `<p class="needwhy">! ${esc(T().need)}${needAi(ch, r, date) ? '（AI）' : ''}：${esc(nd)}</p>` : '') +
     // 右クリックのメニュー：上に確認すべき箇所とメモ、印は「印 ▸」の1行に乗せると横に広がる（スマホ・狭い画面は押すと下に開く）
     // （2026-12-17 remitech「ボタンを右クリックしたとき、印が多いので、印タブを作ってそこで選ぶ」→「印メニューを作って、そこにカーソルを置いて拡張する」）
     `<p>${esc(T().relHead)}${gn ? `（${gn}）` : ''}</p>` + relLinks(ch, r, date) + '<hr>' +
     `<button type="button" class="addl notel" role="menuitem" data-r="note">✎ ${nt0 ? `${esc(T().noteH)}${nt0.ai ? '（AI）' : ''}：${esc(nt0.text)}` : esc(T().noteAdd)}</button>` +
     `<div class="subw"><button type="button" class="subt" role="menuitem" aria-haspopup="menu" aria-expanded="false">${esc(T().markTab)}<span class="car">▸</span></button><div class="sub" role="menu">` +
+    `<button type="button" role="menuitemradio" aria-checked="${!!rn}" data-r="run"><i class="d run">${T().runMark}</i>${esc(T().run)}</button>` +
     `<button type="button" role="menuitem" data-r="need"><i class="d need">!</i>${esc(nd ? T().needEdit : T().needPick)}</button><hr>` +
     (st === 'todo' ? `<p>${esc(T().matHead)}${mt0 && mt0.note ? '：' + esc(mt0.note) : ''}</p>` + MATS.map((id) => `<button type="button" role="menuitemradio" aria-checked="${!!mt0 && mt0.id === id}" data-r="m:${id}"><i class="d ${id === 'none' ? 'np' : id === 'part' ? 'prep' : 'made'}"></i>${esc(T().mat[id])}</button>`).join('') +
       (mt0 ? `<button type="button" role="menuitem" data-r="m:"><i class="d"></i>${esc(T().matAuto)}</button>` : '') + '<hr>' : '') +
@@ -1091,6 +1106,7 @@ $('skipmenu').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-r]'); if (!b || !menuFor) return;
   let v = b.dataset.r;
   if (v.startsWith('ina:')) { const f = menuFor; closeSkip(); setRowOff(f.ch, f.row, v === 'ina:1'); return; }
+  if (v === 'run') { const f = menuFor; closeSkip(); setRun(f, !runOf(f.ch, rowsOf(f.ch)[+f.row], f.date)); return; }
   if (v === 'need') { needForm(); return; }
   if (v === 'm:part') { matForm(); return; }
   if (v === 'links') { linkForm(); return; }
@@ -1116,16 +1132,34 @@ function needForm() {
   const i = $('needIn'); i.focus(); i.select();
   i.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); m.querySelector('[data-r="need:save"]').click(); } });
 }
+// 作業中を付ける／外す。予約の記録（slots）は変えない。付いているときにもう一度付けると時刻が新しくなる
+async function setRun(f, on, ai) {
+  const ch = f.ch, date = f.date, r = fresh && rowsOf(ch)[+f.row];
+  if (!r) return 'row';
+  if (!canEdit(ch, r)) { say(T().noRight); return 'scope'; }
+  if (on && state(ch, r, date) === 'off') return 'off';
+  const k = 'run|' + slotKeyOf(ch, r, date), before = memos[k], v = on ? (ai ? AIP : '') + Date.now() : '';
+  if ((before || '') === v) return 'ok';
+  memos[k] = v; patch();
+  const err = await postMemo(k, v);
+  if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; patch(); say(errText(err)); return err; }
+  toast();
+  return 'ok';
+}
+// AI 用（2026-12-22）：作業を始めるとき boardRun('hiyoko', '2026-12-30', 行の番号)、やめるとき boardRun(…, false)。boardTmp・boardNeed を入れると自分で外れる。返り値 'ok' 以外は付いていない
+window.boardRun = (ch, date, row, on = true) => setRun({ ch, date, row: String(row) }, on !== false, true);
+setInterval(() => { if (!document.hidden && fresh && Object.keys(memos).some((k) => k.startsWith('run|') && memos[k])) patch(); }, 60000);  // 30分過ぎた作業中を消す
 // 要対応を書く／外す（t が空なら外す）。予約の記録（slots）は変えない
 async function setNeed(f, t, ai) {
   const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];
   if (!r) return;
   if (!canEdit(ch, r)) { say(T().noRight); return; }
   const k = 'need|' + slotKeyOf(ch, r, date), before = memos[k], v0 = String(t || '').trim().slice(0, 120), v = v0 && ai ? AIP + v0 : v0;
-  if ((before || '') === v) return;
+  if ((before || '') === v) { if (v) clearRun(ch, r, date); return; }
   memos[k] = v; render(false);
   const err = await postMemo(k, v);
   if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; render(false); say(errText(err)); return; }
+  if (v) clearRun(ch, r, date);
   toast();
 }
 // 関連リンク（2026-12-17 remitech「みぎくりっくしたら、ボックスの変更とともに、問題を解決するために、その関連りんくがあればいいな。関連リンクって複数にもなりうる」）：
@@ -1273,6 +1307,7 @@ async function setPost(f, v) {
   memos[k] = v; patch();
   const err = await postMemo(k, v);
   if (err) { if (before === undefined) delete memos[k]; else memos[k] = before; patch(); say(errText(err)); return; }
+  if (v) clearRun(ch, r, date);
   const dd = `${+date.slice(5, 7)}/${+date.slice(8)}`;
   toast(v ? T().wipMsg(dd, nameText(ch, r), T().posts[v]) : T().doneMsg(dd, nameText(ch, r), false));
 }
@@ -1298,7 +1333,7 @@ async function setTmp(f, on) {
   if (!canEdit(ch, r)) { say(T().noRight); return; }
   const cur = state(ch, r, date);
   if (cur === 'ok' && !green()) { say(T().onlyOwner); return; }
-  if (on && cur === 'tmp') return;
+  if (on && cur === 'tmp') { await clearRun(ch, r, date); return; }
   const pfs = r.platforms || ['X'], keys = pfs.map((pf) => `${ch}|${date}|${pf}|${timeOn(ch, r, date)}`), before = keys.map((k) => slots[k]);
   const ok = 'ok|' + slotKeyOf(ch, r, date), okBefore = memos[ok], sk = 'skip|' + slotKeyOf(ch, r, date), skBefore = memos[sk];
   keys.forEach((k) => { slots[k] = { ...(slots[k] || {}), scheduled: on, skip: false }; });
