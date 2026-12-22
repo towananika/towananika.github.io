@@ -4810,7 +4810,7 @@
         ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${shelf}</ul>` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
         <button class="addcrs" id="toReg2">＋ ${t('科目を追加・変更')}</button>
-        ${p.id === UNI || window.TW_DASH ? `<nav class="dlinks" aria-label="${t('学習のメニュー')}">${p.id === UNI ? `<a href="${urlOf('tree')}">🌳 ${t('教養学ツリー')}</a>` : ''}${window.TW_DASH ? `<a href="${urlOf('dash')}">📊 ${t('ダッシュボード')}</a><a href="${urlOf('know')}">📚 ${t('ライブラリ')}</a>${window.TW_LAB ? `<a href="${urlOf('lab')}">🧪 ${t('研究・実践')}</a>` : ''}${window.TW_MUSIC ? `<a href="${urlOf('music')}">🎵 ${t('ミュージック')}</a>` : ''}` : ''}</nav>` : ''}
+        ${p.id === UNI || window.TW_DASH ? `<nav class="dlinks" aria-label="${t('学習のメニュー')}">${p.id === UNI ? `<a href="${urlOf('tree')}">🌳 ${t('教養学ツリー')}</a>` : ''}${window.TW_DASH ? `<a href="${urlOf('dash')}">📊 ${t('ダッシュボード')}</a><a href="${urlOf('know')}">📚 ${t('ライブラリ')}</a>${window.TW_LAB ? `<a href="${urlOf('lab')}">🧪 ${t('研究・実践')}</a>` : ''}<a href="${BASE}music/">🎵 ${t('ミュージック')}</a>` : ''}</nav>` : ''}
       </section>`;   // 2026-12-16 総レビュー：大学の学生には入口がなかった
     delete S.liveNote;   // 一度見せたら消す
     // 今日のタブは科目だけ（2026-12-05 ひびき「学習ページで科目以外は削除していいのでは？」）：次の授業・今日の復習・科目。今週・目標・単位は成績のタブ（progHtml）へ
@@ -5266,7 +5266,7 @@
     paintTabs(); if (!q) window.scrollTo(0, 0);
   }
   // 計画 24：学習の主な場所へ1回で（つづき・復習・ダッシュボード・ライブラリ・検索）。ダッシュボードとライブラリの上に
-  const twNav = cur => `<nav class="twnav" aria-label="${t('学習のメニュー')}">${[['home', '🏠 ' + t('マイ学習')], ['review', '🔁 ' + t('復習')], ['dash', '📊 ' + t('ダッシュボード')], ['know/find', '🔎 ' + t('検索')], ['know/dict', '📗 ' + t('知識図鑑')], ['know/note', '📝 ' + t('ノート')], ['lab', '🧪 ' + t('研究・実践')], ['music', '🎵 ' + t('ミュージック')]].map(([h, l]) => `<a class="fchip${h === cur ? ' on' : ''}" href="${urlOf(h)}"${h === cur ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+  const twNav = cur => `<nav class="twnav" aria-label="${t('学習のメニュー')}">${[['home', '🏠 ' + t('マイ学習')], ['review', '🔁 ' + t('復習')], ['dash', '📊 ' + t('ダッシュボード')], ['know/find', '🔎 ' + t('検索')], ['know/dict', '📗 ' + t('知識図鑑')], ['know/note', '📝 ' + t('ノート')], ['lab', '🧪 ' + t('研究・実践')]].map(([h, l]) => `<a class="fchip${h === cur ? ' on' : ''}" href="${urlOf(h)}"${h === cur ? ' aria-current="page"' : ''}>${l}</a>`).join('')}<a class="fchip${cur === 'music' ? ' on' : ''}" href="${BASE}music/">🎵 ${t('ミュージック')}</a></nav>`;
   function dashPage() {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('dash');
     const A = twApi();
@@ -5315,7 +5315,7 @@
           ${uni && window.TW_DASH ? `<a class="back tr-b" href="${urlOf('dash')}">📊 ${t('ダッシュボード')}</a>` : ''}
           ${uni && window.TW_KNOW ? `<a class="back tr-b" href="${urlOf('know')}">📚 ${t('ライブラリ')}</a>` : ''}
           ${uni && window.TW_LAB ? `<a class="back tr-b" href="${urlOf('lab')}">🧪 ${t('研究・実践')}</a>` : ''}
-          ${uni && window.TW_MUSIC ? `<a class="back tr-b" href="${urlOf('music')}">🎵 ${t('ミュージック')}</a>` : ''}
+          <a class="back tr-b" href="${BASE}music/">🎵 ${t('ミュージック')}</a>
         </div>
         ${uni ? uniSide(p) : ''}
         <div class="modes">
@@ -6680,7 +6680,8 @@
     else if (k === 'home') home();
     else if (k === 'transcript') transcript();
     else if (k === 'review') { if (PAGE === 'learn') reviewPage(); else location.assign(urlOf('review')); }
-    else if (k === 'dash' || k === 'know' || k === 'lab' || k === 'music') { if (PAGE === 'learn') (k === 'dash' ? dashPage() : k === 'know' ? knowPage('find') : k === 'lab' ? labPage('sim') : musicPage('sing')); else location.assign(urlOf(k)); }
+    else if (k === 'music') { location.assign(BASE + 'music/'); }
+    else if (k === 'dash' || k === 'know' || k === 'lab') { if (PAGE === 'learn') (k === 'dash' ? dashPage() : k === 'know' ? knowPage('find') : labPage('sim')); else location.assign(urlOf(k)); }
     else if (k === 'map') { if (PAGE === 'learn') mapPage(); else location.assign(urlOf('map')); }
     else if (k === 'random') randomScreen();
     else if (k === 'install') { const ev = installEvt; installEvt = null; if (ev) ev.prompt(); }

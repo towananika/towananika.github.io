@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="現来大学 ミュージック：声でクラシックを歌う練習スタジオ、現来大学の校歌「現と来の光」、学校のBGM、学生の健康のための歌の空間。外部音源なし・ブラウザだけで動きます。">
+<meta name="theme-color" content="#F8F7F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161D29" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../logo.svg" type="image/svg+xml">
+<title>ミュージック · 現来大学</title>
+<link rel="stylesheet" href="../fonts/noto.css">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../"><img src="../seal.svg" alt="">Genrai<span class="b2"> University</span></a>
+  <span class="here">ミュージック</span>
+</header>
+<main id="app" aria-live="polite"></main>
+<noscript><p class="nojs">このページは JavaScript で動きます。</p></noscript>
+<script src="../js/music.js"></script>
+<script>
+(() => {
+  const VALID = ['sing', 'anthem', 'health', 'vocal', 'pitch', 'log'];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const root = document.getElementById('app');
+  const A = { t: s => s, esc, app: root };
+  const readTab = () => {
+    const h = decodeURIComponent(location.hash.slice(1)).split('/')[0];
+    return VALID.includes(h) ? h : 'sing';
+  };
+  function render(tab) {
+    const cur = VALID.includes(tab) ? tab : readTab();
+    if (location.hash.slice(1) !== cur) {
+      try { history.replaceState(null, '', '#' + cur); } catch (e) { /* なし */ }
+    }
+    root.innerHTML = `<section class="home transcript gr2 music">
+      <div class="where">
+        <a class="back" href="../">← <span class="ql">現来大学</span></a>
+        <b class="tt">🎵 ミュージック</b>
+        <a class="back tr-b" href="../learn/#home">🏠 マイ学習</a>
+      </div>
+      ${window.TW_MUSIC ? window.TW_MUSIC.html(A, cur) : '<p class="small">読み込み中…</p>'}
+    </section>`;
+    if (window.TW_MUSIC) window.TW_MUSIC.bind(A, render, cur);
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', () => {
+    if (window.TW_MUSIC) window.TW_MUSIC.stopAll();
+    render(readTab());
+  });
+  render(readTab());
+})();
+</script>
+</body>
+</html>
