@@ -711,3 +711,27 @@ Object.assign(window.LANG_UI.zh, { '解き直し': '重做', '解き直し待ち
 Object.assign(window.LANG_UI.en, { '忘れかけたものから · 点はつかない': 'Fading ones first · not graded', 'もう遅い時間です。新しい講は明日にして、眠りましょう。眠っている間に、今日学んだことが記憶に整理されます。': 'It is late. Leave new lectures for tomorrow and sleep: while you sleep, today\'s learning settles into memory.', '30分ごとに立って歩く': 'Walk every 30 min', '続けて30分座って学びました。2〜3分、立って歩きましょう。遠くも見ると、目も休まります。': 'You have sat and studied for 30 minutes. Stand up and walk for 2–3 minutes. Look far away to rest your eyes too.' });
 // 科目選択の「あなたへのおすすめ」（2026-12-22、js/rec.js）
 Object.assign(window.LANG_UI.en, { '自己分析': 'About my learning', 'あなたへのおすすめ': 'For you', '標準': 'Standard', '深める': 'Go deeper', '固める': 'Build the base', 'つながる': 'Connect', '広げる': 'Explore', '{0}は、最初の1回の点が平均 {1}%（{2} 講）。次の科目に進めます。': '{0}: your first-try average is {1}% ({2} lectures). You are ready for the next course.', '{0}は、最初の1回の点が平均 {1}%（{2} 講）。同じ分野の別の科目で、土台を固められます。': '{0}: your first-try average is {1}% ({2} lectures). Another course in this field can strengthen your base.', '{0}は、まだ学んでいない分野です。': '{0} is a field you have not studied yet.', 'ランダム勉強で「{0}」を面白いと答えています。': 'In Random study, you found “{0}” interesting.', '前に学んだ{0}が、第{1}講に出てきます。': 'You already met {0}. They come back in lecture {1}.', 'あと {0} 講に合格すると、あなたの記録からのおすすめがここに出ます。': 'Pass {0} more lecture(s) to see suggestions based on your record here.', '合格した講 {0} の記録から選んでいます。目安なので、自由に選んでください。': 'Chosen from your record of {0} passed lectures. They are only a guide, so pick freely.' });
+// わかり方・まちがい方（2026-12-22、js/miss.js）
+Object.assign(window.LANG_UI.en, { 'なんとなくだった': 'Just a hunch', 'なんとなく': 'Hunch', 'わかり方': 'How well you knew it', 'はっきり正解': 'Knew it', 'まちがい': 'Missed', '{0} 問': '{0} questions',
+  '答えた {0} 問。「なんとなく」は、正解のあとに「なんとなくだった」を押した {1} 問と、もう一度えらんで正解した {2} 問です。': '{0} answers. "Hunch" is {1} right answers you marked "Just a hunch" and {2} you got on the second try.',
+  'なんとなくが多い講：{0}': 'Lectures with the most hunches: {0}',
+  '正解しても自信がなかった時は、「つぎへ」の代わりに「なんとなくだった」を押してください。あと {0} 問答えると、はっきり・なんとなく・まちがいの割合が出ます。': 'When you were right but not sure, press "Just a hunch" instead of "Next". After {0} more answers, your shares of knew it, hunch and missed appear here.',
+  'まちがい方': 'How you miss', 'かたより：{0}': 'Tendency: {0}', 'はっきりしたかたよりは、まだありません': 'No clear tendency yet',
+  '最初に選んだまちがい {0} 問のうち、惜しいもの {1}・離れたもの {2}。でたらめに選ぶと、離れたものは {3} になります。': 'Of {0} first wrong picks, {1} were close and {2} were far off. Picking at random would give {3} far off.',
+  '最初に選んだまちがい {0} 問から。この問いには、離れた選択肢はほとんど出ていません。': 'From {0} first wrong picks. These questions had almost no far-off choices.', '正解の割合の多い順。右は答えた数です。': 'Highest accuracy first. On the right, the number of answers.',
+  'たて線は、同じ選択肢からでたらめに選んだ時の割合です。線より大きくこえた種類が、あなたのかたよりです。': 'The vertical line is the share you would get by picking at random from the same choices. A type well past the line is your tendency.',
+  'ほかの {0} 問は、選択肢の種類分けがまだの科目なので入れていません。': 'Another {0} are left out because the choices in those courses are not sorted into types yet.',
+  '「{0}」のまちがいを見る': 'See your "{0}" misses', 'あと {0} 問まちがえると、逆にしやすい・混ざりやすいなどの傾向が出ます。': 'After {0} more misses, tendencies such as reversing or mixing up appear here.',
+  '同じまちがいを2回以上（覚えちがいかもしれない）': 'The same miss twice or more (maybe learned wrong)', '聞かれ方と正解': 'Type of question and accuracy',
+  '意味や事実をたずねる問い': 'Asks for a meaning or fact', '理由をたずねる問い': 'Asks for a reason', '場面で使う問い': 'Uses it in a situation',
+  '混ざり': 'Mix-up', '逆': 'Reversed', '半分': 'Half right', '思いこみ': 'Assumption', '言いすぎ': 'Overstated', '離れた': 'Far off',
+  'となりの知識や、ほかの問いの答えと取りちがえた': 'Took a neighboring idea or another answer for this one', '向きや大小を反対にした': 'Turned the direction or size around',
+  '一部は合っているが、数・範囲・条件がちがう': 'Partly right, but the number, range or condition is off', 'ありそうな話だが、講の中身とはちがう': 'Sounds likely, but is not what the lecture says',
+  '「いつも・だけ・まったく」のような強すぎる言い方を選んだ': 'Chose wording that is too strong, like always, only or never', '中身を知っていれば外せるもの': 'Could be ruled out by knowing the lecture',
+  '似た2つをならべて、ちがいを1行で書くと、見分けやすくなります（くらべて学ぶ）。': 'Put the two similar ideas side by side and write the difference in one line.',
+  '「なぜそうなるか」を、→ でつないで1回書いてみると、向きを取りちがえにくくなります。': 'Write out why it happens once, step by step with arrows, to keep the direction straight.',
+  '答えを見る前に「どんな時に？どこまで？」を足して思い出すと、細かいところが残ります。': 'Before you look at the answers, also recall when it holds and how far.',
+  '選ぶ前に「本文のどこに書いてあった？」と1回だけ自分に聞いてみてください。': 'Before you choose, ask yourself once where the text said so.',
+  '強い言い方の選択肢は、あてはまらない例を1つさがしてから選ぶと外せます。': 'For a strongly worded choice, look for one counterexample first.',
+  'まだ中身に入る前かもしれません。問いより先に、講のまとめを読みなおすのが近道です。': 'The content may not be in yet. Rereading the lecture summary before the questions is the short way.' });
+Object.assign(window.LANG_UI.zh, { 'なんとなくだった': '凭感觉答的', 'なんとなく': '凭感觉', 'わかり方': '理解程度', 'はっきり正解': '确实会', 'まちがい': '答错', 'まちがい方': '答错的方式', '混ざり': '混淆', '逆': '相反', '半分': '对一半', '思いこみ': '想当然', '言いすぎ': '说得太绝对', '離れた': '差得远' });
