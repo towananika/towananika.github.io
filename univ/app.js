@@ -2430,9 +2430,9 @@
     const nav = document.getElementById('tabs'); if (!nav) return;
     const p = pack(), [k, a2] = curHash().split('/');
     // 自分の学科のページ（学科紹介・教育課程）も学習ページの中から見るので、タブを出したまま「授業」に
-    const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && (['home', 'dash', 'know', 'lab', 'review', 'map', 'register', 'transcript', 'status', 'grad', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude', 'tree'].includes(k) || (k === 'dept' && a2 === p.id));
+    const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && (['home', 'dash', 'know', 'lab', 'music', 'review', 'map', 'register', 'transcript', 'status', 'grad', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude', 'tree'].includes(k) || (k === 'dept' && a2 === p.id));
     document.body.classList.toggle('tabbed', on); nav.hidden = !on; if (!on) return;
-    const cur = k === 'dash' || k === 'know' || k === 'lab' || k === 'syllabus' || k === 'dept' || k === 'register' || k === 'course' || k === 'review' || k === 'map' ? 'home' : k === 'entrance-report' ? 'transcript' : k;
+    const cur = k === 'dash' || k === 'know' || k === 'lab' || k === 'music' || k === 'syllabus' || k === 'dept' || k === 'register' || k === 'course' || k === 'review' || k === 'map' ? 'home' : k === 'entrance-report' ? 'transcript' : k;
     nav.innerHTML = TABS.map(([id, l, d]) => `<a href="${urlOf(id)}" data-tab="${id}" ${id === cur ? 'class="on" aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${uiLang() === 'ja' ? l[0] : l[1]}</span></a>`).join('');
     nav.querySelectorAll('a').forEach(a => a.onclick = e => {
       e.preventDefault(); if (R) return; window.scrollTo(0, 0);
@@ -4810,7 +4810,7 @@
         ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${shelf}</ul>` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
         <button class="addcrs" id="toReg2">＋ ${t('科目を追加・変更')}</button>
-        ${p.id === UNI || window.TW_DASH ? `<nav class="dlinks" aria-label="${t('学習のメニュー')}">${p.id === UNI ? `<a href="${urlOf('tree')}">🌳 ${t('教養学ツリー')}</a>` : ''}${window.TW_DASH ? `<a href="${urlOf('dash')}">📊 ${t('ダッシュボード')}</a><a href="${urlOf('know')}">📚 ${t('ライブラリ')}</a>${window.TW_LAB ? `<a href="${urlOf('lab')}">🧪 ${t('研究・実践')}</a>` : ''}` : ''}</nav>` : ''}
+        ${p.id === UNI || window.TW_DASH ? `<nav class="dlinks" aria-label="${t('学習のメニュー')}">${p.id === UNI ? `<a href="${urlOf('tree')}">🌳 ${t('教養学ツリー')}</a>` : ''}${window.TW_DASH ? `<a href="${urlOf('dash')}">📊 ${t('ダッシュボード')}</a><a href="${urlOf('know')}">📚 ${t('ライブラリ')}</a>${window.TW_LAB ? `<a href="${urlOf('lab')}">🧪 ${t('研究・実践')}</a>` : ''}${window.TW_MUSIC ? `<a href="${urlOf('music')}">🎵 ${t('ミュージック')}</a>` : ''}` : ''}</nav>` : ''}
       </section>`;   // 2026-12-16 総レビュー：大学の学生には入口がなかった
     delete S.liveNote;   // 一度見せたら消す
     // 今日のタブは科目だけ（2026-12-05 ひびき「学習ページで科目以外は削除していいのでは？」）：次の授業・今日の復習・科目。今週・目標・単位は成績のタブ（progHtml）へ
@@ -5177,7 +5177,7 @@
   const SUB = (PSUB[PAGE] && PSUB[PAGE].some(x => x[0] === TW1)) || (PAGE === 'admissions' && TW1 === 'apply') ? TW1 : '';   // 出願は入学の下 /univ/admissions/apply/（2026-12-06 ひびき「入学ページと学習ページを区分する」）
   const SUB2 = SUB && KIDS[PAGE] && KIDS[PAGE][SUB] && KIDS[PAGE][SUB].some(x => x[0] === TW2) ? TW2 : '';
   const BASE = new URL(PAGE === 'univ' ? './' : SUB2 ? '../../../' : SUB ? '../../' : '../', location.href).pathname.replace(/index\.html$/, '');
-  const LEARN_K = ['home', 'dash', 'know', 'lab', 'review', 'map', 'register', 'transcript', 'status', 'grad', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude', 'tree'];
+  const LEARN_K = ['home', 'dash', 'know', 'lab', 'music', 'review', 'map', 'register', 'transcript', 'status', 'grad', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude', 'tree'];
   const pageOf = h => { const k = String(h || '').split('/')[0]; return LEARN_K.includes(k) ? 'learn' : k === 'dept' ? 'dept' : UPG.includes(k) ? k : 'univ'; };
   const hashIn = h => pageOf(h) === 'dept' ? String(h).split('/')[1] || '' : UPG.includes(pageOf(h)) ? '' : h || '';
   const urlOf = h => { const pg = pageOf(h), x = hashIn(h), sb = UPG.includes(pg) ? String(h).split('/').slice(1, 3).filter(Boolean).join('/') : ''; return BASE + (pg === 'univ' ? '' : pg + '/') + (sb ? sb + '/' : '') + (x ? '#' + x : ''); };
@@ -5212,6 +5212,7 @@
       if (k === 'dash' && ok) return dashPage();
       if (k === 'know' && ok) return knowPage(arg || 'find');
       if (k === 'lab' && ok) return labPage(arg || 'sim');
+      if (k === 'music' && ok) return musicPage(arg || 'sing');
       if (k === 'map' && ok) return mapPage(arg);
       if (k === 'register' && ok) return regScreen();
       if (k === 'transcript' && ok) return arg === 'import' ? importPage() : arg === 'me' ? selfPage() : transcript();
@@ -5249,6 +5250,14 @@
     document.getElementById('lbBack').onclick = home; if (window.TW_LAB) window.TW_LAB.bind(A, labPage, tab, arg);
     paintTabs(); window.scrollTo(0, 0);
   }
+  // ミュージック（2026-12-22）：声でクラシックを歌う練習スタジオ。中身は js/music.js。#music/sing・vocal・pitch・log
+  function musicPage(tab) {
+    clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('music/' + tab);
+    const A = twApi();
+    app.innerHTML = `<section class="home transcript gr2 music"><div class="where"><button class="back" id="muBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('ミュージック')}</b></div>${twNav('music')}${window.TW_MUSIC ? window.TW_MUSIC.html(A, tab) : ''}</section>`;
+    document.getElementById('muBack').onclick = home; if (window.TW_MUSIC) window.TW_MUSIC.bind(A, musicPage, tab);
+    paintTabs(); window.scrollTo(0, 0);
+  }
   function knowPage(tab, q) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('know/' + tab);
     const A = twApi();
@@ -5257,7 +5266,7 @@
     paintTabs(); if (!q) window.scrollTo(0, 0);
   }
   // 計画 24：学習の主な場所へ1回で（つづき・復習・ダッシュボード・ライブラリ・検索）。ダッシュボードとライブラリの上に
-  const twNav = cur => `<nav class="twnav" aria-label="${t('学習のメニュー')}">${[['home', '🏠 ' + t('マイ学習')], ['review', '🔁 ' + t('復習')], ['dash', '📊 ' + t('ダッシュボード')], ['know/find', '🔎 ' + t('検索')], ['know/dict', '📗 ' + t('知識図鑑')], ['know/note', '📝 ' + t('ノート')], ['lab', '🧪 ' + t('研究・実践')]].map(([h, l]) => `<a class="fchip${h === cur ? ' on' : ''}" href="${urlOf(h)}"${h === cur ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+  const twNav = cur => `<nav class="twnav" aria-label="${t('学習のメニュー')}">${[['home', '🏠 ' + t('マイ学習')], ['review', '🔁 ' + t('復習')], ['dash', '📊 ' + t('ダッシュボード')], ['know/find', '🔎 ' + t('検索')], ['know/dict', '📗 ' + t('知識図鑑')], ['know/note', '📝 ' + t('ノート')], ['lab', '🧪 ' + t('研究・実践')], ['music', '🎵 ' + t('ミュージック')]].map(([h, l]) => `<a class="fchip${h === cur ? ' on' : ''}" href="${urlOf(h)}"${h === cur ? ' aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
   function dashPage() {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('dash');
     const A = twApi();
@@ -5306,6 +5315,7 @@
           ${uni && window.TW_DASH ? `<a class="back tr-b" href="${urlOf('dash')}">📊 ${t('ダッシュボード')}</a>` : ''}
           ${uni && window.TW_KNOW ? `<a class="back tr-b" href="${urlOf('know')}">📚 ${t('ライブラリ')}</a>` : ''}
           ${uni && window.TW_LAB ? `<a class="back tr-b" href="${urlOf('lab')}">🧪 ${t('研究・実践')}</a>` : ''}
+          ${uni && window.TW_MUSIC ? `<a class="back tr-b" href="${urlOf('music')}">🎵 ${t('ミュージック')}</a>` : ''}
         </div>
         ${uni ? uniSide(p) : ''}
         <div class="modes">
@@ -6634,7 +6644,7 @@
         <span class="small">${u ? t('ログイン中') + ' · ' + cloudLine(ls.state) : t('ログインしていません') + ' · ' + t('記録はこの端末だけ')}</span></div></div>
       ${!u ? `<div class="umlogin">${mi('login', '🔑', t('ログイン・登録'))}</div>` : ''}
       <div class="umg">${uni && r.term ? mi('home', '🏠', t('マイ学習')) : ''}${mi('mypage', '👤', t('マイページ'))}${uni && r.term ? mi('transcript', '📄', grName()) : ''}</div>
-      ${uni && r.term && window.TW_DASH ? `<div class="umg">${mi('dash', '📊', t('ダッシュボード'))}${window.TW_KNOW ? mi('know', '📚', t('ライブラリ')) : ''}${window.TW_LAB ? mi('lab', '🧪', t('研究・実践')) : ''}</div>` : ''}
+      ${uni && r.term && window.TW_DASH ? `<div class="umg">${mi('dash', '📊', t('ダッシュボード'))}${window.TW_KNOW ? mi('know', '📚', t('ライブラリ')) : ''}${window.TW_LAB ? mi('lab', '🧪', t('研究・実践')) : ''}${window.TW_MUSIC ? mi('music', '🎵', t('ミュージック')) : ''}</div>` : ''}
       ${rv || trvN || (inLearn && hasRand(p)) ? `<div class="umg">${rv || trvN ? mi('review', '🔁', t('今日の復習'), `<span class="mb">${trvN || rv}</span>`) : ''}${inLearn && hasRand(p) ? mi('random', '🎲', t('ランダム勉強')) : ''}</div>` : ''}
       <div class="umg"><p class="umt">${t('設定')}</p>
         <button class="mi" role="menuitemcheckbox" aria-checked="${S.sound ? 'true' : 'false'}" data-um="sound"><span class="mic" aria-hidden="true">${S.sound ? '🔔' : '🔕'}</span><span class="ml">${t('効果音')}</span><span class="sw ${S.sound ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
@@ -6670,7 +6680,7 @@
     else if (k === 'home') home();
     else if (k === 'transcript') transcript();
     else if (k === 'review') { if (PAGE === 'learn') reviewPage(); else location.assign(urlOf('review')); }
-    else if (k === 'dash' || k === 'know' || k === 'lab') { if (PAGE === 'learn') (k === 'dash' ? dashPage() : k === 'know' ? knowPage('find') : labPage('sim')); else location.assign(urlOf(k)); }
+    else if (k === 'dash' || k === 'know' || k === 'lab' || k === 'music') { if (PAGE === 'learn') (k === 'dash' ? dashPage() : k === 'know' ? knowPage('find') : k === 'lab' ? labPage('sim') : musicPage('sing')); else location.assign(urlOf(k)); }
     else if (k === 'map') { if (PAGE === 'learn') mapPage(); else location.assign(urlOf('map')); }
     else if (k === 'random') randomScreen();
     else if (k === 'install') { const ev = installEvt; installEvt = null; if (ev) ev.prompt(); }
@@ -6682,7 +6692,7 @@
   function pageName(short) {
     if (R) { const w = R.unit ? unitWhere(R.unit) : ''; return short && w ? w : modeName() + (w ? ' · ' + w : ''); }   // 上の帯は科目名＋第N講だけ、タブ名は「授業 · 科目名 第N講」
     const [k, a] = curHash().split('/'), p = pack(), x = p && a && isUni(p) ? infoOf(p, a) : null;
-    const M = { home: 'マイ学習', review: '今日の復習', map: '知識マップ', register: '科目選択', transcript: '成績', grad: '卒業', status: '学籍', mypage: 'マイページ', 'entrance-report': '編入試験の結果', aptitude: '適性ラボ' };
+    const M = { home: 'マイ学習', review: '今日の復習', map: '知識マップ', register: '科目選択', transcript: '成績', grad: '卒業', status: '学籍', mypage: 'マイページ', 'entrance-report': '編入試験の結果', aptitude: '適性ラボ', music: 'ミュージック' };
     if (M[k] && PAGE === 'learn') return k === 'transcript' ? grName() : t(M[k]);
     if (k === 'syllabus') return t('シラバス') + (x ? ' · ' + nm(x.sj) : '');   // 上の帯に科目コードは出さない（2026-12-12 ひびき）
     if (k === 'course') return x ? (short ? nm(x.sj) : x.code + ' ' + nm(x.sj)) : t('科目のページ');
