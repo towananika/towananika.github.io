@@ -906,7 +906,7 @@ async function loadMade() {
   try { localStorage.setItem(MADE_KEY, JSON.stringify({ at: Date.now(), made, planned, docs })); } catch {}
 }
 // 企画なし：その SNS・月の投稿管理はあるが、その日の文がない枠。過ぎても赤にしない（2026-12-10 remitech「企画なしは別に危険なことではないので赤はおかしい」）
-const keysOf = (ch, r, date) => { const pf = (r.platforms || ['X'])[0], k = kindOf(r.label, pf); return [`${ch}|${date}|${pf}|${R.timeOn(ch, r, date)}|${k}`].concat(r.showTime ? [`${ch}|${date}|${pf}|${r.showTime}|${k}`] : []); };
+const keysOf = (ch, r, date) => { const pf = (r.platforms || ['X'])[0], k = kindOf(r.label, pf); return [`${ch}|${date}|${pf}|${R.timeOn(ch, r, date)}|${k}`].concat([r.showTime, r.planTime].filter(Boolean).map((t) => `${ch}|${date}|${pf}|${t}|${k}`)); };
 const noPlan = (ch, r, date) => { const pf = (r.platforms || ['X'])[0]; return !!docs[`${ch}|${pf}|${date.slice(0, 7)}`] && !keysOf(ch, r, date).some((k) => planned[k]); };
 const madeOf = (ch, r, date) => keysOf(ch, r, date).some((k) => made[k]);
 const plannedOf = (ch, r, date) => keysOf(ch, r, date).some((k) => planned[k]);

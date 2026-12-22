@@ -170,7 +170,7 @@
       .filter(function (x) { return x.st !== 'off'; });
   }
   // 投稿（slot）ごとの予約の行：時刻が同じ予約管理の行（2026-12-09 remitech「各フィードごとに投稿予約と予約済みを追加」）
-  function slotRow(day, s, br) { var di = C.iso(day, mOf(day)); return (br || bookRows(day)).filter(function (x) { return s.time && (R.timeOn(proj, x.r, di) === s.time || x.r.showTime === s.time); })[0] || null; }
+  function slotRow(day, s, br) { var di = C.iso(day, mOf(day)); return (br || bookRows(day)).filter(function (x) { return s.time && (R.timeOn(proj, x.r, di) === s.time || x.r.showTime === s.time || x.r.planTime === s.time); })[0] || null; }
   function looseRows(day, br) { var sl = (day.slots || []).filter(function (s) { return !NOSHOW.test(s.label || ''); }); return br.filter(function (x) { return !sl.some(function (s) { return slotRow(day, s, [x]); }); }); }
   var green = function () { return !!(BM && (BM.owner || (BM.role && BM.role.green))); };
   function canBook(r) { if (!BM) return false; if (BM.owner) return true; var ro = BM.role; return !!ro && (r.platforms || ['X']).every(function (pf) { return ro.accounts.indexOf('*') >= 0 || ro.accounts.indexOf(proj + '|' + pf) >= 0; }); }
