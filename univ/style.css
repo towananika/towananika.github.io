@@ -2955,3 +2955,8 @@ button.testb.final:not(:disabled):not(.done):hover { filter: brightness(1.08); }
 .mu-logs li { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .mu-logs li span { color: var(--muted); }
 .mu-logs li small { margin-left: auto; color: var(--muted); font-size: 12px; }
+.mu-hcard { border-top: 3px solid var(--ok); }
+.mu-hmeta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0 6px; }
+.mu-htime { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; color: var(--sea); }
+.mu-hbar { background: var(--ok); }
+.mu-hnote { margin: 10px 0 0; opacity: .85; }
