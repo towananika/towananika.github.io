@@ -4,7 +4,7 @@
    練習ログはこの端末の localStorage（towana-music-v1）に保存し、音声は録音・送信しない。 */
 (() => {
   const STORE_KEY = 'towana-music-v1';
-  const TABS = [['sing', '🎶 クラシックを歌う'], ['health', '🌿 健康のうた'], ['vocal', '🌬️ 発声ウォームアップ'], ['pitch', '🎹 音程・マイク'], ['log', '📝 練習の記録']];
+  const TABS = [['sing', '🎶 クラシックを歌う'], ['anthem', '🏛️ 校歌・BGM'], ['health', '🌿 健康のうた'], ['vocal', '🌬️ 発声ウォームアップ'], ['pitch', '🎹 音程・マイク'], ['log', '📝 練習の記録']];
   const NOTE_EN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const NOTE_DO = ['ド', 'ド#', 'レ', 'レ#', 'ミ', 'ファ', 'ファ#', 'ソ', 'ソ#', 'ラ', 'ラ#', 'シ'];
   const VOICES = [
@@ -171,6 +171,35 @@
     { id: 'rest', name: '頭を休める', tag: '夜・リラックス', desc: '低めのあたたかい和音の上で、ため息まじりの小さな声で休みます。', cue: '音程は気にしなくて大丈夫。眠る前の静かな息づかいを大切にします。', chord: [45, 52, 57, 60], inSec: 4, holdSec: 2, outSec: 8 },
     { id: 'release', name: '肩・のどをほぐす', tag: '長時間作業のあと', desc: 'あくびのように喉の奥を開いた軽い「フー」「ブーン」でこわばりをほどきます。', cue: '首や顎に力を入れず、リップトリルやハミングでそっと揺らす感覚で。', chord: [50, 57, 62], inSec: 3, holdSec: 2, outSec: 7 }
   ];
+  /* 現来大学 校歌（オリジナル・賛歌調） */
+  const ANTHEM = {
+    id: 'genrai_anthem', title: '現来大学 校歌「現と来の光」', comp: '現来大学（Lux et Nexus）',
+    era: '校歌・オリジナル', bpm: 88, tonic: 62, meter: 4, level: '🏛️ 校歌',
+    tip: '1番・2番とも、言葉のまとまりごとに息をつなぎ、結びの「Lux et Nexus」はやわらかく響かせます。',
+    lyrics: [
+      '1番\nいまをみつめ　あすをひらく\nことばのうみ　こえてつなぐ\nとわのひかり　むねにともし\nわれらあゆむ　げんらいだいがく',
+      '2番\nひとつひとつの　ちいさなとい\nせかいのちえ　むすぶかけはし\nしずかにまなび　ゆたかにうたう\nLux et Nexus　げんらいだいがく'
+    ],
+    notes: [
+      [62,1,'い'], [66,1,'ま'], [69,1.5,'を'], [67,0.5,'み'], [66,2,'つ'], [64,2,'め',1],
+      [64,1,'あ'], [67,1,'す'], [71,1.5,'を'], [69,0.5,'ひ'], [67,2,'ら'], [66,2,'く',1],
+      [69,1,'こ'], [71,1,'と'], [74,1.5,'ば'], [73,0.5,'の'], [71,1,'う'], [69,1,'み'], [67,2,'よ',1],
+      [66,1,'げ'], [67,1,'ん'], [69,1,'ら'], [64,1,'い'], [62,4,'だいがく',1]
+    ],
+    chords: [
+      [0,4,[50,54,57]], [4,4,[45,49,52]], [8,4,[43,47,50]], [12,4,[50,54,57]],
+      [16,4,[47,50,54]], [20,4,[43,47,50]], [24,4,[45,49,52]], [28,4,[50,54,57]]
+    ]
+  };
+
+  /* 学校のBGM（Web Audio API で静かにループ生成） */
+  const BGMS = [
+    { id: 'library', name: '図書館（集中）', desc: '静かなピアノ風の循環アルペジオ。読書や講義の背景に。', stepMs: 650, seq: [[50,57,62], [45,52,61], [47,54,62], [43,50,59]], type: 'sine', arp: true },
+    { id: 'courtyard', name: '中庭（ひと休み）', desc: 'あたたかいハープ風のやわらかな和音。休憩時間に。', stepMs: 900, seq: [[48,55,60,64], [45,52,57,60], [41,48,53,57], [43,50,55,59]], type: 'triangle', arp: true },
+    { id: 'morning', name: '朝の講堂', desc: '透明感のある明るい広がり。一日の学びの始まりに。', stepMs: 1400, seq: [[50,57,62,66], [43,50,55,62], [45,52,57,64], [50,57,62,66]], type: 'sine', arp: false },
+    { id: 'night', name: '夜の自習室', desc: '低めで落ち着いたアンビエント和音。夜の復習や整理に。', stepMs: 1800, seq: [[45,52,57], [41,48,53], [43,50,55], [45,52,57]], type: 'sine', arp: false }
+  ];
+
   const HEALTH_MOODS = ['すっきり', 'おだやか', 'ぽかぽか', 'すこし眠い'];
 
   /* 状態 */
@@ -191,10 +220,13 @@
     breathOn: false,
     healthId: 'calm',
     healthMin: 3,
-    healthOn: false
+    healthOn: false,
+    bgmId: 'library',
+    bgmVol: 0.05,
+    bgmOn: false
   };
 
-  let ac = null, playTimers = [], micStream = null, micRaf = 0, micAnalyser = null, micBuf = null, breathTimer = 0, healthTimer = 0;
+  let ac = null, playTimers = [], micStream = null, micRaf = 0, micAnalyser = null, micBuf = null, breathTimer = 0, healthTimer = 0, bgmTimer = 0;
 
   const loadLog = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch { return []; } };
   const saveLog = arr => { try { localStorage.setItem(STORE_KEY, JSON.stringify(arr.slice(0, 60))); } catch {} };
@@ -284,7 +316,13 @@
     const tm = document.getElementById('muHealthTime'); if (tm) tm.textContent = `${st.healthMin}:00`;
   }
 
-  function stopAll() { stopPlay(); stopMic(); stopBreath(); stopHealth(); }
+  function stopBgm() {
+    clearInterval(bgmTimer); bgmTimer = 0; st.bgmOn = false;
+    const b = document.getElementById('muBgmBtn'); if (b) b.textContent = '▶ BGMを流す';
+    const lab = document.getElementById('muBgmLab'); if (lab) lab.textContent = 'BGMは停止中です';
+  }
+
+  function stopAll() { stopPlay(); stopMic(); stopBreath(); stopHealth(); stopBgm(); }
 
   /* 自己相関法によるピッチ検出（声の帯域 75〜1100Hz） */
   function detectPitch(buf, sr) {
@@ -465,6 +503,34 @@
             </label>
           </div>
         </div>`;
+    } else if (curTab === 'anthem') {
+      const bg = BGMS.find(x => x.id === st.bgmId) || BGMS[0];
+      body = `
+        <div class="mu-card mu-acard">
+          <div class="mu-head">
+            <div><h3>${esc(ANTHEM.title)}</h3><p class="small">${esc(ANTHEM.comp)} · ♩=${ANTHEM.bpm} · ${ANTHEM.meter}拍子</p></div>
+            <button type="button" class="go mu-play" id="muAnthPlay">▶ ${t('校歌を歌う')}</button>
+          </div>
+          <p class="mu-tip">${esc(ANTHEM.tip)}</p>
+          <div class="mu-cur" id="muCur">${t('待機中')} · ${t('伴奏とガイド音に合わせて歌えます')}</div>
+          ${rollSvg(ANTHEM, st.shift, st.noteIdx)}
+          <div class="mu-av">
+            ${ANTHEM.lyrics.map(v => `<p class="mu-verse">${esc(v).replace(/\n/g, '<br>')}</p>`).join('')}
+          </div>
+          <div class="mu-actions">
+            <span class="chipsrow">${VOICES.map(vx => `<button type="button" class="fchip${st.voiceId === vx.id ? ' on' : ''}" data-mvoice="${vx.id}">${esc(vx.name)}</button>`).join('')}</span>
+          </div>
+        </div>
+        <div class="mu-card">
+          <h3>${t('学校のBGM（勉強・休憩の環境音楽）')}</h3>
+          <p class="small mu-lead">${t('すべてこのブラウザの中で静かに生成してループ再生します。外部通信や音源読み込みはありません。')}</p>
+          <div class="mu-songs">${BGMS.map(x => `<button type="button" class="mu-song${x.id === bg.id ? ' on' : ''}" data-mbgm="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.desc)}</span></button>`).join('')}</div>
+          <div class="mu-ctrl">
+            <label><span>${t('BGMの音量')}：<b id="muBgmVolV">${Math.round(st.bgmVol * 100)}</b>%</span><input id="muBgmVol" type="range" min="1" max="15" step="1" value="${Math.round(st.bgmVol * 100)}"></label>
+          </div>
+          <p class="mu-cur" id="muBgmLab">${t('BGMは停止中です')}</p>
+          <button type="button" class="go" id="muBgmBtn">▶ ${t('BGMを流す')}</button>
+        </div>`;
     } else if (curTab === 'health') {
       const hs = HEALTH_SPACES.find(x => x.id === st.healthId) || HEALTH_SPACES[0];
       body = `
@@ -577,6 +643,42 @@
       if (lg) lg.onclick = () => {
         addLog(song.title, `${song.comp} · 移調 ${st.shift >= 0 ? '+' : ''}${st.shift} · ♩=${st.bpm}`);
         lg.textContent = '✓ 記録しました';
+      };
+    } else if (curTab === 'anthem') {
+      const bg = BGMS.find(x => x.id === st.bgmId) || BGMS[0];
+      const ap = document.getElementById('muAnthPlay');
+      if (ap) ap.onclick = () => {
+        if (st.playing) { stopPlay(); ap.textContent = '▶ 校歌を歌う'; return; }
+        const oldBpm = st.bpm; st.bpm = ANTHEM.bpm;
+        playSong(ANTHEM);
+        ap.textContent = '⏹ 停止';
+        st.bpm = oldBpm;
+      };
+      root.querySelectorAll('[data-mbgm]').forEach(b => b.onclick = () => { stopBgm(); st.bgmId = b.dataset.mbgm; redraw('anthem'); });
+      const bv = document.getElementById('muBgmVol');
+      if (bv) bv.oninput = () => { st.bgmVol = Number(bv.value) / 100; const el = document.getElementById('muBgmVolV'); if (el) el.textContent = bv.value; };
+      const bb = document.getElementById('muBgmBtn');
+      if (bb) bb.onclick = () => {
+        if (st.bgmOn) return stopBgm();
+        ensureAudio();
+        st.bgmOn = true; bb.textContent = '⏹ BGMを止める';
+        const lab = document.getElementById('muBgmLab'); if (lab) lab.textContent = `再生中：${bg.name}`;
+        let step = 0;
+        const playStep = () => {
+          if (!st.bgmOn) return;
+          const chord = bg.seq[step % bg.seq.length];
+          if (bg.arp) {
+            chord.forEach((m, i) => {
+              const t0 = i * (bg.stepMs / chord.length);
+              setTimeout(() => { if (st.bgmOn) playChord([m], (bg.stepMs * 1.4) / 1000, st.bgmVol); }, t0);
+            });
+          } else {
+            playChord(chord, (bg.stepMs * 1.6) / 1000, st.bgmVol * 0.65);
+          }
+          step++;
+        };
+        playStep();
+        bgmTimer = setInterval(playStep, bg.stepMs);
       };
     } else if (curTab === 'health') {
       const hs = HEALTH_SPACES.find(x => x.id === st.healthId) || HEALTH_SPACES[0];
