@@ -2912,3 +2912,46 @@ button.testb.final:not(:disabled):not(.done):hover { filter: brightness(1.08); }
 .mstip { margin: 6px 0; }
 .msrow { padding: 8px 0; border-top: 1px solid var(--line); }
 .msrow p { margin: 0 0 2px; }
+
+/* ミュージック（2026-12-22 js/music.js）：声でクラシックを歌う */
+.mu-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 12px 0; }
+.mu-card h3 { margin: 0 0 4px; font-size: 17px; }
+.mu-lead { margin: 0 0 10px; }
+.mu-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.mu-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.mu-play { padding: 9px 16px; }
+.mu-songs { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; margin: 10px 0; }
+.mu-song { text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 2px; transition: border-color .15s, background .15s; }
+.mu-song b { font-size: 14px; }
+.mu-song span { font-size: 12px; color: var(--muted); }
+.mu-song.on { border-color: var(--sea); background: var(--sea-soft); }
+.mu-tip { margin: 8px 0; padding: 8px 10px; border-left: 3px solid var(--lamp); background: var(--paper); font-size: 14px; border-radius: 0 8px 8px 0; }
+.mu-cur { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: var(--paper); font-size: 14px; border: 1px solid var(--line); }
+.mu-roll { width: 100%; height: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; margin: 6px 0; }
+.mu-roll rect { fill: var(--line); opacity: .75; transition: fill .12s; }
+.mu-roll .mu-note.on rect { fill: var(--lamp); opacity: 1; }
+.mu-roll .mu-br { fill: var(--sea); font-weight: 700; }
+.mu-lyrics { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.mu-lyrics .mu-note { padding: 3px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); font-size: 13px; }
+.mu-lyrics .mu-note.on { border-color: var(--lamp); background: var(--lamp); color: #fff; font-weight: 700; }
+.mu-bv { color: var(--sea); font-weight: 700; margin-left: 2px; }
+.mu-ctrl { display: grid; gap: 10px; margin-top: 12px; }
+.mu-ctrl label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.mu-ctrl input[type="range"] { width: 100%; }
+.mu-bwrap { height: 14px; border-radius: 99px; background: var(--paper); border: 1px solid var(--line); overflow: hidden; margin: 8px 0; }
+.mu-bbar { height: 100%; width: 0; background: var(--sea); transition: width .95s linear; }
+.mu-gauge { position: relative; height: 16px; border-radius: 99px; background: var(--paper); border: 1px solid var(--line); margin: 12px 0 8px; }
+.mu-gmid { position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: var(--ok); transform: translateX(-50%); }
+.mu-gauge i { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; border-radius: 99px; background: var(--lamp); transform: translate(-50%, -50%); transition: left .08s linear; }
+.mu-ok { color: var(--ok); font-weight: 700; }
+.mu-warn { color: var(--lamp); font-weight: 700; }
+.mu-keys { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.mu-key { min-width: 44px; min-height: 62px; padding: 6px 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; }
+.mu-key.blk { background: var(--ink); color: var(--paper); min-height: 50px; }
+.mu-key.ref { border-color: var(--sea); box-shadow: inset 0 0 0 1px var(--sea); }
+.mu-key span { font-size: 13px; font-weight: 700; }
+.mu-key small { font-size: 10px; opacity: .75; }
+.mu-logs { list-style: none; padding: 0; margin: 0; }
+.mu-logs li { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.mu-logs li span { color: var(--muted); }
+.mu-logs li small { margin-left: auto; color: var(--muted); font-size: 12px; }
