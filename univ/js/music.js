@@ -4,7 +4,7 @@
    練習ログはこの端末の localStorage（towana-music-v1）に保存し、音声は録音・送信しない。 */
 (() => {
   const STORE_KEY = 'towana-music-v1';
-  const TABS = [['sing', '🎶 クラシックを歌う'], ['vocal', '🌬️ 発声ウォームアップ'], ['pitch', '🎹 音程・マイク'], ['log', '📝 練習の記録']];
+  const TABS = [['sing', '🎶 クラシックを歌う'], ['health', '🌿 健康のうた'], ['vocal', '🌬️ 発声ウォームアップ'], ['pitch', '🎹 音程・マイク'], ['log', '📝 練習の記録']];
   const NOTE_EN = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const NOTE_DO = ['ド', 'ド#', 'レ', 'レ#', 'ミ', 'ファ', 'ファ#', 'ソ', 'ソ#', 'ラ', 'ラ#', 'シ'];
   const VOICES = [
@@ -164,6 +164,15 @@
     { id: 'lip', name: 'リップトリル（息の支え）', desc: '唇を軽く震わせながら、一定の息のスピードを保つ感覚をつかみます。', syll: ['ブ', 'ル', 'ル', 'ル', 'ル', 'ル', 'ル'], pat: [0, 2, 4, 5, 7, 4, 0], stepDur: 0.4 }
   ];
 
+  /* 学生の健康のための歌の空間（呼吸・気分転換・リラックス） */
+  const HEALTH_SPACES = [
+    { id: 'calm', name: '呼吸をととのえる', tag: '勉強の合間', desc: '静かなハミングと4-4-8呼吸で、緊張をほどいて心拍を落ち着けます。', cue: '肩をふっと落として、吸うときより長く「ンー」と細く声を出します。', chord: [48, 55, 60], inSec: 4, holdSec: 4, outSec: 8 },
+    { id: 'bright', name: '気分を明るくする', tag: '朝・気分転換', desc: 'やわらかな長三和音に合わせて、軽い声で背伸びするように歌います。', cue: '目を画面から離し、口角を少し上げて「ラー」と響かせましょう。', chord: [55, 59, 62, 67], inSec: 3, holdSec: 1, outSec: 6 },
+    { id: 'rest', name: '頭を休める', tag: '夜・リラックス', desc: '低めのあたたかい和音の上で、ため息まじりの小さな声で休みます。', cue: '音程は気にしなくて大丈夫。眠る前の静かな息づかいを大切にします。', chord: [45, 52, 57, 60], inSec: 4, holdSec: 2, outSec: 8 },
+    { id: 'release', name: '肩・のどをほぐす', tag: '長時間作業のあと', desc: 'あくびのように喉の奥を開いた軽い「フー」「ブーン」でこわばりをほどきます。', cue: '首や顎に力を入れず、リップトリルやハミングでそっと揺らす感覚で。', chord: [50, 57, 62], inSec: 3, holdSec: 2, outSec: 7 }
+  ];
+  const HEALTH_MOODS = ['すっきり', 'おだやか', 'ぽかぽか', 'すこし眠い'];
+
   /* 状態 */
   const st = {
     songId: 'ode',
@@ -179,10 +188,13 @@
     vocalRunning: false,
     micOn: false,
     micNote: null,
-    breathOn: false
+    breathOn: false,
+    healthId: 'calm',
+    healthMin: 3,
+    healthOn: false
   };
 
-  let ac = null, playTimers = [], micStream = null, micRaf = 0, micAnalyser = null, micBuf = null, breathTimer = 0;
+  let ac = null, playTimers = [], micStream = null, micRaf = 0, micAnalyser = null, micBuf = null, breathTimer = 0, healthTimer = 0;
 
   const loadLog = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch { return []; } };
   const saveLog = arr => { try { localStorage.setItem(STORE_KEY, JSON.stringify(arr.slice(0, 60))); } catch {} };
@@ -264,7 +276,15 @@
     const n = document.getElementById('muPitchNeedle'); if (n) n.style.left = '50%';
   }
 
-  function stopAll() { stopPlay(); stopMic(); stopBreath(); }
+  function stopHealth() {
+    clearInterval(healthTimer); healthTimer = 0; st.healthOn = false;
+    const b = document.getElementById('muHealthBtn'); if (b) b.textContent = '▶ 静かに始める';
+    const lab = document.getElementById('muHealthLab'); if (lab) lab.textContent = '好きな時間を選んで、深呼吸と一緒に声を出しましょう';
+    const bar = document.getElementById('muHealthBar'); if (bar) bar.style.width = '0%';
+    const tm = document.getElementById('muHealthTime'); if (tm) tm.textContent = `${st.healthMin}:00`;
+  }
+
+  function stopAll() { stopPlay(); stopMic(); stopBreath(); stopHealth(); }
 
   /* 自己相関法によるピッチ検出（声の帯域 75〜1100Hz） */
   function detectPitch(buf, sr) {
@@ -445,6 +465,31 @@
             </label>
           </div>
         </div>`;
+    } else if (curTab === 'health') {
+      const hs = HEALTH_SPACES.find(x => x.id === st.healthId) || HEALTH_SPACES[0];
+      body = `
+        <div class="mu-card mu-hcard">
+          <h3>${t('学生の健康のための歌の空間')}</h3>
+          <p class="small mu-lead">${t('勉強の合間や一日の終わりに、小さな声で呼吸をととのえて気分転換するための静かな場所です。上手に歌う必要はありません。')}</p>
+          <div class="mu-songs">${HEALTH_SPACES.map(x => `<button type="button" class="mu-song${x.id === hs.id ? ' on' : ''}" data-mhs="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.tag)} · ${esc(x.desc)}</span></button>`).join('')}</div>
+          <p class="mu-tip">${esc(hs.cue)}</p>
+          <div class="mu-hmeta">
+            <span class="chipsrow">${[1, 3, 5].map(m => `<button type="button" class="fchip${st.healthMin === m ? ' on' : ''}" data-mhmin="${m}">${m}${t('分')}</button>`).join('')}</span>
+            <span class="mu-htime" id="muHealthTime">${st.healthMin}:00</span>
+          </div>
+          <div class="mu-bwrap"><div class="mu-bbar mu-hbar" id="muHealthBar"></div></div>
+          <p class="mu-cur" id="muHealthLab">${t('好きな時間を選んで、深呼吸と一緒に声を出しましょう')}</p>
+          <div class="mu-actions">
+            <button type="button" class="go" id="muHealthBtn">▶ ${t('静かに始める')}</button>
+            <button type="button" class="back" id="muHealthToSong">🎶 ${t('クラシックを歌うへ')}</button>
+          </div>
+        </div>
+        <div class="mu-card">
+          <h3>${t('歌ったあとの気分メモ（任意）')}</h3>
+          <p class="small">${t('ワンタップで「練習の記録」にそっと残せます（この端末のみ保存）。')}</p>
+          <p class="chipsrow">${HEALTH_MOODS.map(m => `<button type="button" class="fchip" data-mhmood="${esc(m)}">${esc(m)}</button>`).join('')}</p>
+          <p class="small mu-hnote" id="muHealthNote">${t('無理に高い声や大きな声を出さず、のどの痛みやめまいを感じたらすぐ休んでください。ここは医療の代わりではなく、学びの合間の休憩空間です。')}</p>
+        </div>`;
     } else if (curTab === 'vocal') {
       const voice = VOICES.find(x => x.id === st.voiceId) || VOICES[0];
       const v = VOCALS.find(x => x.id === st.vocalId) || VOCALS[0];
@@ -532,6 +577,59 @@
       if (lg) lg.onclick = () => {
         addLog(song.title, `${song.comp} · 移調 ${st.shift >= 0 ? '+' : ''}${st.shift} · ♩=${st.bpm}`);
         lg.textContent = '✓ 記録しました';
+      };
+    } else if (curTab === 'health') {
+      const hs = HEALTH_SPACES.find(x => x.id === st.healthId) || HEALTH_SPACES[0];
+      root.querySelectorAll('[data-mhs]').forEach(b => b.onclick = () => { stopHealth(); st.healthId = b.dataset.mhs; redraw('health'); });
+      root.querySelectorAll('[data-mhmin]').forEach(b => b.onclick = () => { stopHealth(); st.healthMin = Number(b.dataset.mhmin); redraw('health'); });
+      const toSong = document.getElementById('muHealthToSong'); if (toSong) toSong.onclick = () => { stopHealth(); redraw('sing'); };
+      root.querySelectorAll('[data-mhmood]').forEach(b => b.onclick = () => {
+        const mood = b.dataset.mhmood;
+        addLog(`🌿 健康のうた：${hs.name}`, `気分「${mood}」 · ${st.healthMin}分`);
+        const note = document.getElementById('muHealthNote');
+        if (note) note.textContent = `記録しました：${hs.name}（${mood}）`;
+      });
+      const hb = document.getElementById('muHealthBtn');
+      if (hb) hb.onclick = () => {
+        if (st.healthOn) return stopHealth();
+        ensureAudio();
+        st.healthOn = true; hb.textContent = '⏹ そっと止める';
+        const total = st.healthMin * 60;
+        const cycle = hs.inSec + hs.holdSec + hs.outSec;
+        let sec = 0;
+        const fmtT = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        const tick = () => {
+          if (!st.healthOn) return;
+          if (sec >= total) {
+            stopHealth();
+            playChord(hs.chord.map(x => x + 12), 1.8, 0.05);
+            addLog(`🌿 健康のうた：${hs.name}`, `${st.healthMin}分 完了`);
+            const lab = document.getElementById('muHealthLab');
+            if (lab) lab.textContent = 'おつかれさま。ひと息ついたら、記録に1回残りました。';
+            return;
+          }
+          const left = total - sec;
+          const p = sec % cycle;
+          const tm = document.getElementById('muHealthTime'); if (tm) tm.textContent = fmtT(left);
+          const lab = document.getElementById('muHealthLab');
+          const bar = document.getElementById('muHealthBar');
+          if (p === 0) playChord(hs.chord, Math.min(cycle - 0.3, 6), 0.045);
+          if (p < hs.inSec) {
+            if (lab) lab.textContent = `吸う（${p + 1} / ${hs.inSec}）… やわらかく鼻から`;
+            if (bar) bar.style.width = ((p + 1) / hs.inSec * 100) + '%';
+          } else if (p < hs.inSec + hs.holdSec) {
+            const h = p - hs.inSec + 1;
+            if (lab) lab.textContent = `ひと呼吸（${h} / ${hs.holdSec}）… 肩の力を抜く`;
+            if (bar) bar.style.width = '100%';
+          } else {
+            const o = p - hs.inSec - hs.holdSec + 1;
+            if (lab) lab.textContent = `歌う・吐く（${o} / ${hs.outSec}）… 小さく「ンー」「アー」`;
+            if (bar) bar.style.width = Math.max(0, (hs.outSec - o) / hs.outSec * 100) + '%';
+          }
+          sec++;
+        };
+        tick();
+        healthTimer = setInterval(tick, 1000);
       };
     } else if (curTab === 'vocal') {
       const v = VOCALS.find(x => x.id === st.vocalId) || VOCALS[0];
