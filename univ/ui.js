@@ -3,6 +3,8 @@
    en：英語・新英語のコース、zh：中国語のコース。 */
 window.LANG_UI = {
   en: {
+    // 毎日の学習（2026-12-23）
+    'つづきから': 'Continue', '追加・変更': 'Add or change', '記録': 'Records', '学習の記録': 'Study records', 'ライブラリ': 'Library', '検索': 'Search', '知識図鑑': 'Key terms', 'つながり': 'Links', 'ノート': 'Notes', '研究・実践': 'Research and practice', '読書モードと文字の大きさ': 'Reading mode and text size',
     '言語学習': 'Language study', '日本語で表示': 'Show in Japanese', '効果音オン': 'Sound on', '効果音オフ': 'Sound off',
     '見習い': 'Apprentice', '灯りの旅人': 'Lamp traveler', 'ことば拾い': 'Word gatherer', '港の通訳': 'Harbor interpreter',
     '灯台守': 'Lighthouse keeper', '海図の読み手': 'Chart reader', 'ことばの船長': 'Word captain', '灯りの賢者': 'Lamp sage',
@@ -73,6 +75,8 @@ window.LANG_UI = {
     '編入試験を受け直す': 'Retake the transfer exam', '新しいことば': 'New words', 'まず覚える': 'Learn first', '問題へ': 'Start the questions', 'よくある間違い': 'Common mistake', '声に出して言う': 'Say it out loud', 'ゆっくり': 'Slower', '1回目：聞くだけ（字は見ないで）': 'Round 1: just listen (no text)', '2回目：読みながら聞く（線の語はタップ）': 'Round 2: listen and read (tap underlined words)', '3回目：まねして言う（シャドーイング）': 'Round 3: repeat after them (shadowing)', '会話を見る': 'Show the conversation', '🎤 話す': '🎤 Speak', '今は話せない': 'Can’t speak now', '聞き取り中…': 'Listening…', '聞こえた：': 'I heard: ', '聞き取れませんでした。もう一度どうぞ': 'I didn’t catch that. Try again.', '語彙と文で見た目安です。': 'This is a rough guide based on words and sentences.'
   },
   zh: {
+    // 毎日の学習（2026-12-23）
+    'つづきから': '继续学习', '追加・変更': '添加或更改', '記録': '记录', '学習の記録': '学习记录', 'ライブラリ': '资料库', '検索': '搜索', '知識図鑑': '知识图鉴', 'つながり': '关联', 'ノート': '笔记', '研究・実践': '研究与实践', '読書モードと文字の大きさ': '阅读模式和字号',
     '言語学習': '语言学习', '日本語で表示': '用日语显示', '効果音オン': '音效开', '効果音オフ': '音效关',
     '見習い': '见习生', '灯りの旅人': '灯火旅人', 'ことば拾い': '拾词人', '港の通訳': '港口翻译', '灯台守': '灯塔守护人', '海図の読み手': '读海图的人', 'ことばの船長': '语言船长', '灯りの賢者': '灯火贤者',
     'XP を 60 ためる': '攒 60 XP', '5問つづけて正解': '连续答对 5 题', '60秒ラッシュを1回': '玩一次 60 秒快答',

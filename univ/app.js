@@ -417,7 +417,7 @@
   }
   if (hasSynth) {
     loadVoices();
-    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') { route(); } else if (PAGE === 'learn' && !/^(dash|know|lab|status|grad|transcript|mypage|syllabus|course|entrance-report|register|aptitude|tree)/.test(curHash())) home(); } }); } catch (e) { /* 古いブラウザ */ }
+    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') { route(); } else if (PAGE === 'learn' && /^(home)?$/.test(curHash())) home(); } }); } catch (e) { /* 古いブラウザ */ }
   }
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* なし */ } };
 
@@ -1114,6 +1114,7 @@
     if (needSign(pack())) return signScreen(() => startUnit(id));   // 2回目からの授業は、入学の署名のあと
     if (!noRt) { const f = unitById(id), x = f && fixOf(f.u); if (x) return startFix(f.u, x); }   // まちがい直しの途中で閉じた講は、残りの問いから（js/retry.js）
     const { u, g } = unitById(id), all = itemsOf(pack());
+    S.cont = { u: id, d: today() };   // つづきから（contUnit）
     const pool = all.filter(it => it.unit === id);
     // はじめて会う語は、問題の前に「見て・聞いて・知る」カードで紹介してから（2026-12-02 ひびき）。よく使う語から、1回に NEW_MAX まで
     const fresh = pool.filter(isNewIt).sort((a, b) => b.star - a.star).slice(0, NEW_MAX);
@@ -2412,11 +2413,14 @@
   /* 下のタブ（2026-12-03 ひびき「モバイルでも見やすく」：Duolingo・Coursera・Khan Academy・Canvas のように、よく使う4つのページを親指の届く下に）。
      入学したあとの4ページと科目のページだけ。課・テスト・入学の画面（body.focus）では出さない。PC では上にならぶ */
   // 科目選択はタブにせず、マイ学習の下のページ（2026-12-06 ひびき「科目選択を毎学習の下に置こう」）。マイ学習の「＋ 科目を追加・変更」から入る
+  /* 下のメニューは毎日使うものに（2026-12-23 ひびき、カード「毎日の学習から」）：成績・学籍・卒業は「記録」（recNav）に、検索・図鑑・ツリー・研究などは「ライブラリ」（libNav）にまとめた。
+     成績・学籍・卒業の URL（#transcript・#status・#grad）と中身は変えない */
   const TABS = [['home', ['マイ学習', 'My Learning'], '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>'],
-    ['transcript', ['成績', 'Grades'], '<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/>'],
-    ['status', ['学籍', 'Status'], '<path d="M4 4h16v16H4z"/><circle cx="9" cy="10" r="2.2"/><path d="M6 16c.8-1.8 1.9-2.6 3-2.6s2.2.8 3 2.6M14 9h3.5M14 13h3.5"/>'],   // 学籍タブ（2026-12-06 ひびき「学籍タブを作って」）
-    ['grad', ['卒業', 'Graduation'], '<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.5v4.5c3.5 2.3 8.5 2.3 12 0v-4.5"/>'],   // 卒業タブ（2026-12-06 ひびき「卒業タブを追加して」）
+    ['review', ['復習', 'Review'], '<path d="M4 12a8 8 0 1 1 2.6 5.9"/><path d="M4 19.5v-5h5"/>'],
+    ['know', ['ライブラリ', 'Library'], '<path d="M4.5 4h5v16h-5zM9.5 4h4.5v16H9.5zM15.3 5l3.6-.9 3 15-3.6.9z"/>'],
+    ['dash', ['記録', 'Records'], '<path d="M5 20v-8M12 20V5M19 20v-11M3 20h18"/>'],
     ['mypage', ['マイページ', 'My page'], '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>']];
+  const TAB_OF = { dash: 'dash', transcript: 'dash', status: 'dash', grad: 'dash', 'entrance-report': 'dash', know: 'know', lab: 'know', music: 'know', tree: 'know', map: 'know', review: 'review', mypage: 'mypage', aptitude: 'mypage' };   // ほかはマイ学習（科目選択・科目のページ・シラバスなど）
   function paintTabs() {
     paintName();
     const nav = document.getElementById('tabs'); if (!nav) return;
@@ -2424,11 +2428,11 @@
     // 自分の学科のページ（学科紹介・教育課程）も学習ページの中から見るので、タブを出したまま「授業」に
     const on = !R && !document.body.classList.contains('focus') && !!p && isUni(p) && phase(p) !== 'new' && (['home', 'dash', 'know', 'lab', 'music', 'review', 'map', 'register', 'transcript', 'status', 'grad', 'mypage', 'syllabus', 'course', 'entrance-report', 'aptitude', 'tree'].includes(k) || (k === 'dept' && a2 === p.id));
     document.body.classList.toggle('tabbed', on); nav.hidden = !on; if (!on) return;
-    const cur = k === 'dash' || k === 'know' || k === 'lab' || k === 'music' || k === 'syllabus' || k === 'dept' || k === 'register' || k === 'course' || k === 'review' || k === 'map' ? 'home' : k === 'entrance-report' ? 'transcript' : k;
+    const cur = TAB_OF[k] || 'home';
     nav.innerHTML = TABS.map(([id, l, d]) => `<a href="${urlOf(id)}" data-tab="${id}" ${id === cur ? 'class="on" aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg><span>${uiLang() === 'ja' ? l[0] : l[1]}</span></a>`).join('');
     nav.querySelectorAll('a').forEach(a => a.onclick = e => {
       e.preventDefault(); if (R) return; window.scrollTo(0, 0);
-      const id = a.dataset.tab; if (id === 'home') home(); else if (id === 'transcript') transcript(); else if (id === 'grad') gradPage(); else if (id === 'status') statusPage(); else myPage();
+      const id = a.dataset.tab; if (id === 'home') home(); else if (id === 'review') reviewPage(); else if (id === 'know') knowPage('find'); else if (id === 'dash') dashPage(); else myPage();
     });
   }
   // 本文：説明のある語はタップで英語の説明（日本語はその下に小さく、押した時だけ）
@@ -2785,14 +2789,14 @@
     const u = R.passage;
     app.innerHTML = `
       <section class="play reading">
-        ${whereBar(null, R.unit)}
-        <div class="bar"><button class="quit" id="quit">✕ <span class="ql">${t('やめる')}</span></button><b class="rt">${esc(jaU(u.id) ? u.title : nm(u))}</b>${canSpeakNow() && !jaU(u.id) ? `<button class="say" id="sayAll" aria-label="${t('読み上げ')}">🔊</button>` : '<span></span>'}</div>
+        <div class="bar"><button class="quit" id="quit" aria-label="${t('やめる')}">✕</button><span class="rwh">${R.unit ? esc(unitWhere(R.unit)) : ''}</span>${canSpeakNow() && !jaU(u.id) ? `<button class="say" id="sayAll" aria-label="${t('読み上げ')}">🔊</button>` : ''}</div>
+        <h1 class="rt">${esc(jaU(u.id) ? u.title : nm(u))}</h1>
         ${goalTag(R.unit)}
         ${u.noGloss ? '' : `<p class="qlabel">${t('まず読む。線のある語をタップすると英語の説明が出ます')}</p>`}
         <article class="psg-text">${passageHtml(u, true)}</article>
         <p class="gloss" id="gloss" hidden></p>
-        ${srcHtml(u)}
         <div class="cta"><button class="go big" id="toQ">${t('読んだ → 問題へ（{0}問）', R.qs.length)}</button></div>
+        ${srcHtml(u)}
       </section>`;
     bindGloss(u, document.getElementById('gloss')); bindWr(u); bindHw(u);
     quitGuard(document.getElementById('quit'), home);
@@ -3507,6 +3511,17 @@
     for (const g of groups(p)) for (const u of g.list) if (unitOpen(u) && (S.units[p.id + '|' + u.id] || 0) < 3) return u;
     return groups(p)[0].list[0];
   }
+  /* つづきから（2026-12-23）：今学期の科目（単位外も）のうち、最後に開いた科目の次の講。記録がなければ、最後に学んだ日が新しい科目 → 科目の並び順。
+     S.cont = { u: 講の id, d: 日 } は startUnit が書く。ほかの端末でそのあと学んだ時は、日の新しいほうを使う */
+  function contUnit(p) {
+    if (!isUni(p)) return nextUnit(p);
+    const r = regOf(p), ids = r.closed[r.term] ? [] : (r.terms[r.term] || []).concat((r.audit || {})[r.term] || []), day = u => (S.lp || {})[p.id + '|' + u.id] || (S.passOn || {})[p.id + '|' + u.id] || '';
+    const c = [...new Set(ids)].map(id => infoOf(p, id)).filter(Boolean).map(({ sj }) => {
+      const us = sj.units || [], n = us.find(u => unitOpen(u) && !passed(p.id, u)), here = S.cont && us.some(u => u.id === S.cont.u);
+      return { n, d: us.reduce((a, u) => day(u) > a ? day(u) : a, here ? S.cont.d + '+' : '') };   // 同じ日なら、最後に開いた科目を先に
+    }).filter(x => x.n);
+    return c.length ? c.reduce((a, b) => b.d > a.d ? b : a).n : null;
+  }
   const credits = (p, l) => l.subjects.reduce((a, sj) => [a[0] + ((isUni(p) ? ['T', 'C'].includes(sjState(p, sj)) : subjectDone(p, sj)) ? sj.credits : 0), a[1] + sj.credits], [0, 0]);
   const LOGO = `<img class="logo seal" src="seal.svg" alt="" width="40" height="40">`, SEAL = `<img class="logo seal" src="seal.svg" alt="" width="40" height="40">`;   // 正式な書類（合格通知など）は円の印
   // 学位の進み（分野ごと）
@@ -3745,12 +3760,12 @@
      年度と学期を選ぶと、その学期の科目と成績だけ。下にその学期の単位と GPA。年度はアメリカ式（秋に始まる：2026年度＝2026年秋〜2027年夏） */
   const ayOf = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 9 ? y : y - 1; };
   function transcript(pick) {
-    view = 'home'; focus(false); setHash('transcript');
+    view = 'home'; focus(false); paintHead(); setHash('transcript');
     const p = pack(), r = regOf(p);
     edSync(p);
     const T = Object.keys(r.terms).sort((a, b) => a - b).map(k => { const d = (r.dates || {})[k]; return { k, ay: d ? ayOf(d.s) : null, name: d ? termSpan(d.s).n : tlName(p, k === '0' ? '0' : r.tl[k] || 'S' + k) }; });
     if (!T.length) {
-      app.innerHTML = `<section class="home transcript gr2"><p class="can">${t('まだ成績はありません。科目を選んで学び始めると、ここに学期ごとの成績が出ます。')}</p></section>`;
+      app.innerHTML = `<section class="home transcript gr2">${recNav('transcript')}<p class="can">${t('まだ成績はありません。科目を選んで学び始めると、ここに学期ごとの成績が出ます。')}</p></section>`;
       return;
     }
     const cur = T.find(x => x.k === String(pick)) || T.find(x => +x.k === r.term) || T[T.length - 1];
@@ -3766,6 +3781,7 @@
     const gr = z => z.st === 'T' ? 'T' + (tSc(z.x.sj) ? `<small class="tsc">${esc(tSc(z.x.sj))}</small>` : '') : z.st === 'IP' ? t('期末のあと') : z.st === 'F' ? (integ(p).xf[z.x.sj.id] ? 'XF' : 'F') : z.st === 'I' ? 'I' : z.L ? z.L[1] + (z.rep ? ' R' : '') : '—';
     app.innerHTML = `
       <section class="home transcript gr2">
+        ${recNav('transcript')}
         <div class="trmenu" role="group" aria-label="${esc(t('成績のメニュー'))}"><button class="back" id="trImp">⬆ ${t('成績を読み込む')}</button><button class="back" id="trPrint">🖨 ${t('成績証明書を印刷')}</button><button class="back" id="trSelf">🧭 ${t('自己分析')}</button></div>
         <div class="trsel">
           <label><span>${t('年度')}</span><select id="trAy">${ays.map(a => `<option value="${a == null ? '' : a}"${a === cur.ay ? ' selected' : ''}>${ayName(a)}</option>`).join('')}</select></label>
@@ -3896,11 +3912,12 @@
     window.scrollTo(0, 0);
   }
   function statusPage() {
-    view = 'home'; focus(false); setHash('status');
+    view = 'home'; focus(false); paintHead(); setHash('status');
     const p = pack(), x = enrollInfo(p), r = x.r, e = earned(p), yr = Math.min(4, Math.ceil(curSem(p) / 2));
     const fact = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
     app.innerHTML = `
       <section class="home transcript gr2 status">
+        ${recNav('status')}
         <p class="stnow st-${x.st}"><span class="small">${t('いまの学籍')}</span><b>${t(ST_NAME[x.st])}</b>${x.st === 'rest' ? `<span class="small">${t('{0}学期 科目を登録していません。あと {1}学期で除籍になります。科目を選べば、すぐ在学にもどります。', x.lapse, 4 - x.lapse)}</span>` : x.st === 'out' ? `<span class="small">${t('4学期続けて科目を登録しなかったので除籍になりました。再入学はいつでもでき、取った単位はすべて残ります。')}</span>` : x.st === 'quit' ? `<span class="small">${t('退学を届け出ました。取った単位と成績はすべて残ります。再入学はいつでもでき、試験はありません。')}</span>` : x.st === 'leave' ? `<span class="small">${t('{0} まで休学中です。休学のあいだは、除籍までの数は進みません。いつでも復学できます。', dLong(x.leave.until))}</span>` : ''}</p>
         ${['out', 'quit'].includes(x.st) ? `<p><button class="go" id="reAdmit">${t('再入学する')}</button></p>` : x.st === 'leave' ? `<p><button class="go" id="goBack">${t('復学する')}</button></p>` : ''}
         <dl class="nums stfacts">${fact(t('学籍番号'), esc(r.student ? r.student.id : t('署名のあとに出ます')))}${(() => { const f = feeOf(p); return f.rows.length ? `<div class="stfee"><dt>${t('学費')}</dt><dd><button class="stmjb" id="toFee">${f.due ? t('確定する（{0}）', usd(f.pay)) : t('確定済み（{0}）', usd(f.paid.pay))} ›</button></dd></div>` : ''; })()}${p.id === UNI ? `<div class="stmj"><dt>${t('専攻')}</dt><dd><button class="stmjb" id="toPlan">${esc(majorNow(p))}${planOf(p).major || planOf(p).minor ? `<span class="small">${[planOf(p).major && t('主専攻') + '：' + t(fldName(planOf(p).major)), planOf(p).major2 && t('第二専攻') + '：' + t(fldName(planOf(p).major2)), planOf(p).minor && t('副専攻') + '：' + t(fldName(planOf(p).minor)) + (planOf(p).minor2 ? '・' + t(fldName(planOf(p).minor2)) : '')].filter(Boolean).join(' · ')}</span>` : `<span class="small">${t('専攻を届け出る')}</span>`} ›</button></dd></div>` : fact(t('学科'), esc(nm(p, 'dept')))}${fact(t('学年'), x.st === 'grad' ? t('卒業') : t('{0}年', yr))}${fact(t('入学'), esc(x.start ? dLong(x.start) : '—'))}${fact(t('入学の形'), esc(x.entName))}${e.G ? `<div class="stxs"><dt>${t('編入の認定単位')}</dt><dd>${e.G}<span class="small">${prevSchool(p) ? esc(prevSchool(p)) + ' · ' : ''}<button class="link" id="stSc">${prevSchool(p) ? t('直す') : t('前の大学の名前を書く')}</button></span></dd></div>` : ''}</dl>
@@ -4012,7 +4029,7 @@
           <button class="go big" id="plSave" disabled>${t('届け出る')}</button>
           <p class="small" id="plMsg" aria-live="polite"></p>
         </div>
-        <p><button class="link" id="plGrad">${t('卒業タブで修得状況を見る')} ›</button></p>
+        <p><button class="link" id="plGrad">${t('卒業で修得状況を見る')} ›</button></p>
       </section>`;
     const $$ = x => document.getElementById(x);
     let pat = patOf(pl);
@@ -4190,7 +4207,7 @@
   /* 卒業まで（2026-12-06 ひびき「卒業ページを追加する。卒業するために必要な単位とかがみれる」）：#grad。成績の上と、マイページの学籍から入る。
      （2026-12-06 夕、総単位＋専攻・教養・副専攻だけに）学位ごとに：あと何単位か・区分ごとの単位（取った / 必要）・コア科目（✓／まだ／準備中）・登録して終えた学期。数は earned・coreOf・termsDone と同じ（卒業の判定 degreeMet と同じもの） */
   function gradPage() {
-    view = 'home'; focus(false); setHash('grad');
+    view = 'home'; focus(false); paintHead(); setHash('grad');
     const p = pack(), r = regOf(p), e = earned(p);
     const one = d => {
       const got = r.deg && r.deg[d.id], left = Math.max(0, d.total - e.total, resNeed(d) - ownCr(e));
@@ -4208,6 +4225,7 @@
     };
     app.innerHTML = `
       <section class="home transcript gr2 grad">
+        ${recNav('grad')}
         ${one(p.degrees[p.degrees.length - 1])}
         <p><button class="addcrs" id="toSim">🧮 ${t('卒業要件のシミュレーション')}</button></p>
         <p class="small">${t('専攻の組み合わせ（二重専攻・副専攻）や学部を変えたときに、必要な単位がどう変わるかを確認できます。')}</p>
@@ -4631,6 +4649,12 @@
      思い出す練習と間をあけた復習は、学び方の中でいちばん効果が確かめられている（Dunlosky ほか 2013 の10の学び方で「効果が高い」はこの2つだけ）。
      復習は今までどおり別のページ（#review）。科目の棚の上に、復習があるときだけ1行の入口を出す（ないときは何も出さない）。
      夜（23時〜4時）は、新しい講より眠ることをすすめる1行を同じ場所に（眠りが記憶を整理する：Diekelmann & Born 2010）。マイページの「夜は寝ることをすすめる」でオフ */
+  // マイ学習のいちばん上：次にすることを1つだけ（2026-12-23）。まちがい直しが残っている講は、残りの問いから
+  function contCard(p) {
+    const u = contUnit(p); if (!u) return '';
+    const x = (S.units[p.id + '|' + u.id] || 0) === 1 ? fixOf(u) : null;
+    return `<button class="contc" data-tu="${esc(u.id)}"><span class="cct"><span class="small">${t('つづきから')} · ${esc(unitWhere(u))}</span><b>${esc(nm(u))}</b></span><span class="ccgo">${x ? '↻ ' + t('あと {0} 問', x.ks.length) : '▶ ' + t('はじめる')}</span></button>`;
+  }
   function revLine(p) {
     const h = new Date().getHours(), night = helpOn('night') && (h >= 23 || h < 4);
     const n = (v => v.ks.length - Math.min(v.i, v.ks.length))(trvInit(p)) || Math.min(reviewList().length, ROUND);
@@ -4820,7 +4844,7 @@
             const w = k + 1, lo = planTo(us.length, w - 1), hi = planTo(us.length, w), last = tw && w === tw.n;
             const f = done ? 1 : last ? 0 : hi > lo ? Math.max(0, Math.min(1, (got - lo) / (hi - lo))) : got >= hi ? 1 : 0;
             return `<i class="${tw && w === tw.w && !done ? 'now' : ''} ${tw && w <= tw.w && f < 1 && !done ? 'due' : ''} ${last ? 'fx' : ''}" style="--f:${Math.round(f * 100)}%"></i>`; }).join('')}</span>`;
-      return `<li class="srow f-${fieldOf(x.code)}${done ? ' done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}" title="${esc(x.code)}"><span class="sname"><b>${esc(nm(x.sj))}</b>${tag ? `<span class="stag">${esc(tag)}</span>` : ''}</span></button>${btn}</div>
+      return `<li class="srow f-${fieldOf(x.code)}${done ? ' done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}" title="${esc(x.code)}"><span class="sname"><b>${esc(nm(x.sj))}</b>${done || !us.length ? '' : `<span class="scnt">${got} / ${us.length}</span>`}${tag ? `<span class="stag">${esc(tag)}</span>` : ''}</span></button>${btn}</div>
         ${bar}</li>`;
     }).join('');
     const must = needReg ? ['reg', t('科目選択'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
@@ -4831,12 +4855,12 @@
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b></p></div>` : ''}
         ${must ? `<button class="nextc" id="go"><span class="k">${t('次にやること')}</span><span class="nt">▶ ${esc(must[1])}</span><span class="small">${esc(must[2])}</span></button>` : ''}
         ${reg && shelf ? goalLine(gl, gTot, gGot, gTgt, wLeft, termName(p)) : ''}
+        ${shelf && !must ? contCard(p) : ''}
         ${shelf ? revLine(p) : ''}
-        ${shelf ? `<h2 class="group">${t('今学期の科目')}</h2><ul class="shelf">${shelf}</ul>` : ''}
+        ${shelf ? `<div class="shelfh"><h2 class="group">${t('今学期の科目')}</h2><button class="addl" id="toReg2">＋ ${t('追加・変更')}</button></div><ul class="shelf">${shelf}</ul>` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
-        <button class="addcrs" id="toReg2">＋ ${t('科目を追加・変更')}</button>
-        ${p.id === UNI || window.TW_DASH ? `<nav class="dlinks" aria-label="${t('学習のメニュー')}">${p.id === UNI ? `<a href="${urlOf('tree')}">🌳 ${t('教養学ツリー')}</a>` : ''}${window.TW_DASH ? `<a href="${urlOf('dash')}">📊 ${t('ダッシュボード')}</a><a href="${urlOf('know')}">📚 ${t('ライブラリ')}</a>${window.TW_LAB ? `<a href="${urlOf('lab')}">🧪 ${t('研究・実践')}</a>` : ''}<a href="${BASE}music/">🎵 ${t('ミュージック')}</a>` : ''}</nav>` : ''}
-      </section>`;   // 2026-12-16 総レビュー：大学の学生には入口がなかった
+        ${shelf ? '' : `<button class="addcrs" id="toReg2">＋ ${t('科目を追加・変更')}</button>`}
+      </section>`;   // 教養学ツリー・ダッシュボード・ライブラリなどへの丸いボタンは、下のメニューの「ライブラリ」「記録」へ移した（2026-12-23）
     delete S.liveNote;   // 一度見せたら消す
     // 今日のタブは科目だけ（2026-12-05 ひびき「学習ページで科目以外は削除していいのでは？」）：次の授業・今日の復習・科目。今週・目標・単位は成績のタブ（progHtml）へ
     const $ = id => document.getElementById(id);
@@ -5265,38 +5289,41 @@
   /* 学習ダッシュボード（2026-12-13 生涯学習基盤の計画 08・09・11〜15）：中身は js/dash.js（新しい機能は別のファイルに。計画 02）。
      ここは画面の枠と、dash.js に渡す小さな窓口（twApi）だけ */
   const dlText = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: (type || 'text/plain') + ';charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
-  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home, passage: u => passageHtml(u, true), download: dlText, exportJson: exportRec, items: () => itemsOf(pack()), itemR, jaC, shuffle, isUni, makeQ, readQ, unitById, jaU, dLong, focus, app });
+  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit: contUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home, passage: u => passageHtml(u, true), download: dlText, exportJson: exportRec, items: () => itemsOf(pack()), itemR, jaC, shuffle, isUni, makeQ, readQ, unitById, jaU, dLong, focus, app });
   // ライブラリ（2026-12-13 計画 16〜20）：中身は js/know.js。#know/find（横断検索）・dict（知識図鑑）・map（つながり）・note（ノート）
   // 研究・実践（2026-12-13 計画 25〜32）：中身は js/lab.js。#lab/sim・rs・refs・pr・pf・out
   function labPage(tab, arg) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('lab/' + tab);
     const A = twApi();
-    app.innerHTML = `<section class="home transcript gr2 lab"><div class="where"><button class="back" id="lbBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('研究・実践')}</b></div>${twNav('lab')}${window.TW_LAB ? window.TW_LAB.html(A, tab, arg) : ''}</section>`;
-    document.getElementById('lbBack').onclick = home; if (window.TW_LAB) window.TW_LAB.bind(A, labPage, tab, arg);
+    app.innerHTML = `<section class="home transcript gr2 lab"><div class="where"><button class="back" id="lbBack">← <span class="ql">${t('ライブラリ')}</span></button><b class="tt">${t('研究・実践')}</b></div>${window.TW_LAB ? window.TW_LAB.html(A, tab, arg) : ''}</section>`;
+    document.getElementById('lbBack').onclick = () => knowPage('find'); if (window.TW_LAB) window.TW_LAB.bind(A, labPage, tab, arg);
     paintTabs(); window.scrollTo(0, 0);
   }
   // ミュージック（2026-12-22）：声でクラシックを歌う練習スタジオ。中身は js/music.js。#music/sing・vocal・pitch・log
   function musicPage(tab) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('music/' + tab);
     const A = twApi();
-    app.innerHTML = `<section class="home transcript gr2 music"><div class="where"><button class="back" id="muBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('ミュージック')}</b></div>${twNav('music')}${window.TW_MUSIC ? window.TW_MUSIC.html(A, tab) : ''}</section>`;
-    document.getElementById('muBack').onclick = home; if (window.TW_MUSIC) window.TW_MUSIC.bind(A, musicPage, tab);
+    app.innerHTML = `<section class="home transcript gr2 music"><div class="where"><button class="back" id="muBack">← <span class="ql">${t('ライブラリ')}</span></button><b class="tt">${t('ミュージック')}</b></div>${window.TW_MUSIC ? window.TW_MUSIC.html(A, tab) : ''}</section>`;
+    document.getElementById('muBack').onclick = () => knowPage('find'); if (window.TW_MUSIC) window.TW_MUSIC.bind(A, musicPage, tab);
     paintTabs(); window.scrollTo(0, 0);
   }
   function knowPage(tab, q) {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('know/' + tab);
     const A = twApi();
-    app.innerHTML = `<section class="home transcript gr2 know"><div class="where"><button class="back" id="kwBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('ライブラリ')}</b></div>${twNav('know/' + tab)}${window.TW_KNOW ? window.TW_KNOW.html(A, tab, q) : ''}</section>`;
-    document.getElementById('kwBack').onclick = home; if (window.TW_KNOW) window.TW_KNOW.bind(A, knowPage, tab, q);
+    app.innerHTML = `<section class="home transcript gr2 know">${libNav('know/' + tab)}${window.TW_KNOW ? window.TW_KNOW.html(A, tab, q) : ''}</section>`;
+    if (window.TW_KNOW) window.TW_KNOW.bind(A, knowPage, tab, q);
     paintTabs(); if (!q) window.scrollTo(0, 0);
   }
   // 計画 24：学習の主な場所へ1回で（つづき・復習・ダッシュボード・ライブラリ・検索）。ダッシュボードとライブラリの上に
-  const twNav = cur => `<nav class="twnav" aria-label="${t('学習のメニュー')}">${[['home', '🏠 ' + t('マイ学習')], ['review', '🔁 ' + t('復習')], ['dash', '📊 ' + t('ダッシュボード')], ['know/find', '🔎 ' + t('検索')], ['know/dict', '📗 ' + t('知識図鑑')], ['know/note', '📝 ' + t('ノート')], ['lab', '🧪 ' + t('研究・実践')]].map(([h, l]) => `<a class="fchip${h === cur ? ' on' : ''}" href="${urlOf(h)}"${h === cur ? ' aria-current="page"' : ''}>${l}</a>`).join('')}<a class="fchip${cur === 'music' ? ' on' : ''}" href="${BASE}music/">🎵 ${t('ミュージック')}</a></nav>`;
+  // 「記録」の4つと「ライブラリ」の中の行き先。どちらも上に1組だけ出す（前の twNav は8つの横すべりで、スマホでは3つしか見えなかった）
+  const subNav = (label, list, cur) => `<nav class="subnav" aria-label="${label}">${list.map(([h, l, href]) => `<a href="${href || urlOf(h)}"${h === cur ? ' class="on" aria-current="page"' : ''}${/^know\//.test(h) ? ` data-ktab="${h.slice(5)}"` : ''}>${l}</a>`).join('')}</nav>`;
+  const recNav = cur => isUni(pack()) ? subNav(t('記録'), [['dash', t('学習')], ['transcript', grName()], ['status', t('学籍')], ['grad', t('卒業')]], cur) : '';
+  const libNav = cur => subNav(t('ライブラリ'), [['know/find', t('検索')], ['know/dict', t('知識図鑑')], ['know/map', t('つながり')], ['know/note', t('ノート')]].concat(pack().id === UNI ? [['tree', t('教養学ツリー')]] : [], window.TW_LAB ? [['lab', t('研究・実践')]] : [], [['music', t('ミュージック'), BASE + 'music/']]), cur);
   function dashPage() {
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('dash');
     const A = twApi();
-    app.innerHTML = `<section class="home transcript gr2 dash"><div class="where"><button class="back" id="dsBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">${t('学習ダッシュボード')}</b></div>${twNav('dash')}${window.TW_DASH ? window.TW_DASH.html(A) : ''}</section>`;
-    document.getElementById('dsBack').onclick = home; if (window.TW_DASH) window.TW_DASH.bind(A, dashPage);
+    app.innerHTML = `<section class="home transcript gr2 dash">${recNav('dash')}${window.TW_DASH ? window.TW_DASH.html(A) : ''}</section>`;
+    if (window.TW_DASH) window.TW_DASH.bind(A, dashPage);
     paintTabs(); window.scrollTo(0, 0);
   }
   function home() {
@@ -5701,8 +5728,8 @@
   function treePage(pick, done) {
     view = 'home'; focus(false); setHash('tree');
     const y = pick ? window.scrollY : 0;
-    app.innerHTML = `<section class="home transcript grad latreep"><div class="where"><button class="back" id="trBack">← <span class="ql">${t('マイ学習')}</span></button><b class="tt">教養学ツリー</b></div>${laTreeHtml(true)}<div class="trtake" id="trTake" role="region" aria-label="科目をとる" hidden></div></section>`;
-    document.getElementById('trBack').onclick = () => home();
+    app.innerHTML = `<section class="home transcript grad latreep"><div class="where"><button class="back" id="trBack">← <span class="ql">${t('ライブラリ')}</span></button><b class="tt">${t('教養学ツリー')}</b></div>${laTreeHtml(true)}<div class="trtake" id="trTake" role="region" aria-label="科目をとる" hidden></div></section>`;
+    document.getElementById('trBack').onclick = () => knowPage('find');
     // 木の科目をおすと、シラバスへ行くかわりに下に札を出す（札からシラバスへも行ける）
     app.querySelectorAll('.lt-svg a, .latree-list a.kc, .kwhere a').forEach(a => a.addEventListener('click', e => {
       const m = /syllabus\/([^/?#]+)/.exec(a.getAttribute('href') || ''); if (!m) return; e.preventDefault(); treeTake(decodeURIComponent(m[1]));
@@ -6185,17 +6212,17 @@
         <h2 class="group">関係するページ</h2><p><a href="${urlOf('students/courses/calendar')}">学年暦</a> · <a href="${urlOf('students/status/requirements')}">卒業要件</a> · <a href="catalog/">科目カタログ</a></p>`,
         grades: `<h2 class="group">成績のつけ方</h2><p>期末試験は学習目標ごとに出題し、点で成績をつけます。80 点から合格です。</p>
         <table class="tr grades"><tr class="gch"><th>成績</th><td>点</td><td>GPA の点</td></tr>${LETTERS.map((L, i) => `<tr><th>${L[1]}</th><td>${L[0]}〜${i ? LETTERS[i - 1][0] - 1 : 100}</td><td>${L[2].toFixed(1)}</td></tr>`).join('')}<tr><th>F</th><td>〜79</td><td>0.0（単位なし）</td></tr></table>
-        <h2 class="group">GPA</h2><ul class="strl"><li>GPA は、成績の点を単位数で重みをつけて平均したものです。認定（T）の単位は GPA に入りません。</li><li>成績は期末試験のあとに出ます。成績タブで、年度と学期を選んで見られます。</li></ul>
+        <h2 class="group">GPA</h2><ul class="strl"><li>GPA は、成績の点を単位数で重みをつけて平均したものです。認定（T）の単位は GPA に入りません。</li><li>成績は期末試験のあとに出ます。「記録」の成績で、年度と学期を選んで見られます。</li></ul>
         <h2 class="group">再試験と取り直し</h2><ul class="strl"><li>期末試験は ${FIN_TRIES} 回まで受けられます。</li><li>F の科目は、${RETAKES} 回まで取り直せます。F が少しあっても、ほかの科目で単位がそろえば卒業できます（コア科目は合格が必要）。</li><li>クイズは、まちがえた問いだけを、できるまでくり返します。点は成績に入りません。</li></ul>`,
         credit: `<h2 class="group">編入の認定</h2><ul class="strl"><li>2年編入は30単位、3年編入は60単位を、入学のときに認定します。4年編入はありません。</li></ul>
-        <h2 class="group">ほかの大学の成績の読み込み</h2><ul class="strl"><li>成績タブのメニュー「成績を読み込む」から、正直さの約束に署名して、科目・成績・単位と証明書のファイルを入れます。その場で認定（T）します。</li><li>現来に同じ科目がないときも認定し、総単位に数えます（教養・専攻には入りません）。ファイルはこの端末にだけ置き、送りません。</li><li>まちがえたら、いつでも「直す」か「取り消す」でなおせます。</li></ul>
+        <h2 class="group">ほかの大学の成績の読み込み</h2><ul class="strl"><li>「記録」の成績のメニュー「成績を読み込む」から、正直さの約束に署名して、科目・成績・単位と証明書のファイルを入れます。その場で認定（T）します。</li><li>現来に同じ科目がないときも認定し、総単位に数えます（教養・専攻には入りません）。ファイルはこの端末にだけ置き、送りません。</li><li>まちがえたら、いつでも「直す」か「取り消す」でなおせます。</li></ul>
         <h2 class="group">試験で単位</h2><ul class="strl"><li>授業を受けずに期末と同じ試験を受け、80 点で単位（T）にできます。1科目1回、ぜんぶで ${CBE_MAX} 単位までです。</li></ul>
         <h2 class="group">認定の上限</h2><ul class="strl"><li>学位の単位のうち最低30単位と、それぞれの専攻・副専攻の半分以上は、現来書院で修得します。くわしくは<a href="${urlOf('students/status/requirements')}">卒業要件</a>へ。</li></ul>`,
         basics: statusSections(['enter', 'stay'], false), leave: statusSections(['leave']), quit: statusSections(['quit', 'out']), disc: statusSections(['disc'], false),
         requirements: `<ul class="strl">${STATUS_ITEMS.filter(x => x[0] === 'grad').map(([, t0, x]) => `<li><b>${t0}</b>：${x}</li>`).join('')}</ul>` + gradRulesHtml(),   // 卒業要件は 学籍 の下（2026-12-06 ひびき「学籍に卒業要件をいれたい」）。古い academics/requirements/ は転送
         calendar: `${mine && (regOf(mine).dates || {})[regOf(mine).term] && (regOf(mine).terms[regOf(mine).term] || []).length ? `<p><button class="go ghost" data-ics="1">📅 今学期をカレンダーに入れる</button></p><p class="small">学期の初日と最終日（学ぶ曜日と時間を決めた人は、毎週の予定も）を、スマホやパソコンのカレンダーに入れるファイルです。</p>` : ''}<table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
         <p class="small">年4回（クォーター制）。学期のあいだは休みです。学期は申請した日の学期1つ（秋学期など）。その学期に終わらない科目は、自動で次の学期の終わりまで1回延長されます（学期の終わりに申請しても、期間を気にせず学べるように）。</p>`,
-        certificates: `<ul class="strl"><li><b>成績証明書</b>：成績タブのメニュー「印刷」から。PDF にも保存できます。</li><li><b>卒業証明書</b>：卒業すると、卒業タブに印刷のボタンが出ます。</li><li>証明書には、現来書院がまだ公的な認定を受けていないことを書いています。単位・成績・学位は、現来書院の正直な学びの記録です。</li></ul>`,
+        certificates: `<ul class="strl"><li><b>成績証明書</b>：「記録」の成績のメニュー「印刷」から。PDF にも保存できます。</li><li><b>卒業証明書</b>：卒業すると、「記録」の卒業に印刷のボタンが出ます。</li><li>証明書には、現来書院がまだ公的な認定を受けていないことを書いています。単位・成績・学位は、現来書院の正直な学びの記録です。</li></ul>`,
         learning: `<h2 class="group">時間の使い方</h2><ul class="strl"><li>マイページの「わたしの週」で、学ぶ曜日を決めておくと続けやすくなります。授業は週ごとに分かれていて、遅れても受けられます。</li><li>長く1回より、短く何回も。1回20〜30分で区切ると、覚えたことが残りやすくなります。</li></ul>
         <h2 class="group">覚えて、思い出す</h2><ul class="strl"><li>読み返すより、思い出すほうが記憶に残ります（テスト効果）。講のおわりのクイズと「今日の復習」を使ってください。</li><li>まちがえた問題は、数日あけてもう一度。間をあけるほど長く残ります。</li></ul>
         <h2 class="group">期末試験の準備</h2><ul class="strl"><li>期末は学習目標ごとに出ます。シラバスの目標を1つずつ「自分の言葉で説明できるか」で確かめます。</li><li>練習テストで80点に届いてから受けると安心です。</li></ul>
@@ -6210,7 +6237,7 @@
         <dt>学位は公的に認められますか？</dt><dd>まだです。現来書院は公的な認定（アクレディテーション）を受けていません。単位・成績・学位は、現来書院の正直な学びの記録です。</dd>
         <dt>1週間にどのくらい学びますか？</dt><dd>決まった時間はありません。かけた時間より、学習目標に届くかを大切にしています。授業は週ごとに分かれていて、遅れても受けられます。</dd>
         <dt>途中でやめても大丈夫ですか？</dt><dd>大丈夫です。休学も退学もでき、いつでも再入学できます。取った単位は残ります。</dd>
-        <dt>専攻はいつ決めますか？</dt><dd>入学したらだれでも自由専攻です。決めたくなったら、学籍タブから届け出ます。くわしくは<a href="${urlOf('students/status/requirements')}">卒業要件</a>へ。</dd>
+        <dt>専攻はいつ決めますか？</dt><dd>入学したらだれでも自由専攻です。決めたくなったら、「記録」の学籍から届け出ます。くわしくは<a href="${urlOf('students/status/requirements')}">卒業要件</a>へ。</dd>
         <dt>スマホだけで学べますか？</dt><dd>学べます。PC でも同じです。ホーム画面に追加すると、アプリのように開けます。</dd></dl>`,
         help: `<ul class="strl"><li><b>つかれたとき</b>：マイページの「休けいと学び方の工夫」で、休けいの取り方と学び方を選べます。</li><li><b>学びがとまったとき</b>：科目を外しても点は消えません。休学もできます。何度でも戻ってこられます。</li></ul><p><a href="${urlOf('mypage')}">マイページへ</a></p>`,
         tools: `<div class="ucols3"><div><b>今日の復習</b><p>まちがえた問題と、忘れかけたことを短く。</p></div><div><b>物語</b><p>どの授業も実話から始まる物語。続きが気になる1行で、次の授業へ。</p></div><div><b>適性ラボ</b><p>答え方から、自分に合う学び方と分野を見つける。</p></div></div>`,
@@ -6670,7 +6697,7 @@
         <span class="small">${u ? t('ログイン中') + ' · ' + cloudLine(ls.state) : t('ログインしていません') + ' · ' + t('記録はこの端末だけ')}</span></div></div>
       ${!u ? `<div class="umlogin">${mi('login', '🔑', t('ログイン・登録'))}</div>` : ''}
       <div class="umg">${uni && r.term ? mi('home', '🏠', t('マイ学習')) : ''}${mi('mypage', '👤', t('マイページ'))}${uni && r.term ? mi('transcript', '📄', grName()) : ''}</div>
-      ${uni && r.term && window.TW_DASH ? `<div class="umg">${mi('dash', '📊', t('ダッシュボード'))}${window.TW_KNOW ? mi('know', '📚', t('ライブラリ')) : ''}${window.TW_LAB ? mi('lab', '🧪', t('研究・実践')) : ''}${window.TW_MUSIC ? mi('music', '🎵', t('ミュージック')) : ''}</div>` : ''}
+      ${uni && r.term && window.TW_DASH ? `<div class="umg">${mi('dash', '📊', t('記録'))}${window.TW_KNOW ? mi('know', '📚', t('ライブラリ')) : ''}${window.TW_LAB ? mi('lab', '🧪', t('研究・実践')) : ''}${window.TW_MUSIC ? mi('music', '🎵', t('ミュージック')) : ''}</div>` : ''}
       ${rv || trvN || (inLearn && hasRand(p)) ? `<div class="umg">${rv || trvN ? mi('review', '🔁', t('今日の復習'), `<span class="mb">${trvN || rv}</span>`) : ''}${inLearn && hasRand(p) ? mi('random', '🎲', t('ランダム勉強')) : ''}</div>` : ''}
       <div class="umg"><p class="umt">${t('設定')}</p>
         <button class="mi" role="menuitemcheckbox" aria-checked="${S.sound ? 'true' : 'false'}" data-um="sound"><span class="mic" aria-hidden="true">${S.sound ? '🔔' : '🔕'}</span><span class="ml">${t('効果音')}</span><span class="sw ${S.sound ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
@@ -6719,7 +6746,7 @@
   function pageName(short) {
     if (R) { const w = R.unit ? unitWhere(R.unit) : ''; return short && w ? w : modeName() + (w ? ' · ' + w : ''); }   // 上の帯は科目名＋第N講だけ、タブ名は「授業 · 科目名 第N講」
     const [k, a] = curHash().split('/'), p = pack(), x = p && a && isUni(p) ? infoOf(p, a) : null;
-    const M = { home: 'マイ学習', review: '今日の復習', map: '知識マップ', register: '科目選択', transcript: '成績', grad: '卒業', status: '学籍', mypage: 'マイページ', 'entrance-report': '編入試験の結果', aptitude: '適性ラボ', music: 'ミュージック' };
+    const M = { home: 'マイ学習', review: '今日の復習', map: '知識マップ', register: '科目選択', transcript: '成績', grad: '卒業', status: '学籍', dash: '学習の記録', know: 'ライブラリ', lab: '研究・実践', tree: '教養学ツリー', mypage: 'マイページ', 'entrance-report': '編入試験の結果', aptitude: '適性ラボ', music: 'ミュージック' };
     if (M[k] && PAGE === 'learn') return k === 'transcript' ? grName() : t(M[k]);
     if (k === 'syllabus') return t('シラバス') + (x ? ' · ' + nm(x.sj) : '');   // 上の帯に科目コードは出さない（2026-12-12 ひびき）
     if (k === 'course') return x ? (short ? nm(x.sj) : x.code + ' ' + nm(x.sj)) : t('科目のページ');

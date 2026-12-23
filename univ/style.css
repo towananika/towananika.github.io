@@ -2856,10 +2856,6 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .shelf-home .shelf .srow .wblk i.now { box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--sea); }
 .shelf-home .addcrs { min-height: 48px; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 1.5px var(--sea); color: var(--sea); font-size: 16px; }
 .shelf-home .addcrs:hover { background: var(--tint); }
-.shelf-home .dlinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
-.shelf-home .dlinks a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px; background: var(--tint); color: var(--sea); font-size: 14px; font-weight: 600; text-decoration: none; }
-.shelf-home .dlinks a:hover { text-decoration: underline; }
-.shelf-home .dlinks a:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
 @media (prefers-color-scheme: dark) {
   .shelf-home .shelf { box-shadow: 0 0 0 1px #3A4760; }
   .shelf-home .shelf .srow { border-top-color: #2E3848; }
@@ -2867,9 +2863,6 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 }
 /* 学習ページの中の、組の名前（class）がないリンク：ブラウザの青（#0000EE）ではなく紺に。ほかの決まりがあればそちらが勝つ（:where で強さ0） */
 :where(body.tabbed #app a:not([class])) { color: var(--sea); }
-/* 学習のメニュー（ダッシュボード・ライブラリ・研究・実践の上の丸いボタン）：ブラウザの青をやめて紺。スマホで1行に横すべりにする形は js/ux.js の .twnav（3行に折り返して画面の上をうめていた） */
-.twnav .fchip { flex: none; color: var(--sea); text-decoration: none; }
-.twnav .fchip.on { background: var(--sea); border-color: var(--sea); color: var(--on-accent); }
 /* ダッシュボードの「つづきから」：2行になっても形がくずれないよう、丸ではなく角を丸めた四角に */
 #dsGo { width: 100%; border-radius: 14px; text-align: left; line-height: 1.5; padding: 12px 16px; }
 /* マイ学習の「期末 ›」（2026-12-21 ひびき「期末は、科目詳細ページでやるようにしよ。」）：期末は科目のページで受けるので、ここは科目のページへ行くだけの枠のボタン。
@@ -3017,3 +3010,45 @@ button.testb.final:not(:disabled):not(.done):hover { filter: brightness(1.08); }
 .course .crmsg { margin-top: 8px; }
 .course .go.big { height: auto; padding: 10px 16px; line-height: 1.45; }
 .course > .inote.kpre { margin-top: 14px; }
+
+/* ---- 毎日の学習（2026-12-23 ひびき、カード「毎日の学習から」）：つづきから1つ・下のメニュー・講を読む画面 ---- */
+/* マイ学習：塗りつぶしの青は「つづきから」だけ。科目のボタンは枠だけ */
+.contc { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; margin: 4px 0 8px; padding: 12px 12px 12px 14px; border: 0; border-radius: 14px; background: var(--tint); color: var(--ink); font: inherit; cursor: pointer; }
+.contc .cct { min-width: 0; }
+.contc .small { display: block; margin: 0; font-size: 13.5px; line-height: 1.4; color: var(--muted); }
+.contc b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 18px; line-height: 1.4; }
+.contc .ccgo { flex: none; min-height: 48px; display: inline-flex; align-items: center; padding: 0 16px; border-radius: 12px; background: var(--sea); color: var(--on-accent, #fff); font-size: 16px; font-weight: 700; white-space: nowrap; }
+.contc:hover .ccgo { filter: brightness(1.08); }
+.contc:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
+.shelfh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.addl { flex: none; min-height: 44px; margin: -8px 0; padding: 0 2px; border: 0; background: none; color: var(--sea); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.addl:hover { text-decoration: underline; }
+.addl:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; border-radius: 6px; }
+.srow .scnt { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shelf-home .shelf .srow .sgo:not(.retry) { background: var(--card); color: var(--sea); box-shadow: inset 0 0 0 1.5px var(--line-strong, var(--line)); }
+.shelf-home .shelf .srow .sgo:not(.retry):hover { background: var(--tint); box-shadow: inset 0 0 0 1.5px var(--sea); }
+.shelf-home .revl { min-height: 44px; padding: 8px 14px; margin: 0 0 8px; border: 1px solid var(--line-strong, var(--line)); border-radius: 12px; }
+@media (max-width: 640px) { .shelf-home .revl .small { display: none; } }   /* 6科目が1画面に入る高さに */
+
+/* 記録・ライブラリの中の切りかえ */
+.subnav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.subnav a { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border-radius: 12px; background: var(--tint); color: var(--sea); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.subnav a:hover { text-decoration: underline; }
+.subnav a.on { background: var(--sea); color: var(--on-accent, #fff); }
+.subnav a:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+
+/* 講を読む画面：細い1行（やめる・科目名 第N講・Aa）→ 題名 → 目標 → 本文。上の帯は出さない */
+body:has(.play.reading) > header.top { display: none; }
+.play.reading { padding-bottom: 24px; }
+.reading > .bar { border-bottom: 1px solid var(--line); margin: 0 0 6px; padding: 4px 0; }
+.reading > .bar .quit { border: 0; background: none; color: var(--sea); font-size: 18px; justify-content: center; }
+.reading > .bar .quit.sure { font-size: 14px; color: var(--ng); }
+.reading > .bar .rwh { flex: 1; min-width: 0; text-align: center; font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rdaa { flex: none; min-width: 44px; min-height: 44px; border: 0; border-radius: 12px; background: none; color: var(--sea); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+.rdaa.on { background: var(--tint); }
+.rdaa:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
+.reading > .rt { flex: none; margin: 0; font-size: 23px; line-height: 1.4; }
+.reading > .ugoal { margin: 0 0 6px; }
+.reading > .psg-text { background: none; box-shadow: none; border-radius: 0; padding: 0; }
+.reading > .cta { position: static; padding: 8px 0 4px; background: none; }
+.reading > .gloss { bottom: 16px; }
