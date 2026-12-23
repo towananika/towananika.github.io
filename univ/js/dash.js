@@ -54,19 +54,19 @@
       ${resume}
       <p class="small">${due ? `<button class="back" id="dsRev">🔁 ${t('今日の復習 {0} 問', due)}</button>` : t('今日の復習はありません。')}</p>
       <h2 class="group">${t('今日')}</h2>
-      <table class="tr prof"><tr><th>${t('学習時間')}</th><td>${mins((S.time || {})[d])} ${t('分')}</td></tr><tr><th>${t('合格した講')}</th><td>${passedToday}</td></tr><tr><th>${t('答えた問い')}</th><td>${tod[1]}${tod[1] ? ' · ' + t('正答率') + ' ' + pc(tod[0] / tod[1]) : ''}</td></tr>
+      <table class="tr prof"><tr><th>${t('学習時間')}</th><td>${mins((S.time || {})[d])} ${t('分')}</td></tr><tr><th>${t('できた講')}</th><td>${passedToday}</td></tr><tr><th>${t('答えた問い')}</th><td>${tod[1]}${tod[1] ? ' · ' + t('正答率') + ' ' + pc(tod[0] / tod[1]) : ''}</td></tr>
         <tr><th>${t('修得単位')}</th><td>${ea.total}${ea.gpa != null ? ' · GPA ' + ea.gpa.toFixed(2) : ''}</td></tr></table>
       <h2 class="group">${t('履修')}</h2>
       ${rows.length ? `<table class="tr prof dscrs"><tr><th></th><th>${t('講')}</th><th>${t('理解度')}</th></tr>${rows.map(x => `<tr><th><a href="#" data-crs="${esc(x.id)}">${esc(x.x.sj.code || '')} ${esc(A.nm(x.x.sj))}</a><br><span class="small">${t(ST[x.st])}</span></th>
         <td>${x.ok}/${x.n}<br><span class="meter"><i style="width:${pc(x.n ? x.ok / x.n : 0)}"></i></span></td>
         <td class="small">${t('確認')} Lv${x.ck != null ? x.ck.toFixed(1) : '0'}</td></tr>`).join('')}</table>` : `<p class="small">${t('まだ科目がありません。')}</p>`}
-      <p class="small">${t('理解度：確認＝問いの記録から（0 未学習・1 学んだ・2 合格）。自己＝講のあとに自分でつけた段階（1〜5）。Lv3 説明・Lv4 応用・Lv5 発展は、自分の言葉や課題で確かめるので自動ではつけません。')}</p>
+      <p class="small">${t('理解度：確認＝問いの記録から（0 未学習・1 学んだ・2 できた）。自己＝講のあとに自分でつけた段階（1〜5）。Lv3 説明・Lv4 応用・Lv5 発展は、自分の言葉や課題で確かめるので自動ではつけません。')}</p>
       <details class="rules"><summary>${t('履修予定に科目を足す')}</summary>
         <p class="mvrow"><input id="dsWant" list="dsAll" placeholder="${t('科目の番号か名前')}" style="flex:1;min-width:12em"><datalist id="dsAll">${all.map(sj => `<option value="${esc((sj.code || '') + ' ' + A.nm(sj))}">`).join('')}</datalist><button class="back" id="dsWantAdd">${t('足す')}</button></p>
         ${(pl.want || []).length ? `<p class="chipsrow">${pl.want.map(id => { const x = A.infoOf(p, id); return x ? `<button class="fchip on" data-unwant="${esc(id)}">${esc(x.sj.code || '')} ✕</button>` : ''; }).join('')}</p>` : ''}
         <p class="small">${t('予定は見えるようにするだけです。申請（科目選択）と単位の決まりは変わりません。')}</p></details>
       <h2 class="group">${t('計画')}</h2>
-      <table class="tr prof"><tr><th>${t('今週の学習時間')}</th><td>${bar(wkNow.m, pl.wk)} ${t('分')}</td></tr><tr><th>${t('今月の合格した講')}</th><td>${bar(lecMon, pl.m)}</td></tr><tr><th>${t('今年の修得単位')}</th><td>${pl.y ? t('目標 {0} 単位', pl.y) + ' · ' : ''}${t('いまの合計 {0}', ea.total)}</td></tr></table>
+      <table class="tr prof"><tr><th>${t('今週の学習時間')}</th><td>${bar(wkNow.m, pl.wk)} ${t('分')}</td></tr><tr><th>${t('今月できた講')}</th><td>${bar(lecMon, pl.m)}</td></tr><tr><th>${t('今年の修得単位')}</th><td>${pl.y ? t('目標 {0} 単位', pl.y) + ' · ' : ''}${t('いまの合計 {0}', ea.total)}</td></tr></table>
       ${r.plan ? `<p class="small">${t('週の予定')}：${(r.plan.days || []).map(i => '日月火水木金土'[i]).join('・')} · ${esc(r.plan.cue || '')} · ${r.plan.min || ''}${t('分')}</p>` : ''}
       <p class="mvrow"><label class="fld"><span>${t('分/週')}</span><input type="number" min="0" max="3000" id="dsWk" value="${pl.wk || ''}" style="width:6em"></label><label class="fld"><span>${t('講/月')}</span><input type="number" min="0" max="300" id="dsM" value="${pl.m || ''}" style="width:5em"></label><label class="fld"><span>${t('単位/年')}</span><input type="number" min="0" max="60" id="dsY" value="${pl.y || ''}" style="width:5em"></label><button class="back" id="dsGoal">${t('目標を保存')}</button></p>
       <h2 class="group">${t('誤答ノート')}</h2>

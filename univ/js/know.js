@@ -49,7 +49,7 @@
       html.last = r;
     } else if (tab === 'dict') {
       const cs = concepts(A, false).sort((a, b) => b.star - a.star || N(a.w).localeCompare(N(b.w))), K = S.kn || {};
-      body = `<p class="small">${t('合格した講の大事な語（講の「大事な語」と語の説明）が、自動でここにたまります（{0} 語）。名前・定義・関連する科目と語・出典の講・理解度・自分のメモ。', cs.length)}</p>
+      body = `<p class="small">${t('できた講の大事な語（講の「大事な語」と語の説明）が、自動でここにたまります（{0} 語）。名前・定義・関連する科目と語・出典の講・理解度・自分のメモ。', cs.length)}</p>
         <p class="mvrow"><input id="kdQ" type="search" placeholder="${t('しぼりこむ')}" style="flex:1"></p>
         <ul class="kdict" style="list-style:none;padding:0">${cs.map(c => { const lv = c.at.map(x => A.knowU(A.p.id, x.u.id).r).filter(v => v != null), r = lv.length ? lv.reduce((a, b) => a + b, 0) / lv.length : null, rel = [...new Set(c.at.flatMap(x => terms(x.u).map(g => g[0])).filter(w => N(w) !== N(c.w)))].slice(0, 5);
           return `<li class="kd" data-k="${esc(N(c.w + ' ' + c.ja + ' ' + c.def))}"><p><b>${esc(c.w)}</b> ${c.ja ? '· ' + esc(c.ja) : ''} ${'★'.repeat(Math.min(3, c.star))}</p>${c.def ? `<p class="small">${esc(c.def)}</p>` : ''}

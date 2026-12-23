@@ -2897,7 +2897,6 @@ button.testb.final:not(:disabled):not(.done):hover { filter: brightness(1.08); }
 .recs0 { margin: 0 0 12px; }
 
 /* わかり方・まちがい方（2026-12-22、js/miss.js）と「なんとなくだった」 */
-.sheet > .go.gut, .tfb > .go.gut { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 8px; font-weight: 600; }
 .msbar { display: flex; gap: 2px; height: 14px; border-radius: 99px; overflow: hidden; margin: 6px 0; }
 .msbar i.ok, .msleg .ok::before { background: var(--ok); }
 .msbar i.mid, .msleg .mid::before { background: #e0a526; }

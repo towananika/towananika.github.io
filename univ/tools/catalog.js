@@ -88,7 +88,7 @@ async function readSite() {
         ${x.endEd ? `<p class="small">${ymJ(x.endEd)}から新しく登録できません。${x.sub.length ? `要件の代わりの科目：${x.sub.map(id => { const y = all.find(z => z.id === id); return y ? `<a href="#${esc(id)}">${esc(y.code)} ${esc(y.title)}</a>` : esc(id); }).join('・')}。` : ''}受けている学生は、その学期のうちに終えられます。</p>` : ''}
         ${x.goals.length ? `<p class="h">できるようになること</p><ul>${x.goals.map(g => `<li>${esc(g[0])}</li>`).join('')}</ul>` : ''}
         ${x.units.length ? `<p class="h">講（${x.units.length}講・1講 約10分）</p><ol>${x.units.map(u => `<li>${esc(u[0])}</li>`).join('')}</ol>` : ''}
-        <p class="h">成績</p><p>${x.final ? '期末試験だけで決まります（80点で単位）。講ごとの小テストは練習で、まちがえた問いだけを、できるまでもう一度。' : '講ごとの小テストで決まります。'} · ${esc(ymJ(x.ed))}版</p>
+        <p class="h">成績</p><p>${x.final ? '期末試験だけで決まります（80点で単位）。講ごとのクイズは練習で、まちがえた問いだけを、できるまでもう一度。' : '講ごとのクイズで決まります。'} · ${esc(ymJ(x.ed))}版</p>
       </details>`;
   const dept = d => `
     <section class="dept" id="d-${esc(d.code)}">
@@ -135,7 +135,7 @@ async function readSite() {
   <table>
     <tr><th>学位</th><td>学士（120単位）。うち教養30単位。学位の名前は主専攻の学部で決まります</td></tr>
     <tr><th>科目</th><td>1科目3単位（週 約3時間）。14講以上ある科目で単位がとれます。1講は約10分</td></tr>
-    <tr><th>成績</th><td>期末試験だけで決まり、80点で単位（B-）。講の小テストは練習です</td></tr>
+    <tr><th>成績</th><td>期末試験だけで決まり、80点で単位（B-）。講のクイズは練習です</td></tr>
     <tr><th>1学期</th><td>6科目（18単位）まで。学年暦は年4回（秋・冬・春・夏）。学期は申請した期1つで、終わらない科目は次の期の終わりまで自動で1回延長します</td></tr>
     <tr><th>版</th><td>科目の中身は月の区切りでだけ変わります（例：2026年12月版）。目標と合格の基準は変わりません</td></tr>
   </table>

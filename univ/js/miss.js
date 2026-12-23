@@ -1,6 +1,6 @@
 /* まちがい方（2026-12-22 ひびき「回答で、正解不正解を分析して、パターンと傾向がわかるかもしれない。完全に間違った選択肢もあれば、ちょっと微妙なものもあるから」
    「教養学入門で 完全にわかるわからないっていうより、ちょっとなんとなくって感じが多かった」）。成績 → 🧭自己分析に出す。
-   ・わかり方：はっきり正解・なんとなく（「なんとなくだった」を押した正解と、もう一度で正解）・まちがい。S.gt（app.js gtAdd・gutNote）
+   ・わかり方：1回で正解・もう一度で正解・まちがい。S.gt（app.js gtAdd）。「なんとなくだった」ボタンは 2026-12-23 に外した（前に押した分 S.gt.g・S.gs は残し、1回で正解に入れて数を書く）
    ・まちがい方：S.miss の「最初に選んだ答え」の種類（data/mk.js TW_MK、付け方は tools/miss-kinds.js）を数え、
      その時に出ていた選択肢からでたらめに選んだ場合の割合とくらべる（離れた選択肢が多く出ていた問いでは、多く選ばれて当たり前なので）。
      かたよりと言うのは、3問以上で z が 2.4 以上の時だけ（種類が6つあるので、でたらめに答えた人に「かたより」と出るのを約5%におさえる。2026-12-22 に400回ずつ試して決めた）。
@@ -44,18 +44,18 @@
   function html(A) {
     const { S, t, esc } = A, pc = x => Math.round(x * 100) + '%', its = A.items().filter(it => it.kind === 'c' && !it.ord), by = {}; its.forEach(it => { by[it.k] = it; });
     const miss = Object.entries(S.miss || {}).filter(([, v]) => v.u && v.m && v.m !== v.a).map(([k, v]) => ({ k, u: v.u, m: v.m, a: v.a, q: v.q, h: v.h || [v.m], d: v.d, o: optsOf(A, by, k, v) })).filter(x => x.o);
-    const s = sum(miss), g = S.gt || {}, gn = (g.c || 0) + (g.g || 0) + (g.s || 0) + (g.w || 0), va = (g.g || 0) + (g.s || 0), out = [];
+    const s = sum(miss), g = S.gt || {}, gn = (g.c || 0) + (g.g || 0) + (g.s || 0) + (g.w || 0), out = [];
     // 1 わかり方
     out.push(`<h2 class="group">${t('わかり方')}</h2>`);
     if (gn >= 10) {
-      const seg = [['ok', 'はっきり正解', g.c || 0], ['mid', 'なんとなく', va], ['ng', 'まちがい', g.w || 0]];
+      const seg = [['ok', '1回で正解', (g.c || 0) + (g.g || 0)], ['mid', 'もう一度で正解', g.s || 0], ['ng', 'まちがい', g.w || 0]];
       const gu = {}; Object.values(S.gs || {}).forEach(v => { gu[v.u] = (gu[v.u] || 0) + 1; }); Object.values(S.miss || {}).forEach(v => { if (v.t && v.t[0]) gu[v.u] = (gu[v.u] || 0) + 1; });
       const top = Object.entries(gu).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([u, n]) => { const f = A.unitById(u); return f && f.u ? `${esc(A.nm(f.u))}（${t('{0} 問', n)}）` : ''; }).filter(Boolean);
       out.push(`<div class="msbar" role="img" aria-label="${seg.map(x => t(x[1]) + ' ' + pc(x[2] / gn)).join('、')}">${seg.map(x => x[2] ? `<i class="${x[0]}" style="flex:${x[2]}"></i>` : '').join('')}</div>
         <p class="msleg">${seg.map(x => `<span class="${x[0]}">${t(x[1])} <b>${pc(x[2] / gn)}</b></span>`).join('')}</p>
-        <p class="small">${t('答えた {0} 問。「なんとなく」は、正解のあとに「なんとなくだった」を押した {1} 問と、もう一度えらんで正解した {2} 問です。', gn, g.g || 0, g.s || 0)}</p>
-        ${top.length ? `<p class="small">${t('なんとなくが多い講：{0}', top.join('、'))}</p>` : ''}`);
-    } else out.push(`<p class="small">${t('正解しても自信がなかった時は、「つぎへ」の代わりに「なんとなくだった」を押してください。あと {0} 問答えると、はっきり・なんとなく・まちがいの割合が出ます。', 10 - gn)}</p>`);
+        <p class="small">${t('答えた {0} 問から。', gn)}${g.g ? t('1回で正解のうち {0} 問は、前に「なんとなくだった」を押したものです。', g.g) : ''}</p>
+        ${top.length ? `<p class="small">${t('まだあやふやな講：{0}', top.join('、'))}</p>` : ''}`);
+    } else out.push(`<p class="small">${t('あと {0} 問答えると、1回で正解・もう一度で正解・まちがいの割合が出ます。', 10 - gn)}</p>`);
     // 2 まちがい方
     out.push(`<h2 class="group">${t('まちがい方')}</h2>`);
     if (s.n >= 8) {
