@@ -41,7 +41,7 @@ window.LANG_UI = {
     '{0} ＝「{1}」力はもうあります。': 'You already have {0}: {1}.',
     '合格！ この段階の単位をすべて認定': 'Passed! All credits for this term granted.', '合格（80% 以上）': 'Passed (80%+)', '80% で合格。もう一回！': 'The pass mark is 80%. Try again!',
     '＋宝箱 {0}': '+ chest {0}', '正解': 'Correct', '最長連鎖': 'Best chain', '全部ともった！ ボーナス +20 XP': 'All lit! Bonus +20 XP',
-    '復習に入れたもの': 'Added to review', '合格': 'Passed', 'あと少し': 'Not yet', '合格は 80%': '80% to pass', '15週の流れ': 'The 15 weeks', '弱いところを復習（{0}問）': 'Practice weak spots ({0})', '成績を信頼できるものにするため、どの科目も期末を重くしています。': 'To keep grades trustworthy, every course weights the final exam more.', '第1〜14週：毎週1講と小テスト。第15週：期末試験。中間試験はありません。': 'Weeks 1–14: one lecture and a quiz each week. Week 15: final exam. No midterm.', 'いま開いている講：{0} / {1}（学期の中で足していきます）': 'Lectures open now: {0} / {1} (more are added during the term).', 'この授業の新しい語があと {0} つ。次の授業で紹介します。': '{0} new words left in this class. The next class introduces them.', '次の授業へ': 'Next class', 'ホームへ': 'Home', 'もう一回': 'Again', 'つづけて復習': 'Keep reviewing', 'この学期へ': 'Go to my year',
+    '復習に入れたもの': 'Added to review', '合格': 'Passed', 'あと少し': 'Not yet', '合格は 80%': '80% to pass', '15週の流れ': 'The 15 weeks', '弱いところを復習（{0}問）': 'Practice weak spots ({0})', '成績を信頼できるものにするため、どの科目も期末を重くしています。': 'To keep grades trustworthy, every course weights the final exam more.', '第1〜14週：毎週1講とクイズ。第15週：期末試験。中間試験はありません。': 'Weeks 1–14: one lecture and a quiz each week. Week 15: final exam. No midterm.', 'いま開いている講：{0} / {1}（学期の中で足していきます）': 'Lectures open now: {0} / {1} (more are added during the term).', 'この授業の新しい語があと {0} つ。次の授業で紹介します。': '{0} new words left in this class. The next class introduces them.', '次の授業へ': 'Next class', 'ホームへ': 'Home', 'もう一回': 'Again', 'つづけて復習': 'Keep reviewing', 'この学期へ': 'Go to my year',
     // ラッシュ
     '正しいつづり？': 'Right spelling?', '60秒ラッシュ': '60-second rush', '合っていれば ○': '○ if it matches', 'まちがえると −3秒': 'miss = −3 s',
     '○ 合ってる': '○ Match', '× ちがう': '× No', ' 点': ' pts', '自己ベスト更新！': 'New best!', 'ベスト {0} 点': 'Best {0} pts', 'ミス': 'Misses',
@@ -105,7 +105,7 @@ window.LANG_UI = {
 // 大学（英語学科）：編入試験・科目選択・成績表・学位（2026-12-02）
 Object.assign(window.LANG_UI.en, {
   '今日の復習': 'Today’s review', '{0} / {1} 問 正解。また明日。': '{0} / {1} right. See you tomorrow.', '正しくは': 'The answer is', '本文：': 'The text says: ',
-  '今週できるようになったこと：': 'This week you learned to:', '今週合格した講：': 'Passed this week:', 'ほか {0}': '+{0} more', '{0}：好きで、よくできる分野です。': '{0}: you enjoy it and do well.', 'おすすめ：': 'Try: ',
+  '今週できるようになったこと：': 'This week you learned to:', '今週できた講：': 'Done this week:', 'ほか {0}': '+{0} more', '{0}：好きで、よくできる分野です。': '{0}: you enjoy it and do well.', 'おすすめ：': 'Try: ',
   '学科紹介・教育課程': 'Department and curriculum', 'この講の答え': 'The answer, in one line', 'もっと読む：': 'Read more: ', '物語と説明': 'Story and explanation', 'まず考えよう': 'Think first', 'ためしてみよう': 'Try it', '今につなぐ': 'Connect to today', '前の講を思い出す': 'Recall earlier lectures', '正しい答え：': 'Answer: ', '読む前に、前の講の問いを思い出してみよう。思い出すほど、長く覚えていられます。': 'Before you read, try to recall a question from an earlier lecture. The more you recall, the longer you remember.', '点にならない': 'not graded', '思い出せた！': 'You remembered!', 'おしい。正しい答えは ✓ の選択肢です。': 'Close. The answer is the one marked ✓.', '{0}問中 {1}問 思い出せました。では、本文を読もう ↓': 'You recalled {1} of {0}. Now read the lecture ↓', '今の場面': 'Today', '昔と同じところ': 'Same idea as then', '科目のレポート': 'Course paper', '任意・点にならない': 'optional, not graded', '{0}〜{1}字': '{0}–{1} characters', '{0}–{1} words': '{0}–{1} words', '確かめる点': 'Checklist', '見本とくらべる': 'Compare with samples', '3つの見本を読み、自分の文にいちばん近いものを選ぶ。': 'Read the three samples and pick the one closest to yours.', 'もう少し書いてみよう（50字から）': 'Write a little more (50 characters or more)', 'まとめ': 'Summary',
   'これまでの記録': 'Earlier record', '2年 延長学期': 'Sophomore · extra term', '4年 延長学期': 'Senior · extra term',
   '入学前': 'Not enrolled yet', '卒業': 'Graduated', '準学士 · 編入学テスト待ち': 'Associate degree · transfer exam next',
@@ -276,16 +276,16 @@ Object.assign(window.LANG_UI.en, {
 });
 // 成績のきまり（2026-12-02）
 Object.assign(window.LANG_UI.en, {
-  '期末 {0} 点 · 科目の成績 {1}（小テスト {2}% ＋ 期末 {3}%）': 'Final {0} · Course grade {1} (quizzes {2}% + final {3}%)',
+  '期末 {0} 点 · 科目の成績 {1}（クイズ {2}% ＋ 期末 {3}%）': 'Final {0} · Course grade {1} (quizzes {2}% + final {3}%)',
   '合格！ この科目の単位がとれました。': 'Passed! You earned the credits for this course.', '再試験なので成績は B- まで。': 'It was a retake, so the top grade is B-.',
   '80 で合格。✗ の目標を復習してから、学期中にもう1回だけ受けられます（最高 B-）。': 'You need 80. Review the ✗ goals, then you can take it one more time this term (top grade B-).',
   '今学期は F。後の学期にこの科目を取り直せます（2回まで）。': 'F for this term. You can take this course again in a later term (up to 2 times).',
   '弱い目標を復習': 'Review weak goals', '成績 {0}': 'grade {0}', '合格': 'Passed',
-  'この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位': 'Questions on what this course teaches. Quizzes {0}% + final {1}%. 80 = credits.',
+  'この科目で学んだことから出題。クイズ {0}% ＋ 期末 {1}% で 80 なら単位': 'Questions on what this course teaches. Quizzes {0}% + final {1}%. 80 = credits.',
   '再試験はあと1回（最高 B-）': 'One retake left (top grade B-)', '今学期の期末は終わり。後の学期に取り直せます': 'No more tries this term. Take the course again later.',
   '特別な事情がある時は「I（未完了）」に': 'Special situation? Ask for an Incomplete (I)', '次の学期の終わりまでに': 'finish by the end of next term',
   '未完了（I）の科目': 'Incomplete (I) courses', '優等の判定': 'Honors GPA',
-  '期末試験がある科目は、小テスト 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'Courses with a final: quizzes + final, weighted as in each course syllabus. R = repeated (GPA uses the new grade). I = incomplete. Honors use first-try grades.'
+  '期末試験がある科目は、クイズ 50% ＋ 期末 50%。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'Courses with a final: quizzes + final, weighted as in each course syllabus. R = repeated (GPA uses the new grade). I = incomplete. Honors use first-try grades.'
 });
 Object.assign(window.LANG_UI.en, { '聞く・読む': 'Input', '話す・書く': 'Output', '語と文法': 'Form', 'すらすら': 'Fluency' });
 // 編入試験の受け直し・試験で単位（Credit by Exam）（2026-12-03）
@@ -382,15 +382,15 @@ Object.assign(window.LANG_UI.en, {
   '出席 {0}%（{1}週・やむを得ない欠席 {2}週を除く）': 'Attendance {0}% ({1} weeks, {2} excused)',
   'シラバス': 'Syllabus', '英語のレベル': 'English level', '目標 {0}': 'target {0}',
   'この科目でできるようになること': 'What you will be able to do', '評価の方法': 'How you are graded',
-  '毎週の課の小テスト': 'Island quizzes', '各課の最初の1回の点': 'your first try on each island', '期末試験': 'Final exam',
+  '毎週の課のクイズ': 'Island quizzes', '各課の最初の1回の点': 'your first try on each island', '期末試験': 'Final exam',
   '目標ごとに出題。学期中に再試験1回（最高 B-）': 'questions on each goal; one retake this term (top grade B-)',
   '80 以上で単位（B-）。A 93・A- 90・B+ 87・B 83': '80 or more earns the credits (B-). A 93 · A- 90 · B+ 87 · B 83',
   'この科目は「できるか」を確かめる科目なので、期末を重くしています。': 'This course checks what you can do, so the final counts more.',
   'この科目は経験を積む科目なので、毎週の課を重くしています。': 'This course is about experience, so the weekly islands count more.',
   '毎週の課と期末を同じ重さで見ます。': 'Weekly islands and the final count the same.',
-  '期末試験はありません。課の小テストだけで評価します。': 'No final exam. Your grade comes from the island quizzes.',
+  '期末試験はありません。課のクイズだけで評価します。': 'No final exam. Your grade comes from the island quizzes.',
   '出席': 'Attendance', '週ごとの出席を成績表に記録します（成績には入りません）。': 'Weekly attendance is recorded on your transcript (it is not part of your grade).',
-  'AI と手助け': 'AI and help', '課と小テストは自分の力で。期末試験は閉じたテストです。「Use it」の AI ロールプレイは自由に使えます。': 'Do islands and quizzes on your own. The final is a closed test. "Use it" AI role-play is open to use.',
+  'AI と手助け': 'AI and help', '課とクイズは自分の力で。期末試験は閉じたテストです。「Use it」の AI ロールプレイは自由に使えます。': 'Do islands and quizzes on your own. The final is a closed test. "Use it" AI role-play is open to use.',
   '教材と出典': 'Materials and sources', '授業は英語で行います。読み上げはその言語の声です。': 'Taught in English. Read-aloud uses a native voice for the language.',
   '合格の基準': 'To pass',
   '登録して終えた学期': 'Terms completed',
@@ -513,13 +513,13 @@ Object.assign(window.LANG_UI.en, {   // 出願（2026-12-05）
 Object.assign(window.LANG_UI.en, {   // 期末の準備（2026-12-05）
   'できている': 'Ready', 'もう少し': 'Almost', '復習しよう': 'Review this', '期末の準備': 'Final prep',
   '期末試験の準備はできた？': 'Ready for the final?',
-  '学習目標ごとの準備度です。講の小テストの点と、練習テストの結果から出しています。80 が合格の目安。': 'How ready you are for each learning goal, from your class quizzes and practice tests. 80 is the passing line.',
+  '学習目標ごとの準備度です。講のクイズの点と、練習テストの結果から出しています。80 が合格の目安。': 'How ready you are for each learning goal, from your class quizzes and practice tests. 80 is the passing line.',
   '最後の練習テスト：{0} · {1} 点（成績には入りません）': 'Last practice test: {0} · {1} points (not graded)',
   '弱い目標を復習（{0}つ）': 'Review weak goals ({0})', '練習テスト（成績に入らない）': 'Practice test (not graded)',
-  '講の半分を合格すると、練習テストができます。': 'Pass half of the classes to unlock the practice test.',
+  '講の半分ができたら、練習テストを受けられます。': 'Finish half of the lectures to unlock the practice test.',
   '期末試験を受ける': 'Take the final exam', '期末試験のしくみ': 'How the final works',
-  '学習目標ごとに {0} 問、ぜんぶで {1} 問。講の小テストと同じ形です。': '{0} questions per learning goal, {1} in all. Same format as your class quizzes.',
-  '小テスト {0}% ＋ 期末 {1}% で 80 なら単位。': 'Quizzes {0}% + final {1}%. 80 earns the credit.',
+  '学習目標ごとに {0} 問、ぜんぶで {1} 問。講のクイズと同じ形です。': '{0} questions per learning goal, {1} in all. Same format as your class quizzes.',
+  'クイズ {0}% ＋ 期末 {1}% で 80 なら単位。': 'Quizzes {0}% + final {1}%. 80 earns the credit.',
   'はじめる前に誠実さの宣誓。ヒントなし、自分の力だけで。': 'Honor statement first. No hints; on your own.',
   '80 にとどかなければ、弱い目標を復習して、学期中にもう1回（最高 B-）。': 'Under 80? Review your weak goals and retake once this term (up to B-).',
   '練習テストは何回でも。毎回ちがう問いが出やすくなっています。': 'Practice as often as you like. Each try favors new questions.',
@@ -547,8 +547,8 @@ Object.assign(window.LANG_UI.en, {   // 期末の準備（2026-12-05）
   '講の半分を終えました。成績に入らない練習テストで、期末と同じ形を試せます。': 'You are halfway. Try the final’s format in an ungraded practice test.'
 });
 Object.assign(window.LANG_UI.en, { 'まだ学んでいない': 'Not studied yet' });
-Object.assign(window.LANG_UI.en, { '講の80%を合格すると受けられます': 'Pass 80% of the classes first.', '講の半分を終えたら、成績に入らない練習テストと準備チェックで期末にそなえます。': 'From the halfway point, an ungraded practice test and a readiness check help you prepare for the final.' });
-Object.assign(window.LANG_UI.en, { '単位は、かけた時間ではなく、学習目標を身につけたかで決まります。講の小テストと期末試験が、目標ごとに確かめます。時間は目安で、人によってちがいます。': 'Credit depends on mastering the learning goals, not on hours spent. Class quizzes and the final check each goal. Times are only a guide and differ from person to person.' });
+Object.assign(window.LANG_UI.en, { '講の80%ができたら受けられます': 'Finish 80% of the lectures first.', '講の半分を終えたら、成績に入らない練習テストと準備チェックで期末にそなえます。': 'From the halfway point, an ungraded practice test and a readiness check help you prepare for the final.' });
+Object.assign(window.LANG_UI.en, { '単位は、かけた時間ではなく、学習目標を身につけたかで決まります。講のクイズと期末試験が、目標ごとに確かめます。時間は目安で、人によってちがいます。': 'Credit depends on mastering the learning goals, not on hours spent. Class quizzes and the final check each goal. Times are only a guide and differ from person to person.' });
 Object.assign(window.LANG_UI.en, {   // 学び方の工夫（2026-12-05）
   '学び方の工夫': 'Study helpers', '1日の目安（60分）': 'Daily guide (60 min)', '夜は寝ることをすすめる': 'Suggest sleep at night', '20分ごとに目を休める': 'Rest your eyes every 20 min',
   '研究にもとづく小さな一言を、授業の終わりに出します。授業は止めません。押すとオン・オフ。': 'Short research-based tips at the end of a class. They never stop your class. Tap to turn each on or off.',
@@ -574,7 +574,7 @@ Object.assign(window.LANG_UI.en, {
 // 新しい版を先に学ぶ（2026-12-19）
 Object.assign(window.LANG_UI.en, {
   '新しい版（{0}）で学んでいます': 'You are studying the new {0}', '前の版（{0}）にもどす': 'Go back to the {0}', '新しい版があります（{0}）': 'A new edition is ready ({0})',
-  'いまは {0} で学んでいます。新しい版は、問いと解説・例を良くした版です。合格した講と点はそのまま残り、いつでも前の版にもどせます。': 'You are studying the {0}. The new edition has better questions, explanations and examples. Lectures you passed and your scores stay, and you can go back at any time.',
+  'いまは {0} で学んでいます。新しい版は、問いと解説・例を良くした版です。できた講と記録はそのまま残り、いつでも前の版にもどせます。': 'You are studying the {0}. The new edition has better questions, explanations and examples. Lectures you finished and your records stay, and you can go back at any time.',
   '新しい版で学ぶ': 'Study the new edition', 'あなたが学ぶ版：{0}（新しい版を選びました）': 'Your edition: {0} (you chose the new edition)',
   '用意ずみの新しい版があれば、科目のページで選んで先に学べます（いつでももどせます）。': 'When a new edition is ready, you can choose it early on the course page (and go back at any time).'
 });
@@ -583,7 +583,7 @@ Object.assign(window.LANG_UI.en, {
   'わたしの伸ばしどころ': 'Where you can grow',
   '講を2つ以上すると、身につきやすい目標と、あと少しの目標がここに出ます。': 'After two or more lectures, the goals that come easily to you and the ones that need a little more will show here.',
   '全部できるまで平均 {0} 回': '{0} rounds on average to get everything right',
-  '講の小テストの結果から、目標ごとに見ています。': 'Based on your lecture quizzes, goal by goal.',
+  '講のクイズの結果から、目標ごとに見ています。': 'Based on your lecture quizzes, goal by goal.',
   'あと少し（もう一度で伸びる）': 'Almost there (one more round helps)', '短い復習': 'Short review', 'まとめで見直す': 'See the summary',
   'よく身についている': 'Going well', '深める問い': 'Go deeper', '次の講へ': 'Next lecture', 'ふつう：{0} つの目標': 'Goals on track: {0}',
   'この伸ばし方について': 'About this way of growing',
@@ -607,28 +607,28 @@ Object.assign(window.LANG_UI.en, {
   '目標と締切日を決める': 'Set a goal and a due date', '進み具合をグラフで追って、締切に間に合いそうかがわかります': 'Track your progress on a chart and see if you will finish on time',
   '2週間後': 'In 2 weeks', '1か月後': 'In 1 month', '学期の終わり': 'End of term', 'わたしの目標': 'My goal', '何を': 'What', '今学期の全科目': 'All courses this term',
   'いつまでに': 'By when', '日付': 'Date', 'この目標にする': 'Set this goal', '変える': 'Change', '{0} まで': 'by {0}', 'あと {0} 日': '{0} days left', '講': 'lectures',
-  '達成！ {0} 講すべて合格しました。': 'Done! You passed all {0} lectures.', '締切を過ぎました。あと {0} 講。新しい締切を決めましょう。': 'The due date has passed. {0} lectures left. Set a new date.',
-  '1講合格すると、このペースの予想が出ます。締切までに、週 {0} 講が目安です。': 'Pass one lecture to see a forecast. To finish on time, aim for {0} lectures a week.',
+  '達成！ {0} 講すべてできました。': 'Done! You finished all {0} lectures.', '締切を過ぎました。あと {0} 講。新しい締切を決めましょう。': 'The due date has passed. {0} lectures left. Set a new date.',
+  '1講できると、このペースの予想が出ます。締切までに、週 {0} 講が目安です。': 'Finish one lecture to see a forecast. To finish on time, aim for {0} lectures a week.',
   'このペースなら {0} に終わります（締切の {1} 日前）。': 'At this pace you will finish on {0} ({1} days early).',
   'このペースだと {0} になります（締切の {1} 日あと）。間に合わせるには、週 {2} 講。': 'At this pace you will finish on {0} ({1} days late). To finish on time: {2} lectures a week.',
-  '合格した講の数で見ています（期末試験は入りません）。予想は、目標を決めた日からの平均のペースです。': 'Counts passed lectures (not finals). The forecast uses your average pace since you set the goal.'
+  'できた講の数で見ています（期末試験は入りません）。予想は、目標を決めた日からの平均のペースです。': 'Counts finished lectures (not finals). The forecast uses your average pace since you set the goal.'
 });
 Object.assign(window.LANG_UI.en, { 'このペースなら、ちょうど締切の日に終わります。': 'At this pace you will finish right on the due date.' });
 // 合格のきまり（2026-12-05）
 Object.assign(window.LANG_UI.en, {
   '成績に入りません · まちがえた問いだけを、できるまでもう一度': 'Not graded · only the questions you missed come back until you get them',
-  '小テストは練習です。まちがえても大丈夫。まちがえた問いだけをその場でもう一度解いて、全部できたら次の講へ。点数は出しません。講は第1〜14講まで、どれからでも受けられます。成績を信頼できるものにするため、成績は期末試験で決めます。': 'Quizzes are practice. Mistakes are fine. Only the questions you missed come back, right away, and when you get them all you move on. No score is shown. All lectures 1–14 are open, in any order. To keep grades trustworthy, your grade comes from the final exam.',
-  '期末 80 以上で単位。小テストの点は成績に入りません。': 'Credit at 80 or more on the final. Quiz scores are not graded.',
+  'クイズは練習です。まちがえても大丈夫。まちがえた問いだけをその場でもう一度解いて、全部できたら次の講へ。点数は出しません。講は第1〜14講まで、どれからでも受けられます。成績を信頼できるものにするため、成績は期末試験で決めます。': 'Quizzes are practice. Mistakes are fine. Only the questions you missed come back, right away, and when you get them all you move on. No score is shown. All lectures 1–14 are open, in any order. To keep grades trustworthy, your grade comes from the final exam.',
+  '期末 80 以上で単位。クイズの点は成績に入りません。': 'Credit at 80 or more on the final. Quiz scores are not graded.',
   'この科目で学んだことから出題。80 以上で単位': 'Questions from what you learned in this course. Credit at 80 or more',
   '期末 {0} 点 · 科目の成績 {1}': 'Final {0} · Course grade {1}'
 });
-Object.assign(window.LANG_UI.en, { '期末試験がある科目は、期末試験の点が成績（小テストは練習で、80% でその講に合格。何回でもやり直せます）。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'In courses with a final exam, the final exam score is the grade (quizzes are practice: 80% passes the lecture, retake any time). R = retaken (GPA uses the new grade), I = incomplete. Honors use first-attempt grades.' });
+Object.assign(window.LANG_UI.en, { '期末試験がある科目は、期末試験の点が成績（クイズは練習で、80% でその講に合格。何回でもやり直せます）。R は取り直し（GPA は新しい成績）、I は未完了。優等は初回の成績で判定。': 'In courses with a final exam, the final exam score is the grade (quizzes are practice: 80% passes the lecture, retake any time). R = retaken (GPA uses the new grade), I = incomplete. Honors use first-attempt grades.' });
 Object.assign(window.LANG_UI.en, { 'どの科目も、押せば外せます（いつでも）。外しても、それまでの点は消えません。もう一度申請すれば続きから。': 'Tap any course to remove it (any time). Your scores so far stay. Register again to pick up where you left off.' });
 Object.assign(window.LANG_UI.en, { '{0}年': 'Year {0}', '{0}年の科目': 'Year {0} courses', 'いまの学年': 'Your year' });
 Object.assign(window.LANG_UI.en, { '{0}〜{1}年': 'Years {0}–{1}' });
 // ページ名・科目のページ（2026-12-05）
 Object.assign(window.LANG_UI.en, { '編入試験の結果': 'Transfer exam report', '適性ラボ': 'Aptitude Lab', '科目のページ': 'Course page', 'テスト': 'Test',
-  'いまの科目': 'Now', '合格した講 {0} / {1}': 'Lectures passed: {0} / {1}', '次の講：{0}': 'Next: {0}', '第 {0} 講': 'Lecture {0}' });
+  'いまの科目': 'Now', 'できた講 {0} / {1}': 'Lectures done: {0} / {1}', '次の講：{0}': 'Next: {0}', '第 {0} 講': 'Lecture {0}' });
 // 今日の復習のページ（2026-12-05）
 Object.assign(window.LANG_UI.en, {
   '忘れかけたものから3問。点数はつきません。': 'Three questions on things you are starting to forget. No score.',
@@ -649,9 +649,9 @@ Object.assign(window.LANG_UI.en, { '{0} 科目': '{0} courses', '期末': 'Final
 // ミニテストの見なおし（2026-12-06）
 Object.assign(window.LANG_UI.en, { '2回目で正解（½）': 'Right on try 2 (½)', '{0} 問連続！': '{0} in a row!', '問題がおかしい？': 'Problem with this question?' });
 // ページ名と修了日（2026-12-06）
-Object.assign(window.LANG_UI.en, { 'ミニテスト': 'Mini-test', '授業': 'Class', '認定テスト': 'Level test', 'の結果': ' · Result', '修了日を決める': 'Set a finish date', '{0} 修了': 'Finish by {0}', 'あと {0} 週': '{0} weeks left', '今週 あと {0} 講': '{0} more this week', '今週の分はおわり': 'This week done', '全部おわり': 'All done', '今週 第{0}講まで': 'this week: to L{0}', '今週 ✓': 'this week ✓', '決める': 'Set', 'なしにする': 'Remove' });
+Object.assign(window.LANG_UI.en, { 'クイズ': 'Quiz', '授業': 'Class', '認定テスト': 'Level test', 'の結果': ' · Result', '修了日を決める': 'Set a finish date', '{0} 修了': 'Finish by {0}', 'あと {0} 週': '{0} weeks left', '今週 あと {0} 講': '{0} more this week', '今週の分はおわり': 'This week done', '全部おわり': 'All done', '今週 第{0}講まで': 'this week: to L{0}', '今週 ✓': 'this week ✓', '決める': 'Set', 'なしにする': 'Remove' });
 Object.assign(window.LANG_UI.en, { '冬学期': 'Winter term', '春学期': 'Spring term', '夏学期': 'Summer term', '秋学期': 'Fall term' });
-Object.assign(window.LANG_UI.en, { '知識マップ': 'Knowledge map', 'わたし': 'Me', '{0} 科目 · {1} 講': '{0} courses · {1} lectures', '{0} 講に出てくる': 'in {0} lectures', '授業を開く': 'Open the class', '授業に合格すると、ここに知識が広がります。': 'Pass a class and your knowledge grows here.' });
+Object.assign(window.LANG_UI.en, { '知識マップ': 'Knowledge map', 'わたし': 'Me', '{0} 科目 · {1} 講': '{0} courses · {1} lectures', '{0} 講に出てくる': 'in {0} lectures', '授業を開く': 'Open the class', '講ができると、ここに知識が広がります。': 'Finish a lecture and your knowledge grows here.' });
 // 季節の学期（2026-12-06）
 Object.assign(window.LANG_UI.en, { '冬': 'Winter', '春': 'Spring', '夏': 'Summer', '秋': 'Fall', '{0}〜{1}学期': '{0}–{1} term', '{0}学期': '{0} term', '延長中': 'extended', '延長の終わり': 'End of extension', '{0}：{1} → {2}。終わらない科目は、自動で{3}の終わり（{4}）まで延長': '{0}: {1} → {2}. Unfinished courses extend automatically to the end of the {3} ({4})', '第{0}週 / {1}': 'Week {0} / {1}', '学期：{0} → {1}（{2}週）': 'Term: {0} → {1} ({2} weeks)' });
 Object.assign(window.LANG_UI.en, { '今週 第{0}講まで（あと {1}）': 'This week: to Lecture {0} ({1} to go)' });
@@ -674,8 +674,8 @@ Object.assign(window.LANG_UI.en, { '登録金': 'Tuition', '科目': 'Course', '
 Object.assign(window.LANG_UI.en, { '教養大学': 'College of Liberal Arts', '人文大学': 'College of Humanities', '社会科学大学': 'College of Social Sciences', '理学大学': 'College of Science', '工科大学': 'College of Engineering', '医療保健大学': 'College of Health Sciences', '経営大学': 'Business School', '法科大学': 'Law School', '教育大学': 'College of Education', '芸術大学': 'College of the Arts' });   // 〇〇大学（2026-12-07）
 Object.assign(window.LANG_UI.en, { '学費': 'Fees', '入学時（1回のみ）': 'When you enter (once)', '出願料の返還（入学のため）': 'Application fee refund (you enrolled)', '入学金の免除（全額）': 'Enrollment fee waived (full)', 'お支払い額': 'Amount due', '授業料（学期ごと）': 'Tuition (each term)', '授業料（定額）': 'Tuition (flat rate)', '取る科目の数にかかわらず同じ額です（いまは {0} 科目・{1} 単位）': 'Same amount however many courses you take (now {0} courses, {1} credits)', '授業料の免除（全額）': 'Tuition waived (full)', '履修登録を確定する（お支払い額 {0}）': 'Confirm registration (amount due {0})', 'カードの入力や支払いはありません。授業料は全額免除です。': 'No card and no payment. Your tuition is fully waived.', '履修登録を確定しました': 'Registration confirmed', 'お支払い額 {0}': 'amount due {0}', '今学期の科目がまだ確定していません。科目選択で科目を確定すると、授業料が表示されます。': 'Your courses for this term are not confirmed yet. Confirm them in Course selection to see your tuition.', '授業料の決め方（仮）': 'How tuition is set (provisional)', '学費の免除について': 'About fee waivers' });   // 学費の用語（2026-12-07）
 // 学習体験の改善（2026-12-07）：科目のページの学習目標・授業の目標・ミニテストの結果
-Object.assign(window.LANG_UI.en, { '学習目標': 'Learning goals', '目標{0}': 'Goal {0}', '学習中': 'In progress', '学習中 {0}/{1}': 'in progress {0}/{1}', '目標の講をすべて合格すると点が出ます（小テストと練習テストから。80 が目安）。': 'A score appears once you pass all lectures for a goal (from quizzes and practice tests; 80 is the target).', 'まだ': 'Not yet', 'もう一度読む': 'Read it again' });
-Object.assign(window.LANG_UI.zh, { '学習目標': '学习目标', '目標{0}': '目标 {0}', '学習中': '学习中', '学習中 {0}/{1}': '学习中 {0}/{1}', '目標の講をすべて合格すると点が出ます（小テストと練習テストから。80 が目安）。': '通过该目标的所有课后显示分数（来自小测验和练习测试，80 为目标）。', 'まだ': '还没', 'もう一度読む': '再读一遍' });
+Object.assign(window.LANG_UI.en, { '学習目標': 'Learning goals', '目標{0}': 'Goal {0}', '学習中': 'In progress', '学習中 {0}/{1}': 'in progress {0}/{1}', '目標の講がすべてできると点が出ます（クイズと練習テストから。80 が目安）。': 'A score appears once you finish all lectures for a goal (from quizzes and practice tests; 80 is the target).', 'まだ': 'Not yet', 'もう一度読む': 'Read it again' });
+Object.assign(window.LANG_UI.zh, { '学習目標': '学习目标', '目標{0}': '目标 {0}', '学習中': '学习中', '学習中 {0}/{1}': '学习中 {0}/{1}', '目標の講がすべてできると点が出ます（クイズと練習テストから。80 が目安）。': '完成该目标的所有课后显示分数（来自小测验和练习测试，80 为目标）。', 'まだ': '还没', 'もう一度読む': '再读一遍' });
 Object.assign(window.LANG_UI.en, { '{0} / {1} 科目': '{0} / {1} courses', '1学期は {0} 科目まで（単位外もふくむ）。': 'Up to {0} courses a term (non-credit included). ', '1学期は {0} 科目までです。ほかの科目を外してから足してください。': 'Up to {0} courses a term. Remove one first, then add.' });
 Object.assign(window.LANG_UI.en, { '教養学の学問ツリーで見る': 'See the liberal arts knowledge tree' });   // 科目選択の教養学から、教養学部ページのツリーへ（2026-12-12）
 // 講ごとの免除と学習データ（2026-12-12）
@@ -688,9 +688,9 @@ Object.assign(window.LANG_UI.en, {
   '覚えている度合いは、問いに最後に答えた日と復習の回数から出しています。期末試験はいつも受けます。': 'How well you remember comes from when you last answered and how many reviews you did. You always take the final exam.',
   '免除 {0} / {1} 講': 'Exempt: {0} of {1} lectures', '科目のページへ': 'Back to the course',
   '覚えていました。この講は受けなくてよくなりました。': 'You remembered. You can skip these lectures now.',
-  '✗ の講は、もう一度受けると合格になります。答えは復習にも入れました。': 'Take the ✗ lectures again to pass them. Your answers also went into review.',
+  '✗ の講は、もう一度受けてください。答えは復習にも入れました。': 'Take the ✗ lectures again. Your answers also went into review.',
   '覚えている度合い': 'How much you remember', '{0} / {1} 講': '{0} of {1} lectures',
-  '合格した講 {0} のうち、いま覚えている（80%以上）講は {1}（{2}）': 'Of {0} passed lectures, you remember {1} now (80% or more, {2})',
+  'できた講 {0} のうち、いま覚えている（80%以上）講は {1}（{2}）': 'Of {0} finished lectures, you remember {1} now (80% or more, {2})',
   'もうすぐうすれる講（7日以内に 80% を下まわる）': 'Fading soon (below 80% within 7 days)', 'うすれそうな講を復習': 'Review the fading lectures',
   '講の問いに最後に答えた日と、続けて正解した復習の回数から出しています（次の復習の日に 90%、日がたつほど下がる）。80% 以上の講は、科目や版が変わっても受講を免除できます。': 'Based on when you last answered each lecture’s questions and how many reviews in a row you got right (90% on the next review day, lower as days pass). Lectures at 80% or more can be skipped even when a course or edition changes.',
   'もうすぐうすれる講が {0} あります。いま1回思い出しておくと、覚えている期間がのびて、科目が変わっても免除のまま使えます（間隔反復）。': '{0} lectures are fading soon. Recalling them once now makes the memory last longer, so they stay exempt when courses change (spaced repetition).'
@@ -705,17 +705,17 @@ Object.assign(window.LANG_UI.en, {
   '必修やコア科目に入っていた時は、代わりの科目で満たせます：': 'Where it was a required or core course, this substitute fulfills it: '
 });
 // まちがい直し（2026-12-23、js/retry.js）
-Object.assign(window.LANG_UI.en, { 'あと {0} 問': '{0} to go', 'まちがえた問いだけ、もう一度': 'Try the ones you missed', '全部できたら、次へ進みます。': 'Get them all and you move on.', 'まちがえた問いの解説': 'What you missed', '本文を読み返す': 'Read the text again', '2回目で正解（あとでもう一度）': 'Right on try 2 (you will see it once more)', '2回目で正解（点はなし）': 'Right on try 2 (no points)' });
-Object.assign(window.LANG_UI.zh, { 'あと {0} 問': '还剩 {0} 题', 'まちがえた問いだけ、もう一度': '只重做答错的题', '全部できたら、次へ進みます。': '全部答对后进入下一课。', 'まちがえた問いの解説': '答错题目的解说', '本文を読み返す': '重读正文', '2回目で正解（あとでもう一度）': '第二次答对（稍后再做一次）' });
+Object.assign(window.LANG_UI.en, { 'できた！': 'Done', 'あと {0} 問': '{0} to go', 'まちがえた問いだけ、もう一度': 'Try the ones you missed', '全部できたら、次へ進みます。': 'Get them all and you move on.', 'まちがえた問いの解説': 'What you missed', '本文を読み返す': 'Read the text again', '2回目で正解（あとでもう一度）': 'Right on try 2 (you will see it once more)', '2回目で正解（点はなし）': 'Right on try 2 (no points)' });
+Object.assign(window.LANG_UI.zh, { 'できた！': '完成', 'クイズ': '小测验', 'あと {0} 問': '还剩 {0} 题', 'まちがえた問いだけ、もう一度': '只重做答错的题', '全部できたら、次へ進みます。': '全部答对后进入下一课。', 'まちがえた問いの解説': '答错题目的解说', '本文を読み返す': '重读正文', '2回目で正解（あとでもう一度）': '第二次答对（稍后再做一次）' });
 // 学習ページの改善（2026-12-21 ひびき「健康かつ学習効率で研究で立証されたものをてきよう」）：今日の復習の1行・夜の1行・30分ごとに歩く
 Object.assign(window.LANG_UI.en, { '忘れかけたものから · 点はつかない': 'Fading ones first · not graded', 'もう遅い時間です。新しい講は明日にして、眠りましょう。眠っている間に、今日学んだことが記憶に整理されます。': 'It is late. Leave new lectures for tomorrow and sleep: while you sleep, today\'s learning settles into memory.', '30分ごとに立って歩く': 'Walk every 30 min', '続けて30分座って学びました。2〜3分、立って歩きましょう。遠くも見ると、目も休まります。': 'You have sat and studied for 30 minutes. Stand up and walk for 2–3 minutes. Look far away to rest your eyes too.' });
 // 科目選択の「あなたへのおすすめ」（2026-12-22、js/rec.js）
-Object.assign(window.LANG_UI.en, { '自己分析': 'About my learning', 'あなたへのおすすめ': 'For you', '標準': 'Standard', '深める': 'Go deeper', '固める': 'Build the base', 'つながる': 'Connect', '広げる': 'Explore', '{0}は、学んだ {1} 講がよく身についています。次の科目に進めます。': '{0}: the {1} lectures you took have sunk in well. You are ready for the next course.', '{0}は、学んだ {1} 講がもう少しで身につきます。同じ分野の別の科目で、土台を固められます。': '{0}: the {1} lectures you took are almost there. Another course in this field can strengthen your base.', '{0}は、まだ学んでいない分野です。': '{0} is a field you have not studied yet.', 'ランダム勉強で「{0}」を面白いと答えています。': 'In Random study, you found “{0}” interesting.', '前に学んだ{0}が、第{1}講に出てきます。': 'You already met {0}. They come back in lecture {1}.', 'あと {0} 講に合格すると、あなたの記録からのおすすめがここに出ます。': 'Pass {0} more lecture(s) to see suggestions based on your record here.', '合格した講 {0} の記録から選んでいます。目安なので、自由に選んでください。': 'Chosen from your record of {0} passed lectures. They are only a guide, so pick freely.' });
+Object.assign(window.LANG_UI.en, { '自己分析': 'About my learning', 'あなたへのおすすめ': 'For you', '標準': 'Standard', '深める': 'Go deeper', '固める': 'Build the base', 'つながる': 'Connect', '広げる': 'Explore', '{0}は、学んだ {1} 講がよく身についています。次の科目に進めます。': '{0}: the {1} lectures you took have sunk in well. You are ready for the next course.', '{0}は、学んだ {1} 講がもう少しで身につきます。同じ分野の別の科目で、土台を固められます。': '{0}: the {1} lectures you took are almost there. Another course in this field can strengthen your base.', '{0}は、まだ学んでいない分野です。': '{0} is a field you have not studied yet.', 'ランダム勉強で「{0}」を面白いと答えています。': 'In Random study, you found “{0}” interesting.', '前に学んだ{0}が、第{1}講に出てきます。': 'You already met {0}. They come back in lecture {1}.', 'あと {0} 講できると、あなたの記録からのおすすめがここに出ます。': 'Finish {0} more lecture(s) to see suggestions based on your record here.', 'できた講 {0} の記録から選んでいます。目安なので、自由に選んでください。': 'Chosen from your record of {0} finished lectures. They are only a guide, so pick freely.' });
 // わかり方・まちがい方（2026-12-22、js/miss.js）
-Object.assign(window.LANG_UI.en, { 'なんとなくだった': 'Just a hunch', 'なんとなく': 'Hunch', 'わかり方': 'How well you knew it', 'はっきり正解': 'Knew it', 'まちがい': 'Missed', '{0} 問': '{0} questions',
-  '答えた {0} 問。「なんとなく」は、正解のあとに「なんとなくだった」を押した {1} 問と、もう一度えらんで正解した {2} 問です。': '{0} answers. "Hunch" is {1} right answers you marked "Just a hunch" and {2} you got on the second try.',
-  'なんとなくが多い講：{0}': 'Lectures with the most hunches: {0}',
-  '正解しても自信がなかった時は、「つぎへ」の代わりに「なんとなくだった」を押してください。あと {0} 問答えると、はっきり・なんとなく・まちがいの割合が出ます。': 'When you were right but not sure, press "Just a hunch" instead of "Next". After {0} more answers, your shares of knew it, hunch and missed appear here.',
+Object.assign(window.LANG_UI.en, { 'もう一度で正解': 'Right on try 2', 'わかり方': 'How well you knew it', '1回で正解': 'Right first time', 'まちがい': 'Missed', '{0} 問': '{0} questions',
+  '答えた {0} 問から。': 'From {0} answers.', '1回で正解のうち {0} 問は、前に「なんとなくだった」を押したものです。': ' You had marked {0} of the first-time right answers "Just a hunch".',
+  'まだあやふやな講：{0}': 'Lectures still shaky: {0}',
+  'あと {0} 問答えると、1回で正解・もう一度で正解・まちがいの割合が出ます。': 'After {0} more answers, your shares of right first time, right on try 2 and missed appear here.',
   'まちがい方': 'How you miss', 'かたより：{0}': 'Tendency: {0}', 'はっきりしたかたよりは、まだありません': 'No clear tendency yet',
   '最初に選んだまちがい {0} 問のうち、惜しいもの {1}・離れたもの {2}。でたらめに選ぶと、離れたものは {3} になります。': 'Of {0} first wrong picks, {1} were close and {2} were far off. Picking at random would give {3} far off.',
   '最初に選んだまちがい {0} 問から。この問いには、離れた選択肢はほとんど出ていません。': 'From {0} first wrong picks. These questions had almost no far-off choices.', '正解の割合の多い順。右は答えた数です。': 'Highest accuracy first. On the right, the number of answers.',
@@ -734,13 +734,13 @@ Object.assign(window.LANG_UI.en, { 'なんとなくだった': 'Just a hunch', '
   '選ぶ前に「本文のどこに書いてあった？」と1回だけ自分に聞いてみてください。': 'Before you choose, ask yourself once where the text said so.',
   '強い言い方の選択肢は、あてはまらない例を1つさがしてから選ぶと外せます。': 'For a strongly worded choice, look for one counterexample first.',
   'まだ中身に入る前かもしれません。問いより先に、講のまとめを読みなおすのが近道です。': 'The content may not be in yet. Rereading the lecture summary before the questions is the short way.' });
-Object.assign(window.LANG_UI.zh, { 'なんとなくだった': '凭感觉答的', 'なんとなく': '凭感觉', 'わかり方': '理解程度', 'はっきり正解': '确实会', 'まちがい': '答错', 'まちがい方': '答错的方式', '混ざり': '混淆', '逆': '相反', '半分': '对一半', '思いこみ': '想当然', '言いすぎ': '说得太绝对', '離れた': '差得远' });
+Object.assign(window.LANG_UI.zh, { 'もう一度で正解': '第二次答对', 'わかり方': '理解程度', '1回で正解': '一次答对', 'まちがい': '答错', 'まちがい方': '答错的方式', '混ざり': '混淆', '逆': '相反', '半分': '对一半', '思いこみ': '想当然', '言いすぎ': '说得太绝对', '離れた': '差得远' });
 /* 科目のページを1ページにまとめた形（2026-12-23） */
 Object.assign(window.LANG_UI.en, { '学習目標 {0}つ': '{0} learning goals', 'この科目について': 'About this course', '切りかえ': 'Switch', 'もどす': 'Go back', '次': 'Next',
-  '合格した講と点はそのまま。いつでももどせます': 'Passed lectures and scores stay. You can go back any time',
+  'できた講と記録はそのまま。いつでももどせます': 'Finished lectures and records stay. You can go back any time',
   '単位の科目として受けています': 'Taking it for credit', '単位外で受けています': 'Taking it as non-credit', '単位外に変えられます': 'You can change to non-credit', '単位の科目に変えられます': 'You can change to credit',
   '学ぶ前に {0} 問・約{1}分・成績に入りません': 'Before you study: {0} questions, about {1} min, not graded' });
 Object.assign(window.LANG_UI.zh, { '学習目標 {0}つ': '{0} 个学习目标', 'この科目について': '关于这门课', '切りかえ': '切换', 'もどす': '返回', '次': '下一讲',
-  '合格した講と点はそのまま。いつでももどせます': '已合格的讲和分数保留，随时可以换回',
+  'できた講と記録はそのまま。いつでももどせます': '已完成的讲和记录保留，随时可以换回',
   '単位の科目として受けています': '正在按学分课学习', '単位外で受けています': '正在按非学分课学习', '単位外に変えられます': '可以改为非学分', '単位の科目に変えられます': '可以改为学分课',
   '学ぶ前に {0} 問・約{1}分・成績に入りません': '学习前 {0} 题・约{1}分钟・不计入成绩' });

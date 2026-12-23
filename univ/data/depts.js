@@ -177,7 +177,7 @@
       reach: 'Intro → Basic → Intermediate. Mandarin up to intermediate conversation, reading and writing; Cantonese at the intro level. Specialist research and interpreter or translator training are not offered.',
       years: ['Intro: Introduction to the Chinese-Speaking World, Elementary Mandarin, Living in the Chinese-speaking world (situations and steps), Chinese history, regions compared, and how society works.', 'Basic: politics and government, what people worry about, popular culture, economy and business, food and festivals, Introduction to Cantonese, and Intermediate Mandarin.', 'Intermediate: social issues and debates, the Chinese-speaking world and East Asia, film, literature, and families and young people.', 'Bring it together: a Chinese Studies seminar and a senior thesis.'] } };
   window.DEPT_HOW = {
-    ja: ['少なく教えて、多く学ぶ。1回の講は5分ほど。毎回、話のつかみ（物語・意外な事実）から始めます。', '読んだら、すぐ自分で思い出す小テスト。忘れかけたころに自動で復習します。', '根拠で考え、自分の言葉で説明する。どの学科も、この考える習慣を大事にします。'],
+    ja: ['少なく教えて、多く学ぶ。1回の講は5分ほど。毎回、話のつかみ（物語・意外な事実）から始めます。', '読んだら、すぐ自分で思い出すクイズ。忘れかけたころに自動で復習します。', '根拠で考え、自分の言葉で説明する。どの学科も、この考える習慣を大事にします。'],
     en: ['Teach less, learn more. Each class takes about 5 minutes and starts with a hook: a story or a surprising fact.', 'Right after reading, a short quiz helps you recall it. Reviews come back just as you start to forget.', 'Think with evidence and explain in your own words. Every department builds these habits of mind.']
   };
 })();

@@ -222,29 +222,28 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       }
       ok(!bad.length, `期末：問い・本文・選択肢が重ならない（${n}通り）`, bad.join(' ')); await ctx.close();
     }
-    // 11. まちがい方・なんとなく（2026-12-22、js/miss.js）：まちがい→もう一度で正解、正解→「なんとなくだった」が記録され、復習は早めにもどり、自己分析に出る
+    // 11. まちがい方（2026-12-22、js/miss.js）：まちがい→もう一度で正解、正解 が記録され、自己分析に出る。前の「なんとなくだった」の記録（S.gt.g・S.gs）があっても、1回で正解に入って出る（ボタンは 2026-12-23 に外した）
     {
       const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
       await p.goto(B + 'univ/admissions/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
       await p.evaluate(() => { localStorage.clear(); const T = window.__T; T.S.lang = 'la'; T.quickStart(T.PACKS.la); if (T.R) T.R.qs = []; });
       await p.goto(B + 'univ/learn/#home'); await p.reload(); await ready(p);
       await p.evaluate(() => { const T = window.__T; T.regOf(T.PACKS.la).pledge = { d: '2026-12-13' }; T.startUnit(T.nextUnit(T.PACKS.la).id); });
-      let n = 0, boxes = [];
+      let n = 0, gut = false;
       for (let s = 0; s < 80 && n < 2; s++) {
         const did = await p.evaluate(n => {
           const R = window.__T.R; if (!R) return -1; const q = R.qs && R.qs[R.i], opts = [...document.querySelectorAll('#app button.opt[data-i]:not([disabled])')];
           if (q && q.it && q.it.kind === 'c' && opts.length && !R.done) { const at = b => q.opts[+b.dataset.i] === q.answer; if (n === 0 && !R.retried) { opts.find(b => !at(b)).click(); return 0; } opts.find(at).click(); return 0; }
-          const g = document.getElementById('nextG'); if (g) { const k = q.it.k; g.click(); return k; }
           const nb = [...document.querySelectorAll('#app button')].filter(b => !b.disabled && !['quit', 'aprepb', 'apsend'].includes(b.id) && !b.classList.contains('fchip') && !b.classList.contains('opt')); if (!nb.length) return -1;
           const was = R.done && q && q.it && q.it.kind === 'c'; nb[nb.length - 1].click(); return was ? 1 : 0;
         }, n);
-        if (did === -1) break; if (did) n++; if (typeof did === 'string') boxes.push(await p.evaluate(k => window.__T.S.items[k].box, did)); await p.waitForTimeout(100);
+        if (did === -1) break; if (did) n++; gut = gut || await p.evaluate(() => /なんとなくだった|Just a hunch/.test(document.getElementById('app').innerText)); await p.waitForTimeout(100);
       }
       const r = await p.evaluate(() => { const S = window.__T.S, m = Object.values(S.miss || {})[0] || {}; return { gt: S.gt, t: m.t, o: (m.o || []).length, inO: (m.o || []).includes(m.m), gs: Object.keys(S.gs || {}).length }; });
-      ok(r.gt && r.gt.s === 1 && r.gt.g === 1 && r.t && r.t[0] === 1 && r.o >= 2 && r.inO && r.gs === 1 && boxes[0] === 1, 'まちがい方：最初に選んだ答え・もう一度で正解・なんとなくを記録する', JSON.stringify(r));
-      await p.evaluate(() => { const S = window.__T.S; S.gt = { c: 8, g: 3, s: 2, w: 4 }; localStorage.setItem('towana-lang-v1', JSON.stringify(S)); });
+      ok(r.gt && r.gt.s === 1 && r.gt.c === 1 && r.t && r.t[0] === 1 && r.o >= 2 && r.inO && r.gs === 0 && !gut, 'まちがい方：最初に選んだ答え・もう一度で正解を記録する（「なんとなくだった」は出ない）', JSON.stringify(r));
+      await p.evaluate(() => { const S = window.__T.S; S.gt = { c: 8, g: 3, s: 2, w: 4 }; const k = Object.keys(S.items)[0]; S.gs = { [k]: { n: 1, d: '2026-12-22', u: 'x' } }; localStorage.setItem('towana-lang-v1', JSON.stringify(S)); });
       await p.goto(B + 'univ/learn/?t#transcript/me'); await p.waitForSelector('.msbar', { timeout: 10000 }).catch(() => null);
-      ok(await p.evaluate(() => /29%/.test((document.querySelector('.msleg') || {}).textContent || '')) && !errs.length, 'まちがい方：自己分析に、わかり方の割合が出る', errs[0] || await p.evaluate(() => location.href + ' ' + document.getElementById('app').innerText.slice(0, 200).replace(/\n/g, ' '))); await ctx.close();
+      ok(await p.evaluate(() => /65%/.test((document.querySelector('.msleg') || {}).textContent || '')) && !errs.length, 'まちがい方：自己分析に、わかり方の割合が出る', errs[0] || await p.evaluate(() => location.href + ' ' + document.getElementById('app').innerText.slice(0, 200).replace(/\n/g, ' '))); await ctx.close();
     }
   } catch (e) { ok(false, 'テストの途中で止まった', e.message.split('\n')[0]); }
   await b.close(); server.close();
