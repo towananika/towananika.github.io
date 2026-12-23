@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LIFT, folStage, dayResult, settled, botStage, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { LIFT, folStage, dayResult, settled, botStage, topStage, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -188,4 +188,10 @@ test('BOTかも：フォローした日から7日後に見て、フォローが�
   assert.equal(botStage({ ...e, fy: { ok: false }, state: 'cand' }, '2026-12-30'), 'cut');
   assert.equal(botStage({ ...e, fy: { ok: true } }, '2026-12-30'), 'kept');
   for (const o of [{ from: 'old' }, { keep: true }, { state: 'gone' }, { last: '2026-12-28' }, { bot: undefined }]) assert.equal(botStage({ ...e, ...o }, '2026-12-30'), null);
+});
+
+test('最優先解除：予定の日の前は待ち、来たら解除。返してくれた・解除しない・解除済みは対象外', () => {
+  const e = { top: '2026-12-24', from: 'old', since: '2026-12-17', state: 'watch', mutual: false };
+  assert.equal(topStage(e, '2026-12-23'), 'wait'); assert.equal(topStage(e, '2026-12-24'), 'now'); assert.equal(topStage(e, '2026-12-26'), 'now');
+  for (const o of [{ top: undefined }, { keep: true }, { state: 'gone' }, { mutual: true }, { fy: { ok: true } }]) assert.equal(topStage({ ...e, ...o }, '2026-12-24'), null);
 });

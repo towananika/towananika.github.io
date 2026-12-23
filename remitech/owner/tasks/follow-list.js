@@ -2,8 +2,8 @@
 // プロジェクトと SNS を選ぶと、フォロー管理に登録したフォロー中の相手を1人1行で出す。状態・印・次の点検・解除候補か。
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, kstDay, esc, md, chName, profUrl } from './like-log.js?v=24';
-import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf, botWait, botCut, nextOf, exOf } from './follow-check.js?v=26';
+import { PROJ, kstDay, esc, md, chName, profUrl } from './like-log.js?v=25';
+import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf, botWait, botCut, topOf, nextOf, exOf } from './follow-check.js?v=27';
 
 // 2026-12-17 本人「フォローリストが長すぎるので、ページ型に」：1ページ PER 人、前へ・番号・次へ
 let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', PG = 0;
@@ -19,11 +19,11 @@ const FROM = () => ({ fb: tr('フォローバック', '맞팔로우'), follow: t
 // 1人の状態（フォロー点検の決まりと同じ）
 function info(p, e, today) {
   const own = isOwn(e.acct);
-  const st = e.state === 'gone' ? 'gone' : own ? 'watch' : e.state === 'cand' ? 'cand' : (nextOf(e, today) || '9') <= today ? 'due' : 'watch';
+  const st = e.state === 'gone' ? 'gone' : own ? 'watch' : e.state === 'cand' || topOf(e, today) === 'now' ? 'cand' : (nextOf(e, today) || '9') <= today ? 'due' : 'watch';
   const reacted = reactedOf(e, today);
-  const order = isWork(p) && st !== 'gone' && !e.keep && !own && !botWait(e, today) && (st === 'cand' || (!reacted && (botCut(e, today) || lowOf(e, today) || relOf(e) === 'unrel')));
+  const order = isWork(p) && st !== 'gone' && !e.keep && !own && (!botWait(e, today) || topOf(e, today)) && (st === 'cand' || (!reacted && (topOf(e, today) || botCut(e, today) || lowOf(e, today) || relOf(e) === 'unrel')));
   const keep = st !== 'gone' && (e.keep || own || reacted);
-  return { st, order, keep, reacted, own, nofy: !!e.fy && !e.fy.ok };
+  return { st, order, keep, reacted, own, nofy: !!e.fy && !e.fy.ok, top: topOf(e, today) };
 }
 
 // 判断の短い札（2〜4字、フォロー記録と同じ形）。長い名前は title に
@@ -31,6 +31,7 @@ function chips(e, x) {
   const b = [];
   if (x.own) b.push(['keep', tr('運営', '운영'), tr('運営アカウント（解除しない）', '운영 계정(언팔로우 안 함)')]);
   else if (e.keep) b.push(['keep', tr('残す', '남김'), tr('解除しない印', '언팔로우 안 함 표시')]);
+  if (x.top) b.push(['cand', tr('最優先', '최우선'), tr(`最優先解除（長くフォローしているのに返さない）${md(e.top)} に解除`, `최우선 언팔로우(오래 팔로우했는데 맞팔 안 함) ${md(e.top)}에 언팔로우`)]);
   if (x.reacted) b.push(['watch', tr('反応', '반응'), tr('60日以内にこちらへ反応あり', '60일 이내 우리에게 반응 있음') + (lastReactOf(e) ? ' ' + md(lastReactOf(e)) : '')]);
   const r = relOf(e);
   if (exOf(e)) b.push(['btc', tr('交換', '교환'), tr('交換目的（#followback・F4F など）→ 雰囲気が合わない側', '교환 목적(#followback·F4F 등) → 분위기 안 맞음 쪽')]);
@@ -48,7 +49,7 @@ const chipHtml = (b) => b.map(([c, t, l]) => `<span class="fcs${c ? ' fcs-' + c 
 const stLabel = (x) => {
   const L = ST_L();
   if (x.st === 'gone') return ['gone', L.gone];
-  if (x.st === 'cand') return ['cand', x.nofy ? tr('先に解除', '먼저 언팔') : L.cand];
+  if (x.st === 'cand') return ['cand', x.nofy || x.top ? tr('先に解除', '먼저 언팔') : L.cand];
   if (x.order) return ['unf', L.order];
   if (x.st === 'due') return ['due', L.due];
   return ['watch', L.watch];
@@ -82,7 +83,7 @@ export function renderList(el, regs) {
   const q = Q.trim().toLowerCase().replace(/^@/, '');
   let pick = all.filter((r) => (ST === 'all' ? r.x.st !== 'gone' : ST === 'order' ? r.x.order : ST === 'keep' ? r.x.keep : r.x.st === ST));
   if (q) pick = pick.filter((r) => [r.e.acct, r.e.note, r.e.ana?.why, r.e.goneWhy].some((t) => String(t || '').toLowerCase().includes(q)));
-  pick.sort((a, b) => (a.x.order === b.x.order ? 0 : a.x.order ? -1 : 1) || String(a.e.acct).toLowerCase().localeCompare(String(b.e.acct).toLowerCase()));
+  pick.sort((a, b) => (a.x.order === b.x.order ? 0 : a.x.order ? -1 : 1) || (!a.x.top === !b.x.top ? 0 : a.x.top ? -1 : 1) || String(a.e.acct).toLowerCase().localeCompare(String(b.e.acct).toLowerCase()));
 
   // 2026-12-17 本人「フォローリストをシンプルにして」：上はアカウント（プロジェクト×SNS）と状態だけ、1行は相手と状態だけ。細かいことは行を押して開く
   const accts = [];
