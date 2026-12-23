@@ -2966,3 +2966,19 @@ button.testb.final:not(:disabled):not(.done):hover { filter: brightness(1.08); }
 .mu-acard { border-top: 3px solid var(--lamp); }
 .mu-av { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin: 10px 0; }
 .mu-verse { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); font-size: 14px; line-height: 1.75; }
+/* しるしつきの講の本文（2026-12-23）：小見出し・ことばの意味・例を1行ずつ・よくある思いちがい */
+.psg-text .bdh { font-size: 1.05em; line-height: 1.5; margin: 1.7em 0 .5em; color: var(--ink); font-weight: 700; }
+.psg-text h3.ph + .bdh { margin-top: .4em; }
+.psg-text .bddef { margin: 0 0 1em; display: grid; gap: 8px; }
+.psg-text .bddef > div { background: var(--sea-soft); border-radius: 8px; padding: 9px 12px; line-height: 1.6; }
+.psg-text .bddef dt { font-weight: 700; color: var(--sea); font-size: .92em; }
+.psg-text .bddef dd { margin: 0; }
+.psg-text .bdex { margin: 0 0 1em; border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.psg-text .bdex > div { padding: 4px 0 4px 1.2em; text-indent: -1.2em; overflow-wrap: anywhere; }
+.psg-text .bdex > div + div { border-top: 1px dotted var(--line); }
+.psg-text .bdmis { background: var(--paper); border-left: 4px solid var(--lamp); border-radius: 6px; padding: 9px 12px; line-height: 1.65; }
+.psg-text .bdmis > b:first-child { display: block; font-size: .82em; color: var(--muted); }
+.psg-text .bdtry { border: 1px dashed var(--line-strong, var(--line)); border-radius: 8px; padding: 9px 12px; margin: 0 0 1em; line-height: 1.65; }
+.psg-text .bdtry p { margin: 0; }
+.psg-text .bdtry > p > b { display: block; font-size: .82em; color: var(--sea); }
+.psg-text .bdtry summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--sea); font-weight: 700; font-size: .92em; }
