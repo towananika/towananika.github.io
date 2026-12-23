@@ -135,6 +135,7 @@
     const [sj, no] = (() => { for (const l of A.p.levels || []) for (const s of l.subjects || []) { const k = (s.units || []).findIndex(x => x.id === u.id); if (k >= 0) return [s, k + 1]; } return [null, 0]; })();
     const nx = (sj && sj.units.slice(no).find(x => !A.passed(A.p.id, x))) || next || null;   // 同じ科目の次の講を先に
     const wk = window.TW_WK ? window.TW_WK.after(A, u) : null;   // 同じ週の次の章（js/week.js）
+    const t0 = Date.now();
     A.focus(true);
     const shell = (label, body, btn) => {
       clearInterval(tm);
@@ -164,7 +165,7 @@
     }
     const write = () => writeStep(A, shell, us.w, key(A, u), { head: t('3行で書く'), skip: t('書かずに終える'), done: t('できた。ひと休みへ'), go: () => { i++; step(); } });
     function rest() {
-      S.hw = S.hw || {}; S.hw[key(A, u)] = A.today(); A.save();
+      S.hw = S.hw || {}; S.hw[key(A, u)] = A.today(); if (window.TW_WK) window.TW_WK.first(A, u, (Date.now() - t0) / 1000); A.save();
       shell(t('ひと休み'), `<p class="chrest">${t('画面から目をはなして、遠くを見よう。何も覚えなくていい時間です。')}</p><p class="chclock" id="chC" role="timer">2:00</p><p class="small chrest">${t('とばしても、だいじょうぶ。')}</p>`, { x: wk ? '▶ ' + esc(wk.label) : nx ? '▶ ' + t('次の講へ') : t('マイ学習へ') });
       const bar = A.app.querySelector('.chn'); if (bar) bar.textContent = '✓';
       const end = Date.now() + 120000;

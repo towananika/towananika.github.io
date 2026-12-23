@@ -182,6 +182,7 @@
         if (r.exm) { S.exm = S.exm || {}; Object.entries(r.exm).forEach(([k, v]) => { const a = S.exm[k]; if (!a || (v.d || '') > (a.d || '')) S.exm[k] = v; }); }
         // 解き直し（2026-12-17、js/retry.js）：S.rt は講ごとに新しいほう（同じ日なら回が多いほう）
         if (r.rt) { S.rt = S.rt || {}; Object.entries(r.rt).forEach(([k, v]) => { const a = S.rt[k]; if (!a || (v.d || '') > (a.d || '') || ((v.d || '') === (a.d || '') && (v.r || 0) > (a.r || 0))) S.rt[k] = v; }); }
+        if (r.wk) { S.wk = S.wk || {}; Object.entries(r.wk).forEach(([k, v]) => { const a = S.wk[k]; if (!a || (v.at || 0) > (a.at || 0)) S.wk[k] = v; }); }   // 週の章の試しの記録（js/week.js）：あとで変わったほう
         if (r.lp) { S.lp = S.lp || {}; Object.entries(r.lp).forEach(([k, v]) => { if (!S.lp[k] || v > S.lp[k]) S.lp[k] = v; }); }
         // 生涯学習基盤（2026-12-13）：誤答ノート S.miss・理解度の自己評価 S.lv（新しいほう）、日ごとの正答 S.dq（多いほう）、履修予定と目標 S.pl（あとで変えたほう）
         if (r.miss) { S.miss = S.miss || {}; Object.entries(r.miss).forEach(([k, v]) => { const a = S.miss[k]; if (!a || (v.d || '') > (a.d || '') || ((v.d || '') === (a.d || '') && (v.n || 0) > (a.n || 0))) S.miss[k] = v; }); }
@@ -209,7 +210,7 @@
           ['susp', 'dis', 'placeBlock'].forEach(f => { if ((v[f] || '') > (a[f] || '')) a[f] = v[f]; }); if (v.past && !a.past) a.past = v.past; S.integ[k] = a; }); }
         try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* なし */ }
         // 変わった時だけ、いまのページを描き直す（課・テストの途中は描き直さない）
-        if (!R && !frozen && (stab(S) !== before || sideCh)) { Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); }); edPreMark(); route(); }
+        if (!R && !frozen && !document.querySelector('.chuse') && (stab(S) !== before || sideCh)) { Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); }); edPreMark(); route(); }
       }
       return S;
     }
@@ -3188,6 +3189,7 @@
     const acc = R.ok / R.qs.length, perfect = R.ok === R.qs.length;
     if (perfect) R.xp += 20;
     addXp(R.xp); addTime((Date.now() - R.t00) / 1000);
+    if (R.mode === 'unit' && !R.retry && window.TW_WK && isUni(pack())) { try { window.TW_WK.first(twApi(), R.unit, (Date.now() - R.t00) / 1000); } catch (e) { /* なし */ } }   // 週のはじめの章にかかった時間
     if (R.mode === 'review') logAdd('r'); else if (R.mode === 'unit' && !R.retry) logAdd(R.story ? 's' : 'u');
     if (R.mode === 'review') logAdd('kf'); else if (R.mode === 'unit' && !R.retry) logAdd('k' + strandOf(R.unit));
     let star = 0;
@@ -5313,7 +5315,7 @@
   /* 学習ダッシュボード（2026-12-13 生涯学習基盤の計画 08・09・11〜15）：中身は js/dash.js（新しい機能は別のファイルに。計画 02）。
      ここは画面の枠と、dash.js に渡す小さな窓口（twApi）だけ */
   const dlText = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: (type || 'text/plain') + ';charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
-  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit: contUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home, passage: u => passageHtml(u, true), download: dlText, exportJson: exportRec, items: () => itemsOf(pack()), itemR, jaC, shuffle, isUni, makeQ, readQ, unitById, jaU, dLong, focus, app, uMin, bodyHtml });
+  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit: contUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home, passage: u => passageHtml(u, true), download: dlText, exportJson: exportRec, items: () => itemsOf(pack()), itemR, jaC, shuffle, isUni, makeQ, readQ, unitById, jaU, dLong, focus, app, uMin, bodyHtml, addTime });
   // ライブラリ（2026-12-13 計画 16〜20）：中身は js/know.js。#know/find（横断検索）・dict（知識図鑑）・map（つながり）・note（ノート）
   // 研究・実践（2026-12-13 計画 25〜32）：中身は js/lab.js。#lab/sim・rs・refs・pr・pf・out
   function labPage(tab, arg) {
