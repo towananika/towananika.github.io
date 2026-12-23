@@ -3,7 +3,7 @@
    見るもの：全部の講に 場面・予想・途中の確認2つ・場面の答え・お手本・問い3つ・書く課題 が日本語と英語である／場面は日本語320字まで／
    正解がいちばん長い問い・いちばん短い問いの割合（3択なので、でたらめなら33%。40%を超えたら ✗）／予想の正解の番号が半分より多く同じ所にない（予想の選択肢は書いた順に出る）。中身が正しいかは数えられないので、人か別の目で解いて確かめる */
 const path = require('path'), f = process.argv[2]; if (!f) { console.error('ファイルを指定してください'); process.exit(2); }
-let M = null; global.TW_EDF = (id, ed, m) => { M = m; }; require(path.resolve(f));
+const M = {}; global.TW_EDP = () => {}; global.TW_EDF = (id, ed, m) => { for (const k in m) M[k] = Object.assign({}, M[k], m[k]); }; require(path.resolve(f));
 let ng = 0; const bad = m => { ng++; console.log('✗ ' + m); };
 for (const [L, s] of [['日本語', 'j'], ['英語', '']]) {
   let n = 0, lo = 0, sh = 0, sc = 0; const pos = {};
