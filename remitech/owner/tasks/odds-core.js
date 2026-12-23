@@ -242,6 +242,12 @@ export function dayResult(it, back, today = today0(), date = it.date) {
 export const settled = (x, today = today0()) => !!x?.res && !(x.res.early && x.res.early > today);
 // BOTかもしれない相手（フォロー管理の記録 e）：フォローは続けて、フォローした日から7日後に相手のフォローがまだあるかを見る。なければ優先して解除
 //   'wait' まだ／'due' 7日たった／'cut' フォローがない→優先解除／'kept' フォローがある（または反応あり）→続ける／null 対象外（以前からの相手・点検ずみ・解除しない印・解除済み）
+// 最優先解除（2026-12-23 本人「長期的にフォローしていたが、フォローバックなかったものを最優先解除と指定する」）：top＝解除する予定の日
+// null＝印なし・もう外した・解除しない相手・返してくれた相手、'wait'＝予定の日の前、'now'＝解除する
+export function topStage(e, today = today0()) {
+  if (!e || !e.top || e.state === 'gone' || e.keep || e.mutual === true || e.fy?.ok) return null;
+  return today < e.top ? 'wait' : 'now';
+}
 export function botStage(e, today = today0()) {
   if (!e || e.bot !== true || e.from === 'old' || e.keep || e.state === 'gone') return null;
   if (e.fy) return e.state === 'cand' ? 'cut' : 'kept';
