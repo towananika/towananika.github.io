@@ -3105,6 +3105,11 @@ body:has(.play.reading) > header.top { display: none; }
 .psg-text .wkq { white-space: pre-line; }
 .psg-text .warmb.wkon { border-color: var(--sea); background: var(--sea-soft); font-weight: 700; }
 .psg-text .warmb.wkon .warmk { background: var(--sea); border-color: var(--sea); color: var(--card); }
+.psg-text .wkfb { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 4px; }
+.psg-text .wkfb p { flex: 1 0 100%; margin: 0; }
+.psg-text .wkfbb { min-height: 44px; padding: 0 14px; border: 1.5px solid var(--line-strong, var(--line)); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; font-size: 15px; cursor: pointer; }
+.psg-text .wkfbb.on { border-color: var(--sea); background: var(--sea); color: var(--card); font-weight: 700; }
+.psg-text .wkfbb:focus-visible { outline: 3px solid var(--sea); outline-offset: 2px; }
 .psg-text .wkres { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
 .psg-text .wkres li { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; }
 .psg-text .wkres li.ng { border-color: var(--ng); background: var(--ng-soft); }
