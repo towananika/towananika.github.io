@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="「大丈夫」の7日間：友だちのリナが「大丈夫」と言う。でも、光が暗い。なぜかに気づいて、今日のすごし方をすすめる。5分の試作。">
+<meta name="description" content="「大丈夫」の7日間：友だちのリナが「大丈夫」と言う。でも、光が暗く、影が長い。なぜかに気づいて、今日のすごし方をすすめる。5分の試作。">
 <meta name="theme-color" content="#0d0f1f">
 <title>「大丈夫」の7日間（試作） | ひかりのこ | あそび場</title>
 <!-- 2026-12-23 本人「キャラは自由に」「背景は東アジアみんなが共通してわかる所が良いかも」「そのおすすめで」。
+     「年齢は成人とする」「悩みは学生のころのこともよい」。
+     芯は「自分の影しか見えない」（同日「まずここまでゲーム開発をつづく」）。
      企画 ../plan/run.html の「作る順番 2」。しくみとセリフ days.js（試しは node play/tools/days-sim.js）。文字と絵文字だけ。
      話を聞けた人だけの応援の言葉は、本人「つくってみよう」（同日）から。
      記録は localStorage play-light-days-v1（{ v, runs:[{t,win,right,log}], q:{fun,why,more} }）。 -->
@@ -30,12 +32,11 @@ p{margin:0 0 10px}
 .lab{font-size:12.5px;font-weight:700;color:var(--sub);margin:0 0 3px}
 .y{background:#10132799;border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin:0 0 14px}
 .y p:last-child{margin:0}
-.now{position:relative;padding:0 0 0 58px;min-height:112px}
+.now{margin:0}
 .bub{display:inline-block;background:#fff;color:#1b1a30;font-weight:700;font-size:17px;border-radius:14px 14px 14px 3px;padding:8px 14px;margin:0 0 8px}
-.li{position:absolute;left:12px;width:20px;height:20px;border-radius:50%;background:var(--red)}
-.li.on{top:6px;background:#fff;box-shadow:0 0 10px 5px #ff8f80,0 0 34px 14px #ff6a5c99;animation:hop 1.1s ease-in-out infinite alternate}
-.li.d1,.li.d2{bottom:14px;width:15px;height:15px;left:14px;background:#b8655c;box-shadow:0 0 12px 3px #ff6a5c55}
-.li.d2{width:12px;height:12px;left:16px;background:#7d4a48;box-shadow:0 0 6px 1px #ff6a5c33}
+.li.on{left:-24px;top:-8px;width:16px;height:16px;background:#fff;box-shadow:0 0 9px 4px #ff8f80,0 0 30px 12px #ff6a5c99;animation:hop 1.1s ease-in-out infinite alternate}
+.li.d1,.li.d2{left:-20px;bottom:0;width:12px;height:12px;background:#c0685e;box-shadow:0 0 10px 3px #ff6a5c66}
+.li.d2{width:9px;height:9px;background:#8a4d49;box-shadow:0 0 5px 1px #ff6a5c33}
 @keyframes hop{to{transform:translateY(-7px)}}
 @media (prefers-reduced-motion:reduce){.li.on{animation:none}}
 .gap{flex:1;min-height:14px}
@@ -43,18 +44,26 @@ p{margin:0 0 10px}
 .acts button,.ch button{background:var(--tile);border:1px solid var(--line);border-radius:15px;min-height:58px;padding:8px;font-weight:700}
 .acts button:active,.ch button:active{border-color:var(--acc)}
 .acts i{font-style:normal;display:block;font-size:20px;line-height:1.3}
-.ch{display:grid;gap:9px}.ch .own{border-color:var(--acc);color:var(--acc)}
+.ch{display:grid;gap:9px}
 .btn{display:block;width:100%;background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:15px;padding:14px;font-size:17px;margin-top:10px}
 .pw{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:0 0 12px}
 .pw div{flex:1;height:7px;border-radius:9px;background:var(--tile);overflow:hidden}.pw i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .6s}
 .memo{border-left:3px solid var(--acc);padding:2px 0 2px 12px;margin:12px 0;font-size:14.5px}.memo p{margin:0 0 3px}
 .night{font-size:18px;line-height:1.85}
-.win{font-size:26px;letter-spacing:3px;line-height:1.5;margin:6px 0 12px}
 table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;margin:0 0 10px}td{border-bottom:1px solid var(--line);padding:8px 4px;vertical-align:top}td:first-child{white-space:nowrap;color:var(--sub);width:3.6em}
 .q{margin:14px 0 0}.q p{margin:0 0 6px;font-weight:700;font-size:15px}
 .opt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.opt button{background:var(--tile);border-radius:12px;padding:9px 4px;font-size:13.5px;min-height:44px;border:2px solid transparent}.opt button.on{border-color:var(--acc)}
 .echo{margin:4px 0 14px}.echo p{display:flex;gap:10px;align-items:baseline;margin:0 0 8px;font-size:17px}
 .echo p,.late{opacity:0;animation:in .9s ease-out forwards}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.st{position:relative;height:126px;flex:none;border-radius:16px;overflow:hidden;margin:0 0 14px;background:linear-gradient(#20204a,#5a4a7c 58%,#6d719f 58%,#54588a);display:flex;justify-content:center;gap:16px;transition:background 1s}
+.st.night{background:linear-gradient(#0b0d22,#232a58 58%,#4d5288 58%,#3d4274)}
+.pp{position:relative;margin-top:36px;font-size:44px;line-height:1;width:44px;height:44px;text-align:center}.st.many{gap:6px}.many .pp{font-size:36px;width:36px;height:36px;margin-top:44px}
+.sh{position:absolute;left:0;top:92%;width:100%;transform-origin:50% 0;transform:skewX(38deg) scaleY(var(--h,0));transition:transform 1.4s ease-out;opacity:.75}.sh i{display:block;font-style:normal;transform:scaleY(-1);filter:brightness(0)}
+.li{position:absolute;border-radius:50%}
+.voice{font-size:19px;font-weight:700;color:#c9c3ff;margin:6px 0 12px}
+.own{color:var(--acc)}.skip{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;background:#1c2040;border:1px solid #3a4070;border-radius:99px;color:var(--sub);font-size:13px;padding:10px 18px}.late{scroll-margin-bottom:76px}.late.btn{scroll-margin-bottom:14px}.all .late{animation:none;opacity:1}
+.run .pp{animation:jog .32s ease-in-out infinite alternate}.run{position:sticky;top:0;z-index:1}@keyframes jog{to{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){.run .pp,.late,.echo p{animation:none!important;opacity:1}}
 .two{background:var(--tile);color:var(--ink)}
 </style>
 </head>
@@ -76,69 +85,87 @@ table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;margin:
   const show = (...n) => { app.replaceChildren(...n); window.scrollTo(0, 0); const h = app.querySelector('h1,h2'); if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } };
   const top = (r) => { const t = el('div', 'top'), a = el('a', '', '← ひかりのこ'); a.href = '../'; t.append(a, el('span', '', r || '')); return t; };
   const power = () => { const p = el('div', 'pw'), d = el('div'), i = el('i'); i.style.width = Math.min(100, 100 * g.power / FULL) + '%'; d.append(i); p.append(el('span', '', '走る力'), d); return p; };
-  const memo = () => { if (!g.words.length) return ''; const m = el('div', 'memo'); m.append(el('p', 'lab', '駅伝の夜に、あなただけが言える言葉')); return ps(m, g.words.map((w) => w.say)); };
+  const memo = () => { if (!g.words.length) return ''; const m = el('div', 'memo'); m.append(el('p', 'lab', '聞いた話。駅伝の夜に、とどく')); return ps(m, g.words.map((w) => w.say)); };
   const head = (b, s) => { const h = el('h2', 'when'); h.append(el('b', '', b), el('span', '', s)); return h; };
+
+  // 舞台：人（絵文字）と光と影。h＝影の長さ（0なら見えない）
+  const stage = (list, c, label) => { const s = el('div', 'st ' + (c || '')); s.setAttribute('role', 'img'); s.setAttribute('aria-label', label); list.forEach(([e, h, l]) => { const p = el('div', 'pp', e), sh = el('div', 'sh'); sh.append(el('i', '', e)); sh.style.setProperty('--h', h); p.append(sh); if (l) p.append(el('span', 'li ' + l)); s.append(p); }); return s; };
+  const ME = '🧍‍♀️', LEN = [0.35, 1.25, 1.9];
 
   function title() {
     const h = el('h1'); h.append('「大丈夫」の', document.createElement('br'), '7日間');
     show(top(), h,
-      el('p', '', `7日目の夜、${W}たち3人は、光をつないで町を走る。あなたは、同じ学年の友だち。`),
+      el('p', '', `${W}は21歳。大学の駅伝チームで、いちばん遅い。7日目の夜、3人で光をつないで、夜の町を走る。あなたは、同じ大学の友だち。`),
       el('p', '', `${W}は、だいたい「大丈夫」と言う。本当に大丈夫な日は、光が明るい。`),
-      el('p', '', '暗い日は、体がつかれているか、心がおもいか。きのうと、今日のようすから気づいて、今日のすごし方をすすめよう。'),
-      el('p', 'sub', '文字だけの試作です。5分ほど。記録はこの端末にだけ残ります。'), el('div', 'gap'), btn('はじめる', () => { g = new D.Game(); day(); }));
+      el('p', '', '暗い日は、影が長い。体がつかれているか、心がおもいか。きのうと、今日のようすから気づいて、今日のすごし方をすすめよう。'),
+      el('p', 'sub', '文字と絵文字だけの試作です。5分ほど。記録はこの端末にだけ残ります。'), el('div', 'gap'), btn('はじめる', () => { g = new D.Game(); day(); }));
   }
   function day() {
     if (!g.scene) return sat();
     const s = g.scene, y = el('div', 'y'); y.append(el('p', 'lab', 'きのう')); ps(y, s.y);
-    const n = el('div', 'now'), l = el('span', 'li ' + (s.dim ? 'd' + s.dim : 'on')); l.setAttribute('aria-hidden', 'true');
-    n.append(l, el('p', 'lab', '今日'), el('div', 'bub', s.s)); ps(n, s.m);
+    const n = el('div', 'now'), st = stage([[ME, LEN[s.dim], s.dim ? 'd' + s.dim : 'on']], '', s.dim ? '光が暗く、影が長い' : '光が明るく、影は短い');
+    n.append(el('p', 'lab', '今日'), el('div', 'bub', s.s)); ps(n, s.m);
     const a = el('div', 'acts'); D.ACTS.forEach(([k, t]) => { const b = btn('', () => night(g.choose(k)), ' '); const i = el('i', '', ICON[k]); i.setAttribute('aria-hidden', 'true'); b.append(i, t); a.append(b); });
-    show(top(), head(`${g.day}日目`, g.day < D.P.days ? `駅伝まで あと${7 - g.day}日` : '駅伝は、あしたの夜'), power(), y, n, memo(), el('div', 'gap'), el('p', 'lab', 'なにをすすめる？'), a);
+    show(top(), head(`${g.day}日目`, g.day < D.P.days ? `駅伝まで あと${7 - g.day}日` : '駅伝は、あしたの夜'), power(), y, st, n, el('div', 'gap'), el('p', 'lab', 'なにをすすめる？'), a);
   }
   function night(e) {
     const out = [top(), head(`${e.day}日目`, '夜'), el('p', 'night', e.text)];
     if (e.gain) out.push(power());
-    if (e.fact) { if (e.fact.t) out.push(el('p', 'night', `帰りに、${W}が言った。${e.fact.t}`)); const m = el('div', 'memo'); m.append(el('p', 'lab', '聞いた話が、駅伝の夜の言葉になった'), el('p', '', e.fact.say)); out.push(m); }
+    if (e.fact && e.fact.past) out.push(stage([[ME, 1.5, 'd1']], 'night', '長い影が、足もとからのびている'), el('p', '', `${W}の影が、少しだけ動いた。はじめて、影の声が聞こえた。`), el('p', 'voice', e.fact.past.v));
+    if (e.fact) { if (e.fact.t) out.push(el('p', 'night', `帰りに、${W}が言った。${e.fact.t}`)); const m = el('div', 'memo'); m.append(el('p', 'lab', 'この話は、駅伝の夜にとどく'), el('p', '', e.fact.say)); out.push(m); }
     out.push(el('div', 'gap'), btn(g.scene ? '次の朝へ' : '駅伝の夜へ', day)); show(...out);
   }
   function sat() {
     show(top(), head('駅伝の夜', '夜10時'),
-      el('p', 'night', g.saidLast ? `順番表の最後に、${W}の名前がある。先生に、自分で言いに行ったらしい。` : `走る前に、ハルが言った。「最後、${W}がいい。わたしが、そうしたい」`),
-      el('p', '', `${D.WHO.mates[0]}から${D.WHO.mates[1]}、最後が${W}。塾の通りから川ぞいの橋をわたって、坂の上の校庭まで。`),
-      el('p', 'sub', '走りだしたら、あなたにできるのは応援だけ。声をかけるのは3回。黄色い言葉は、話を聞けたあなただけが言えます。だれに合うか、思い出して。'), memo(), el('div', 'gap'), btn('スタート', race));
+      el('p', 'night', g.saidLast ? `順番表の最後に、${W}の名前がある。監督に、自分で言いに行ったらしい。` : `走る前に、ハルが言った。「最後、${W}がいい。わたしが、そうしたい」`),
+      el('p', '', `${D.WHO.mates[0]}から${D.WHO.mates[1]}、最後が${W}。駅前から、川ぞいの橋をわたって、坂の上の大学まで。${W}は面接からまっすぐ来た。黒い上着を脱ぐと、下はチームのジャージだった。`),
+      el('p', '', `${W}の作戦：${g.power >= 2 * D.P.run ? '「2人についていって、坂で出る」' : '「ためる力、ないから。最初から、離されないように行く」'}`),
+      el('p', 'sub', '走りだしたら、あとは見守るだけ。聞いた話は、いちばん苦しい所で、ひとりでにとどきます。'), memo(), el('div', 'gap'), btn('見守る', race));
   }
-  const lights = (n) => { const w = el('div', 'win', '🟨'.repeat(n * 3) + '⬛'.repeat(9 - n * 3)); w.setAttribute('role', 'img'); w.setAttribute('aria-label', `町の灯り、9つのうち${n * 3}つ`); return w; };
+  // 走る場面は操作なし（2026-12-23 本人「ゲーム中にユーザーが操作することはない」）。聞いた言葉は、合う所でひとりでにとどく
   function race() {
-    const r = g.raceStep(), i = g.cheers.length; if (!r) return end();
-    const c = el('div', 'ch'); g.choices().forEach(([k, t, own]) => c.append(btn(t, () => {
-      const x = g.cheer(k); show(top(), el('h2', '', r.who), lights(i + 1), el('p', 'night', x.text), el('div', 'gap'), btn(i < 2 ? '光を渡す' : '校庭へ', race));
-    }, own ? 'own' : ' ')));
-    show(top(), el('h2', '', `${i + 1}人目　${r.who}`), lights(i), el('p', 'night', r.t), el('div', 'gap'), el('p', 'lab', '声をかける'), c);
+    const box = el('div'), out = []; let at = 0.4;
+    const add = (n, wait) => { n.classList.add('late'); n.style.animationDelay = `${at}s`; box.append(n); out.push([n, at]); at += wait; };
+    for (let r = g.raceStep(), i = 0; r; r = g.raceStep(), i++) {
+      const w = g.words.find((x) => x.at === i), x = g.cheer(w || 'none');
+      add(el('h2', '', `${i + 1}人目　${r.who}`), 0.6); add(el('p', '', r.t), 4.2); if (w) add(el('p', 'voice own', w.say), 1.8); add(el('p', '', x.text), 3);
+    }
+    const st = stage([['🏃‍♀️', 0.7, 'on']], 'night run', '夜の町を、光を持って走っている'), go = btn('坂の上へ', hill), skip = btn('ぜんぶ見せる', () => { app.classList.add('all'); skip.remove(); }, 'skip');
+    add(go, 0); app.classList.remove('all'); show(top(), st, box, skip);
+    out.forEach(([n, d]) => setTimeout(() => { if (n.isConnected && !app.classList.contains('all')) n.scrollIntoView({ block: 'end', behavior: 'smooth' }); if (n === go) skip.remove(); }, d * 1000 + 100));
   }
-  function end() {
-    const w = g.win(), right = g.log.filter((e) => e.right).length;
+  const TOWN = ['🧍‍♀️', '🧍', '🚶‍♀️', '🧍‍♂️', '🧍‍♀️', '🚶', '🧍'];
+  // 坂の上：影がとなりに並ぶ。話を聞けていれば、リナが自分の影のことを声に出す
+  function hill() {
+    const p = g.words.filter((x) => x.past).pop(), a = [top(), el('h2', '', '坂の上'), stage([[ME, 1.9, 'd1']], 'night', '長い影が、すぐとなりにいる'), el('p', 'night', `影が追いついて、${W}のとなりに並んだ。よく見ると、高校のころの${W}だった。`)];
+    if (p) a.push(el('p', 'voice', p.past.v), el('p', 'night', `${W}は、足を止めずに言った。${p.past.c}`), el('div', 'gap'), btn('まわりを見る', () => town(p)));
+    else a.push(el('p', 'night', `影が、何か言った。${W}は聞こえないふりをして、あなたにも言わなかった。「大丈夫。行こ」`), el('p', 'night', '道の人も、ハルも、ユナも、みんな明るく見える。……本当に、そうだろうか。'), el('div', 'gap'), btn('ゴールへ', goal));
+    show(...a);
+  }
+  // 町じゅうの影が見える：ほかの人の影は、見えていないだけだった
+  function town() {
+    const s = stage(TOWN.map((e) => [e, 0]), 'night many', '道の人たち。だれにも影がないように見える'), E = g.echoes(), v = el('div', 'echo');
+    E.forEach((x, i) => { const p = el('p', '', x); p.style.animationDelay = `${2.2 + i * 1.2}s`; v.append(p); });
+    const z = 2.4 + E.length * 1.2, late = (n, d) => { n.classList.add('late'); n.style.animationDelay = `${d}s`; return n; };
+    show(top(), el('h2', '', 'その瞬間'), s, el('p', 'night', `道の人の足もとに、影が見えた。窓の中の子にも、相手の3人にも。ハルにも、ユナにも。`), v,
+      late(el('p', 'night', `「……なんだ。みんな、いたんじゃん」`), z), late(el('p', 'night', `${W}は、自分の影に手を出した。「いっしょに行こう」`), z + 1.2), el('div', 'gap'), late(btn('いっしょに走る', goal), z + 1.8));
+    setTimeout(() => { s.setAttribute('aria-label', '道の人たち。みんなに、長い影がある'); s.querySelectorAll('.sh').forEach((n, i) => setTimeout(() => n.style.setProperty('--h', 1.5 - (i % 3) * 0.2), i * 160)); }, 700);
+  }
+  function goal() {
+    const w = g.win(), right = g.log.filter((e) => e.right).length, told = g.words.some((x) => x.past);
     save.runs.push({ t: Date.now(), win: w, right, total: g.total(), log: g.log.map((e) => e.kind[0] + ':' + e.a).join(' ') }); save.runs = save.runs.slice(-30); keep();
-    show(top(), el('h2', '', w ? '先に着いた' : '相手が、先に着いた'), lights(3),
-      ps(el('div', 'night'), w
-        ? [`${W}は校庭のまんなかで、ひざに手をついて、しばらく顔を上げなかった。`, '「……ねえ、うしろ」']
-        : ['相手の3人は、もう座りこんでいた。', `${W}は最後まで走って、だれもいない所に光を置いた。「負けた。……でも、止まらなかった」`]),
-      el('div', 'gap'), btn('ふり返る', () => echo(w, right)));
-  }
-  // 窓がともり、同じ気持ちの学生たちの声が聞こえる
-  function echo(w, right) {
-    const E = g.echoes(), told = g.words.some((x) => x.echo), v = el('div', 'echo'), n = 3 + E.length;
-    E.forEach((x, i) => { const p = el('p', '', x), k = el('span', '', '🟨'); k.setAttribute('aria-hidden', 'true'); p.prepend(k); p.style.animationDelay = `${0.6 + i * 1.3}s`; v.append(p); });
-    const last = el('p', 'night late', told ? `「……なんだ。みんな、言わないだけじゃん」。${W}が、笑いながら少し泣いた。` : `「みんな、起きてるね」と${W}が言った。何が苦しいのかは、まだ聞けていない。`);
-    last.style.animationDelay = `${0.8 + E.length * 1.3}s`;
-    const me = el('p', 'sub late'), a = el('div', 'ch late'); a.style.animationDelay = me.style.animationDelay = `${1.8 + E.length * 1.3}s`; me.setAttribute('role', 'status');
-    const pick = (yes) => { save.runs[save.runs.length - 1].same = yes; keep(); me.textContent = yes ? '🟨 あなたの窓にも、灯がともった。' : '🟨 聞いてくれた人の窓にも、灯がともった。'; a.replaceWith(btn('7日間をふり返る', () => review(w, right))); };
-    a.append(btn('わたしも、そうだった', () => pick(1), ' '), btn('ちがうけど、聞いた', () => pick(0), ' '));
-    show(top(), el('h2', '', 'ふり返ると'), el('p', 'night', '走ってきた道の窓に、ひとつずつ灯がともっていく。'), v, last, el('div', 'gap'), me, a);
+    const out = [top(), el('h2', '', w ? '先に着いた' : '相手が、先に着いた'), stage([['🧎‍♀️', told ? 0.9 : 1.6, w || told ? 'on' : 'd1']], 'night', told ? '影も、となりで休んでいる' : '影が長い'),
+      el('p', 'night', w ? `${W}は大学の門の前で、ひざに手をついて笑った。${told ? '影も、となりで息を切らしている。' : ''}` : `相手の3人は、もう座りこんでいた。「負けた。${told ? '……でも、置いてこなかった」' : '……大丈夫」'}`), el('div', 'gap')];
+    const next = () => btn('7日間をふり返る', () => review(w, right));
+    if (!told) return show(...out, next());
+    const q = el('p', 'night', `あなたにも、あのころの声が、まだ聞こえる？`), c = el('div', 'ch');
+    const pick = (yes) => { save.runs[save.runs.length - 1].same = yes; keep(); q.textContent = yes ? 'あなたの影も、町の列に加わった。もう、ひとりではない。' : '聞いてくれる人がいるから、影は声を出せる。'; q.setAttribute('role', 'status'); if (yes) q.before(stage(TOWN.slice(1).concat(ME).map((e) => [e, 1.2]), 'night many', '町の列に、あなたの影も加わった')); c.replaceWith(next()); };
+    c.append(btn('わたしも、そうだった', () => pick(1), ' '), btn('ちがうけど、聞いた', () => pick(0), ' ')); show(...out.slice(0, -1), q, out[out.length - 1], c);
   }
   const KIND = { fine: '元気', heart: '心がおもい', body: '体のつかれ' }, act = (a) => D.ACTS.find((x) => x[0] === a)[1];
   function review(w, right) {
     const t = el('table'); g.log.forEach((e) => { const r = el('tr'), d = el('td', '', `${e.day}日目`), c = el('td'); c.append(el('b', '', `${KIND[e.kind]} → ${act(e.a)} ${e.right ? '○' : '△'}`), document.createElement('br'), el('span', 'sub', e.clue)); r.append(d, c); t.append(r); });
-    const Q = [['fun', 'なぜ暗いのかに気づくのは、楽しかった？', ['いまいち', '少し', '楽しい']], ['why', '△の日の理由は、あとでわかった？', ['わからない', 'だいたい', 'わかった']], ['more', `${W}や窓の声に、「わかる」と思った？`, ['あまり', '少し', '思った']]];
+    const Q = [['fun', 'なぜ暗いのかに気づくのは、楽しかった？', ['いまいち', '少し', '楽しい']], ['why', '△の日の理由は、あとでわかった？', ['わからない', 'だいたい', 'わかった']], ['more', `${W}や町の人の声に、「わかる」と思った？`, ['あまり', '少し', '思った']]];
     save.q = {}; const qs = Q.map(([k, x, o]) => { const q = el('div', 'q'), p = el('div', 'opt'); q.append(el('p', '', x)); o.forEach((n, i) => { const b = btn(n, () => { save.q[k] = i + 1; const last = save.runs[save.runs.length - 1]; last.q = Object.assign({}, save.q); keep(); [...p.children].forEach((z) => { z.classList.toggle('on', z === b); z.setAttribute('aria-pressed', z === b); }); }, ' '); p.append(b); }); q.append(p); return q; });
     const cp = btn('結果をコピー', async () => {
       const s = `「大丈夫」の7日間：${w ? '先に着いた' : '相手が先'}／気づいた日 ${right}/6\n` + g.log.map((e) => `${e.day}日目 ${KIND[e.kind]}→${act(e.a)}${e.right ? '○' : '△'}`).join('　') + '\n' + Q.map(([k, x, o]) => `${x} ${save.q[k] ? o[save.q[k] - 1] : '－'}`).join('\n');
