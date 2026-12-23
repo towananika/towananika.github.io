@@ -8,7 +8,7 @@
   const ID = 'las310';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 310', title: '気候変動の学際研究', titleT: 'Climate Change: An Interdisciplinary Study', credits: 3, cat: 'gen', area: 'science', fac: 'nat', ga: 'nat' }; (la.levels.find(l => l.id === 'S5') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Genrai University (AI-assisted), based on IPCC AR6 (2021–2023), NOAA, WMO, Our World in Data and widely reported research. Numbers are rounded and may be updated.';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted), based on IPCC AR6 (2021–2023), NOAA, WMO, Our World in Data and widely reported research. Numbers are rounded and may be updated.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

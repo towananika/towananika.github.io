@@ -9,7 +9,7 @@
   const ID = 'phi125';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'PHI 125', title: '人間とは何か', titleT: 'What Is a Human Being?', credits: 3, cat: 'gen', area: 'thinking', fac: 'hum', ga: 'cul' }; (la.levels.find(l => l.id === 'S2') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Genrai University (AI-assisted), based on well-known works of philosophy and published studies. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted), based on well-known works of philosophy and published studies. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

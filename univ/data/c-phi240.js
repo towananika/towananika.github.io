@@ -8,7 +8,7 @@
   const ID = 'phi240';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'PHI 240', title: '科学哲学', titleT: 'Philosophy of Science', credits: 3 }; (la.levels.find(l => l.id === 'S4') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Genrai University (AI-assisted), based on the classic texts and histories named under each lecture and standard introductions to the philosophy of science.';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted), based on the classic texts and histories named under each lecture and standard introductions to the philosophy of science.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, fx, fxj, refs, f) => {
     const id = ID + 'u' + n;

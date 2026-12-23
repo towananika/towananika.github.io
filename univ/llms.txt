@@ -1,8 +1,8 @@
-# Genrai University
+# Genrai Academy
 
-> An online university where every course starts from a real story: liberal arts, psychology, philosophy, AI, Korea/Japan/China studies, and English. It opens in March 2027 and is in pre-open now (credits carry over). Motto: Lux et Nexus. Run by one person. No ads, no tracking.
+> An online academy where every course starts from a real story: liberal arts, psychology, philosophy, AI, Korea/Japan/China studies, and English. It opens in March 2027 and is in pre-open now (credits carry over). Motto: Lux et Nexus. Run by one person. No ads, no tracking.
 
-Genrai University (現来大学) is a web app at https://towananika.github.io/univ/. Lessons are short rounds played in the browser. The university site is in Japanese. Liberal-arts courses can be read in Japanese or English; language departments are taught in the language being learned. Anyone may study, with or without signing in. Without signing in, records stay in the learner's own browser.
+Genrai Academy (現来書院) is a web app at https://towananika.github.io/univ/. Lessons are short rounds played in the browser. The university site is in Japanese. Liberal-arts courses can be read in Japanese or English; language departments are taught in the language being learned. Anyone may study, with or without signing in. Without signing in, records stay in the learner's own browser.
 
 ## What you can read
 - [Course Catalog](https://towananika.github.io/univ/catalog/): every open course by faculty and department, with credits, year, category, outcomes, lectures and grading (in Japanese)

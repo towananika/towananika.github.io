@@ -7,7 +7,7 @@
   const ID = 'las190';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 190', title: '幾何学入門', titleT: 'Introduction to Geometry', credits: 3, cat: 'gen', area: 'math', fac: 'nat', ga: 'num' }; (la.levels.find(l => l.id === 'S2') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Genrai University (AI-assisted), based on standard introductory geometry and widely reported history of mathematics. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted), based on standard introductory geometry and widely reported history of mathematics. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

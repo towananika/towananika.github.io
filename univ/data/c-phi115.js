@@ -7,7 +7,7 @@
   const la = (window.LANG_PACKS || {}).la; if (!la || !la.levels) return;
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'phi115') sj = x; }));
   if (!sj) { sj = { id: 'phi115', code: 'PHI 115', title: '正義論入門', titleT: 'Introduction to Theories of Justice', credits: 3, cat: 'gen', area: 'society' }; (la.levels.find(l => l.id === 'S2') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Genrai University (AI-assisted), based on widely discussed cases and texts in moral and political philosophy. Facts are simplified; the course presents several positions and takes none.';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted), based on widely discussed cases and texts in moral and political philosophy. Facts are simplified; the course presents several positions and takes none.';
   const U = (id, title, titleT, icon, hook, text, qs) => ({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const units = [
     // ---- 1. 結果で考える ----

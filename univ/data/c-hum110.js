@@ -9,7 +9,7 @@
   const ID = 'hum110';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'HUM 110', title: '注意と睡眠の科学', titleT: 'The Science of Attention and Sleep', credits: 3, cat: 'gen', area: 'society', fac: 'soc', ga: 'soc' }; (la.levels.find(l => l.id === 'S1') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Genrai University (AI-assisted), based on well-known published studies of attention, sleep and movement. Numbers are rounded. Not medical advice.';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted), based on well-known published studies of attention, sleep and movement. Numbers are rounded. Not medical advice.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

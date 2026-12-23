@@ -9,7 +9,7 @@
   const ID = 'hum130';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'HUM 130', title: 'つながりと孤独の科学', titleT: 'The Science of Connection and Loneliness', credits: 3, cat: 'gen', area: 'society', fac: 'soc', ga: 'soc' }; (la.levels.find(l => l.id === 'S2') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Genrai University (AI-assisted), based on well-known published studies in social psychology. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted), based on well-known published studies in social psychology. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

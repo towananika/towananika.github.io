@@ -9,7 +9,7 @@
   const ID = 'las295';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 295', title: '自由七科で今を読む', titleT: 'Reading Today with the Seven Liberal Arts', credits: 3, cat: 'gen', area: 'thinking', fac: 'hum', ga: 'logic' }; (la.levels.find(l => l.id === 'S4') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Genrai University (AI-assisted), based on the primary sources listed for each lecture and standard introductions to logic, statistics, geometry, acoustics and astronomy. Numbers are rounded. Checked 2026-12.';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted), based on the primary sources listed for each lecture and standard introductions to logic, statistics, geometry, acoustics and astronomy. Numbers are rounded. Checked 2026-12.';
   const units = [], J = {}, F = {};
   const Q = a => a.map(([q, an, bad, why]) => ({ q, a: an, bad, why, star: 3 }));
   const L = (n, o) => {

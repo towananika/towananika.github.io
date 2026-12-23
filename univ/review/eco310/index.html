@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ECO 310 試験前のまとめ · 現来大学</title>
+<title>ECO 310 試験前のまとめ · 現来書院</title>
 <meta name="robots" content="noindex">
 <!-- ECO 310 中級マクロ経済学の試験前まとめ（2026-12-11 ひびき「ECO310講座を改善して。今日夜にテストがあるの。…１～５こうまでは勉強済み」）。
      5講のつまずき（政府が借りるわけ・借入制約と減税）→ 6〜14講の速習カード（韓国語の用語つき）→ 1〜5講の30秒おさらい → 模擬テスト（25問・25分、○×と4択）。
@@ -150,7 +150,7 @@ function setup() {
     <button class="btn" id="go">▶ 25問はじめる</button>
     ${nw ? `<button class="btn sub" id="re">まちがえた問題だけ（${nw}問）</button>` : ''}
     ${st.best != null ? `<p class="small">本番形式のいちばん良い点：${st.best} / 50</p>` : ''}
-    ${(st.log || []).length ? `<p class="small">これまで ${st.log.length} 回 · 最近の点：${st.log.slice(-5).map(x => Math.round(x.ok / x.n * 50)).join(' → ')} / 50（記録は現来大学の 🧭自己分析 にも出ます。ログイン中はクラウドに保存）</p>` : ''}
+    ${(st.log || []).length ? `<p class="small">これまで ${st.log.length} 回 · 最近の点：${st.log.slice(-5).map(x => Math.round(x.ok / x.n * 50)).join(' → ')} / 50（記録は現来書院の 🧭自己分析 にも出ます。ログイン中はクラウドに保存）</p>` : ''}
     <p class="small">本番と同じく1問2点・50点満点。問題は毎回ちがう組み合わせで出ます（全${P.length}問から）。</p>`;
   document.querySelectorAll('.seg').forEach(g => g.querySelectorAll('button').forEach(b => b.onclick = () => {
     if (g.dataset.k === 'scope') scope = b.dataset.v; else mode = b.dataset.v; st.scope = scope; st.mode = mode; save(); setup(); }));
