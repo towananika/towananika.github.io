@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="光の駅伝：夜の町を、3人が光をつないで走る。あなたにできるのは、すぐ横で応援することだけ。1分の試作。">
+<meta name="theme-color" content="#0a0d22">
+<title>光の駅伝（試作） | ひかりのこ | あそび場</title>
+<!-- 2026-12-23 ひびき「ではランニングでやってみよう」「全体がみれるより、没入できるように」「試合中はプレイヤーは応援だけできる」。
+     しくみ run.js（試しは node play/tools/run-sim.js）、体の絵 fig.js、曲 ../music.js（光の歌）。絵や音のファイルなし。
+     記録は localStorage play-light-run-v1（{ v, runs:[…], near, body, sound }）。 -->
+<style>
+:root{--bg:#0a0d22;--panel:#161c3d;--tile:#222a55;--ink:#f6f5ff;--sub:#b0b7dc;--acc:#ffd98a;--acc-ink:#2b1d00;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 15px/1.65 var(--f)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.over{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;overflow:auto;background:linear-gradient(#0a0d2200 18%,#0a0d22d9 62%,#0a0d22 100%);padding:calc(env(safe-area-inset-top) + 12px) 18px calc(env(safe-area-inset-bottom) + 22px)}
+.in{width:100%;max-width:440px;margin:0 auto}
+#sRes{background:linear-gradient(#0a0d2240 0,#0a0d22d0 38%,#0a0d22 100%)}
+.top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 10px) 18px;font-size:13px}
+.top a,.top button{color:#fff;text-decoration:none;padding:6px 0;text-shadow:0 1px 6px #000}
+h1{font-size:36px;line-height:1.2;margin:0 0 10px;letter-spacing:.05em}
+.say{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:5px}
+.say li{display:grid;grid-template-columns:3.4em 1fr;gap:8px}
+.say b{font-weight:700;color:var(--c,#fff)}
+.hint{color:var(--sub);margin:0 0 14px;font-size:14px}
+.btn{display:block;width:100%;background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:16px;padding:15px;font-size:17px}
+.hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) 18px 30px;pointer-events:none;background:linear-gradient(#0a0d22b0,#0a0d2200)}
+.bar{position:relative;height:4px;border-radius:4px;background:#ffffff38;max-width:520px;margin:6px auto 0}
+.bar i{position:absolute;top:50%;width:2px;height:12px;margin:-6px 0 0 -1px;background:#ffffff80}
+.bar b{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid #fff}
+.bar b.f{width:12px;height:12px;margin:-6px 0 0 -6px;background:#a48cff;border-color:#e4dcff}
+.gap{text-align:center;margin:12px 0 0;font-size:15px;color:#fff;text-shadow:0 1px 8px #000}
+.gap b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+#quit{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:#0a0d2288;border-radius:12px;padding:9px 13px;font-size:13px}
+.rh{margin:0 0 6px;font-size:32px;font-weight:800;line-height:1.3}
+.q{margin:14px 0 0}.q p{margin:0 0 6px;font-weight:700;font-size:14px}
+.opt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opt button{background:var(--tile);border-radius:13px;padding:9px 4px;font-size:13px;min-height:44px;border:2px solid transparent}
+.opt button.on{border-color:var(--acc)}
+.thx{min-height:20px;font-size:12.5px;color:var(--acc);margin:8px 0 0}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="夜の町を走る3人。画面をタップすると応援がとどく"></canvas>
+<div class="hud" id="hud" hidden><div class="bar"><i style="left:33.33%"></i><i style="left:66.67%"></i><i style="left:100%"></i><b class="f" id="dF"></b><b id="dM"></b></div><p class="gap" id="gap"></p></div>
+<button id="quit" hidden>やめる</button>
+<section class="over" id="sTop"><div class="top"><a href="../">← ひかりのこ</a><button class="snd"></button></div><div class="in">
+  <h1>光の駅伝</h1>
+  <ul class="say" id="intro"></ul>
+  <p class="hint">先に着いたほうが勝ち。走りだしたら、あなたにできるのは応援だけです。足音に合わせて画面をタップすると、声がよくとどきます（PCはスペースキーでも）。</p>
+  <button class="btn" id="go">応援に行く</button></div></section>
+<section class="over" id="sRes" hidden><div class="top"><a href="../">← ひかりのこ</a><button class="snd"></button></div><div class="in">
+  <h2 class="rh" id="rT"></h2><ul class="say" id="rS"></ul><p class="hint" id="rN"></p>
+  <button class="btn" id="again">もう1回 応援する</button>
+  <div class="q"><p>すぐそばで見ている感じはした？</p><div class="opt" id="qN"><button data-v="1">しなかった</button><button data-v="2">少し</button><button data-v="3">した</button></div></div>
+  <div class="q"><p>走る姿はきれいだった？</p><div class="opt" id="qB"><button data-v="1">もっと直して</button><button data-v="2">まあまあ</button><button data-v="3">きれい</button></div></div>
+  <p class="thx" id="thx" role="status"></p></div></section>
+<script src="../music.js"></script><script src="run.js"></script><script src="fig.js"></script>
+<script>
+(function () {
+  'use strict';
+  const R = window.LightRun, F = window.LightFig, P = R.P, Q = F.vec, { clamp, mix, ss } = R, $ = (i) => document.getElementById(i), KEY = 'play-light-run-v1', BEAT = R.BEAT, TAU = Math.PI * 2;
+  const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, ORDER = ['coco', 'sora', 'rina'], NAME = { coco: 'ココ', sora: 'ソラ', rina: 'リナ' }, OURC = ['#4fd6a4', '#6a9dff', '#ff6a4d'], VIO = '#a48cff', TOTAL = P.leg * 3;
+  let S = { v: 1, runs: [], near: 0, body: 0, sound: true }; try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = Object.assign(S, x); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), lc = (a, b, k) => { const x = hex(a), y = hex(b); k = clamp(k, 0, 1); return `rgb(${x.map((v, i) => Math.round(mix(v, y[i], k))).join()})`; }, hash = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+
+  // ---- 音：曲はつなぐほど重なる。苦しい所では周りの音が消えて、息と、あなたの声だけが残る
+  let ac = null, out = null, sfx = null, crowd = null, noise = null, mus = null, mTimer = 0, mStep = 0, mNext = 0, mT0 = 0;
+  function audioOn() { if (!S.sound) return; try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createDynamicsCompressor(); out.threshold.value = -9; out.ratio.value = 14; out.attack.value = 0.003; out.release.value = 0.18; out.connect(ac.destination); sfx = ac.createGain(); sfx.gain.value = 0.9; sfx.connect(out); noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } ac.resume(); } catch (e) { ac = null; } }
+  const LAY = () => { const l = Math.min(2, B.leg(B.me)); return ['base'].concat(['green', 'blue', 'red'].slice(0, l + 1), V.white ? ['white'] : []); };
+  function musicOn() { musicOff(0.05); mT0 = 0; if (!ac || !S.sound || !window.LightMusic) return; mus = LightMusic.create(ac, out); mus.master.gain.value = 0.3; mStep = 0; mNext = mT0 = ac.currentTime + 0.12; mus.setLayers(LAY(), ac.currentTime, 0.3);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.5; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out); s.start(); crowd = { s, g };
+    mTimer = setInterval(() => { if (!mus || ac.state !== 'running') return; if (mNext < ac.currentTime) { const n = Math.ceil((ac.currentTime + 0.05 - mNext) / LightMusic.STEP); mStep += n; mNext += n * LightMusic.STEP; } while (mNext < ac.currentTime + 0.3) { mus.scheduleStep(mStep++, mNext); mNext += LightMusic.STEP; } }, 70); }
+  function musicOff(f) { clearInterval(mTimer); if (crowd) { const c = crowd; c.g.gain.setTargetAtTime(0, ac.currentTime, 0.2); setTimeout(() => { try { c.s.stop(); } catch (e) {} }, 900); crowd = null; } if (mus) { const m = mus; m.setLayers([], ac.currentTime, f || 0.6); setTimeout(() => { try { m.master.disconnect(); } catch (e) {} }, (f || 0.6) * 1000 + 400); mus = null; } }
+  function puff(vol, d, f0, f1, q, type) { if (!ac || !S.sound) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = type || 'bandpass'; f.Q.value = q || 0.8; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + d * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(f); f.connect(g); g.connect(sfx); s.start(t, Math.random()); s.stop(t + d + 0.02); }
+  function tone(f, d, type, vol, w, to) { if (!ac || !S.sound) return; const t = ac.currentTime + (w || 0), o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(sfx); o.start(t); o.stop(t + d + 0.02); }
+  const lab = () => document.querySelectorAll('.snd').forEach((b) => { b.textContent = S.sound ? '音あり' : '音なし'; }); document.querySelectorAll('.snd').forEach((b) => b.addEventListener('click', () => { S.sound = !S.sound; save(); lab(); if (!S.sound && ac) ac.suspend(); })); lab();
+
+  // ---- 画面とカメラ
+  const cv = $('cv'), ctx = cv.getContext('2d'), bl = document.createElement('canvas'), bx = bl.getContext('2d'); let W = 0, H = 0, D = 1, cam = null;
+  let cap = 2, slow = 0; function fit() { W = innerWidth; H = innerHeight; D = Math.min(W * H > 7e5 ? 1.35 : 2, cap, devicePixelRatio || 1); cv.width = Math.round(W * D); cv.height = Math.round(H * D); bl.width = Math.ceil(W / 7); bl.height = Math.ceil(H / 7); }
+  function look(C, T, f, roll) { const fw = Q.norm(Q.sub(T, C)); let r = Q.norm(Q.cross(fw, [0, 1, 0])), u = Q.cross(r, fw); if (roll) { const c = Math.cos(roll), s = Math.sin(roll), r2 = r.map((v, i) => v * c + u[i] * s); u = u.map((v, i) => v * c - r[i] * s); r = r2; } cam = { C, f: fw, r, u, F: f * Math.min(H, W * 2.1) }; }
+  const cs = (p) => { const q = Q.sub(p, cam.C); return [Q.dot(q, cam.r), Q.dot(q, cam.u), Q.dot(q, cam.f)]; }, sc = (v) => { const s = cam.F / v[2]; return { x: W / 2 + v[0] * s, y: H * V.cy - v[1] * s, s, z: v[2] }; }, pr = (p) => { const v = cs(p); v[2] = Math.max(0.05, v[2]); return sc(v); };
+  function poly(ps, col, st, lw) { const v = ps.map(cs), o = [], n = v.length, z0 = 0.12; for (let i = 0; i < n; i++) { const a = v[i], b = v[(i + 1) % n]; if (a[2] > z0) o.push(a); if ((a[2] > z0) !== (b[2] > z0)) { const k = (z0 - a[2]) / (b[2] - a[2]); o.push([mix(a[0], b[0], k), mix(a[1], b[1], k), z0]); } } if (o.length < 3) return; ctx.beginPath(); o.forEach((q, i) => { const p = sc(q); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.closePath(); if (col) { ctx.fillStyle = col; ctx.fill(); } if (st) { ctx.strokeStyle = st; ctx.lineWidth = lw; ctx.stroke(); } }
+  const line = (a, b, col, w) => { let p = cs(a), q = cs(b); if (p[2] < 0.12 && q[2] < 0.12) return; if (p[2] < 0.12 || q[2] < 0.12) { const k = (0.12 - p[2]) / (q[2] - p[2]), m = [mix(p[0], q[0], k), mix(p[1], q[1], k), 0.12]; if (p[2] < 0.12) p = m; else q = m; } const x = sc(p), y = sc(q); ctx.strokeStyle = col; ctx.lineWidth = Math.max(0.6, w * (x.s + y.s) / 2); ctx.beginPath(); ctx.moveTo(x.x, x.y); ctx.lineTo(y.x, y.y); ctx.stroke(); };
+  const SPR = {}; function sprite(c) { if (SPR[c]) return SPR[c]; const k = document.createElement('canvas'); k.width = k.height = 64; const x = k.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32), q = hex(c).join(); g.addColorStop(0, `rgba(${q},1)`); g.addColorStop(0.18, `rgba(${q},.75)`); g.addColorStop(0.45, `rgba(${q},.22)`); g.addColorStop(1, `rgba(${q},0)`); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return SPR[c] = k; }
+  // 光の玉。ピントの外では、やわらかく大きくなる
+  function light(p, c, r, a, flat) { const v = cs(p); if (v[2] < 0.25) return; const q = sc(v), df = Math.abs(1 / v[2] - 1 / V.focus) * cam.F * 0.03, R2 = r * q.s + df; if (q.x < -R2 || q.x > W + R2 || q.y < -R2 || q.y > H + R2) return; ctx.globalAlpha = clamp(a * Math.min(1, 0.35 + r * q.s / R2), 0, 1); const h = flat ? R2 * flat : R2; ctx.drawImage(sprite(c), q.x - R2, q.y - h, R2 * 2, h * 2); }
+
+  // ---- 町：区間ごとにちがう。1 商店街 → 2 大きな橋 → 3 並木の大通り。灯は、先に着いたほうの色でともる
+  const sk = (a, b, d, k) => k < 0.5 ? lc(a, b, k * 2) : lc(b, d, k * 2 - 1), LAMPS = [], HOUSE = [], CROWD = [], TREES = [];
+  for (let z = -40; z < TOTAL + 70; z += 13) for (const s of [-1, 1]) LAMPS.push({ x: s * 4.5, z: z + (s > 0 ? 6.5 : 0), own: 0, k: 0 });
+  for (const s of [-1, 1]) for (let z = -60, i = 0; z < TOTAL + 130; i++) { const n = i * 2 + (s > 0 ? 1 : 0), w = 8 + hash(n) * 6, on = !(z > 88 && z < 208); if (on) HOUSE.push({ s, z, w, h: (z < 100 ? 5.5 : 9) + hash(n + 50) * (z < 100 ? 5 : 11), n, x: s * (z < 100 ? 7 : 8.6), shop: z < 100, c: ['#171d44', '#1c2150', '#141a3c', '#201f4a'][n % 4] }); z += w + (hash(n + 9) < 0.3 ? 2 : 0.3); }
+  for (let z = -14; z < TOTAL + 26; z += 0.62) for (const s of [-1, 1]) { const n = Math.round(z * 100) + s * 7, hot = Math.min(...[0, 100, 200, 300].map((q) => Math.abs(z - q))) < 13; if (hash(n) < (hot ? 0.92 : 0.36)) CROWD.push({ x: s * (3.5 + hash(n + 1) * 1.5), z: z + hash(n + 2) * 0.4, h: 1.42 + hash(n + 3) * 0.28, ph: hash(n + 4), foe: hash(n + 5) < 0.3, c: ['#35407e', '#4a3a6e', '#2d4668', '#54405f', '#3a3f74', '#5a4a52'][Math.abs(n * 7) % 6], hr: ['#15172c', '#2a1f2c', '#1a1a30'][Math.abs(n) % 3] }); }
+  for (let z = 214; z < TOTAL + 60; z += 8.5) for (const s of [-1, 1]) TREES.push({ x: s * 6, z: z + (s > 0 ? 4 : 0), k: 0, b: Array.from({ length: 16 }, (_, i) => [(hash(z + i * 3 + s) - 0.5) * 2.4, 2.4 + hash(z + i * 7 + s) * 2.4, (hash(z + i * 5 + s) - 0.5) * 2.4]) });
+
+  let B = null, V = null, raf = 0, last = 0, paused = false, held = false, mode = 'top';
+  const fresh = () => ({ cy: 0.52, focus: 3, white: false, t: 0, pops: [], parts: [], dawn: 0, tint: 0, shot: null, shotK: '', sw: {}, seen: 0, pass: 0, over: 0, quiet: 0, step: -1, breath: 0, hits: 0, cm: null, fade: 0, endK: 0, lead: 0, hand: 0 });
+  const beatNow = () => (mT0 && ac && ac.state === 'running' && S.sound) ? (ac.currentTime - mT0) / BEAT : B.t / BEAT;
+
+  // ---- 走る人たち。ours 0..2 / foe 0..2 の、いまの場所と姿勢
+  function runner(team, i) {
+    const x0 = team ? -0.72 : 0.72, s = team ? B.foe : B.me, v = team ? B.fv : B.v, st = i * P.leg, en = st + P.leg, act = B.leg(s) === i, done = s >= en && i < 2, t = V.t;
+    let z = i ? s + 0.9 * (1 - ss((s - st) / 10)) : s, x = x0 + (i ? (team ? -0.12 : 0.12) * (1 - ss((s - st) / 10)) : 0), pose = null, ph = 0, amp = 1, tired = 0, yaw = 0, own = act, mixk = 0, p2 = null; const gp = V.beat + (team ? 0.23 : 0) + i * 0.1;
+    if (act) { amp = clamp(v / 4.2, 0, 1); ph = gp; tired = clamp((team ? B.fade(s) * 0.6 : B.fade(s) * (1 - B.heart * 0.7)) + (i === 2 && s > TOTAL - P.last ? 0.25 : 0), 0, 1); if (s < 0.6 && i === 0 && B.t < 0.5) { pose = R.POSE.ready; mixk = 1 - ss(B.t / 0.45); } if (i > 0 && s - st < 3) mixk = 0; const e = team ? B.foeT : B.meT; if (e && v < 1.6) { p2 = (B.win ? !team : team) ? R.POSE.joy : R.POSE.knees; mixk = ss((1.6 - v) / 1.4); pose = p2; } }
+    else if (!done) { const d = st - s; if (d > 14) return null; const jog = clamp(1 - d / 3.2, 0, 1); z = st + 0.9 - (1 - ss(1 - d / 2.4)) * 0.5; pose = R.POSE.wait; mixk = 1 - jog * 0.55; amp = 0.35 + jog * 0.5; ph = gp; yaw = (1 - jog) * 2.5 * (team ? -1 : 1); x = x0 + (team ? -0.12 : 0.12); }
+    else { const a = s - en; if (a > 16) return null; const k = 1 - Math.exp(-a * 0.32); z = en + k * 1.9; x = x0 + (team ? -1 : 1) * k * 0.9; amp = 0.8 * (1 - k); ph = gp; mixk = ss(k * 1.3 - 0.2); pose = a < 6 ? R.POSE.knees : R.POSE.call; }
+    let q = R.gait(ph, tired, amp), lo = F.runLow(R.gait, ph, tired, amp); if (pose && mixk > 0) { const pl = F.joints({ q: pose, yaw: 0 }, [0, 0, 0]).low; q = R.blend(q, pose, mixk); q.w = pose.w * mixk; lo = mix(lo, pl, mixk); if (mixk > 0.98) lo = null; }
+    // 渡す瞬間：手をのばす
+    const g = act && i < 2 ? clamp(1 - (en - s) / 4, 0, 1) : 0; if (g > 0) { q.aR = q.aR.map((c, k) => mix(c, [-0.12, 0.05, 1][k], g)); q.fR = q.fR.map((c, k) => mix(c, [0.02, 0.12, 1][k], g)); }
+    return { team, i, x, z, q, lo, yaw, tired, act, v, g, who: F.WHO[team ? 'riv' + i : ORDER[i]], id: team ? 'riv' + i : ORDER[i], amp };
+  }
+  function figure(o, dt) {
+    const pos = [o.x, 0, o.z], J = F.joints({ q: o.q, yaw: o.yaw, lo: o.lo, bank: o.q.roll || 0 }, pos), k = o.id; let sw = V.sw[k]; if (!sw) sw = V.sw[k] = F.sway();
+    if (o.who.h) for (const n in J) if (Array.isArray(J[n]) && J[n].length === 3 && !/^(sd|up|left|cu|cl|hu|hf|ground)/.test(n)) J[n] = [pos[0] + (J[n][0] - pos[0]) * o.who.h, J[n][1] * o.who.h, pos[2] + (J[n][2] - pos[2]) * o.who.h];
+    // ゆれは、走る子の場所から見た座標で計算する
+    const loc = {}; for (const n of ['hea', 'pel']) loc[n] = [J[n][0] - o.x, J[n][1], J[n][2] - o.z]; loc.hf = J.hf; loc.hu = J.hu; loc.left = J.left; loc.up = J.up; sw.step(loc, [0, 0, o.v * (o.act ? 1 : 0.3)], dt, o.who); const ch = {}; for (const n in sw.ch) ch[n] = sw.ch[n].map((q) => ({ p: [q.p[0] + o.x, q.p[1], q.p[2] + o.z] })); o.J = J; o.S = { ch }; return o;
+  }
+  function faceOf(o) { // 表情：苦しい → 声がとどく → 前を見る
+    const t = V.t, bk = (Math.sin(t * 0.9 + o.i * 2 + o.team) > 0.985) ? 0.05 : 1, h = o.team ? 0.4 : B.heart, e = o.team ? B.foeT : B.meT;
+    if (e) { const w = B.win ? !o.team : o.team; return w ? { eye: 0.1, smile: 1, mouth: 0.8, blush: 1, tear: o.id === 'rina' ? 1 : 0, sweat: 0.8, t } : { eye: 0.6, smile: -0.4, mouth: 0.5, brow: 0.8, blush: 0.8, sweat: 1, t }; }
+    if (!o.act) return { eye: bk, smile: 0.8, mouth: 0.45, blush: 0.7, sweat: o.z > 1 && B.me > o.i * P.leg ? 0.8 : 0, t };
+    const T = o.tired; return { eye: Math.min(bk, mix(1, 0.55, T)), smile: T > 0.4 ? (h > 0.5 ? 0 : -0.5) : h > 0.5 ? 0.6 : 0.1, mouth: T > 0.35 ? 0.55 + 0.25 * Math.sin(t * 5.2) : 0.28 + 0.12 * Math.sin(t * 5.2), brow: mix(-0.5, 1, T) * 1, blush: 0.5 + T * 0.5, sweat: clamp(T * 1.4 + B.u() * 0.3, 0, 1), t, wind: Math.sin(t * 10) };
+  }
+
+  // ---- カメラ割り：[区間の中の位置, しるし]。いつも近く。引きの絵は使わない
+  const CUT = [[[0, 'start'], [0.12, 'front'], [0.27, 'side'], [0.4, 'face'], [0.72, 'chase'], [0.86, 'hand']], [[0, 'hand2'], [0.09, 'chase'], [0.26, 'side2'], [0.4, 'face2'], [0.72, 'pair'], [0.86, 'hand']], [[0, 'hand2'], [0.09, 'face0'], [0.2, 'chase'], [0.33, 'side'], [0.42, 'face'], [0.65, 'pair'], [0.78, 'chase2'], [0.93, 'goal']]];
+  function camera(dt) {
+    const l = B.leg(B.me), u = B.u(), c = CUT[l]; let i = 0; while (i < c.length - 1 && c[i + 1][0] <= u) i++; let n = c[i][1], a = c[i][0], b = i < c.length - 1 ? c[i + 1][0] : 1, k = (u - a) / (b - a);
+    if (B.meT) { n = 'end'; k = ss((B.t - B.meT) / 5); } if (mode === 'top') { n = 'title'; k = 0; }
+    const z = B.me, x = 0.72, w = clamp(W / H, 0.45, 1.5), pt = w < 0.8 ? 1 : 0, bob = CALM ? 0 : 1, t = V.t, sh = [Math.sin(t * 1.7) * 0.012 + Math.sin(t * 10.47) * 0.006, Math.sin(t * 2.3) * 0.01 + Math.sin(t * 20.94) * 0.009 * bob, 0]; let C, T, f = 1.05, foc = 3, cy = 0.52;
+    const off = (dx, dy, dz) => [x + dx, dy, z + dz];
+    const zr = V.ours ? V.ours.z : z, fz = B.foe > z && B.foe < z + 4.5 ? B.foe : z;
+    if (n === 'title') { C = [1.35 + Math.sin(t * 0.2) * 0.12, 1.42, 1.75]; T = [0.5, 1.2, 0]; f = 1.05; foc = 1.7; cy = 0.36; }
+    else if (n === 'start') { C = [mix(1.5, 1.0, k), 1.35, z + mix(1.7, 2.7, k)]; T = [mix(0.42, 0.58, k), 1.18, z]; foc = 2; }
+    else if (n === 'front') { C = [mix(1.0, -0.1, k), 1.35, z + mix(3.3, 2.6, k)]; T = [0.6, 1.0, z]; f = pt ? 0.98 : 1; }
+    else if (n === 'pair') { C = [mix(0.5, 0.1, k), 1.4, fz + mix(5.6, 5.0, k)]; T = [0.02, 1.02, (z + fz) / 2]; f = pt ? 1.08 : 1.1; foc = 5; }
+    else if (n === 'side') { C = [3.3 - k * 0.5, 1.2, z + mix(1.4, 0.3, k)]; T = [0.4, 0.98, z + 0.22]; f = pt ? 0.94 : 1; }
+    else if (n === 'side2') { C = [3.4, 1.15, z + mix(-0.4, 1.3, k)]; T = [0.4, 1.02, z + 0.2]; f = pt ? 0.94 : 1; }
+    else if (n === 'face' || n === 'face2' || n === 'face0') { const s = n === 'face2' ? -1 : 1, d = mix(1.3, 1.0, ss(k)); C = off(s * mix(0.62, 0.32, k), 1.44, d); T = off(s * -0.02, 1.37, 0); foc = d; f = pt ? 1.36 : 1.15; cy = 0.47; }
+    else if (n === 'chase' || n === 'chase2') { const h = n === 'chase2'; C = off(mix(0.55, h ? 0.1 : 0.35, k), h ? 1.62 : 1.55, mix(-2.1, h ? -2.8 : -2.4, k)); T = [mix(0.3, 0.05, k), 1.12, z + 4]; f = 0.92; foc = 2.2; cy = h ? 0.55 : 0.52; }
+    else if (n === 'hand') { const st = (l + 1) * P.leg; C = [1.6, 1.42, st + mix(3.7, 3.3, k)]; T = [0.76, 1.08, mix(Math.max(zr, st - 8), st + 0.9, 0.5)]; foc = 2.8; f = 1.02; }
+    else if (n === 'hand2') { const st = l * P.leg; C = [mix(1.6, 1.15, ss(k)), 1.42, Math.max(st + 3.3, zr + 2.4)]; T = [0.76, 1.1, mix(st + 0.45, zr, ss(k * 3))]; foc = 2.6; f = 1.02; }
+    else if (n === 'goal') { C = [0.3, 1.45, TOTAL + mix(5.4, 4.6, k)]; T = [0, 1.12, mix(Math.min(z, TOTAL), TOTAL, 0.6)]; foc = 6; f = pt ? 1.08 : 1.1; }
+    else { const zz = zr; C = [x + mix(1.0, 0.7, k), mix(1.4, 1.42, k), zz + mix(2.6, 1.6, k)]; T = [x, mix(1.12, 1.26, k), zz]; foc = 1.8; f = 1; cy = mix(0.5, 0.36, k); }
+    if (n !== V.shotK) { V.shotK = n; V.cm = null; } const e = V.cm ? 1 - Math.pow(0.0008, dt) : 1; // カットの中だけ、なめらかに
+    if (!V.cm) V.cm = { C: C.slice(), T: T.slice(), z, f, foc, cy }; else { const dz = z - V.cm.z, mv = !['hand', 'goal'].includes(n) ? dz : 0; V.cm.C[2] += mv; V.cm.T[2] += mv; V.cm.z = z; for (let j = 0; j < 3; j++) { V.cm.C[j] += (C[j] - V.cm.C[j]) * e; V.cm.T[j] += (T[j] - V.cm.T[j]) * e; } V.cm.f += (f - V.cm.f) * e; V.cm.foc += (foc - V.cm.foc) * e; V.cm.cy += (cy - V.cm.cy) * e; }
+    V.focus = V.cm.foc; V.cy = V.cm.cy; look(Q.add(V.cm.C, sh, n.startsWith('face') ? 0.7 : 1), V.cm.T, V.cm.f, Math.sin(t * 0.8) * 0.006);
+  }
+
+  // ---- 絵
+  function draw(dt) {
+    ctx.setTransform(D, 0, 0, D, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    const z = B.me, dk = V.dawn, t = V.t, hy = (() => { const p = cs([cam.C[0] + cam.f[0] * 900, 0, cam.C[2] + cam.f[2] * 900]); return sc(p).y; })();
+    const sky = ctx.createLinearGradient(0, hy - H * 0.75, 0, hy); sky.addColorStop(0, sk('#070a1e', '#2c2f7c', '#4a7fd0', dk)); sky.addColorStop(0.55, sk('#11163d', '#8a4f9c', '#f5b09a', dk)); sky.addColorStop(1, sk('#28295e', '#ff9a7c', '#ffe6b4', dk)); ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    const az = Math.atan2(cam.f[0], cam.f[2]); if (dk < 0.75) for (let i = 0; i < 70; i++) { let a = hash(i) * TAU - az; a = ((a + Math.PI) % TAU + TAU) % TAU - Math.PI; if (Math.abs(a) > 1) continue; ctx.globalAlpha = (0.75 - dk) * (0.4 + 0.6 * hash(i + 9)); ctx.fillStyle = '#fff'; ctx.fillRect(W / 2 + Math.tan(a) * cam.F * -1 * -1 * -1, hy - (0.12 + hash(i + 3) * 0.9) * cam.F * 0.8, 1.6, 1.6); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'lighter';
+    if (dk > 0.05) light([0, 14 + dk * 16, z + 420], '#ffd9a0', 90, dk * 0.95); if (z > 70 && z < 215 && dk < 0.5) light([150, 90, z + 160], '#dfe8ff', 17, 0.9); // 朝日・橋の月
+    ctx.globalCompositeOperation = 'source-over';
+    // 遠くの町なみ
+    for (const s of [0, 1]) for (let i = 0; i < 46; i++) { const a = i / 46 * TAU, r = 320, X = cam.C[0] + Math.sin(a) * r, Z = cam.C[2] + Math.cos(a) * r, v = cs([X, 0, Z]); if (v[2] < 60) continue; const p = sc(v), h = (14 + hash(i + 90 * s) * (s ? 16 : 34)) * p.s; ctx.fillStyle = lc(s ? '#12173c' : '#1a1f4c', s ? '#8a7aa8' : '#c79aa8', dk); ctx.fillRect(p.x - 24 * p.s, hy - h, 48 * p.s, h + 3); if (!s && dk < 0.7) { ctx.fillStyle = '#ffdf9c'; ctx.globalAlpha = 0.5 - dk * 0.6; for (let j = 0; j < 5; j++) ctx.fillRect(p.x + (hash(i * 9 + j) - 0.5) * 40 * p.s, hy - hash(i * 5 + j) * h, 1.8, 1.8); ctx.globalAlpha = 1; } }
+    // 地面
+    const g = ctx.createLinearGradient(0, hy, 0, H); g.addColorStop(0, lc('#23265a', '#d9a69a', dk)); g.addColorStop(0.25, lc('#1b2050', '#8f86a8', dk)); g.addColorStop(1, lc('#12163a', '#5d5c86', dk)); ctx.fillStyle = g; ctx.fillRect(0, hy, W, H - hy + 2);
+    const zc = cam.C[2], a0 = zc - 60, a1 = zc + 90, bridge = (q) => q > 94 && q < 206;
+    if (a1 > 94 && a0 < 206) { for (const s of [-1, 1]) poly([[s * 6.9, 0, Math.max(94, a0)], [s * 160, 0, Math.max(94, a0)], [s * 160, 0, Math.min(206, a1)], [s * 6.9, 0, Math.min(206, a1)]], lc('#0b1030', '#7f7fa6', dk)); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 46; i++) { const X = 12 + hash(i) * 90, Z = 96 + hash(i + 7) * 108, s = i % 3 ? 1 : -1; light([X * s, 0.05, Z], i % 4 ? '#6f86d8' : '#ffd98a', 1.7, 0.28 + 0.2 * Math.sin(t * 2 + i), 0.1); } ctx.globalCompositeOperation = 'source-over'; }
+    for (const s of [-1, 1]) { poly([[s * 3.2, 0.02, a0], [s * 6.9, 0.02, a0], [s * 6.9, 0.02, a1], [s * 3.2, 0.02, a1]], lc('#262b5e', '#a596ae', dk)); poly([[s * 3.2, 0.03, a0], [s * 3.32, 0.03, a0], [s * 3.32, 0.03, a1], [s * 3.2, 0.03, a1]], lc('#5a62a0', '#e8d2c8', dk)); }
+    for (let q = Math.floor(a0 / 4) * 4; q < a1; q += 4) poly([[-0.06, 0.02, q], [0.06, 0.02, q], [0.06, 0.02, q + 2], [-0.06, 0.02, q + 2]], lc('#7f88c4', '#fff', dk));
+    for (const q of [0, 100, 200, 300]) if (q > a0 && q < a1) poly([[-3.2, 0.025, q], [3.2, 0.025, q], [3.2, 0.025, q + 0.16], [-3.2, 0.025, q + 0.16]], '#eef0ff');
+    // ぬれた道：灯の色がのびる
+    ctx.globalCompositeOperation = 'lighter';
+    for (const L of LAMPS) if (L.k > 0.02 && L.z > a0 && L.z < a1) { const c = L.own > 0 ? '#ffc27a' : VIO; light([L.x * 0.62, 0.02, L.z], c, 3.6, 0.34 * L.k * (1 - dk * 0.8), 0.3); }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    // 奥から順に：建物・橋・木・人・灯・走る子
+    const list = [], put = (p, f, far) => { const v = cs(p); if (v[2] > -4 && v[2] < (far || 95)) list.push({ z: v[2], f }); };
+    for (const h of HOUSE) { const mid = [h.x, 0, h.z + h.w / 2]; put([h.x, 0, h.z + h.w / 2], () => house(h, dk), 120); }
+    if (a1 > 94 && a0 < 206) for (let q = 96; q < 206; q += 5) for (const s of [-1, 1]) put([s * 6.7, 0, q + 2.5], () => rail(s, q, dk));
+    for (const T of TREES) put([T.x, 0, T.z], () => tree(T, dk));
+    const amb = 1 - dk * 0.5; for (const p of CROWD) if (Math.abs(p.z - zc) < 34) put([p.x, 0, p.z], () => person(p, dk), 34);
+    for (const L of LAMPS) put([L.x, 0, L.z], () => lamp(L, dk), 90);
+    for (const q of [TOTAL]) put([0, 0, q], () => gate(q, dk), 95);
+    const act = []; for (const tm of [1, 0]) for (let i = 0; i < 3; i++) { const o = runner(tm, i); if (o) act.push(figure(o, dt)); }
+    const ours = act.find((o) => !o.team && o.act); V.ours = ours;
+    for (const o of act) put([o.x, 0, o.z], () => body(o, dk, act), 60);
+    list.sort((a, b) => b.z - a.z).forEach((q) => { q.f(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; });
+    // 息・きらめき
+    for (const q of V.parts) { const a = 1 - q.t / q.T; ctx.globalCompositeOperation = q.b ? 'source-over' : 'lighter'; if (q.b) { const v = cs(q.p); if (v[2] < 0.3) continue; const p = sc(v), r = (0.04 + q.t * 0.16) * p.s; ctx.globalAlpha = 0.16 * a; ctx.drawImage(sprite('#ffffff'), p.x - r, p.y - r, 2 * r, 2 * r); } else light(q.p, q.c, q.r, a); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    // 光のにじみ
+    bx.globalCompositeOperation = 'source-over'; bx.drawImage(cv, 0, 0, bl.width, bl.height); bx.globalCompositeOperation = 'multiply'; bx.drawImage(bl, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25; ctx.imageSmoothingEnabled = true; ctx.drawImage(bl, 0, 0, W, H); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    // 苦しい所は、まわりが暗くなる
+    const q = V.quiet, vg = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.32, W / 2, H * 0.45, Math.max(W, H) * 0.72); vg.addColorStop(0, 'rgba(6,7,24,0)'); vg.addColorStop(1, `rgba(6,7,24,${0.42 + q * 0.42})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+    // 声
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const F0 = getComputedStyle(document.body).fontFamily;
+    for (const p of V.pops) { const k = p.t / p.T, s = p.s * (k < 0.1 ? 0.7 + k * 3 : 1); ctx.globalAlpha = k > 0.6 ? (1 - k) / 0.4 : 1; ctx.font = `800 ${s}px ${F0}`; ctx.lineJoin = 'round'; ctx.lineWidth = s * 0.2; ctx.strokeStyle = '#0a0d22cc'; const y = p.y - k * p.up; ctx.strokeText(p.txt, p.x, y); ctx.fillStyle = p.c; ctx.fillText(p.txt, p.x, y); } ctx.globalAlpha = 1;
+    if (mode === 'run' && !B.end) { // 拍の輪：足音に合わせて縮む
+      const f = 1 - (((V.bt % 1) + 1) % 1), X = W / 2, Y = H - Math.max(70, H * 0.1), r = 26; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(X, Y, r, 0, TAU); ctx.stroke(); ctx.globalAlpha = 0.22 + 0.55 * (1 - f); ctx.beginPath(); ctx.arc(X, Y, r + f * 34, 0, TAU); ctx.stroke(); ctx.globalAlpha = 0.18 + 0.6 * V.hits; ctx.fillStyle = OURC[B.leg(B.me)]; ctx.beginPath(); ctx.arc(X, Y, r * (0.72 + V.hits * 0.2), 0, TAU); ctx.fill(); ctx.globalAlpha = 1; if (B.taps < 5) { ctx.font = `700 14px ${F0}`; ctx.fillStyle = '#fff'; ctx.fillText('輪が重なるときにタップ', X, Y - r - 42); }
+    }
+  }
+  function house(h, dk) {
+    const x = h.x, z0 = h.z, z1 = h.z + h.w, c = lc(h.c, '#8d7f9e', dk), lit = clamp((B.me - z0) / 5 + 0.2, 0, 1), X2 = x + h.s * 8; poly([[x, 0, z0], [x, 0, z1], [x, h.h, z1], [x, h.h, z0]], c); const ez = cam.C[2] > (z0 + z1) / 2 ? z1 : z0; if ((cam.C[2] > z1) || (cam.C[2] < z0)) poly([[x, 0, ez], [X2, 0, ez], [X2, h.h, ez], [x, h.h, ez]], lc('#0f1433', '#74698c', dk));
+    const d = Math.abs(cam.C[2] - (z0 + z1) / 2); if (d > 62) return; const n = Math.max(2, Math.floor(h.w / (d > 34 ? 3.4 : 2.2))), fl = Math.floor((h.h - 3.4) / 2.6);
+    for (let f = 0; f < fl; f++) for (let i = 0; i < n; i++) { const r = hash(h.n * 31 + f * 7 + i), a = z0 + (i + 0.25) * h.w / n, b = a + h.w / n * 0.5, y = 3.9 + f * 2.6, on = r < 0.7 && lit > r * 1.2; poly([[x - h.s * 0.02, y, a], [x - h.s * 0.02, y, b], [x - h.s * 0.02, y + 1.4, b], [x - h.s * 0.02, y + 1.4, a]], on ? lc(r < 0.35 ? '#ffd58a' : '#ffe9c0', '#ffe9c8', dk) : lc('#10153a', '#a99bb4', dk)); }
+    if (h.shop) { const col = ['#ff8a6a', '#ffd070', '#6ad8b0', '#7ab0ff', '#ff9ec0'][h.n % 5]; const on = lit > 0.5; poly([[x - h.s * 0.03, 0.5, z0 + 0.7], [x - h.s * 0.03, 0.5, z1 - 0.7], [x - h.s * 0.03, 2.5, z1 - 0.7], [x - h.s * 0.03, 2.5, z0 + 0.7]], on ? lc('#ffe2b0', '#ffeccc', dk) : '#191e48'); for (let i = 0; i < 6; i++) { const a = mix(z0 + 0.4, z1 - 0.4, i / 6), b = mix(z0 + 0.4, z1 - 0.4, (i + 1) / 6); poly([[x, 3.1, a], [x, 3.1, b], [x - h.s * 1.1, 2.55, b], [x - h.s * 1.1, 2.55, a]], i % 2 ? (on ? '#fff4e4' : '#3a3f6e') : (on ? col : '#2a2f5e')); } if (on && h.n % 3 === 0) { poly([[x - h.s * 0.9, 3.3, z0 + 1], [x - h.s * 0.05, 3.3, z0 + 1], [x - h.s * 0.05, 5.2, z0 + 1], [x - h.s * 0.9, 5.2, z0 + 1]], col); ctx.globalCompositeOperation = 'lighter'; light([x - h.s * 0.5, 4.2, z0 + 1], col, 1.7, 0.35); } }
+  }
+  function rail(s, q, dk) { const x = s * 6.7, c = lc('#4a5296', '#e6cfc6', dk), cab = (z) => 1.6 + Math.pow(((z - 150) / 56), 2) * 9; for (const y of [0.55, 1.05]) line([x, y, q], [x, y, q + 5], c, 0.05); line([x, 0, q], [x, 1.1, q], c, 0.07); line([x, cab(q), q], [x, cab(q + 5), q + 5], c, 0.11); line([x, 1, q], [x, cab(q), q], c, 0.025); const on = B.me > q || B.foe > q; if (on && dk < 0.7) { ctx.globalCompositeOperation = 'lighter'; const col = (LAMPS.reduce((a, L) => Math.abs(L.z - q) < Math.abs(a.z - q) ? L : a).own < 0) ? VIO : '#ffd58a'; light([x, cab(q), q], col, 0.42, 0.9); light([x, cab(q + 2.5), q + 2.5], col, 0.3, 0.7); light([x, 1.1, q], col, 0.16, 0.6); } }
+  function tree(T, dk) { line([T.x, 0, T.z], [T.x, 2.6, T.z], lc('#2a2550', '#6e5a72', dk), 0.2); for (const s of [-1, 1]) line([T.x, 2.3, T.z], [T.x + s * 0.7, 3.8, T.z + s * 0.4], lc('#2a2550', '#6e5a72', dk), 0.09); const on = clamp((Math.max(B.me, B.foe) - T.z) / 3, 0, 1); ctx.globalCompositeOperation = 'lighter'; T.b.forEach((b, i) => light([T.x + b[0], b[1], T.z + b[2]], i % 4 ? '#ffe2a8' : '#ff9a7a', on ? 0.24 : 0.1, (on ? 0.85 : 0.16) * (0.75 + 0.25 * Math.sin(V.t * 3 + i * 2)) * (1 - dk * 0.35))); }
+  function lamp(L, dk) { const c = lc('#454c8c', '#7a6a84', dk), s = Math.sign(L.x); line([L.x, 0, L.z], [L.x, 4.3, L.z], c, 0.09); line([L.x, 4.3, L.z], [L.x - s * 0.9, 4.45, L.z], c, 0.07); const w = Math.max(B.me, B.foe); if (!L.own && w > L.z) { L.own = B.me >= B.foe ? 1 : -1; } if (L.own) L.k = Math.min(1, L.k + 0.05); if (L.own < 0 && B.me > B.foe + 0.6 && Math.abs(L.z - B.me) < 40) L.own = 1; ctx.globalCompositeOperation = 'lighter'; if (L.k) { const col = L.own > 0 ? '#ffcf8a' : VIO; light([L.x - s * 0.9, 4.35, L.z], col, 1.15, 0.95 * L.k * (1 - dk * 0.5)); light([L.x - s * 0.9, 4.35, L.z], '#ffffff', 0.3, 0.9 * L.k); } else light([L.x - s * 0.9, 4.35, L.z], '#5a66b0', 0.22, 0.35); }
+  function gate(q, dk) { for (const s of [-1, 1]) { line([s * 3.4, 0, q], [s * 3.4, 4, q], '#ffe9cc', 0.16); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) light([s * 3.4, 0.5 + i * 0.65, q], '#ffd98a', 0.34, 0.7); ctx.globalCompositeOperation = 'source-over'; } poly([[-3.5, 3.5, q], [3.5, 3.5, q], [3.5, 4.3, q], [-3.5, 4.3, q]], '#fff3dc'); const p = pr([0, 3.9, q]); if (p.z > 0.5 && cam.f[2] > 0) { ctx.fillStyle = '#b0452f'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `800 ${0.52 * p.s}px sans-serif`; ctx.fillText('ゴール', p.x, p.y); } const cut = B.meT || B.foeT; if (!cut) { ctx.lineCap = 'butt'; line([-3.3, 1.12, q], [3.3, 1.12, q], '#ffffff', 0.07); } else { const f = B.win == null ? !B.foeT : B.win, x0 = f ? 0.72 : -0.72, zz = f ? B.me : B.foe, k = clamp((B.t - (f ? B.meT : B.foeT)) / 1.6, 0, 1); if (k < 1 && cut) { ctx.globalAlpha = 1 - k; ctx.lineCap = 'round'; for (const s of [-1, 1]) for (let i = 0; i < 6; i++) line([x0 + s * (0.12 + i * 0.22), 1.12 - k * 0.5 * i * 0.2 + Math.sin(V.t * 9 + i) * 0.05, zz + 0.12 - i * 0.16], [x0 + s * (0.34 + i * 0.22), 1.12 - k * 0.5 * (i + 1) * 0.2 + Math.sin(V.t * 9 + i + 1) * 0.05, zz + 0.12 - (i + 1) * 0.16], '#ffffff', 0.06); } } }
+  function person(p, dk) { const v = cs([p.x, 0, p.z]); if (v[2] < 0.7) return; const e = p.foe ? 0.35 : B.energy, j = Math.abs(Math.sin((V.beat + p.ph * 0.25) * Math.PI)) * (0.02 + e * 0.1), a = pr([p.x, j, p.z]), s = a.s, h = p.h, fx = Math.sign(p.x), n = v[2] < 9; const y = (m) => a.y - m * s, x = a.x; ctx.fillStyle = lc(p.c, '#8a7a9a', dk * 0.8); ctx.beginPath(); ctx.moveTo(x - 0.2 * s, y(0)); ctx.quadraticCurveTo(x - 0.27 * s, y(h * 0.62), x - 0.17 * s, y(h * 0.78)); ctx.quadraticCurveTo(x, y(h * 0.86), x + 0.17 * s, y(h * 0.78)); ctx.quadraticCurveTo(x + 0.27 * s, y(h * 0.62), x + 0.2 * s, y(0)); ctx.fill(); if (n) { ctx.save(); ctx.clip(); ctx.fillStyle = 'rgba(8,10,34,.5)'; ctx.fillRect(x - 0.3 * s, y(h * 0.46), 0.6 * s, h * 0.5 * s); ctx.fillStyle = 'rgba(8,10,34,.75)'; ctx.fillRect(x - 0.012 * s, y(h * 0.42), 0.024 * s, h * 0.45 * s); ctx.restore(); } ctx.fillStyle = lc('#c79a94', '#f0c4ae', dk); if (n) { ctx.beginPath(); ctx.arc(x, y(h * 0.9), 0.105 * s, 0, TAU); ctx.fill(); } ctx.fillStyle = lc(p.hr, '#4a3a4c', dk); ctx.beginPath(); ctx.arc(x, y(h * 0.925), 0.115 * s, n ? Math.PI * 0.95 : 0, n ? Math.PI * 2.05 : TAU); ctx.fill();
+    const c = p.foe ? VIO : OURC[Math.floor(p.ph * 2.99)], w = Math.sin((V.beat + p.ph * 0.2) * TAU) * (0.12 + e * 0.35), hx = p.x - fx * 0.12 + w * 0.0, up = h * (0.92 + e * 0.12) + j; const p0 = [p.x + 0.16, h * 0.72 + j, p.z], p1 = [hx + 0.24 + w * 0.3, up, p.z], p2 = [hx + 0.24 + w, up + 0.26, p.z]; ctx.lineCap = 'round'; line(p0, p1, lc(p.c, '#8a7a9a', dk * 0.8), 0.08); line(p1, p2, c, 0.05); ctx.globalCompositeOperation = 'lighter'; light(p2, c, 0.2 + e * 0.12, 0.65 + e * 0.35); }
+  function body(o, dk, all) {
+    const J = o.J, g = pr([o.x, 0.01, o.z]), h = J.pel[1]; if (cs([o.x, 1, o.z])[2] < 0.45) return; ctx.globalAlpha = 0.36; ctx.fillStyle = '#05071a'; ctx.beginPath(); const sl = clamp((cam.C[1]) / Math.max(1, g.z), 0.05, 0.5); ctx.ellipse(g.x, g.y, 0.24 * g.s, 0.24 * g.s * sl, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+    const e = o.team ? B.foeT : B.meT, heart = o.team ? 0.45 : B.heart; let sash = null, hand = null; const cols = o.team ? ['#a48cff', '#d8ccff'] : OURC.slice(0, o.i + 1); if (!o.team && V.white && o.i === 2) cols.push('#ffffff');
+    if (o.act) sash = cols; const col = o.team ? VIO : OURC[o.i];
+    if (o.g > 0.35 && sash) { const a = J.haR; hand = [[a[0], a[1] + 0.02, a[2] + 0.02], [a[0] + 0.02, a[1] - 0.1, a[2] - 0.05], [a[0] + 0.03, a[1] - 0.24, a[2] - 0.2 + Math.sin(V.t * 14) * 0.03], [a[0] + 0.02, a[1] - 0.32, a[2] - 0.42 + Math.sin(V.t * 14 + 1) * 0.05]]; }
+    ctx.globalCompositeOperation = 'lighter'; if (o.act) light([o.x, h + 0.2, o.z], col, 0.95, (0.2 + heart * 0.35) * (1 - dk * 0.5)); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    const tc = Q.norm(Q.sub(cam.C, J.hea)), gl = o.team ? 0.4 : clamp(0.25 + heart * 0.75 - o.tired * 0.2, 0, 1);
+    F.draw(ctx, J, hand ? { ch: { hair: o.S.ch.hair } } : o.S, pr, { who: o.who, toCam: tc, right: Q.norm(Q.cross(cam.f.map((v) => v), [0, 1, 0])), upv: [0, 1, 0], t: V.t, face: faceOf(o), sash, hand, ph: V.beat, camY: clamp((cam.C[1] - J.pel[1]) / Math.max(1, pr(J.pel).z), -0.2, 0.6), glow: gl, fist: o.act && !o.g, lx: -0.5 });
+  }
+
+  // ---- 進める
+  const say = (who, txt) => { V.pops = V.pops.filter((p) => !p.say); V.pops.push({ say: 1, txt: `${NAME[who]}「${txt}」`, x: W / 2, y: Math.max(118, H * 0.165), up: 0, c: { coco: '#c6f5e2', sora: '#d2e2ff', rina: '#ffd6cb' }[who], s: Math.min(20, W * 0.05), t: 0, T: 2.6 }); };
+  const note = (txt, c, s) => V.pops.push({ txt, x: W / 2, y: H * 0.27, up: 18, c, s: s || 28, t: 0, T: 1.3 });
+  let evN = 0;
+  function tick(dt) {
+    V.t += dt; if (mode === 'top') { V.beat = 0; camera(dt); return; }
+    const m0 = B.me; B.step(dt); V.beat = (V.beat || 0) + dt * B.slow * clamp(B.v / 4.6, B.end ? 0.35 : 0.6, 1.06) / BEAT; V.bt = beatNow(); if (!B.end && B.t > 1.4 && B.slow > 0.95) { let d = V.bt - V.beat; d -= Math.round(d); V.beat += d * Math.min(1, dt * 3); } // 足音を曲の拍に合わせる
+    for (; evN < B.ev.length; evN++) { const e = B.ev[evN]; if (e.k === 'pass') { const a = ORDER[e.leg - 1], b = ORDER[e.leg]; say(e.leg === 1 ? b : b, e.leg === 1 ? 'うん、もらった' : '……行ってくる'); V.hand = 1; [523, 659, 784, 1047].slice(0, 2 + e.leg).forEach((f, i) => tone(f, 0.6, 'triangle', 0.11, i * 0.07)); puff(0.25, 0.5, 700, 4200); const J = V.ours && V.ours.J; if (J) spark([J.haR[0], J.haR[1], J.haR[2] + 0.4], OURC.slice(0, e.leg + 1), 26, 1.3); layers(); } if (e.k === 'over') { note('前に出た', '#ffe6b0'); tone(880, 0.16, 'sine', 0.09); tone(1175, 0.24, 'sine', 0.09, 0.08); } if (e.k === 'under') note('抜かれた', '#d4caff', 24); if (e.k === 'goal') { if (e.win) { const J = V.ours && V.ours.J; if (J) spark(J.che, OURC.concat('#ffffff'), 70, 2.4); [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 1.3, 'triangle', 0.09, i * 0.09)); B.energy = 1; try { navigator.vibrate && navigator.vibrate([30, 40, 60]); } catch (x) {} } V.white = V.white || e.win; if (mus) mus.setLayers(e.win ? LightMusic.LAYERS : ['base', 'green'], ac.currentTime, 0.4); } }
+    const l = B.leg(B.me), u = B.u(); if (!B.end) { const near = P.leg * (l + 1) - B.me; if (l < 2 && near < 8 && V.pass < l + 1) { V.pass = l + 1; say(ORDER[l], l === 0 ? 'ソラ、おねがい' : 'リナ！'); } if (l === 2 && B.me > TOTAL - P.last && !V.last) { V.last = 1; note('最後の直線', '#fff'); } const w = l === 2 && B.me > TOTAL - P.last && B.heart > 0.45; if (w !== V.white && (w || B.heart < 0.3)) { V.white = w; layers(); } }
+    const fd = !B.end ? B.fade(B.me) : 0; V.quiet += (fd - V.quiet) * Math.min(1, dt * 3); if (mus && !B.end) mus.master.gain.setTargetAtTime(0.3 * (1 - 0.78 * V.quiet * (1 - B.heart * 0.45)), ac.currentTime, 0.15); if (crowd) crowd.g.gain.setTargetAtTime((0.018 + B.energy * 0.05 + (B.end && B.win ? 0.09 : 0)) * (1 - V.quiet * 0.85), ac.currentTime, 0.12);
+    const st = Math.floor(V.beat * 2); if (st !== V.step) { V.step = st; if (B.v > 2) puff(V.quiet > 0.4 ? 0.13 : 0.07, 0.09, st % 2 ? 340 : 280, 120, 0.9, 'lowpass'); if (st % 4 === 0 && B.v > 2 && V.ours) { const J = V.ours.J, p = Q.add(J.hea, J.hf, 0.14); for (let i = 0; i < 3; i++) V.parts.push({ b: 1, p: [p[0], p[1] - 0.06, p[2]], v: [(Math.random() - 0.5) * 0.3, 0.15, B.v * 0.62 + Math.random() * 0.3], t: 0, T: 0.8 }); puff(0.03 + V.quiet * 0.13, 0.3, 1500, 900, 1.4); } if (st % 4 === 2 && V.quiet > 0.4) puff(0.08, 0.22, 900, 1700, 1.6); }
+    for (const p of V.parts) { p.t += dt; for (let i = 0; i < 3; i++) p.p[i] += p.v[i] * dt; if (!p.b) p.v[1] -= dt * 1.6; } V.parts = V.parts.filter((p) => p.t < p.T); for (const p of V.pops) p.t += dt; V.pops = V.pops.filter((p) => p.t < p.T); V.hits = Math.max(0, V.hits - dt * 3.5);
+    const want = B.end ? (B.win ? 1 : 0.62) : clamp((B.me - 215) / 85, 0, 1) * 0.5; V.dawn += (want - V.dawn) * Math.min(1, dt * (B.end ? 0.9 : 1.5));
+    camera(dt); hud(); if (B.end && B.t - B.end > (B.win ? 5.2 : 4.4) && mode === 'run') result();
+  }
+  function spark(p, cs2, n, v, sz) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, e = Math.random() * 1.4 - 0.3, s = v * (0.3 + Math.random()); V.parts.push({ p: p.slice(), v: [Math.cos(a) * Math.cos(e) * s, Math.sin(e) * s + 0.6, Math.sin(a) * Math.cos(e) * s + B.v * 0.8], c: cs2[i % cs2.length], r: (0.03 + Math.random() * 0.05) * (sz || 1), t: 0, T: 0.6 + Math.random() * 0.8 }); } if (V.parts.length > 260) V.parts.splice(0, V.parts.length - 260); }
+  const layers = () => { if (mus) mus.setLayers(LAY(), ac.currentTime, 0.25); };
+  function hud() { const l = B.leg(B.me); $('dM').style.left = clamp(B.me / TOTAL, 0, 1) * 100 + '%'; $('dF').style.left = clamp(B.foe / TOTAL, 0, 1) * 100 + '%'; $('dM').style.background = V.white ? '#fff' : OURC[l]; const d = B.me - B.foe, a = Math.abs(d), n = NAME[ORDER[l]], h = B.end ? '' : a < 0.5 ? '<b>ならんだ</b>' : d > 0 ? `<b>${a.toFixed(0) === '0' ? 1 : a.toFixed(0)}m</b> 前にいる` : `<b>${a.toFixed(0) === '0' ? 1 : a.toFixed(0)}m</b> 追いかけている`; if (h !== V.hh) { V.hh = h; $('gap').innerHTML = h; } }
+  function loop(now) { if (!raf) return; if (!paused && !held && now - last > 25) { if (++slow > 45 && D > 0.8) { cap = D * 0.8; slow = 0; fit(); } } else slow = Math.max(0, slow - 1.5); /* 重い端末では、絵を少し粗くして動きを守る */ const dt = clamp((now - last) / 1000, 0, 0.05); last = now; if (!paused && !held) { tick(dt); draw(Math.max(dt, 0.001)); } raf = requestAnimationFrame(loop); }
+  function begin(m) { B = R.create(Date.now() % 1e6 + 3); V = fresh(); evN = 0; mode = m; for (const L of LAMPS) { L.own = L.z < 1 ? 1 : 0; L.k = L.own; } V.beat = 0; V.bt = 0; last = performance.now(); if (!raf) raf = requestAnimationFrame(loop); }
+  function start() { audioOn(); begin('run'); musicOn(); for (const i of ['sTop', 'sRes']) $(i).hidden = true; $('hud').hidden = $('quit').hidden = false; note('スタート', '#fff', 32); tone(880, 0.5, 'triangle', 0.14); }
+  function title() { musicOff(); begin('top'); $('sTop').hidden = false; $('sRes').hidden = $('hud').hidden = $('quit').hidden = true; }
+
+  // ---- 応援
+  const VOICE = ['がんばれ', 'いける', 'その調子', '前、見て', 'ここにいるよ']; let vi = 0;
+  function cheer(x, y) {
+    if (mode !== 'run' || paused || B.end) return; const r = B.tap(beatNow()); if (!r) return; const on = r === 'on', q = V.quiet > 0.5; V.hits = 1; if (on) { vi++; const nm = NAME[ORDER[B.leg(B.me)]]; if (vi % 2 || q) V.pops.push({ txt: vi % 5 === 1 ? nm + '！' : VOICE[vi % VOICE.length], x: clamp(x + (hash(vi) - 0.5) * 60, 60, W - 60), y: clamp(y - 30, H * 0.45, H * 0.9), up: 90, c: '#fff', s: q ? 24 : 18, t: 0, T: 1 }); if (V.ours) for (const s of [-0.3, 0.3]) spark(Q.add(V.ours.J.pel, [s, -0.2, 0], 1), [OURC[B.leg(B.me)], '#ffffff'], 3, 0.6, 0.5); }
+    puff(on ? 0.3 : 0.14, 0.07, 1500, 1100, 1.1); if (on) { puff(0.12, 0.1, 2400, 1500, 1); if (q) tone(587, 0.3, 'sine', 0.07); } try { navigator.vibrate && navigator.vibrate(on ? 10 : 4); } catch (e) {}
+  }
+  cv.addEventListener('pointerdown', (e) => { e.preventDefault(); cheer(e.clientX, e.clientY); }); cv.addEventListener('contextmenu', (e) => e.preventDefault()); cv.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
+  addEventListener('keydown', (e) => { if (mode !== 'run' || (e.target.closest && e.target.closest('button'))) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) cheer(W / 2, H * 0.8); } if (e.code === 'Escape') title(); });
+  addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { paused = document.hidden; last = performance.now(); if (ac && S.sound) paused ? ac.suspend() : ac.resume(); });
+
+  // ---- 言葉
+  const CC = { コーチ: '#cfd3ee', リナ: '#ff9a84', ココ: '#8fe8c8', ソラ: '#a8c6ff' }, lines = (id, a) => { $(id).innerHTML = a.map(([w, s]) => `<li><b style="--c:${CC[w]}">${w}</b><span>${s}</span></li>`).join(''); };
+  function result() {
+    mode = 'res'; musicOff(2.5); $('hud').hidden = $('quit').hidden = true; const w = B.win, n = S.runs.length, d = Math.abs(B.meT - (B.foeT || B.meT + 0.1)), pct = Math.round(100 * B.onb / Math.max(1, B.taps));
+    $('rT').textContent = w ? '先に着いた。朝が来た' : d < 1.2 ? 'あと少しだった' : '先に着かれた';
+    lines('rS', w ? [[['リナ', '……前に、だれもいなかった。ほんとに？'], ['ココ', '見てたよ、ぜんぶ見てた']], [['ソラ', 'おつかれさま。水、飲んで'], ['リナ', '声、ずっと聞こえてた']]][n % 2] : [[['リナ', 'ごめん。ふたりが、つないでくれたのに'], ['ココ', 'まだ走りたいって顔してる']], [['ソラ', '最後まで足、止まらなかったね'], ['リナ', 'うん。もう1回、走りたい']]][n % 2]);
+    $('rN').textContent = `応援 ${B.taps}回、足音に合ったのは ${pct}%`; S.runs.push({ t: Date.now(), win: w, d: Math.round(d * 100) / 100, taps: B.taps, on: B.onb }); if (S.runs.length > 100) S.runs.shift(); save(); marks(); $('thx').textContent = ''; $('sRes').hidden = false;
+  }
+  function marks() { for (const [i, k] of [['qN', 'near'], ['qB', 'body']]) [...$(i).children].forEach((b) => b.classList.toggle('on', +b.dataset.v === S[k])); }
+  for (const [i, k] of [['qN', 'near'], ['qB', 'body']]) $(i).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S[k] = +b.dataset.v; save(); marks(); $('thx').textContent = 'この端末に残しました。スレッドにも一言もらえると、次に直せます。'; } });
+  lines('intro', [['コーチ', '最後はリナか。いちばん遅いのに'], ['ココ', '3人で決めたので'], ['リナ', '……うん。走る']]);
+  $('go').onclick = start; $('again').onclick = start; $('quit').onclick = title; fit(); title();
+  window.__run = { get B() { return B; }, get V() { return V; }, get out() { return out; }, beatNow, get mode() { return mode; }, hold(v) { held = v; }, tick, draw, cheer }; // 試し用
+})();
+</script>
+</body>
+</html>
