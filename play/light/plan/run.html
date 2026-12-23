@@ -152,7 +152,7 @@ summary{cursor:pointer;font-weight:700}
     <tr><th>ステータス（案）</th><th>レースで何が変わるか</th></tr>
     <tr><td>速さ</td><td>ふだんの速さと、最後の直線</td></tr>
     <tr><td>体力</td><td>後半まで、ペースが落ちない</td></tr>
-    <tr><td>ねばり</td><td>となりに並ばれたとき、離されない</td></tr>
+    <tr><td>ねばり</td><td>苦しくなってからも、ペースが落ちない。どの場所でも効く</td></tr>
     <tr><td>かしこさ</td><td>作戦のうまさ。並ばれても、あせらない</td></tr>
     <tr><td>心</td><td>苦しい所で止まらない。影の声に、のまれない</td></tr>
   </table></div>
@@ -163,18 +163,18 @@ summary{cursor:pointer;font-weight:700}
     <tr><th>場所</th><th>出るもの</th><th>足りないとき</th><th>足りているとき</th><th>帰り道のひとこと</th></tr>
     <tr><td>駅前</td><td>速さ</td><td>前の足音が、遠くなっていく</td><td>街灯が、つぎつぎにともる</td><td>「最初で置いていかれた。足が、まだ寝てた」</td></tr>
     <tr><td>川ぞい</td><td>体力</td><td>歩幅が小さくなり、息の音が大きくなる</td><td>息と足音が、そろったまま</td><td>「川のとこで、息がもたなかった」</td></tr>
-    <tr><td>橋</td><td>ねばりと、かしこさ</td><td>並ばれて、あせって先に出てしまう</td><td>並ばれても、前だけを見ている</td><td>「並ばれて、早く出すぎた」</td></tr>
+    <tr><td>橋</td><td>かしこさ</td><td>並ばれて、あせって先に出てしまう</td><td>並ばれても、前だけを見ている</td><td>「並ばれて、早く出すぎた」</td></tr>
     <tr><td>坂</td><td>心</td><td>影が追いつき、足が止まりかける</td><td>影が、となりで同じ歩幅になる</td><td>「足より先に、無理って思った」</td></tr>
   </table></div>
   <ul>
-    <li><b>理由は1つだけ言う。</b>いちばん離された場所のことを、その子が自分の言葉で言う。「あなたのせい」とは言わない。</li>
-    <li><b>理由は、いつも本当。</b>運で負けたときは「今日は、相手が速かった」と言う。うその理由を作らない。</li>
+    <li><b>理由は1つだけ言う。</b>3人のうち、いちばん離された1人の区間をえらぶ。その子のステータスを1つずつ直して、同じ条件で走り直し、いちばん結果が変わったものを、自分の言葉で言う。「あなたのせい」とは言わない。</li>
+    <li><b>理由は、いつも本当。</b>何を直してもほとんど変わらないときは「今日は、相手が速かった」と言う。うその理由を作らない。</li>
   </ul>
   <h3>前の自分の影と、並んで走る</h3>
   <p>2回目からは、前の回の自分が、影になってとなりを走る。相手に負けても、<b>前に止まった場所をこえた瞬間は、はっきり見える。</b></p>
   <ul>
     <li><b>こえたとき</b>：影がうしろに下がり、足もとの灯が強くなる。「ここ。前は、止まった所」。</li>
-    <li><b>こえられないとき</b>：影は先に行かず、待っている。「ここ、まだ苦手」。</li>
+    <li><b>こえられないとき</b>：影は先に行かず、待っている。「ここ、まだ苦手」。走っている間は言わず、走ったあとに言う。</li>
     <li><b>また負けたとき</b>：「負けた。でも、橋まではいっしょだった」と、のびた所を先に言う。</li>
     <li><b>1位は約束しない。</b>約束するのは、直した所が、次の走りにかならず出ること。</li>
   </ul>
@@ -185,6 +185,7 @@ summary{cursor:pointer;font-weight:700}
     <li>試合は2分。見ているだけで最後まで着く。急がせる言葉、のこり時間、連続の記録は出さない。</li>
     <li>久しぶりに開いた日は「おかえり」。来なかった日のことは言わない。</li>
   </ul>
+  <p class="small"><a href="../run/">走る試作</a>（2026-12-23）に入っているのは、4つの場所、負けた理由、前の自分の影。まだ入っていないのは、最後の坂での悩みの影と町じゅうの影、受け渡しの細かい動き、雨。試作は約1分で、相手は仮にハル・ミオ・ソラ。本人の感想はまだ。</p>
   <h3>4回の駅伝は、道も苦しい所もちがう</h3>
   <div class="scroll"><table>
     <tr><th>週</th><th>道</th><th>苦しい所</th></tr>
@@ -577,7 +578,7 @@ summary{cursor:pointer;font-weight:700}
 <pre>ail@0.4 doc:play/light/plan/run asof:2026-12-23
 claim: PURPOSE (top) = comfort for someone worn out by exams and study; not only healing: neglect loses, but fixing mistakes and improving surely gets there | src: user 2026-12-23 14:20, 14:22 | conf: high
 claim: scope now = the match only; raising = later (user 14:23 「まだ育成部分はないので、試合部分だけ改善してね」) | src: user | conf: high
-claim: match design(proposal) = 4 places each test a stat (station speed / river stamina / bridge grit+wit / hill heart); she names the one true reason on the walk home; from run 2 last run's self runs beside as a shadow; never promise 1st place | src: this thread + coordinator | conf: proposal
+claim: match design(proposal) = 4 places each test a stat (station speed / river stamina / bridge wit / hill heart; grit = pace once tired, everywhere); the one true reason = the stat that changes the result most when fixed and re-run for the worst leg; from run 2 last run's self runs beside as a shadow; never promise 1st place | src: this thread + coordinator | conf: proposal
 claim: self-compassion after failure raised motivation to improve and study time after an initial failure (4 experiments) | src: Breines & Chen 2012, doi 10.1177/0146167212445599, PubMed abstract only | conf: med for games
 claim: 13 characters compared with 2,000 public posts/titles (JP 625, KR 535, CN 475, TW 365); posts not people, no population share or country comparison | src: separate study 2026-12-23, read and sorted by Claude | conf: med
 claim: 気づかれない子 = came back after half a year off and nobody asked | src: Claude's proposal, written in as a reversible draft; the user has not answered | conf: proposal
