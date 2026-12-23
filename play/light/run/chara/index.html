@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="光の駅伝のリナ：今の絵、描き直した2D、見本の3Dを、同じ走りで見くらべるページ。">
+<meta name="theme-color" content="#0a0d22">
+<title>リナの絵くらべ | 光の駅伝 | あそび場</title>
+<!-- 2026-12-23 ひびき「骨格とかキャラをより改善してほしい」「キャラってYoutubeでバーチューバあるけれど、あれくらいに」「年齢は成人とする」。
+     左＝fig.js（今）、中＝fig2.js（描き直した2D）、右＝vrm.js＋sample.vrm（3Dの見本。中身は README.md）。 -->
+<style>
+:root{--bg:#0a0d22;--tile:#1b2248;--ink:#f6f5ff;--sub:#b0b7dc;--acc:#ffd98a;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.7 var(--f)}
+main{max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 14px 40px}
+a{color:var(--acc)}.back{font-size:13px;color:var(--sub);text-decoration:none}
+h1{font-size:24px;line-height:1.35;margin:6px 0 2px}h2{font-size:17px;margin:26px 0 6px}
+p{margin:0 0 10px}.sub{color:var(--sub);font-size:13.5px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.st{display:flex;gap:4px;height:min(62vh,600px);margin:10px 0 8px}
+.p{position:relative;flex:1 1 0;min-width:0;background:#141a40;border-radius:14px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.p canvas{position:absolute;inset:0;width:100%;height:100%}
+.p b{position:absolute;left:0;right:0;bottom:0;padding:22px 4px 8px;text-align:center;font-size:13px;line-height:1.35;background:linear-gradient(#0a0d2200,#0a0d22d0);pointer-events:none}
+.p i{position:absolute;left:8px;right:8px;top:42%;text-align:center;font-style:normal;font-size:13px;color:var(--sub);pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.row button{background:var(--tile);border-radius:12px;padding:9px 13px;font-size:13.5px;min-height:42px;border:2px solid transparent}.row button[aria-pressed=true]{border-color:var(--acc)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:13.5px;width:100%;min-width:480px}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #ffffff1f}th{color:var(--sub);font-weight:600;white-space:nowrap}
+</style>
+</head>
+<body><main>
+<a class="back" href="../">← 光の駅伝</a>
+<h1>リナの絵くらべ</h1>
+<p class="sub">3つとも同じ走りです。左右になぞると回り、絵をタップすると大きくなります。</p>
+<div class="st" id="st">
+  <div class="p" data-i="0"><canvas></canvas><b>今の絵</b></div>
+  <div class="p" data-i="1"><canvas></canvas><b>描き直した2D</b></div>
+  <div class="p" data-i="2"><canvas></canvas><canvas></canvas><b>3Dの見本</b><i id="ld">読みこみ中</i></div>
+</div>
+<div class="row" id="vw" aria-label="見る向き"></div>
+<div class="row" id="mo" aria-label="動き"></div>
+<h2>ちがい</h2>
+<div class="scroll"><table>
+<tr><th></th><th>今の絵</th><th>描き直した2D</th><th>3Dの見本</th></tr>
+<tr><th>体と走り</th><td>管をつないだ体</td><td>筋肉のふくらみ、肩と骨盤のひねり、反るつま先</td><td>同じ骨の動き。どの角度でも体がくずれない</td></tr>
+<tr><th>顔と髪</th><td>単純な目、ひとまとまりの髪</td><td>目と光を描きこみ、髪は1ふさずつゆれる</td><td>VTuber と同じ形式。まばたきと表情、髪のゆれが入っている</td></tr>
+<tr><th>読みこむ量</th><td id="k0">約10KB</td><td id="k1">約16KB</td><td id="k2">約3.1MB</td></tr>
+<tr><th>人数を増やす</th><td>色と髪型を変える</td><td>髪と顔を1人ずつコードで描く</td><td>無料の VRoid Studio などで1人ずつ作る</td></tr>
+</table></div>
+<p class="sub" style="margin-top:10px">3Dの見本は pixiv が配っている VRM モデル（VRM1_Constraint_Twist_Sample、© 2022 pixiv Inc.）に、ユニフォームの色とたすきをつけたものです。顔と髪は見本の人で、リナではありません。</p>
+</main>
+<script src="../run.js"></script><script src="../fig.js"></script><script src="../fig2.js"></script>
+<script type="module">
+const R = window.LightRun, F1 = window.LightFig, F2 = window.LightFig2, V = F1.vec, $ = (i) => document.getElementById(i), TAU = Math.PI * 2, mix = R.mix, clamp = R.clamp;
+const P = [...document.querySelectorAll('.p')].map((el, i) => ({ el, i, cv: el.querySelector('canvas'), c: el.querySelector('canvas').getContext('2d'), sw: (i ? F2 : F1).sway() })), glc = P[2].el.querySelectorAll('canvas')[1];
+const VIEW = [['ななめ', 0.55, 0], ['横', Math.PI / 2, 0], ['前', 0, 0], ['後ろ', Math.PI, 0], ['顔', 0.42, 1]], MODE = [['走る', 'run', 1], ['ゆっくり走る', 'run', 0.3], ['立つ', 'call', 1], ['よろこぶ', 'joy', 1]];
+let ang = 0.55, angT = 0.55, face = 0, faceT = 0, mode = 0, ph = 0, amp = 1, k = 0, solo = -1, vrm = null, last = 0, t = 0, dist = 0, held = false, blink = 2;
+const btn = (id, list, on) => { list.forEach((v, i) => { const b = document.createElement('button'); b.textContent = v[0]; b.setAttribute('aria-pressed', i === 0); b.onclick = () => { [...$(id).children].forEach((x, j) => x.setAttribute('aria-pressed', j === i)); on(v, i); }; $(id).append(b); }); };
+btn('vw', VIEW, (v) => { angT = v[1] + Math.round((ang - v[1]) / TAU) * TAU; faceT = v[2]; }); btn('mo', MODE, (v, i) => { mode = i; });
+P.forEach((p) => { let x0 = 0, mv = 0, on = false; p.el.addEventListener('pointerdown', (e) => { x0 = e.clientX; mv = 0; on = true; p.el.setPointerCapture(e.pointerId); }); p.el.addEventListener('pointermove', (e) => { if (!on) return; const d = e.clientX - x0; x0 = e.clientX; mv += Math.abs(d); angT -= d * 0.012; ang = angT; }); const up = (e) => { if (on && mv < 6 && e.type === 'pointerup') { solo = solo === p.i ? -1 : p.i; P.forEach((q) => { q.el.hidden = solo >= 0 && q.i !== solo; }); } on = false; }; p.el.addEventListener('pointerup', up); p.el.addEventListener('pointercancel', up); });
+function pose(F, old) { const m = MODE[mode], run = R.gait, g = old ? run : F2.gait; if (m[1] === 'run') { const J = F.joints({ q: g(ph, 0.15, 1), yaw: 0, lo: F.runLow(run, ph, 0.15, 1) }, [0, 0, 0]); return J; } const q = Object.assign({}, R.POSE[m[1]]), br = Math.sin(t * 1.9) * 0.012; q.sp = [q.sp[0], q.sp[1], q.sp[2] + br]; if (m[1] === 'joy') { const h = Math.sin(t * 5) * 0.06; q.aL = [q.aL[0] + h, q.aL[1], q.aL[2]]; q.aR = [q.aR[0] - h, q.aR[1], q.aR[2]]; } else { q.fL = [-0.1, 0.35, 0.95]; q.aL = [0.3, -0.95, 0.12]; q.aR = [-0.3, -0.95, 0.12]; q.fR = [0.1, 0.35, 0.95]; } return F.joints({ q, yaw: 0 }, [0, 0, 0]); }
+const SASH = ['#4fd6a4', '#6a9dff', '#ff6a4d'], SP = {}, spr = (c) => SP[c] || (SP[c] = (() => { const n = document.createElement('canvas'); n.width = n.height = 64; const x = n.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, c); g.addColorStop(0.25, c + 'aa'); g.addColorStop(1, c + '00'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return n; })());
+function bg(c, w, h, pr, cam) { const hz = pr([cam.C[0] - Math.sin(ang) * 400, 0, cam.C[2] - Math.cos(ang) * 400]).y, G = c.createLinearGradient(0, 0, 0, hz); G.addColorStop(0, '#0d1238'); G.addColorStop(1, '#3a3678'); c.fillStyle = G; c.fillRect(0, 0, w, h); const E = c.createLinearGradient(0, hz, 0, h); E.addColorStop(0, '#2b2f66'); E.addColorStop(1, '#171b44'); c.fillStyle = E; c.fillRect(0, hz, w, h - hz);
+  c.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) for (let i = -8; i < 9; i++) { const z = i * 5 - (dist % 5), q = pr([s * 3.6, 3.1, z]); if (q.z < 0.6) continue; const r = 0.75 * q.s + 5; c.globalAlpha = 0.75; c.drawImage(spr(s > 0 ? '#ffc27a' : '#8f8cff'), q.x - r, q.y - r, r * 2, r * 2); const f = pr([s * 2.6, 0, z]); c.globalAlpha = 0.25; c.drawImage(spr(s > 0 ? '#ffc27a' : '#8f8cff'), f.x - r * 1.6, f.y - r * 0.3, r * 3.2, r * 0.6); } c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  c.fillStyle = '#8890cc'; for (let i = -6; i < 7; i++) { const z = i * 4 - (dist % 4), a = [[-1.3, z], [-1.2, z], [-1.2, z + 2], [-1.3, z + 2]].map((v) => pr([v[0], 0, v[1]])); if (a.some((q) => q.z < 0.3)) continue; c.beginPath(); a.forEach((q, j) => j ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y)); c.fill(); } }
+function frame(dt) {
+  t += dt; const m = MODE[mode], run = m[1] === 'run'; if (run) { ph += dt / R.BEAT * m[2]; dist += dt * 5 * m[2]; } ang += (angT - ang) * Math.min(1, dt * 7); face += (faceT - face) * Math.min(1, dt * 5); blink -= dt; if (blink < -0.16) blink = 1.6 + Math.random() * 3; const eye = blink < 0 ? Math.abs(blink + 0.08) / 0.08 : 1, joy = m[1] === 'joy';
+  const fc = joy ? { eye: 0.1, smile: 1, mouth: 0.8, blush: 0.9, t } : run ? { eye, smile: 0.12, mouth: 0.3 + 0.12 * Math.sin(ph * TAU), brow: 0.25, blush: 0.55, sweat: 0.7, t } : { eye, smile: 0.5, mouth: 0, brow: 0, blush: 0.4, t };
+  for (const p of P) { if (p.el.hidden) continue; const w = p.el.clientWidth, h = p.el.clientHeight, D = Math.min(2, devicePixelRatio || 1); if (p.cv.width !== Math.round(w * D) || p.cv.height !== Math.round(h * D)) { p.cv.width = Math.round(w * D); p.cv.height = Math.round(h * D); }
+    const F = p.i ? F2 : F1, J = pose(F, !p.i), sl = run ? m[2] : 1; p.sw.step(J, [0, 0, run ? 5 : 0], dt * sl, p.i ? {} : F1.WHO.rina); const hd = p.i === 2 && vrm ? vrm.head() : J.hea, d = 4.2, px = Math.min(h * (joy ? 0.43 : 0.53), w / (0.86 + 0.72 * Math.abs(Math.sin(ang)) * (run ? 1 : 0) + (joy ? 0.35 : 0))), pf = Math.min(h * 1.5, w * 1.95), Fpx = mix(px, pf, face) * d, T = [mix(0, hd[0], face), mix(joy ? 0.98 : 0.8, hd[1] - 0.02 + (p.i === 2 ? 0.06 : 0), face), mix(0.02, hd[2], face)], C = [T[0] + Math.sin(ang) * d, T[1] + mix(0.38, 0.06, face), T[2] + Math.cos(ang) * d], f = V.norm(V.sub(T, C)), r = V.norm(V.cross(f, [0, 1, 0])), u = V.cross(r, f), pr = (q) => { const v = V.sub(q, C), z = Math.max(0.05, V.dot(v, f)), s = Fpx / z; return { x: w / 2 + V.dot(v, r) * s, y: h / 2 - V.dot(v, u) * s, s, z: V.dot(v, f) }; };
+    const c = p.c; c.setTransform(D, 0, 0, D, 0, 0); bg(c, w, h, pr, { C }); const g = pr([J.pel[0], 0, J.pel[2]]); c.globalAlpha = 0.45; c.fillStyle = '#05071a'; c.beginPath(); c.ellipse(g.x, g.y, 0.26 * g.s, 0.06 * g.s, 0, 0, TAU); c.fill(); c.globalAlpha = 1;
+    const o = { who: F1.WHO.rina, toCam: V.norm(V.sub(C, J.hea)), right: r, upv: [0, 1, 0], t, fist: 1, glow: 0.45, sash: SASH, face: fc, ph, run: run ? 1 : 0, open: joy ? 1 : 0 }; if (p.i < 2) F.draw(c, J, p.sw, pr, o); else if (vrm) vrm.draw(J, p.sw, Object.assign(o, { dt: dt * sl, cam: { w, h, dpr: D, F: Fpx, C, T } })); }
+}
+const loop = (n) => { const dt = clamp((n - last) / 1000, 0.001, 0.05); last = n; if (!held && !document.hidden) frame(dt); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+import('./vrm.js').then((m) => m.load(glc, 'sample.vrm', (k) => { $('ld').textContent = `読みこみ中 ${Math.round(Math.min(1, k) * 100)}%`; })).then((v) => { vrm = v; $('ld').hidden = true; }).catch((e) => { console.error(e); $('ld').textContent = 'この端末では3Dを表示できませんでした'; });
+window.__cmp = { hold(v) { held = v; }, frame, set(a, f, mo, p) { ang = angT = a; face = faceT = f; mode = mo; ph = p; }, get vrm() { return vrm; } }; // 試し用
+</script>
+</body></html>
