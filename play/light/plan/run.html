@@ -48,6 +48,9 @@ figcaption{font-size:13px;color:var(--sub);max-width:270px;margin:8px auto 0}
 .r{color:var(--r)}.g{color:var(--g)}.b{color:var(--b)}
 pre{background:#090b18;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 summary{cursor:pointer;font-weight:700}
+.kids{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:12px 0}
+.kid{background:var(--panel);border:1px solid var(--line);border-top:3px solid #8f96c4;border-radius:12px;padding:12px 14px}.kid.r,.kid.g,.kid.b{color:var(--ink)}.kid.r{border-top-color:var(--r)}.kid.g{border-top-color:var(--g)}.kid.b{border-top-color:var(--b)}
+.kid h4{margin:0 0 4px;font-size:17px}.kid .wy{margin:0 0 8px;font-weight:700}.kid dl{display:grid;grid-template-columns:3em 1fr;gap:4px 8px;margin:0;font-size:15px}.kid dt{color:var(--sub)}.kid dd{margin:0}.kid .vo{margin:8px 0 0;color:var(--acc)}
 </style>
 </head>
 <body>
@@ -57,7 +60,7 @@ summary{cursor:pointer;font-weight:700}
   <h1>見えているのは、自分の影だけ。<br>走りきると、みんなの影が見える。</h1>
   <p class="lead">走るゲームのくわしい企画。学生のころの悩みを今も連れている大学生たちが、夜の駅伝を走る。</p>
 </header>
-<nav aria-label="目次"><a href="#one">ひとことで</a><a href="#shadow">芯：影</a><a href="#open30">はじめの30秒</a><a href="#read">遊びの芯</a><a href="#race">走る2分</a><a href="#win">勝ち負け</a><a href="#lose">負けたあと</a><a href="#girls">3人</a><a href="#ch1">第1章</a><a href="#study">勉強の場面</a><a href="#look">見た目と音</a><a href="#care">約束</a><a href="#diff">ほかとのちがい</a><a href="#build">作る順番</a></nav>
+<nav aria-label="目次"><a href="#one">ひとことで</a><a href="#shadow">芯：影</a><a href="#open30">はじめの30秒</a><a href="#read">遊びの芯</a><a href="#race">走る2分</a><a href="#win">勝ち負け</a><a href="#lose">負けたあと</a><a href="#girls">10人の悩み</a><a href="#ch1">第1章</a><a href="#study">勉強の場面</a><a href="#look">見た目と音</a><a href="#care">約束</a><a href="#diff">ほかとのちがい</a><a href="#build">作る順番</a></nav>
 
 <section id="one">
   <h2>ひとことで</h2>
@@ -87,7 +90,7 @@ summary{cursor:pointer;font-weight:700}
     <li><b>はじめ</b>：リナには、自分の影だけが見える。ほかの子は、みんな明るく見える。「苦しいのは、わたしだけ」。</li>
     <li><b>毎日</b>：つらい日は、光が暗くなり、影がのびる。話を聞けた日に、はじめて影の声が聞こえる。「どうせ、無理」。</li>
     <li><b>最後の坂</b>：影が追いついて、となりに並ぶ。よく見ると、高校のころの自分だった。リナが、足を止めずに声に出す。</li>
-    <li><b>その瞬間</b>：町じゅうの人の足もとに、影が見える。ハルにも、ユナにも、相手の3人にも。「なんだ。みんな、いたんじゃん」。</li>
+    <li><b>その瞬間</b>：町じゅうの人の足もとに、影が見える。ハルにも、ユナにも、相手チームにも。「なんだ。みんな、いたんじゃん」。</li>
     <li><b>ゴール</b>：影を消さずに、いっしょに走る。</li>
   </ol>
   <p><b>もとになった研究</b>：人はつらい気持ちを人前でかくすので、まわりのつらさを少なく見積もる。親しい友だちのことでも同じで、少なく見積もる人ほど孤独を感じやすかった（<a href="https://pubmed.ncbi.nlm.nih.gov/21177878/">Jordan ほか、2011年</a>。PubMed の記録、<a href="https://doi.org/10.1177/0146167210390822">DOI</a>）。アメリカの大学生などの研究なので、東アジアでも同じ強さかはわからない。</p>
@@ -262,7 +265,7 @@ summary{cursor:pointer;font-weight:700}
   </div>
   <ul>
     <li><b>勝ち負けでは変わらない。</b>変わるのは、話を聞けたかどうか。一度も聞けなかった週は、リナは影のことを言えず、みんなは明るく見えたまま終わる。</li>
-    <li><b>相手の3人にも、影がいる。</b>同じことで走っていたと、終わったあとにわかる。</li>
+    <li><b>相手チームにも、影がいる。</b>同じことで走っていたと、終わったあとにわかる。</li>
     <li><b>本物の人たちの影は、あとで。</b>ほんとうに押した人の数だけを出すには、サーバーが要る。数は作らない。自由な書きこみも置かない。第1章ができてから決める。</li>
   </ul>
   <h3>第1章の終わりは4つ。どれも「失敗」と書かない</h3>
@@ -276,8 +279,51 @@ summary{cursor:pointer;font-weight:700}
 </section>
 
 <section id="girls">
-  <h2>3人と、3つの悩み</h2>
+  <h2>10人と、10の悩み</h2>
   <p>本人の決定：<b>キャラ1人ずつに、東アジアの学生の悩みを持たせる。</b>第1章は、今いる3人から始める。</p>
+  <h3>量産型にしないための決まり</h3>
+  <p>本人「ビジュアルだけだと量産型になるから、ユニークになったほうがいいよね」。だから、髪型や色から決めない。<b>悩みが先で、目印・影・走り方は、ぜんぶそこから生まれる。</b></p>
+  <ul>
+    <li><b>目印</b>：1人に1つ。かざりではなく、わけのある物。話を聞くまで、わけは見せない。</li>
+    <li><b>影</b>：姿勢だけで、だれの影かわかる形。その子にしか合わない。</li>
+    <li><b>走り</b>：悩みが、走るくせに出る。くせが作戦も変える。</li>
+    <li><b>確かめ方</b>：顔と色をかくして、影だけを見せる。初めて見た人が、10人の中からだれの悩みか当てられなければ、作り直す。</li>
+  </ul>
+  <h3>いつもの6人（案）</h3>
+  <div class="kids">
+    <div class="kid r"><h4>リナ</h4><p class="wy">「無理」と言われて、夢を言えない</p><dl><dt>目印</dt><dd>夢を書いた紙を小さく折って入れた、手首のバンド</dd><dt>影</dt><dd>両手で口をおさえた、小さな影</dd><dt>走り</dt><dd>苦しくなると、手首をさわる</dd></dl><p class="vo">「どうせ、無理」</p></div>
+    <div class="kid b"><h4>ユナ</h4><p class="wy">1位でないと、認めてもらえない</p><dl><dt>目印</dt><dd>腕時計が2つ。1つは、はじめて2位になった時刻で止まっている</dd><dt>影</dt><dd>うしろから見下ろす、背の高い影</dd><dt>走り</dt><dd>時計どおりに走る。前に人がいると、みだれる</dd></dl><p class="vo">「2位って、言えなかった」</p></div>
+    <div class="kid g"><h4>ハル</h4><p class="wy">人とくらべて、自分が嫌いになる</p><dl><dt>目印</dt><dd>左右でちがうくつひも。片方は、だれかのまね</dd><dt>影</dt><dd>となりの人の動きを、半歩おくれてまねする影</dd><dt>走り</dt><dd>となりの人の歩幅に合わせてしまう</dd></dl><p class="vo">「あの子は、もっとやってる」</p></div>
+    <div class="kid g"><h4>ミオ</h4><p class="wy">見た目に自信がない</p><dl><dt>目印</dt><dd>首にさげたカメラ。自分の写真は1枚もない</dd><dt>影</dt><dd>顔のところだけ、ぬけた影</dd><dt>走り</dt><dd>人の多い道では、下を向いて後ろに下がる</dd></dl><p class="vo">「写真、消していい？」</p></div>
+    <div class="kid g"><h4>ココ</h4><p class="wy">友だちの中で、ひとり</p><dl><dt>目印</dt><dd>いつも1つ多いおかし。わたす相手を、さがしている</dd><dt>影</dt><dd>笑った形のまま、動かない影</dd><dt>走り</dt><dd>苦しいほど、笑う</dd></dl><p class="vo">「みんな、わたしなしで約束してた」</p></div>
+    <div class="kid b"><h4>ソラ</h4><p class="wy">やりたいことがない</p><dl><dt>目印</dt><dd>名前も番号もない、白いゼッケン</dd><dt>影</dt><dd>本人が止まっても、歩きつづけようとする影</dd><dt>走り</dt><dd>光を渡したあとも止まれず、次の子について走る</dd></dl><p class="vo">「夢を書く欄が、いつも白い」</p></div>
+  </div>
+  <h3>相手チームの4人（案）</h3>
+  <p>本人「キャラの各なやみとキャラ追加」。名前はまだつけない。リナには、4人とも速くて、明るくて、悩みなどないように見える。<b>最後の坂で、はじめて4人の影が見える。</b></p>
+  <div class="kids">
+    <div class="kid n"><h4>1　時間がない子</h4><p class="wy">学費と生活費をかせぐので、友だちと同じ時間がない</p><dl><dt>目印</dt><dd>ジャージの下から、バイトのエプロンのひもが出ている</dd><dt>影</dt><dd>体は前、足だけ帰り道を向いた影</dd><dt>走り</dt><dd>力を残して走る。「このあと、バイトだから」</dd></dl><p class="vo">「休んだら、はらえない」</p></div>
+    <div class="kid n"><h4>2　やり直している子</h4><p class="wy">入試も就職も、何度目か。まわりは先に進んだ</p><dl><dt>目印</dt><dd>同じ銘柄の、短くなった鉛筆が3本</dd><dt>影</dt><dd>何度もスタートの線にもどる影</dd><dt>走り</dt><dd>スタートだけは、だれより速い</dd></dl><p class="vo">「みんな、もう先に行った」</p></div>
+    <div class="kid n"><h4>3　遠くから来た子</h4><p class="wy">大きな町に来て、話し方と出身をかくしている</p><dl><dt>目印</dt><dd>くつの底に残った、ふるさとの道の土</dd><dt>影</dt><dd>大きな荷物を、せおったままの影</dd><dt>走り</dt><dd>人のいる道では静か。だれもいない川ぞいで、急に速い</dd></dl><p class="vo">「その言い方、どこの？」</p></div>
+    <div class="kid n"><h4>4　家をあけられない子</h4><p class="wy">家族の世話をしていて、だれにも言っていない</p><dl><dt>目印</dt><dd>走るときも外さない、腕のスマホ</dd><dt>影</dt><dd>だれかを支えるように、かたむいた影</dd><dt>走り</dt><dd>かならず1回、うしろをふり返る</dd></dl><p class="vo">「わたしが出たら、だれが見るの」</p></div>
+  </div>
+  <p>走るのは3人。4人目は第1〜3週は来られず、相手チームはそのわけを言わない。第4週、はじめて走りに来る。</p>
+  <div class="scroll"><table>
+    <tr><th>週</th><th>走る前に見えること</th><th>あとでわかること</th></tr>
+    <tr><td>1</td><td>勝ったのに、よろこばずに走って帰る子がいる</td><td>次のバイトに、間に合わなかった</td></tr>
+    <tr><td>2</td><td>同じ会社の面接で見た子が、いちばんいいスタートを切る</td><td>その面接は、3年目だった</td></tr>
+    <tr><td>3</td><td>雨の中、だれもいない所で大きな声が聞こえる</td><td>ふるさとの言葉で、自分をはげましていた</td></tr>
+    <tr><td>4</td><td>見たことのない4人目が、最後を走る</td><td>「2時間だけ、出てこられた」</td></tr>
+  </table></div>
+  <details class="box"><summary>4つの悩みは、本当に多いのか（調べたこと）</summary>
+    <ul>
+      <li><b>時間がない子</b>：台湾のアルバイト会社の2025年の調べで、生活費が足りない大学生は約35%、足りない額は月に平均6,000元（<a href="https://wantrich.chinatimes.com/news/20250902900602-420501">中時新聞網</a>）。答えた人数は書かれていない。</li>
+      <li><b>やり直している子</b>：韓国の2025学年度の大学入試は、出願した52万2,670人の34.8%が、卒業生など2回目以上の人たち（<a href="https://www.ajunews.com/view/20240911135819781">亜洲経済</a>）。中国では、大学を出たあと大学院入試に2回目でいどむ人が、2019年卒の3.4%から2021年卒の4.9%にふえた（<a href="https://m.jiemian.com/article/8613601.html">界面新聞、麦可思の調べ</a>）。</li>
+      <li><b>遠くから来た子</b>：中国・山東省の新入生12,564人の調べで、農村から来た学生は、都市の学生より不安と落ちこみの点が高かった（<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10766696/">Li・Sun、2023年</a>）。「話し方をかくす」人の割合は見つからず、ここは想像。</li>
+      <li><b>家をあけられない子</b>：日本の大学3年生の6.2%、およそ16人に1人に、世話をしている家族がいる（<a href="https://www.pref.hiroshima.lg.jp/soshiki/263/youngcarer3.html">厚生労働省の調べ、広島県のページ</a>）。韓国では、家族の世話をする13〜34歳の約61%に落ちこみが見られ、同じ年ごろ全体は8.5%（<a href="https://www.newsis.com/view/NISX20230426_0002281149">2022年の国の調べ、ニューシス</a>）。</li>
+    </ul>
+    <p class="small">聞き方も相手もちがうので、数字どうしの大きさはくらべない。</p>
+  </details>
+  <h3>第1章の3人</h3>
   <div class="scroll"><table>
     <tr><th>はじめの順</th><th>悩み</th><th>「大丈夫」のくせ</th><th>章の終わりに言えること</th></tr>
     <tr><td><span class="b">1 ユナ</span></td><td>1位でないと、家で認めてもらえない</td><td>ていねいになるほど、つらい</td><td>「今日は、1位じゃなかった」と、家で言う</td></tr>
@@ -289,7 +335,7 @@ summary{cursor:pointer;font-weight:700}
       <tr><th>だれ</th><th>悩み</th><th>心の声</th><th>いまの設定とのつながり</th></tr>
       <tr><td>ミオ</td><td>見た目に自信がない</td><td>「写真、消していい？」</td><td>人の写真は撮るのに、自分の写真は1枚もない</td></tr>
       <tr><td>ココ</td><td>友だちの中で、ひとり</td><td>「みんな、わたしなしで約束してた」</td><td>転校が多く、明るくしていないと居場所がなくなると思っている</td></tr>
-      <tr><td>ソラ</td><td>やりたいことがない</td><td>「夢を書く欄が、いつも白い」</td><td>弟と妹の世話を先にして、自分のことを考える時間がなかった</td></tr>
+      <tr><td>ソラ</td><td>やりたいことがない</td><td>「夢を書く欄が、いつも白い」</td><td>「しっかりした子」と言われ、いつも引き受ける側だった。何がしたいか、聞かれたことがない（弟と妹の世話の話は、相手チームの4人目と重なるので後ろに下げる）</td></tr>
     </table></div>
     <p class="small">悩みは欠点として描かない。走っても消えず、持ったまま走れるようになるのがゴール。</p>
   </details>
@@ -357,7 +403,7 @@ summary{cursor:pointer;font-weight:700}
     <li><b>服</b>：いつもは駅伝チームのおそろいのジャージ（6人で同じ形、色だけちがう）。面接の日は黒いスーツ。高校の制服は、短い思い出の場面だけ。</li>
     <li><b>夜の駅伝</b>：灯石が弱って、暗くなった道が町にふえた。人が光を渡して走ると、その道の灯がもどる。</li>
     <li><b>眠り灯</b>：第1章では敵として出さない。いちばん苦しいところで音が消える、その暗がりとしてだけ感じさせる。</li>
-    <li><b>相手の3人</b>：悪者ではない。同じように走らされてきた子たち。勝っても負けても、少しだけ話せる。</li>
+    <li><b><a href="#girls">相手チームの4人</a></b>：悪者ではない。同じように走らされてきた子たち。勝っても負けても、少しだけ話せる。</li>
     <li><b>ミオ・ココ・ソラ</b>：第1章では町で会う友だち。走るのは後の章から。</li>
     <li><b>武器の戦い</b>：入れない。前の案は「あとで」に残してある。</li>
   </ul>
@@ -424,6 +470,7 @@ summary{cursor:pointer;font-weight:700}
   <ol>
     <li><b>芯</b>：<a href="../days/">7日ぶんの試作</a>を遊んで、なぜ暗いのかに気づくのが楽しかったか。坂の上の場面で「わかる」と思ったか。楽しくなければ、第1週へ進まずに直す。</li>
     <li><b>名前</b>：候補を見て、えらぶ。</li>
+    <li><b>10人</b>：悩みと目印で、ちがうと思う子がいるか。</li>
   </ol>
 </section>
 
@@ -441,6 +488,9 @@ claim: slowest relay members gained most, more in finals (68 NCAA swimmers; 156 
 claim: precedents exist: Chinese Parents (student pressure, 92% of 1,608 EN Steam reviews positive), ekiden manager sims; the combination was not found in a short search | src: store.steampowered.com 736190, 2749950 | conf: high / med(absence)
 claim: decided by user later the same day = setting every East Asian student recognises (station front with the old cram school -> convenience store, riverside, bridge -> university at night; no country names); one student worry per character; names should avoid game-character or single-country feel (not absolute); build it | src: user 2026-12-23 13:52-13:55 | conf: high
 claim: what a girl told you reaches her by itself during the race; 7-day text prototype = play/light/days/ | src: coordinator proposal, user 「つくってみよう」 | conf: high
+claim: 10 characters, 10 worries; rule = worry first, then mark, shadow pose, running habit all come from it (user 「ビジュアルだけだと量産型になるから、ユニークになったほうがいい」); marks and shadows of the 6 = coordinator, running habits and the 4 rivals' details = this thread | src: user 2026-12-23 14:11 | conf: rule high / details proposal
+claim: 4 rivals (user 「キャラの各なやみとキャラ追加」) = no time/tuition, retrying exams, from far away hiding speech, caring for family; unnamed; look bright until the last hill; week 4 brings the 4th | src: coordinator + this thread | conf: proposal
+num: TW 2025 ~35% short of living money (n not shown) / KR 2025 exam 34.8% repeaters of 522,670 / CN 2nd-try grad exam 3.4->4.9% / CN Shandong rural freshmen more anxious, n=12,564 / JP 6.2% of 3rd-year students care for family / KR carers ~61% low mood vs 8.5% | src: links in #girls | conf: med-high; hiding one's speech = no number found
 claim: worries of ミオ(looks) ココ(alone among friends) ソラ(no dream) fit their existing profiles | src: index.html #six | conf: med
 claim: emotional core changed by user 13:57 = students who held the same dream or thought resonate, more than a character's dream coming true | src: user 2026-12-23 | conf: high
 claim: core = one sees only one's own shadow; shadow = feeling born in school days, still repeating its words; light dims -> shadow grows (one system, not two); hearing her lets you hear the shadow; on the last hill she says it aloud and everyone's shadow becomes visible; not an enemy, runs along | src: coordinator proposal, user 「まずここまでゲーム開発をつづく」 14:03 | conf: high
