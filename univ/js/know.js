@@ -38,11 +38,11 @@
   const lecLink = (A, x) => `<a href="#" data-crs="${A.esc(x.sj.id)}">${A.esc(x.sj.code || '')} ${A.t('第{0}講', x.i + 1)}</a>`;
 
   function html(A, tab, q) {
-    const { t, esc, S } = A, tabs = [['find', '🔎 ' + t('検索')], ['dict', '📗 ' + t('知識図鑑')], ['map', '🕸 ' + t('つながり')], ['note', '📝 ' + t('ノート')]];
+    const { t, esc, S } = A;
     let body = '';
     if (tab === 'find') {
       const r = search(A, q || '');
-      body = `<p class="mvrow"><input id="kwQ" type="search" value="${esc(q || '')}" placeholder="${t('ことば・人物・理論・科目（2文字から）')}" style="flex:1;min-width:12em" autofocus></p>
+      body = `<p class="mvrow"><input id="kwQ" type="search" value="${esc(q || '')}" placeholder="${t('ことば・人物・理論・科目（2文字から）')}" style="flex:1;min-width:12em"></p>
         <p class="small">${q && N(q).trim().length >= 2 ? t('{0} 件', r.length) + (r.length >= 60 ? '（' + t('上位60件') + '）' : '') : t('全科目の科目名・講・語・本文・自分のノートからさがします。')}</p>
         <ul class="kwres" style="list-style:none;padding:0">${r.map((x, j) => `<li class="kwr"><p><b>${esc(x.sj.code || '')}</b> ${esc(A.nm(x.sj))}${x.u ? ` · ${t('第{0}講', x.i + 1)} ${esc(A.nm(x.u))}` : ''} <span class="small">［${t(x.where)}］${x.u && done(A, x.u) ? ' ✓' : ''}</span></p>${x.sn ? `<p class="small">${esc(x.sn)}</p>` : ''}
           <p class="small">${x.u ? `<button class="link" data-read="${j}">${t('本文を読む')}</button> · ` : ''}<a href="#" data-crs="${esc(x.sj.id)}">${t('科目のページへ')}</a></p><div class="kwread" id="kwr${j}" hidden></div></li>`).join('')}</ul>`;
@@ -67,7 +67,7 @@
         <p class="mvrow"><input id="knQ" type="search" placeholder="${t('ノートをさがす')}" style="flex:1"><button class="back" id="knMd">⬇ ${t('Markdown で書き出す')}</button></p>
         <ul style="list-style:none;padding:0">${ns.sort((a, b) => (b[1].d || '').localeCompare(a[1].d || '')).map(([k, n]) => { const x = byU[k.split('|')[1]]; return `<li class="kn" data-k="${esc(N([n.t, n.q, n.e].join(' ')))}"><p><b>${x ? esc(x.sj.code || '') + ' ' + t('第{0}講', x.i + 1) + ' ' + esc(A.nm(x.u)) : esc(k)}</b> <span class="small">${esc((n.d || '').slice(5))}</span></p>${n.t ? `<p class="small">📝 ${esc(n.t)}</p>` : ''}${n.q ? `<p class="small">❓ ${esc(n.q)}</p>` : ''}${n.e ? `<p class="small">💬 ${esc(n.e)}</p>` : ''}${x ? `<p class="small">${t('関連する語')}：${terms(x.u).map(g => esc(g[0])).join('、') || '—'} · <button class="link" data-nread="${esc(x.u.id)}">${t('本文と編集')}</button></p><div class="kwread" id="kn_${esc(x.u.id)}" hidden></div>` : ''}</li>`; }).join('')}</ul>`;
     }
-    return `<p class="chipsrow" role="tablist">${tabs.map(([k, l]) => `<button class="fchip${k === tab ? ' on' : ''}" role="tab" aria-selected="${k === tab}" data-ktab="${k}">${l}</button>`).join('')}</p>${body}`;
+    return body;   // 検索・知識図鑑・つながり・ノートの切りかえは app.js の libNav（2026-12-23）
   }
 
   // 本文を読む（講を始めない：始めると最初の1回の点になるので、ここでは読むだけ）＋ノート
@@ -79,7 +79,7 @@
 
   function bind(A, again, tab, q) {
     const $ = id => document.getElementById(id);
-    document.querySelectorAll('[data-ktab]').forEach(b => { b.onclick = () => again(b.dataset.ktab, ''); });
+    document.querySelectorAll('[data-ktab]').forEach(b => { b.onclick = e => { e.preventDefault(); again(b.dataset.ktab, ''); }; });
     document.querySelectorAll('[data-map]').forEach(b => { b.onclick = () => again('map', b.dataset.map); });
     document.querySelectorAll('[data-crs]').forEach(a => { a.onclick = e => { e.preventDefault(); A.courseScreen(a.dataset.crs); }; });
     if ($('kwQ')) { let tm = 0; $('kwQ').oninput = () => { clearTimeout(tm); tm = setTimeout(() => { const v = $('kwQ').value; again('find', v); const e = $('kwQ'); if (e) { e.focus(); e.setSelectionRange(v.length, v.length); } }, 250); }; }

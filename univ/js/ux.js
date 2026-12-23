@@ -34,19 +34,22 @@
     /* 計画 21：小さいボタンの押せる広さだけを広げる（見た目の高さは変えない。マイ学習の6科目が1画面に入る形はそのまま） */
     @media (pointer: coarse) { .shead, .linkb.trc, .stmjb { padding-top: 6px; padding-bottom: 6px; margin-top: -6px; margin-bottom: -6px; } }
     .know input[type=search], .dash input[type=number], .uxset button { min-height: 40px; }
-    .twnav { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 4px; margin: 4px 0 14px; } .twnav::-webkit-scrollbar { display: none; } @media (min-width: 760px) { .twnav { flex-wrap: wrap; overflow: visible; } } .twnav a { text-decoration: none; }`;
+    .rdtools:not(:has(.rdthemes:not([hidden]))) { display: none; }
+    body.rdmode[data-rd=sepia] .play > .bar { background: #f4ecd8; } body.rdmode[data-rd=dark] .play > .bar { background: #12151b; }`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   const bar = () => { const b = document.getElementById('rdbar'); if (!b) return; const h = document.documentElement.scrollHeight - innerHeight; b.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 100) + '%'; };
   function rdOff() { document.body.classList.remove('rdmode'); delete document.body.dataset.rd; const b = document.getElementById('rdbar'); if (b) b.remove(); removeEventListener('scroll', bar); }
   function rdOn() { document.body.classList.add('rdmode'); document.body.dataset.rd = U.rd || 'paper'; if (!document.getElementById('rdbar')) { const b = document.createElement('div'); b.id = 'rdbar'; b.setAttribute('aria-hidden', 'true'); document.body.appendChild(b); } addEventListener('scroll', bar, { passive: true }); bar(); }
-  // 講を読む画面に「📖 読書モード」（app.js の読む画面のあとで呼ぶ）。問題へ進む・画面を変えると自動で戻る
+  // 講を読む画面に「Aa」＝読書モード（app.js の読む画面のあとで呼ぶ）。問題へ進む・画面を変えると自動で戻る
   function readBtn(t, sec) {
     if (!sec || sec.querySelector('.rdtools')) return;
     const box = document.createElement('div'); box.className = 'rdtools';
     const rd = U.rd || 'paper', btn = (k, l) => `<button class="fchip${rd === k ? ' on' : ''}" data-rd="${k}">${t(l)}</button>`;
-    box.innerHTML = `<button class="fchip" id="rdTog" aria-pressed="false">📖 ${t('読書モード')}</button><span class="rdthemes" hidden>${btn('paper', '白')}${btn('sepia', 'セピア')}${btn('dark', '暗い')}<button class="fchip" data-rdfs="-10">A−</button><button class="fchip" data-rdfs="10">A＋</button></span>`;
-    const art = sec.querySelector('.psg-text'); sec.insertBefore(box, art || sec.firstChild);
-    const tog = box.querySelector('#rdTog'), th = box.querySelector('.rdthemes');
+    box.innerHTML = `<span class="rdthemes" hidden>${btn('paper', '白')}${btn('sepia', 'セピア')}${btn('dark', '暗い')}<button class="fchip" data-rdfs="-10">A−</button><button class="fchip" data-rdfs="10">A＋</button></span>`;
+    // 「Aa」は上の細い行の右に、選ぶもの（背景・文字の大きさ）はその下に（2026-12-23。前は本文の前に1行あった）
+    const tog = document.createElement('button'); tog.className = 'rdaa'; tog.id = 'rdTog'; tog.textContent = 'Aa'; tog.setAttribute('aria-pressed', 'false'); tog.setAttribute('aria-label', t('読書モードと文字の大きさ')); tog.title = t('読書モードと文字の大きさ');
+    const top = sec.querySelector('.bar'); if (!top) return; top.appendChild(tog); top.after(box);
+    const th = box.querySelector('.rdthemes');
     tog.onclick = () => { const on = !document.body.classList.contains('rdmode'); if (on) rdOn(); else rdOff(); tog.setAttribute('aria-pressed', String(on)); tog.classList.toggle('on', on); th.hidden = !on; };
     box.querySelectorAll('[data-rd]').forEach(b => { b.onclick = () => { U.rd = b.dataset.rd; put(U); document.body.dataset.rd = U.rd; box.querySelectorAll('[data-rd]').forEach(x => x.classList.toggle('on', x === b)); }; });
     box.querySelectorAll('[data-rdfs]').forEach(b => { b.onclick = () => { U.fs = Math.max(80, Math.min(160, (U.fs || 100) + +b.dataset.rdfs)); put(U); apply(); }; });
@@ -59,7 +62,7 @@
     return `<div class="uxset"><p><b>${t('表示')}</b></p>
       <p class="small">${t('文字の大きさ')}</p><div class="chipsrow">${c('fs', 100, '標準')}${c('fs', 115, '大きめ')}${c('fs', 130, 'とても大きい')}</div>
       <p class="small">${t('画面の明るさ')}</p><div class="chipsrow">${c('th', 'auto', '端末に合わせる')}${c('th', 'light', '明るい')}${c('th', 'dark', '暗い')}</div>
-      <p class="small">${t('この端末だけの設定です。講を読む画面の「📖 読書モード」で、背景（白・セピア・暗い）と行間も変えられます。')}</p></div>`;
+      <p class="small">${t('この端末だけの設定です。講を読む画面の「Aa」（読書モード）で、背景（白・セピア・暗い）と行間も変えられます。')}</p></div>`;
   }
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-ux]'); if (!b) return;
