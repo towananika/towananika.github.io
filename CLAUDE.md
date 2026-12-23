@@ -9,7 +9,7 @@ towananika の公開サイトはすべてこの1つのリポジトリ（2026-11-
 | フォルダ | 中身 | 先に読む |
 |---|---|---|
 | `hibiki/` | ひびきのライフサイト | `hibiki/CLAUDE.md` |
-| `univ/` | 現来大学（げんらいだいがく。物語で学ぶオンライン大学。2026-12-20 にとわな大学から改名） | `univ/CLAUDE.md` |
+| `univ/` | 現来書院（げんらいしょいん。物語で学ぶオンラインの学びの場。2026-12-23 に現来大学から改名。その前はとわな大学） | `univ/CLAUDE.md` |
 | `remitech/` | REMITECH のページ（2026-12-07 からオーナーページが `/remitech/`。予約管理・投稿づくり・フォロワーボード）と旧バージョンのハブ `remitech/old/` | `remitech/CLAUDE.md`、`remitech/owner/CLAUDE.md` |
 | `reel/` | REEL（PLAY → REVIEW → REWARD） | `reel/CLAUDE.md` |
 | `yuyu/` | YUYU KANNONDO（カンボジアの観音堂の SNS の記録） | `yuyu/CLAUDE.md` |
