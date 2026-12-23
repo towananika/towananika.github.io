@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="走るゲームのくわしい企画書：東アジアの学生の悩みを、夜の駅伝にこめる。「大丈夫」の裏を光で読み、休ませ、送り出し、応援する。">
+<meta name="description" content="走るゲームのくわしい企画書：学生のころの悩みを影として連れた大学生たちが、夜の駅伝を走る。光と影から気づき、送り出し、見守る。">
 <meta name="claude:search" content="Detailed plan (proposal, 2026-12-23) for the running game in the 'Hikari no Ko' world: East Asian students' worries carried by a three-girl night relay. Core play = reading the gap between what a friend says ('I'm fine') and what her light shows, then choosing run / run together / talk / rest; the race itself is cheer-only; losing continues the story; chapter 1 in four weeks; first 30 seconds; endings; balance simulation; safety rules; build order and stop lines.">
 <meta name="theme-color" content="#0d0f1f">
 <title>走る企画書 | 光の子の世界</title>
@@ -54,53 +54,66 @@ summary{cursor:pointer;font-weight:700}
 <div class="wrap">
 <div class="top"><a href="./">← 企画書（世界ぜんたい）</a><a href="../../">あそび場</a></div>
 <header>
-  <h1>「大丈夫」と言う子の、<br>本当の声を聞いて、送り出す。</h1>
-  <p class="lead">走るゲームのくわしい企画。東アジアの学生の悩みを、夜の駅伝にこめる。</p>
+  <h1>見えているのは、自分の影だけ。<br>走りきると、みんなの影が見える。</h1>
+  <p class="lead">走るゲームのくわしい企画。学生のころの悩みを今も連れている大学生たちが、夜の駅伝を走る。</p>
 </header>
-<nav aria-label="目次"><a href="#one">ひとことで</a><a href="#open30">はじめの30秒</a><a href="#read">遊びの芯</a><a href="#race">走る2分</a><a href="#win">勝ち負け</a><a href="#lose">負けたあと</a><a href="#girls">3人</a><a href="#ch1">第1章</a><a href="#study">勉強の場面</a><a href="#look">見た目と音</a><a href="#care">約束</a><a href="#diff">ほかとのちがい</a><a href="#build">作る順番</a></nav>
+<nav aria-label="目次"><a href="#one">ひとことで</a><a href="#shadow">芯：影</a><a href="#open30">はじめの30秒</a><a href="#read">遊びの芯</a><a href="#race">走る2分</a><a href="#win">勝ち負け</a><a href="#lose">負けたあと</a><a href="#girls">3人</a><a href="#ch1">第1章</a><a href="#study">勉強の場面</a><a href="#look">見た目と音</a><a href="#care">約束</a><a href="#diff">ほかとのちがい</a><a href="#build">作る順番</a></nav>
 
 <section id="one">
   <h2>ひとことで</h2>
-  <p>あなたは、同じ学校の、同じ学年の友だち。4週間、リナたち3人の毎日によりそい、週に1度、夜の町を走る3人を自転車で追いかけて声をかける。</p>
+  <p>あなたは、同じ大学の友だち。リナたちは20〜22歳の、駅伝チームの仲間。4週間、リナたち3人の毎日によりそい、週に1度、夜の町を走る3人をすぐそばで見守る。</p>
   <div class="scroll"><table>
     <tr><td>あなたがすること</td><td>「大丈夫」なのに光が暗いわけに気づき、今日どうすごすかを、リナにすすめる</td></tr>
     <tr><td>勝ち方</td><td>3人で光を渡し、相手の3人より先に着く</td></tr>
-    <tr><td>心に残したいこと</td><td><b>ひとりだと思っていた気持ちが、ほかの学生の中にもあったと気づく</b></td></tr>
+    <tr><td>心に残したいこと</td><td><b>ひとりだと思っていた気持ちが、ほかの人の中にもあったと気づく</b></td></tr>
     <tr><td>長さ</td><td>第1章で約100分。1日1〜3ターン、10分まで</td></tr>
   </table></div>
   <details class="box"><summary>この世界の言葉（はじめての人へ）</summary>
     <ul><li><b>光の子</b>：ひとりに1つついている、小さな光の生き物。近い人ほど、よく見える。</li>
     <li><b>灯石（ひいし）</b>：町の灯のもとになる石。弱ると、道が暗くなる。</li>
     <li><b>眠り灯</b>：人の光を消してしまう、暗いもの。</li>
-    <li><b>リナ・ハル・ユナ</b>：同じ学校に通う、高校生の3人。</li></ul>
+    <li><b>リナ・ハル・ユナ</b>：同じ大学の駅伝チームの3人。みんな成人。</li></ul>
   </details>
   <div class="box">
-    <p><span class="d ok">決定</span>走るゲームにする／東アジアの学生の悩みをこめる／試合中は応援だけ／没入できる見せ方／見た目を良くする／強い要素だけにしぼる／背景は東アジアのみんながわかる所／キャラ1人ずつに学生の悩みを持たせる／聞いた話が応援の言葉になる／感動の中心は、同じ気持ちの学生たちの共鳴</p>
+    <p><span class="d ok">決定</span>走るゲームにする／東アジアの学生の悩みをこめる／試合中は操作なし（ステータスをもとに、キャラが考えて走る）／没入できる見せ方／見た目を良くする／強い要素だけにしぼる／背景は東アジアのみんながわかる所／キャラ1人ずつに学生の悩みを持たせる／聞いた話が、苦しい所でとどく／感動の中心は、同じ気持ちの学生たちの共鳴／自分の影しか見えない／登場人物は成人／悩みは学生のころのものでもよい</p>
     <p><span class="d an">案</span>このページのそれ以外は、ぜんぶ Claude の提案。長さや％は見立て。</p>
   </div>
 </section>
 
+<section id="shadow">
+  <h2>芯：自分の影しか見えない</h2>
+  <p>影は、学生のころに生まれた気持ち。大人になった今も、あのころの言葉をくり返しながらついてくる。敵ではない。</p>
+  <ol>
+    <li><b>はじめ</b>：リナには、自分の影だけが見える。ほかの子は、みんな明るく見える。「苦しいのは、わたしだけ」。</li>
+    <li><b>毎日</b>：つらい日は、光が暗くなり、影がのびる。話を聞けた日に、はじめて影の声が聞こえる。「どうせ、無理」。</li>
+    <li><b>最後の坂</b>：影が追いついて、となりに並ぶ。よく見ると、高校のころの自分だった。リナが、足を止めずに声に出す。</li>
+    <li><b>その瞬間</b>：町じゅうの人の足もとに、影が見える。ハルにも、ユナにも、相手の3人にも。「なんだ。みんな、いたんじゃん」。</li>
+    <li><b>ゴール</b>：影を消さずに、いっしょに走る。</li>
+  </ol>
+  <p><b>もとになった研究</b>：人はつらい気持ちを人前でかくすので、まわりのつらさを少なく見積もる。親しい友だちのことでも同じで、少なく見積もる人ほど孤独を感じやすかった（<a href="https://pubmed.ncbi.nlm.nih.gov/21177878/">Jordan ほか、2011年</a>。PubMed の記録、<a href="https://doi.org/10.1177/0146167210390822">DOI</a>）。アメリカの大学生などの研究なので、東アジアでも同じ強さかはわからない。</p>
+</section>
+
 <section id="open30">
   <h2>はじめの30秒</h2>
-  <p>競技場もファンファーレも出さない。制服の子が、ひとりで夜道を歩いているところから始まる。</p>
+  <p>競技場もファンファーレも出さない。黒いスーツの人が、ひとりで夜道を歩いているところから始まる。</p>
   <ol class="beat">
-    <li><b>0秒</b><span>夜10時。塾の階段を、同じ制服の子たちが黙っておりてくる。タイトルは出ない。</span></li>
-    <li><b>6秒</b><span>リナのスマホがふるえる。母「模試どうだった？」。返事を打って、消して、また打つ。</span></li>
-    <li><b>14秒</b><span>送ったのは「大丈夫」。画面のすみの小さな赤い光が、すっと暗くなる。</span></li>
-    <li><b>19秒</b><span>となりの道を、光をにぎった知らない子が走りぬける。通ったあとの街灯が、1つずつともる。</span></li>
-    <li><b>25秒</b><span>リナがかばんを背負ったまま走り出す。音は、息と靴だけ。<b>はじめて、だれにも言われずに。</b></span></li>
+    <li><b>0秒</b><span>夜10時の駅前。面接帰りのリナが、昔通った塾の前を通る。窓だけが、まだ明るい。タイトルは出ない。</span></li>
+    <li><b>6秒</b><span>リナのスマホがふるえる。母「面接どうだった？」。返事を打って、消して、また打つ。</span></li>
+    <li><b>14秒</b><span>送ったのは「大丈夫」。足もとの小さな赤い光が、すっと暗くなり、影がのびる。</span></li>
+    <li><b>19秒</b><span>となりの道を、光をにぎった知らない人が走りぬける。通ったあとの街灯が、1つずつともる。</span></li>
+    <li><b>25秒</b><span>リナが走り出す。途中で黒い上着を脱ぐと、下はチームのジャージ。音は、息と靴だけ。<b>はじめて、だれにも言われずに。</b></span></li>
   </ol>
   <p>この30秒で、遊び方も伝わる。<b>「大丈夫」と言ったのに、光は暗くなった。</b><b>なぜ暗いのか</b>に気づくことが、ゲームの芯になる。</p>
 </section>
 
 <section id="read">
   <h2>遊びの芯：「大丈夫」なのに、なぜ暗いのか</h2>
-  <p>試合中は応援だけなので、遊ぶのは「走る前の毎日」。朝、リナのようすと光、きのうのできごとから、<b>今日どうすごすかを1つすすめる。</b></p>
+  <p>試合中は操作がないので、遊ぶのは「走る前の毎日」。朝、リナのようすと光、きのうのできごとから、<b>今日どうすごすかを1つすすめる。</b></p>
   <p>リナはほとんどの日に「大丈夫」と言う。光が明るければ、本当に大丈夫。むずかしいのは、くすんでいる日。<b>理由が2つあり、光だけでは見分けられない。</b></p>
   <div class="scroll"><table>
     <tr><th>くすむ理由</th><th>手がかり（きのうと、けさ）</th><th>合うすごし方</th><th>はずすと</th></tr>
     <tr><td>体のつかれ</td><td>走った次の日。夜中の0時40分に、まだ返事が来た。返事がおそく、足が重い</td><td>休む</td><td>話しこんで、寝る時間がもっとへる</td></tr>
-    <tr><td>心のおもさ</td><td>母からの「どうだった？」。返ってきた模試の話をしない。「大丈夫」が短く、早い</td><td>話す</td><td>ひとりで休むと、もっと考えこむ</td></tr>
+    <tr><td>心のおもさ</td><td>母からの「どうだった？」。面接の話をしない。「大丈夫」が短く、早い</td><td>話す</td><td>ひとりで休むと、もっと考えこむ</td></tr>
   </table></div>
   <p>だから、同じ光でも、きのう何があったかで答えが変わる。軽くなるのは1日に1段ずつで、はずすと、重くなることがある。はじめは光を見まちがえるが、<b>仲よくなるほど、はっきり見える。</b></p>
   <h3>1日にえらぶのは、1つだけ</h3>
@@ -121,15 +134,15 @@ summary{cursor:pointer;font-weight:700}
   </ul>
   <h3>ある1日：駅伝の3日前、水よう日</h3>
   <div class="box">
-    <p><b>きのう</b>　川ぞいを長く走った。夜、模試が返ってきたらしい。リナは、その話だけしなかった。</p>
+    <p><b>きのう</b>　川ぞいを長く走った。夜、面接の結果が来たらしい。リナは、その話だけしなかった。</p>
     <p><b>けさ</b>　リナ「大丈夫。走れる」。光は足もとで暗い。返事は早い。駅の階段は、いつもどおり2段ずつのぼっていった。</p>
-    <p>走ったから、体が重いのか。模試のことか。土よう日は駅伝で、使える日はあと3日しかない。</p>
+    <p>走ったから、体が重いのか。面接のことか。土よう日は駅伝で、使える日はあと3日しかない。</p>
   </div>
   <div class="scroll"><table>
     <tr><th>すすめたこと</th><th>その夜</th><th>次の朝</th></tr>
     <tr><td>走る</td><td>「走ったよ」とだけ届く</td><td>光はもっと暗い。タイムものびていない</td></tr>
     <tr><td>休む</td><td>1時すぎに「起きてる？」。すぐ消される</td><td>もっと暗い。<b>眠れない理由は、足ではなかった</b>と気づく</td></tr>
-    <tr><td>話す</td><td>「点、見た。母にはまだ言ってない」</td><td>光が肩まで上がってくる。残り2日で、また走れる</td></tr>
+    <tr><td>話す</td><td>「落ちた。母には、まだ言ってない」</td><td>光が肩まで上がってくる。残り2日で、また走れる</td></tr>
   </table></div>
   <p class="small">この日は「話す」が合う。階段を2段ずつのぼれるなら、足は重くない。もし手すりにつかまっていたら、「休む」が合っていた。</p>
   <div class="shots">
@@ -151,7 +164,7 @@ summary{cursor:pointer;font-weight:700}
       <figcaption>えらぶ画面の図（絵は仮）。「大丈夫」と言うのに、光は足もとで暗い。休ませるか、話を聞くか。</figcaption>
     </figure>
     <figure>
-      <svg viewBox="0 0 270 480" role="img" aria-label="走る画面の図。夜の町を走るリナをすぐ横から見る。通ったあとの街灯がともり、下に3つの声かけ">
+      <svg viewBox="0 0 270 480" role="img" aria-label="走る画面の図。夜の町を走るリナをすぐ横から見る。通ったあとの街灯がともり、下に、とどいた言葉とリナの作戦">
         <defs><linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090b1d"/><stop offset="1" stop-color="#1c2350"/></linearGradient>
         <radialGradient id="lamp"><stop offset="0" stop-color="#ffe7a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
         <radialGradient id="hot"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#ff8f80"/><stop offset="1" stop-color="#ff6a5c" stop-opacity="0"/></radialGradient></defs>
@@ -165,46 +178,48 @@ summary{cursor:pointer;font-weight:700}
         <circle cx="180" cy="158" r="17" fill="#f3c9ad"/><path d="M166 171c-15 1-26-3-34 3 5-22 18-36 38-36 17 0 27 9 26 19-10-5-18-3-20 5-2 6-6 9-10 9z" fill="#17131f"/><path d="M165 172l-15 8 4 6 13-8z" fill="#ff6a5c"/>
         <circle cx="219" cy="214" r="30" fill="url(#hot)"/>
         <text x="14" y="28" font-size="12" fill="#fff" opacity=".85">さいごの区間</text><g><rect x="14" y="38" width="242" height="4" rx="2" fill="#39406f"/><circle cx="170" cy="40" r="6" fill="#ff6a5c"/><circle cx="186" cy="40" r="5" fill="#a9afd6"/></g>
-        <g font-size="14" font-weight="700" fill="#f4f5ff" text-anchor="middle"><rect x="14" y="362" width="242" height="30" rx="15" fill="#222645"/><text x="135" y="382">ここにいるよ</text><rect x="14" y="398" width="242" height="30" rx="15" fill="#222645"/><text x="135" y="418">リナの速さでいい</text><rect x="14" y="434" width="242" height="30" rx="15" fill="#222645"/><text x="135" y="454">（だまって、となりを走る）</text></g>
+        <g font-size="14" font-weight="700" fill="#f4f5ff" text-anchor="middle"><rect x="14" y="372" width="242" height="44" rx="12" fill="#222645" stroke="#ffd36b"/><text x="135" y="399" fill="#ffd36b">「弟くん、笑わなかったんでしょ」</text><text x="135" y="446" font-size="12" font-weight="400" fill="#a9afd6">作戦：2人についていって、坂で出る</text></g>
       </svg>
-      <figcaption>走る画面の図（絵は仮）。カメラはすぐ横。声をかけるのは3回だけ。</figcaption>
+      <figcaption>走る画面の図（絵は仮）。カメラはすぐ横。操作はなし。聞いた話が、苦しい所でひとりでにとどく。</figcaption>
     </figure>
   </div>
 </section>
 
 <section id="race">
-  <h2>走る2分：応援だけ</h2>
-  <p>あなたは自転車で、すぐ横を走る。だからカメラが近く、手は出せず、声だけが届く。</p>
-  <p>道は、塾の灯りの通りから、コンビニの前、川ぞいと橋、坂の上の夜の校庭まで、1本でつながる。</p>
+  <h2>走る2分：見守る</h2>
+  <p>本人「ゲーム中にユーザーが操作することはない」。カメラはすぐ横。毎日のすごし方が、そのまま走りに出る。</p>
+  <p>道は、バイト帰りの駅前から、コンビニの前、川ぞいと橋、坂の上の夜の大学まで、1本でつながる。</p>
   <ol class="beat">
-    <li><b>0:00</b><span>1人目が、塾の灯りの通りをスタート。町は暗い。走ったところだけ、灯がともる。</span></li>
+    <li><b>0:00</b><span>1人目が、駅前をスタート。昔通った塾の窓が、まだ明るい。町は暗い。走ったところだけ、灯がともる。</span></li>
     <li><b>0:35</b><span><b>1回目の受け渡し。</b>時間がゆっくりになり、手から手へ光が移る。絆が深いほど、すっとつながる。</span></li>
     <li><b>1:10</b><span><b>2回目の受け渡し。</b>最後のリナへ。前の2人の色が、光にまざる。</span></li>
-    <li><b>1:25</b><span><b>いちばん苦しいところ。</b>町の音が消えて、息だけになる。あなたの声だけが聞こえる。</span></li>
-    <li><b>1:45</b><span>最後の直線。音が一気にもどり、だれもいない校庭へ。ふり返ると、走ってきた道の窓に、ひとつずつ灯がともっていく。<b>起きていたのは、自分だけじゃなかった。</b></span></li>
+    <li><b>1:25</b><span><b>いちばん苦しいところ。</b>町の音が消えて、息だけになる。影が追いついて、となりに並ぶ。</span></li>
+    <li><b>1:45</b><span>最後の直線。リナが影のことを声に出す。音が一気にもどり、<b>町じゅうの人の影が見える。</b>影たちも、いっしょに走り出す。</span></li>
   </ol>
-  <h3>聞いた話が、応援の言葉になる</h3>
-  <p>毎日の中で話を聞けた人にだけ、その子にしか届かない言葉がふえる。たとえばリナが「夢は、弟にだけ言ったことがある。笑わなかった」と話してくれたら、最後の坂で<b>「弟くん、笑わなかったんでしょ」</b>と言える。聞けなかった週は、だれでも言える言葉しかない。</p>
-  <h3>声は3回、その子に合う言葉を</h3>
-  <p>「がんばれ」がうれしい子も、つらくなる子もいる。どれが合うかは、<b>毎日の会話で本人が話している。</b>それを覚えているかが、応援の腕になる。</p>
-  <div class="scroll"><table>
-    <tr><th>声</th><th>合うとき</th></tr>
-    <tr><td>「ここにいるよ」</td><td>ひとりだと感じているとき</td></tr>
-    <tr><td>「その速さでいい」</td><td>人とくらべて、あせっているとき</td></tr>
-    <tr><td>「いけ！」</td><td>本人が「最後は背中を押して」と言っていたとき</td></tr>
-    <tr><td>だまって走る</td><td>声がじゃまになるとき。これも応援の1つ</td></tr>
-  </table></div>
+  <h3>聞いた話が、苦しい所でとどく</h3>
+  <p>毎日の中で話を聞けたときだけ、その子にしかとどかない言葉がふえる。レース中に押すものはない。たとえばリナが「夢は、弟にだけ言ったことがある。笑わなかった」と話してくれたら、最後の坂で<b>「弟くん、笑わなかったんでしょ」</b>がひとりでにとどく。聞けなかった週は、何もとどかない。</p>
   <ul>
-    <li><b>合ったとき</b>：リナが一度こちらを見て、息がそろい、光がぱっと広がる。その夜、「あれ、聞こえてた」と言ってくれる。</li>
-    <li><b>合わないとき</b>：「うん」とだけ返して、前を向いたまま。遅くはならない。声をかけて責められる形にはしない。</li>
+    <li><b>とどいたとき</b>：リナが一度顔を上げ、息がそろい、光がぱっと広がる。その夜、「あれ、聞こえてた」と言ってくれる。</li>
+    <li><b>とどかないとき</b>：前を向いたまま走る。遅くはならない。見ている人が責められる形にはしない。</li>
   </ul>
+  <h3>走る人が、自分で考える</h3>
+  <p>本人「ステータスを強化して、そのステータスをもとに、キャラが考えて戦略をたち、走る」。スタート前に、リナが自分の作戦を口に出す。</p>
+  <div class="scroll"><table>
+    <tr><th>ステータス（案）</th><th>レースで何が変わるか</th><th>どうのびるか</th></tr>
+    <tr><td>速さ</td><td>ふだんの速さと、最後の直線</td><td>走る</td></tr>
+    <tr><td>体力</td><td>後半まで、ペースが落ちない</td><td>走る・休む</td></tr>
+    <tr><td>ねばり</td><td>となりに並ばれたとき、離されない</td><td>いっしょに走る</td></tr>
+    <tr><td>かしこさ</td><td>作戦のうまさ。坂の前でためられる</td><td>いっしょに走る・話す</td></tr>
+    <tr><td>心</td><td>苦しい所で止まらない。影の声に、のまれない</td><td>話す</td></tr>
+  </table></div>
+  <p class="small">育てる部分ができるまで、走る試作ではランダムのボタンで変える（本人の決定）。毎日の画面では、数字は「走る力」と「絆」の2つだけを見せ、5つは中で動かす案。</p>
   <h3>4回の駅伝は、道も苦しい所もちがう</h3>
   <div class="scroll"><table>
     <tr><th>週</th><th>道</th><th>苦しい所</th></tr>
     <tr><td>1</td><td>コンビニの前から、川ぞいの道</td><td>はじめて人に見られて走ること</td></tr>
-    <tr><td>2</td><td>マンションの窓が並ぶ坂</td><td>相手がすぐ横にならぶ。同じ塾の子だと気づく</td></tr>
-    <tr><td>3</td><td>雨の、塾の灯りの通り</td><td>足の痛みを思い出す所で、止まりそうになる</td></tr>
-    <tr><td>4</td><td>塾の通り → 川ぞいと橋 → 坂の上の校庭を、1本で</td><td>だれもいない道を、最後まで走ること</td></tr>
+    <tr><td>2</td><td>マンションの窓が並ぶ坂</td><td>相手がすぐ横にならぶ。同じ会社の面接で見た人だと気づく</td></tr>
+    <tr><td>3</td><td>雨の駅前</td><td>足の痛みを思い出す所で、止まりそうになる</td></tr>
+    <tr><td>4</td><td>駅前 → 川ぞいと橋 → 坂の上の大学を、1本で</td><td>だれもいない道を、最後まで走ること</td></tr>
   </table></div>
 </section>
 
@@ -223,8 +238,8 @@ summary{cursor:pointer;font-weight:700}
   <ul>
     <li><b>抜け道を2回見つけて、直した。</b>はじめの案は「いっしょに走る→休む」のくり返しだけで92%勝てた。次の案は、きのうを読まずに「話す→だめなら休む」で62%。いまは、読む人が26ポイント上。</li>
     <li><b>光だけでも、半分は勝てる。</b>「休んでもだめなら、話してみる」と考える人の数字。はじめて遊ぶ人の入り口になる。</li>
-    <li><b>第3週は、読める人でも43%。</b>模試の週なので、半分より少し多く負ける。</li>
-    <li><b>応援の効き目</b>：読める人で、声をかけないと70%、合う言葉を3回で79%。せったときに届く。</li>
+    <li><b>第3週は、読める人でも43%。</b>面接が重なる週なので、半分より少し多く負ける。</li>
+    <li><b>とどく言葉の効き目</b>：読める人で、1つもとどかないと70%、3回とどくと79%。せったときに効く。</li>
     </ul>
   <p class="small">相手の強さは「読める人が4回に3回ほど勝つ」ように合わせた仮の数字。確かめたのは、育て方で差がつくことだけで、楽しいかどうかは遊ばないとわからない。測った道具は play/tools/run-plan-sim.js。</p>
 </section>
@@ -238,17 +253,17 @@ summary{cursor:pointer;font-weight:700}
     <li><b>見こみを、そのまま見せる</b>：第4週の前に、「リナが最後だと、先に着けるのは4回に1回くらい」のように出す（数字は例）。リナをとめて、ハルに最後をたのむこともできる。そのときリナは2番目を走る。どちらも、ちゃんとした道。</li>
   </ul>
   <h3 id="echo">感動の中心：夢がかなうことより、共鳴すること</h3>
-  <p>本人「ただキャラの夢が叶うとかより、同じ夢や考えを持っていた学生たちが共鳴するような」。だから、いちばんの山場はゴールではなく、<b>そのあとの窓</b>に置く。</p>
+  <p>本人「ただキャラの夢が叶うとかより、同じ夢や考えを持っていた学生たちが共鳴するような」。だから、いちばんの山場はゴールではなく、<b>その手前の坂</b>に置く。</p>
   <div class="box">
-    <p>走ってきた道の窓が、ひとつずつともる。窓の声は、リナがあなたに話してくれたことと、同じ気持ちの学生たち。</p>
+    <p>町じゅうの人の足もとに、影が見える。聞こえてくるのは、リナがあなたに話してくれたことと、同じ気持ちの声。</p>
     <p>「夢の欄、毎年ちがうこと書いてる」<br>「友だちにだけ言った。笑わなかった」<br>「笑われる前に、自分で笑っちゃう」</p>
-    <p>リナ「……なんだ。みんな、言わないだけじゃん」</p>
-    <p>あなたも「わたしも、そうだった」を1回押すと、自分の窓がともる。</p>
+    <p>リナ「……なんだ。みんな、いたんじゃん」</p>
+    <p>あなたも「わたしも、そうだった」を1回押すと、自分の影が町の列に加わる。</p>
   </div>
   <ul>
-    <li><b>勝っても負けても、窓はともる。</b>何がともるかは、その週に何を聞けたかで変わる。</li>
-    <li><b>相手の3人も、窓の1つ。</b>同じことで走っていたと、終わったあとにわかる。</li>
-    <li><b>本物の学生の灯は、あとで。</b>ほんとうに押した人の数だけを出すには、サーバーが要る。数は作らない。自由な書きこみも置かない。第1章ができてから決める。</li>
+    <li><b>勝ち負けでは変わらない。</b>変わるのは、話を聞けたかどうか。一度も聞けなかった週は、リナは影のことを言えず、みんなは明るく見えたまま終わる。</li>
+    <li><b>相手の3人にも、影がいる。</b>同じことで走っていたと、終わったあとにわかる。</li>
+    <li><b>本物の人たちの影は、あとで。</b>ほんとうに押した人の数だけを出すには、サーバーが要る。数は作らない。自由な書きこみも置かない。第1章ができてから決める。</li>
   </ul>
   <h3>第1章の終わりは4つ。どれも「失敗」と書かない</h3>
   <div class="scroll"><table>
@@ -281,8 +296,16 @@ summary{cursor:pointer;font-weight:700}
   <p class="small">名前は見直し中（本人：ゲームのキャラ名や、特定の国の名前に見えるものは、なるべくさける）。決まるまでは今の名前で書く。</p>
   <p class="small">第1〜3週は、この順で走る。第4週に、だれが最後かを決め直す。</p>
   <h3>最初の主人公は、リナ</h3>
-  <p>体育推薦で入ったのに、けがで遅くなった。推薦は消えかけ、いまは塾で勉強を追いかけている。何でもすぐ口に出す子なのに、<b>これだけは言えない。「最後を、わたしが走りたい」。</b>3人でいちばん遅いから。</p>
+  <p>走る力で高校に入ったのに、けがで遅くなった。大学でも走りつづけているけれど、チームでいちばん遅い。いまは就職活動のまっさい中。何でもすぐ口に出す子なのに、<b>これだけは言えない。「最後を、わたしが走りたい」。</b>3人でいちばん遅いから。</p>
   <p>作り話のなぐさめではない。水泳と陸上のリレーを調べた研究では、<b>チームでいちばん遅い人が、いちばん力をのばし、決勝ではもっとのびた</b>（<a href="https://education.msu.edu/news/2012/07/weakest-links-show-greatest-gains-in-relay-races">ミシガン州立大学、2012年</a>）。それでも勝てるとは限らない。だから、見こみは正直に出す。</p>
+  <h3>影は、学生のころに生まれた</h3>
+  <div class="scroll"><table>
+    <tr><th>だれ</th><th>学生のころ</th><th>今</th><th>影の声</th></tr>
+    <tr><td>リナ（21歳）</td><td>夢を書いたら、笑われた</td><td>やりたい仕事を聞かれると、だまる</td><td>「どうせ、無理」</td></tr>
+    <tr><td>ユナ（22歳）</td><td>2位の成績表を、かばんにかくした</td><td>内定が出ても「もっと上は？」と聞こえる</td><td>「2位って、言えなかった」</td></tr>
+    <tr><td>ハル（21歳）</td><td>となりの席の点数を、いつも先に見た</td><td>人の投稿を見てから、自分を決める</td><td>「あの子は、もっとやってる」</td></tr>
+  </table></div>
+  <p>「受験が終わったら楽になる」と言われたのに、次は就職が待っていた。まだ、走らされている。だから今の学生にも、もう卒業した大人にもとどく。</p>
   <p>第2章はユナ、第3章はハル。前の章でつけた「たすきの跡」は、次の章の道に残る。</p>
   <h3>ちがう光がまざる理由</h3>
   <p>同じ町の3人でも、光の色はちがう。前からの決まり「<b>光の色は、過ごし方でつく</b>」を使う。体を動かしてきたリナは赤、人に合わせてきたハルは緑、ひとりで考えてきたユナは青に寄っている。受け渡しがぜんぶつながると、最後の光が白くなる。</p>
@@ -293,13 +316,13 @@ summary{cursor:pointer;font-weight:700}
   <div class="scroll"><table>
     <tr><th>週</th><th>起きること</th><th>走る夜</th></tr>
     <tr><td>1 追いかける</td><td>あの夜の子を追って、灯の消えた川ぞいの道に出る。「夜の駅伝」を知り、ハルとユナにも声をかける</td><td>短い道。勝ちやすい。受け渡しを覚える</td></tr>
-    <tr><td>2 言えない</td><td>先生に「最後は速い子のほうが」と言われ、リナは「わたしもそう思う」と笑う。光だけが暗い</td><td>相手も同じ塾の子たちだと知る</td></tr>
-    <tr><td>3 模試の週</td><td>3人とも眠れていない。リナが、足を痛めた理由を話す。あなたひとりで持たず、保健室の先生に話す</td><td>読める人でも、半分より多く負ける。負けた夜は3人で歩いて帰る。勝った夜は、相手の子が道ばたで泣いている</td></tr>
+    <tr><td>2 言えない</td><td>監督に「最後は速い子のほうが」と言われ、リナは「わたしもそう思う」と笑う。光だけが暗い</td><td>相手も、同じ面接に落ちた人たちだと知る</td></tr>
+    <tr><td>3 面接の週</td><td>3人とも眠れていない。リナが、足を痛めた理由を話す。あなたひとりで持たず、大学の相談室の人に話す</td><td>読める人でも、半分より多く負ける。負けた夜は3人で歩いて帰る。勝った夜は、相手の子が道ばたで泣いている</td></tr>
     <tr><td>4 自分でえらぶ</td><td>リナが、はじめて言う。だれが最後を走るかを決める</td><td>町ぜんたいの道。4つの終わりへ</td></tr>
   </table></div>
   <h3>セリフの見本</h3>
   <div class="say">
-    <p>母（メッセージ）「ごはん冷蔵庫。模試どうだった？」</p>
+    <p>母（メッセージ）「ごはん冷蔵庫。面接どうだった？」</p>
     <p>リナ「大丈夫」</p>
     <p>ハル「……それ、わたしにも言ったよね。きのう」</p>
   </div>
@@ -309,28 +332,29 @@ summary{cursor:pointer;font-weight:700}
     <p>ユナ「うん。じゃあ、わたしたちが先に行っとく」</p>
   </div>
   <div class="say">
-    <p>保健室の先生「よく連れてきてくれたね。ここからは、わたしも聞くから」</p>
+    <p>相談室の人「よく連れてきてくれたね。ここからは、わたしも聞くから」</p>
     <p>リナ「……大丈夫、じゃないです。たぶん」</p>
   </div>
   <p class="small">現実の人らしく話す。口ぐせも決めゼリフもなし。親も悪者にしない（母は夜の仕事のあとに、ごはんを作っている）。</p>
 </section>
 
 <section id="study">
-  <h2>勉強の場面は、見せるが、遊びにはしない</h2>
+  <h2>勉強と就職の場面は、見せるが、遊びにはしない</h2>
   <p>はっきりさは、<b>5段階の3</b>をすすめる。</p>
   <ul>
-    <li><b>見せる</b>：塾の階段、席順の紙、模試の週、親からの短いメッセージ、夜のコンビニ。1日に1つ、10秒ほど。</li>
-    <li><b>入れない</b>：勉強のミニゲーム、偏差値を上げる遊び、「これは受験のことです」という説明。</li>
-    <li><b>遊びにひびく形</b>：模試の週は、光がくすむ日がふえる。遊ぶ人が「だから眠れないのか」と自分で気づく。</li>
+    <li><b>見せる</b>：面接帰りの黒いスーツ、返事のないメール、レポートの夜、親からの短いメッセージ、夜のコンビニ。学生のころは、成績表や白い進路の紙のような小さな物だけで見せる。1日に1つ、10秒ほど。</li>
+    <li><b>入れない</b>：勉強や面接のミニゲーム、点数を上げる遊び、「これは就職のことです」という説明。</li>
+    <li><b>遊びにひびく形</b>：面接の週は、光がくすむ日がふえる。遊ぶ人が「だから眠れないのか」と自分で気づく。</li>
   </ul>
-  <p>悩みは、4つの地域の調べで重なっていた「成績と進路」から取る（<a href="./#worry">数字と出典</a>）。場面は、その地域の人に「うちもそう」と言えるか聞いてから決める。</p>
+  <p>悩みは、4つの地域の調べで重なっていた「成績と進路」と、大学生の「就職とお金」から取る（<a href="./#worry">数字と出典</a>）。場面は、その地域の人に「うちもそう」と言えるか聞いてから決める。</p>
 </section>
 
 <section id="world">
   <h2>いまの世界とのつなぎ方</h2>
   <ul>
-    <li><b>場所</b>：東アジアのどこの学生にも「自分の町みたい」と見える町。塾の灯りの通り、コンビニ、川ぞいと橋、夜の校庭。国の名前も3つの国の設定も、第1章では出さない。</li>
-    <li><b>町の決まり</b>：看板は文字ではなく色と光で見せる。有名な塔や寺は出さない。制服も、1つの国に見えない形にする。</li>
+    <li><b>場所</b>：東アジアのどこの学生にも「自分の町みたい」と見える町。バイト帰りの駅前、コンビニ、川ぞいと橋、夜の大学。国の名前も3つの国の設定も、第1章では出さない。</li>
+    <li><b>町の決まり</b>：看板は文字ではなく色と光で見せる。有名な塔や寺は出さない。</li>
+    <li><b>服</b>：いつもは駅伝チームのおそろいのジャージ（6人で同じ形、色だけちがう）。面接の日は黒いスーツ。高校の制服は、短い思い出の場面だけ。</li>
     <li><b>夜の駅伝</b>：灯石が弱って、暗くなった道が町にふえた。人が光を渡して走ると、その道の灯がもどる。</li>
     <li><b>眠り灯</b>：第1章では敵として出さない。いちばん苦しいところで音が消える、その暗がりとしてだけ感じさせる。</li>
     <li><b>相手の3人</b>：悪者ではない。同じように走らされてきた子たち。勝っても負けても、少しだけ話せる。</li>
@@ -343,7 +367,7 @@ summary{cursor:pointer;font-weight:700}
   <h2>見た目と音</h2>
   <ul>
     <li><b>近いカメラ</b>：ひざより上を、横か少し前から。全体の地図は出さず、相手との差は足音と細い線で伝える。</li>
-    <li><b>走る姿の美しさ</b>：前を向く目、のびる背すじ、腕のふり、ゆれる髪と袖、吐く息の白さ。みんな高校生なので、体の一部を大きく写さず、露出もさせない。</li>
+    <li><b>走る姿の美しさ</b>：前を向く目、のびる背すじ、腕のふり、ゆれる髪と袖、吐く息の白さ。「この子は私だ」と思える絵にするため、成人でも、体の一部を大きく写さず、透ける服や体にはりつく服にしない。</li>
     <li><b>町が仕上がる気持ちよさ</b>：暗い町が、走ったぶんだけ金色になる。最後にふり返ると、道が1本の線になっている。この1枚を友だちに見せられる。</li>
     <li><b>音</b>：息・靴・鍵のゆれる音が主役。曲は、1人目で低音、2人目で和音、最後の1人で旋律が重なる。前に作った<a href="../music.html">光の歌</a>のしくみを使う。</li>
     <li><b>絵の順番</b>：2D。遊びが楽しいと確かめるまでは仮の絵。そのあとで「人が足を止める1枚」を決める。</li>
@@ -369,6 +393,7 @@ summary{cursor:pointer;font-weight:700}
   <div class="scroll"><table>
     <tr><th>前からあるもの</th><th>わかること</th><th>ちがうところ</th></tr>
     <tr><td>ウマ娘</td><td>育てて、走りを見守る形は愛される。ある読者アンケートでは、好きな点の1位がキャラで<a href="https://www.inside-games.jp/article/2022/03/27/137459.html">62%</a></td><td>1人の1着ではなく、3人で渡す。夢を追うのではなく、えらび直す</td></tr>
+    <tr><td>Celeste</td><td>不安を表す「もうひとりの自分」を倒さず、和解していっしょに登る形は、もうある</td><td>自分の影と仲直りするだけで終わらない。<b>ほかの人の影は、見えていないだけだった</b>と気づく</td></tr>
     <tr><td>Chinese Parents（中国の子の誕生から大学入試まで）</td><td>学生の重圧は、遊びになる。Steam の英語の評価の<a href="https://store.steampowered.com/app/736190">92%が好評</a></td><td>成績を上げる側ではなく、となりで気づく側になる</td></tr>
     <tr><td>駅伝の監督ゲーム（<a href="https://store.steampowered.com/app/2749950?l=tchinese">箱庭小駅伝2</a> など）</td><td>駅伝だけでは、めずらしくない</td><td>監督ではなく友だち。数字ではなく、光が暗いわけを読む</td></tr>
   </table></div>
@@ -385,8 +410,8 @@ summary{cursor:pointer;font-weight:700}
   <h2>作る順番と、進まない線</h2>
   <div class="scroll"><table>
     <tr><th>順</th><th>作るもの</th><th>確かめること</th><th>進まない線</th></tr>
-    <tr><td>1</td><td>走る場面。<a href="../run/">はじめの試作</a>はできた（走るのは仮の組で、ココ→ソラ→リナ）</td><td>見て、応援するだけで胸が動くか</td><td>本人が「もう1回見たい」と思わない</td></tr>
-    <tr><td>2</td><td>7日ぶんの「なぜ暗いのか」。文字と絵文字だけ。<a href="../days/">試作</a>はできた</td><td>なぜ暗いのかに気づくのが楽しいか。窓の声に「わかる」と思うか</td><td>10回えらんで、理由がわからない外れが4回以上。または、きのうを読まなくても同じくらいうまくいく</td></tr>
+    <tr><td>1</td><td>走る場面。<a href="../run/">はじめの試作</a>はできた（走るのは仮の組で、ココ→ソラ→リナ）</td><td>見ているだけで胸が動くか</td><td>本人が「もう1回見たい」と思わない</td></tr>
+    <tr><td>2</td><td>7日ぶんの「なぜ暗いのか」。文字と絵文字だけ。<a href="../days/">試作</a>はできた</td><td>なぜ暗いのかに気づくのが楽しいか。町の人の声に「わかる」と思うか</td><td>10回えらんで、理由がわからない外れが4回以上。または、きのうを読まなくても同じくらいうまくいく</td></tr>
     <tr><td>3</td><td>1と2をつないだ第1週と、はじめの30秒</td><td>走る前の毎日が、応援の気持ちを強くするか</td><td>つなぐ前の1分と、気持ちが変わらない</td></tr>
     <tr><td>4</td><td>第1章ぜんぶ</td><td>10人が最後まで遊ぶか。「自分の話だ」と思うか</td><td>最後まで遊ぶ人が10人中5人より少ない</td></tr>
     <tr><td>5</td><td>人が足を止める1枚の絵、ユナの章</td><td>友だちに見せたくなるか</td><td>4を通ってから決める</td></tr>
@@ -397,28 +422,31 @@ summary{cursor:pointer;font-weight:700}
 <section id="decide">
   <h2>次に決めること</h2>
   <ol>
-    <li><b>芯</b>：<a href="../days/">7日ぶんの試作</a>を遊んで、なぜ暗いのかに気づくのが楽しかったか。最後の窓の声に「わかる」と思ったか。楽しくなければ、第1週へ進まずに直す。</li>
+    <li><b>芯</b>：<a href="../days/">7日ぶんの試作</a>を遊んで、なぜ暗いのかに気づくのが楽しかったか。坂の上の場面で「わかる」と思ったか。楽しくなければ、第1週へ進まずに直す。</li>
     <li><b>名前</b>：候補を見て、えらぶ。</li>
   </ol>
 </section>
 
 <section id="ail"><details><summary>AIL</summary>
 <pre>ail@0.4 doc:play/light/plan/run asof:2026-12-23
-claim: decided by user = running; East Asian students' worries; cheer-only during a race; immersive view; better visuals; strong elements only | src: user 2026-12-23 12:55-13:34 | conf: high
+claim: decided by user = running; East Asian students' worries; no user input during a race (stats decide, the character plans and runs; user 14:05); immersive view; better visuals; strong elements only | src: user 2026-12-23 12:55-13:34 | conf: high
 claim: everything else on this page = Claude's proposal, no user agreement yet | src: this doc | conf: high
 claim: core play(proposal) = light dims for 2 causes (body tired -> rest / heavy heart -> talk), same look, told apart by yesterday's events; pick 1 of run / run together / talk / rest per day for the lead only; player suggests, she may refuse; load is never shown as a number; closeness makes the light clearer (reuses decided rule 近いほど見える) | src: Claude | conf: proposal
-claim: race(proposal) ~2 min, player rides a bicycle beside; 3 cheers chosen from what each girl told you; wrong words never slow her | src: Claude | conf: proposal
+claim: race ~2 min, no input; what she told you arrives by itself at the hard point; 5 stats (speed, stamina, grit, wit, heart) = coordinator proposal; random button until raising exists | src: user 14:05 + coordinator | conf: high / stats proposal
 num: sim(draft numbers, 4,000 seasons each) week-4 win: 練習だけ 4% / でたらめ 5% / 「大丈夫」を信じる 7% / best of 5,460 blind patterns 15% / best of 1,020 light-only patterns 49% / 光+きのう(85% correct) 75%; week 3 reader 43%; cheer 70->79%; rival strength was fitted so the reader wins ~3/4 | src: node play/tools/run-plan-sim.js | conf: high(sim) / none(fun)
 claim: two loopholes found and closed: blind 「いっしょに走る→休む」 92%, light-only 「話す→だめなら休む」 62%; fix = load stays, eases one step per right choice, grows on a wrong one | src: same tool, 2 outside gradings 2026-12-23 | conf: high
 claim: losing never restarts; 4 endings, none labelled failure, one is choosing not to run | src: Claude | conf: proposal
 claim: starting order Yuna(approval, blue) -> Haru(comparing, green) -> Rina(told impossible, red); light color comes from how one has lived, so three girls from the red country can still mix to white | src: Claude, using index.html #child | conf: proposal
 claim: slowest relay members gained most, more in finals (68 NCAA swimmers; 156 high-school track athletes) | src: education.msu.edu 2012-07 | conf: high
 claim: precedents exist: Chinese Parents (student pressure, 92% of 1,608 EN Steam reviews positive), ekiden manager sims; the combination was not found in a short search | src: store.steampowered.com 736190, 2749950 | conf: high / med(absence)
-claim: decided by user later the same day = setting every East Asian student recognises (cram-school street -> convenience store, riverside, bridge -> school ground at night; no country names); one student worry per character; names should avoid game-character or single-country feel (not absolute); build it | src: user 2026-12-23 13:52-13:55 | conf: high
-claim: what a girl told you becomes the only cheer that reaches her; 7-day text prototype = play/light/days/ | src: coordinator proposal, user 「つくってみよう」 | conf: high
+claim: decided by user later the same day = setting every East Asian student recognises (station front with the old cram school -> convenience store, riverside, bridge -> university at night; no country names); one student worry per character; names should avoid game-character or single-country feel (not absolute); build it | src: user 2026-12-23 13:52-13:55 | conf: high
+claim: what a girl told you reaches her by itself during the race; 7-day text prototype = play/light/days/ | src: coordinator proposal, user 「つくってみよう」 | conf: high
 claim: worries of ミオ(looks) ココ(alone among friends) ソラ(no dream) fit their existing profiles | src: index.html #six | conf: med
 claim: emotional core changed by user 13:57 = students who held the same dream or thought resonate, more than a character's dream coming true | src: user 2026-12-23 | conf: high
-claim: how(proposal) = after the race, windows light with voices of students who feel what the lead told you; one-tap 「わたしも、そうだった」; real counts only, needs a server, later | src: Claude + coordinator | conf: proposal
+claim: core = one sees only one's own shadow; shadow = feeling born in school days, still repeating its words; light dims -> shadow grows (one system, not two); hearing her lets you hear the shadow; on the last hill she says it aloud and everyone's shadow becomes visible; not an enemy, runs along | src: coordinator proposal, user 「まずここまでゲーム開発をつづく」 14:03 | conf: high
+claim: characters are adults (20-22, university ekiden team); worries may come from school days; clothes = team tracksuit, black interview suit, school uniform only in short memories; no see-through or clinging clothes | src: user 14:02 + coordinator | conf: high
+claim: people underestimate others' negative emotions, even close friends'; linked to loneliness | src: Jordan et al. 2011, pubmed 21177878 | conf: high (US samples)
+claim: one-tap 「わたしも、そうだった」; real counts only, needs a server, later | src: Claude + coordinator | conf: proposal
 claim: study shown at 3 of 5; no study minigame, no explanation of the metaphor | src: Claude | conf: proposal
 claim: first lead = Rina, chosen by Claude after user 「キャラは自由に」; open = is noticing fun (play days/), names | src: this doc | conf: high
 </pre></details></section>

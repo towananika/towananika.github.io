@@ -4,8 +4,8 @@
 const D = require('../light/days/days.js'), N = +process.argv[2] || 4000, A = ['run', 'with', 'talk', 'rest'];
 let bad = 0; const need = (o, ks, w) => ks.forEach((k) => { if (!o || !o[k] || (Array.isArray(o[k]) && !o[k].length) || (k === 'word' && !(o[k].say && o[k].hit))) { bad++; console.log('欠け', w, k); } });
 D.SCENES.fine.forEach((s, i) => need(s, ['y', 's', 'm', 'run', 'clue'], 'fine' + i));
-for (const k of ['heart', 'body']) D.SCENES[k].forEach((s, i) => { need(s, A.concat(k === 'heart' ? ['word', 'echo'] : []), k + i); ['first', 'again'].forEach((v) => need(s[v], ['y', 's', 'm', 'clue'], k + i + v)); });
-const know = (g, i) => (g.choices().find(([w]) => w.at === i) || ['go'])[0]; // 聞いた言葉があれば、合う所で使う
+for (const k of ['heart', 'body']) D.SCENES[k].forEach((s, i) => { need(s, A.concat(k === 'heart' ? ['word', 'echo', 'past'] : []), k + i); ['first', 'again'].forEach((v) => need(s[v], ['y', 's', 'm', 'clue'], k + i + v)); });
+const know = (g, i) => g.words.find((w) => w.at === i) || 'none'; // 聞いた言葉は、合う所でひとりでにとどく
 function play(pick, seed, cheer = know) {
   const g = new D.Game(seed), r = () => g.r(); g.dark = 0;
   while (g.scene) { g.dark = g.scene.dim ? g.dark + 1 : 0; const e = g.choose(pick(g, r)); if (!e.text) { bad++; console.log('文なし', e); } }
@@ -21,7 +21,7 @@ for (let c = 0; c < 4096; c++) { const q = [0, 1, 2, 3, 4, 5].map((i) => A[(c >>
 for (const b of A) for (let c = 0; c < 64; c++) { const q = [0, 1, 2].map((i) => A[(c >> (2 * i)) & 3]); light.push([q.join('→') + '／明るい日 ' + b, (g) => g.scene.dim ? q[(g.dark - 1) % 3] : b]); }
 const R = { p100: rate(read(1), N), p100w: rate(read(1, 'with'), N), p85: rate(read(0.85), N), p85w: rate(read(0.85, 'with'), N), dumb: rate(read(0.85), N, () => 'go'), p65: rate(read(0.65), N), rnd: rate((g, r) => A[Math.floor(r() * 4)], N), run: rate(() => 'run', N) };
 const [bw, bq] = top(blind, N), [lw, lq] = top(light, N);
-console.log('85%気づく人：いっしょに走る派', pct(R.p85w), '｜聞いた言葉を使わない', pct(R.dumb));
+console.log('85%気づく人：いっしょに走る派', pct(R.p85w), '｜聞いた言葉がとどかない', pct(R.dumb));
 console.log('全部気づく', pct(R.p100), '（いっしょに走る派', pct(R.p100w) + '）｜85%', pct(R.p85), '｜65%', pct(R.p65), '｜でたらめ', pct(R.rnd), '｜走るだけ', pct(R.run));
 console.log('見ない最強', pct(bw), bq, '｜光だけ最強', pct(lw), lq);
 const ok = [['セリフの欠けなし', bad === 0], ['85%気づく人は65〜90%', R.p85 >= 0.65 && R.p85 <= 0.9], ['見ない最強は50%以下', bw <= 0.5], ['光だけ最強は50%以下', lw <= 0.5], ['85%気づく人は、どの抜け道よりも20ポイント以上強い', R.p85 - Math.max(bw, lw) >= 0.2], ['走るだけでは勝てない', R.run <= 0.1]];
