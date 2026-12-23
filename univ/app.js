@@ -2805,6 +2805,7 @@
     document.getElementById('toQ').onclick = () => { R.readDone = true; paintName(); showQ(); };
     if (window.TW_NOW) { try { window.TW_NOW.box(twApi(), u, !!jaU(u.id), app.querySelector('.reading .psg-text')); } catch (e) { /* なし */ } }
     if (window.TW_WARM && R.mode === 'unit' && isUni(pack())) { try { window.TW_WARM.box(twApi(), u, !!jaU(u.id), app.querySelector('.reading .psg-text')); } catch (e) { /* なし */ } }   // 前の講を思い出す（2026-12-17、js/warm.js。学びの6つの決まり ①）   // 今につなぐ・科目のレポート（2026-12-16、js/now.js）
+    if (window.TW_CH && R.mode === 'unit' && isUni(pack())) { try { window.TW_CH.box(twApi(), u, !!jaU(u.id), app.querySelector('.reading .psg-text')); } catch (e) { /* なし */ } }   // 1章＝約25分の形：場面・1節ずつ・途中の確認（2026-12-23、js/chapter.js）
     if (window.TW_KNOW && isUni(pack())) { try { window.TW_KNOW.noteBox(twApi(), u, app.querySelector('.reading .cta')); } catch (e) { /* なし */ } }   // 学習ノート（計画 20）
     if (window.TW_UX) { try { window.TW_UX.readBtn(t, app.querySelector('section.reading')); } catch (e) { /* なし */ } }   // 読書モード（計画 23）
     window.scrollTo(0, 0);
@@ -3375,6 +3376,7 @@
       else { const weakG = fin.goals.map((g, i) => g[1] < g[2] ? i : -1).filter(i => i >= 0); a.textContent = t('弱い目標を復習'); a.onclick = () => startGoalReview(fsj.id, weakG); }
     }
     else document.getElementById('again').onclick = () => mode === 'unit' ? (rtNew ? startFix(unit, rtNew) : star >= 2 ? (nextU ? startUnit(nextU.id) : home()) : startUnit(unit.id)) : mode === 'test' ? startTest(lvl.id) : (reviewList().length ? startReview() : home());
+    if (mode === 'unit' && !rtNew && star >= 2 && window.TW_CH && isUni(p0)) { try { window.TW_CH.res(twApi(), unit, nextU); } catch (e) { /* なし */ } }   // クイズのあと「使ってみる」（2026-12-23、js/chapter.js）
     R = null;
     window.scrollTo(0, 0);
   }
@@ -4579,7 +4581,7 @@
     const txt = v.flat(3).filter(x => typeof x === 'string').join(' '); return ja ? txt.replace(/\s/g, '').length : txt.split(/\s+/).filter(Boolean).length; };
   const uMin = u => { if (!u || u.kind !== 'read' || u.lines) return 5; const J = jaU(u.id), mo = (J ? J.m : u.more) || [];
     const len = (J ? String(J.x || '').length + mo.reduce((a, x) => a + x[1].length, 0) : String(u.text || '').split(/\s+/).length + mo.reduce((a, x) => a + x[1].split(/\s+/).length, 0)) + fmtLen(u, !!J);
-    return Math.max(5, Math.round((len / (J ? 300 : 150) + (u.qs || []).length) / 5) * 5); };
+    return Math.max(5, Math.round((len / (J ? 300 : 150) + (u.qs || []).length + (window.TW_CH ? window.TW_CH.min(u, !!J) : 0)) / 5) * 5); };
   const hookOf = u => { const jx = u && jaU(u.id); if (jx) { if (jx.h) return jx.h; const m = String(jx.x || '').match(/^[^。！？]{4,80}？/); return m ? m[0] : ''; } if (!u || uiLang() === 'ja') return ''; if (u.hook) return u.hook; const m = typeof u.text === 'string' && u.text.match(/^[^.!?]{8,140}\?/); return m ? m[0] : ''; };
   /* ホームの改善（2026-12-05 ひびき「学生のホーム画面を改善したい。提案を3つ」→「いいね」で3つとも採用）
      1. 次の1つだけを大きなボタンで（約5分・その日の話のつかみ）。今日の復習がある日は、大きなボタンはいつも次の授業。
@@ -5289,7 +5291,7 @@
   /* 学習ダッシュボード（2026-12-13 生涯学習基盤の計画 08・09・11〜15）：中身は js/dash.js（新しい機能は別のファイルに。計画 02）。
      ここは画面の枠と、dash.js に渡す小さな窓口（twApi）だけ */
   const dlText = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: (type || 'text/plain') + ';charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
-  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit: contUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home, passage: u => passageHtml(u, true), download: dlText, exportJson: exportRec, items: () => itemsOf(pack()), itemR, jaC, shuffle, isUni, makeQ, readQ, unitById, jaU, dLong, focus, app });
+  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit: contUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home, passage: u => passageHtml(u, true), download: dlText, exportJson: exportRec, items: () => itemsOf(pack()), itemR, jaC, shuffle, isUni, makeQ, readQ, unitById, jaU, dLong, focus, app, uMin });
   // ライブラリ（2026-12-13 計画 16〜20）：中身は js/know.js。#know/find（横断検索）・dict（知識図鑑）・map（つながり）・note（ノート）
   // 研究・実践（2026-12-13 計画 25〜32）：中身は js/lab.js。#lab/sim・rs・refs・pr・pf・out
   function labPage(tab, arg) {
