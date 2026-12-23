@@ -103,12 +103,38 @@
     if (done) row.append(b); else { row.prepend(b); ag.classList.add('ghost'); }
   }
 
+  /* ---------- 書いて残す（使ってみると、週の章・クイズ js/week.js で同じ）：書く → 見本とくらべる → 自分で確かめる。o = { head, skip, done, go } ---------- */
+  function writeStep(A, shell, w0, k, o) {
+    const { t, esc, S } = A, [task, start, sample, pts] = w0, old = (S.wr || {})[k], L = [t('まだ'), t('少し'), t('できた')];
+    shell(o.head, `<p class="chq0">${esc(task)}</p><p class="small">${t('書き出し')}：${esc(start)}</p>
+      <textarea id="chT" rows="6" maxlength="2000" aria-label="${o.head}" placeholder="${esc(start)}">${old ? esc(old.t) : ''}</textarea>
+      <p class="small" id="chM" role="status"></p>
+      <div id="chA" hidden><h3>${t('見本の答え（一例）')}</h3><p class="chsm">${esc(sample)}</p><h3>${t('自分で確かめる')}</h3>
+      <ol class="wrrb">${pts.map((x, n) => `<li><span>${esc(x)}</span><span class="wrsc" role="group" aria-label="${esc(x)}">${L.map((l, v) => `<button type="button" data-n="${n}" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</span></li>`).join('')}</ol></div>`, { x: t('残して、見本とくらべる') });
+    document.querySelector('.chuse .cta').insertAdjacentHTML('afterend', `<p class="chskip"><button type="button" class="link" id="chK">${o.skip}</button></p>`);
+    const sk = document.getElementById('chK'), go = o.go; sk.onclick = go;
+    const ta = document.getElementById('chT'), box = document.getElementById('chA'), b = document.getElementById('chN'), rec = () => (S.wr || {})[k];
+    const paint = () => box.querySelectorAll('[data-n]').forEach(x => { const on = ((rec() || {}).r || [])[+x.dataset.n] === +x.dataset.v; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    const show = () => { box.hidden = false; sk.hidden = true; b.textContent = o.done; paint(); };
+    const keep = v => { const w = rec(); S.wr = S.wr || {}; S.wr[k] = { t: v, d: A.today(), r: w && w.t === v ? w.r || [] : [] }; A.save(); };
+    b.onclick = () => {
+      const v = ta.value.trim(), m = document.getElementById('chM');
+      if (v.length < 10) { m.textContent = t('もう少し書いてみよう（10字から）'); ta.focus(); return; }
+      const w = rec(), fresh = !w || w.t !== v; if (!box.hidden && !fresh) { go(); return; }   // 見本を見たあと書き直していなければ、次へ
+      if (box.hidden || !fresh) { keep(v); m.textContent = t('残しました。'); show(); return; }
+      const pr = (w && w.r) || []; keep(v); rec().r = pr; A.save(); go();   // 見本を見て書き直した：自分で確かめた印は残して、次へ
+    };
+    box.querySelectorAll('[data-n]').forEach(x => x.onclick = () => { const w = rec(); if (!w) return; w.r = w.r || []; w.r[+x.dataset.n] = +x.dataset.v; A.save(); paint(); });
+    if (old) show();
+  }
+
   /* ---------- 使ってみる：お手本 → 3問 → 3行で書く → ひと休み ---------- */
   function use(A, u, next) {
     const { t, esc, S } = A, ja = !!A.jaU(u.id), us = pickL(F(u), 'us', ja); if (!us) return;
     const N = us.pr.length + 2; let i = 0, tm = 0;
     const [sj, no] = (() => { for (const l of A.p.levels || []) for (const s of l.subjects || []) { const k = (s.units || []).findIndex(x => x.id === u.id); if (k >= 0) return [s, k + 1]; } return [null, 0]; })();
     const nx = (sj && sj.units.slice(no).find(x => !A.passed(A.p.id, x))) || next || null;   // 同じ科目の次の講を先に
+    const wk = window.TW_WK ? window.TW_WK.after(A, u) : null;   // 同じ週の次の章（js/week.js）
     A.focus(true);
     const shell = (label, body, btn) => {
       clearInterval(tm);
@@ -136,39 +162,17 @@
       shell(t('自分で解く'), qHtml(A, us.pr[i - 1], `${i}/${us.pr.length}`), { off: true });
       bindQ(A, A.app.querySelector('.chq'), () => { const b = document.getElementById('chN'); b.disabled = false; b.focus({ preventScroll: true }); });
     }
-    function write() {
-      const [task, start, sample, pts] = us.w, k = key(A, u), old = (S.wr || {})[k], L = [t('まだ'), t('少し'), t('できた')];
-      shell(t('3行で書く'), `<p class="chq0">${esc(task)}</p><p class="small">${t('書き出し')}：${esc(start)}</p>
-        <textarea id="chT" rows="6" maxlength="2000" aria-label="${t('3行で書く')}" placeholder="${esc(start)}">${old ? esc(old.t) : ''}</textarea>
-        <p class="small" id="chM" role="status"></p>
-        <div id="chA" hidden><h3>${t('見本の答え（一例）')}</h3><p class="chsm">${esc(sample)}</p><h3>${t('自分で確かめる')}</h3>
-        <ol class="wrrb">${pts.map((x, n) => `<li><span>${esc(x)}</span><span class="wrsc" role="group" aria-label="${esc(x)}">${L.map((l, v) => `<button type="button" data-n="${n}" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</span></li>`).join('')}</ol></div>`, { x: t('残して、見本とくらべる') });
-      document.querySelector('.chuse .cta').insertAdjacentHTML('afterend', `<p class="chskip"><button type="button" class="link" id="chK">${t('書かずに終える')}</button></p>`);
-      const sk = document.getElementById('chK'), go = () => { i++; step(); }; sk.onclick = go;
-      const ta = document.getElementById('chT'), box = document.getElementById('chA'), b = document.getElementById('chN'), rec = () => (S.wr || {})[k];
-      const paint = () => box.querySelectorAll('[data-n]').forEach(x => { const on = ((rec() || {}).r || [])[+x.dataset.n] === +x.dataset.v; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
-      const show = () => { box.hidden = false; sk.hidden = true; b.textContent = t('できた。ひと休みへ'); paint(); };
-      const keep = v => { const o = rec(); S.wr = S.wr || {}; S.wr[k] = { t: v, d: A.today(), r: o && o.t === v ? o.r || [] : [] }; A.save(); };
-      b.onclick = () => {
-        const v = ta.value.trim(), m = document.getElementById('chM');
-        if (v.length < 10) { m.textContent = t('もう少し書いてみよう（10字から）'); ta.focus(); return; }
-        const w = rec(), fresh = !w || w.t !== v; if (!box.hidden && !fresh) { go(); return; }   // 見本を見たあと書き直していなければ、次へ
-        if (box.hidden || !fresh) { keep(v); m.textContent = t('残しました。'); show(); return; }
-        const pr = (w && w.r) || []; keep(v); rec().r = pr; A.save(); go();   // 見本を見て書き直した：自分で確かめた印は残して、次へ
-      };
-      box.querySelectorAll('[data-n]').forEach(x => x.onclick = () => { const w = rec(); if (!w) return; w.r = w.r || []; w.r[+x.dataset.n] = +x.dataset.v; A.save(); paint(); });
-      if (old) show();
-    }
+    const write = () => writeStep(A, shell, us.w, key(A, u), { head: t('3行で書く'), skip: t('書かずに終える'), done: t('できた。ひと休みへ'), go: () => { i++; step(); } });
     function rest() {
       S.hw = S.hw || {}; S.hw[key(A, u)] = A.today(); A.save();
-      shell(t('ひと休み'), `<p class="chrest">${t('画面から目をはなして、遠くを見よう。何も覚えなくていい時間です。')}</p><p class="chclock" id="chC" role="timer">2:00</p><p class="small chrest">${t('とばしても、だいじょうぶ。')}</p>`, { x: nx ? '▶ ' + t('次の講へ') : t('マイ学習へ') });
+      shell(t('ひと休み'), `<p class="chrest">${t('画面から目をはなして、遠くを見よう。何も覚えなくていい時間です。')}</p><p class="chclock" id="chC" role="timer">2:00</p><p class="small chrest">${t('とばしても、だいじょうぶ。')}</p>`, { x: wk ? '▶ ' + esc(wk.label) : nx ? '▶ ' + t('次の講へ') : t('マイ学習へ') });
       const bar = A.app.querySelector('.chn'); if (bar) bar.textContent = '✓';
       const end = Date.now() + 120000;
       tm = setInterval(() => { const c = document.getElementById('chC'); if (!c) { clearInterval(tm); return; }
         const s = Math.max(0, Math.round((end - Date.now()) / 1000)); c.textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : t('おつかれさま'); if (!s) clearInterval(tm); }, 500);
-      document.getElementById('chN').onclick = () => { clearInterval(tm); if (nx) A.startUnit(nx.id); else A.home(); };
+      document.getElementById('chN').onclick = () => { clearInterval(tm); if (wk) wk.go(); else if (nx) A.startUnit(nx.id); else A.home(); };
     }
     step();
   }
-  window.TW_CH = { box, res, use, min, parts };
+  window.TW_CH = { box, res, use, min, parts, talk, qHtml, bindQ, writeStep };
 })();

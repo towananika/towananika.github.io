@@ -18,7 +18,7 @@ let fails = 0;
 const ok = (c, name, info) => { console.log((c ? '✓ ' : '✗ ') + name + (info ? '  ' + info : '')); if (!c) fails++; };
 // app.js の中（閉じた関数の中）を外から触れるように、最後の route(); の前に window.__T を差しこむ（テストの時だけ）
 const hook = ctx => ctx.route('**/univ/app.js', r => {
-  const s = fs.readFileSync(path.join(ROOT, 'univ/app.js'), 'utf8').replace(/\n {2}route\(\);\n(?![\s\S]*\n {2}route\(\);\n)/, '\n  window.__T = { S, get R() { return R; }, quickStart, PACKS, regOf, startUnit, nextUnit, sjInfo, begin, finalQs, showQ };\n  route();\n');
+  const s = fs.readFileSync(path.join(ROOT, 'univ/app.js'), 'utf8').replace(/\n {2}route\(\);\n(?![\s\S]*\n {2}route\(\);\n)/, '\n  window.__T = { S, get R() { return R; }, quickStart, PACKS, regOf, startUnit, nextUnit, sjInfo, begin, finalQs, showQ, earned };\n  route();\n');
   return r.fulfill({ body: s, contentType: 'application/javascript' });
 });
 const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElementById('app') && !document.querySelector('#app > .sk'), null, { timeout: 60000 });
@@ -180,6 +180,23 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       const s0 = await see(); await p.click('#doneTg'); const s1 = await see(); await p.reload(); await ready(p); await p.waitForSelector('#doneTg'); const s2 = await see(); await p.click('#doneTg'); const s3 = await see();
       ok(n0.cr === 6 && /^4 \/ 6/.test(b0) && /^6 \/ 6/.test(b1) && /^6 \/ 6/.test(b3) && warn && n1.cr === 8 && n1.au === 0, '履修済みは6科目・単位の上限に数えない', JSON.stringify({ n0, b0, b1, b3, warn, n1 }));
       ok(s0 === '6+2' && s1 === '6+0' && s2 === '6+0' && s3 === '6+2' && !errs.length, '履修済みをかくす・出す（読みなおしても残る）', [s0, s1, s2, s3].join(' → ') + (errs[0] ? ' ' + errs[0] : '')); await ctx.close();
+    }
+    // 7d. 週・章・節（2026-12-23、js/week.js）：論理学入門の新しい版に「第1週」が出る → 章を最後まで進める → 済みの印。単位は準備中（合計0、成績は残る）
+    {
+      const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); p.setDefaultTimeout(15000);
+      await p.goto(B + 'univ/learn/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
+      await p.evaluate(() => { localStorage.clear(); const T = window.__T; T.S.lang = 'la'; T.S.clang = 'ja'; T.quickStart(T.PACKS.la); const r = T.regOf(T.PACKS.la); r.terms[r.term] = ['las160', 'las101']; r.pledge = { d: '2026-12-23' }; T.S.done = { 'la|las101': { d: '2026-12-22', pct: 95, n: 14 } };
+        r.eds = Object.assign(r.eds || {}, { las160: '2027-03' }); r.pre = { las160: '2026-12' }; localStorage.setItem('towana-lang-v1', JSON.stringify(T.S)); localStorage.setItem('towana-pre', '{"las160":"2027-03"}'); });
+      await p.goto(B + 'univ/learn/?w#course/las160'); await ready(p); await p.waitForSelector('.wkl [data-w="0"]'); const n = await p.$$eval('.wkl li', a => a.length);
+      await p.click('.wkl [data-w="0"]'); let sc = 0;
+      for (; sc < 40; sc++) {
+        const end = await p.evaluate(() => { if (document.querySelector('.chn').textContent === '✓') return true; const q = document.querySelector('.warmb[data-ok="1"]'), k = document.getElementById('chK'), a = document.querySelector('.chans'); if (q) q.click(); if (k) { k.click(); return false; } for (let i = 0; a && a.hidden && i < 12; i++) document.getElementById('chN').click(); document.getElementById('chN').click(); return false; });
+        if (end) break;
+      }
+      await p.click('#chK'); const done = await p.$eval('.wkl [data-w="0"]', x => x.classList.contains('ok'));
+      ok(n === 7 && sc > 10 && done && !errs.length, '週の章：一覧・最後まで進む・済みの印', JSON.stringify({ n, sc, done }) + (errs[0] || ''));
+      const cr = await p.evaluate(() => { const T = window.__T, e = T.earned(T.PACKS.la); return { total: e.total, H: e.H, gpa: e.gpa }; });
+      ok(cr.total === 0 && cr.H === 3 && cr.gpa === 4, '単位は準備中：合計0・成績（GPA）は残る', JSON.stringify(cr)); await ctx.close();
     }
     // 8. オフライン：サービスワーカーが入れば、ネットなしでも開く（app.js は自動操作のブラウザでは登録しないので、その印を消す）
     {
