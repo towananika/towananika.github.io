@@ -1,17 +1,23 @@
-// 光の駅伝の試し：node play/tools/run-sim.js [回数]。人のかわりに応援する手で走らせ、勝ちやすさ・長さ・せり合いを見る（外れたら終了コード1）。
+// 光の駅伝の試し：node play/tools/run-sim.js [回数]。操作はないので、ステータスを変えて何回も走らせ、強さと作戦が結果に出るかを見る（外れたら終了コード1）。
 'use strict';
-const R = require('../light/run/run.js'), P = R.P, N = +process.argv[2] || 400;
-// every＝何拍ごとに押すか、sd＝拍からのずれ（秒）、miss＝押しそこね
-const HAND = { idle: null, slow: { every: 2, sd: 0.1, miss: 0.2 }, normal: { every: 1, sd: 0.085, miss: 0.12 }, mash: { every: 0.45, sd: 0.05, miss: 0 }, good: { every: 1, sd: 0.04, miss: 0.02 } };
-function play(k, seed) {
-  const h = HAND[k], b = R.create(seed * 13 + 5); let s = seed * 9973 + 1, next = h ? 2 : 1e9, ov = 0, half = 0; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647, nrm = () => Math.sqrt(-2 * Math.log(rnd() || 1e-9)) * Math.cos(6.283 * rnd());
-  let at = h ? next * R.BEAT + nrm() * h.sd : 1e9, rt = 0;
-  while (!b.end && rt < 200) { rt += 1 / 60; if (rt >= at) { if (rnd() > h.miss) b.tap(rt / R.BEAT); next += h.every; at = next * R.BEAT + nrm() * h.sd; } b.step(1 / 60); if (!half && b.me > 264) half = b.me - b.foe; }
-  return { win: b.win, rt, gap: b.me - b.foe, half, ov: b.ev.filter((e) => e.k === 'over' || e.k === 'under').length };
-}
-let ok = true; const out = {}, need = (c, t) => { if (!c) { ok = false; console.log('  × ' + t); } };
-for (const k in HAND) { const a = Array.from({ length: N }, (_, i) => play(k, i + 1)), avg = (f) => a.reduce((t, x) => t + f(x), 0) / N, o = out[k] = { win: avg((x) => +x.win), rt: avg((x) => x.rt), close: avg((x) => +(Math.abs(x.gap) < 4)), turn: avg((x) => +(x.half < 0 && x.win)), gap: avg((x) => x.gap), ov: avg((x) => x.ov) };
-  console.log(`${k}\t勝ち ${Math.round(o.win * 100)}%\t${o.rt.toFixed(0)}秒\t4m以内の終わり ${Math.round(o.close * 100)}%\t最後の36mで逆転 ${Math.round(o.turn * 100)}%\t入れかわり ${o.ov.toFixed(1)}回\t差 ${o.gap.toFixed(1)}m`); }
-need(out.idle.win <= 0.03, '応援しなくても勝てる'); need(out.slow.win <= 0.35, '少しの応援で勝ちすぎ'); need(out.normal.win >= 0.45 && out.normal.win <= 0.8, 'ふつうの勝ちが 45〜80% の外'); need(out.good.win >= 0.85, '上手な応援でも負ける'); need(out.mash.win <= out.good.win + 0.03, '連打のほうが強い'); need(out.normal.close >= 0.4, 'せった終わりが少ない'); need(out.normal.ov >= 1, '入れかわりが少ない'); need(out.normal.turn >= 0.15, '最後の逆転が少ない'); need(out.normal.rt > 50 && out.normal.rt < 75, '長さが 50〜75秒 の外');
-const zlib = require('zlib'), fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../light'), gz = ['run/index.html', 'run/run.js', 'run/fig.js', 'music.js'].filter((f) => fs.existsSync(path.join(dir, f))).reduce((t, f) => t + zlib.gzipSync(fs.readFileSync(path.join(dir, f)), { level: 9 }).length, 0) / 1024;
-console.log(`はじめに読む量 ${gz.toFixed(1)}KB（圧縮）`); need(gz <= 40, '40KB をこえた'); console.log(ok ? '合格' : '不合格'); process.exit(ok ? 0 : 1);
+const R = require('../light/run/run.js'), N = +process.argv[2] || 400; let ok = true; const need = (c, t) => { if (!c) { ok = false; console.log('  × ' + t); } }, pc = (x) => Math.round(x * 100) + '%';
+function play(seed, st) { const b = R.create(seed * 13 + 5, st); let rt = 0, half = null; while (!b.end && rt < 200) { rt += 1 / 30; b.step(1 / 30); if (half == null && b.me > 270) half = b.me - b.foe; } return { b, rt, win: b.win, gap: b.me - b.foe, half, ov: b.ev.filter((e) => e.k === 'over' || e.k === 'under').length }; }
+const set = (f) => ({ me: R.BASE.me.map((s) => { const q = Object.assign({}, s); f(q); return q; }), foe: R.BASE.foe }), many = (st, n) => Array.from({ length: n || N }, (_, i) => play(i + 1, st)), avg = (a, f) => a.reduce((t, x) => t + f(x), 0) / a.length, win = (a) => avg(a, (x) => +x.win);
+// 1. はじめの強さ
+const a = many(R.BASE), w0 = win(a), rt = avg(a, (x) => x.rt), close = avg(a, (x) => +(Math.abs(x.gap) < 4)), ov = avg(a, (x) => x.ov), turn = avg(a, (x) => +((x.half < 0) === x.win));
+console.log(`はじめの強さ\t勝ち ${pc(w0)}\t${rt.toFixed(0)}秒\t4m以内の終わり ${pc(close)}\t入れかわり ${ov.toFixed(1)}回\t最後の30mで逆転（どちらかが） ${pc(turn)}`);
+need(w0 >= 0.3 && w0 <= 0.6, 'はじめの勝ちが 30〜60% の外'); need(rt > 50 && rt < 75, '長さが 50〜75秒 の外'); need(close >= 0.35, 'せった終わりが少ない'); need(ov >= 1, '入れかわりが少ない');
+// 2. どのステータスも、上げると勝ちやすくなるか
+for (const [k, n] of R.STAT) { const lo = win(many(set((q) => { q[k] = Math.max(0, q[k] - 25); }))), hi = win(many(set((q) => { q[k] = Math.min(100, q[k] + 25); }))); console.log(`${n}\t−25 ${pc(lo)}\t+25 ${pc(hi)}\t差 ${Math.round((hi - lo) * 100)}`); need(hi - lo >= 0.1, n + 'を上げても、ほとんど変わらない'); need(hi - lo <= 0.65, n + 'だけで決まりすぎる'); }
+// 3. 作戦：3つとも使われるか。かしこい子ほど、合う作戦をえらぶか
+let sd = 7; const rnd = () => (sd = sd * 16807 % 2147483647) / 2147483647, cnt = {}, best = {}, wit = { low: [], high: [] }, wins = []; let turned = 0, legs = 0;
+for (let i = 0; i < N * 2; i++) { const x = play(i + 1, { me: R.roll(rnd), foe: R.BASE.foe }); wins.push(x); for (const g of x.b.log) if (!g.team) { legs++; cnt[g.plan] = (cnt[g.plan] || 0) + 1; best[g.best] = (best[g.best] || 0) + 1; if (g.to) turned++; const w = x.b.stats.me[g.leg].wi; if (w < 45) wit.low.push(g); if (w > 70) wit.high.push(g); } }
+const hit = (l) => l.filter((g) => g.plan === g.best).length / l.length; console.log(`ランダム\t勝ち ${pc(win(wins))}\t作戦 ${Object.keys(R.PLAN).map((k) => R.PLAN[k] + ' ' + pc((cnt[k] || 0) / legs) + '（合う ' + pc((best[k] || 0) / legs) + '）').join(' ')}\t途中で変えた ${pc(turned / legs)}\nいちばん合う作戦をえらんだ割合\tかしこさ45未満 ${pc(hit(wit.low))}\t70より上 ${pc(hit(wit.high))}`);
+for (const k in R.PLAN) need((cnt[k] || 0) / legs >= 0.15 && (best[k] || 0) / legs >= 0.12, R.PLAN[k] + ' がほとんど出ない'); need(hit(wit.high) - hit(wit.low) >= 0.12, 'かしこさが、作戦えらびに出ていない'); need(win(wins) > 0.2 && win(wins) < 0.75, 'ランダムの勝ちが 20〜75% の外');
+// 5. 負けた理由：いろいろ出るか。理由のステータスを直すと、ほかを直すより勝ちやすくなるか
+const why = {}, up = { base: 0, hit: 0, other: 0, n: 0 }; for (let i = 0; i < 200 && up.n < 30; i++) { const st = { me: R.roll(rnd), foe: R.BASE.foe }, x = play(i + 1, st); if (x.win) continue; const c0 = R.chance(st, 30); if (c0 < 0.08 || c0 > 0.7) continue; const l = x.b.log.filter((g) => !g.team && g.d1 != null), g = l.reduce((p, q) => (q.d1 - q.d0 > p.d1 - p.d0 ? q : p)), w = R.reason(R.fix(st, g.leg, 16), 16); why[w.k] = (why[w.k] || 0) + 1; const w1 = (k) => R.chance({ me: st.me.map((s, j) => j === g.leg ? Object.assign({}, s, { [k]: Math.max(75, s[k]) }) : s), foe: st.foe }, 60), a1 = R.STAT.map(([k]) => [k, w1(k)]); up.n++; up.base += c0; up.hit += a1.find((q) => q[0] === w.k)[1]; up.other += a1.filter((q) => q[0] !== w.k).reduce((t, q) => t + q[1], 0) / 4; }
+console.log(`負けた理由\t${R.STAT.map(([k, n]) => n + ' ' + (why[k] || 0)).join(' ')}\tもとの勝ち ${pc(up.base / up.n)} → 理由を75に直すと ${pc(up.hit / up.n)}、ほかを直すと ${pc(up.other / up.n)}`); need(up.hit - up.other >= 0.02, '理由に出したものを直しても、勝ちやすくならない'); need(Object.keys(why).length >= 4, '理由がかたよりすぎ');
+// 4. 画面に出す見こみが、本当の割合に近いか
+const t0 = Date.now(), ch = R.chance(R.BASE, 80); console.log(`画面の見こみ ${pc(ch)}（本当 ${pc(w0)}、計算 ${Date.now() - t0}ミリ秒）`); need(Math.abs(ch - w0) <= 0.13, '見こみが本当の割合とずれている');
+const zlib = require('zlib'), fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../light'), gz = (f) => zlib.gzipSync(fs.readFileSync(path.join(dir, f)), { level: 9 }).length / 1024, page = ['run/index.html', 'run/run.js', 'run/fig.js', 'music.js'].reduce((t, f) => t + gz(f), 0), body = gz('run/fig2.js') + gz('run/chara/vrm.js') + fs.statSync(path.join(dir, 'run/chara/sample.vrm')).size / 1024;
+console.log(`読む量\t画面 ${page.toFixed(0)}KB（圧縮）\t3Dの人 ${(body / 1024).toFixed(1)}MB`); need(page <= 50, '画面が 50KB をこえた'); need(body <= 3400, '3Dが 3.3MB をこえた'); console.log(ok ? '合格' : '不合格'); process.exit(ok ? 0 : 1);
