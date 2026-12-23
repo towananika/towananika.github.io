@@ -72,7 +72,7 @@ async function readSite() {
       departments: f.departments.map(d => ({ code: d.code, name: d.name, isDepartment: d.isDept, courses: d.courses.map(x => ({
         id: x.id, code: x.code, title: x.title, titleEn: x.titleEn, credits: x.credits, category: x.cat + (x.gen7 ? '（教養必修：' + x.gen7 + '）' : ''), year: x.year, edition: x.ed, status: status(x),
         ...(x.endEd ? { closes: x.endEd, substitutes: x.sub } : {}), description: x.desc || null, outcomes: x.goals.map(g => g[1]), outcomesJa: x.goals.map(g => g[0]),
-        lectures: x.units.map(u => u[0]), grading: x.final ? { finalExam: 100, lectureQuizzes: 'practice (80% passes a lecture)' } : { lectureQuizzes: 100 } })) })) })),
+        lectures: x.units.map(u => u[0]), grading: x.final ? { finalExam: 100, lectureQuizzes: 'practice (missed questions are asked again until answered)' } : { lectureQuizzes: 100 } })) })) })),
     closedCourses: S.ended.map(x => ({ id: x.id, code: x.code, title: x.title, closed: x.endEd, substitutes: x.sub })),
     note: 'Course names, outcomes and lecture titles only. Questions and answers are not published, so that tests stay fair.'
   };
@@ -88,7 +88,7 @@ async function readSite() {
         ${x.endEd ? `<p class="small">${ymJ(x.endEd)}から新しく登録できません。${x.sub.length ? `要件の代わりの科目：${x.sub.map(id => { const y = all.find(z => z.id === id); return y ? `<a href="#${esc(id)}">${esc(y.code)} ${esc(y.title)}</a>` : esc(id); }).join('・')}。` : ''}受けている学生は、その学期のうちに終えられます。</p>` : ''}
         ${x.goals.length ? `<p class="h">できるようになること</p><ul>${x.goals.map(g => `<li>${esc(g[0])}</li>`).join('')}</ul>` : ''}
         ${x.units.length ? `<p class="h">講（${x.units.length}講・1講 約10分）</p><ol>${x.units.map(u => `<li>${esc(u[0])}</li>`).join('')}</ol>` : ''}
-        <p class="h">成績</p><p>${x.final ? '期末試験だけで決まります（80点で単位）。講ごとの小テストは練習で、80%でその講に合格・何回でも。' : '講ごとの小テストで決まります。'} · ${esc(ymJ(x.ed))}版</p>
+        <p class="h">成績</p><p>${x.final ? '期末試験だけで決まります（80点で単位）。講ごとの小テストは練習で、まちがえた問いだけを、できるまでもう一度。' : '講ごとの小テストで決まります。'} · ${esc(ymJ(x.ed))}版</p>
       </details>`;
   const dept = d => `
     <section class="dept" id="d-${esc(d.code)}">

@@ -16,9 +16,8 @@
     const row = (id, st0) => {
       if (seen.has(id)) return; const x = A.infoOf(A.p, id); if (!x) return; seen.add(id);
       const us = (x.sj.units || []), n = us.length, ok = us.filter(u => A.passed(A.p.id, u)).length, done = A.subjectDone(A.p, x.sj);
-      const fs = us.map(u => (A.S.first || {})[A.p.id + '|' + u.id]).filter(v => v != null);
       const st = done ? (us.some(u => due.has(u.id)) ? 'rev' : 'done') : st0;
-      rows.push({ id, x, n, ok, st, acc: avg(fs), ck: avg(us.map(u => chkLv(A, u))) });
+      rows.push({ id, x, n, ok, st, ck: avg(us.map(u => chkLv(A, u))) });
     };
     cur.forEach(id => row(id, 'now'));
     pl.forEach(id => row(id, 'plan'));
@@ -58,8 +57,8 @@
       <table class="tr prof"><tr><th>${t('学習時間')}</th><td>${mins((S.time || {})[d])} ${t('分')}</td></tr><tr><th>${t('合格した講')}</th><td>${passedToday}</td></tr><tr><th>${t('答えた問い')}</th><td>${tod[1]}${tod[1] ? ' · ' + t('正答率') + ' ' + pc(tod[0] / tod[1]) : ''}</td></tr>
         <tr><th>${t('修得単位')}</th><td>${ea.total}${ea.gpa != null ? ' · GPA ' + ea.gpa.toFixed(2) : ''}</td></tr></table>
       <h2 class="group">${t('履修')}</h2>
-      ${rows.length ? `<table class="tr prof dscrs"><tr><th></th><th>${t('講')}</th><th>${t('最初の点')}</th><th>${t('理解度')}</th></tr>${rows.map(x => `<tr><th><a href="#" data-crs="${esc(x.id)}">${esc(x.x.sj.code || '')} ${esc(A.nm(x.x.sj))}</a><br><span class="small">${t(ST[x.st])}</span></th>
-        <td>${x.ok}/${x.n}<br><span class="meter"><i style="width:${pc(x.n ? x.ok / x.n : 0)}"></i></span></td><td>${x.acc != null ? Math.round(x.acc) + '%' : '—'}</td>
+      ${rows.length ? `<table class="tr prof dscrs"><tr><th></th><th>${t('講')}</th><th>${t('理解度')}</th></tr>${rows.map(x => `<tr><th><a href="#" data-crs="${esc(x.id)}">${esc(x.x.sj.code || '')} ${esc(A.nm(x.x.sj))}</a><br><span class="small">${t(ST[x.st])}</span></th>
+        <td>${x.ok}/${x.n}<br><span class="meter"><i style="width:${pc(x.n ? x.ok / x.n : 0)}"></i></span></td>
         <td class="small">${t('確認')} Lv${x.ck != null ? x.ck.toFixed(1) : '0'}</td></tr>`).join('')}</table>` : `<p class="small">${t('まだ科目がありません。')}</p>`}
       <p class="small">${t('理解度：確認＝問いの記録から（0 未学習・1 学んだ・2 合格）。自己＝講のあとに自分でつけた段階（1〜5）。Lv3 説明・Lv4 応用・Lv5 発展は、自分の言葉や課題で確かめるので自動ではつけません。')}</p>
       <details class="rules"><summary>${t('履修予定に科目を足す')}</summary>

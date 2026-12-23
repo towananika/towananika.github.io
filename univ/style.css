@@ -2824,6 +2824,9 @@ body.tabbed main:not(:has(.cta)) { padding-bottom: calc(72px + env(safe-area-ins
 .rtl li { margin: 0 0 10px; }
 .rtl li p { margin: 2px 0; }
 .result.lean .rtn { text-align: left; margin: 4px 0 14px; color: var(--ink); font-size: 14px; }
+.result.lean .pass.big.fixn { color: var(--sea); background: none; }
+.result.lean .rtn .can { text-align: center; }
+.result.lean .rtn .psg { margin: 0 0 6px; }
 .rtw .psg { margin: 10px 0 16px; }
 /* 学習ページの「今日の復習」の1行と夜の1行（2026-12-21） */
 .revl { width: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; text-align: left; min-height: 52px; padding: 10px 14px; margin: 0 0 14px; border: 1.5px solid var(--sea); border-radius: 10px; background: var(--sea-soft); color: var(--ink); font: inherit; cursor: pointer; }

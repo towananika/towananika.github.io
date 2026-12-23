@@ -93,7 +93,7 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
         ok(ux.th === 'dark' && String(ux.z) === '1.15' && dk, '表示の設定：暗い画面・文字の大きさ', JSON.stringify(ux));
         await p.click('[data-ux="th"][data-v="auto"]'); await p.click('[data-ux="fs"][data-v="100"]');
       } else ok(false, '表示の設定がマイページにない');
-      await p.goto(B + 'univ/learn/#dash'); await p.reload(); await ready(p); await p.click('#dsGo'); await p.waitForTimeout(500);
+      await p.goto(B + 'univ/learn/#dash'); await p.reload(); await ready(p); await p.evaluate(() => { window.__T.S.rt = {}; }); await p.click('#dsGo'); await p.waitForTimeout(500);   // 前のまちがい直しの残りを消して、本文の画面から
       if (await p.$('#rdTog')) { await p.click('#rdTog'); const on = await p.evaluate(() => document.body.classList.contains('rdmode') && getComputedStyle(document.querySelector('header.top')).display === 'none' && !!document.getElementById('rdbar'));
         await p.click('#toQ'); await p.waitForTimeout(300); const off = await p.evaluate(() => !document.body.classList.contains('rdmode'));
         ok(on && off, '読書モード（入る・問題へ進むと戻る）'); } else ok(false, '読書モードのボタンがない');
@@ -168,8 +168,8 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       await ctx.setOffline(true); let good = true; await p.reload().catch(() => { good = false; }); if (good) await ready(p).catch(() => { good = false; });
       ok(good, 'オフラインでも /univ/ が開く'); await ctx.close();
     }
-    // 9. 解き直し（2026-12-17、js/retry.js）：講の小テストを全部まちがえる → S.rt にまちがえた問い・結果に解説 → すぐ開くと待つ画面 →
-    //    次の日に開くと、まちがえた問いだけ（本文なし）→ 全部正解で合格・S.rt が消える
+    // 9. まちがい直し（2026-12-23、js/retry.js）：講の小テストを全部まちがえる → 点は出ず「あと◯問」・最初の点は S.first に →
+    //    講を開きなおしても残りの問いから → またまちがえると、その問いだけ → 全部正解で合格・S.rt が消える・復習は次の日
     {
       const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
       await p.goto(B + 'univ/admissions/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
@@ -177,6 +177,7 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       await p.goto(B + 'univ/learn/#home'); await p.reload(); await ready(p);
       const u0 = await p.evaluate(() => { const T = window.__T; T.regOf(T.PACKS.la).pledge = { d: '2026-12-13' }; const u = T.nextUnit(T.PACKS.la); T.startUnit(u.id); return u.id; });
       const play = async (right) => { for (let s = 0; s < 80; s++) {
+        if (await p.evaluate(() => !!document.querySelector('#app .result'))) return { result: true };
         const st = await p.evaluate(rt => {
           const R = window.__T.R; if (!R) return { end: true }; const q = R.qs && R.qs[R.i], opts = [...document.querySelectorAll('#app button.opt:not([disabled])')];
           if (q && opts.length && !R.done) { const good = b => b.textContent.replace(/^\d/, '').trim() === String(q.answer).trim(); const x = rt ? opts.find(good) : opts.find(b => !good(b)); if (!x) return { stuck: 1 }; x.click(); return {}; }
@@ -185,19 +186,21 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
         }, right);
         if (st.end || st.none || st.stuck) return st; await p.waitForTimeout(100);
       } return {}; };
+      const k = 'la|' + u0, look = () => p.evaluate(k => { const T = window.__T, r = document.querySelector('#app .result'); return { rt: (T.S.rt || {})[k] || null, u: T.S.units[k] || 0, first: (T.S.first || {})[k], pct: /[0-9]+ *(%|点|\/)/.test(r ? r.querySelector('.pass').textContent + (r.querySelector('.nums') || { textContent: '' }).textContent : ''), li: document.querySelectorAll('.rtl li').length, qt: Object.values(T.S.qt || {}).reduce((a, x) => a + x[1], 0) }; }, k);
       await play(false);
-      const k = 'la|' + u0, r1 = await p.evaluate(k => ({ rt: window.__T.S.rt && window.__T.S.rt[k], u: window.__T.S.units[k] || 0, rtl: !!document.querySelector('.rtl'), n: document.querySelectorAll('.rtl li').length }), k);
-      ok(r1.rt && r1.rt.ks.length >= 3 && r1.u < 2 && r1.rtl && r1.n === r1.rt.ks.length, '解き直し：不合格でまちがえた問いが残り、解説が出る', JSON.stringify({ ks: r1.rt && r1.rt.ks.length, n: r1.n }));
-      await p.evaluate(u => window.__T.startUnit(u), u0); await p.waitForTimeout(200);
-      ok(await p.evaluate(() => !!document.querySelector('.rtw') && !window.__T.R), '解き直し：すぐ開くと、待つ画面（間をあける）');
-      await p.evaluate(([u, k]) => { const T = window.__T; T.S.rt[k].d = '2000-01-01'; T.startUnit(u); }, [u0, k]);
-      await p.waitForFunction(() => window.__T.R && window.__T.R.retry, null, { timeout: 10000 }).catch(() => null);
-      const r2 = await p.evaluate(() => { const R = window.__T.R, V = new Set(Object.values(window.TW_RQJ || {}).map(v => v[0]).concat(Object.values(window.TW_RQ || {}).map(v => v[0]))); return R ? { retry: !!R.retry, n: R.qs.length, psg: !!R.passage, rv: R.qs.filter(q => q.it && q.it.rv && V.has(q.prompt || q.q || (q.it.vj ? q.it.vj[0] : q.it.q))).length, keys: Object.keys(R.qs[0] || {}).join(',') } : null; });
-      ok(r2 && r2.retry && r2.n === r1.rt.ks.length && !r2.psg, '解き直し：次の日は、まちがえた問いだけ（本文なし）', JSON.stringify(r2));
-      ok(r2 && r2.rv === r2.n, '解き直し：同じ中身の別の問い（data/rq を要るときに読む）', JSON.stringify(r2));
-      await play(true);
-      const r3 = await p.evaluate(k => ({ rt: !!(window.__T.S.rt || {})[k], u: window.__T.S.units[k] || 0 }), k);
-      ok(!r3.rt && r3.u >= 2 && !errs.length, '解き直し：全部正解で講に合格', JSON.stringify(r3) + errs.slice(0, 1).join('')); await ctx.close();
+      const r1 = await look(), n0 = r1.rt ? r1.rt.ks.length : 0;
+      ok(n0 >= 3 && r1.u < 2 && r1.first === 0 && !r1.pct && r1.li === n0, 'まちがい直し：点は出さず、まちがえた問いが残る（最初の点は記録だけ）', JSON.stringify(Object.assign({}, r1, { rt: n0 })));
+      await p.evaluate(u => window.__T.startUnit(u), u0);
+      const inFix = () => p.waitForFunction(() => window.__T.R && window.__T.R.retry && !document.querySelector('#app .result'), null, { timeout: 10000 }).catch(() => null);
+      await inFix();
+      const r2 = await p.evaluate(() => { const R = window.__T.R, V = new Set(Object.values(window.TW_RQJ || {}).map(v => v[0]).concat(Object.values(window.TW_RQ || {}).map(v => v[0]))); return R ? { retry: !!R.retry, n: R.qs.length, psg: !!R.passage, rv: R.qs.filter(q => q.it && q.it.rv && V.has(q.prompt || q.q || (q.it.vj ? q.it.vj[0] : q.it.q))).length } : null; });
+      ok(r2 && r2.retry && r2.n === n0 && !r2.psg && r2.rv > 0, 'まちがい直し：待たずに、まちがえた問いだけを別の問いで', JSON.stringify(r2));
+      // 1問だけまちがえる → その1問だけが残る
+      await p.evaluate(() => { const T = window.__T, bad = () => [...document.querySelectorAll('#app button.opt:not([disabled])')].find(b => b.textContent.replace(/^\d/, '').trim() !== String(T.R.qs[T.R.i].answer).trim()); bad().click(); if (!T.R.done) bad().click(); }); await play(true);
+      const r3 = await look(); ok(r3.rt && r3.rt.ks.length === 1 && r3.rt.r === 1 && r3.u < 2 && r3.first === 0, 'まちがい直し：またまちがえた1問だけが残る', JSON.stringify(r3));
+      await p.click('#again'); await inFix(); await play(true);
+      const r4 = await look(), box = await p.evaluate(ks => ks.map(x => (window.__T.S.items[x] || {}).box), r1.rt ? r1.rt.ks : []);
+      ok(!r4.rt && r4.u >= 2 && r4.first === 0 && r4.qt === r1.qt && box.length && box.every(x => x === 1) && !errs.length, 'まちがい直し：全部正解で合格、復習は次の日・分析は最初の答えだけ', JSON.stringify(Object.assign(r4, { box })) + errs.slice(0, 1).join('')); await ctx.close();
     }
     // 10. 期末の本文つきの問い（2026-12-22 ひびき「問いと本文がUIサイズによって重なって見えなくなっていた」）：画面と文字の大きさを変えても、問い・本文・選択肢が重ならず、カードからはみ出さない
     {

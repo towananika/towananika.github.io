@@ -125,7 +125,7 @@
       ...w.miss.map(m => `claim: 誤答 n=${m.n} q="${(m.q || '').slice(0, 60)}" ans="${(m.a || '').slice(0, 40)}" mine="${(m.m || '').slice(0, 40)}" | src: S.miss | conf: high`),
       ...notes.map(([k, n]) => `claim: ノート ${k.split('|')[1]} ${[n.q && '疑問=' + n.q.slice(0, 80), n.e && '説明=' + n.e.slice(0, 80)].filter(Boolean).join(' ')} | src: S.note | conf: high`)].join('\n');
     return `# 現来大学の学習のまとめ（${d}）\n\n- 修得単位：${ea.total}${ea.gpa != null ? '（GPA ' + ea.gpa.toFixed(2) + '）' : ''}\n- 履修中：${cur.map(sj => sj.code + ' ' + A.nm(sj)).join('、') || 'なし'}\n- 合格した講：${r.filter(x => x.star >= 2).length}（記録のある講 ${r.length}）\n- 今日の復習：${due} 問\n\n## 苦手なところ\n` +
-      (w.low.length ? w.low.map(x => `- ${x.code} 第${x.no}講「${x.lecture}」：最初の点 ${x.first}%`).join('\n') : '- （最初の点が80%未満の講はなし）') + '\n' + w.fade.map(x => `- ${x.code} 第${x.no}講「${x.lecture}」：覚えている度合い ${x.keep}%`).join('\n') +
+      (w.low.length ? w.low.map(x => `- ${x.code} 第${x.no}講「${x.lecture}」`).join('\n') : '- （なし）') + '\n' + w.fade.map(x => `- ${x.code} 第${x.no}講「${x.lecture}」：覚えている度合い ${x.keep}%`).join('\n') +
       `\n\n## よくまちがえる問い\n` + (w.miss.length ? w.miss.map(m => `- ${m.q}（正解：${m.a}／わたし：${m.m}、${m.n}回）`).join('\n') : '- なし') +
       `\n\n## ノート（新しい10）\n` + (notes.length ? notes.map(([k, n]) => `- ${k.split('|')[1]}：${[n.t, n.q && '疑問 ' + n.q, n.e && '説明 ' + n.e].filter(Boolean).join(' / ')}`).join('\n') : '- なし') +
       `\n\nこのまとめをもとに、苦手なところの説明と、次の1週間の復習の計画を手伝ってください。`;
