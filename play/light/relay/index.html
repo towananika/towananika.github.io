@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="光のリレー：氷の上で、3人が背中を押して光を渡す。押す操作の気持ちよさだけを確かめる、2分の試作。">
+<meta name="theme-color" content="#0b1026">
+<title>光のリレー（試作） | ひかりのこ | あそび場</title>
+<!-- 2026-12-23 ひびき「ショットトラックとか」「ためしてみ」。確かめるのは「背中を押して光を渡す」操作が気持ちいいかだけ。
+     中身は relay.js（試しは node play/tools/relay-sim.js）、曲は ../music.js（光の歌）。絵は動きを見るための仮の形。
+     記録は localStorage play-light-relay-v1（{ v, runs:[…], feel, versus, sound }）。 -->
+<style>
+:root{--bg:#0b1026;--panel:#151c3a;--tile:#1f2850;--line:#36427a;--ink:#f3f6ff;--sub:#a8b3dc;--acc:#ffd98a;--acc-ink:#2b1d00;--r:#ff6a4d;--g:#4fd6a4;--b:#6a9dff;
+  --f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.65 var(--f);min-height:100vh;min-height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:480px;margin:0 auto;padding:12px 16px 32px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;font-size:13px;color:var(--sub)}
+.top a{color:var(--sub);text-decoration:none;padding:6px 0}
+.top button{padding:6px 0}
+h1{font-size:34px;line-height:1.25;margin:26px 0 6px;letter-spacing:.06em}
+.lead{color:var(--sub);margin:0 0 20px}
+.how{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px}
+.how li{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;background:var(--panel);border-radius:16px;padding:12px 14px}
+.how svg{width:56px;height:56px;display:block}
+.how b{display:block;font-size:16px;line-height:1.4}
+.how span{font-size:13px;color:var(--sub);line-height:1.5;display:block}
+.btn{display:block;width:100%;background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:16px;padding:15px;font-size:17px}
+.btn.ghost{background:var(--tile);color:var(--ink);font-weight:400;font-size:15px;margin-top:10px;padding:12px}
+.note{font-size:12.5px;color:var(--sub);margin:12px 0 0}
+/* 走る画面 */
+#sRun{position:fixed;inset:0;background:#070b1c;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#sRun:focus{outline:none}
+.hud{isolation:isolate;position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 12px) 16px 0;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;max-width:900px;margin:0 auto}
+.hud .rk{font-size:15px;line-height:1.1;color:var(--sub)}
+.hud .rk b{font-size:40px;color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.hud .lp{text-align:center;font-size:14px;color:var(--sub);padding-top:6px}
+.hud .lp b{color:var(--ink);font-size:18px}
+.chain{display:flex;gap:6px;justify-content:center;margin-top:6px}
+.chain i{width:14px;height:14px;border-radius:50%;background:#ffffff18;border:1px solid #ffffff40;transition:background .2s,box-shadow .2s}
+.chain.w i{background:#fff!important;border-color:#fff!important;box-shadow:0 0 12px #fff!important}
+.hud::before{content:"";position:absolute;inset:0 -50vw -34px;background:linear-gradient(#070b1ccc,#070b1c00);z-index:-1}
+.hud button{pointer-events:auto;background:#ffffff14;border-radius:12px;padding:9px 13px;font-size:13px;color:var(--ink)}
+/* 結果 */
+.rh{margin:24px 0 4px;font-size:32px;font-weight:800;line-height:1.3}
+.say{margin:0 0 16px;color:var(--ink)}
+.say small{color:var(--sub);margin-right:8px}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
+.st div{background:var(--panel);border-radius:14px;padding:10px 6px;text-align:center;font-size:12.5px;color:var(--sub)}
+.st b{display:block;font-size:22px;color:var(--ink);line-height:1.35;font-variant-numeric:tabular-nums}
+.q{margin:0 0 18px}
+.q p{margin:0 0 8px;font-weight:700}
+.opt{display:grid;gap:8px}
+.opt.o4{grid-template-columns:repeat(4,1fr)}.opt.o3{grid-template-columns:repeat(3,1fr)}
+.opt button{background:var(--tile);border-radius:14px;padding:10px 4px;font-size:12.5px;line-height:1.35;min-height:48px;border:2px solid transparent}
+.opt button.on{border-color:var(--acc);background:#3a3a4a}
+.thx{min-height:22px;font-size:13px;color:var(--acc);margin:0 0 12px}
+</style>
+</head>
+<body>
+<section id="sTop" class="wrap">
+  <div class="top"><a href="../">← ひかりのこ</a><a href="../plan/">企画書</a><button class="snd"></button></div>
+  <h1>光のリレー</h1>
+  <p class="lead">背中を押して、光を渡す。暗い町に、朝を呼ぶ。</p>
+  <ol class="how">
+    <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#1f2850"/><circle cx="17" cy="24" r="6" fill="#ff6a4d"/><path d="M14 40 L18 31 L31 30" stroke="#ff6a4d" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="39" cy="22" r="6" fill="#2f7d63"/><path d="M34 40 L38 31" stroke="#2f7d63" stroke-width="7" stroke-linecap="round"/></svg>
+      <div><b>近づいたら、押しつづける</b><span>画面のどこでもよい（PCはスペースキーでも）</span></div></li>
+    <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#1f2850"/><circle cx="28" cy="28" r="17" fill="none" stroke="#36427a" stroke-width="6"/><circle cx="28" cy="28" r="17" fill="none" stroke="#ffd98a" stroke-width="6" stroke-linecap="round" stroke-dasharray="98 107" transform="rotate(-90 28 28)"/><circle cx="28" cy="11" r="5" fill="#fff"/></svg>
+      <div><b>輪が満ちた瞬間に、はなす</b><span>次の子が飛び出す。早いと弱く、遅いとよろける</span></div></li>
+    <li><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="#1f2850"/><circle cx="16" cy="28" r="6" fill="#ff6a4d"/><circle cx="28" cy="28" r="6" fill="#4fd6a4"/><circle cx="40" cy="28" r="6" fill="#6a9dff"/></svg>
+      <div><b>3回つながると、白い光</b><span>失敗するまで速いまま。最後の1周はリナ</span></div></li>
+  </ol>
+  <button class="btn" id="go">すべる</button>
+  <p class="note">1回 約1分半。負けても、ともした灯は残る。武器の戦いは <a href="../core/" style="color:inherit">白の試作</a> にそのままある。絵は、動きを見るための仮の形。</p>
+</section>
+
+<section id="sRun" hidden tabindex="-1" aria-label="光のリレーの画面。押しつづけて、はなす">
+  <canvas id="cv"></canvas>
+  <div class="hud">
+    <div class="rk"><b id="hR">4</b> 位</div>
+    <div class="lp"><span id="hL"></span><div class="chain" id="hC"><i></i><i></i><i></i></div></div>
+    <button id="quit">やめる</button>
+  </div>
+</section>
+
+<section id="sRes" class="wrap" hidden>
+  <div class="top"><a href="../">← ひかりのこ</a><button class="snd"></button></div>
+  <h2 class="rh" id="rT"></h2>
+  <p class="say" id="rS"></p>
+  <div class="st" id="rN"></div>
+  <button class="btn" id="again" style="margin-bottom:22px">もう1回</button>
+  <div class="q"><p>背中を押して渡すのは、気持ちよかった？</p>
+    <div class="opt o4" id="qF"><button data-v="1">気持ち<br>よくない</button><button data-v="2">まあまあ</button><button data-v="3">気持ちいい</button><button data-v="4">もっと<br>押したい</button></div></div>
+  <div class="q"><p>武器の戦いとくらべると？</p>
+    <div class="opt o3" id="qV"><button data-v="battle">戦いのほう</button><button data-v="same">同じくらい</button><button data-v="relay">リレーのほう</button></div></div>
+  <p class="thx" id="thx" role="status"></p>
+</section>
+
+<script src="../music.js"></script>
+<script src="relay.js"></script>
+<script>
+(function () {
+  'use strict';
+  const R = window.LightRelay, P = R.P, $ = (id) => document.getElementById(id), KEY = 'play-light-relay-v1';
+  const COL = ['#ff6a4d', '#4fd6a4', '#6a9dff'], DIM = ['#7a3a34', '#2b6b58', '#36528c'], FOE = ['#8f86b8', '#a08c7c', '#7f93a3'];
+  const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let S = { v: 1, runs: [], feel: 0, versus: '', sound: true };
+  try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = Object.assign(S, x); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, ease = (k) => k * k * (3 - 2 * k);
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const lerpC = (a, b, k) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v, i) => Math.round(mix(v, y[i], k))).join()})`; };
+  const show = (id) => { for (const s of ['sTop', 'sRun', 'sRes']) $(s).hidden = s !== id; if (id !== 'sRun') scrollTo(0, 0); };
+
+  // ---- 音：曲は「光の歌」。つながるほど、赤（ビート）→緑（弦）→青（旋律）→白（合唱と鐘）が重なる
+  let ac = null, mus = null, out = null, sfx = null, noise = null, mStep = 0, mNext = 0, mTimer = 0, hum = null;
+  function audioOn() {
+    if (!S.sound) return;
+    try {
+      if (!ac) {
+        ac = new (window.AudioContext || window.webkitAudioContext)();
+        out = ac.createDynamicsCompressor(); out.threshold.value = -8; out.knee.value = 4; out.ratio.value = 16; out.attack.value = 0.002; out.release.value = 0.15; out.connect(ac.destination);
+        sfx = ac.createGain(); sfx.gain.value = 0.8; sfx.connect(out);
+        noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      ac.resume();
+    } catch (e) { ac = null; }
+  }
+  function musicOn() {
+    musicOff(); if (!ac || !S.sound || !window.LightMusic) return;
+    mus = LightMusic.create(ac, out); mus.master.gain.value = 0.26; mStep = 0; mNext = ac.currentTime + 0.1; mus.setLayers(['base'], ac.currentTime, 0.4);
+    mTimer = setInterval(() => { if (ac.state !== 'running') return; if (mNext < ac.currentTime) mNext = ac.currentTime + 0.05; while (mNext < ac.currentTime + 0.25) { mus.scheduleStep(mStep++, mNext); mNext += LightMusic.STEP; } }, 60);
+  }
+  function musicOff(f) { clearInterval(mTimer); if (mus) { const m = mus; m.setLayers([], ac.currentTime, f || 0.3); setTimeout(() => { try { m.master.disconnect(); } catch (e) {} }, (f || 0.3) * 1000 + 300); mus = null; } }
+  function layers() { if (mus) mus.setLayers(['base'].concat(['red', 'green', 'blue'].slice(0, B.streak), B.white ? ['white'] : []), ac.currentTime, 0.12); }
+  function tone(f, d, type, vol, when, to) {
+    if (!ac || !S.sound) return; const t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(sfx); o.start(t); o.stop(t + d + 0.02);
+  }
+  function ice(vol, d, f0, f1) {
+    if (!ac || !S.sound) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noise; f.type = 'bandpass'; f.Q.value = 0.8; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + d * 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(f); f.connect(g); g.connect(sfx); s.start(t, Math.random() * 0.4); s.stop(t + d + 0.02);
+  }
+  function humSet(k) { // 光が満ちる音：満ちるほど高くなる
+    if (k == null) { if (hum) { hum.g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.015); hum.o.stop(ac.currentTime + 0.1); hum.p.stop(ac.currentTime + 0.1); hum = null; } return; }
+    if (!ac || !S.sound) return;
+    if (!hum) { const o = ac.createOscillator(), p = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; p.type = 'sine'; g.gain.value = 0.0001; o.connect(g); p.connect(g); g.connect(sfx); o.start(); p.start(); hum = { o, p, g }; }
+    const f = 146.8 * Math.pow(2, clamp(k, 0, 1.4) * 2); hum.o.frequency.setTargetAtTime(f, ac.currentTime, 0.012); hum.p.frequency.setTargetAtTime(f * 1.5, ac.currentTime, 0.012);
+    hum.g.gain.setTargetAtTime(0.03 + 0.09 * clamp(k, 0, 1), ac.currentTime, 0.02);
+  }
+  const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+  function sndLabel() { document.querySelectorAll('.snd').forEach((b) => { b.textContent = S.sound ? '音あり' : '音なし'; b.setAttribute('aria-pressed', S.sound); }); }
+  document.querySelectorAll('.snd').forEach((b) => b.addEventListener('click', () => { S.sound = !S.sound; save(); sndLabel(); })); sndLabel();
+
+  // ---- コース（世界の単位。左右の直線と半円。奥行きは KY でつぶす）
+  const A = 95, RR = 62, KY = 0.56, LEN = 4 * A + 2 * Math.PI * RR;
+  function pos(d, lane) {
+    let l = (d - Math.floor(d)) * LEN; const r = RR + (lane || 0) * 13, arc = Math.PI * RR; let x, y, dx, dy;
+    if (l < A) { x = l; y = r; dx = 1; dy = 0; }
+    else if ((l -= A) < arc) { const a = l / RR; x = A + Math.sin(a) * r; y = Math.cos(a) * r; dx = Math.cos(a); dy = -Math.sin(a); }
+    else if ((l -= arc) < 2 * A) { x = A - l; y = -r; dx = -1; dy = 0; }
+    else if ((l -= 2 * A) < arc) { const a = l / RR; x = -A - Math.sin(a) * r; y = -Math.cos(a) * r; dx = -Math.cos(a); dy = Math.sin(a); }
+    else { l -= arc; x = -A + l; y = r; dx = 1; dy = 0; }
+    return { x, y: y * KY, dx, dy };
+  }
+
+  // ---- 町（窓の灯は、つないだ分だけともる）
+  const TOWN = { b: [], w: [] };
+  (function () {
+    let s = 20261223; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+    for (const row of [{ y: -92, h: [34, 74], c: '#1a2350', k: 0 }, { y: -70, h: [18, 44], c: '#131a3e', k: 1 }]) {
+      for (let x = -330; x < 330;) {
+        const w = 18 + r() * 26, h = row.h[0] + r() * (row.h[1] - row.h[0]); TOWN.b.push({ x, y: row.y - h, w, h: h + 30, c: row.c, roof: r() < 0.35 && row.k });
+        for (let wy = row.y - h + 6; wy < row.y - 6; wy += 8) for (let wx = x + 4; wx < x + w - 5; wx += 7) if (r() < 0.62) TOWN.w.push({ x: wx, y: wy, k: row.k, o: Math.abs(wx) / 330 * 0.55 + r() * 0.45, c: r() < 0.75 ? '#ffd98a' : '#ffeccb' });
+        x += w + (r() < 0.2 ? 8 : 1);
+      }
+    }
+    TOWN.b.sort((a, b) => a.y + a.h - b.y - b.h);
+  })();
+  const STARS = Array.from({ length: 60 }, (_, i) => ({ x: (i * 0.618034) % 1, y: (i * 0.377) % 1, r: 0.5 + (i % 3) * 0.35 }));
+
+  // ---- 氷に残る光（すべったあとを重ねていく）
+  const ICE = document.createElement('canvas'), IS = 2.2, IW = 420, IH = 210; ICE.width = IW * IS; ICE.height = IH * IS;
+  const ix = ICE.getContext('2d');
+  function iceLine(a, b, c, w, al) { ix.globalCompositeOperation = 'lighter'; ix.strokeStyle = c; ix.globalAlpha = al; ix.lineWidth = w * IS; ix.lineCap = 'butt'; ix.beginPath(); ix.moveTo((a.x + IW / 2) * IS, (a.y + IH / 2) * IS); ix.lineTo((b.x + IW / 2) * IS, (b.y + IH / 2) * IS); ix.stroke(); ix.globalAlpha = 1; }
+
+  // ---- 走る
+  const cv = $('cv'), ctx = cv.getContext('2d'); let W = 0, H = 0, D = 1;
+  let B = null, V = null, raf = 0, last = 0, evN = 0, paused = false;
+  function fit() { D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; }
+  function start() {
+    audioOn(); show('sRun'); fit(); $('sRun').focus({ preventScroll: true });
+    B = R.create(Date.now() % 1e6 + 1); evN = 0; ix.clearRect(0, 0, ICE.width, ICE.height);
+    V = { cd: 3.2, cdN: 4, lane: [0, 0, 0, 0], z: 0, cx: 0, cy: 0, pops: [], bits: [], freeze: 0, flash: 0, lit: 0, dawn: 0, pushT: 9, pushQ: '', leave: null, trail: [], lastIce: null, endT: 0, say: null, down: false, stride: 0, goalSaid: false };
+    musicOn(); hud(); last = performance.now(); paused = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+  function stop() { cancelAnimationFrame(raf); raf = 0; humSet(null); musicOff(0.6); }
+  function hud() {
+    $('hR').textContent = B.end ? B.place : B.rank();
+    const left = P.laps - B.lap(); $('hL').innerHTML = B.end ? '<b>ゴール</b>' : left > 0 ? `あと <b>${left + 1}</b> 周` : '<b>最後の1周</b>';
+    const c = $('hC'); c.classList.toggle('w', B.white);
+    [...c.children].forEach((e, i) => { const on = i < Math.min(3, B.streak), k = (B.leg - Math.min(3, B.streak) + i + 300) % 3; e.style.background = on ? COL[k] : ''; e.style.borderColor = on ? '#fff' : ''; e.style.boxShadow = on ? `0 0 10px ${COL[k]}` : ''; });
+  }
+  const pop = (txt, col, size, at) => V.pops.push({ txt, col, size, t: 0, at });
+  function burst(p, c, n, pow) { for (let i = 0; i < n; i++) { const a = -Math.PI * 0.5 + (Math.random() - 0.5) * 2.6, s = pow * (0.3 + Math.random()); V.bits.push({ x: p.x, y: p.y - 12, vx: Math.cos(a) * s + pow * 0.55, vy: Math.sin(a) * s, c: Array.isArray(c) ? c[i % c.length] : c, t: 0, T: 0.4 + Math.random() * 0.5, r: 0.8 + Math.random() * 1.6 }); } if (V.bits.length > 220) V.bits.splice(0, V.bits.length - 220); }
+  const LINE = { 0: ['rina', 'いくよ'], 4: ['coco', 'はい、つぎ'], 8: ['sora', '落ち着いて'], 11: ['sora', 'リナ、おねがい'] };
+  function onEvents() {
+    for (; evN < B.ev.length; evN++) {
+      const e = B.ev[evN];
+      if (e.k === 'near') { const l = LINE[e.leg]; if (l) V.say = { who: l[0], txt: l[1], t: 0 }; }
+      if (e.k === 'touch') { ice(0.05, 0.12, 900, 500); }
+      if (e.k === 'push') {
+        humSet(null); V.pushT = 0; V.pushQ = e.q; V.leave = { d: B.me.d, c: e.from, t: 0 };
+        const p = pos(B.me.d, 0.3), col = e.white ? '#ffffff' : COL[e.to], ok = e.q === 'perfect' || e.q === 'good', n = Math.min(B.streak, 6);
+        if (e.q === 'perfect') { V.freeze = CALM ? 0 : 0.085; V.flash = CALM ? 0 : 0.2; burst(p, e.white ? COL.concat('#fff') : [col, '#fff'], 34, 95); buzz([22, 20, 14]); }
+        else if (e.q === 'good') { V.freeze = CALM ? 0 : 0.045; burst(p, [col, '#fff'], 16, 70); buzz(14); }
+        else if (e.q === 'late') { burst(p, DIM[e.to], 10, 45); buzz([8, 40, 8]); }
+        if (ok) {
+          const root = 293.7 * Math.pow(2, [0, 2, 4, 5, 7, 9][Math.max(0, n - 1)] / 12), big = e.q === 'perfect';
+          tone(110, 0.22, 'sine', big ? 0.5 : 0.3, 0, 42); ice(big ? 0.4 : 0.24, big ? 0.55 : 0.35, 700, 5200);
+          [1, 1.25, 1.5, 2].slice(0, big ? 4 : 2).forEach((m, i) => tone(root * m * 2, 0.5, 'triangle', 0.1, 0.02 + i * 0.035));
+        } else { tone(e.q === 'late' ? 190 : 240, 0.2, 'triangle', 0.12, 0, e.q === 'late' ? 90 : 180); ice(0.1, 0.25, 1800, 500); }
+        pop({ perfect: 'ぴったり', good: 'いいね', early: 'はやい', late: 'おしすぎ', none: 'ふれただけ' }[e.q], ok ? (e.q === 'perfect' ? '#ffffff' : '#ffeccb') : '#a8b3dc', e.q === 'perfect' ? 30 : 22);
+        if (e.whiteOn) { pop('白くつながった', '#ffffff', 20, 1); [587, 740, 880, 1175].forEach((f, i) => tone(f, 1, 'sine', 0.07, 0.12 + i * 0.07)); }
+        layers();
+        if (B.leg === P.laps - 1) { for (let i = 0; i < 6; i++) tone(1318, 0.35, 'triangle', 0.09, 0.35 + i * 0.14); pop('最後の1周', '#ffd98a', 22, 2); }
+      }
+      if (e.k === 'rank' && !B.end) { if (e.to < e.from && B.t > 2) { pop(`${e.to}位`, '#ffd98a', 24, 3); tone(880, 0.14, 'sine', 0.08); tone(1175, 0.2, 'sine', 0.08, 0.07); } }
+      if (e.k === 'goal') { V.endT = 0.0001; humSet(null); const p = pos(B.me.d, 0); if (e.place === 1) { V.flash = CALM ? 0 : 0.4; burst(p, COL.concat('#fff'), 80, 120); buzz([30, 40, 60]); if (mus) mus.setLayers(LightMusic.LAYERS, ac.currentTime, 0.1); } }
+      hud();
+    }
+  }
+  function advance(now) { // 押した・はなした瞬間まで進めてから判定する
+    let dr = clamp((now - last) / 1000, 0, 0.1); last = Math.max(last, now); if (!dr || paused) return;
+    if (V.cd > 0) { V.cd -= dr; const n = Math.ceil(V.cd); if (n < V.cdN && n >= 0) { V.cdN = n; tone(n ? 440 : 880, n ? 0.12 : 0.4, 'triangle', 0.14); } if (V.cd > 0.2) return tickView(dr, 0); }
+    let sim = dr; if (V.freeze > 0) { const f = Math.min(V.freeze, sim); V.freeze -= f; sim -= f; }
+    const t0 = B.t; if (sim > 0) B.step(sim); onEvents(); tickView(dr, B.t - t0);
+    if (B.phase === 'touch' && B.held && B.fresh) humSet(B.fillT / B.T);
+  }
+  function tickView(dr, dt) {
+    V.pushT += dt; if (V.leave) V.leave.t += dt; V.flash = Math.max(0, V.flash - dr * 1.6);
+    V.lit += (B.lit / (P.laps - 1) - V.lit) * Math.min(1, dr * 1.6);
+    V.dawn += (((B.end ? (B.place === 1 ? 1 : 0.3) : 0.18) * (B.end ? 1 : V.lit)) - V.dawn) * Math.min(1, dr * 1.1);
+    for (const p of V.pops) p.t += dr; V.pops = V.pops.filter((p) => p.t < 1.1);
+    for (const q of V.bits) { q.t += dr; q.x += q.vx * dr; q.y += q.vy * dr; q.vy += 70 * dr; q.vx *= 0.985; } V.bits = V.bits.filter((q) => q.t < q.T);
+    if (V.say) { V.say.t += dr; if (V.say.t > 1.9) V.say = null; }
+    const st = Math.floor(B.t * 2.6); if (st !== V.stride && !B.end) { V.stride = st; ice(B.white ? 0.05 : 0.03, 0.14, 2600, 1500); }
+    // 抜くときは外へ
+    const all = [B.me.d].concat(B.foes.map((f) => f.d));
+    all.forEach((d, i) => { let want = 0; all.forEach((o, j) => { if (j !== i && o - d > -0.012 && o - d < 0.05) want = Math.max(want, (i === 0 || i > j ? 1 : 0.35)); }); V.lane[i] += (want - V.lane[i]) * Math.min(1, dt * 3.4); });
+    const p = pos(B.me.d, V.lane[0]), q = pos(B.me.d, V.lane[0] + ((B.lap() * 5) % 13 - 6) * 0.11); if (V.lastIce && dt > 0) { const c = COL[B.leg % 3]; iceLine(V.lastIce, q, c, 11, B.white ? 0.07 : 0.045); iceLine(V.lastIce, q, c, 1.6, B.white ? 0.42 : 0.26); } V.lastIce = q;
+    V.trail.push({ x: p.x, y: p.y, c: B.leg % 3, w: B.white, t: B.t }); while (V.trail.length > 2 && B.t - V.trail[0].t > (B.white ? 1.15 : 0.7)) V.trail.shift();
+    if (V.endT) { V.endT += dr; if (V.endT > (B.place === 1 ? 4.2 : 2.6)) { finish(); } }
+  }
+  function loop(now) { if (!raf) return; if (!paused) { advance(now); if (raf && !$('sRun').hidden) draw(); } else last = now; if (raf) raf = requestAnimationFrame(loop); }
+
+  // ---- 子（仮の形：前にたおれた姿勢・足のけり・腕）
+  function kid(x, y, h, o) {
+    // o: dx 向き, ph 足, c 体の色, hair, id, reach 手をのばす 0..1, crouch 0..1, sx のび, wob よろけ, glow
+    const f = o.dx < 0 ? -1 : 1, w = Math.max(0.45, Math.abs(o.dx)), u = h / 26;
+    ctx.save(); ctx.translate(x, y); ctx.scale(f * w * (o.sx || 1) * u, u / Math.sqrt(o.sx || 1)); if (o.wob) ctx.rotate(Math.sin(o.wob * 26) * 0.3);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const k = Math.sin(o.ph), cr = o.crouch || 0, hy = -9 + cr * 2, hx = -3, sx = hx + 9, sy = hy - 7 + cr * 2;
+    ctx.fillStyle = '#00000055'; ctx.beginPath(); ctx.ellipse(1, 0.5, 11, 2.4, 0, 0, 7); ctx.fill();
+    const leg = (q, c) => { const fx = q > 0 ? hx - 10 * q : hx + 5 - 3 * q, fy = q > 0 ? -3.5 * q : 0; ctx.strokeStyle = c; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.quadraticCurveTo(hx + 6 - (q > 0 ? 5 * q : 0), hy + 4, fx, fy - 1.6); ctx.stroke(); ctx.strokeStyle = '#e8efff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(fx - 3.2, fy); ctx.lineTo(fx + 4, fy); ctx.stroke(); };
+    leg(-k, '#141a36'); leg(k, '#232c58');
+    ctx.strokeStyle = o.c; ctx.lineWidth = 7.4; ctx.beginPath(); ctx.moveTo(hx, hy - 1); ctx.lineTo(sx, sy); ctx.stroke();
+    const re = o.reach || 0; ctx.lineWidth = 3; ctx.strokeStyle = o.c2 || o.c; ctx.beginPath(); ctx.moveTo(sx - 0.5, sy); ctx.lineTo(mix(sx - 6 * k, sx + 10, re), mix(sy + 7, sy + 3.5, re)); ctx.stroke();
+    const X = sx + 5, Y = sy - 5.4; // 頭
+    ctx.fillStyle = o.hair;
+    if (o.id === 1) { ctx.beginPath(); ctx.arc(X - 5, Y - 4.6, 2.7, 0, 7); ctx.arc(X + 2.4, Y - 6.2, 2.7, 0, 7); ctx.fill(); }
+    if (o.id === 2) { ctx.beginPath(); ctx.ellipse(X - 4.4, Y + 2.4, 4.6, 5, 0.5, 0, 7); ctx.fill(); }
+    if (o.id === 0) { ctx.strokeStyle = '#ff6a4d'; ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(X - 5, Y + 1); ctx.quadraticCurveTo(X - 10, Y - 1 + k, X - 14, Y + 2 + k * 1.6); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(X, Y, 6.2, 0, 7); ctx.fill();
+    ctx.fillStyle = o.skin || '#ffe3cf'; ctx.beginPath(); ctx.ellipse(X + 1.7, Y + 1, 4.5, 4.5, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = o.hair; ctx.beginPath(); ctx.ellipse(X + 1.2, Y - 3, 5, 2.1, 0.12, 0, 7); ctx.fill();
+    ctx.fillStyle = '#1b2140'; ctx.beginPath(); ctx.ellipse(X + 3.4, Y + 0.9, 0.85, 1.35, 0, 0, 7); ctx.fill();
+    if (o.id === 2) { ctx.strokeStyle = '#dbe6ff'; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.arc(X + 3.4, Y + 0.9, 2.2, 0, 7); ctx.stroke(); }
+    ctx.restore();
+  }
+  const HAIR = ['#2a1c1c', '#b5794a', '#2b3a72'];
+  const mine = (i, x) => Object.assign({ id: i, c: COL[i], c2: lerpC(COL[i], '#ffffff', 0.25), hair: HAIR[i] }, x);
+
+  function draw() {
+    const m = B.me, touch = B.phase === 'touch', near = B.phase === 'near', me = pos(m.d, V.lane[0]), frac = m.d - Math.floor(m.d);
+    // カメラ：交代でぐっと寄り、押した瞬間に引く。最後の直線も寄る
+    const wide = Math.min(W / 300, H / 330), tight = Math.min(W / 135, H / 200), lastRun = B.leg === P.laps - 1 && frac > 0.86;
+    const nearK = near ? ease(clamp((frac - P.near) / (P.contact - P.near), 0, 1)) * 0.75 : 0;
+    const aim = CALM ? 0.25 : touch ? 1 : B.end ? (B.place === 1 ? -0.15 : 0.1) : lastRun ? 0.55 : nearK;
+    V.z += (aim - V.z) * (touch || near ? 0.13 : 0.085);
+    const z = mix(wide, tight, V.z), fx = mix(0.42, 1, clamp(V.z, 0, 1)); // 広い時も、すべる子を少し追う
+    const cx = me.x * fx + 6 * V.z, cy = mix(-26, me.y - 16, clamp(V.z, 0, 1)); V.cx += (cx - V.cx) * 0.2; V.cy += (cy - V.cy) * 0.2;
+    const oy = H * 0.5;
+    ctx.setTransform(D, 0, 0, D, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    // 空：夜 → 朝
+    const dk = clamp(V.dawn, 0, 1), sky = ctx.createLinearGradient(0, 0, 0, H * 0.6);
+    sky.addColorStop(0, lerpC('#070b1c', '#4f86c9', dk)); sky.addColorStop(0.65, lerpC('#121a40', '#f7c9a0', dk)); sky.addColorStop(1, lerpC('#1c2658', '#ffe9c4', dk));
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    if (dk < 0.8) { ctx.fillStyle = '#fff'; for (const s of STARS) { ctx.globalAlpha = (1 - dk) * (0.35 + 0.4 * s.r); ctx.beginPath(); ctx.arc(s.x * W, s.y * H * 0.4, s.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+    ctx.save(); ctx.translate(W / 2, oy); ctx.scale(z, z); ctx.translate(-V.cx, -V.cy);
+    if (dk > 0.3) { const sy = -96 - (dk - 0.3) * 70, g = ctx.createRadialGradient(40, sy, 4, 40, sy, 120); g.addColorStop(0, `rgba(255,250,225,${dk})`); g.addColorStop(0.16, `rgba(255,236,180,${dk * 0.9})`); g.addColorStop(1, 'rgba(255,226,160,0)'); ctx.fillStyle = g; ctx.fillRect(-90, sy - 130, 260, 260); }
+    // 町
+    for (const b of TOWN.b) { ctx.fillStyle = lerpC(b.c, b.c === '#1a2350' ? '#8f9cc4' : '#6c7bab', dk * 0.8); ctx.fillRect(b.x, b.y, b.w, b.h); if (b.roof) { ctx.beginPath(); ctx.moveTo(b.x - 2, b.y); ctx.lineTo(b.x + b.w / 2, b.y - 9); ctx.lineTo(b.x + b.w + 2, b.y); ctx.fill(); } }
+    for (const w of TOWN.w) { const on = clamp((V.lit * 1.12 - w.o) * 9, 0, 1); if (on) { ctx.globalAlpha = on; ctx.fillStyle = w.c; } else { ctx.globalAlpha = 0.5; ctx.fillStyle = '#0c1230'; } ctx.fillRect(w.x, w.y, 3.4, 4.4); }
+    ctx.globalAlpha = 1;
+    // 地面・氷
+    ctx.fillStyle = lerpC('#0d1330', '#b9c6e6', dk * 0.75); ctx.fillRect(-700, -62, 1400, 900);
+    const oval = (r, c, lw) => { ctx.beginPath(); ctx.moveTo(-A, r * KY); ctx.lineTo(A, r * KY); ctx.ellipse(A, 0, r, r * KY, 0, Math.PI / 2, -Math.PI / 2, true); ctx.lineTo(-A, -r * KY); ctx.ellipse(-A, 0, r, r * KY, 0, -Math.PI / 2, Math.PI / 2, true); ctx.closePath(); if (lw) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.stroke(); } else { ctx.fillStyle = c; ctx.fill(); } };
+    ctx.save(); ctx.translate(0, 5); oval(RR + 40, lerpC('#070a1a', '#7f90bb', dk)); ctx.restore();
+    oval(RR + 38, lerpC('#2c3970', '#dbe6fa', dk)); oval(RR + 33, lerpC('#1b2652', '#eef5ff', dk)); oval(RR - 14, lerpC('#1f2b5c', '#e4eefc', dk), 0);
+    ctx.globalCompositeOperation = dk > 0.6 ? 'source-over' : 'lighter'; ctx.drawImage(ICE, -IW / 2, -IH / 2, IW, IH); ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = lerpC('#6b7cc0', '#8da2d0', dk); ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-3, (RR - 12) * KY); ctx.lineTo(3, (RR + 32) * KY); ctx.stroke(); // 線
+    for (const [sx0, a0] of [[A, 1], [-A, -1]]) for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + Math.PI * i / 6; ctx.fillStyle = '#0a0f26'; ctx.beginPath(); ctx.ellipse(sx0 + a0 * Math.cos(a) * (RR - 9), Math.sin(a) * (RR - 9) * KY, 2, 1.3, 0, 0, 7); ctx.fill(); }
+    // すべった光（いま）
+    ctx.lineCap = 'round'; ctx.globalCompositeOperation = 'lighter';
+    for (let i = 1; i < V.trail.length; i++) { const a = V.trail[i - 1], b = V.trail[i], k = i / V.trail.length; ctx.strokeStyle = b.w ? '#ffffff' : COL[b.c]; ctx.globalAlpha = k * 0.55; ctx.lineWidth = (b.w ? 9 : 6.5) * k; ctx.beginPath(); ctx.moveTo(a.x, a.y - 1); ctx.lineTo(b.x, b.y - 1); ctx.stroke(); }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+
+    // すべる子たち（奥から順に描く）
+    const list = [], leg = B.leg, ci = leg % 3, ni = (leg + 1) % 3, fill = clamp(B.fillT / B.T, 0, 1.4), F = 1 / LEN;
+    const S0 = (y) => 25 * (1 + y * 0.0035);
+    const hide = clamp(V.z * 1.15, 0, 1), dimF = (x, fn) => () => { const n = 1 - clamp((Math.abs(x - me.x - 12) - 34) / 30, 0, 1); ctx.globalAlpha = 1 - 0.8 * hide * n; fn(); ctx.globalAlpha = 1; };
+    B.foes.forEach((f, i) => { // 相手（交代のあいだは薄くして、2人を見やすく）
+      const fr = f.d - Math.floor(f.d), p = pos(f.d, V.lane[i + 1]); list.push({ y: p.y - 40 * hide, f: dimF(p.x, () => kid(p.x, p.y, S0(p.y), { dx: p.dx, ph: f.d * 40 + i, c: FOE[i], hair: '#2a2f4c', skin: '#d9cfd6', wob: f.stumble, reach: f.leg < P.laps - 1 && fr > 0.86 && fr < P.contact + 0.05 && f.d > f.leg + 0.5 ? 1 : 0 })) });
+      if (f.leg < P.laps - 1 && f.d > f.leg + P.near + 0.04 && f.d < f.leg + P.contact + 0.05) { const g = mix(60, 15, clamp((fr - P.near - 0.04) / 0.13, 0, 1)), q = pos(f.d + g * F, -0.6 + 0.6 * clamp((fr - P.near) / 0.15, 0, 1)); list.push({ y: q.y - 40 * hide, f: dimF(q.x, () => kid(q.x, q.y, S0(q.y), { dx: q.dx, ph: f.d * 40, c: FOE[i], hair: '#2a2f4c', skin: '#d9cfd6', crouch: 0.8 })) }); }
+    });
+    const jump = clamp(1 - V.pushT / 0.5, 0, 1), okPush = V.pushQ === 'perfect' || V.pushQ === 'good', back = leg > 0 ? 21 * jump * F : 0; // 押された子は前から始まる
+    const press = touch ? clamp(fill, 0, 1) : 0, body = B.white ? lerpC(COL[ci], '#ffffff', 0.45) : COL[ci];
+    const pm = pos(m.d + (back * (okPush ? 1 : 0.6)), V.lane[0]);
+    list.push({ y: pm.y, f: () => {
+      glow(pm.x, pm.y - 12, B.white ? 34 : 24, B.white ? '#ffffff' : COL[ci], (B.white ? 0.6 : 0.42) * (touch ? 1 - press * 0.6 : 1));
+      kid(pm.x, pm.y, S0(pm.y), mine(ci, { dx: pm.dx, ph: m.d * 42, c: touch ? lerpC(body, DIM[ci], press * 0.7) : body, reach: touch ? 1 : near ? clamp((frac - 0.84) / 0.05, 0, 1) * (B.held ? 1 : 0.7) : 0, crouch: touch ? 0.25 + press * 0.5 : 0, sx: 1 + (okPush ? 0.34 : 0.08) * jump * jump - press * 0.1, wob: m.stumble })); } });
+    if (near || touch) { // 次の子：内がわから入ってきて、前でかまえる
+      const k = near ? clamp((frac - P.near) / (P.contact - P.near), 0, 1) : 1, gap = mix(84, 27, ease(k)) - press * 6, q = pos(m.d + gap * F, mix(-1.5, V.lane[0], ease(clamp(k * 1.3, 0, 1))));
+      list.push({ y: q.y + 0.01, f: () => { if (press) glow(q.x, q.y - 12, 14 + 22 * press, B.streak >= 2 ? '#ffffff' : COL[ni], 0.65 * press); kid(q.x, q.y, S0(q.y), mine(ni, { dx: q.dx, ph: near ? m.d * 26 : 0.4, c: lerpC(DIM[ni], COL[ni], press), c2: lerpC(DIM[ni], COL[ni], press), crouch: 0.35 + press * 0.55, sx: 1 - press * 0.12 })); } });
+    }
+    if (V.leave && V.leave.t < 1.6) { const l = V.leave, k = l.t / 1.6, go = 1 - Math.pow(1 - k, 2), q = pos(l.d + go * 60 * F, -2.2 * ease(k)); list.push({ y: q.y - 0.02, f: () => { ctx.globalAlpha = 1 - ease(clamp((k - 0.6) / 0.4, 0, 1)); kid(q.x, q.y, S0(q.y), mine(l.c, { dx: q.dx, ph: 0.5, c: DIM[l.c], c2: DIM[l.c], reach: 1 - k, crouch: 0 })); ctx.globalAlpha = 1; } }); }
+    list.sort((a, b) => a.y - b.y).forEach((o) => o.f());
+    // 押した瞬間の風
+    if (okPush && V.pushT < 0.55 && !CALM) { const k = V.pushT / 0.55; ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = (1 - k) * 0.55; ctx.lineWidth = 0.9; for (let i = 0; i < 9; i++) { const yy = pm.y - 26 + i * 3.6, x0 = pm.x - 22 - ((i * 37) % 23) - k * 60; ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(x0 - 26 * (1 - k), yy); ctx.stroke(); } ctx.globalAlpha = 1; }
+    ctx.globalCompositeOperation = 'lighter'; for (const q of V.bits) { ctx.globalAlpha = 1 - q.t / q.T; ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.restore();
+
+    const SX = (x) => (x - V.cx) * z + W / 2, SY = (y) => (y - V.cy) * z + oy; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const F0 = getComputedStyle(document.body).fontFamily;
+    const text = (t, x, y, s, c, a) => { ctx.globalAlpha = a == null ? 1 : a; ctx.font = `800 ${s}px ${F0}`; ctx.lineJoin = 'round'; ctx.lineWidth = s * 0.22; ctx.strokeStyle = '#070b1ccc'; ctx.strokeText(t, x, y); ctx.fillStyle = c; ctx.fillText(t, x, y); ctx.globalAlpha = 1; };
+    if (V.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${V.flash * 0.7})`; ctx.fillRect(0, 0, W, H); }
+    // 親指の輪（どこを押してもよい。輪は同じ場所に出るので、目を動かさずに見られる）
+    if (!B.end) {
+      const bx = W / 2, by = H - Math.max(96, H * 0.145), r = Math.min(58, H * 0.085), live = near || touch, on = B.held;
+      ctx.globalAlpha = live ? 1 : 0.28; ctx.fillStyle = on ? '#ffffff30' : '#ffffff12'; ctx.beginPath(); ctx.arc(bx, by, r * (on ? 0.8 : 0.86), 0, 7); ctx.fill();
+      ring(bx, by, r, touch ? fill : 0, COL[ni], live);
+      if (V.cd <= 0.2) { const lab = touch ? (on && B.fresh ? (fill > 1.02 ? 'はなす' : 'ためる') : 'おす') : near ? (on && B.fresh ? 'そのまま' : 'おす') : ''; if (lab) text(lab, bx, by, r * 0.36, '#fff', 1); }
+      ctx.globalAlpha = 1;
+      if (touch) { const q = pos(m.d + 14 * F, V.lane[0]); ring(SX(q.x), SY(q.y - 13), 32 * z, fill, COL[ni], true); } // 2人のまわりの輪
+      if (leg === 0 && (near || touch)) text(touch ? '輪が満ちたら、はなす' : '近づいたら、押しつづける', W / 2, by - r - 30, Math.min(20, W * 0.05), '#ffd98a');
+    }
+    if (V.say) { const l = V.say, i = R.TEAM.findIndex((a) => a.id === l.who); text(`${R.TEAM[i].name}「${l.txt}」`, W / 2, H * 0.2, Math.min(21, W * 0.054), lerpC(COL[i], '#ffffff', 0.45), clamp(Math.min(l.t * 6, (1.9 - l.t) * 4), 0, 1)); }
+    for (const p of V.pops) { const k = p.t / 1.1, s = p.size * (k < 0.12 ? 1.5 - k * 4 : 1) * clamp(W / 390, 1, 1.4), row = p.at || 0; text(p.txt, W / 2, H * ([0.31, 0.37, 0.25, 0.37][row]) - k * 12, s, p.col, k > 0.7 ? (1 - k) / 0.3 : 1); }
+    if (V.cd > 0.2) text(String(Math.ceil(V.cd - 0.2)), W / 2, H * 0.34, 72, '#fff'); else if (B.t < 0.7) text('スタート', W / 2, H * 0.34, 34, '#fff', 1 - B.t / 0.7);
+    if (B.end) text(B.place === 1 ? '朝が来た' : `${B.place}位でゴール`, W / 2, H * 0.3, 36, '#fff', clamp(V.endT * 2, 0, 1));
+  }
+  function glow(x, y, r, c, a) { if (a <= 0) return; const g = ctx.createRadialGradient(x, y, 0, x, y, r), q = hex(c).join(); g.addColorStop(0, `rgba(${q},${a})`); g.addColorStop(1, `rgba(${q},0)`); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.globalCompositeOperation = 'source-over'; }
+  function ring(x, y, r, k, c, live) { // 1周で満ちる。上の白い印が「満ちた」場所
+    const w = Math.max(4, r * 0.12), a0 = -Math.PI / 2; ctx.lineCap = 'round'; ctx.lineWidth = w; ctx.strokeStyle = '#ffffff26'; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+    if (!live) return; const e = (k - 1) * B.T, hit = k > 0 && e >= P.perfect[0] && e <= P.perfect[1], over = e > P.good[1];
+    if (k > 0) { ctx.strokeStyle = hit ? '#ffffff' : over ? '#7d86ad' : c; ctx.lineWidth = hit ? w * 1.7 : w; ctx.beginPath(); ctx.arc(x, y, r, a0, a0 + Math.PI * 2 * Math.min(1, k)); ctx.stroke(); }
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y - r, w * (hit ? 1.5 : 0.85), 0, 7); ctx.fill();
+  }
+
+  // ---- 押す（画面のどこでも・スペースキー）
+  let pid = null;
+  function down() { if (!B || !raf || paused || B.held) return; advance(performance.now()); if (!raf) return; B.press(); if (B.phase === 'touch' || B.phase === 'near') { ice(0.06, 0.08, 1200, 900); buzz(6); } }
+  function up() { if (!B || !B.held) return; if (raf && !paused) advance(performance.now()); B.release(); if (raf) onEvents(); humSet(null); }
+  $('sRun').addEventListener('pointerdown', (e) => { if (e.target.closest('#quit') || pid !== null) return; e.preventDefault(); pid = e.pointerId; down(); });
+  addEventListener('pointerup', (e) => { if (e.pointerId === pid) { pid = null; up(); } });
+  addEventListener('pointercancel', (e) => { if (e.pointerId === pid) { pid = null; up(); } });
+  $('sRun').addEventListener('contextmenu', (e) => e.preventDefault());
+  $('sRun').addEventListener('touchstart', (e) => { if (!e.target.closest('#quit')) e.preventDefault(); }, { passive: false });
+  addEventListener('keydown', (e) => { if ($('sRun').hidden || e.target.closest('#quit')) return; if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); if (!e.repeat) down(); } if (e.code === 'Escape') quit(); });
+  addEventListener('keyup', (e) => { if ($('sRun').hidden) return; if (e.code === 'Space' || e.code === 'Enter') up(); });
+  addEventListener('resize', () => { if (!$('sRun').hidden) fit(); });
+  document.addEventListener('visibilitychange', () => { if ($('sRun').hidden || !raf) return; paused = document.hidden; last = performance.now(); if (paused) { pid = null; if (B) B.held = false; humSet(null); } if (ac) paused ? ac.suspend() : ac.resume(); });
+  function quit() { stop(); show('sTop'); }
+
+  // ---- 結果
+  const SAY = {
+    w: [['リナ', '……着いた？　ほんとに？'], ['ココ', 'ねえ見て、町、ぜんぶついてる'], ['ソラ', '最後、背中すごく軽かったよ']],
+    n: [['リナ', 'あとちょっとだったのに。もう1回いい？'], ['ココ', 'くやしい。おなかすいた。でももう1回'], ['ソラ', '負けたけど、灯はついたね']],
+    l: [['リナ', 'ごめん、うまく渡せなかった'], ['ココ', 'むずかしいね、これ。ちょっと笑っちゃった'], ['ソラ', 'あせらなくていいよ。輪だけ見てて']]
+  };
+  function finish() {
+    stop(); const hit = B.got.perfect + B.got.good, sec = Math.round(B.t * 10) / 10;
+    $('rT').textContent = B.place === 1 ? '1位。朝が来た' : `${B.place}位`;
+    const a = SAY[B.place === 1 ? 'w' : hit >= 8 ? 'n' : 'l'], l = a[S.runs.length % 3];
+    $('rS').innerHTML = `<small>${l[0]}</small>「${l[1]}」`;
+    $('rN').innerHTML = `<div><b>${B.got.perfect}<span style="font-size:13px"> / 12</span></b>ぴったり</div><div><b>${B.best}回</b>つづいた交代</div><div><b>${Math.round(clamp(B.lit / 12, 0, 1) * 100)}%</b>ともした灯</div>`;
+    S.runs.push({ t: Date.now(), place: B.place, got: B.got, best: B.best, sec, err: B.pushes.map((p) => p.err == null ? null : Math.round(p.err * 1000)) }); if (S.runs.length > 100) S.runs.shift();
+    save(); marks(); $('thx').textContent = ''; show('sRes');
+  }
+  function marks() { [...$('qF').children].forEach((b) => b.classList.toggle('on', +b.dataset.v === S.feel)); [...$('qV').children].forEach((b) => b.classList.toggle('on', b.dataset.v === S.versus)); }
+  const thx = () => { save(); marks(); $('thx').textContent = 'この端末に残しました。スレッドにも一言もらえると、次に直せます。'; };
+  $('qF').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.feel = +b.dataset.v; thx(); } });
+  $('qV').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.versus = b.dataset.v; thx(); } });
+  $('go').onclick = start; $('again').onclick = start; $('quit').onclick = quit;
+  window.__relay = { get B() { return B; }, get V() { return V; }, get out() { return out; } }; // 試し用（shot で時間を合わせる）
+})();
+</script>
+</body>
+</html>
