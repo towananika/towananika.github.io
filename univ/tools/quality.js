@@ -70,7 +70,7 @@ Object.values(W.LANG_PACKS || {}).forEach(p => (p.levels || []).forEach(l => (l.
 if (want === '--json') console.log(JSON.stringify(rows));
 else if (want) {
   const r = rows.find(x => x.id === want || x.code === want); if (!r) { console.log('科目が見つからない：', want); process.exit(1); }
-  console.log(`${r.code}  合計 ${r.total}%（${r.n}講・問い${r.nq}・応用${r.app}・なぜ${r.why}・解説${r.expl}・初見${r.fx}・推定${r.hrs}時間）`);
+  console.log(`${r.code}  合計 ${r.total}%（${r.n}講・問い${r.nq}・応用${r.app}・なぜ${r.why}・解説${r.expl}・初見${r.fx}・推定${r.hrs}時間＝しなくてもよい課題もふくむ。必ず通る時間は hours.js）`);
   Object.keys(WT).forEach(k => console.log(`  ${NAME[k].padEnd(8, '　')} ${String(r[k]).padStart(3)}%  重み ${WT[k]}  失っている点 ${(WT[k] * (100 - Math.min(100, r[k])) / 100).toFixed(1)}`));
 } else {
   const avg = a => Math.round(a.reduce((s, x) => s + x.total, 0) / a.length);
