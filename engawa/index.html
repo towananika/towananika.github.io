@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>えんがわ</title>
+<meta name="description" content="歌を聞いて、きれいな景色を見る、休みの場所。障子をあけると、季節の景色と歌がひらきます。">
+<meta name="theme-color" content="#1b1310">
+<meta property="og:title" content="えんがわ">
+<meta property="og:description" content="歌を聞いて、きれいな景色を見る、休みの場所。">
+<meta property="og:image" content="https://towananika.github.io/engawa/img/og.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23281b14'/%3E%3Cpath d='M12 12h18v40H12zM34 12h18v40H34z' fill='%23f1e3c8'/%3E%3Cpath d='M12 25h18M12 38h18M21 12v40M34 25h18M34 38h18M43 12v40' stroke='%23281b14' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Shippori Engawa";src:url(font/shippori-engawa.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{
+  --wood:#1b1310; --wood2:#33241b; --ink:#2b201a; --paper:#efe2ca; --on:#f6ecdb;
+  --glow:#8b93ab; /* 障子にすける外の光。季節で変わる */
+  --floor:19vh; --mincho:"Shippori Engawa","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--wood);overflow:hidden;overscroll-behavior:none}
+body{color:var(--on);font:15px/1.6 system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #ffd9a0;outline-offset:3px;border-radius:4px}
+#stage{position:fixed;inset:0;overflow:hidden;touch-action:none}
+#stage>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#still{position:absolute;inset:0 0 var(--floor);width:100%;height:calc(100% - var(--floor));object-fit:cover;display:none}
+.nogl #still{display:block}
+.nogl #gl{display:none}
+
+/* 障子 */
+.shoji{position:absolute;top:0;bottom:0;width:50.2%;z-index:3;will-change:transform;transition:transform 1.9s cubic-bezier(.62,.02,.2,1)}
+.shoji.r{right:0}.shoji.l{left:0}
+.shoji .panel{position:absolute;inset:0;background:var(--wood2);box-shadow:0 0 60px rgba(0,0,0,.55)}
+.shoji .washi{position:absolute;inset:3.4vh clamp(10px,1.5vw,22px) 17vh;
+  background-color:var(--paper);
+  background-image:radial-gradient(120% 90% at var(--lx,100%) 38%,color-mix(in srgb,var(--glow) 16%,#fff7e6) 0,color-mix(in srgb,var(--glow) 30%,#f0dfc0) 50%,color-mix(in srgb,var(--glow) 40%,#a98d6c) 125%)}
+.shoji.r .washi{--lx:0%}
+.shoji .kumi{position:absolute;inset:0;
+  background:
+   linear-gradient(#3a2a20,#3a2a20) 25% 0/3px 100% no-repeat,linear-gradient(#3a2a20,#3a2a20) 50% 0/3px 100% no-repeat,linear-gradient(#3a2a20,#3a2a20) 75% 0/3px 100% no-repeat,
+   repeating-linear-gradient(180deg,transparent 0 calc(16.666% - 3px),#3a2a20 calc(16.666% - 3px) 16.666%)}
+.shoji .koshi{position:absolute;left:clamp(10px,1.5vw,22px);right:clamp(10px,1.5vw,22px);bottom:2.4vh;height:12.4vh;
+  background:repeating-linear-gradient(90deg,#2a1d15 0 calc(12.5% - 1px),#1a110c calc(12.5% - 1px) 12.5%);box-shadow:inset 0 2px 8px rgba(0,0,0,.5)}
+.open .shoji.l{transform:translate3d(calc(-82% + var(--sx,0px)),0,0)}
+.open .shoji.r{transform:translate3d(calc(82% + var(--sx,0px)),0,0)}
+.open.still-move .shoji{transition:none}
+.lintel{position:absolute;left:0;right:0;top:0;height:2.6vh;background:linear-gradient(#0f0a08,#2a1c14 70%,#4a3427);z-index:4}
+
+/* 障子に書いた文字 */
+/* 1こまに1字。桟（さん）に字がかからない */
+.sumi{position:absolute;inset:0;margin:0;color:var(--ink);font-family:var(--mincho);font-weight:500;transition:opacity .7s;line-height:1}
+.sumi span{position:absolute;width:25%;height:16.666%;top:calc(16.666%*var(--n));display:grid;place-items:center;writing-mode:vertical-rl;white-space:nowrap}
+.shoji.r .sumi span{left:0}.shoji.l .sumi span{right:0}
+.sumi .big{font-size:min(9.4vh,9.6vw)}
+.sumi .small{font-size:min(2.6vh,5.6vw);letter-spacing:.12em}
+#enter{position:absolute;z-index:5;left:50%;bottom:calc(17vh + 5vh);transform:translateX(-50%);background:var(--wood);color:var(--on);
+  padding:15px 32px;border-radius:3px;font-family:var(--mincho);font-size:19px;letter-spacing:.14em;white-space:nowrap;box-shadow:0 6px 22px rgba(0,0,0,.35);transition:opacity .5s,background .2s}
+#enter:hover{background:#3b281d}
+#enter[disabled]{cursor:default}
+.open #enter,.turning #enter{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.open .sumi{opacity:0;transition-delay:0s}
+
+/* 歌詞：たて書き */
+#uta{position:absolute;z-index:2;right:max(11.5vw,28px);top:9vh;writing-mode:vertical-rl;font-family:var(--mincho);font-weight:500;
+  font-size:clamp(20px,min(3.7vh,5.6vw),36px);line-height:1.75;letter-spacing:.14em;margin:0;color:#fff;
+  text-shadow:0 0 3px rgba(20,12,8,.75),0 0 16px rgba(20,12,8,.75),0 0 34px rgba(20,12,8,.5);opacity:0;transition:opacity .9s;pointer-events:none}
+#uta.on{opacity:1}
+#uta span{display:block}
+#uta span+span{margin-top:2.2em}
+
+/* 床の上の操作 */
+#bar{position:absolute;z-index:6;left:0;right:0;bottom:0;padding:0 max(12.6vw,18px) calc(3.2vh + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px 34px;transition:opacity .9s}
+.idle #bar{opacity:0}
+body:not(.open) #bar{opacity:0;pointer-events:none;visibility:hidden}
+.idle.open{cursor:none}
+#play{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:50%;background:rgba(246,236,219,.14)}
+#play:hover{background:rgba(246,236,219,.26)}
+#play svg{width:22px;height:22px;fill:currentColor}
+#name{font-family:var(--mincho);font-size:24px;letter-spacing:.1em;white-space:nowrap;margin:0;font-weight:500;min-width:4.6em}
+#seasons{display:flex;gap:4px;margin:0 auto}
+#seasons button{font-family:var(--mincho);font-size:22px;width:48px;height:48px;opacity:.66;border-bottom:2px solid transparent}
+#seasons button:hover{opacity:1}
+#seasons button[aria-pressed=true]{opacity:1;border-color:#ffd9a0}
+#more{display:flex;gap:4px 18px;font-size:14px}
+#more button{min-height:44px;opacity:.82;white-space:nowrap}
+#more button:hover{opacity:1}
+#msg{position:absolute;z-index:6;left:0;right:0;bottom:calc(var(--floor) + 8px);text-align:center;font-size:14px;text-shadow:0 0 8px #000;pointer-events:none}
+
+dialog{border:0;padding:26px 26px 22px;max-width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 48px);overflow:auto;background:#f4ead8;color:#2b201a;border-radius:4px;box-shadow:0 20px 70px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(15,10,7,.6)}
+dialog h2:focus{outline:0}
+dialog h2{font:500 24px/1.3 var(--mincho);letter-spacing:.1em;margin:0 0 10px}
+dialog h3{font-size:15px;margin:18px 0 4px}
+dialog p,dialog ul{margin:0;font-size:14px}
+dialog ul{padding-left:1.2em}
+dialog a{color:#6b3f1c}
+dialog button{margin-top:20px;padding:10px 24px;background:#2b201a;color:#f6ecdb;border-radius:3px}
+
+@media(max-width:1180px){#bar{gap:10px 14px}#name{min-width:0;font-size:21px}#seasons{gap:0}#seasons button{width:40px}#more{gap:4px 12px;font-size:12.5px}}
+@media(max-aspect-ratio:1/1){
+  :root{--floor:24vh}
+  .open .shoji.l{transform:translate3d(calc(-95% + var(--sx,0px)),0,0)}
+  .open .shoji.r{transform:translate3d(calc(95% + var(--sx,0px)),0,0)}
+  #bar{flex-wrap:wrap;padding:0 24px calc(2vh + env(safe-area-inset-bottom));gap:4px 14px}
+  #seasons{margin:0 0 0 auto;gap:0}
+  #seasons button{width:42px}
+  #name{font-size:21px;min-width:0}
+  #more{width:100%;justify-content:space-between;font-size:14px}
+  #full{display:none}
+  #uta{right:30px;top:7vh}
+}
+@media(max-height:480px){#play{width:44px;height:44px}:root{--floor:26vh}#enter{bottom:19vh}}
+@media(prefers-reduced-motion:reduce){.shoji{transition-duration:.01s}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <img id="still" alt="">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <p id="uta" aria-live="off"></p>
+  <div class="shoji l"><div class="panel"><div class="washi"><div class="kumi"></div><p class="sumi" id="t2"></p></div><div class="koshi"></div></div></div>
+  <div class="shoji r"><div class="panel"><div class="washi"><div class="kumi"></div><h1 class="sumi" id="t1" aria-label="えんがわ"></h1></div><div class="koshi"></div></div></div>
+  <div class="lintel"></div>
+  <button id="enter" type="button">障子をあける</button>
+  <p id="msg" role="status"></p>
+  <div id="bar">
+    <button id="play" type="button" aria-label="歌をとめる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></button>
+    <h2 id="name"></h2>
+    <div id="seasons" role="group" aria-label="季節"></div>
+    <div id="more">
+      <button id="words" type="button" aria-pressed="true">歌詞をかくす</button>
+      <button id="loop" type="button">次の季節へ進む</button>
+      <button id="full" type="button">全画面</button>
+      <button id="about" type="button">歌と絵について</button>
+    </div>
+  </div>
+</main>
+
+<dialog id="info" aria-labelledby="ih">
+  <h2 id="ih" tabindex="-1" autofocus>えんがわ</h2>
+  <p>歌を聞いて、きれいな景色を見る、休みの場所です。マウスを動かすと、景色の見える角度が少し変わります。スマホは指で横になでてください（機種によっては、本体をかたむけても変わります）。</p>
+  <h3>歌</h3>
+  <ul>
+    <li>朧月夜（1914年）、紅葉（1911年）、故郷（1914年）：作詞 高野辰之、作曲 岡野貞一</li>
+    <li>浜辺の歌（1918年）：作詞 林古溪、作曲 成田為三</li>
+  </ul>
+  <p>どれも著作権の期間が終わった歌です。編曲と演奏は、このサイトで作りました。</p>
+  <p>歌声：VOICEVOX:九州そら、VOICEVOX:波音リツ、VOICEVOX:WhiteCUL、VOICEVOX:四国めたん</p>
+  <p>楽器の音：MuseScore_General（MIT License）、UprightPianoKW（CC0）</p>
+  <h3>景色</h3>
+  <p>AI（Gemini）で作った絵です。実在の場所の写真ではありません。</p>
+  <h3>文字</h3>
+  <p>Shippori Mincho（SIL Open Font License）</p>
+  <p style="margin-top:16px"><a href="/">とわなにかのトップへ</a></p>
+  <button type="button" id="close">とじる</button>
+</dialog>
+<script src="app.js?v=1"></script>
+</body>
+</html>
