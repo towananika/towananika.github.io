@@ -3,12 +3,9 @@
 import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
+import { rig } from './rig-src.js';
+export { cast } from './cast-src.js';
 
-const V3 = (a) => new T.Vector3(a[0], a[1], a[2]);
-const quat = (d0, h0, d, h) => { // はじめの向き(d0,h0) → いまの向き(d,h)
-  const b = (x, y) => { const X = x.clone().normalize(), Y = y.clone().addScaledVector(X, -y.dot(X)).normalize(); return new T.Matrix4().makeBasis(X, Y, new T.Vector3().crossVectors(X, Y)); };
-  return new T.Quaternion().setFromRotationMatrix(b(V3(d), V3(h)).multiply(b(V3(d0), V3(h0)).transpose()));
-};
 const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; };
 
 export async function load(canvas, url, onProgress) {
@@ -16,10 +13,8 @@ export async function load(canvas, url, onProgress) {
   const key = new T.DirectionalLight(0xfff0e0, 2.7); key.position.set(-1.2, 2.2, 1.6); scene.add(key, new T.AmbientLight(0xc8ccff, 0.75));
   const loader = new GLTFLoader(); loader.register((p) => new VRMLoaderPlugin(p));
   const vrm = (await loader.loadAsync(url, (e) => onProgress && onProgress(e.loaded / (e.total || 2.88e6)))).userData.vrm, hum = vrm.humanoid; scene.add(vrm.scene); vrm.scene.traverse((o) => { o.frustumCulled = false; }); VRMUtils.removeUnnecessaryVertices(vrm.scene);
-  const N = (n) => hum.getNormalizedBoneNode(n), RAW = (n) => hum.getRawBoneNode(n), wp = (o) => o.getWorldPosition(new T.Vector3()); vrm.scene.updateMatrixWorld(true);
-  const rest = {}; for (const n of ['hips', 'leftUpperLeg', 'leftLowerLeg', 'leftFoot', 'spine', 'chest', 'upperChest', 'neck', 'head', 'leftUpperArm']) rest[n] = wp(RAW(n));
+  const { RAW, wp, rest, pose } = rig(vrm);
   RAW('head').scale.setScalar(0.94); // 大人の頭身に
-  const legS = (rest.leftUpperLeg.y - rest.leftFoot.y) / 0.785, hip0 = N('hips').position.clone();
 
   // ---- 色：同じユニフォームに
   const meshes = []; vrm.scene.traverse((o) => { if (o.isMesh) meshes.push(o); }); const mats = (o) => [].concat(o.material), of = (re) => meshes.filter((o) => mats(o).some((m) => re.test(m.name)));
@@ -53,17 +48,6 @@ export async function load(canvas, url, onProgress) {
   const bib = [0, Math.PI].map((b) => { const R = []; for (let i = 0; i <= 5; i++) { const r = []; for (let j = 0; j <= 8; j++) r.push(pin(surf(T.MathUtils.lerp(0.72, 0.47, i / 5), b + T.MathUtils.lerp(-0.66, 0.66, j / 8), 0.005))); R.push(r); } return grid(R, bibTex); });
   const tailG = [0, 1].map(() => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(36), 3)); const uv = [], ix = []; for (let i = 0; i < 6; i++) { uv.push(0, i / 5, 1, i / 5); if (i) { const a = i * 2 - 2; ix.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); } } g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); const m = new T.Mesh(g, new T.MeshBasicMaterial({ map: sashTex, side: T.DoubleSide })); m.frustumCulled = false; scene.add(m); return g; });
 
-  // ---- 姿勢
-  const W = {}, setQ = (n, q, parent) => { W[n] = q; const node = N(n); if (node) node.quaternion.copy(parent ? W[parent].clone().invert().multiply(q) : q); }, X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1], neg = (v) => v.map((x) => -x), mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), sub = (a, b) => a.map((v, i) => v - b[i]), crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  function pose(J, o) {
-    setQ('hips', quat(Y, X, J.up, J.left)); setQ('spine', quat(Y, X, mixv(J.up, J.cu, 0.4), mixv(J.left, J.cl, 0.35)), 'hips'); setQ('chest', quat(Y, X, mixv(J.up, J.cu, 0.8), mixv(J.left, J.cl, 0.7)), 'spine'); setQ('upperChest', quat(Y, X, J.cu, J.cl), 'chest'); const hl = crs(J.hu, J.hf); setQ('neck', quat(Y, X, mixv(J.cu, J.hu, 0.5), mixv(J.cl, hl, 0.5)), 'upperChest'); setQ('head', quat(Y, X, J.hu, hl), 'neck');
-    for (const [s, S, k] of [['left', 'L', 1], ['right', 'R', -1]]) {
-      const th = sub(J['kn' + S], J['hi' + S]), sh = sub(J['an' + S], J['kn' + S]), lat = J.left, d0 = neg(Y); setQ(s + 'UpperLeg', quat(d0, X, th, lat), 'hips'); setQ(s + 'LowerLeg', quat(d0, X, sh, lat), s + 'UpperLeg'); setQ(s + 'Foot', quat(Z, Y, J['fw' + S], neg(J['so' + S])), s + 'LowerLeg'); setQ(s + 'Toes', quat(Z, Y, J['tw' + S], mixv(neg(J['so' + S]), Y, 0.2)), s + 'Foot');
-      const ad = sub(J['el' + S], J['sh' + S]), fd = J['fd' + S], a0 = [k, 0, 0], h0 = [0, -k, 0]; let hin = crs(ad, fd); if (Math.hypot(...hin) < 0.04) hin = crs(ad, J.cf); const lift = Math.max(0, ad[1] / 0.25 + 0.2) * 0.45, fwd = sub(J['sh' + S], J.che), g = fwd[0] * J.cf[0] + fwd[1] * J.cf[1] + fwd[2] * J.cf[2]; const cld = mixv(mixv(J.cl.map((v) => v * k), J.cu, lift - 0.06), J.cf, g * 3.2); setQ(s + 'Shoulder', quat(a0, Z, cld, J.cf), 'upperChest'); setQ(s + 'UpperArm', quat(a0, h0, ad, hin), s + 'Shoulder'); setQ(s + 'LowerArm', quat(a0, h0, fd, hin), s + 'UpperArm'); setQ(s + 'Hand', W[s + 'LowerArm'].clone(), s + 'LowerArm');
-      const c = o.open ? 0.12 : 1; for (const f of ['Index', 'Middle', 'Ring', 'Little']) for (const [p, r] of [['Proximal', 1.15], ['Intermediate', 1.35], ['Distal', 0.8]]) { const n = N(s + f + p); if (n) n.rotation.set(0, 0, -k * r * c); } const tm = N(s + 'ThumbMetacarpal'), tp = N(s + 'ThumbProximal'), td = N(s + 'ThumbDistal'); if (tm) tm.rotation.set(0, k * 0.35 * c, -k * 0.25 * c); if (tp) tp.rotation.set(0, k * 0.55 * c, 0); if (td) td.rotation.set(0, k * 0.6 * c, 0);
-    }
-    const hy = ((J.hiL[1] + J.hiR[1]) / 2 - 0.07) * legS + rest.leftFoot.y; N('hips').position.set(hip0.x + J.pel[0] * legS, hip0.y + hy - rest.leftUpperLeg.y, hip0.z + J.pel[2] * legS);
-  }
   const springs = [...(vrm.springBoneManager ? vrm.springBoneManager.joints : [])].map((j) => ({ hair: /hair/i.test(j.bone.name), s: j.settings, g: j.settings.gravityPower, d: j.settings.gravityDir.clone(), st: j.settings.stiffness, dr: j.settings.dragForce }));
   let sized = '';
   return {

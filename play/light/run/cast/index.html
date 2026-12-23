@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="光の駅伝の6人。見た目の理由を悩みから作り、1人に1つの目印と、その子だけの影を持たせた3Dの案。">
+<meta name="theme-color" content="#0d1026">
+<title>6人と、6つの影 | 光の駅伝 | あそび場</title>
+<!-- 2026-12-23 ひびき「キャラを魅力的にいろいろつくってみ」「ビジュアルだけだと量産型になるから、ユニークになったほうがいいよね」。
+     絵は ../chara/vrm.js の cast()（だれがどんな見た目か：../chara/who-src.js）。体のモデルは ../chara/sample.vrm を6人で使い回す。 -->
+<style>
+:root{--bg:#0d1026;--ink:#f6f4ff;--sub:#b4badb;--tile:#1c2247;--c:#f4512f;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.7 var(--f)}
+main{max-width:1080px;margin:0 auto;padding:12px 16px 48px}
+a{color:var(--sub)}
+nav{font-size:13px;display:flex;gap:4px 16px;flex-wrap:wrap}
+h1{font-size:26px;line-height:1.35;margin:10px 0 2px}
+.lede{margin:0 0 12px;color:var(--sub);font-size:14px}
+.top{display:grid;gap:14px}
+.stage{position:relative;border-radius:18px;overflow:hidden;background:#20254e;height:min(56vh,560px);min-height:360px}
+.stage canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:var(--sub);font-size:14px;text-align:center;padding:20px}
+.view{display:flex;gap:6px;margin-top:8px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
+.view button{flex:1;background:var(--tile);border-radius:12px;padding:8px 2px;font-size:13.5px;min-height:42px;border:2px solid transparent}
+.view button[aria-pressed=true]{border-color:var(--c)}
+.who{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}
+.who button{background:var(--tile);border-radius:14px;padding:0 0 5px;overflow:hidden;font-size:13px;border:2px solid transparent}
+.who button[aria-pressed=true]{border-color:var(--c)}
+.who canvas{width:100%;aspect-ratio:1;display:block}
+.say{font-size:22px;font-weight:700;line-height:1.5;margin:0 0 12px}
+.say small{display:block;font-size:14px;font-weight:700;color:var(--c)}
+dl{margin:0;display:grid;gap:10px}
+dt{font-size:13px;color:var(--sub)}
+dd{margin:0}
+h2{font-size:18px;margin:30px 0 8px}
+.line{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.line button{background:none;padding:0;border-radius:14px;overflow:hidden;position:relative}
+.line canvas{width:100%;aspect-ratio:3/5;display:block}
+.line canvas{border-radius:14px}.line span{display:block;font-size:13px;padding:3px 0 6px}
+.note{color:var(--sub);font-size:13px;margin:22px 0 0}
+@media(min-width:820px){.top{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center;gap:28px}.stage{height:600px}.line{grid-template-columns:repeat(6,1fr)}.who{max-width:none}.say{font-size:28px}}
+</style>
+</head>
+<body><main>
+<nav><a href="../">← 光の駅伝</a><a href="../chara/">絵くらべ</a></nav>
+<h1>6人と、6つの影</h1>
+<p class="lede">見た目の理由は、悩みから。目印は1人に1つ、影の形はその子だけ。</p>
+<div class="top">
+  <div>
+    <div class="stage" id="st"><canvas id="cv" aria-label="えらんだ子と、その子の影。左右になぞると回る"></canvas><div class="load" id="ld" role="status">3Dの体を読みこみ中 0%</div>
+</div>
+      <div class="view" id="vw"><button data-v="stand" aria-pressed="true">立つ</button><button data-v="run" aria-pressed="false">走る</button><button data-v="face" aria-pressed="false">顔</button><button data-v="mark" aria-pressed="false">目印</button></div>
+    <div class="who" id="wh"></div>
+  </div>
+  <div id="tx" aria-live="polite"></div>
+</div>
+<h2>ならぶと</h2>
+<div class="line" id="ln"></div>
+<p class="note">6人とも大学生の成人。名前と見た目は案で、変えられます。はじめに走るのは、リナ・ユナ・ココの3人。<br>体のもと：pixiv の見本モデル VRM1_Constraint_Twist_Sample（© 2022 pixiv Inc.）。髪・目・服・小物・影はこのページのコードで作っています。</p>
+</main>
+<script src="../run.js"></script><script src="../fig.js"></script><script src="../fig2.js"></script>
+<script type="module">
+const $ = (i) => document.getElementById(i), R = window.LightRun, F = window.LightFig2, IDS = ['rina', 'yuna', 'coco', 'haru', 'mio', 'sora'], CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL = { rina: '#ff6a44', yuna: '#d65c86', coco: '#58d0ac', haru: '#ea5a5e', mio: '#a3b36a', sora: '#8fbcea' }, MARK = { rina: [0.08, 1.27, 0.42, 0.1], yuna: [0, 1.5, 0.5, 2.75], coco: [0, 1.56, 0.5, 0.35], haru: [0, 0.1, 0.62, 0.35], mio: [0, 1.13, 0.62, 0.3], sora: [0, 1.1, 0.72, 0.15] };
+const cv = $('cv'), cx = cv.getContext('2d'), tmp = document.createElement('canvas'), tx = tmp.getContext('2d'); let K = null, id = 'rina', view = 'stand', ang = 0.32, spin = 0, t = 0, held = false, last = 0, cam = null, onScreen = true, slow = 0, cap = 2;
+const { clamp } = R; let cur = null;
+function pose(ch, t, dt, run, key) { // 本人（a）と影（b）の姿勢
+  const w = ch.w, sh = key === 'b' ? w.shade : null, ph = t / 0.62 - (sh && ch.id === 'rina' ? 0.16 : 0); let q, lo = null, yaw = 0; const br = Math.sin(t * 1.7) * 0.012, face = Object.assign({ eye: Math.sin(t * 0.83 + 1) > 0.985 || Math.sin(t * 0.83 + 1.06) > 0.992 ? 0 : 1 }, run ? { smile: ch.id === 'coco' ? 0.6 : 0.2, mouth: 0.3 + 0.2 * Math.sin(t * 5) } : w.stand.face);
+  if (run) { q = R.gait(ph, 0, 1); lo = F.runLow(R.gait, ph, 0, 1); if (sh && ch.id === 'rina') { q.aR = sh.q.aR; q.fR = sh.q.fR; } if (sh && ch.id === 'yuna') q.hd = [0, 0.85, 0.4]; if (sh && ch.id === 'haru') q.hd = [0, 1, 0.02]; }
+  else { q = Object.assign({}, R.POSE.wait, (sh || (view === 'mark' && ch === cur && w.look ? { q: w.look } : w.stand)).q); q.ch = [q.ch[0], q.ch[1], q.ch[2] + br]; q.hd = [q.hd[0] + Math.sin(t * 0.6) * 0.03, q.hd[1], q.hd[2] - br]; if (!sh && ch.id === 'coco') q.fR = [q.fR[0] + Math.sin(t * 6) * 0.28, q.fR[1], q.fR[2]]; yaw = sh && sh.yaw || 0; }
+  const J = F.joints({ q, yaw, lo, bank: q.roll || 0 }, [0, 0, 0]); ch.set(J, { dt, t, run: run ? 1 : 0, key, open: !run && w.stand.open, gaze: run ? 0 : (w.stand.gaze || 0) + Math.sin(t * 0.4) * 0.15, face });
+}
+function room(c, W, H, fl, col) { const g = c.createLinearGradient(0, 0, 0, fl); g.addColorStop(0, '#1b2050'); g.addColorStop(1, '#4d4a86'); c.fillStyle = g; c.fillRect(0, 0, W, fl); const r = c.createRadialGradient(W * 0.5, fl * 0.6, 0, W * 0.5, fl * 0.6, Math.max(W, H) * 0.62); r.addColorStop(0, col + '66'); r.addColorStop(1, col + '00'); c.fillStyle = r; c.fillRect(0, 0, W, fl); const f = c.createLinearGradient(0, fl, 0, H); f.addColorStop(0, '#2a2c5e'); f.addColorStop(1, '#171a3e'); c.fillStyle = f; c.fillRect(0, fl, W, H - fl); c.fillStyle = '#ffffff18'; c.fillRect(0, fl, W, 1.5); }
+// 1枚描く。c＝描く先、W×H、cm＝カメラ
+function paint(c, W, H, ch, cm, run, t, dt, dpr, sh) {
+  const wP = Math.round(W * dpr), hP = Math.round(H * dpr), dx = Math.sin(cm.a) * cm.d, dz = Math.cos(cm.a) * cm.d, o = { w: W, h: H, dpr, fov: cm.fov, C: [cm.x + dx, cm.y + cm.up, dz], T: [cm.x, cm.y, 0] }, ppm = H / (2 * cm.d * Math.tan(cm.fov * Math.PI / 360)), foot = H / 2 + cm.y * ppm, fl = Math.min(H + 2, foot - 0.13 * ppm);
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; room(c, W, H, Math.max(0, fl), COL[ch.id]);
+  if (sh) { const s = ch.w.shade; pose(ch, t, dt, run, 'b'); const im = K.render(ch, Object.assign({ shadow: 1 }, o)), hd = ch.headAt(); if (tmp.width !== wP || tmp.height !== hP) { tmp.width = wP; tmp.height = hP; } tx.setTransform(1, 0, 0, 1, 0, 0); tx.globalCompositeOperation = 'source-over'; tx.clearRect(0, 0, wP, hP);
+    if (s.hollow) { const e = Math.max(2, 0.011 * ppm * dpr); for (let i = 0; i < 12; i++) tx.drawImage(im, Math.cos(i / 12 * 6.283) * e, Math.sin(i / 12 * 6.283) * e); tx.globalCompositeOperation = 'destination-out'; tx.drawImage(im, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#0a0c26'; tx.fillRect(0, 0, wP, hP); tx.globalCompositeOperation = 'destination-over'; tx.globalAlpha = 0.5; tx.drawImage(im, 0, 0); tx.globalAlpha = 1; }
+    else { tx.drawImage(im, 0, 0); tx.globalCompositeOperation = 'source-in'; tx.fillStyle = '#0a0c26'; tx.fillRect(0, 0, wP, hP); if (s.cut) { const k = 0.17 * ppm * dpr; tx.globalCompositeOperation = 'destination-out'; tx.fillRect(hd[0] * wP - k * 0.8, hd[1] * hP - k * 1.05, k * 1.6, k * 1.78); } }
+    const put = (sx, k, a, up) => { c.globalAlpha = a; const X = W / 2 - cm.x * ppm; c.drawImage(tmp, X - X * k + sx * ppm, foot - foot * k - (up || 0) * ppm, W * k, H * k); }, far = clamp(W / ppm, 0.7, 2.2) * 0.24, base = s.hollow ? 0.9 : 0.62;
+    if (s.away) { const u = CALM ? 0.4 : (t * 0.11) % 1, f = Math.sin(Math.min(1, u * 1.15) * Math.PI); put(far * 0.55, 0.98, base, 0.13); put(far * 1.1 + u * 0.4, 0.95 - u * 0.1, base * 0.75 * f, 0.15); put(far * 1.65 + u * 0.46, 0.93 - u * 0.1, base * 0.75 * f, 0.15); } else put(far * (ch.id === 'haru' ? 0.9 : 1) - (run && ch.id === 'rina' ? -0.06 : 0), s.s, base, 0.13); c.globalAlpha = 1; }
+  c.globalAlpha = 0.4; c.fillStyle = '#080a20'; c.beginPath(); c.ellipse(W / 2 - cm.x * ppm, foot, 0.25 * ppm, 0.055 * ppm, 0, 0, 7); c.fill(); c.globalAlpha = 1;
+  pose(ch, t, dt, run, 'a'); c.drawImage(K.render(ch, o), 0, 0, W, H);
+}
+const camFor = (ch, W, H) => { const h = ch.w.h, wide = clamp(W / H, 0.5, 1.4); if (view === 'face') return { x: 0, y: 1.43 * h, up: 0, d: 2.4, fov: wide < 0.75 ? 13.5 : 12.5, a: ang }; if (view === 'mark') { const m = MARK[ch.id]; return { x: m[0], y: m[1] * h, up: 0.04, d: 2.6, fov: m[2] * 22, a: m[3] + spin }; } return { x: 0.17, y: 0.93, up: 0.14, d: 6, fov: 21.2, a: ang }; };
+let ch = null, W = 0, H = 0, dpr = 1; const fit = () => { const r = $('st').getBoundingClientRect(); W = Math.round(r.width); H = Math.round(r.height); dpr = Math.min(cap, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); };
+function frame(dt) { if (!ch) return; t += dt; const g = camFor(ch, W, H); if (!cam || dt === 0) cam = g; else { const e = 1 - Math.pow(0.0006, dt); for (const k in g) cam[k] += (g[k] - cam[k]) * e; } paint(cx, W, H, ch, cam, view === 'run', t, dt, dpr, view === 'stand' || view === 'run'); }
+function loop(n) { const dt = clamp((n - last) / 1000, 0, 0.05); if (!held && onScreen && !document.hidden) { if (n - last > 34 && last) { if (++slow > 40 && cap > 0.9) { cap *= 0.8; slow = 0; fit(); } } else slow = Math.max(0, slow - 1); frame(Math.max(dt, 0.001)); } last = n; requestAnimationFrame(loop); }
+function text() { const w = ch.w; document.documentElement.style.setProperty('--c', COL[id]); $('tx').innerHTML = `<p class="say"><small>${w.name}</small>「${w.say}」</p><dl><div><dt>悩み</dt><dd>${w.worry}</dd></div><div><dt>目印</dt><dd>${w.mark}</dd></div><div><dt>影</dt><dd>${w.shadow}</dd></div></dl>`; }
+async function pick(i) { id = i; ch = cur = await K.get(i); cam = null; text(); for (const b of document.querySelectorAll('#wh button')) b.setAttribute('aria-pressed', b.dataset.i === i); }
+$('vw').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; view = b.dataset.v; spin = 0; for (const x of $('vw').children) x.setAttribute('aria-pressed', x === b); });
+let dr = null; cv.addEventListener('pointerdown', (e) => { dr = [e.clientX, e.pointerId]; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', (e) => { if (dr && dr[1] === e.pointerId) { const d = (e.clientX - dr[0]) * 0.011; dr[0] = e.clientX; if (view === 'mark') spin -= d; else ang -= d; } }); for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, () => { dr = null; });
+new ResizeObserver(fit).observe($('st')); new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; }).observe($('st'));
+try {
+  const m = await import('../chara/vrm.js'); K = await m.cast('../chara/sample.vrm', (k) => { $('ld').textContent = `3Dの体を読みこみ中 ${Math.round(k * 100)}%`; }); fit(); await pick('rina'); frame(0); $('ld').hidden = true; $('ld').style.display = 'none'; requestAnimationFrame(loop);
+  for (const i of IDS) { const c = await K.get(i), b = document.createElement('button'), k = document.createElement('canvas'); b.dataset.i = i; b.setAttribute('aria-pressed', i === id); k.width = k.height = 160; b.append(k, c.w.name); $('wh').append(b); b.onclick = () => pick(i); const was = t; paint(k.getContext('2d'), 80, 80, c, { x: 0, y: 1.455 * c.w.h, up: 0, d: 2.4, fov: 9.6, a: 0.28 }, false, 0.4, 0, 2, false);
+    const L = document.createElement('button'), q = document.createElement('canvas'), n = document.createElement('span'); q.width = 420; q.height = 700; n.textContent = c.w.name; L.append(q, n); L.setAttribute('aria-label', c.w.name + 'を大きく見る'); L.onclick = () => { pick(i); $('st').scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'center' }); }; $('ln').append(L); paint(q.getContext('2d'), 210, 350, c, { x: 0.17, y: 0.93, up: 0.1, d: 6, fov: 21.2, a: 0.2 }, false, 0.4, 0, 2, true); await new Promise((r) => setTimeout(r, 30)); }
+  window.__cast = { hold(v) { held = v; }, frame, pick, set(v, a) { view = v; if (a != null) ang = a; cam = null; }, get dpr() { return dpr; }, K, done: 1 };
+} catch (e) { console.error(e); $('ld').style.display = ''; $('ld').textContent = 'この端末では3Dを表示できませんでした。ほかのブラウザで開いてみてください。'; }
+</script>
+</body>
+</html>

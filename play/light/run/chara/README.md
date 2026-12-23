@@ -1,9 +1,15 @@
-# リナの絵くらべ（chara/）
+# 3Dのキャラ（chara/）
 
-同じ走り（`fig2.js` の `gait` と `joints`）を、3つの絵で見せるページ。
+`index.html` は、同じ走り（`run.js` の `gait` と `fig2.js` の `joints`）を3つの絵で見せる「リナの絵くらべ」。6人の案は `../cast/`。
 
 - 左：`../fig.js`（今の絵）／中：`../fig2.js`（描き直した2D）／右：`vrm.js` と `sample.vrm`（3Dの見本）
 - `vrm-src.js` を直したら、まとめ直す：`npm i three @pixiv/three-vrm esbuild` → `npx esbuild vrm-src.js --bundle --minify --format=esm --legal-comments=eof --outfile=vrm.js`
+
+## 6人（`../cast/`）
+同じ体（`sample.vrm`）を6回使い回し、ちがう所は計算で作る。だから、人がふえても読む量はほとんどふえない。
+- `who-src.js`：だれがどんな見た目か（髪のふさ・目の色・顔・服・目印・立ち姿 `stand`・影 `shade`）。**ふつうはここだけ直す。**
+- `cast-src.js`：体から作り分けるしくみ／`hair-src.js`：髪のふさと、ゆれ／`rig-src.js`：走りの関節どおりに体を曲げる
+- 決まり：目印は1人に1つ、悩みから。影の形はその子だけ。6人とも成人。体の強調・透け・張りつきなし。
 
 ## 使っているもの
 - `sample.vrm`：pixiv の見本モデル「VRM1_Constraint_Twist_Sample」v1.0.1（© 2022 pixiv Inc.）。ファイルの中の利用条件は、再配布OK・改変と改変したものの配布OK・法人の商用OK・クレジット不要・反社会的な利用や憎悪表現は禁止（[VRM Public License 1.0](https://vrm.dev/licenses/1.0/)）。もとは [three-vrm の見本](https://github.com/pixiv/three-vrm/tree/dev/packages/three-vrm/examples/models)。
@@ -13,8 +19,9 @@
 ## AIL
 ```
 ail@0.4 doc:play/light/run/chara asof:2026-12-23
-claim: 3案 = fig.js(今) | fig2.js(2D描き直し) | VRM見本; 採用は本人が決める | src: user 2026-12-23 「バーチューバ…あれくらいに」 | conf: high
+claim: 絵 = 3D(VRM)に決定 | src: user 2026-12-23 カード「VTuberと同じ形式の3D」 | conf: high
+claim: 6人 = sample.vrm 1つ + 計算の髪/目/服/影; 直すのは who-src.js | src: このフォルダ | conf: high
 claim: sample.vrm license = 再配布・改変・商用OK, クレジット不要 | src: ファイル内 meta (VRMC_vrm) | conf: high
-num: sample.vrm = 2.9MB; vrm.js = 780KB(圧縮 約200KB) | src: 実測 | conf: high
+num: sample.vrm = 2.9MB; vrm.js = 約990KB(圧縮 約230KB) | src: 実測 | conf: high
 claim: 本物のスマホでの重さは未確認 | conf: high
 ```
