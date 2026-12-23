@@ -1809,9 +1809,6 @@ details.ktree[open] > summary::after { transform: rotate(90deg); }
 .odx > summary { cursor: pointer; font-weight: 700; padding: 10px 0; color: var(--sea); }
 .reg.disc .dsel { margin: 18px 0 0; }
 /* 科目のページ：単位／単位外（2026-12-06） */
-.course .crtg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:4px 0 8px}
-.course .crtg button{border:0;background:transparent;padding:6px 14px;font:inherit;font-size:.9em;color:inherit;cursor:pointer}
-.course .crtg button.on{background:var(--sea);color:var(--card);font-weight:700}
 .course .crmsg{color:var(--ng)}
 .reg.disc .dsel2:not([hidden]){margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
 /* 学期の週＝ブロック（2026-12-06 ひびき「学期によってグラフをブロックに」）：合格した講で左から緑に、今週までにやる分はうすい黄、今週は枠、最後（期末）は少し離す */
@@ -2982,3 +2979,42 @@ button.testb.final:not(:disabled):not(.done):hover { filter: brightness(1.08); }
 .psg-text .bdtry p { margin: 0; }
 .psg-text .bdtry > p > b { display: block; font-size: .82em; color: var(--sea); }
 .psg-text .bdtry summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--sea); font-weight: 700; font-size: .92em; }
+/* 科目のページ：1ページにまとめた形（2026-12-23）。.cl＝線で区切った1行ずつの一覧、.cl-r＝1行（しるし・題・右の一言） */
+.course .where { margin-bottom: 0; }
+.course .cmeta { font-size: 14px; font-weight: 600; color: var(--muted); }
+.course h1.syt { font-size: 27px; line-height: 1.3; margin: 8px 0 12px; }
+.course h2.group { font-size: 17px; margin: 24px 0 8px; }
+.course h2.group::first-letter { text-transform: uppercase; }
+.cseg { display: flex; flex: 1; gap: 3px; }
+.cseg.many { gap: 1px; }
+.cseg i { flex: 1; min-width: 0; height: 8px; border-radius: 3px; background: var(--sea-soft); }
+.cseg i.on { background: var(--ok); }
+.cl { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--card); overflow: hidden; }
+.cl.one { margin-top: 10px; }
+.cl > li { margin: 0; }
+.cl > li + li { border-top: 1px solid var(--line); }
+.cl-r { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; margin: 0; padding: 8px 14px; border: 0; border-radius: 0; background: none; box-shadow: none; font: inherit; font-size: 15px; font-weight: 400; line-height: 1.4; color: var(--ink); text-align: left; cursor: pointer; }
+.cl-r:hover:not(:disabled) { background: var(--sea-soft); }
+.cl-r:focus-visible { outline: 2px solid var(--sea); outline-offset: -2px; }
+.cl-r:disabled { cursor: default; opacity: 1; color: var(--muted); }
+.cl-r .n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--fill); color: var(--muted); }
+.cl-r .x { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cl-r .x small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+.cl-r .v { flex: none; font-size: 13px; font-weight: 700; color: var(--sea); white-space: nowrap; }
+.cl-r .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.cl-r .incl { display: block; margin-top: 4px; font-size: 12.5px; color: var(--sea); text-decoration: underline; }
+.cl-r.ok .x { color: var(--muted); }
+.cl-r.ok .n { background: var(--ok); color: var(--card); }
+.cl-r.nx { background: var(--sea-soft); font-weight: 700; }
+.cl-r.nx .n, .cl-r.fin.can .n { background: var(--sea); color: var(--card); }
+.cl-r.fin.can { font-weight: 700; }
+.cl-r.sure .rt { color: var(--lamp); font-weight: 700; }
+.cgd > summary { list-style: none; }
+.cgd > summary::-webkit-details-marker { display: none; }
+.cgd > summary .v { font-size: 16px; transition: transform .15s; }
+.cgd[open] > summary .v { transform: rotate(90deg); }
+.cgd .cgoals { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.cgd .cgnote { margin: 0; padding: 8px 14px 12px; border-top: 1px solid var(--line); }
+.course .crmsg { margin-top: 8px; }
+.course .go.big { height: auto; padding: 10px 16px; line-height: 1.45; }
+.course > .inote.kpre { margin-top: 14px; }

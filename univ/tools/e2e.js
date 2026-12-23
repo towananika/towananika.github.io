@@ -153,6 +153,9 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       await p.evaluate(() => { localStorage.clear(); const T = window.__T; T.S.lang = 'la'; T.quickStart(T.PACKS.la); const r = T.regOf(T.PACKS.la), cur = r.terms[r.term]; if (!cur.includes('las101')) cur[0] = 'las101'; localStorage.setItem('towana-lang-v1', JSON.stringify(T.S)); });
       const st = () => p.evaluate(() => { let sj; Object.values(window.LANG_PACKS).forEach(pk => (pk.levels || []).forEach(l => l.subjects.forEach(x => { if (x.id === 'las101' && x.units) sj = x; }))); return (sj.ed || '-') + ' ' + sj.units[0].qs.length + '問'; });
       await p.goto(B + 'univ/learn/#course/las101'); await ready(p); await p.waitForSelector('#edPre'); const a = await st();
+      // 科目のページの形（2026-12-23）：講の一覧が、学習目標と「新しい版で学ぶ」より上にある
+      const ord = await p.evaluate(() => { const y = q => { const e = document.querySelector('section.course ' + q); return e ? e.getBoundingClientRect().top : NaN; }; return y('.lecs') < y('.cgd') && y('.cgd') < y('#edPre'); });
+      ok(ord, '科目のページ：講 → 学習目標 → 新しい版 の順');
       await p.click('#edPre'); await p.waitForLoadState('load'); await ready(p); await p.waitForSelector('#edBack'); const b2 = await st();
       await p.click('#edBack'); await p.waitForLoadState('load'); await ready(p); await p.waitForSelector('#edPre'); const c = await st();
       await p.evaluate(() => { const S = JSON.parse(localStorage.getItem('towana-lang-v1')), r = S.reg.la; r.pre = { las101: r.eds.las101 }; r.eds.las101 = '2027-04'; localStorage.setItem('towana-lang-v1', JSON.stringify(S)); localStorage.removeItem('towana-pre'); sessionStorage.clear(); });
