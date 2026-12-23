@@ -4,22 +4,22 @@
 //
 // 置き場所：ハブの /posts（KV）。プロジェクトごと・月ごとの文書 likes-YYYY-MM（投稿管理と同じ口。公開リポジトリには置かない）。
 //   { sns:'likes', month:'2026-12', title, days:[{ date:'2026-12-11', rounds:[{ id, ch:'X'|'IG', slot:'13:00', strategy, by, at,
-//       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, rs?:['notif',…], tf?, tg?, age?, res?:{ fb, lb, at, by } }] }] }] }
+//       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, rs?:['notif',…], tf?, tg?, age?, bot?, w7?:{ at, by, react? }, res?:{ fb, lb, at, by, early? } }] }] }] }
 //   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { FOLLOW_DAYS, cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=9';
-import { makeJudge, numsOf, oddsWord } from './judge.js?v=12';
+import { UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=10';
+import { makeJudge, numsOf, oddsWord } from './judge.js?v=13';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
 export const PROJ = { hiyoko: 'HIYOKO', nacha: 'NACHA', reel: 'REEL', yuyu: 'Yuyu Kannondo', ret: 'RET' };
 export const CHECK_DAYS = 7;  // いいねだけの相手
-export { FOLLOW_DAYS };  // フォローした相手（act follow/both）は14日
-export const daysOf = (act) => (act === 'follow' || act === 'both' ? FOLLOW_DAYS : CHECK_DAYS);
+export { UNF_DAYS, FOLLOW_DAYS };  // フォローした相手（act follow/both）は7日で解除の判断、14日で答え合わせ
+const isFolAct = (act) => act === 'follow' || act === 'both';
 const ACTS = ['like', 'follow', 'both'];
 export const kstDay = (ms = Date.now()) => new Date(ms + 9 * 36e5).toISOString().slice(0, 10);
-// 答え合わせの日が来たか
-export const isDue = (date, act) => date <= kstDay(Date.now() - daysOf(act) * 864e5);
+// 確認の日が来て、まだ見ていないか（フォローした相手は7日と14日の2回）
+export const isDue = (date, it) => (isFolAct(it.act) ? needCheck(it, kstDay(), date) : !it.res && date <= kstDay(Date.now() - CHECK_DAYS * 864e5));
 export const prevMonth = (ym) => { const [y, m] = ym.split('-').map(Number); return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`; };
 const keyOf = (a) => String(a || '').trim().replace(/^@/, '').toLowerCase();
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -52,7 +52,9 @@ const dayOf = (doc, date, make) => {
   if (d) d.rounds = d.rounds || [];
   return d;
 };
-const cleanRes = (r, by) => ({ fb: !!r.fb, lb: !!r.lb, at: r.at || new Date().toISOString(), by: by || r.by || 'ai', ...(r.note ? { note: String(r.note).slice(0, 200) } : {}) });
+const cleanRes = (r, by) => ({ fb: !!r.fb, lb: !!r.lb, at: r.at || new Date().toISOString(), by: by || r.by || 'ai', ...(r.early ? { early: String(r.early).slice(0, 10) } : {}), ...(r.note ? { note: String(r.note).slice(0, 200) } : {}) });
+// 7日の確認で返していなかった記録（react＝反応はあった）。14日の答え合わせで res が入る
+const cleanW7 = (w, by) => ({ at: w.at || new Date().toISOString(), by: by || w.by || 'ai', ...(w.react ? { react: true } : {}) });
 // いいね・フォローした時刻（2026-12-17 remitech「いいねまたはフォローした時間を作業別に記録しておこう」）。lt＝いいね、ft＝フォロー。ISO で持つ。'13:05' なら date の韓国時間
 const isoAt = (v, date) => {
   if (!v) return null;
@@ -71,6 +73,8 @@ const cleanItem = (it, date) => {
   if (pred !== null && !Number.isNaN(pred)) o.pred = pred;
   Object.assign(o, cleanJudge(it));
   for (const k of ['lt', 'ft']) { const v = isoAt(it[k], date || it._date); if (v) o[k] = v; }
+  if (it.bot) o.bot = true;   // BOTかも（7日後に返していなければ優先して解除）
+  if (it.w7) o.w7 = cleanW7(it.w7);
   if (it.res) o.res = cleanRes(it.res, it.res.by);
   return o;
 };
@@ -103,11 +107,30 @@ export async function results(p, date, map, by) {
   if (!day) throw new Error('no records on ' + date);
   const want = {}; for (const [a, v] of Object.entries(map || {})) want[keyOf(a)] = v;
   const hit = new Set();
-  for (const r of day.rounds) for (const it of r.items || []) { const v = want[keyOf(it.acct)]; if (v === undefined) continue; hit.add(keyOf(it.acct)); if (v === null) delete it.res; else it.res = cleanRes(v, by); }
+  for (const r of day.rounds) for (const it of r.items || []) { const v = want[keyOf(it.acct)]; if (v === undefined) continue; hit.add(keyOf(it.acct)); if (v === null) { delete it.res; delete it.w7; } else it.res = cleanRes(v, by); }
   if (!hit.size) throw new Error('not found: ' + Object.keys(want).join(', '));
   await put(p, doc);
   redrawVisible();
   return { ok: true, updated: hit.size, missing: Object.keys(want).filter((k) => !hit.has(k)) };
+}
+// フォローした相手の確認を入れる：map = { '@a': true（返した）|'react'（反応だけ）|false（どちらもない）|null（取り消し） }。7日の確認か14日の答えかは日付で決まる
+export async function folResults(p, date, map, by, extra = {}) {
+  const doc = await get(p, date.slice(0, 7)), day = dayOf(doc, date, false);
+  if (!day) throw new Error('no records on ' + date);
+  const want = {}; for (const [a, v] of Object.entries(map || {})) want[keyOf(a)] = v;
+  let n = 0;
+  for (const r of day.rounds) for (const it of r.items || []) {
+    const v = want[keyOf(it.acct)]; if (v === undefined || !isFolAct(it.act)) continue;
+    if (v === null) { delete it.res; delete it.w7; n++; continue; }
+    const d = dayResult(it, v, kstDay(), date);
+    if (!d) throw new Error(tr(`「返さない」は、フォローした日から${UNF_DAYS}日たってから`, `"맞팔 없음"은 팔로우한 날부터 ${UNF_DAYS}일이 지난 뒤에`));
+    if (d.res) it.res = cleanRes({ ...d.res, ...extra }, by); else { delete it.res; it.w7 = cleanW7({ ...d.w7, at: extra.at }, by); }
+    n++;
+  }
+  if (!n) throw new Error('not found: ' + Object.keys(want).join(', '));
+  await put(p, doc);
+  redrawVisible();
+  return { ok: true, updated: n };
 }
 const result = (p, date, acct, res, by) => results(p, date, { [acct]: res }, by);
 
@@ -177,12 +200,12 @@ export async function deleteRound(p, date, roundId) {
   return { ok: true };
 }
 
-window.likeLog = { add, result, results, get, updateItem, deleteItem, updateRound, deleteRound, CHECK_DAYS, FOLLOW_DAYS };
+window.likeLog = { add, result, results, get, updateItem, deleteItem, updateRound, deleteRound, folResults, CHECK_DAYS, UNF_DAYS, FOLLOW_DAYS };
 
 // ---- 計算 ----
 export function calcStats(items) {
-  const liked = items.filter((x) => x.act !== 'follow'), lc = liked.filter((x) => x.res);
-  const chk = items.filter((x) => x.res), eff = chk.filter((x) => x.res.fb || x.res.lb);
+  const liked = items.filter((x) => x.act !== 'follow'), lc = liked.filter((x) => settled(x));
+  const chk = items.filter((x) => settled(x)), eff = chk.filter((x) => x.res.fb || x.res.lb);
   const pr = chk.filter((x) => typeof x.pred === 'number'), hit = pr.filter((x) => (x.pred >= 50) === !!x.res.fb);
   const allPr = items.filter((x) => typeof x.pred === 'number');
   return {
@@ -317,7 +340,7 @@ function renderAnalysis(el, docs) {
     return;
   }
   const s = calcStats(items), lonly = calcStats(items.filter((x) => x.act === 'like')), lboth = calcStats(items.filter((x) => x.act === 'both'));
-  const waitN = items.filter((x) => !x.res && isDue(x.date, x.act)).length, notYet = items.filter((x) => !x.res && !isDue(x.date, x.act)).length;
+  const waitN = items.filter((x) => isDue(x.date, x)).length, notYet = items.filter((x) => !x.res && !isDue(x.date, x)).length;
   const hero = `<div class="card hero"><div class="big"><span class="lbl">${tr('フォロー返し率', '맞팔로우율')}</span><span class="num">${s.lchk ? pct(s.lfb, s.lchk) + '%' : '—'}</span><span class="sub2">${s.lchk ? tr(`いいねした相手 ${s.lchk}人のうち ${s.lfb}人がフォロー`, `좋아요한 상대 ${s.lchk}명 중 ${s.lfb}명이 팔로우`) + (s.predChk === null ? '' : tr(`（予測は平均 ${s.predChk}%）`, `(예측 평균 ${s.predChk}%)`)) : tr('まだ結果がありません（いいねから' + CHECK_DAYS + '日、フォローもした相手は' + FOLLOW_DAYS + '日たったら確認）', '아직 결과가 없습니다(좋아요 ' + CHECK_DAYS + '일 후, 팔로우도 한 상대는 ' + FOLLOW_DAYS + '일 후 확인)')}</span></div>` +
     `<dl class="kpis"><div><dt>${tr('予測の当たり', '예측 적중')}</dt><dd>${rate(s.hit, s.pr)}</dd></div>` +
     `<div><dt>${tr('いいね返しも含めた率', '좋아요 답례 포함 비율')}</dt><dd>${rate(s.eff, s.chk)}</dd></div>` +
@@ -351,7 +374,7 @@ export function renderLogSection(el, docs, opts) {
   const stateVal = opts.stateFilter || 'all';
   // どこで（SNS）は列にせず絞り込みで分ける（2026-12-17 remitech「そのかたちにしてみよ」＝5W1Hの順）
   const chVal = opts.chFilter || 'all', chOk = (ch) => chVal === 'all' || chVal === (ch === 'IG' ? 'IG' : 'X');
-  const today = kstDay(), rDays = isFolMode ? FOLLOW_DAYS : CHECK_DAYS, due = kstDay(Date.now() - rDays * 864e5);
+  const today = kstDay(), rDays = isFolMode ? UNF_DAYS : CHECK_DAYS, due = kstDay(Date.now() - rDays * 864e5);
 
   // プロジェクト別の絞り込み後の全アイテムから「確認待ち」「未確認」数を集計
   let dueCnt = 0, unresCnt = 0;
@@ -360,12 +383,12 @@ export function renderLogSection(el, docs, opts) {
     for (const d of doc.days || []) for (const r of d.rounds || []) for (const it of r.items || []) {
       if (!filterFn(it) || it.res || !chOk(r.ch)) continue;
       unresCnt++;
-      if (isDue(d.date, it.act)) dueCnt++;
+      if (isDue(d.date, it)) dueCnt++;
     }
   }
 
   const filt = `<div class="anaf" role="group" aria-label="${tr('プロジェクト', '프로젝트')}"><span class="afl">${tr('プロジェクト', '프로젝트')}</span>${[['all', tr('すべて', '전체')], ...projKeys.map((p) => [p, PROJ[p]])].map(([k, l]) => `<button type="button" data-lf="${esc(k)}" aria-pressed="${filterVal === k}">${esc(l)}</button>`).join('')}</div>` +
-    `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}"><span class="afl">${tr('答え合わせ', '결과 확인')}</span>${[['all', tr('全件', '전체')], ['due', `${isFolMode ? tr(`確認待ち（${FOLLOW_DAYS}日経過）`, `확인 대기(${FOLLOW_DAYS}일 경과)`) : tr('確認待ち', '확인 대기')}${dueCnt ? ' ' + dueCnt : ''}`], ['unres', `${tr('未確認', '미확인')}${unresCnt ? ' ' + unresCnt : ''}`]].map(([k, l]) => `<button type="button" data-sf="${esc(k)}" aria-pressed="${stateVal === k}">${esc(l)}</button>`).join('')}</div>` +
+    `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}"><span class="afl">${tr('答え合わせ', '결과 확인')}</span>${[['all', tr('全件', '전체')], ['due', `${isFolMode ? tr(`確認待ち（${UNF_DAYS}日・${FOLLOW_DAYS}日）`, `확인 대기(${UNF_DAYS}일·${FOLLOW_DAYS}일)`) : tr('確認待ち', '확인 대기')}${dueCnt ? ' ' + dueCnt : ''}`], ['unres', `${tr('未確認', '미확인')}${unresCnt ? ' ' + unresCnt : ''}`]].map(([k, l]) => `<button type="button" data-sf="${esc(k)}" aria-pressed="${stateVal === k}">${esc(l)}</button>`).join('')}</div>` +
     (opts.onChFilter ? `<div class="anaf" role="group" aria-label="SNS"><span class="afl">SNS</span>${[['all', tr('全SNS', '전체 SNS')], ['X', 'X'], ['IG', 'Instagram']].map(([k, l]) => `<button type="button" data-cf="${esc(k)}" aria-pressed="${chVal === k}">${esc(l)}</button>`).join('')}</div>` : '');
 
   // タグ・やり方の入力候補（datalist）
@@ -411,7 +434,7 @@ export function renderLogSection(el, docs, opts) {
     `</form></div>`;
 
   const stateMatch = (date, it) => {
-    if (stateVal === 'due') return !it.res && isDue(date, it.act);
+    if (stateVal === 'due') return isDue(date, it);
     if (stateVal === 'unres') return !it.res;
     return true;
   };
@@ -474,7 +497,7 @@ export function renderLogSection(el, docs, opts) {
             })() +
             // 見込みのすぐ右に信頼度の列（2026-12-17 remitech「見込みの右に信頼度を表示したい」）
             `<span class="cq"><i class="ql">${tr('信頼度', '신뢰도')}</i>${J.trust(x) || '—'}</span>` +
-            J.result(x, curRes, canCheck) +
+            J.result(x, curRes, isDue(date, it)) +
             `<button type="button" class="ib" data-act="edit-item" title="${tr('編集・削除', '편집·삭제')}" aria-label="${tr('編集・削除', '편집·삭제')}">✎</button>` + J.detail(x, r.slot) + '</li>';
         }).join('') + '</ul></section>';
     }).join('') + '</div>';
@@ -502,7 +525,7 @@ export function renderLogSection(el, docs, opts) {
           return `<li data-idx="${it._idx}" class="jl"><div class="jr1"><a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener">${esc(it.acct)}</a>${ch.est}` +
           `${typeof it.pred === 'number' ? `<span class="pd" title="${tr('記録した人が付けた予測', '기록한 사람이 붙인 예측')}">${tr('予測 ', '예측 ')}${it.pred}%</span>` : ''}</div>` +
           (ch.tags ? `<div class="jr2">${ch.tags}</div>` : '') +
-          `<div class="jr3">` + (J.result ? J.result({ ...it, p, date, ch: r.ch }, curRes, isDue(date, it.act)) : `<label class="rsl">${tr('実際', '실제')} <select class="rs" aria-label="${tr('実際', '실제')}" data-p="${esc(p)}" data-d="${esc(date)}" data-a="${esc(it.acct)}" data-v="${curRes}">${resOpts.map(([v, l]) => `<option value="${v}"${curRes === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`) +
+          `<div class="jr3">` + (J.result ? J.result({ ...it, p, date, ch: r.ch }, curRes, isDue(date, it)) : `<label class="rsl">${tr('実際', '실제')} <select class="rs" aria-label="${tr('実際', '실제')}" data-p="${esc(p)}" data-d="${esc(date)}" data-a="${esc(it.acct)}" data-v="${curRes}">${resOpts.map(([v, l]) => `<option value="${v}"${curRes === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`) +
           `<span class="its-acts"><button type="button" class="logbtn sm" data-act="edit-item" title="${tr('編集', '편집')}">✎</button><button type="button" class="logbtn sm dng" data-act="del-item" title="${tr('削除', '삭제')}">×</button></span></div>` +
           `<span class="why">${sub}</span></li>`; }
         return `<li data-idx="${it._idx}"><a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener">${esc(it.acct)}</a>` +
