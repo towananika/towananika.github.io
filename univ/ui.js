@@ -582,8 +582,8 @@ Object.assign(window.LANG_UI.en, {
 Object.assign(window.LANG_UI.en, {
   'わたしの伸ばしどころ': 'Where you can grow',
   '講を2つ以上すると、身につきやすい目標と、あと少しの目標がここに出ます。': 'After two or more lectures, the goals that come easily to you and the ones that need a little more will show here.',
-  '最初の点 {0}% · 合格まで平均 {1} 回': 'First score {0}% · {1} tries to pass on average',
-  '講の最初の点と、合格までの回数から、目標ごとに見ています。': 'Based on your first score in each lecture and how many tries it took to pass, goal by goal.',
+  '全部できるまで平均 {0} 回': '{0} rounds on average to get everything right',
+  '講の小テストの結果から、目標ごとに見ています。': 'Based on your lecture quizzes, goal by goal.',
   'あと少し（もう一度で伸びる）': 'Almost there (one more round helps)', '短い復習': 'Short review', 'まとめで見直す': 'See the summary',
   'よく身についている': 'Going well', '深める問い': 'Go deeper', '次の講へ': 'Next lecture', 'ふつう：{0} つの目標': 'Goals on track: {0}',
   'この伸ばし方について': 'About this way of growing',
@@ -616,8 +616,8 @@ Object.assign(window.LANG_UI.en, {
 Object.assign(window.LANG_UI.en, { 'このペースなら、ちょうど締切の日に終わります。': 'At this pace you will finish right on the due date.' });
 // 合格のきまり（2026-12-05）
 Object.assign(window.LANG_UI.en, {
-  '成績に入りません · 80% でその講に合格。何回でもやり直せます': 'Not graded · 80% passes the lecture. Retake as often as you like',
-  '小テストは練習です。まちがえても大丈夫。何回でもやり直して、80% でその講に合格です。講は第1〜14講まで、どれからでも受けられます。成績を信頼できるものにするため、成績は期末試験で決めます。': 'Quizzes are practice. Mistakes are fine. Retake them as often as you like; 80% passes the lecture. All lectures 1–14 are open, in any order. To keep grades trustworthy, your grade comes from the final exam.',
+  '成績に入りません · まちがえた問いだけを、できるまでもう一度': 'Not graded · only the questions you missed come back until you get them',
+  '小テストは練習です。まちがえても大丈夫。まちがえた問いだけをその場でもう一度解いて、全部できたら次の講へ。点数は出しません。講は第1〜14講まで、どれからでも受けられます。成績を信頼できるものにするため、成績は期末試験で決めます。': 'Quizzes are practice. Mistakes are fine. Only the questions you missed come back, right away, and when you get them all you move on. No score is shown. All lectures 1–14 are open, in any order. To keep grades trustworthy, your grade comes from the final exam.',
   '期末 80 以上で単位。小テストの点は成績に入りません。': 'Credit at 80 or more on the final. Quiz scores are not graded.',
   'この科目で学んだことから出題。80 以上で単位': 'Questions from what you learned in this course. Credit at 80 or more',
   '期末 {0} 点 · 科目の成績 {1}': 'Final {0} · Course grade {1}'
@@ -704,13 +704,13 @@ Object.assign(window.LANG_UI.en, {
   '新しく登録・取り直しはできません。前の記録・成績・シラバスは、このまま見られます。': 'New registrations and repeats are closed. Past records, grades and the syllabus stay available.',
   '必修やコア科目に入っていた時は、代わりの科目で満たせます：': 'Where it was a required or core course, this substitute fulfills it: '
 });
-// 解き直し（2026-12-17、js/retry.js）
-Object.assign(window.LANG_UI.en, { '解き直し': 'Retry', '解き直し待ち': 'Retry later', '解き直しは全部正解で合格': 'A retry passes when every answer is right', 'まちがえた問いの解説': 'What you missed', '解き直しは、次の講を終えたあとか、{0} からできます。': 'You can retry after you finish the next lecture, or from {0}.', '間をあけるほうが、長く覚えていられます。': 'A short gap helps you remember longer.', 'まちがえた {0} 問の中身を、言い方や場面を変えた別の問いで解き直します。正解した問いは解き直しません。': 'You will retry the ideas behind the {0} question(s) you missed, asked in a new way or a new scene. Questions you got right are not asked again.', '解き直しは、少しあとで': 'Retry a little later', '本文を読み返す': 'Read the text again' });
-Object.assign(window.LANG_UI.zh, { '解き直し': '重做', '解き直し待ち': '稍后重做', '解き直しは全部正解で合格': '重做时全部答对即合格', 'まちがえた問いの解説': '答错题目的解说', '解き直しは、次の講を終えたあとか、{0} からできます。': '学完下一课之后，或从 {0} 起可以重做。', '間をあけるほうが、長く覚えていられます。': '隔一段时间再做，记得更久。', 'まちがえた {0} 問の中身を、言い方や場面を変えた別の問いで解き直します。正解した問いは解き直しません。': '答错的 {0} 题的内容，会换一种说法或场景，用别的题目重做。答对的题不再重做。', '解き直しは、少しあとで': '稍后再重做', '本文を読み返す': '重读正文' });
+// まちがい直し（2026-12-23、js/retry.js）
+Object.assign(window.LANG_UI.en, { 'あと {0} 問': '{0} to go', 'まちがえた問いだけ、もう一度': 'Try the ones you missed', '全部できたら、次へ進みます。': 'Get them all and you move on.', 'まちがえた問いの解説': 'What you missed', '本文を読み返す': 'Read the text again', '2回目で正解（あとでもう一度）': 'Right on try 2 (you will see it once more)', '2回目で正解（点はなし）': 'Right on try 2 (no points)' });
+Object.assign(window.LANG_UI.zh, { 'あと {0} 問': '还剩 {0} 题', 'まちがえた問いだけ、もう一度': '只重做答错的题', '全部できたら、次へ進みます。': '全部答对后进入下一课。', 'まちがえた問いの解説': '答错题目的解说', '本文を読み返す': '重读正文', '2回目で正解（あとでもう一度）': '第二次答对（稍后再做一次）' });
 // 学習ページの改善（2026-12-21 ひびき「健康かつ学習効率で研究で立証されたものをてきよう」）：今日の復習の1行・夜の1行・30分ごとに歩く
 Object.assign(window.LANG_UI.en, { '忘れかけたものから · 点はつかない': 'Fading ones first · not graded', 'もう遅い時間です。新しい講は明日にして、眠りましょう。眠っている間に、今日学んだことが記憶に整理されます。': 'It is late. Leave new lectures for tomorrow and sleep: while you sleep, today\'s learning settles into memory.', '30分ごとに立って歩く': 'Walk every 30 min', '続けて30分座って学びました。2〜3分、立って歩きましょう。遠くも見ると、目も休まります。': 'You have sat and studied for 30 minutes. Stand up and walk for 2–3 minutes. Look far away to rest your eyes too.' });
 // 科目選択の「あなたへのおすすめ」（2026-12-22、js/rec.js）
-Object.assign(window.LANG_UI.en, { '自己分析': 'About my learning', 'あなたへのおすすめ': 'For you', '標準': 'Standard', '深める': 'Go deeper', '固める': 'Build the base', 'つながる': 'Connect', '広げる': 'Explore', '{0}は、最初の1回の点が平均 {1}%（{2} 講）。次の科目に進めます。': '{0}: your first-try average is {1}% ({2} lectures). You are ready for the next course.', '{0}は、最初の1回の点が平均 {1}%（{2} 講）。同じ分野の別の科目で、土台を固められます。': '{0}: your first-try average is {1}% ({2} lectures). Another course in this field can strengthen your base.', '{0}は、まだ学んでいない分野です。': '{0} is a field you have not studied yet.', 'ランダム勉強で「{0}」を面白いと答えています。': 'In Random study, you found “{0}” interesting.', '前に学んだ{0}が、第{1}講に出てきます。': 'You already met {0}. They come back in lecture {1}.', 'あと {0} 講に合格すると、あなたの記録からのおすすめがここに出ます。': 'Pass {0} more lecture(s) to see suggestions based on your record here.', '合格した講 {0} の記録から選んでいます。目安なので、自由に選んでください。': 'Chosen from your record of {0} passed lectures. They are only a guide, so pick freely.' });
+Object.assign(window.LANG_UI.en, { '自己分析': 'About my learning', 'あなたへのおすすめ': 'For you', '標準': 'Standard', '深める': 'Go deeper', '固める': 'Build the base', 'つながる': 'Connect', '広げる': 'Explore', '{0}は、学んだ {1} 講がよく身についています。次の科目に進めます。': '{0}: the {1} lectures you took have sunk in well. You are ready for the next course.', '{0}は、学んだ {1} 講がもう少しで身につきます。同じ分野の別の科目で、土台を固められます。': '{0}: the {1} lectures you took are almost there. Another course in this field can strengthen your base.', '{0}は、まだ学んでいない分野です。': '{0} is a field you have not studied yet.', 'ランダム勉強で「{0}」を面白いと答えています。': 'In Random study, you found “{0}” interesting.', '前に学んだ{0}が、第{1}講に出てきます。': 'You already met {0}. They come back in lecture {1}.', 'あと {0} 講に合格すると、あなたの記録からのおすすめがここに出ます。': 'Pass {0} more lecture(s) to see suggestions based on your record here.', '合格した講 {0} の記録から選んでいます。目安なので、自由に選んでください。': 'Chosen from your record of {0} passed lectures. They are only a guide, so pick freely.' });
 // わかり方・まちがい方（2026-12-22、js/miss.js）
 Object.assign(window.LANG_UI.en, { 'なんとなくだった': 'Just a hunch', 'なんとなく': 'Hunch', 'わかり方': 'How well you knew it', 'はっきり正解': 'Knew it', 'まちがい': 'Missed', '{0} 問': '{0} questions',
   '答えた {0} 問。「なんとなく」は、正解のあとに「なんとなくだった」を押した {1} 問と、もう一度えらんで正解した {2} 問です。': '{0} answers. "Hunch" is {1} right answers you marked "Just a hunch" and {2} you got on the second try.',
