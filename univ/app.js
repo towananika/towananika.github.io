@@ -4302,15 +4302,20 @@
         <p class="small">⏱ ${t('今日 {0} 分', minToday())} · ${t('合計 {0} 時間', hoursAll().toFixed(1))}</p>
         <div class="xpbar"><span style="width:${Math.min(100, Math.round(e.total / target.total * 100))}%"></span></div></div></div>`;
   }
-  function finalBtn(p, sj) {
-    if (!sj.goals) return '';
+  // 期末の見出し・一言・受けられるか（科目のページの上のボタンと、講の一覧のいちばん下の行で同じもの）
+  function finInfo(p, sj) {
+    if (!sj.goals) return null;
     const f = finOf(p, sj), ok = finalOk(p, sj), open = finOpen(p, sj), left = finLeft(p, sj), pct = coursePct(p, sj), r = regOf(p), inc = (r.inc || {})[sj.id];
-    return `<button class="mode testb final ${ok ? 'done' : ''}" data-final="${esc(sj.id)}" ${open && left && !ok ? '' : 'disabled'}><b>${ok ? '✓ ' : '📝 '}${t('期末試験')}${f && f.best != null ? ` · ${f.best}` : ''}${pct != null && f && f.best != null ? ` · ${t('成績 {0}', pct)}` : ''}</b>
-      <span>${ok ? t('合格') : !open ? t('講の80%を合格すると受けられます') : left === FIN_TRIES ? (gradingOf(sj).quiz ? t('この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : t('この科目で学んだことから出題。80 以上で単位')) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます')}</span>
-      ${!ok && open && !inc && left < FIN_TRIES ? `<span class="incl" data-inc="${esc(sj.id)}">${t('特別な事情がある時は「I（未完了）」に')}</span>` : inc ? `<span class="incl">I · ${t('次の学期の終わりまでに')}</span>` : ''}
-</button>${!ok && !open && pracOpen(p, sj) ? `<button class="cbeb" data-prep="${esc(sj.id)}">📝 ${t('練習テストと準備チェック（成績に入らない）')}</button>` : ''}${!open ? cbeBtn(p, sj) : ''}`;
+    return { ok, open, can: !!(open && left && !ok),
+      head: `${t('期末試験')}${f && f.best != null ? ` · ${f.best}` : ''}${pct != null && f && f.best != null ? ` · ${t('成績 {0}', pct)}` : ''}`,
+      sub: ok ? t('合格') : !open ? t('講の80%を合格すると受けられます') : left === FIN_TRIES ? (gradingOf(sj).quiz ? t('この科目で学んだことから出題。小テスト {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : t('この科目で学んだことから出題。80 以上で単位')) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます'),
+      inc: !ok && open && !inc && left < FIN_TRIES ? `<span class="incl" data-inc="${esc(sj.id)}">${t('特別な事情がある時は「I（未完了）」に')}</span>` : inc ? `<span class="incl">I · ${t('次の学期の終わりまでに')}</span>` : '' };
   }
-  const cbeBtn = (p, sj) => canCbe(p, sj) ? `<button class="cbeb" data-cbe="${esc(sj.id)}">${t('もう知っている？ 試験で単位をとる（1回だけ）')}</button>` : '';
+  function finalBtn(p, sj) {   // 講が終わって期末を受ける時（finTop）に、次の講のボタンの場所に出す
+    const x = finInfo(p, sj); if (!x) return '';
+    return `<button class="mode testb final ${x.ok ? 'done' : ''}" data-final="${esc(sj.id)}" ${x.can ? '' : 'disabled'}><b>${x.ok ? '✓ ' : '📝 '}${x.head}</b>
+      <span>${x.sub}</span>${x.inc}</button>`;
+  }
   /* 科目は1行にたたみ、押すと科目のページへ（2026-12-05 ひびき「科目は閉めて、クリックしたらページ移動にして」） */
   function crsRow(p, x, nu, tag, small) {
     const us = x.sj.units || [], got = us.filter(u => passed(p.id, u)).length, st = small ? sjState(p, x.sj) : '', L = small ? letterOf(p, x.sj) : null;
@@ -4327,11 +4332,15 @@
     if (!sj.goals || !sj.goals.length) return '';
     const us = sj.units || [], rd = goalReady(p, sj), ST = { ok: ['✓', t('できている')], mid: ['△', t('もう少し')], low: ['✗', t('復習しよう')], new: ['○', t('まだ学んでいない')] };
     // 目標の講がまだ途中なら「学習中 n/m」だけ（点は出さない。まだ学んでいない講で低く見えて、できていないように見えるため）。目標の講をすべて合格したら、準備度の点とランプ
-    return `<h2 class="group">${t('学習目標')}</h2>
-      <ol class="cgoals">${rd.map(r => { const gu = us.filter(u => sj.goals[r.gi][1].includes(u.id)), nos = gu.map(u => us.indexOf(u) + 1), got = gu.filter(u => passed(p.id, u)).length;
+    const cnt = { low: 0, mid0: 0, mid: 0, ok: 0, new: 0 };
+    const ol = `<ol class="cgoals">${rd.map(r => { const gu = us.filter(u => sj.goals[r.gi][1].includes(u.id)), nos = gu.map(u => us.indexOf(u) + 1), got = gu.filter(u => passed(p.id, u)).length;
         const st = r.st !== 'new' && got < gu.length ? 'mid0' : r.st, lb = st === 'mid0' ? ['◐', t('学習中')] : ST[st];
-        return `<li class="st-${st}"><span class="gl" role="img" aria-label="${esc(lb[1])}">${lb[0]}</span><span class="gt">${esc(gTxt(r.g))}${nos.length ? `<small>${t('第{0}講', nos.join('・'))}${st === 'mid0' ? ' · ' + t('学習中 {0}/{1}', got, gu.length) : ''}</small>` : ''}</span>${st === 'new' || st === 'mid0' ? '' : `<b>${r.v}</b>`}</li>`; }).join('')}</ol>
-      <p class="small cgnote">${t('目標の講をすべて合格すると点が出ます（小テストと練習テストから。80 が目安）。')}</p>`;
+        cnt[st]++;
+        return `<li class="st-${st}"><span class="gl" role="img" aria-label="${esc(lb[1])}">${lb[0]}</span><span class="gt">${esc(gTxt(r.g))}${nos.length ? `<small>${t('第{0}講', nos.join('・'))}${st === 'mid0' ? ' · ' + t('学習中 {0}/{1}', got, gu.length) : ''}</small>` : ''}</span>${st === 'new' || st === 'mid0' ? '' : `<b>${r.v}</b>`}</li>`; }).join('')}</ol>`;
+    const sum = Object.keys(cnt).filter(k => cnt[k]).map(k => `${k === 'mid0' ? t('学習中') : ST[k][1]} ${cnt[k]}`).join('・');
+    return `<h2 class="group">${t('学習目標')}</h2>
+      <details class="cl cgd"><summary class="cl-r"><span class="n" aria-hidden="true">🎯</span><span class="x">${t('学習目標 {0}つ', rd.length)}<small>${sum}</small></span><span class="v" aria-hidden="true">›</span></summary>
+      ${ol}<p class="small cgnote">${t('目標の講をすべて合格すると点が出ます（小テストと練習テストから。80 が目安）。')}</p></details>`;
   }
   /* 科目のページの「前に学んだ講」（講ごとの免除）：免除になった講の数、うすれた講の確認テスト、全部免除なら期末だけ */
   function exBox(p, sj, ls) {
@@ -4347,35 +4356,42 @@
   function courseScreen(id) {
     const p = pack(), x = p && isUni(p) && infoOf(p, id); if (!x) return home();
     clearInterval(timer); R = null; view = 'home'; focus(false); paintHead(); setHash('course/' + id);
+    edSync(p);   // 版と免除を先にそろえる（合格した講の数が、はじめの1回だけ古く出ないように）
     const sj = x.sj, us = sj.units || [], got = us.filter(u => passed(p.id, u)).length, r = regOf(p), ls = us.map(u => lecSt(p, sj, u));
     const nx = us.find(u => !passed(p.id, u) && unitOpen(u)), aud = ((r.audit || {})[r.term] || []).includes(id);
     const gone = goneFor(p, sj) && !hasCr(p, sj), finTop = !nx && !gone && needFinal(p, sj);   // finTop：講が終わって期末を受ける時は、期末のボタンを上（次の講のボタンの場所）に（2026-12-21）。閉講して、もう単位をとれない：講は見返せるが、次の講・はじめの力チェック・期末は出さない
     const inCur = ((r.terms || {})[r.term] || []).includes(id), canAu = (inCur || aud) && !(r.closed || {})[r.term] && !subjectDone(p, sj);   // 単位／単位外はこのページで（2026-12-06 ひびき「科目選択ページでは選択に集中」）
-    edSync(p); const tk = edTook(p, id) || edFor(sj, today().slice(0, 7)), nwEd = edNewest(id), isPre = !!(r.pre || {})[id];   // 新しい版を先に学ぶ（edPreSet、2026-12-19）
-    const edBox = gone || subjectDone(p, sj) || !(inCur || aud) ? '' : isPre ? `<p class="small edpre">✨ ${t('新しい版（{0}）で学んでいます', esc(edName(tk)))} · <button class="linkb" id="edBack">${t('前の版（{0}）にもどす', esc(edName(r.pre[id])))}</button></p>`
-      : nwEd && nwEd > tk ? `<section class="prebox edpre"><h3>✨ ${t('新しい版があります（{0}）', esc(edName(nwEd)))}</h3><p>${t('いまは {0} で学んでいます。新しい版は、問いと解説・例を良くした版です。合格した講と点はそのまま残り、いつでも前の版にもどせます。', esc(edName(tk)))}</p><button class="go ghost" id="edPre">${t('新しい版で学ぶ')}</button></section>` : '';
+    const tk = edTook(p, id) || edFor(sj, today().slice(0, 7)), nwEd = edNewest(id), isPre = !!(r.pre || {})[id];   // 新しい版を先に学ぶ（edPreSet、2026-12-19）
+    /* 1ページにまとめた形（2026-12-23 ひびき「科目をタップしたら出る詳細ページのUIを改善する案がほしい。新しい版は下に置くとか」→ カード「1ページにまとめる」）：
+       上から 次の講 → 講（1行ずつ、最後の行が期末）→ 学習目標（たたむ）→ この科目について（新しい版・単位／単位外・試験で単位・シラバス） */
+    const row = (o) => `<li><button class="cl-r ${o.c || ''}" ${o.at || ''}><span class="n" aria-hidden="true">${o.n}</span><span class="x"><span class="rt">${o.x}</span>${o.s ? `<small>${o.s}</small>` : ''}${o.more || ''}</span>${o.v || ''}</button></li>`;
+    const go = s => `<span class="v">${s ? s + ' ' : ''}›</span>`;
+    const edRow = gone || subjectDone(p, sj) || !(inCur || aud) ? '' : isPre ? row({ n: '✨', x: t('新しい版（{0}）で学んでいます', esc(edName(tk))), s: t('前の版（{0}）にもどす', esc(edName(r.pre[id]))), at: 'id="edBack"', v: go(t('もどす')) })
+      : nwEd && nwEd > tk ? row({ n: '✨', x: t('新しい版で学ぶ'), s: `${esc(edName(nwEd))}${uiLang() === 'ja' ? '・' : ' · '}${t('合格した講と点はそのまま。いつでももどせます')}`, at: 'id="edPre"', v: go(t('切りかえ')) }) : '';
+    const crRow = canAu ? row({ n: '🎓', x: aud ? t('単位外で受けています') : t('単位の科目として受けています'), s: aud ? t('単位の科目に変えられます') : t('単位外に変えられます'), at: `data-crm="${aud ? 'cr' : 'au'}"`, v: go(t('変える')) }) : '';
+    const fi = gone || finTop ? null : finInfo(p, sj);
+    const preOpen = !gone && preChkOpen(p, sj), preN = preOpen ? finPer(sj) * sj.goals.length : 0;
     app.innerHTML = `<section class="home course">
-      <div class="where"><button class="back" id="back">← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('科目のページ')}</b></div>
-      <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}${aud && !canAu ? ' · ' + t('単位外') : ''}</p>
+      <div class="where"><button class="back" id="back">← <span class="ql">${t('もどる')}</span></button><span class="cmeta"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}${aud ? ' · ' + t('単位外') : ''}</span></div>
       <h1 class="syt">${esc(nm(sj))}</h1>
       ${endedBox(p, sj)}
-      ${canAu ? `<div class="crtg" role="group" aria-label="${esc(t('単位'))}"><button class="${aud ? '' : 'on'}" data-crm="cr">${t('単位')}</button><button class="${aud ? 'on' : ''}" data-crm="au">${t('単位外')}</button></div><p class="small crmsg" id="crMsg" hidden></p>` : ''}
-      <div class="cprog2"><span class="cbar"><i style="width:${us.length ? Math.round(got / us.length * 100) : 0}%"></i></span><span class="small">${t('合格した講 {0} / {1}', got, us.length)}</span></div>
+      <div class="cprog2"><span class="cseg ${us.length > 20 ? 'many' : ''}" aria-hidden="true">${us.map(u => `<i class="${passed(p.id, u) ? 'on' : ''}"></i>`).join('')}</span><span class="small">${t('合格した講 {0} / {1}', got, us.length)}</span></div>
       ${nx && !gone ? `<button class="go big" id="cNext">▶ ${t('次の講：{0}', esc(nm(nx)))}</button>` : finTop ? finalBtn(p, sj) : ''}
       ${sj.cram ? `<a class="go ghost cram" href="${esc(sj.cram)}">📝 ${uiLang() === 'ja' ? '試験前のまとめ・模擬テスト' : 'Exam review and practice test (Japanese)'}</a>` : ''}
-      ${preChkOpen(p, sj) && !gone ? `<section class="prebox prechk"><h3>🧭 ${t('はじめの力チェック')}</h3><p>${t('学ぶ前に、いまの力を {0} 問で記録します（約{1}分・成績に入りません）。期末のあと、どれだけ伸びたかが分かります。', finPer(sj) * sj.goals.length, Math.max(3, Math.round(finPer(sj) * sj.goals.length / 2)))}</p><button class="go ghost" id="cPre">${t('はじめる')}</button></section>`
+      ${preOpen ? `<ul class="cl one">${row({ n: '🧭', x: t('はじめの力チェック'), s: t('学ぶ前に {0} 問・約{1}分・成績に入りません', preN, Math.max(3, Math.round(preN / 2))), at: 'id="cPre"', v: go(t('はじめる')) })}</ul>`
         : gainOf(p, sj) ? gainHtml(gainOf(p, sj)) : preOf(p, sj) ? `<p class="small gainl">${t('はじめの力 {0} 点（{1}）。期末のあと、伸びを見せます。', preOf(p, sj).sc, dLong(preOf(p, sj).d))}</p>` : ''}
-      ${edBox}
-      ${cGoals(p, sj)}
       ${exBox(p, sj, ls)}
       <h2 class="group">${t('講')}</h2>
-      <ul class="units">${us.map((u, i) => { const open = unitOpen(u), g = S.units[S.lang + '|' + u.id] || 0, L = ls[i], ex = L && L.st === 'ex', ck = L && L.st === 'chk';
-        return `<li><button class="unit ${(g && !ck) || ex ? 'done' : ''} ${u === nx ? 'next' : ''}" data-u="${u.id}" ${open ? '' : 'disabled'}>
-          <span class="uicon ${/^[\w\-À-ɏ]+$/.test(u.icon) ? 'txt' + (u.icon.length > 3 ? ' long' : '') : ''}" aria-hidden="true">${open ? esc(u.icon) : '🔒'}</span>
-          <span class="utext"><span class="uno">${t('第 {0} 講', i + 1)}</span><span class="uname">${esc(nm(u))}</span></span>
-          ${ex ? `<span class="uex">${t('免除')}</span>` : ck ? `<span class="uex ufade">${t('確認で免除')}</span>` : (x => x ? `<span class="uex ufade">🔁 ${t('あと {0} 問', x.ks.length)}</span>` : g >= 2 ? `<span class="uex">✓ ${t('合格')}</span>` : '')(fixOf(u))}</button></li>`; }).join('')}</ul>
-      ${gone || finTop ? '' : finalBtn(p, sj)}
-      <p><button class="linkb syl" data-syl="${esc(id)}">📄 ${t('シラバス')}</button></p>
+      <ul class="cl lecs">${us.map((u, i) => { const open = unitOpen(u), g = S.units[S.lang + '|' + u.id] || 0, L = ls[i], ex = L && L.st === 'ex', ck = L && L.st === 'chk', fx = fixOf(u), ok = (g >= 2 && !ck) || ex, isN = u === nx && !gone;
+        const tag = ex ? `<span class="uex">${t('免除')}</span>` : ck ? `<span class="uex ufade">${t('確認で免除')}</span>` : fx ? `<span class="uex ufade">🔁 ${t('あと {0} 問', fx.ks.length)}</span>` : isN ? `<span class="v nxt">${t('次')}</span>` : '';
+        return `<li><button class="cl-r ${ok ? 'ok' : ''} ${isN ? 'nx' : ''}" data-u="${u.id}" ${open ? '' : 'disabled'} ${isN ? 'aria-current="step"' : ''}>
+          <span class="n" aria-hidden="true">${!open ? '🔒' : ok ? '✓' : i + 1}</span><span class="x"><span class="sr">${t('第 {0} 講', i + 1)}${ok && !ex ? ' ' + t('合格') : ''} </span>${esc(nm(u))}</span>${tag}</button></li>`; }).join('')}
+        ${fi ? row({ n: fi.ok ? '✓' : '📝', x: fi.head, s: fi.sub, more: fi.inc, c: 'fin ' + (fi.ok ? 'ok' : fi.can ? 'can' : ''), at: `data-final="${esc(id)}" ${fi.can ? '' : 'disabled'}`, v: fi.can ? go('') : '' }) : ''}</ul>
+      ${fi && !fi.ok && !fi.open && pracOpen(p, sj) ? `<button class="cbeb" data-prep="${esc(id)}">📝 ${t('練習テストと準備チェック（成績に入らない）')}</button>` : ''}
+      ${cGoals(p, sj)}
+      <h2 class="group">${t('この科目について')}</h2>
+      <ul class="cl">${edRow}${crRow}${fi && !fi.open && canCbe(p, sj) ? row({ n: '⏩', x: t('もう知っている？ 試験で単位をとる（1回だけ）'), at: `data-cbe="${esc(id)}"`, v: go('') }) : ''}${row({ n: '📄', x: t('シラバス'), at: `data-syl="${esc(id)}"`, v: go('') })}</ul>
+      <p class="small crmsg" id="crMsg" role="status" hidden></p>
     </section>`;
     const $ = k => document.getElementById(k);
     $('back').onclick = home;
@@ -4384,11 +4400,11 @@
     if ($('edBack')) $('edBack').onclick = () => edPreSet(p, id, false);
     if ($('cPre')) $('cPre').onclick = () => startPre(id);
     if ($('cChk')) $('cChk').onclick = () => startChk(id);
-    app.querySelectorAll('.unit').forEach(b => b.onclick = () => startUnit(b.dataset.u));
+    app.querySelectorAll('.lecs [data-u]').forEach(b => b.onclick = () => startUnit(b.dataset.u));
     app.querySelectorAll('[data-final]').forEach(b => b.onclick = () => prepScreen(b.dataset.final));
     app.querySelectorAll('[data-prep]').forEach(b => b.onclick = () => prepScreen(b.dataset.prep));
     app.querySelectorAll('[data-syl]').forEach(b => b.onclick = () => syllabus(b.dataset.syl));
-    app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
+    app.querySelectorAll('[data-cbe]').forEach(b => b.onclick = () => { if (!b.classList.contains('sure')) { b.classList.add('sure'); (b.querySelector('.rt') || b).textContent = t('はじめる？ 1回だけ。80 で単位、とどかなければ授業で'); return; } startCbe(b.dataset.cbe); });
     app.querySelectorAll('[data-inc]').forEach(b => b.onclick = e => { e.stopPropagation(); r.inc = r.inc || {}; r.inc[b.dataset.inc] = r.term; regTouch(r); save(); courseScreen(id); });
     app.querySelectorAll('[data-crm]').forEach(b => b.onclick = () => {
       const to = b.dataset.crm; if ((to === 'au') === aud) return;

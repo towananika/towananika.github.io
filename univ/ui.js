@@ -735,3 +735,12 @@ Object.assign(window.LANG_UI.en, { 'なんとなくだった': 'Just a hunch', '
   '強い言い方の選択肢は、あてはまらない例を1つさがしてから選ぶと外せます。': 'For a strongly worded choice, look for one counterexample first.',
   'まだ中身に入る前かもしれません。問いより先に、講のまとめを読みなおすのが近道です。': 'The content may not be in yet. Rereading the lecture summary before the questions is the short way.' });
 Object.assign(window.LANG_UI.zh, { 'なんとなくだった': '凭感觉答的', 'なんとなく': '凭感觉', 'わかり方': '理解程度', 'はっきり正解': '确实会', 'まちがい': '答错', 'まちがい方': '答错的方式', '混ざり': '混淆', '逆': '相反', '半分': '对一半', '思いこみ': '想当然', '言いすぎ': '说得太绝对', '離れた': '差得远' });
+/* 科目のページを1ページにまとめた形（2026-12-23） */
+Object.assign(window.LANG_UI.en, { '学習目標 {0}つ': '{0} learning goals', 'この科目について': 'About this course', '切りかえ': 'Switch', 'もどす': 'Go back', '次': 'Next',
+  '合格した講と点はそのまま。いつでももどせます': 'Passed lectures and scores stay. You can go back any time',
+  '単位の科目として受けています': 'Taking it for credit', '単位外で受けています': 'Taking it as non-credit', '単位外に変えられます': 'You can change to non-credit', '単位の科目に変えられます': 'You can change to credit',
+  '学ぶ前に {0} 問・約{1}分・成績に入りません': 'Before you study: {0} questions, about {1} min, not graded' });
+Object.assign(window.LANG_UI.zh, { '学習目標 {0}つ': '{0} 个学习目标', 'この科目について': '关于这门课', '切りかえ': '切换', 'もどす': '返回', '次': '下一讲',
+  '合格した講と点はそのまま。いつでももどせます': '已合格的讲和分数保留，随时可以换回',
+  '単位の科目として受けています': '正在按学分课学习', '単位外で受けています': '正在按非学分课学习', '単位外に変えられます': '可以改为非学分', '単位の科目に変えられます': '可以改为学分课',
+  '学ぶ前に {0} 問・約{1}分・成績に入りません': '学习前 {0} 题・约{1}分钟・不计入成绩' });
