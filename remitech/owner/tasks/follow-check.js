@@ -6,7 +6,7 @@
 //
 // 流れ：
 //   フォローバックした相手 ─────────────┐
-//   こちらから先にフォロー → 7日後に確認 ─ 返した → フォロー管理（入った日から IG 60日・X 30日で点検）
+//   こちらから先にフォロー → 14日後に確認（2026-12-23 本人「フォローバックされたかをフォローした14日後に確認する」。前は7日） ─ 返した → フォロー管理（入った日から IG 60日・X 30日で点検）
 //                                   └ 返さない → 解除する
 //   点検：最近30日に投稿がある、または投稿数が前回と変わった → 180日後にまた点検。どちらもない → 非アクティブなので解除する（ユーザー「非アクティブアカウントはフォロー解除する」）
 //   フォローバックの1日10人はアカウントごと（ユーザー「アカウントごとに」）
@@ -19,7 +19,7 @@
 //   { sns:'fcheck', month:'0000-00', title, days:[], people:{ X:{ <key>:entry }, IG:{…} } }
 //   entry = { acct, from:'fb'|'follow'|'old', keep?, tag?:'btc', mutual?, since, next, state:'watch'|'cand'|'gone', posts?, lastPost?, last?, res?:'active'|'dormant', goneAt?, note?, hist:[{date,posts,lastPost,res,by}], by, at }
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, CHECK_DAYS, kstDay, esc, md, chName, profUrl, results as likeResults } from './like-log.js?v=21';
+import { PROJ, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, results as likeResults } from './like-log.js?v=23';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -32,12 +32,12 @@ export const FIRST_DAYS = FIRST.X, FB_PER_DAY = FB_LIMIT.X;
 export const WORK = ['hiyoko', 'nacha'];
 export const isWork = (p) => WORK.includes(p);
 // 反応の基準（2026-12-17 remitech「フォローしなくてもいいねをやってくれるアカウントがあるかもしれない。そこではフォローは維持する」「いいねなど見てくれたり反応してくれることの基準は必要かも」）。
-// 案（本人の返事待ち。数はここだけ変えればよい）：その期間（先にフォロー→7日、点検→前の点検から）に、こちらの投稿へのいいね・返信・リポストが REACT_MIN 回以上あれば、フォローを返さなくても維持する
+// 案（本人の返事待ち。数はここだけ変えればよい）：その期間（先にフォロー→14日、点検→前の点検から）に、こちらの投稿へのいいね・返信・リポストが REACT_MIN 回以上あれば、フォローを返さなくても維持する
 export const REACT_MIN = 1;
 const FROMS = ['fb', 'follow', 'react', 'old'];
 const DOC = 'fcheck-0000-00';
 // Remitech で運営するアカウント同士は解除しない（2026-12-17 remitech「ちなみにRemitechで運営する同士のアカウントは解除しないで」）。
-// 名前は posts.json の channels[].links（X・Instagram などの handle と url）。7日確認・解除・非アクティブの候補に出さず、unfollow も止める
+// 名前は posts.json の channels[].links（X・Instagram などの handle と url）。14日確認・解除・非アクティブの候補に出さず、unfollow も止める
 let OWN = new Set();
 export const isOwn = (a) => OWN.has(String(a || '').trim().replace(/^@/, '').replace(/^https?:\/\/[^/]+\//, '').replace(/[/?#].*$/, '').toLowerCase());
 export async function loadOwn() {
@@ -134,7 +134,7 @@ export const VIBE = {
 // 解除の理由（フォロー管理の記録に残す。あとで基準を見直すため。本人「フォロー管理の記録におけばいいかも」）
 export function whyOf(r) {
   const e = r.e, w = [];
-  if (r.kind === 'unf') w.push(tr('先にフォローしたが7日で返さない', '먼저 팔로우했지만 7일 안에 맞팔 안 함'));
+  if (r.kind === 'unf') w.push(tr('先にフォローしたが14日で返さない', '먼저 팔로우했지만 14일 안에 맞팔 안 함'));
   if (r.kind === 'cand') w.push(tr('非アクティブ（点検で投稿も変動もない）', '비활성(점검에서 게시물도 변동도 없음)'));
   if (e && botOf(e)) w.push(tr('BOTらしい', 'BOT 같음'));
   if (e && relOf(e) === 'unrel') w.push(exOf(e) ? tr('雰囲気が合わない（交換目的：#followback・F4F など）', '분위기 안 맞음(교환 목적: #followback·F4F 등)') : e.tag === 'btc' ? tr('雰囲気が合わない（BTC関連）', '분위기 안 맞음(BTC 관련)') : tr('雰囲気が合わない', '분위기 안 맞음'));
@@ -159,7 +159,7 @@ function marks(e, v) {
   if (e.keep && e.state === 'cand') { e.state = 'watch'; e.next = addDays(kstDay(), NEXT_DAYS); }
 }
 
-// フォロー管理に入れる（フォローバックした相手・7日後に返してくれた相手）。すでにいる人は変えない（解除済みなら入れ直す）
+// フォロー管理に入れる（フォローバックした相手・14日後に返してくれた相手）。すでにいる人は変えない（解除済みなら入れ直す）
 export async function add(p, o) {
   const ch = chOf(o.ch), date = isDate(o.date) ? o.date : kstDay(), from = FROMS.includes(o.from) ? o.from : 'fb';
   const items = (o.items || []).map((x) => (typeof x === 'string' ? { acct: x } : x)).filter((x) => keyOf(x.acct));
@@ -204,7 +204,7 @@ export async function checks(p, ch, map, by) {
   return out;
 }
 
-// 解除した（点検で解除候補になった人、7日後に返さなかった人）
+// 解除した（点検で解除候補になった人、14日後に返さなかった人）
 export async function unfollow(p, ch, acct, o) {
   ch = chOf(ch); o = o || {};
   if (!OWN.size) await loadOwn();
@@ -250,7 +250,7 @@ export async function list(p, ch) {
   return ch ? Object.values(doc.people[chOf(ch)]) : doc.people;
 }
 
-// 7日後の確認：返した → フォロー管理へ、返さない → 解除する（記録はいいね分析の likes-YYYY-MM の res.fb）
+// 14日後の確認：返した → フォロー管理へ、返さない → 解除する（記録はいいね分析の likes-YYYY-MM の res.fb）
 // back: true＝フォローを返した、'react'＝返さないが いいね等で反応した（フォロー維持）、false＝どちらもない（解除する）
 export async function followResult(p, ch, date, acct, back, by) {
   const react = back === 'react';
@@ -270,7 +270,7 @@ export async function loadRegs() {
   }));
   return regs;
 }
-// 先にフォローした相手（act follow/both）で、7日たったもの・まだのもの
+// 先にフォローした相手（act follow/both）で、14日たったもの・まだのもの
 function followItems(docs) {
   const out = [];
   for (const [p, doc] of docs) for (const d of doc.days || []) for (const r of d.rounds || []) for (const it of r.items || [])
@@ -288,7 +288,7 @@ export async function syncBack(docs, regs) {
     if (!it.res || !(it.res.fb || it.res.lb) || !regs[it.p]) continue;
     const k = keyOf(it.acct);
     if (regs[it.p].people[it.ch][k]) continue;
-    const since = it.res.at ? kstDay(Date.parse(it.res.at)) : addDays(it.date, CHECK_DAYS);
+    const since = it.res.at ? kstDay(Date.parse(it.res.at)) : addDays(it.date, FOLLOW_DAYS);
     (want[it.p] = want[it.p] || []).push({ ch: it.ch, acct: it.acct, since, from: it.res.fb ? 'follow' : 'react' });
   }
   for (const [p, arr] of Object.entries(want)) {
@@ -300,7 +300,7 @@ export async function syncBack(docs, regs) {
 }
 
 export function summarize(docs, regs, p, ch) {
-  const today = kstDay(), dueDay = addDays(today, -CHECK_DAYS);
+  const today = kstDay(), dueDay = addDays(today, -FOLLOW_DAYS);
   const s = { due: 0, cand: 0, watch: 0, gone: 0, wait7: 0, unf: 0, fbToday: 0, next: null };
   const box = regs?.[p]?.people?.[ch] || {};
   for (const e of Object.values(box)) {
@@ -322,14 +322,14 @@ export function summarize(docs, regs, p, ch) {
 let FILTER = 'todo', PFILTER = 'all', OPEN = null;
 export const setFilter = (k) => { FILTER = k; };
 const LB = () => ({
-  todo: tr('やること', '할 일'), order: tr('解除の順番', '언팔로우 순서'), cls: tr('雰囲気の分類まだ', '분위기 분류 전'), wait7: tr('7日確認', '7일 확인'), unf: tr('解除する', '언팔로우할 것'), due: tr('点検の日', '점검일'),
+  todo: tr('やること', '할 일'), order: tr('解除の順番', '언팔로우 순서'), cls: tr('雰囲気の分類まだ', '분위기 분류 전'), wait7: tr('14日確認', '14일 확인'), unf: tr('解除する', '언팔로우할 것'), due: tr('点検の日', '점검일'),
   cand: tr('非アクティブ（解除する）', '비활성(언팔로우)'), watch: tr('見守り中', '지켜보는 중'), gone: tr('解除済み', '언팔로우함'),
   off: tr('作業対象外', '작업 대상 아님'), all: tr('すべて', '전체'),
 });
 const FROM = () => ({ fb: tr('フォローバック', '맞팔로우'), follow: tr('先にフォロー→返してくれた', '먼저 팔로우→맞팔해 줌'), react: tr('先にフォロー→返さないが反応あり（いいね等）', '먼저 팔로우→맞팔은 없지만 반응 있음(좋아요 등)'), old: tr('以前からフォロー', '이전부터 팔로우') });
 
 function rows(docs, regs) {
-  const today = kstDay(), dueDay = addDays(today, -CHECK_DAYS), out = [];
+  const today = kstDay(), dueDay = addDays(today, -FOLLOW_DAYS), out = [];
   for (const p of Object.keys(PROJ)) {
     const reg = regs[p]; if (!reg) continue;
     for (const ch of ['X', 'IG']) for (const [k, e] of Object.entries(reg.people[ch] || {})) out.push({ kind: kindOf(p, stateOf(e, today)), p, ch, k, e });
@@ -357,8 +357,8 @@ function rowHtml(r) {
   }
   if (r.it) {
     const info = r.kind === 'wait7'
-      ? tr(`${md(r.it.date)} にフォロー。7日たったので、フォローを返したか・いいね等の反応（${REACT_MIN}回以上）があったかを見る`, `${md(r.it.date)}에 팔로우. 7일이 지났으니 맞팔했는지·좋아요 등 반응(${REACT_MIN}회 이상)이 있었는지 확인`)
-      : tr(`${md(r.it.date)} にフォロー。7日たっても返さず、反応もなかったので解除する`, `${md(r.it.date)}에 팔로우. 7일이 지나도 맞팔도 반응도 없어 언팔로우`);
+      ? tr(`${md(r.it.date)} にフォロー。${FOLLOW_DAYS}日たったので、フォローを返したか・いいね等の反応（${REACT_MIN}回以上）があったかを見る`, `${md(r.it.date)}에 팔로우. ${FOLLOW_DAYS}일이 지났으니 맞팔했는지·좋아요 등 반응(${REACT_MIN}회 이상)이 있었는지 확인`)
+      : tr(`${md(r.it.date)} にフォロー。${FOLLOW_DAYS}日たっても返さず、反応もなかったので解除する`, `${md(r.it.date)}에 팔로우. ${FOLLOW_DAYS}일이 지나도 맞팔도 반응도 없어 언팔로우`);
     const btns = r.kind === 'wait7'
       ? `<button type="button" class="logbtn sm" data-fc="back" data-d="${esc(r.it.date)}" ${base}>${tr('返した → 管理へ', '맞팔함 → 관리로')}</button><button type="button" class="logbtn sm" data-fc="react" data-d="${esc(r.it.date)}" ${base} title="${tr('フォローは返さないが、こちらの投稿にいいね・返信・リポストをくれた。フォローを続ける', '맞팔은 없지만 우리 게시물에 좋아요·답글·리포스트를 줬다. 팔로우 유지')}">${tr('反応あり → 管理へ', '반응 있음 → 관리로')}</button><button type="button" class="logbtn sm" data-fc="noback" data-d="${esc(r.it.date)}" ${base}>${tr('どちらもない', '둘 다 없음')}</button>`
       : `<button type="button" class="logbtn sm" data-fc="gone" data-from="follow" data-why="${esc(whyOf(r).join('・'))}" ${base}>${tr('解除した', '언팔로우함')}</button>`;

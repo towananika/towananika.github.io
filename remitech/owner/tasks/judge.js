@@ -3,9 +3,8 @@
 // 「いいね記録で、もっと見やすく…ユーザー名といいねした判断の根拠、フォローしてくれる予想の確率くらいかな」
 // 「手作業でもできるように作ってはおく」（ふだんは AI が入れる）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N, whyNums, level5, ODDS_CUTS, TRUST_CUTS, showPct, showScore } from './odds-core.js?v=8';
+import { FOLLOW_DAYS, REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N, whyNums, level5, ODDS_CUTS, TRUST_CUTS, showPct, showScore } from './odds-core.js?v=9';
 
-const CHECK_DAYS = 7;
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const md = (d) => +d.slice(5, 7) + '/' + +d.slice(8);
 const kstDay = (ms = Date.now()) => new Date(ms + 9 * 36e5).toISOString().slice(0, 10);
@@ -128,7 +127,7 @@ export function makeJudge({ mode, getModel, getTrust }) {
   },
   // 実際はドロップダウン（2026-12-17 remitech「実際のところはドロップダウンにしてちぢめる」）。未確認・返した・反応あり・なし
   result: !isFol ? null : (it, cur, canCheck) => {
-    const from = md(kstDay(Date.parse(it.date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));
+    const from = md(kstDay(Date.parse(it.date + 'T00:00:00+09:00') + FOLLOW_DAYS * 864e5));
     const v = cur === 'lb' ? 'react' : cur || '';
     const o = [['', canCheck ? tr('未確認', '미확인') : tr(`${from}〜`, `${from}~`)], ['fb', '✓ ' + tr('返した', '맞팔함')], ['react', '♡ ' + tr('反応あり', '반응 있음')], ['none', '− ' + tr('なし', '없음')]];
     return `<select class="rsel v-${v || 'un'}" data-frs data-p="${esc(it.p)}" data-d="${esc(it.date)}" data-a="${esc(it.acct)}" data-v="${v}" aria-label="${tr('実際（フォローしてくれたか）', '실제(팔로우해 줬는지)')}" title="${canCheck ? tr('反応あり＝フォローは返さないが、いいね・返信・リポストをくれた（フォロー維持）', '반응 있음 = 맞팔은 없지만 좋아요·답글·리포스트를 줬다(팔로우 유지)') : tr(`${from}から確認`, `${from}부터 확인`)}">` +
