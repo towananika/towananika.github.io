@@ -19,7 +19,7 @@ Genrai Academy (現来書院) is a web app at https://towananika.github.io/univ/
 - Genrai is not an accredited university. Its credits and degrees are its own records of learning.
 
 ## Facts
-- Calendar: quarters (Fall 9/22–12/12, Winter 1/5–3/20, Spring 3/30–6/12, Summer 6/22–8/22). A study term runs through two quarters. Up to 6 courses (18 credits) a term.
+- Calendar: quarters (Fall 9/22–12/12, Winter 1/5–3/20, Spring 3/30–6/12, Summer 6/22–8/22). A study term runs through two quarters. Up to 6 courses (18 credits) at a time; completed courses do not count.
 - Degrees: bachelor's only, 120 credits (30 general education, the rest major and optional minor). Courses with 14 or more lectures give credit.
 - Department of English levels: Year 1 A1 to A2, Year 2 B1 to B2, Year 3 C1, Year 4 C1+ (specialist English and a senior thesis).
 - Pass mark: 80 (B-). A 93, A- 90, B+ 87, B 83.

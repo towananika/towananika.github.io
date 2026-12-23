@@ -97,9 +97,9 @@
     const goals = done.flatMap(sj => (sj.goals || []).map(g => ({ sj, g: Array.isArray(g) ? g[0] : g }))).slice(0, 40);
     const rs = (S.rs || []).filter(r => r.theme), pr = (S.pr || []).filter(x => x.done || x.res);
     return `<p class="mvrow"><button class="back" id="pfPrint">🖨 ${t('印刷・PDF')}</button></p>
-      <table class="tr prof"><tr><th>${t('修得単位')}</th><td>${ea.total}${ea.gpa != null ? ' · GPA ' + ea.gpa.toFixed(2) : ''}</td></tr><tr><th>${t('できた講')}</th><td>${lec}</td></tr><tr><th>${t('修了した科目')}</th><td>${done.length}</td></tr><tr><th>${t('研究ノート')}</th><td>${rs.length}</td></tr><tr><th>${t('実践課題')}</th><td>${pr.length}</td></tr></table>
-      <h2 class="group">${t('修了した科目')}</h2>${done.length ? `<ul>${done.map(sj => `<li>${esc(sj.code || '')} ${esc(A.nm(sj))}（${sj.credits || 0}${t('単位')}）</li>`).join('')}</ul>` : `<p class="small">${t('まだありません。')}</p>`}
-      <h2 class="group">${t('身につけた力（修了した科目の学習目標）')}</h2>${goals.length ? `<ul>${goals.map(x => `<li>${esc(x.g)} <span class="small">${esc(x.sj.code || '')}</span></li>`).join('')}</ul>` : `<p class="small">${t('科目を修了すると、その科目の学習目標がここに並びます。')}</p>`}
+      <table class="tr prof"><tr><th>${t('修得単位')}</th><td>${ea.total}${ea.gpa != null ? ' · GPA ' + ea.gpa.toFixed(2) : ''}</td></tr><tr><th>${t('できた講')}</th><td>${lec}</td></tr><tr><th>${t('履修済みの科目')}</th><td>${done.length}</td></tr><tr><th>${t('研究ノート')}</th><td>${rs.length}</td></tr><tr><th>${t('実践課題')}</th><td>${pr.length}</td></tr></table>
+      <h2 class="group">${t('履修済みの科目')}</h2>${done.length ? `<ul>${done.map(sj => `<li>${esc(sj.code || '')} ${esc(A.nm(sj))}（${sj.credits || 0}${t('単位')}）</li>`).join('')}</ul>` : `<p class="small">${t('まだありません。')}</p>`}
+      <h2 class="group">${t('身につけた力（履修済みの科目の学習目標）')}</h2>${goals.length ? `<ul>${goals.map(x => `<li>${esc(x.g)} <span class="small">${esc(x.sj.code || '')}</span></li>`).join('')}</ul>` : `<p class="small">${t('科目が履修済みになると、その科目の学習目標がここに並びます。')}</p>`}
       <h2 class="group">${t('研究成果')}</h2>${rs.length ? `<ul>${rs.map(r => `<li><b>${esc(r.theme)}</b>${r.con ? '：' + esc(r.con) : ''}</li>`).join('')}</ul>` : `<p class="small">${t('研究ノートに結論を書くと、ここに出ます。')}</p>`}
       <h2 class="group">${t('実践課題')}</h2>${pr.length ? `<ul>${pr.map(x => `<li><b>${esc(x.title)}</b> ［${esc(x.f)}］${x.lrn ? '：' + esc(x.lrn) : ''}</li>`).join('')}</ul>` : `<p class="small">${t('実践課題に結果を書くと、ここに出ます。')}</p>`}
       <p class="small">${t('レポートや課題の本文は、各科目のページにあります。ここは自分の記録のまとめで、正式な証明書ではありません（成績証明書は成績のページ）。')}</p>`;
@@ -140,7 +140,7 @@
       <p class="chipsrow"><button class="fchip on" data-ai="0">${t('ふつうの文')}</button><button class="fchip" data-ai="1">AIL（${t('実験・短い表記')}）</button></p>
       <textarea id="aiTxt" rows="10" style="width:100%" readonly>${A.esc(aiText(A, false))}</textarea><p class="mvrow"><button class="back" id="aiCopy">📋 ${t('コピー')}</button><span class="small" id="aiMsg" aria-live="polite"></span></p>
       <h2 class="group">${t('響との連携')}</h2>
-      <p class="small">${t('大学は知識の獲得と研究、響は生活での実践と自己理解。「共有する」にすると、このブラウザの響のページが読める短いまとめ（修了した科目・履修中の科目・実践課題の題と分野・修得単位）を置きます。名前・点数・ノート・まちがえた問いは入れません。インターネットには送りません。')}</p>
+      <p class="small">${t('大学は知識の獲得と研究、響は生活での実践と自己理解。「共有する」にすると、このブラウザの響のページが読める短いまとめ（履修済みの科目・履修中の科目・実践課題の題と分野・修得単位）を置きます。名前・点数・ノート・まちがえた問いは入れません。インターネットには送りません。')}</p>
       <p class="chipsrow"><button class="fchip${hb ? ' on' : ''}" data-hb="1">${t('共有する')}</button><button class="fchip${hb ? '' : ' on'}" data-hb="0">${t('共有しない')}</button></p>
       ${hb ? `<p class="small">${t('共有中（{0} に更新）。', (S.hb.d || '').slice(5))}</p>` : ''}`;
   }

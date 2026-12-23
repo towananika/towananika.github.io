@@ -162,6 +162,25 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       await p.reload(); await p.waitForTimeout(1500); await ready(p); await p.waitForSelector('#edBack'); const d = await st();
       ok(a === '- 3問' && b2 === '2027-04 5問' && c === '- 3問' && d === '2027-04 5問' && !errs.length, '新しい版を先に学ぶ（選ぶ・もどす・ほかの端末）', [a, b2, c, d].join(' → ') + (errs[0] ? ' ' + errs[0] : '')); await ctx.close();
     }
+    // 7c. 履修済みは6科目・単位の上限に数えない、かくせる（2026-12-23）：2科目を終える → 4 / 6 科目 → 2つ足せて、どちらも単位の科目 → 3つ目は足せない → かくす・残る
+    {
+      const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+      await p.goto(B + 'univ/learn/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
+      await p.evaluate(() => { localStorage.clear(); const T = window.__T; T.S.lang = 'la'; T.quickStart(T.PACKS.la); const r = T.regOf(T.PACKS.la), cur = r.terms[r.term]; r.pledge = { d: '2026-12-23' }; T.S.done = {}; cur.slice(0, 2).forEach(id => { T.S.done['la|' + id] = { d: '2026-12-22', pct: 90, n: 14 }; }); localStorage.setItem('towana-lang-v1', JSON.stringify(T.S)); });
+      const reg = () => p.evaluate(() => { const S = JSON.parse(localStorage.getItem('towana-lang-v1')), r = S.reg.la; return { cr: r.terms[r.term].length, au: ((r.audit || {})[r.term] || []).length }; });
+      const bar = () => p.evaluate(() => (document.querySelector('.regbar b') || {}).textContent), n0 = await reg();
+      await p.goto(B + 'univ/learn/?c#register'); await ready(p); await p.waitForSelector('.regbar'); const b0 = await bar();
+      const add = () => p.evaluate(() => { const x = document.querySelector('.drow3:not(.on) .dtk'); x.click(); });
+      await add(); await add(); const b1 = await bar(); await add(); const b3 = await bar(), warn = await p.evaluate(() => !!document.querySelector('.regbar .warn[role=status]'));
+      await p.click('#doReg'); const n1 = await reg();
+      await p.goto(B + 'univ/learn/?d'); await ready(p); await p.waitForSelector('#doneTg');
+      const see = () => p.evaluate(() => [document.querySelectorAll('.shelf:not(#doneShelf) .srow').length, [...document.querySelectorAll('#doneShelf .srow')].filter(x => x.offsetHeight).length].join('+'));
+      const cont = await p.evaluate(() => { const S = JSON.parse(localStorage.getItem('towana-lang-v1')), u = document.querySelector('.contc').dataset.tu; return Object.keys(S.done).some(k => window.__T.sjInfo(window.__T.PACKS.la).find(x => 'la|' + x.sj.id === k).sj.units.some(y => y.id === u)); });
+      ok(!cont, '「つづきから」に履修済みの科目は出ない');
+      const s0 = await see(); await p.click('#doneTg'); const s1 = await see(); await p.reload(); await ready(p); await p.waitForSelector('#doneTg'); const s2 = await see(); await p.click('#doneTg'); const s3 = await see();
+      ok(n0.cr === 6 && /^4 \/ 6/.test(b0) && /^6 \/ 6/.test(b1) && /^6 \/ 6/.test(b3) && warn && n1.cr === 8 && n1.au === 0, '履修済みは6科目・単位の上限に数えない', JSON.stringify({ n0, b0, b1, b3, warn, n1 }));
+      ok(s0 === '6+2' && s1 === '6+0' && s2 === '6+0' && s3 === '6+2' && !errs.length, '履修済みをかくす・出す（読みなおしても残る）', [s0, s1, s2, s3].join(' → ') + (errs[0] ? ' ' + errs[0] : '')); await ctx.close();
+    }
     // 8. オフライン：サービスワーカーが入れば、ネットなしでも開く（app.js は自動操作のブラウザでは登録しないので、その印を消す）
     {
       const ctx = await b.newContext(); await ctx.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));

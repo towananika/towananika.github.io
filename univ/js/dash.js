@@ -24,7 +24,7 @@
     Object.values(r.terms || {}).forEach(ids => (ids || []).forEach(id => { const x = A.infoOf(A.p, id); if (x && A.subjectDone(A.p, x.sj)) row(id, 'done'); }));
     return rows;
   }
-  const ST = { now: '履修中', plan: '履修予定', done: '修了', rev: '復習中' };
+  const ST = { now: '履修中', plan: '履修予定', done: '履修済み', rev: '復習中' };
 
   function html(A) {
     const { S, t, esc } = A, d = A.today(), p = A.p, r = A.regOf(p), nu = A.nextUnit(p), cm = unitCourse(A), due = A.reviewList().length;
