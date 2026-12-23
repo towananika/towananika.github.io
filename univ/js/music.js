@@ -1,5 +1,5 @@
 /* ミュージック：声でクラシックを歌う練習スタジオ（2026-12-22）。
-   外部音源・有料APIなし。すべてブラウザ内の Web Audio API とマイク解析だけで動く。
+   校歌とBGM だけ録音した音（univ/audio/、2026-12-23）。ほかはブラウザ内の Web Audio API とマイク解析だけで動く。外のサイトの音源・有料APIなし。
    app.js の musicPage（#music/<tab>）が枠を作り、ここが中身（app.js には twApi() の窓口だけ）。
    練習ログはこの端末の localStorage（towana-music-v1）に保存し、音声は録音・送信しない。 */
 (() => {
@@ -171,34 +171,22 @@
     { id: 'rest', name: '頭を休める', tag: '夜・リラックス', desc: '低めのあたたかい和音の上で、ため息まじりの小さな声で休みます。', cue: '音程は気にしなくて大丈夫。眠る前の静かな息づかいを大切にします。', chord: [45, 52, 57, 60], inSec: 4, holdSec: 2, outSec: 8 },
     { id: 'release', name: '肩・のどをほぐす', tag: '長時間作業のあと', desc: 'あくびのように喉の奥を開いた軽い「フー」「ブーン」でこわばりをほどきます。', cue: '首や顎に力を入れず、リップトリルやハミングでそっと揺らす感覚で。', chord: [50, 57, 62], inSec: 3, holdSec: 2, outSec: 7 }
   ];
-  /* 現来書院 校歌（オリジナル・賛歌調） */
+  /* 現来書院 校歌（オリジナル）。歌と伴奏は録音（audio/anthem*.mp3、作り方は audio/README.md）。
+     notes は1番の旋律（音の並びの絵）。lines は [録音の中の秒, 歌詞]。学校のBGM は js/bgm.js（学習ページの ♪ と同じ曲） */
   const ANTHEM = {
-    id: 'genrai_anthem', title: '現来書院 校歌「現と来の光」', comp: '現来書院（Lux et Nexus）',
-    era: '校歌・オリジナル', bpm: 88, tonic: 62, meter: 4, level: '🏛️ 校歌',
-    tip: '1番・2番とも、言葉のまとまりごとに息をつなぎ、結びの「Lux et Nexus」はやわらかく響かせます。',
-    lyrics: [
-      '1番\nいまをみつめ　あすをひらく\nことばのうみ　こえてつなぐ\nとわのひかり　むねにともし\nわれらあゆむ　げんらいしょいん',
-      '2番\nひとつひとつの　ちいさなとい\nせかいのちえ　むすぶかけはし\nしずかにまなび　ゆたかにうたう\nLux et Nexus　げんらいしょいん'
-    ],
+    id: 'genrai_anthem', title: '現来書院 校歌「現と来の光」', bpm: 84, tonic: 62, meter: 4,
     notes: [
-      [62,1,'い'], [66,1,'ま'], [69,1.5,'を'], [67,0.5,'み'], [66,2,'つ'], [64,2,'め',1],
-      [64,1,'あ'], [67,1,'す'], [71,1.5,'を'], [69,0.5,'ひ'], [67,2,'ら'], [66,2,'く',1],
-      [69,1,'こ'], [71,1,'と'], [74,1.5,'ば'], [73,0.5,'の'], [71,1,'う'], [69,1,'み'], [67,2,'よ',1],
-      [66,1,'げ'], [67,1,'ん'], [69,1,'ら'], [64,1,'い'], [62,4,'しょいん',1]
+      [62,1,'い'], [66,1,'ま'], [69,1.5,'を'], [67,0.5,'み'], [66,2,'つ'], [64,2,'め',1], [64,1,'あ'], [67,1,'す'], [71,1.5,'を'], [69,0.5,'ひ'], [67,2,'ら'], [66,2,'く',1],
+      [69,1,'こ'], [71,1,'と'], [74,1.5,'ば'], [73,0.5,'の'], [71,2,'う'], [69,2,'み',1], [67,1,'こ'], [69,1,'え'], [71,1.5,'て'], [67,0.5,'つ'], [66,2,'な'], [64,2,'ぐ',1],
+      [74,1.5,'と'], [73,0.5,'わ'], [71,1,'の'], [69,1,'ひ'], [71,2,'か'], [66,2,'り',1], [67,1.5,'む'], [69,0.5,'ね'], [71,1,'に'], [74,1,'と'], [73,2,'も'], [69,2,'し',1],
+      [71,1,'わ'], [73,1,'れ'], [74,1.5,'ら'], [71,0.5,'あ'], [69,2,'ゆ'], [66,2,'む',1], [71,1,'げ'], [69,1,'ん'], [67,1,'ら'], [66,1,'い'], [64,1,'しょ'], [62,2,'い'], [62,1,'ん',1]
     ],
-    chords: [
-      [0,4,[50,54,57]], [4,4,[45,49,52]], [8,4,[43,47,50]], [12,4,[50,54,57]],
-      [16,4,[47,50,54]], [20,4,[43,47,50]], [24,4,[45,49,52]], [28,4,[50,54,57]]
+    start: 12.03, end: 57.74,
+    lines: [
+      ['1番', [[12.0, '今を見つめ　<ruby>明日<rt>あす</rt></ruby>をひらく'], [23.5, '言葉の海　越えてつなぐ'], [34.9, '<ruby>永遠<rt>とわ</rt></ruby>の光　胸にともし'], [46.3, 'われら歩む　<ruby>現来<rt>げんらい</rt></ruby>書院']]],
+      ['2番', [[63.5, '一つ一つの　小さな問い'], [74.9, '世界の知恵　むすぶ架け橋'], [86.3, '静かに学び　豊かに歌う'], [97.7, 'Lux et Nexus　現来書院'], [109.2, '現来書院']]]
     ]
   };
-
-  /* 学校のBGM（Web Audio API で静かにループ生成） */
-  const BGMS = [
-    { id: 'library', name: '図書館（集中）', desc: '静かなピアノ風の循環アルペジオ。読書や講義の背景に。', stepMs: 650, seq: [[50,57,62], [45,52,61], [47,54,62], [43,50,59]], type: 'sine', arp: true },
-    { id: 'courtyard', name: '中庭（ひと休み）', desc: 'あたたかいハープ風のやわらかな和音。休憩時間に。', stepMs: 900, seq: [[48,55,60,64], [45,52,57,60], [41,48,53,57], [43,50,55,59]], type: 'triangle', arp: true },
-    { id: 'morning', name: '朝の講堂', desc: '透明感のある明るい広がり。一日の学びの始まりに。', stepMs: 1400, seq: [[50,57,62,66], [43,50,55,62], [45,52,57,64], [50,57,62,66]], type: 'sine', arp: false },
-    { id: 'night', name: '夜の自習室', desc: '低めで落ち着いたアンビエント和音。夜の復習や整理に。', stepMs: 1800, seq: [[45,52,57], [41,48,53], [43,50,55], [45,52,57]], type: 'sine', arp: false }
-  ];
 
   const HEALTH_MOODS = ['すっきり', 'おだやか', 'ぽかぽか', 'すこし眠い'];
 
@@ -221,12 +209,10 @@
     healthId: 'calm',
     healthMin: 3,
     healthOn: false,
-    bgmId: 'library',
-    bgmVol: 0.05,
-    bgmOn: false
+    anthInst: false    // 校歌：伴奏だけ
   };
 
-  let ac = null, playTimers = [], micStream = null, micRaf = 0, micAnalyser = null, micBuf = null, breathTimer = 0, healthTimer = 0, bgmTimer = 0;
+  let ac = null, playTimers = [], micStream = null, micRaf = 0, micAnalyser = null, micBuf = null, breathTimer = 0, healthTimer = 0, bgmOff = null;
 
   const loadLog = () => { try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch { return []; } };
   const saveLog = arr => { try { localStorage.setItem(STORE_KEY, JSON.stringify(arr.slice(0, 60))); } catch {} };
@@ -237,6 +223,7 @@
   };
 
   const ensureAudio = () => {
+    if (window.TW_BGM && window.TW_BGM.isOn()) window.TW_BGM.stop();   // ガイド音とBGMを重ねない
     if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); }
     if (ac && ac.state === 'suspended') ac.resume().catch(() => {});
     return ac;
@@ -316,13 +303,7 @@
     const tm = document.getElementById('muHealthTime'); if (tm) tm.textContent = `${st.healthMin}:00`;
   }
 
-  function stopBgm() {
-    clearInterval(bgmTimer); bgmTimer = 0; st.bgmOn = false;
-    const b = document.getElementById('muBgmBtn'); if (b) b.textContent = '▶ BGMを流す';
-    const lab = document.getElementById('muBgmLab'); if (lab) lab.textContent = 'BGMは停止中です';
-  }
-
-  function stopAll() { stopPlay(); stopMic(); stopBreath(); stopHealth(); stopBgm(); }
+  function stopAll() { stopPlay(); stopMic(); stopBreath(); stopHealth(); if (bgmOff) { bgmOff(); bgmOff = null; } }
 
   /* 自己相関法によるピッチ検出（声の帯域 75〜1100Hz） */
   function detectPitch(buf, sr) {
@@ -504,33 +485,26 @@
           </div>
         </div>`;
     } else if (curTab === 'anthem') {
-      const bg = BGMS.find(x => x.id === st.bgmId) || BGMS[0];
+      const B = window.TW_BGM;
       body = `
         <div class="mu-card mu-acard">
-          <div class="mu-head">
-            <div><h3>${esc(ANTHEM.title)}</h3><p class="small">${esc(ANTHEM.comp)} · ♩=${ANTHEM.bpm} · ${ANTHEM.meter}拍子</p></div>
-            <button type="button" class="go mu-play" id="muAnthPlay">▶ ${t('校歌を歌う')}</button>
-          </div>
-          <p class="mu-tip">${esc(ANTHEM.tip)}</p>
-          <div class="mu-cur" id="muCur">${t('待機中')} · ${t('伴奏とガイド音に合わせて歌えます')}</div>
-          ${rollSvg(ANTHEM, st.shift, st.noteIdx)}
+          <h3>${esc(ANTHEM.title)}</h3>
+          <div class="mu-actions" role="group" aria-label="${t('聞き方')}"><button type="button" class="fchip${st.anthInst ? '' : ' on'}" data-manth="0">${t('歌つき')}</button><button type="button" class="fchip${st.anthInst ? ' on' : ''}" data-manth="1">${t('伴奏だけ（自分で歌う）')}</button></div>
+          ${B ? `<audio class="mu-audio" id="muAnth" controls preload="none" src="${B.ROOT}anthem${st.anthInst ? '-inst' : ''}.mp3${B.V}"></audio>` : ''}
           <div class="mu-av">
-            ${ANTHEM.lyrics.map(v => `<p class="mu-verse">${esc(v).replace(/\n/g, '<br>')}</p>`).join('')}
+            ${ANTHEM.lines.map(([h, ls]) => `<div class="mu-verse"><b>${h}</b>${ls.map(([s, x]) => `<button type="button" class="mu-line" data-mat="${s}">${x}</button>`).join('')}</div>`).join('')}
           </div>
-          <div class="mu-actions">
-            <span class="chipsrow">${VOICES.map(vx => `<button type="button" class="fchip${st.voiceId === vx.id ? ' on' : ''}" data-mvoice="${vx.id}">${esc(vx.name)}</button>`).join('')}</span>
-          </div>
+          <p class="small">${t('歌詞の行を押すと、そこから聞けます。Lux et Nexus はラテン語で「光とつながり」。')}</p>
+          ${rollSvg(ANTHEM, 0, -1)}
+          <p class="small">${t('1番の旋律（ニ長調・4分の4拍子・♩=84）。いちばん低い音はレ、高い音は1オクターブ上のレです。')}</p>
+          <p class="small">${t('歌声は合成音声の合唱です。')}VOICEVOX:波音リツ・VOICEVOX:九州そら・VOICEVOX:WhiteCUL・VOICEVOX:四国めたん・VOICEVOX:玄野武宏・VOICEVOX:雀松朱司・VOICEVOX:剣崎雌雄</p>
         </div>
-        <div class="mu-card">
-          <h3>${t('学校のBGM（勉強・休憩の環境音楽）')}</h3>
-          <p class="small mu-lead">${t('すべてこのブラウザの中で静かに生成してループ再生します。外部通信や音源読み込みはありません。')}</p>
-          <div class="mu-songs">${BGMS.map(x => `<button type="button" class="mu-song${x.id === bg.id ? ' on' : ''}" data-mbgm="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.desc)}</span></button>`).join('')}</div>
-          <div class="mu-ctrl">
-            <label><span>${t('BGMの音量')}：<b id="muBgmVolV">${Math.round(st.bgmVol * 100)}</b>%</span><input id="muBgmVol" type="range" min="1" max="15" step="1" value="${Math.round(st.bgmVol * 100)}"></label>
-          </div>
-          <p class="mu-cur" id="muBgmLab">${t('BGMは停止中です')}</p>
-          <button type="button" class="go" id="muBgmBtn">▶ ${t('BGMを流す')}</button>
-        </div>`;
+        ${B ? `<div class="mu-card">
+          <h3>${t('学校のBGM')}</h3>
+          <p class="small mu-lead">${t('歌のない4曲。校歌の旋律をゆっくりにして作りました。マイ学習でも、右上の ♪ から流せます。')}</p>
+          <div class="mu-songs">${B.TRACKS.map(x => `<button type="button" class="mu-song" data-mbgm="${x.id}" aria-pressed="false"><b>${esc(x.name)}（${esc(x.use)}）</b><span>${esc(x.desc)}</span></button>`).join('')}</div>
+          <p class="mu-cur" id="muBgmLab" aria-live="polite"></p>
+        </div>` : ''}`;
     } else if (curTab === 'health') {
       const hs = HEALTH_SPACES.find(x => x.id === st.healthId) || HEALTH_SPACES[0];
       body = `
@@ -645,41 +619,28 @@
         lg.textContent = '✓ 記録しました';
       };
     } else if (curTab === 'anthem') {
-      const bg = BGMS.find(x => x.id === st.bgmId) || BGMS[0];
-      const ap = document.getElementById('muAnthPlay');
-      if (ap) ap.onclick = () => {
-        if (st.playing) { stopPlay(); ap.textContent = '▶ 校歌を歌う'; return; }
-        const oldBpm = st.bpm; st.bpm = ANTHEM.bpm;
-        playSong(ANTHEM);
-        ap.textContent = '⏹ 停止';
-        st.bpm = oldBpm;
-      };
-      root.querySelectorAll('[data-mbgm]').forEach(b => b.onclick = () => { stopBgm(); st.bgmId = b.dataset.mbgm; redraw('anthem'); });
-      const bv = document.getElementById('muBgmVol');
-      if (bv) bv.oninput = () => { st.bgmVol = Number(bv.value) / 100; const el = document.getElementById('muBgmVolV'); if (el) el.textContent = bv.value; };
-      const bb = document.getElementById('muBgmBtn');
-      if (bb) bb.onclick = () => {
-        if (st.bgmOn) return stopBgm();
-        ensureAudio();
-        st.bgmOn = true; bb.textContent = '⏹ BGMを止める';
-        const lab = document.getElementById('muBgmLab'); if (lab) lab.textContent = `再生中：${bg.name}`;
-        let step = 0;
-        const playStep = () => {
-          if (!st.bgmOn) return;
-          const chord = bg.seq[step % bg.seq.length];
-          if (bg.arp) {
-            chord.forEach((m, i) => {
-              const t0 = i * (bg.stepMs / chord.length);
-              setTimeout(() => { if (st.bgmOn) playChord([m], (bg.stepMs * 1.4) / 1000, st.bgmVol); }, t0);
-            });
-          } else {
-            playChord(chord, (bg.stepMs * 1.6) / 1000, st.bgmVol * 0.65);
-          }
-          step++;
+      const B = window.TW_BGM, au = document.getElementById('muAnth');
+      root.querySelectorAll('[data-manth]').forEach(b => b.onclick = () => { st.anthInst = b.dataset.manth === '1'; redraw('anthem'); });
+      if (au) {
+        const lines = [...root.querySelectorAll('.mu-line')], nEls = [...root.querySelectorAll('.mu-roll .mu-note')], spb = 60 / ANTHEM.bpm;
+        const ends = []; ANTHEM.notes.reduce((b, n) => { ends.push(b + n[1]); return b + n[1]; }, 0);
+        au.ontimeupdate = () => {
+          const s = au.currentTime, li = lines.reduce((k, el, i) => (s >= Number(el.dataset.mat) - 0.2 ? i : k), -1);
+          lines.forEach((el, i) => el.classList.toggle('on', i === li && !(s > ANTHEM.end && li < 4)));
+          const bt = (s - ANTHEM.start) / spb, ni = bt < 0 ? -1 : ends.findIndex(e => bt < e);
+          nEls.forEach((el, i) => el.classList.toggle('on', i === ni));
         };
-        playStep();
-        bgmTimer = setInterval(playStep, bg.stepMs);
-      };
+        lines.forEach(el => el.onclick = () => { const go = () => { au.currentTime = Math.max(0, Number(el.dataset.mat) - 0.3); }; if (au.readyState) go(); else au.addEventListener('loadedmetadata', go, { once: true }); au.play().catch(() => {}); });
+        au.onplay = () => { if (B.isOn()) B.stop(); };
+      }
+      if (B) {
+        const show = () => {
+          root.querySelectorAll('[data-mbgm]').forEach(b => { const on = B.isOn() && B.cfg.id === b.dataset.mbgm; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+          const lab = document.getElementById('muBgmLab'); if (lab) lab.textContent = B.failed() ? '音を読み込めませんでした。' : B.isOn() ? `再生中：${B.TRACKS.find(x => x.id === B.cfg.id).name}（もう一度押すと止まります）` : '曲を押すと流れます。';
+        };
+        root.querySelectorAll('[data-mbgm]').forEach(b => b.onclick = () => { if (B.isOn() && B.cfg.id === b.dataset.mbgm) return B.stop(); if (au) au.pause(); B.start(b.dataset.mbgm); });
+        if (bgmOff) bgmOff(); bgmOff = B.on(show); show();
+      }
     } else if (curTab === 'health') {
       const hs = HEALTH_SPACES.find(x => x.id === st.healthId) || HEALTH_SPACES[0];
       root.querySelectorAll('[data-mhs]').forEach(b => b.onclick = () => { stopHealth(); st.healthId = b.dataset.mhs; redraw('health'); });
