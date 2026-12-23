@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="「大丈夫」の7日間：友だちのリナが「大丈夫」と言う。でも、光が暗い。なぜかに気づいて、今日のすごし方をすすめる。5分の試作。">
+<meta name="theme-color" content="#0d0f1f">
+<title>「大丈夫」の7日間（試作） | ひかりのこ | あそび場</title>
+<!-- 2026-12-23 本人「キャラは自由に」「背景は東アジアみんなが共通してわかる所が良いかも」「そのおすすめで」。
+     企画 ../plan/run.html の「作る順番 2」。しくみとセリフ days.js（試しは node play/tools/days-sim.js）。文字と絵文字だけ。
+     話を聞けた人だけの応援の言葉は、本人「つくってみよう」（同日）から。
+     記録は localStorage play-light-days-v1（{ v, runs:[{t,win,right,log}], q:{fun,why,more} }）。 -->
+<style>
+:root{--bg:#0d0f1f;--panel:#181b33;--tile:#242949;--line:#3a4070;--ink:#f4f5ff;--sub:#aeb4da;--acc:#ffd36b;--acc-ink:#2b1d00;--red:#ff6a5c;
+  --f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(#262650,var(--bg) 420px) no-repeat var(--bg);color:var(--ink);font:400 16px/1.75 var(--f)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:460px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) 18px calc(env(safe-area-inset-bottom) + 20px);display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);min-height:32px}
+.top a{color:var(--sub);text-decoration:none;padding:6px 0}
+h1{font-size:32px;line-height:1.35;margin:8vh 0 12px}
+h2{font-size:22px;line-height:1.5;margin:14px 0 8px}
+p{margin:0 0 10px}
+.sub{color:var(--sub);font-size:14px}
+.when{display:flex;align-items:baseline;gap:10px;margin:8px 0 10px}.when b{font-size:21px}.when span{color:var(--sub);font-size:13px}
+.lab{font-size:12.5px;font-weight:700;color:var(--sub);margin:0 0 3px}
+.y{background:#10132799;border:1px solid var(--line);border-radius:14px;padding:11px 14px;margin:0 0 14px}
+.y p:last-child{margin:0}
+.now{position:relative;padding:0 0 0 58px;min-height:112px}
+.bub{display:inline-block;background:#fff;color:#1b1a30;font-weight:700;font-size:17px;border-radius:14px 14px 14px 3px;padding:8px 14px;margin:0 0 8px}
+.li{position:absolute;left:12px;width:20px;height:20px;border-radius:50%;background:var(--red)}
+.li.on{top:6px;background:#fff;box-shadow:0 0 10px 5px #ff8f80,0 0 34px 14px #ff6a5c99;animation:hop 1.1s ease-in-out infinite alternate}
+.li.d1,.li.d2{bottom:14px;width:15px;height:15px;left:14px;background:#b8655c;box-shadow:0 0 12px 3px #ff6a5c55}
+.li.d2{width:12px;height:12px;left:16px;background:#7d4a48;box-shadow:0 0 6px 1px #ff6a5c33}
+@keyframes hop{to{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:reduce){.li.on{animation:none}}
+.gap{flex:1;min-height:14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts button,.ch button{background:var(--tile);border:1px solid var(--line);border-radius:15px;min-height:58px;padding:8px;font-weight:700}
+.acts button:active,.ch button:active{border-color:var(--acc)}
+.acts i{font-style:normal;display:block;font-size:20px;line-height:1.3}
+.ch{display:grid;gap:9px}.ch .own{border-color:var(--acc);color:var(--acc)}
+.btn{display:block;width:100%;background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:15px;padding:14px;font-size:17px;margin-top:10px}
+.pw{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin:0 0 12px}
+.pw div{flex:1;height:7px;border-radius:9px;background:var(--tile);overflow:hidden}.pw i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .6s}
+.memo{border-left:3px solid var(--acc);padding:2px 0 2px 12px;margin:12px 0;font-size:14.5px}.memo p{margin:0 0 3px}
+.night{font-size:18px;line-height:1.85}
+.win{font-size:26px;letter-spacing:3px;line-height:1.5;margin:6px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6;margin:0 0 10px}td{border-bottom:1px solid var(--line);padding:8px 4px;vertical-align:top}td:first-child{white-space:nowrap;color:var(--sub);width:3.6em}
+.q{margin:14px 0 0}.q p{margin:0 0 6px;font-weight:700;font-size:15px}
+.opt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.opt button{background:var(--tile);border-radius:12px;padding:9px 4px;font-size:13.5px;min-height:44px;border:2px solid transparent}.opt button.on{border-color:var(--acc)}
+.echo{margin:4px 0 14px}.echo p{display:flex;gap:10px;align-items:baseline;margin:0 0 8px;font-size:17px}
+.echo p,.late{opacity:0;animation:in .9s ease-out forwards}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.two{background:var(--tile);color:var(--ink)}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<noscript>このページは JavaScript が必要です。</noscript>
+<script src="days.js"></script>
+<script>
+(() => {
+  'use strict';
+  const D = window.LightDays, KEY = 'play-light-days-v1', app = document.getElementById('app'), W = D.WHO.name;
+  const ICON = { run: '🏃‍♀️', with: '👟', talk: '💬', rest: '🛏️' }, FULL = D.P.need + 6;
+  let g = null, save = { v: 1, runs: [], q: {} };
+  try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 保存できない端末でも遊べる */ }
+  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* 同上 */ } };
+  const el = (t, c, x) => { const n = document.createElement(t); if (c) n.className = c; if (x != null) n.textContent = x; return n; };
+  const ps = (box, a, c) => { a.forEach((x) => box.append(el('p', c, x))); return box; };
+  const btn = (x, f, c) => { const b = el('button', c || 'btn', x); b.type = 'button'; b.addEventListener('click', f); return b; };
+  const show = (...n) => { app.replaceChildren(...n); window.scrollTo(0, 0); const h = app.querySelector('h1,h2'); if (h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); } };
+  const top = (r) => { const t = el('div', 'top'), a = el('a', '', '← ひかりのこ'); a.href = '../'; t.append(a, el('span', '', r || '')); return t; };
+  const power = () => { const p = el('div', 'pw'), d = el('div'), i = el('i'); i.style.width = Math.min(100, 100 * g.power / FULL) + '%'; d.append(i); p.append(el('span', '', '走る力'), d); return p; };
+  const memo = () => { if (!g.words.length) return ''; const m = el('div', 'memo'); m.append(el('p', 'lab', '駅伝の夜に、あなただけが言える言葉')); return ps(m, g.words.map((w) => w.say)); };
+  const head = (b, s) => { const h = el('h2', 'when'); h.append(el('b', '', b), el('span', '', s)); return h; };
+
+  function title() {
+    const h = el('h1'); h.append('「大丈夫」の', document.createElement('br'), '7日間');
+    show(top(), h,
+      el('p', '', `7日目の夜、${W}たち3人は、光をつないで町を走る。あなたは、同じ学年の友だち。`),
+      el('p', '', `${W}は、だいたい「大丈夫」と言う。本当に大丈夫な日は、光が明るい。`),
+      el('p', '', '暗い日は、体がつかれているか、心がおもいか。きのうと、今日のようすから気づいて、今日のすごし方をすすめよう。'),
+      el('p', 'sub', '文字だけの試作です。5分ほど。記録はこの端末にだけ残ります。'), el('div', 'gap'), btn('はじめる', () => { g = new D.Game(); day(); }));
+  }
+  function day() {
+    if (!g.scene) return sat();
+    const s = g.scene, y = el('div', 'y'); y.append(el('p', 'lab', 'きのう')); ps(y, s.y);
+    const n = el('div', 'now'), l = el('span', 'li ' + (s.dim ? 'd' + s.dim : 'on')); l.setAttribute('aria-hidden', 'true');
+    n.append(l, el('p', 'lab', '今日'), el('div', 'bub', s.s)); ps(n, s.m);
+    const a = el('div', 'acts'); D.ACTS.forEach(([k, t]) => { const b = btn('', () => night(g.choose(k)), ' '); const i = el('i', '', ICON[k]); i.setAttribute('aria-hidden', 'true'); b.append(i, t); a.append(b); });
+    show(top(), head(`${g.day}日目`, g.day < D.P.days ? `駅伝まで あと${7 - g.day}日` : '駅伝は、あしたの夜'), power(), y, n, memo(), el('div', 'gap'), el('p', 'lab', 'なにをすすめる？'), a);
+  }
+  function night(e) {
+    const out = [top(), head(`${e.day}日目`, '夜'), el('p', 'night', e.text)];
+    if (e.gain) out.push(power());
+    if (e.fact) { if (e.fact.t) out.push(el('p', 'night', `帰りに、${W}が言った。${e.fact.t}`)); const m = el('div', 'memo'); m.append(el('p', 'lab', '聞いた話が、駅伝の夜の言葉になった'), el('p', '', e.fact.say)); out.push(m); }
+    out.push(el('div', 'gap'), btn(g.scene ? '次の朝へ' : '駅伝の夜へ', day)); show(...out);
+  }
+  function sat() {
+    show(top(), head('駅伝の夜', '夜10時'),
+      el('p', 'night', g.saidLast ? `順番表の最後に、${W}の名前がある。先生に、自分で言いに行ったらしい。` : `走る前に、ハルが言った。「最後、${W}がいい。わたしが、そうしたい」`),
+      el('p', '', `${D.WHO.mates[0]}から${D.WHO.mates[1]}、最後が${W}。塾の通りから川ぞいの橋をわたって、坂の上の校庭まで。`),
+      el('p', 'sub', '走りだしたら、あなたにできるのは応援だけ。声をかけるのは3回。黄色い言葉は、話を聞けたあなただけが言えます。だれに合うか、思い出して。'), memo(), el('div', 'gap'), btn('スタート', race));
+  }
+  const lights = (n) => { const w = el('div', 'win', '🟨'.repeat(n * 3) + '⬛'.repeat(9 - n * 3)); w.setAttribute('role', 'img'); w.setAttribute('aria-label', `町の灯り、9つのうち${n * 3}つ`); return w; };
+  function race() {
+    const r = g.raceStep(), i = g.cheers.length; if (!r) return end();
+    const c = el('div', 'ch'); g.choices().forEach(([k, t, own]) => c.append(btn(t, () => {
+      const x = g.cheer(k); show(top(), el('h2', '', r.who), lights(i + 1), el('p', 'night', x.text), el('div', 'gap'), btn(i < 2 ? '光を渡す' : '校庭へ', race));
+    }, own ? 'own' : ' ')));
+    show(top(), el('h2', '', `${i + 1}人目　${r.who}`), lights(i), el('p', 'night', r.t), el('div', 'gap'), el('p', 'lab', '声をかける'), c);
+  }
+  function end() {
+    const w = g.win(), right = g.log.filter((e) => e.right).length;
+    save.runs.push({ t: Date.now(), win: w, right, total: g.total(), log: g.log.map((e) => e.kind[0] + ':' + e.a).join(' ') }); save.runs = save.runs.slice(-30); keep();
+    show(top(), el('h2', '', w ? '先に着いた' : '相手が、先に着いた'), lights(3),
+      ps(el('div', 'night'), w
+        ? [`${W}は校庭のまんなかで、ひざに手をついて、しばらく顔を上げなかった。`, '「……ねえ、うしろ」']
+        : ['相手の3人は、もう座りこんでいた。', `${W}は最後まで走って、だれもいない所に光を置いた。「負けた。……でも、止まらなかった」`]),
+      el('div', 'gap'), btn('ふり返る', () => echo(w, right)));
+  }
+  // 窓がともり、同じ気持ちの学生たちの声が聞こえる
+  function echo(w, right) {
+    const E = g.echoes(), told = g.words.some((x) => x.echo), v = el('div', 'echo'), n = 3 + E.length;
+    E.forEach((x, i) => { const p = el('p', '', x), k = el('span', '', '🟨'); k.setAttribute('aria-hidden', 'true'); p.prepend(k); p.style.animationDelay = `${0.6 + i * 1.3}s`; v.append(p); });
+    const last = el('p', 'night late', told ? `「……なんだ。みんな、言わないだけじゃん」。${W}が、笑いながら少し泣いた。` : `「みんな、起きてるね」と${W}が言った。何が苦しいのかは、まだ聞けていない。`);
+    last.style.animationDelay = `${0.8 + E.length * 1.3}s`;
+    const me = el('p', 'sub late'), a = el('div', 'ch late'); a.style.animationDelay = me.style.animationDelay = `${1.8 + E.length * 1.3}s`; me.setAttribute('role', 'status');
+    const pick = (yes) => { save.runs[save.runs.length - 1].same = yes; keep(); me.textContent = yes ? '🟨 あなたの窓にも、灯がともった。' : '🟨 聞いてくれた人の窓にも、灯がともった。'; a.replaceWith(btn('7日間をふり返る', () => review(w, right))); };
+    a.append(btn('わたしも、そうだった', () => pick(1), ' '), btn('ちがうけど、聞いた', () => pick(0), ' '));
+    show(top(), el('h2', '', 'ふり返ると'), el('p', 'night', '走ってきた道の窓に、ひとつずつ灯がともっていく。'), v, last, el('div', 'gap'), me, a);
+  }
+  const KIND = { fine: '元気', heart: '心がおもい', body: '体のつかれ' }, act = (a) => D.ACTS.find((x) => x[0] === a)[1];
+  function review(w, right) {
+    const t = el('table'); g.log.forEach((e) => { const r = el('tr'), d = el('td', '', `${e.day}日目`), c = el('td'); c.append(el('b', '', `${KIND[e.kind]} → ${act(e.a)} ${e.right ? '○' : '△'}`), document.createElement('br'), el('span', 'sub', e.clue)); r.append(d, c); t.append(r); });
+    const Q = [['fun', 'なぜ暗いのかに気づくのは、楽しかった？', ['いまいち', '少し', '楽しい']], ['why', '△の日の理由は、あとでわかった？', ['わからない', 'だいたい', 'わかった']], ['more', `${W}や窓の声に、「わかる」と思った？`, ['あまり', '少し', '思った']]];
+    save.q = {}; const qs = Q.map(([k, x, o]) => { const q = el('div', 'q'), p = el('div', 'opt'); q.append(el('p', '', x)); o.forEach((n, i) => { const b = btn(n, () => { save.q[k] = i + 1; const last = save.runs[save.runs.length - 1]; last.q = Object.assign({}, save.q); keep(); [...p.children].forEach((z) => { z.classList.toggle('on', z === b); z.setAttribute('aria-pressed', z === b); }); }, ' '); p.append(b); }); q.append(p); return q; });
+    const cp = btn('結果をコピー', async () => {
+      const s = `「大丈夫」の7日間：${w ? '先に着いた' : '相手が先'}／気づいた日 ${right}/6\n` + g.log.map((e) => `${e.day}日目 ${KIND[e.kind]}→${act(e.a)}${e.right ? '○' : '△'}`).join('　') + '\n' + Q.map(([k, x, o]) => `${x} ${save.q[k] ? o[save.q[k] - 1] : '－'}`).join('\n');
+      let ok = false; try { await navigator.clipboard.writeText(s); ok = true; } catch (e) { const a = el('textarea'); a.value = s; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch (x) { ok = false; } a.remove(); }
+      cp.textContent = ok ? 'コピーしました' : 'コピーできませんでした'; setTimeout(() => { cp.textContent = '結果をコピー'; }, 1800);
+    }, 'btn two');
+    const help = el('p', 'sub'), a = el('a', '', '国や地域ごとの相談先'); a.href = 'https://findahelpline.com/'; a.rel = 'noopener'; a.target = '_blank'; a.style.color = 'var(--acc)'; help.append('自分のことで、だれかに話したくなったら：', a); help.style.marginTop = '16px';
+    show(top(), el('h2', '', `気づいた日 ${right} / 6`), t, ...qs, el('div', 'gap'), btn('もう1回、7日間', () => { g = new D.Game(); day(); }), cp, help);
+  }
+  window.__days = { get g() { return g; } };
+  title();
+})();
+</script>
+</body>
+</html>
