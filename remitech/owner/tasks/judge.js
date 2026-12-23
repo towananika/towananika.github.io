@@ -3,7 +3,7 @@
 // 「いいね記録で、もっと見やすく…ユーザー名といいねした判断の根拠、フォローしてくれる予想の確率くらいかな」
 // 「手作業でもできるように作ってはおく」（ふだんは AI が入れる）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { FOLLOW_DAYS, REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N, whyNums, level5, ODDS_CUTS, TRUST_CUTS, showPct, showScore } from './odds-core.js?v=9';
+import { UNF_DAYS, FOLLOW_DAYS, plusDays, settled, REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N, whyNums, level5, ODDS_CUTS, TRUST_CUTS, showPct, showScore } from './odds-core.js?v=10';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const md = (d) => +d.slice(5, 7) + '/' + +d.slice(8);
@@ -43,7 +43,7 @@ export function makeJudge({ mode, getModel, getTrust }) {
     const rs = REASONS.filter((r) => f.has(r.k)).map(RL).join(' / ');
     const pred = typeof it.est === 'number' ? `${showPct(it.est)}%` : typeof it.pred === 'number' ? `${showPct(it.pred)}%（${tr('AIの予測', 'AI 예측')}）` : '';
     const row = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
-    return `<dl class="cdet" hidden>${row(tr('日時', '일시'), times)}${row(tr('判断', '판단'), esc(rs))}${row(tr('相手の数', '상대 수'), esc(nums))}${row(tr('タグ', '태그'), esc(it.tag ? (String(it.tag).startsWith('#') ? it.tag : '#' + it.tag) : ''))}${row(tr('メモ', '메모'), esc(it.why || ''))}${row(tr('見込み', '예상'), pred ? esc(pred) : '')}${row(tr('信頼度', '신뢰도'), pred ? esc(this.trustText(it).replace(/　?（\d+点）$/, '')) : '')}</dl>`;
+    return `<dl class="cdet" hidden>${row(tr('日時', '일시'), times)}${row(tr('判断', '판단'), esc(rs))}${row(tr('相手の数', '상대 수'), esc(nums))}${row(tr('タグ', '태그'), esc(it.tag ? (String(it.tag).startsWith('#') ? it.tag : '#' + it.tag) : ''))}${row(tr('メモ', '메모'), esc([it.bot ? tr('BOTかも', 'BOT일 수도') : '', it.why || ''].filter(Boolean).join('・')))}${row(tr('7日の確認', '7일 확인'), it.w7 ? `${it.w7.at ? at(it.w7.at) + ' ' : ''}${it.w7.react ? tr('返さないが反応あり', '맞팔은 없지만 반응 있음') : tr('返していない', '맞팔 안 함')}` : '')}${row(tr('見込み', '예상'), pred ? esc(pred) : '')}${row(tr('信頼度', '신뢰도'), pred ? esc(this.trustText(it).replace(/　?（\d+点）$/, '')) : '')}</dl>`;
   },
   trustText(it) { const b = this.trust(it); const m = b.match(/title="([^"]*)"/); return m ? m[1].replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&') : ''; },
   // 1人の信頼度の5段階（見込みを一覧に出すかどうかに使う）
@@ -65,17 +65,20 @@ export function makeJudge({ mode, getModel, getTrust }) {
       `<label>${tr('相手のフォロー数', '상대 팔로우 수')}<input type="number" name="tg" min="0" inputmode="numeric" value="${v('tg')}" placeholder="1500"></label>` +
       `<label>${tr('投稿から何時間', '게시 후 몇 시간')}<input type="number" name="age" min="0" step="0.5" inputmode="decimal" value="${v('age')}" placeholder="20"></label></div>` +
       `<p class="jnote">${tr(`数を入れると「フォロワー＜フォロー」「1万以下」「${FRESH_H}h以内」は数から自動でチェックします。`, `숫자를 넣으면 "팔로워<팔로우" "1만 이하" "${FRESH_H}h 이내"는 숫자로 자동 체크합니다.`)}</p>` +
+      (isFol ? `<div class="jchk"><label class="jc"><input type="checkbox" name="bot"${cur.bot ? ' checked' : ''}><span>${tr(`BOTかも（${UNF_DAYS}日後に返していなければ優先して解除）`, `BOT일 수도(${UNF_DAYS}일 후 맞팔 없으면 우선 언팔로우)`)}</span></label></div>` : '') +
       `<output class="odds" data-odds></output></fieldset>`;
   },
   read(form) {
     const rs = [...form.querySelectorAll('input[name="rs"]:checked')].map((x) => x.value);
     const o = { rs, tf: form.tf.value, tg: form.tg.value, age: form.age.value };
+    if (form.bot) o.bot = form.bot.checked;
     if (form.dataset.form === 'add') { const r = this.odds(form, o); if (r) o.est = r.pct; }
     return o;
   },
   reset(form) {
     form.querySelectorAll('input[name="rs"]').forEach((c) => { c.checked = false; });
     for (const n of ['tf', 'tg', 'age']) if (form[n]) form[n].value = '';
+    if (form.bot) form.bot.checked = false;
     this.live(form);
   },
   odds(form, o) {
@@ -110,7 +113,8 @@ export function makeJudge({ mode, getModel, getTrust }) {
   chips(it, o = {}) {
     const m = curModel(), f = features(it, m?.hist);
     const hit = REASONS.filter((r) => f.has(r.k)), max = o.max || hit.length;
-    const rs = hit.slice(0, max).map((r) => `<span class="rsn" title="${esc(RL(r))}">${esc(RS(r))}</span>`).join('') +
+    const bot = it.bot ? `<span class="rsn" title="${tr(`BOTかもしれない：${UNF_DAYS}日後に返していなければ優先して解除`, `BOT일 수도: ${UNF_DAYS}일 후 맞팔 없으면 우선 언팔로우`)}">${tr('BOTかも', 'BOT?')}</span>` : '';
+    const rs = bot + hit.slice(0, max).map((r) => `<span class="rsn" title="${esc(RL(r))}">${esc(RS(r))}</span>`).join('') +
       (hit.length > max ? `<span class="rsn more" title="${esc(hit.slice(max).map(RL).join(' / '))}">+${hit.length - max}</span>` : '');
     const nums = o.nums !== false && typeof it.tf === 'number' ? `<span class="nm" title="${tr('相手のフォロワー / フォロー', '상대 팔로워 / 팔로우')}">${tr('フォロワー', '팔로워')}${nk(it.tf)}${typeof it.tg === 'number' ? '・' + tr('フォロー', '팔로우') + nk(it.tg) : ''}</span>` : '';
     const est = typeof it.est === 'number' ? `<span class="est" title="${tr('記録したときの、フォローしてくれる見込み', '기록할 때의 팔로우해 줄 예상')}">${tr('見込み', '예상')} ${it.est}%</span>${this.trust(it)}` : '';
@@ -120,16 +124,18 @@ export function makeJudge({ mode, getModel, getTrust }) {
   roundStat(its) {
     const e = its.filter((x) => typeof x.est === 'number');
     if (!e.length) return '';
-    const done = e.filter((x) => x.res), sum = (l) => (Math.round(l.reduce((a, x) => a + x.est, 0)) / 100).toFixed(1);
+    const done = e.filter((x) => settled(x)), sum = (l) => (Math.round(l.reduce((a, x) => a + x.est, 0)) / 100).toFixed(1);
     return done.length
       ? ` · ${tr(`予想 ${sum(done)}人 → 実際 ${done.filter((x) => x.res.fb).length}人`, `예상 ${sum(done)}명 → 실제 ${done.filter((x) => x.res.fb).length}명`)}`
       : ` · ${tr(`予想 ${sum(e)}人が返す`, `예상 ${sum(e)}명이 맞팔`)}`;
   },
   // 実際はドロップダウン（2026-12-17 remitech「実際のところはドロップダウンにしてちぢめる」）。未確認・返した・反応あり・なし
   result: !isFol ? null : (it, cur, canCheck) => {
-    const from = md(kstDay(Date.parse(it.date + 'T00:00:00+09:00') + FOLLOW_DAYS * 864e5));
+    const from = md(plusDays(it.date, it.w7 ? FOLLOW_DAYS : UNF_DAYS));
+    // 7日の確認がすんだ相手は、その結果を出す（14日の答えの日は乗せた札に）
+    const w7 = it.w7 ? (it.w7.react ? tr('7日:反応', '7일:반응') : tr('7日なし', '7일 없음')) : '';
     const v = cur === 'lb' ? 'react' : cur || '';
-    const o = [['', canCheck ? tr('未確認', '미확인') : tr(`${from}〜`, `${from}~`)], ['fb', '✓ ' + tr('返した', '맞팔함')], ['react', '♡ ' + tr('反応あり', '반응 있음')], ['none', '− ' + tr('なし', '없음')]];
+    const o = [['', canCheck ? tr('未確認', '미확인') : w7 || tr(`${from}〜`, `${from}~`)], ['fb', '✓ ' + tr('返した', '맞팔함')], ['react', '♡ ' + tr('反応あり', '반응 있음')], ['none', '− ' + tr('なし', '없음')]];
     return `<select class="rsel v-${v || 'un'}" data-frs data-p="${esc(it.p)}" data-d="${esc(it.date)}" data-a="${esc(it.acct)}" data-v="${v}" aria-label="${tr('実際（フォローしてくれたか）', '실제(팔로우해 줬는지)')}" title="${canCheck ? tr('反応あり＝フォローは返さないが、いいね・返信・リポストをくれた（フォロー維持）', '반응 있음 = 맞팔은 없지만 좋아요·답글·리포스트를 줬다(팔로우 유지)') : tr(`${from}から確認`, `${from}부터 확인`)}">` +
       o.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${esc(l)}</option>`).join('') + '</select>';
   },

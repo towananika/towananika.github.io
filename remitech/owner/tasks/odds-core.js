@@ -117,7 +117,7 @@ export function verdict(w, o) {
 export function model(items, all) {
   const hist = histIndex(all || items);
   const rowsIn = (items || []).map((x) => ({ x, f: allFeats(x, hist) }));
-  const chk = rowsIn.filter((r) => r.x.res);
+  const chk = rowsIn.filter((r) => settled(r.x));
   const fb = chk.filter((r) => r.x.res.fb).length;
   const p0 = (fb + PRIOR.p * PRIOR.n) / (chk.length + PRIOR.n);
   const est = (k, n, lift = 1) => (k + SHRINK * Math.min(0.9, p0 * lift)) / (n + SHRINK);
@@ -158,7 +158,7 @@ const LVN = { low: 0, mid: 1, high: 2 }, LVS = ['low', 'mid', 'high'];
 export const minLevel = (...ls) => LVS[Math.min(...ls.filter(Boolean).map((l) => LVN[l]))];
 // list の答えが出た相手で、予想（見込みの合計）と実際、見分けの強さ（ブライア・スキル：全員に同じ率を言うより当たっているか）を出す
 export function trustOf(list, get = SRC.model) {
-  const e = (list || []).filter((x) => x && x.res && get(x) !== null);
+  const e = (list || []).filter((x) => settled(x) && get(x) !== null);
   const n = e.length;
   if (!n) return { n: 0, exp: 0, act: 0, avg: null, rate: null, lo: 0, hi: 1, calib: null, skill: null, level: 'low', why: 'none', score: 0.01 };
   const ps = e.map((x) => Math.min(Math.max(get(x) / 100, 0), 1)), ys = e.map((x) => (x.res.fb ? 1 : 0));
@@ -212,9 +212,43 @@ export function trustScore(t) {
 }
 
 // ---- 答え合わせをまとめて（2026-12-17 remitech「答え合わせの時点が必要かも。毎回ふぉろーしてくれたかなって確認するのは大変だから。でも、フォローリストで確認できるのなら、それはいいかも」） ----
-// フォローから14日後に返したかを見る（2026-12-23 remitech「フォローしたアカウントを覚えて、フォローバックされたかをフォローした14日後に確認する」。それまでは7日）。いいねだけの相手は7日のまま（like-log.js の CHECK_DAYS）
-export const FOLLOW_DAYS = 14;
-// 14日たった相手（list）を、そのアカウントのフォロワー一覧（followers）と、こちらへの反応があった相手（reacted）に照らす
+// 2段階で見る（2026-12-23 remitech「折衷案にする。BOTかもしれないフォローには、フォローはしておくが、メモとって。７日後フォロー無けれど優先削除対象」「フォローした日から７日後ね」）
+//   UNF_DAYS＝7日：フォローした日から7日後に、返していなければ解除する（解除の判断）
+//   FOLLOW_DAYS＝14日：返し率の答え合わせはここで確定（同じ日の「フォローした14日後に確認する」。解除したあとの相手も見る）
+// いいねだけの相手は7日のまま（like-log.js の CHECK_DAYS）
+export const UNF_DAYS = 7, FOLLOW_DAYS = 14;
+export const plusDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const today0 = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+// フォローした相手（act follow/both の記録 it、date はフォローした日）がいまどこか
+//   'wait' まだ／'day7' 7日の確認／'unf' 返さない→解除／'held' 7日で反応あり→続ける／'final' 14日の答え合わせ／'back' 返した／'react' 返さないが反応あり
+export function folStage(it, today = today0(), date = it.date) {
+  if (it.res) return it.res.fb ? 'back' : it.res.lb ? 'react' : 'unf';
+  if (date <= plusDays(today, -FOLLOW_DAYS)) return 'final';
+  if (it.w7) return it.w7.react ? 'held' : 'unf';
+  return date <= plusDays(today, -UNF_DAYS) ? 'day7' : 'wait';
+}
+export const needCheck = (it, today, date) => ['day7', 'final'].includes(folStage(it, today, date));
+// 確かめた結果（back：true＝返した、'react'＝反応だけ、false＝どちらもない）を、記録の形にする
+//   返した → res（14日前に分かった分は early に14日の日付。率にはその日から数える。先に「返した」だけ数えると率が高く出るため）
+//   返していない → 14日前なら w7（7日の確認）、14日からは res（確定）
+export function dayResult(it, back, today = today0(), date = it.date) {
+  const end = plusDays(date, FOLLOW_DAYS), early = end > today;
+  if (back === true) return { res: { fb: true, lb: false, ...(early ? { early: end } : {}) } };
+  if (!early) return { res: { fb: false, lb: back === 'react' || !!it.w7?.react } };
+  if (back !== 'react' && date > plusDays(today, -UNF_DAYS)) return null;   // 7日たつ前に「返さない」は決めない
+  return { w7: back === 'react' ? { react: true } : {} };
+}
+// 率に数えてよい答えか（early は14日の日が来てから）
+export const settled = (x, today = today0()) => !!x?.res && !(x.res.early && x.res.early > today);
+// BOTかもしれない相手（フォロー管理の記録 e）：フォローは続けて、フォローした日から7日後に相手のフォローがまだあるかを見る。なければ優先して解除
+//   'wait' まだ／'due' 7日たった／'cut' フォローがない→優先解除／'kept' フォローがある（または反応あり）→続ける／null 対象外（以前からの相手・点検ずみ・解除しない印・解除済み）
+export function botStage(e, today = today0()) {
+  if (!e || e.bot !== true || e.from === 'old' || e.keep || e.state === 'gone') return null;
+  if (e.fy) return e.state === 'cand' ? 'cut' : 'kept';
+  if (e.last || !e.since) return null;
+  return e.since <= plusDays(today, -UNF_DAYS) ? 'due' : 'wait';
+}
+// 確認の日が来た相手（list）を、そのアカウントのフォロワー一覧（followers）と、こちらへの反応があった相手（reacted）に照らす
 // back: true＝フォロワーにいる、'react'＝いないが反応あり、false＝どちらもない
 const kOf = (a) => String(a || '').trim().replace(/^@/, '').toLowerCase();
 export function matchDue(list, o = {}) {

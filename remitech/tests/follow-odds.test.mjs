@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LIFT, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { LIFT, folStage, dayResult, settled, botStage, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -152,4 +152,40 @@ test('通知の反応：答えが集まると実際の数に置きかわる', ()
   const m = model(items), P = (rs) => predict(m, { p: 'hiyoko', ch: 'X', act: 'follow', rs }).p;
   // 通知の100人が1人も返さず、ほかの100人は10%返したら、通知ありは なしより低くなる
   assert.ok(P(['nlike']) < P([]), `${P(['nlike'])} ${P([])}`);
+});
+
+test('フォローした相手：7日で解除の判断、14日で返し率の答え', () => {
+  const T = '2026-12-30', st = (o) => folStage({ date: '2026-12-23', ...o }, T);
+  assert.equal(folStage({ date: '2026-12-24' }, T), 'wait');
+  assert.equal(st({}), 'day7');                      // 12/23 にフォロー → 12/30 が7日後
+  assert.equal(st({ w7: {} }), 'unf');
+  assert.equal(st({ w7: { react: true } }), 'held');
+  assert.equal(folStage({ date: '2026-12-16', w7: {} }, T), 'final');
+  assert.equal(folStage({ date: '2026-12-16' }, T), 'final');
+  assert.equal(st({ res: { fb: true } }), 'back'); assert.equal(st({ res: { fb: false, lb: false } }), 'unf');
+  // 結果の入れ方
+  const it = { date: '2026-12-23' };
+  assert.deepEqual(dayResult(it, false, T), { w7: {} });
+  assert.deepEqual(dayResult(it, 'react', T), { w7: { react: true } });
+  assert.deepEqual(dayResult(it, true, T), { res: { fb: true, lb: false, early: '2027-01-06' } });
+  assert.equal(dayResult(it, false, '2026-12-29'), null);   // 7日たつ前に「返さない」は決めない
+  assert.deepEqual(dayResult(it, false, '2027-01-06'), { res: { fb: false, lb: false } });
+  assert.deepEqual(dayResult({ ...it, w7: { react: true } }, false, '2027-01-06'), { res: { fb: false, lb: true } });
+  assert.deepEqual(dayResult(it, true, '2027-01-06'), { res: { fb: true, lb: false } });
+});
+
+test('返し率：7日で分かった「返した」は、14日の日が来るまで数えない（先に数えると高く出る）', () => {
+  const x = { res: { fb: true, early: '2027-01-06' } };
+  assert.equal(settled(x, '2027-01-05'), false); assert.equal(settled(x, '2027-01-06'), true);
+  assert.equal(settled({ res: { fb: false } }, '2026-12-30'), true); assert.equal(settled({ w7: {} }), false);
+  const m = model([{ p: 'hiyoko', ch: 'X', acct: '@a', act: 'follow', date: '2099-01-01', res: { fb: true, early: '2099-01-15' } }]);
+  assert.equal(m.n, 0); assert.equal(m.fb, 0);
+});
+
+test('BOTかも：フォローした日から7日後に見て、フォローがなければ優先解除', () => {
+  const e = { bot: true, from: 'fb', since: '2026-12-23', state: 'watch' };
+  assert.equal(botStage(e, '2026-12-29'), 'wait'); assert.equal(botStage(e, '2026-12-30'), 'due');
+  assert.equal(botStage({ ...e, fy: { ok: false }, state: 'cand' }, '2026-12-30'), 'cut');
+  assert.equal(botStage({ ...e, fy: { ok: true } }, '2026-12-30'), 'kept');
+  for (const o of [{ from: 'old' }, { keep: true }, { state: 'gone' }, { last: '2026-12-28' }, { bot: undefined }]) assert.equal(botStage({ ...e, ...o }, '2026-12-30'), null);
 });

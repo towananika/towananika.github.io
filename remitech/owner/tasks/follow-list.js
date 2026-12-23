@@ -2,8 +2,8 @@
 // プロジェクトと SNS を選ぶと、フォロー管理に登録したフォロー中の相手を1人1行で出す。状態・印・次の点検・解除候補か。
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, kstDay, esc, md, chName, profUrl } from './like-log.js?v=23';
-import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf, exOf } from './follow-check.js?v=25';
+import { PROJ, kstDay, esc, md, chName, profUrl } from './like-log.js?v=24';
+import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf, botWait, botCut, nextOf, exOf } from './follow-check.js?v=26';
 
 // 2026-12-17 本人「フォローリストが長すぎるので、ページ型に」：1ページ PER 人、前へ・番号・次へ
 let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', PG = 0;
@@ -19,11 +19,11 @@ const FROM = () => ({ fb: tr('フォローバック', '맞팔로우'), follow: t
 // 1人の状態（フォロー点検の決まりと同じ）
 function info(p, e, today) {
   const own = isOwn(e.acct);
-  const st = e.state === 'gone' ? 'gone' : own ? 'watch' : e.state === 'cand' ? 'cand' : e.next && e.next <= today ? 'due' : 'watch';
+  const st = e.state === 'gone' ? 'gone' : own ? 'watch' : e.state === 'cand' ? 'cand' : (nextOf(e, today) || '9') <= today ? 'due' : 'watch';
   const reacted = reactedOf(e, today);
-  const order = isWork(p) && st !== 'gone' && !e.keep && !own && (st === 'cand' || (!reacted && (botOf(e) || lowOf(e, today) || relOf(e) === 'unrel')));
+  const order = isWork(p) && st !== 'gone' && !e.keep && !own && !botWait(e, today) && (st === 'cand' || (!reacted && (botCut(e, today) || lowOf(e, today) || relOf(e) === 'unrel')));
   const keep = st !== 'gone' && (e.keep || own || reacted);
-  return { st, order, keep, reacted, own };
+  return { st, order, keep, reacted, own, nofy: !!e.fy && !e.fy.ok };
 }
 
 // 判断の短い札（2〜4字、フォロー記録と同じ形）。長い名前は title に
@@ -37,7 +37,7 @@ function chips(e, x) {
   else if (r === 'rel') b.push(['watch', tr('近い', '비슷'), tr('雰囲気が近い', '분위기 비슷')]);
   else if (e.rel === false) b.push(['btc', tr('合わない', '안 맞음'), tr('雰囲気が合わない', '분위기 안 맞음')]);
   if (e.tag === 'btc') b.push(['btc', 'BTC', tr('BTC・暗号資産関連', 'BTC·암호화폐 관련')]);
-  if (botOf(e)) b.push(['btc', 'BOT', tr('BOTらしい', 'BOT 같음')]);
+  if (botOf(e)) b.push(['btc', tr('BOTかも', 'BOT?'), tr('BOTかもしれない（フォローから7日後に相手のフォローがなければ優先して解除）', 'BOT일 수도(팔로우 7일 후 상대의 팔로우가 없으면 우선 언팔로우)')]);
   if (lowOf(e)) b.push(['btc', tr('活動少', '활동 적음'), tr('最近30日に投稿がない', '최근 30일 게시물 없음')]);
   if (e.mutual === true) b.push(['', tr('相互', '맞팔'), tr('相手もフォローしている', '상대도 팔로우 중')]);
   else if (e.mutual === false) b.push(['', tr('返さない', '맞팔 아님'), tr('相手はフォローしていない', '상대는 팔로우하지 않음')]);
@@ -48,7 +48,7 @@ const chipHtml = (b) => b.map(([c, t, l]) => `<span class="fcs${c ? ' fcs-' + c 
 const stLabel = (x) => {
   const L = ST_L();
   if (x.st === 'gone') return ['gone', L.gone];
-  if (x.st === 'cand') return ['cand', L.cand];
+  if (x.st === 'cand') return ['cand', x.nofy ? tr('先に解除', '먼저 언팔') : L.cand];
   if (x.order) return ['unf', L.order];
   if (x.st === 'due') return ['due', L.due];
   return ['watch', L.watch];
@@ -99,12 +99,12 @@ export function renderList(el, regs) {
   const items = pick.slice(PG * PER, PG * PER + PER).map(({ e, x }) => {
     const [sc, sl] = stLabel(x), cb = chips(e, x);
     const memo = String((x.st === 'gone' ? e.goneWhy : e.ana?.why || e.note) || '').replace(/^(解除候補|要確認)：/, '');
-    const when = x.st === 'gone' ? (e.goneAt ? md(e.goneAt) : '—') : e.next ? md(e.next) : '—';
+    const when = x.st === 'gone' ? (e.goneAt ? md(e.goneAt) : '—') : nextOf(e, today) ? md(nextOf(e, today)) : '—';
     const dl = [];
     const row = (k, v) => v && dl.push(`<div><dt>${k}</dt><dd>${v}</dd></div>`);
     row(tr('判断', '판단'), cb.map((c) => esc(c[2])).join('・'));
     if (x.st === 'gone') row(tr('解除', '언팔로우'), `${md(e.goneAt || today)}${e.goneWhy ? '：' + esc(e.goneWhy) : ''}`);
-    else row(tr('次の点検', '다음 점검'), e.next ? md(e.next) : '');
+    else row(tr('次の点検', '다음 점검'), nextOf(e, today) ? md(nextOf(e, today)) : '');
     if (e.ana) row(tr('分析', '분석'), `${md(e.ana.date)}：${esc(e.ana.why)}`);
     row(tr('メモ', '메모'), esc(e.note || ''));
     row(tr('入った', '들어옴'), `${esc(F[e.from] || '')}${e.since ? ' ' + md(e.since) : ''}`);
