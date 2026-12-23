@@ -3,7 +3,7 @@
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=21';
+import { PROJ, CHECK_DAYS, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, predModel } from './like-log.js?v=22';
 import { makeJudge, TL, trustWhy, trustBadge } from './judge.js?v=11';
 import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN, add as fcAdd } from './follow-check.js?v=24';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
@@ -170,7 +170,7 @@ function renderWork(el, docs) {
     if (c) { asOfs.add(c.date); if (c.fdate) asOfs.add(c.fdate); }
     return `<tr><th scope="row">${esc(chName(a.p, a.ch))}</th><td>${nf(c?.followers)}</td><td>${nf(c?.following)}</td><td>${roomTxt}</td><td>${todayN}<small>/${a.add || PER_DAY}</small></td><td>${fbTxt}</td><td>${rate(st.fb, st.chk)}</td></tr>`;
   }).join('');
-  const tAcc = accs.length ? `<h3>${tr('アカウント', '계정')}</h3><div class="card tbl"><table><thead><tr><th>SNS</th><th>${tr('フォロワー', '팔로워')}</th><th>${tr('フォロー', '팔로우')}</th><th title="${tr(`フォロワー＞フォローを保ったまま、あと何人フォローできるか（X はフォロー${X_FOLLOW_SOFT}超なら フォロワー×${X_RATIO} まで）`, `팔로워>팔로우를 지키면서 몇 명 더 팔로우할 수 있는지(X는 팔로우 ${X_FOLLOW_SOFT} 초과면 팔로워×${X_RATIO}까지)`)}"><span class="tl">${tr('あとフォローできる', '더 팔로우 가능')}</span><span class="ts">${tr('あと', '여유')}</span></th><th><span class="tl">${tr('今日フォロー', '오늘 팔로우')}</span><span class="ts">${tr('今日', '오늘')}</span></th><th title="${tr(`今日のフォローバック（1アカウント1日${FB_LIMIT.X}人まで。フォロー追加とは別に数える）`, `오늘 맞팔로우(계정당 하루 ${FB_LIMIT.X}명까지. 팔로우 추가와 따로 셈)`)}"><span class="tl">${tr('今日フォロバ', '오늘 맞팔')}</span><span class="ts">${tr('フォロバ', '맞팔')}</span></th><th title="${tr('フォローバック率', '맞팔로우율')}"><span class="tl">${tr('フォロバ率', '맞팔률')}</span><span class="ts">${tr('返し率', '맞팔율')}</span></th></tr></thead><tbody>${rows}</tbody></table>` +
+  const tAcc = accs.length ? `<h3>${tr('アカウント', '계정')}</h3><div class="card tbl"><table><thead><tr><th>SNS</th><th>${tr('フォロワー', '팔로워')}</th><th>${tr('フォロー', '팔로우')}</th><th title="${tr(`フォロワー＞フォローを保ったまま、あと何人フォローできるか（X はフォロー${X_FOLLOW_SOFT}超なら フォロワー×${X_RATIO} まで）`, `팔로워>팔로우를 지키면서 몇 명 더 팔로우할 수 있는지(X는 팔로우 ${X_FOLLOW_SOFT} 초과면 팔로워×${X_RATIO}까지)`)}"><span class="tl">${tr('あとフォローできる', '더 팔로우 가능')}</span><span class="ts">${tr('あと', '여유')}</span></th><th><span class="tl">${tr('今日フォロー', '오늘 팔로우')}</span><span class="ts">${tr('今日', '오늘')}</span></th><th title="${tr(`今日のフォロバ（相手が先にフォローしてくれたので、うちがフォロー。1アカウント1日${FB_LIMIT.X}人まで。フォロー追加とは別に数える）`, `오늘 맞팔(상대가 먼저 팔로우해서 우리가 팔로우. 계정당 하루 ${FB_LIMIT.X}명까지. 팔로우 추가와 따로 셈)`)}"><span class="tl">${tr('今日フォロバ', '오늘 맞팔')}</span><span class="ts">${tr('フォロバ', '맞팔')}</span></th><th title="${tr('フォロー返し率（うちの行動で相手がフォローしてくれた率）', '팔로우 답례율(우리 행동으로 상대가 팔로우해 준 비율)')}"><span class="tl">${tr('フォロー返し率', '팔로우 답례율')}</span><span class="ts">${tr('返し率', '답례율')}</span></th></tr></thead><tbody>${rows}</tbody></table>` +
     `<p class="foot">${asOfs.size ? tr(`数は ${[...asOfs].sort().map(md).join('・')} 時点。`, `숫자는 ${[...asOfs].sort().map(md).join('・')} 기준. `) : ''}${tr('運用アカウントはいつも フォロワー＞フォロー。「あとフォローできる」が1日の人数より少ないときは ⚠（フォロー解除を先に、追加を減らす）。', '운영 계정은 항상 팔로워>팔로우. "더 팔로우 가능"이 하루 인원보다 적으면 ⚠(언팔로우 먼저, 추가는 줄이기).')}</p></div>` : '';
 
   const cntBtn = `<div class="logbar"><button type="button" class="logbtn" data-act="toggle-cnt">${tr('フォロワー・フォロー数を記録する', '팔로워·팔로우 수 기록하기')}</button></div>` +
@@ -196,7 +196,8 @@ function renderWork(el, docs) {
   const rules = `<h3>${tr('やり方（決まり）', '방법(규칙)')}</h3><div class="card"><ul class="rules">` +
     `<li>${tr(`<b>フォロー追加</b>：1アカウント1日<b>${PER_DAY}人</b>（12/12から。NACHA X だけ20人、12/21から）。時間は決めない。フォローする相手には先にいいね。`, `<b>팔로우 추가</b>: 계정당 하루 <b>${PER_DAY}명</b>(12/12부터. NACHA X만 20명, 12/21부터). 시간은 정하지 않는다. 팔로우할 상대에게는 먼저 좋아요.`)}</li>` +
     `<li>${tr(`<b>フォロー数の目安</b>：運用アカウントは フォロワー＞フォロー。<b>X はフォローが${X_FOLLOW_SOFT}人を超えたら「フォロー ≦ フォロワー×${X_RATIO}」</b>まで（超えると X の評価が下がる）。表の「あと」はこの線で数える。IG は対象外。`, `<b>팔로우 수 기준</b>: 운영 계정은 팔로워>팔로우. <b>X는 팔로우가 ${X_FOLLOW_SOFT}명을 넘으면 "팔로우 ≦ 팔로워×${X_RATIO}"</b>까지(넘으면 X 평가가 내려감). 표의 "여유"는 이 선으로 센다. IG는 대상 아님.`)}</li>` +
-    `<li>${tr(`<b>フォローバック</b>：お知らせ（通知）に出ている人を（IG はホーム → お知らせ →「すべて見る」のフォローバックボタン）。最近フォローしてくれたありがたい人たち。X・IG とも1アカウント1日<b>${FB_LIMIT.X}人まで</b>（#followback・#F4F など交換目的に見える相手は押さない）。<b>フォロー追加（1日${PER_DAY}人）とは別に数える</b>（タスクには別の項目で出さない）。待たずにすぐやってよい。フォローバックした人はフォロー管理に入れる。X は通知の返信・メンションにもいいね（いいね作業の件数には入れない）。`, `<b>맞팔로우</b>: 알림에 뜬 사람을(IG는 홈 → 알림 → "모두 보기"의 맞팔로우 버튼). 최근 팔로우해 준 고마운 사람들. X·IG 모두 계정당 하루 <b>${FB_LIMIT.X}명까지</b>(#followback·#F4F 등 교환 목적으로 보이는 상대는 누르지 않는다). <b>팔로우 추가(하루 ${PER_DAY}명)와 따로 센다</b>(태스크에는 따로 항목으로 내지 않음). 기다리지 않고 바로 해도 된다. 맞팔로우한 사람은 팔로우 관리에 넣는다. X는 알림의 답글·멘션에도 좋아요(좋아요 작업 횟수에는 넣지 않음).`)}</li>` +
+    `<li>${tr(`<b>フォロバ（フォローバック）</b>：相手が先にフォローしてくれたため、ボタンが活性化している人（お知らせ・通知）を<b>うちがフォローすること</b>（IG はホーム → お知らせ →「すべて見る」のフォローバックボタン）。最近フォローしてくれたありがたい人たち。X・IG とも1アカウント1日<b>${FB_LIMIT.X}人まで</b>（#followback・#F4F など交換目的に見える相手は押さない）。<b>フォロー追加（1日${PER_DAY}人）とは別に数える</b>（タスクには別の項目で出さない）。待たずにすぐやってよい。フォロバした人はフォロー管理に入れる。X は通知の返信・メンションにもいいね（いいね作業の件数には入れない）。`, `<b>맞팔(우리가 팔로우)</b>: 상대가 먼저 팔로우해서 버튼이 활성화된 사람(알림)을 <b>우리가 팔로우하는 것</b>(IG는 홈 → 알림 → "모두 보기"의 맞팔로우 버튼). 최근 팔로우해 준 고마운 사람들. X·IG 모두 계정당 하루 <b>${FB_LIMIT.X}명까지</b>(#followback·#F4F 등 교환 목적으로 보이는 상대는 누르지 않는다). <b>팔로우 추가(하루 ${PER_DAY}명)와 따로 센다</b>(태스크에는 따로 항목으로 내지 않음). 기다리지 않고 바로 해도 된다. 맞팔한 사람은 팔로우 관리에 넣는다. X는 알림의 답글·멘션에도 좋아요(좋아요 작업 횟수에는 넣지 않음).`)}</li>` +
+    `<li>${tr('<b>フォロー返し</b>：うちのいいね・フォローなどの行動で、<b>相手がうちをフォローしてくれること</b>。<b>フォロー返し率が高い行動を分析して強化</b>し、フォロワーを増やす。', '<b>팔로우 답례</b>: 우리의 좋아요·팔로우 같은 행동으로 <b>상대가 우리를 팔로우해 주는 것</b>. <b>팔로우 답례율이 높은 행동을 분석·강화</b>해 팔로워를 늘린다.')}</li>` +
     `<li>${tr(`<b>先にフォローした相手</b>：${CHECK_DAYS}日後にフォローを返したか見る。返した → フォロー管理へ。返さなくても、こちらの投稿にいいね・返信・リポストを${REACT_MIN}回以上くれた（反応あり）→ フォローを続けてフォロー管理へ。どちらもない → 解除する。`, `<b>먼저 팔로우한 상대</b>: ${CHECK_DAYS}일 후 맞팔했는지 본다. 맞팔함 → 팔로우 관리로. 맞팔은 없어도 우리 게시물에 좋아요·답글·리포스트를 ${REACT_MIN}회 이상 줬다(반응 있음) → 팔로우 유지, 팔로우 관리로. 둘 다 없음 → 언팔로우.`)}</li>` +
     `<li>${tr(`<b>フォロー管理の点検</b>：入ってから IG ${FIRST.IG}日・X ${FIRST.X}日で、最近${RECENT_DAYS}日に投稿したかを見る。投稿がある、投稿数が変わった（削除で減った等）、またはこちらへの反応（いいね・返信・リポスト${REACT_MIN}回以上。最近${RECENT_DAYS}日に通知で見た反応も入る。X は外から見えない活動もあるので、見てくれている人を外さない）がある → ${NEXT_DAYS}日延長して、${NEXT_DAYS}日後にまた同じ点検。どれもない → 非アクティブなので解除する。`, `<b>팔로우 관리 점검</b>: 들어온 지 IG ${FIRST.IG}일·X ${FIRST.X}일에 최근 ${RECENT_DAYS}일 안에 게시물을 올렸는지 본다. 게시물이 있거나, 게시물 수가 바뀜(삭제로 줄어듦 등), 또는 우리에게 반응(좋아요·답글·리포스트 ${REACT_MIN}회 이상. 최근 ${RECENT_DAYS}일 안에 알림에서 본 반응도 포함. X는 밖에서 안 보이는 활동도 있으므로 봐 주는 사람을 빼지 않는다) → ${NEXT_DAYS}일 연장, ${NEXT_DAYS}일 후 다시 같은 점검. 모두 없음 → 비활성이므로 언팔로우.`)}</li>` +
     `<li>${tr('<b>作業するアカウント</b>：フォローの作業（追加・フォローバック・点検・解除・7日確認）は <b>HIYOKO と NACHA だけ</b>。REEL・YUYU などは登録して残すが、作業はしない（「作業対象外」）。', '<b>작업하는 계정</b>: 팔로우 작업(추가·맞팔로우·점검·언팔로우·7일 확인)은 <b>HIYOKO와 NACHA만</b>. REEL·YUYU 등은 등록해서 남기지만 작업은 하지 않는다("작업 대상 아님").')}</li>` +
@@ -242,7 +243,7 @@ function renderWork(el, docs) {
 // ---- 2. フォロー分析画面 ----
 function table(title, rows, keyName) {
   if (!rows.length) return '';
-  return `<h3>${esc(title)}</h3><div class="card tbl"><table><thead><tr><th>${esc(keyName)}</th><th>${tr('相手', '상대')}</th><th title="${tr('フォローバックの予想確率の平均', '맞팔로우 예상 확률 평균')}">${tr('予測', '예측')}</th><th>${tr('フォローバック率', '맞팔로우율')}</th></tr></thead><tbody>` +
+  return `<h3>${esc(title)}</h3><div class="card tbl"><table><thead><tr><th>${esc(keyName)}</th><th>${tr('相手', '상대')}</th><th title="${tr('フォロー返しの予想確率の平均', '팔로우 답례 예상 확률 평균')}">${tr('予測', '예측')}</th><th>${tr('フォロー返し率', '팔로우 답례율')}</th></tr></thead><tbody>` +
     rows.map(([k, s]) => `<tr><th scope="row">${esc(k)}</th><td>${s.n}<small>${s.chk < s.n ? ' ' + tr('確認', '확인') + ' ' + s.chk : ''}</small></td><td>${s.predAvg === null ? '<small>—</small>' : s.predAvg + '%'}</td><td>${rate(s.fb, s.chk)}</td></tr>`).join('') + '</tbody></table></div>';
 }
 
@@ -321,17 +322,17 @@ function renderAnalysis(el, docs) {
   }
   const s = calcStats(items), sBoth = calcStats(items.filter((x) => x.act === 'both')), sOnly = calcStats(items.filter((x) => x.act === 'follow'));
   const waitN = items.filter((x) => !x.res && x.date <= due).length, notYet = items.filter((x) => !x.res && x.date > due).length;
-  const hero = `<div class="card hero"><div class="big"><span class="lbl">${tr('フォローバック率', '맞팔로우율')}</span><span class="num">${s.chk ? pct(s.fb, s.chk) + '%' : '—'}</span><span class="sub2">${s.chk
-    ? tr(`フォローした相手 ${s.chk}人のうち ${s.fb}人が${CHECK_DAYS}日以内にフォローバック`, `팔로우한 상대 ${s.chk}명 중 ${s.fb}명이 ${CHECK_DAYS}일 안에 맞팔로우`) + (s.predChk === null ? '' : tr(`（予測は平均 ${s.predChk}%）`, `(예측 평균 ${s.predChk}%)`))
+  const hero = `<div class="card hero"><div class="big"><span class="lbl">${tr('フォロー返し率', '팔로우 답례율')}</span><span class="num">${s.chk ? pct(s.fb, s.chk) + '%' : '—'}</span><span class="sub2">${s.chk
+    ? tr(`フォローした相手 ${s.chk}人のうち ${s.fb}人が${CHECK_DAYS}日以内にフォロー返し`, `팔로우한 상대 ${s.chk}명 중 ${s.fb}명이 ${CHECK_DAYS}일 안에 팔로우 답례`) + (s.predChk === null ? '' : tr(`（予測は平均 ${s.predChk}%）`, `(예측 평균 ${s.predChk}%)`))
     : tr(`まだ結果がありません（フォローから${CHECK_DAYS}日たったら確認）`, `아직 결과가 없습니다(팔로우 ${CHECK_DAYS}일 후 확인)`)}</span></div>` +
     `<dl class="kpis"><div><dt>${tr('予測の当たり', '예측 적중')}</dt><dd>${rate(s.hit, s.pr)}</dd></div>` +
     `<div><dt>${tr('先にいいね＋フォロー', '먼저 좋아요+팔로우')}</dt><dd>${rate(sBoth.fb, sBoth.chk)}</dd></div>` +
     `<div><dt>${tr('フォローだけ', '팔로우만')}</dt><dd>${rate(sOnly.fb, sOnly.chk)}</dd></div>` +
     `<div><dt>${tr('フォローした相手', '팔로우한 상대')}</dt><dd><b>${s.n}</b> <small>${tr('確認待ち', '확인 대기')} ${waitN}・${tr('まだ早い', '아직 이름')} ${notYet}</small></dd></div></dl>` +
-    `<p class="foot">${tr(`予測＝フォローするときに付ける「フォローバックしてくれる確率」。結果＝フォローから${CHECK_DAYS}日以内にフォローバックしたか。予測の当たり＝予測50%以上を「フォローバックする」として、実際と合った割合。`, `예측 = 팔로우할 때 붙이는 "맞팔로우해 줄 확률". 결과 = 팔로우 후 ${CHECK_DAYS}일 안에 맞팔로우했는지. 예측 적중 = 예측 50% 이상을 "맞팔로우한다"로 보고 실제와 맞은 비율.`)}</p></div>`;
+    `<p class="foot">${tr(`フォロー返し＝うちの行動で相手がうちをフォローしてくれること（フォロバ＝相手が先なので、うちがフォローすること）。予測＝フォロー返ししてくれる確率。結果＝フォローから${CHECK_DAYS}日以内にフォロー返しがあったか。予測の当たり＝予測50%以上を「フォロー返しあり」として実際と合った割合。`, `팔로우 답례 = 우리 행동으로 상대가 우리를 팔로우해 주는 것(맞팔 = 상대가 먼저라서 우리가 팔로우하는 것). 예측 = 팔로우 답례해 줄 확률. 결과 = 팔로우 후 ${CHECK_DAYS}일 안에 팔로우 답례가 있었는지. 예측 적중 = 예측 50% 이상을 "답례 있음"으로 보고 실제와 맞은 비율.`)}</p></div>`;
 
   const byDay = groupBy(items, (x) => x.date).sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-14);
-  const bars = `<h3>${tr('フォローした日ごとのフォローバック率', '팔로우한 날별 맞팔로우율')}</h3><div class="card"><div class="bars" role="img" aria-label="${tr('日ごとのフォローバック率', '날별 맞팔로우율')}">` +
+  const bars = `<h3>${tr('フォローした日ごとのフォロー返し率', '팔로우한 날별 팔로우 답례율')}</h3><div class="card"><div class="bars" role="img" aria-label="${tr('日ごとのフォロー返し率', '날별 팔로우 답례율')}">` +
     byDay.map(([d, x]) => { const v = pct(x.fb, x.chk); const t = `${md(d)}　${v === null ? tr('結果まだ', '결과 아직') : v + '%（' + x.fb + '/' + x.chk + '）'}　${tr('相手', '상대')} ${x.n}`;
       return `<div class="bar" title="${esc(t)}"><span class="v">${v === null ? '' : v + '%'}</span><span class="col${v === null ? ' none' : ''}" style="height:${v === null ? 100 : Math.max(v, 2)}%"></span><span class="d">${md(d)}</span></div>`; }).join('') +
     `</div></div>`;
@@ -341,7 +342,7 @@ function renderAnalysis(el, docs) {
   const tStr = table(tr('やり方ごと', '방법별'), groupBy(items, (x) => x.strategy), tr('やり方', '방법'));
   const B = [[0, 29, '0–29%'], [30, 59, '30–59%'], [60, 100, '60–100%']];
   const cal = B.map(([a, b, l]) => [l, calcStats(items.filter((x) => typeof x.pred === 'number' && x.pred >= a && x.pred <= b))]).filter(([, x]) => x.n);
-  const tCal = table(tr('予測の確率別（予測どおりフォローバックしているか）', '예측 확률별(예측대로 맞팔로우하는지)'), cal, tr('予測', '예측'));
+  const tCal = table(tr('予測の確率別（予測どおりフォロー返しがあるか）', '예측 확률별(예측대로 팔로우 답례가 있는지)'), cal, tr('予測', '예측'));
   const linkLog = `<p class="foot" style="margin-top:8px"><a href="#follow-log">→ ${tr('新しくフォローした記録（追加・編集・削除）を見る', '새로 팔로우한 기록(추가·편집·삭제) 보기')}</a></p>`;
 
   el.innerHTML = filt + hero + trustHtml(ANA_FILTER === 'all' ? modelOf(docs) : oddsModel(items, flatAll(docs)), items) + judgeHtml(ANA_FILTER === 'all' ? modelOf(docs) : oddsModel(items, flatAll(docs))) + versusHtml(items) + bars + tChan + tTag + tStr + tCal + linkLog;

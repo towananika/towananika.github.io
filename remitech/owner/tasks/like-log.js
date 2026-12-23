@@ -298,7 +298,7 @@ const ACT_LB = () => ({ like: tr('いいね', '좋아요'), follow: tr('フォ�
 
 function table(title, rows, keyName) {
   if (!rows.length) return '';
-  return `<h3>${esc(title)}</h3><div class="card tbl"><table><thead><tr><th>${esc(keyName)}</th><th>${tr('相手', '상대')}</th><th title="${tr('フォローバックの予想確率の平均', '맞팔로우 예상 확률 평균')}">${tr('予測', '예측')}</th><th>${tr('フォロー返し率', '맞팔로우율')}</th><th title="${tr('フォローかいいねを返してくれた率', '팔로우나 좋아요를 돌려준 비율')}">${tr('いいね返しも', '좋아요 답례 포함')}</th></tr></thead><tbody>` +
+  return `<h3>${esc(title)}</h3><div class="card tbl"><table><thead><tr><th>${esc(keyName)}</th><th>${tr('相手', '상대')}</th><th title="${tr('フォロー返しの予想確率の平均', '팔로우 답례 예상 확률 평균')}">${tr('予測', '예측')}</th><th>${tr('フォロー返し率', '팔로우 답례율')}</th><th title="${tr('フォローかいいねを返してくれた率', '팔로우나 좋아요를 돌려준 비율')}">${tr('いいね返しも', '좋아요 답례 포함')}</th></tr></thead><tbody>` +
     rows.map(([k, s]) => `<tr><th scope="row">${esc(k)}</th><td>${s.n}<small>${s.chk < s.n ? ' ' + tr('確認', '확인') + ' ' + s.chk : ''}</small></td><td>${s.predAvg === null ? '<small>—</small>' : s.predAvg + '%'}</td><td>${rate(s.lfb, s.lchk)}</td><td>${rate(s.eff, s.chk)}</td></tr>`).join('') + '</tbody></table></div>';
 }
 
@@ -321,7 +321,7 @@ function renderAnalysis(el, docs) {
     `<div><dt>${tr('いいねだけ → フォロー', '좋아요만 → 팔로우')}</dt><dd>${rate(lonly.lfb, lonly.lchk)}</dd></div>` +
     `<div><dt>${tr('いいね＋フォロー → フォロー', '좋아요+팔로우 → 팔로우')}</dt><dd>${rate(lboth.lfb, lboth.lchk)}</dd></div>` +
     `<div><dt>${tr('記録した相手', '기록한 상대')}</dt><dd><b>${s.n}</b> <small>${tr('確認待ち', '확인 대기')} ${waitN}・${tr('まだ早い', '아직 이름')} ${notYet}</small></dd></div></dl>` +
-    `<p class="foot">${tr(`予測＝いいねするときに付ける「フォローバックしてくれる確率」。結果＝いいねから${CHECK_DAYS}日以内にフォローバックしたか（${CHECK_DAYS}日たったら確かめる）。予測の当たり＝予測50%以上を「フォローバックする」として、実際と合った割合。`, `예측 = 좋아요할 때 붙이는 "맞팔로우해 줄 확률". 결과 = 좋아요 후 ${CHECK_DAYS}일 안에 맞팔로우했는지(${CHECK_DAYS}일 지나면 확인). 예측 적중 = 예측 50% 이상을 "맞팔로우한다"로 보고 실제와 맞은 비율.`)}</p></div>`;
+    `<p class="foot">${tr(`予測＝いいねするときに付ける「フォロー返ししてくれる確率」。結果＝いいねから${CHECK_DAYS}日以内にフォロー返しがあったか（${CHECK_DAYS}日たったら確かめる）。予測の当たり＝予測50%以上を「フォロー返しあり」として、実際と合った割合。`, `예측 = 좋아요할 때 붙이는 "팔로우 답례해 줄 확률". 결과 = 좋아요 후 ${CHECK_DAYS}일 안에 팔로우 답례가 있었는지(${CHECK_DAYS}일 지나면 확인). 예측 적중 = 예측 50% 이상을 "답례 있음"으로 보고 실제와 맞은 비율.`)}</p></div>`;
   const byDay = groupBy(items, (x) => x.date).sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-14);
   const bars = `<h3>${tr('いいねした日ごとのフォロー返し率', '좋아요한 날별 맞팔로우율')}</h3><div class="card"><div class="bars" role="img" aria-label="${tr('日ごとのフォロー返し率', '날별 맞팔로우율')}">` +
     byDay.map(([d, x]) => { const v = pct(x.lfb, x.lchk); const t = `${md(d)}　${v === null ? tr('結果まだ', '결과 아직') : v + '%（' + x.lfb + '/' + x.lchk + '）'}　${tr('相手', '상대')} ${x.n}`;
@@ -332,7 +332,7 @@ function renderAnalysis(el, docs) {
   const tStr = table(tr('やり方ごと', '방법별'), groupBy(items, (x) => x.strategy), tr('やり方', '방법'));
   const B = [[0, 29, '0–29%'], [30, 59, '30–59%'], [60, 100, '60–100%']];
   const cal = B.map(([a, b, l]) => [l, calcStats(items.filter((x) => typeof x.pred === 'number' && x.pred >= a && x.pred <= b))]).filter(([, x]) => x.n);
-  const tCal = table(tr('予測の確率別（予測どおりフォローバックしているか）', '예측 확률별(예측대로 맞팔로우하는지)'), cal, tr('予測', '예측'));
+  const tCal = table(tr('予測の確率別（予測どおりフォロー返しがあるか）', '예측 확률별(예측대로 팔로우 답례가 있는지)'), cal, tr('予測', '예측'));
   const linkLog = `<p class="foot" style="margin-top:8px"><a href="#like-log">→ ${tr('いいねした相手の記録（追加・編集・削除）を見る', '좋아요한 상대 기록(추가·편집·삭제) 보기')}</a></p>`;
   el.innerHTML = filt + hero + fxH + bars + tChan + tTag + tStr + tCal + linkLog;
 }
@@ -424,7 +424,7 @@ export function renderLogSection(el, docs, opts) {
   rounds.sort((a, b) => (a.date + (a.r.slot || '') < b.date + (b.r.slot || '') ? 1 : -1));
   const AL = ACT_LB();
   const resOpts = isFolMode
-    ? [['', tr('未確認', '미확인')], ['fb', tr('フォローバック', '맞팔로우')], ['none', tr('返さない', '안 함')]]
+    ? [['', tr('未確認', '미확인')], ['fb', tr('フォロー返し', '팔로우 답례')], ['none', tr('返さない', '안 함')]]
     : RES_OPTS();
 
   // 一画面で見渡す形（2026-12-17 remitech「フォロー記録でできれば、一画面でみれるようにデザしたほうが良いかも」）：
@@ -480,8 +480,8 @@ export function renderLogSection(el, docs, opts) {
     const st = calcStats(its), canCheck = date <= due;
     const from = md(kstDay(Date.parse(date + 'T00:00:00+09:00') + CHECK_DAYS * 864e5));
     const statLabel = isFolMode
-      ? `${st.n}${tr('人', '명')} · ${tr('確認', '확인')} ${st.chk}${st.chk ? ' · ' + tr('フォローバック', '맞팔로우') + ' ' + pct(st.fb, st.chk) + '%' : ''}${J ? J.roundStat(its) : ''}`
-      : `${st.n}${tr('人', '명')} · ${tr('確認', '확인')} ${st.chk}${st.lchk ? ' · ' + tr('フォロー返し', '맞팔로우') + ' ' + pct(st.lfb, st.lchk) + '%' : ''}${J ? J.roundStat(its) : ''}`;
+      ? `${st.n}${tr('人', '명')} · ${tr('確認', '확인')} ${st.chk}${st.chk ? ' · ' + tr('フォロー返し', '팔로우 답례') + ' ' + pct(st.fb, st.chk) + '%' : ''}${J ? J.roundStat(its) : ''}`
+      : `${st.n}${tr('人', '명')} · ${tr('確認', '확인')} ${st.chk}${st.lchk ? ' · ' + tr('フォロー返し', '팔로우 답례') + ' ' + pct(st.lfb, st.lchk) + '%' : ''}${J ? J.roundStat(its) : ''}`;
     return `<details class="card rnd"${i === 0 ? ' open' : ''} data-p="${esc(p)}" data-d="${esc(date)}" data-rid="${esc(r.id)}">` +
       `<summary><div class="rnd-hd"><span><b>${md(date)}${date === today ? ' ' + tr('今日', '오늘') : ''}${r.slot ? ' ' + esc(r.slot) : ''}</b> ${esc(chName(p, r.ch))}${r.strategy ? ` <span class="strat">${esc(r.strategy)}</span>` : ''} <span class="meta">${statLabel}${!canCheck && st.chk < st.n ? ' · ' + tr(`${from}から確認`, `${from}부터 확인`) : ''}</span></span>` +
       `<span class="rnd-acts"><button type="button" class="logbtn sm" data-act="add-to-round" data-p="${esc(p)}" data-d="${esc(date)}" data-ch="${esc(r.ch)}" data-slot="${esc(r.slot || '')}" data-strat="${esc(r.strategy || '')}" title="${tr('この回に相手を追加', '이 회차에 상대 추가')}">+ ${tr('追加', '추가')}</button>` +
@@ -505,7 +505,7 @@ export function renderLogSection(el, docs, opts) {
         return `<li data-idx="${it._idx}"><a class="ac" href="${esc(profUrl(r.ch, it.acct))}" target="_blank" rel="noopener">${esc(it.acct)}</a>` +
           `<span class="act">${esc(AL[it.act] || it.act)}</span>${it.tag ? `<span class="tg">#${esc(it.tag)}</span>` : ''}` +
           `${it.url ? `<a class="tg" href="${esc(it.url)}" target="_blank" rel="noopener">${tr('投稿', '게시물')}</a>` : ''}` +
-          `${typeof it.pred === 'number' ? `<span class="pd" title="${tr('フォローバックの予想確率', '맞팔로우 예상 확률')}">${it.pred}%</span>` : ''}` +
+          `${typeof it.pred === 'number' ? `<span class="pd" title="${tr('フォロー返しの予想確率', '팔로우 답례 예상 확률')}">${it.pred}%</span>` : ''}` +
           (`<select class="rs" aria-label="${tr('結果', '결과')}" data-p="${esc(p)}" data-d="${esc(date)}" data-a="${esc(it.acct)}" data-v="${curRes}">${resOpts.map(([v, l]) => `<option value="${v}"${curRes === v ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`) +
           `<span class="its-acts"><button type="button" class="logbtn sm" data-act="edit-item" title="${tr('編集', '편집')}">✎</button><button type="button" class="logbtn sm dng" data-act="del-item" title="${tr('削除', '삭제')}">×</button></span>` +
           `${it.why ? `<span class="why">${esc(it.why)}</span>` : ''}</li>`;
