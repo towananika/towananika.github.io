@@ -2923,6 +2923,10 @@ button.testb.final:not(:disabled):not(.done):hover { filter: brightness(1.08); }
 .mu-roll rect { fill: var(--line); opacity: .75; transition: fill .12s; }
 .mu-roll .mu-note.on rect { fill: var(--lamp); opacity: 1; }
 .mu-roll .mu-br { fill: var(--sea); font-weight: 700; }
+.mu-audio { display: block; width: 100%; margin: 12px 0; }
+.mu-line { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); font: inherit; font-size: 17px; line-height: 1.9; text-align: left; cursor: pointer; }
+.mu-line.on { background: var(--sea-soft); }
+.mu-line:focus-visible { outline: 2px solid var(--sea); outline-offset: 2px; }
 .mu-lyrics { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
 .mu-lyrics .mu-note { padding: 3px 7px; border-radius: 6px; border: 1px solid var(--line); background: var(--paper); font-size: 13px; }
 .mu-lyrics .mu-note.on { border-color: var(--lamp); background: var(--lamp); color: #fff; font-weight: 700; }
