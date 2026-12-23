@@ -3056,3 +3056,47 @@ body:has(.play.reading) > header.top { display: none; }
 .reading > .psg-text { background: none; box-shadow: none; border-radius: 0; padding: 0; }
 .reading > .cta { position: static; padding: 8px 0 4px; background: none; }
 .reading > .gloss { bottom: 16px; }
+
+/* 1章＝約25分の形（2026-12-23、js/chapter.js）：場面の会話・1節ずつ開く本文・使ってみる */
+.reading:has(> .chp) > .rt { word-break: auto-phrase; text-wrap: balance; }   /* 題は、言葉の途中で行が変わらないように（使えるブラウザだけ）。本文に使うと「〜」のあとで切れて行がでこぼこになるので、題だけ */
+.psg-text .chplan { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 0 0 14px; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
+.psg-text .chplan b { color: var(--sea); }
+.psg-text .chscene { margin: 0 0 20px; }
+.psg-text .chtalk { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.psg-text .chtalk li { display: flex; gap: 10px; align-items: flex-start; margin: 0; }
+.psg-text .chav { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 700; line-height: 1; background: var(--sea-soft); color: var(--sea); }
+.psg-text .ch-m .chav { background: var(--sea); color: var(--card); }
+.psg-text .ch-s .chav { background: var(--ok-soft); color: var(--ok); }
+.psg-text .chb { min-width: 0; }
+.psg-text .chb small { display: block; font-size: 12.5px; line-height: 1.5; font-weight: 700; color: var(--muted); }
+.psg-text .chb small i { font-style: normal; font-weight: 400; margin-left: 8px; }
+.psg-text .chb p { margin: 0; line-height: 1.7; }
+.psg-text .chfin { background: var(--sea-soft); border-radius: 10px; padding: 12px 14px 14px; margin-top: 8px; }
+.psg-text .chfin h3 { margin: 0 0 8px; font-size: 15px; color: var(--sea); }
+.psg-text .chfin .ch-a .chav { background: var(--card); }
+.psg-text .chsec[hidden], .psg-text .chst li[hidden] { display: none; }
+.psg-text .chsec:focus { outline: none; }
+.psg-text .chq { background: var(--card); border: 1px solid var(--line); box-shadow: none; margin: 18px 0 8px; font-size: 16px; line-height: 1.6; }
+.psg-text .chq .warmqq { display: block; }
+.psg-text .chq .warmno { display: inline-block; margin: 0 8px 4px 0; }
+.psg-text .chmore { margin: 16px 0 4px; }
+.psg-text .chmore .go { width: 100%; }
+.psg-text .chall { text-align: center; margin: 18px 0 0; font-size: 14px; }
+.psg-text .chall .link { min-height: 44px; }
+.reading.chwait > .cta, .reading.chwait > .cta ~ *, .reading.chwait > .nbox { display: none; }
+.chuse .chn { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 40px; text-align: right; }
+.chbar { height: 4px; border-radius: 99px; background: var(--sea-soft); overflow: hidden; }
+.chbar i { display: block; height: 100%; background: var(--sea); }
+.psg-text .chq0 { font-weight: 700; margin: 0 0 14px; }
+.psg-text .chst { margin: 0 0 14px; padding-left: 1.5em; display: grid; gap: 10px; }
+.psg-text .chst li::marker { font-weight: 700; color: var(--sea); }
+.psg-text .chans { background: var(--ok-soft); border-radius: 8px; padding: 10px 14px; margin: 0; }
+.psg-text .chans b { display: block; font-size: 13px; color: var(--ok); }
+.chuse textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; line-height: 1.7; padding: 10px 12px; border: 1.5px solid var(--line-strong, var(--line)); border-radius: 8px; background: var(--card); color: var(--ink); }
+.psg-text .chsm { background: var(--sea-soft); border-radius: 8px; padding: 10px 14px; margin: 0; }
+.psg-text #chA h3 { font-size: 15px; margin: 18px 0 8px; }
+.psg-text .chrest { text-align: center; text-wrap: balance; word-break: auto-phrase; }
+.chuse .chskip { text-align: center; margin: 4px 0 0; }
+.chuse .chskip .link { min-height: 44px; }
+.psg-text .nowbox { padding-left: 12px; }   /* 青い線と文字がくっついていた */
+.psg-text .chclock { text-align: center; font-size: 44px; line-height: 1.4; margin: 24px 0; color: var(--sea); font-variant-numeric: tabular-nums; }
