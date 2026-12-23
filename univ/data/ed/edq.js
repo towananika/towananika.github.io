@@ -94,4 +94,14 @@
     if (!each(id, ed, u => { const r = (en || {})[u.id]; return r && typeof u.text === 'string' ? Object.assign({}, u, { text: rep(u.text, r) }) : u; })) return;
     Object.entries(ja || {}).forEach(([k, r]) => { if (JA[k] && typeof JA[k].x === 'string' && (en || {})[k]) JA[k] = Object.assign({}, JA[k], { x: rep(JA[k].x, r) }); });
   };
+  // 講を書きなおす（2026-12-23 ひびき「この講義らを改善。もっとわかりやすく大事なものをおしえてほしいの」）：1講に大きな考え1つ、ことばの意味 → 例を1行ずつ → よくある思いちがい。
+  // TW_EDP(科目id, '2027-03', { 講id: { t: 日本語の題, tT: 英語の題, h: 問いかけ, x: 本文 } }, { 講id: { h, x } })。本文は行ごとのしるしつき：
+  //   '# 小見出し'・'- ことば：意味'・'> 例の1行'・'? 問い ｜ 答え'（自分でやってみる1問、点にならない）・'! よくある思いちがい'・ほかは段落。しるしつきの本文は LA_FMT の bd / bdj に入れて app.js（bodyHtml）が形にし、
+  //   しるしをとった文は u.text / LA_JA.x に入れる（検索・読み上げ・量の数え方は今までどおり）。前の版の学生には前の本文（snap）
+  window.TW_EDP = (id, ed, en, ja) => {
+    const JA = window.LA_JA = window.LA_JA || {}, F = window.LA_FMT = window.LA_FMT || {};
+    const plain = s => String(s).split('\n').filter(l => l.trim() && !/^# /.test(l)).map(l => l.replace(/^[->!?] /, '').replace(' ｜ ', ' ')).join('\n');
+    if (!each(id, ed, u => { const m = (en || {})[u.id]; return m ? Object.assign({}, u, { title: m.t || u.title, titleT: m.tT || u.titleT, hook: m.h || u.hook, text: plain(m.x) }) : u; })) return;
+    Object.entries(en || {}).forEach(([k, m]) => { const j = (ja || {})[k]; F[k] = Object.assign({}, F[k], { bd: m.x }, j ? { bdj: j.x } : {}); if (JA[k] && j) JA[k] = Object.assign({}, JA[k], { h: j.h || JA[k].h, x: plain(j.x) }); });
+  };
 })();

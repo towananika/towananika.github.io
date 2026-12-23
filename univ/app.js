@@ -2518,11 +2518,29 @@
     b.onclick = () => { S.hw = S.hw || {}; const k = hwKey(u); if (S.hw[k]) delete S.hw[k]; else S.hw[k] = today(); save();
       const d = S.hw[k]; b.classList.toggle('on', !!d); b.setAttribute('aria-pressed', d ? 'true' : 'false'); b.textContent = d ? t('✓ やった（{0}）', dLong(d)) : t('課題をやった'); };
   }
+  /* しるしつきの本文（2026-12-23 ひびき「もっとわかりやすく大事なものをおしえてほしいの」）：'# ' 小見出し・'- ' ことばの意味・'> ' 例を1行ずつ・'? 問い ｜ 答え' 自分でやってみる1問（点にならない）・'! ' よくある思いちがい・ほかは段落。
+     続いた '- ' と '> ' は1つの箱にまとめる */
+  function bodyHtml(s, ks, ja) {
+    const out = [], ls = String(s).split('\n').map(l => l.trim()).filter(Boolean), tk = l => { const m = /^([#\->!?]) (.*)$/.exec(l); return m ? [m[1], m[2]] : ['', l]; };
+    for (let i = 0; i < ls.length; i++) {
+      const [k, x] = tk(ls[i]);
+      if (k === '-' || k === '>') {
+        const g = [x]; while (i + 1 < ls.length && tk(ls[i + 1])[0] === k) g.push(tk(ls[++i])[1]);
+        if (k === '>') out.push(`<div class="bdex">${g.map(y => `<div>${esc(y)}</div>`).join('')}</div>`);
+        else out.push(`<dl class="bddef">${g.map(y => { const c = y.search(ja ? /：/ : /: /); return c < 0 ? `<div><dd>${esc(y)}</dd></div>` : `<div><dt>${esc(y.slice(0, c))}</dt><dd>${esc(y.slice(c + 1).trim())}</dd></div>`; }).join('')}</dl>`);
+      } else if (k === '#') out.push(`<h4 class="bdh">${esc(x)}</h4>`);
+      else if (k === '?') { const [q, a] = x.split(' ｜ '); out.push(`<div class="bdtry"><p><b>${ja ? 'やってみよう' : 'Try it'}</b>${esc(q)}</p>${a ? `<details><summary>${t('答えを見る')}</summary><p>${esc(a)}</p></details>` : ''}</div>`); }
+      else if (k === '!') out.push(`<p class="bdmis"><b>${ja ? 'よくある思いちがい' : 'Common mix-up'}</b>${boldK(esc(x), ks)}</p>`);
+      else out.push(`<p>${boldK(esc(x), ks)}</p>`);
+    }
+    return out.join('');
+  }
   function passageHtml(u, full) {
     if (u.lines) return u.lines.map(([w, x]) => `<p><b>${esc(castOf(w).name)}:</b> ${glossHtml(x, u.gloss)}</p>`).join('');
     const J = jaU(u.id), F = (window.LA_FMT || {})[u.id] || {}, ja = !!J;
     const b = ja ? F.bj : F.b, sm = (ja ? F.sj : F.s) || [], ks = ja ? F.kj : F.k;
-    const body = J ? chunks(J.x, true).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
+    const bd = ja ? F.bdj : F.bd;   // しるしつきの本文（2026-12-23、data/ed/edq.js TW_EDP）
+    const body = bd ? bodyHtml(bd, ks, ja) : J ? chunks(J.x, true).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
       : u.noGloss ? chunks(u.text).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
       : chunks(u.text).map(x => `<p>${glossHtml(x, u.gloss)}</p>`).join('');
     // 厚くした講の続きの節（2026-12-05 ひびき「経済の３つ科目のみ厚く」）：u.more / LA_JA[id].m = [[見出し, 本文], …]
