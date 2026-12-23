@@ -21,8 +21,8 @@
 //   { sns:'fcheck', month:'0000-00', title, days:[], people:{ X:{ <key>:entry }, IG:{…} } }
 //   entry = { acct, from:'fb'|'follow'|'old', keep?, tag?:'btc', mutual?, since, next, state:'watch'|'cand'|'gone', posts?, lastPost?, last?, res?:'active'|'dormant', goneAt?, note?, bot?, fy?:{date,ok,by}（BOTかもの7日後の確認）, hist:[{date,posts,lastPost,res,by}], by, at }
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=25';
-import { folStage, botStage, topStage, plusDays } from './odds-core.js?v=11';
+import { PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=26';
+import { folStage, botStage, topStage, plusDays } from './odds-core.js?v=12';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));

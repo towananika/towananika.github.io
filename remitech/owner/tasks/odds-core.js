@@ -50,8 +50,12 @@ const logit = (p) => Math.log(clamp(p) / (1 - clamp(p)));
 const dayMs = (d) => Date.parse(d + 'T00:00:00Z');
 
 // 記録にしまうときの形（like-log.js の cleanItem から使う）
+// 相手の種類（2026-12-23 本人「アカウントで個人とビジネスをわけるのは不要？」→「採用」）：person＝1人の人（作家・ファンなど。絵の依頼を受けていても個人）、biz＝会社・店・団体・メディア・公式。分からなければ入れない
+export const KINDS = ['person', 'biz'];
+export const kindOf = (it) => (KINDS.includes(it?.kd) ? it.kd : '');
 export function cleanJudge(it) {
   const o = {};
+  if (kindOf(it)) o.kd = it.kd;
   if (Array.isArray(it.rs)) { const rs = [...new Set(it.rs.map(String))].filter((k) => RK.has(k) && k !== 'multi'); if (rs.length) o.rs = rs; }
   for (const k of ['tf', 'tg']) { const v = it[k] === '' || it[k] === null || it[k] === undefined ? null : Math.round(+it[k]); if (v !== null && Number.isFinite(v) && v >= 0) o[k] = v; }
   const a = it.age === '' || it.age === null || it.age === undefined ? null : Math.round(+it.age * 10) / 10;

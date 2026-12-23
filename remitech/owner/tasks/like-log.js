@@ -7,8 +7,8 @@
 //       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, rs?:['notif',…], tf?, tg?, age?, bot?, w7?:{ at, by, react? }, res?:{ fb, lb, at, by, early? } }] }] }] }
 //   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=11';
-import { makeJudge, numsOf, oddsWord } from './judge.js?v=14';
+import { UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, KINDS, cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=12';
+import { makeJudge, numsOf, oddsWord } from './judge.js?v=15';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -131,6 +131,18 @@ export async function folResults(p, date, map, by, extra = {}) {
   await put(p, doc);
   redrawVisible();
   return { ok: true, updated: n };
+}
+// 相手の種類（個人・ビジネス）をまとめて付ける（1回の保存）：month='YYYY-MM'、map = { '@a': 'person'|'biz'|'' }。その月のフォローの記録すべてに入る
+export async function setKinds(p, month, map) {
+  const doc = await get(p, month), want = {}; for (const [a, v] of Object.entries(map || {})) want[keyOf(a)] = v;
+  const hit = new Set();
+  for (const d of doc.days || []) for (const r of d.rounds || []) for (const it of r.items || []) {
+    const v = want[keyOf(it.acct)]; if (v === undefined || !isFolAct(it.act)) continue;
+    if (KINDS.includes(v)) it.kd = v; else delete it.kd;
+    hit.add(keyOf(it.acct));
+  }
+  if (hit.size) { await put(p, doc); redrawVisible(); }
+  return { ok: true, updated: hit.size, missing: Object.keys(want).filter((k) => !hit.has(k)) };
 }
 const result = (p, date, acct, res, by) => results(p, date, { [acct]: res }, by);
 
