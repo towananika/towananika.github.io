@@ -7,7 +7,7 @@
   const ID = 'las110';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 110', title: '数学的思考入門', titleT: 'Introduction to Mathematical Thinking', credits: 3, cat: 'gen', area: 'math', fac: 'nat', ga: 'num' }; (la.levels.find(l => l.id === 'S1') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Genrai University (AI-assisted), based on well-known problems and results in mathematics. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted), based on well-known problems and results in mathematics. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (id, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     units.push({ id, title, titleT, icon, kind: 'read', hook, text, src: SRC, gloss: [], qs: qs.map(([a1, a2, bad]) => ({ q: a1, a: a2, bad, star: 3 })) });

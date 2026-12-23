@@ -7,7 +7,7 @@
   const ID = 'las270';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 270', title: '創造性の研究', titleT: 'The Study of Creativity', credits: 3, cat: 'gen', area: 'humanities', fac: 'hum', ga: 'cul' }; (la.levels.find(l => l.id === 'S4') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Genrai University (AI-assisted), based on standard creativity research and widely reported history. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted), based on standard creativity research and widely reported history. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

@@ -9,7 +9,7 @@
   let sj = null; en.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'brl') sj = x; }));
   if (!sj || sj.units.length >= 14) return;
   const by = {}; sj.units.forEach(u => { by[u.id] = u; });
-  const SRC = 'Original script written for Genrai University (AI-assisted). The people are fictional.';
+  const SRC = 'Original script written for Genrai Academy (AI-assisted). The people are fictional.';
   const S = (id, title, titleT, icon, pre, rule, lines, gloss, qs) => ({ id, title, titleT, icon, kind: 'story', pre, rule, lines, src: SRC, gloss, qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   // 前の5講に「聞く前のねらい」と「この講の音」を足す（本文・問いは同じ）
   Object.assign(by.bl1, { pre: 'What does Mina have to do before she can have fun?', rule: { n: '「〜するつもり・したい・しなきゃ」の3つは、ふつうの速さでは1語のように縮まります。', nT: 'Going to, want to and have got to shrink into one short word at real speed.', ex: [['going to', 'gonna'], ['want to', 'wanna'], ['have got to', 'gotta']] } });

@@ -7,7 +7,7 @@
   const ID = 'las210';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 210', title: '天文学', titleT: 'Astronomy', credits: 3, cat: 'gen', area: 'science', fac: 'nat', ga: 'nat' }; (la.levels.find(l => l.id === 'S3') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Genrai University (AI-assisted), based on standard introductory astronomy and widely reported discoveries. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted), based on standard introductory astronomy and widely reported discoveries. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, qs, q, f) => {
     const id = ID + 'u' + n;

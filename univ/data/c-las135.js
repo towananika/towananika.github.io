@@ -8,7 +8,7 @@
   const ID = 'las135';
   let sj = null; la.levels.forEach(l => l.subjects.forEach(x => { if (x.id === ID) sj = x; }));
   if (!sj) { sj = { id: ID, code: 'LAS 135', title: '対話と熟議', titleT: 'Dialogue and Deliberation', credits: 3, cat: 'gen', area: 'social', fac: 'soc', ga: 'lang' }; (la.levels.find(l => l.id === 'S2') || la.levels[0]).subjects.push(sj); }
-  const SRC = 'Original text written for Genrai University (AI-assisted), based on published research on communication, negotiation and deliberation. Numbers are rounded.';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted), based on published research on communication, negotiation and deliberation. Numbers are rounded.';
   const units = [], J = {}, F = {};
   const L = (n, icon, title, titleT, hook, h, text, x, steps, st, qs, q, f) => {
     const id = ID + 'u' + n;

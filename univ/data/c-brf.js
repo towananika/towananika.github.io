@@ -9,7 +9,7 @@
   let sj = null; en.levels.forEach(l => l.subjects.forEach(x => { if (x.id === 'brf') sj = x; }));
   if (!sj || sj.units.length >= 14) return;
   const by = {}; sj.units.forEach(u => { by[u.id] = u; });
-  const SRC = 'Original text written for Genrai University (AI-assisted).';
+  const SRC = 'Original text written for Genrai Academy (AI-assisted).';
   const U = (id, title, titleT, icon, text, gloss, qs) => ({ id, title, titleT, icon, kind: 'read', text, src: SRC, gloss, qs: qs.map(([q, a, bad, star]) => ({ q, a, bad, star: star || 3 })) });
   const add = [
     // ---- 要旨 ----
