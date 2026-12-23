@@ -3,12 +3,12 @@
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, UNF_DAYS, FOLLOW_DAYS, isDue, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, folResults, predModel } from './like-log.js?v=25';
-import { makeJudge, TL, trustWhy, trustBadge } from './judge.js?v=14';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN, add as fcAdd, botDue, botCheck, isOwn } from './follow-check.js?v=27';
+import { PROJ, UNF_DAYS, FOLLOW_DAYS, isDue, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, folResults, setKinds, predModel } from './like-log.js?v=26';
+import { makeJudge, KL, TL, trustWhy, trustBadge } from './judge.js?v=15';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN, add as fcAdd, botDue, botCheck, isOwn } from './follow-check.js?v=28';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
 // 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
-import { REASONS, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, folStage, needCheck, settled, matchDue, followersComplete, FOLLOWERS_MIN_RATIO } from './odds-core.js?v=11';
+import { REASONS, kindOf, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, folStage, needCheck, settled, matchDue, followersComplete, FOLLOWERS_MIN_RATIO } from './odds-core.js?v=12';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -83,7 +83,7 @@ async function checkDue(p, ch, o = {}) {
   CACHE = null;
   return { ...sum, list };
 }
-window.followLog = { add, counts, due, checkDue, PER_DAY, UNF_DAYS, FOLLOW_DAYS };
+window.followLog = { add, counts, due, checkDue, setKinds, PER_DAY, UNF_DAYS, FOLLOW_DAYS };
 
 // ---- 見込み（AI もここから） ----
 const numsOf = (o) => { const n = (v) => (v === '' || v === null || v === undefined || Number.isNaN(+v) ? undefined : +v); return { tf: n(o.tf), tg: n(o.tg), age: n(o.age) }; };
@@ -208,6 +208,7 @@ function renderWork(el, docs) {
     `<li>${tr('<b>フォロー返し</b>：うちのいいね・フォローなどの行動で、<b>相手がうちをフォローしてくれること</b>。<b>フォロー返し率が高い行動を分析して強化</b>し、フォロワーを増やす。', '<b>팔로우 답례</b>: 우리의 좋아요·팔로우 같은 행동으로 <b>상대가 우리를 팔로우해 주는 것</b>. <b>팔로우 답례율이 높은 행동을 분석·강화</b>해 팔로워를 늘린다.')}</li>` +
     `<li>${tr(`<b>先にフォローした相手</b>：フォローした日から<b>${UNF_DAYS}日後</b>にフォローを返したか見る。返した → フォロー管理へ。返さなくても、こちらの投稿にいいね・返信・リポストを${REACT_MIN}回以上くれた（反応あり）→ フォローを続けてフォロー管理へ。どちらもない → 解除する。返し率の答えは<b>${FOLLOW_DAYS}日後</b>に確定する（解除した相手も、そのあと返してくれたかを見る）。`, `<b>먼저 팔로우한 상대</b>: 팔로우한 날부터 <b>${UNF_DAYS}일 후</b> 맞팔했는지 본다. 맞팔함 → 팔로우 관리로. 맞팔은 없어도 우리 게시물에 좋아요·답글·리포스트를 ${REACT_MIN}회 이상 줬다(반응 있음) → 팔로우 유지, 팔로우 관리로. 둘 다 없음 → 언팔로우. 맞팔률 결과는 <b>${FOLLOW_DAYS}일 후</b>에 확정(언팔로우한 상대도 그 후 팔로우해 줬는지 본다).`)}</li>` +
     `<li>${tr(`<b>BOTかもしれない相手</b>：フォロー・フォロバはしておき、「BOTかも」の印とメモを残す。フォローした日から<b>${UNF_DAYS}日後</b>に相手のフォローがなければ、<b>いちばん先に解除</b>する（こちらへの反応があれば続ける）。`, `<b>BOT일지도 모르는 상대</b>: 팔로우·맞팔은 해 두고 "BOT일 수도" 표시와 메모를 남긴다. 팔로우한 날부터 <b>${UNF_DAYS}일 후</b> 상대의 팔로우가 없으면 <b>가장 먼저 언팔로우</b>한다(우리에게 반응이 있으면 유지).`)}</li>` +
+    `<li>${tr('<b>個人・ビジネス</b>：フォローするときに相手の種類を付ける。<b>個人</b>＝1人の人（作家・ファンなど。絵の依頼を受けていても個人）、<b>ビジネス</b>＝会社・店・団体・メディア・公式。返し率は「返し率の分析」で分けて見る。', '<b>개인·비즈니스</b>: 팔로우할 때 상대의 종류를 붙인다. <b>개인</b>=한 사람(작가·팬 등. 그림 의뢰를 받아도 개인), <b>비즈니스</b>=회사·가게·단체·미디어·공식. 맞팔률은 "맞팔률 분석"에서 나눠 본다.')}</li>` +
     `<li>${tr('<b>最優先解除</b>：<b>長くフォローしているのに返してくれない相手</b>に付ける印。一覧の古い方（X はフォロー中の一覧の下が昔）から、名前・最近の投稿・こちらへのいいねなどの反応を見て決め、予定の日にいちばん先に解除する。最近60日に反応がある相手には付けない。', '<b>최우선 언팔로우</b>: <b>오래 팔로우했는데 맞팔하지 않는 상대</b>에게 붙이는 표시. 목록의 오래된 쪽(X는 팔로우 중 목록의 아래가 예전)부터 이름·최근 게시물·우리에게 준 좋아요 등 반응을 보고 정하고, 예정일에 가장 먼저 언팔로우한다. 최근 60일 안에 반응이 있는 상대에게는 붙이지 않는다.')}</li>` +
     `<li>${tr('<b>相互フォローの相手</b>：基本は残す。返さない相手を外しても余裕（フォロワー−フォロー）が足りないときだけ、<b>90日、投稿もこちらへの反応もない</b>相手を外す。', '<b>맞팔 상대</b>: 기본은 남긴다. 맞팔하지 않는 상대를 정리해도 여유(팔로워−팔로우)가 부족할 때만, <b>90일 동안 게시물도 우리에게 준 반응도 없는</b> 상대를 언팔로우한다.')}</li>` +
     `<li>${tr(`<b>フォロー管理の点検</b>：入ってから IG ${FIRST.IG}日・X ${FIRST.X}日で、最近${RECENT_DAYS}日に投稿したかを見る。投稿がある、投稿数が変わった（削除で減った等）、またはこちらへの反応（いいね・返信・リポスト${REACT_MIN}回以上。最近${RECENT_DAYS}日に通知で見た反応も入る。X は外から見えない活動もあるので、見てくれている人を外さない）がある → ${NEXT_DAYS}日延長して、${NEXT_DAYS}日後にまた同じ点検。どれもない → 非アクティブなので解除する。`, `<b>팔로우 관리 점검</b>: 들어온 지 IG ${FIRST.IG}일·X ${FIRST.X}일에 최근 ${RECENT_DAYS}일 안에 게시물을 올렸는지 본다. 게시물이 있거나, 게시물 수가 바뀜(삭제로 줄어듦 등), 또는 우리에게 반응(좋아요·답글·리포스트 ${REACT_MIN}회 이상. 최근 ${RECENT_DAYS}일 안에 알림에서 본 반응도 포함. X는 밖에서 안 보이는 활동도 있으므로 봐 주는 사람을 빼지 않는다) → ${NEXT_DAYS}일 연장, ${NEXT_DAYS}일 후 다시 같은 점검. 모두 없음 → 비활성이므로 언팔로우.`)}</li>` +
@@ -347,6 +348,8 @@ function renderAnalysis(el, docs) {
       return `<div class="bar" title="${esc(t)}"><span class="v">${v === null ? '' : v + '%'}</span><span class="col${v === null ? ' none' : ''}" style="height:${v === null ? 100 : Math.max(v, 2)}%"></span><span class="d">${md(d)}</span></div>`; }).join('') +
     `</div></div>`;
 
+  // 個人・ビジネスごと（2026-12-23 本人「アカウントで個人とビジネスをわける」→「採用」）。印のある相手がいるときだけ出す
+  const K = KL(), tKind = items.some((x) => kindOf(x)) ? table(tr('個人・ビジネスごと', '개인·비즈니스별'), groupBy(items, (x) => K[kindOf(x)]), tr('相手の種類', '상대 종류')) : '';
   const tChan = table(tr('SNSごと', 'SNS별'), groupBy(items, (x) => chName(x.p, x.ch)), 'SNS');
   const tTag = table(tr('タグごと', '태그별'), groupBy(items, (x) => (x.tag ? '#' + x.tag : '')), tr('タグ', '태그'));
   const tStr = table(tr('やり方ごと', '방법별'), groupBy(items, (x) => x.strategy), tr('やり方', '방법'));
@@ -355,7 +358,7 @@ function renderAnalysis(el, docs) {
   const tCal = table(tr('予測の確率別（予測どおりフォロー返しがあるか）', '예측 확률별(예측대로 팔로우 답례가 있는지)'), cal, tr('予測', '예측'));
   const linkLog = `<p class="foot" style="margin-top:8px"><a href="#follow-log">→ ${tr('新しくフォローした記録（追加・編集・削除）を見る', '새로 팔로우한 기록(추가·편집·삭제) 보기')}</a></p>`;
 
-  el.innerHTML = filt + hero + trustHtml(ANA_FILTER === 'all' ? modelOf(docs) : oddsModel(items, flatAll(docs)), items) + judgeHtml(ANA_FILTER === 'all' ? modelOf(docs) : oddsModel(items, flatAll(docs))) + versusHtml(items) + bars + tChan + tTag + tStr + tCal + linkLog;
+  el.innerHTML = filt + hero + trustHtml(ANA_FILTER === 'all' ? modelOf(docs) : oddsModel(items, flatAll(docs)), items) + judgeHtml(ANA_FILTER === 'all' ? modelOf(docs) : oddsModel(items, flatAll(docs))) + versusHtml(items) + tKind + bars + tChan + tTag + tStr + tCal + linkLog;
 }
 
 // ---- 表示制御 ----
@@ -423,7 +426,7 @@ export async function drawList(force) {
   busy = true;
   try {
     const docs = await ensureCache(force);
-    const { renderList, bindList } = await import('./follow-list.js?v=10');
+    const { renderList, bindList } = await import('./follow-list.js?v=11');
     renderList(el, docs.regs);
     bindList(el, () => renderList(el, CACHE.regs));
   } catch (e) { el.innerHTML = errHtml(e); }

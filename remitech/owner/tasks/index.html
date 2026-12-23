@@ -803,13 +803,13 @@ function showSub() {
   }
   if (lk) drawLikes();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=25').then((m) => m.drawAnalysis(true));
-  if (ll) import('./like-log.js?v=25').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=25').then(() => import('./follow-log.js?v=34')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=25').then(() => import('./follow-log.js?v=34')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=25').then(() => import('./follow-log.js?v=34')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=25').then(() => import('./follow-log.js?v=34')).then((m) => m.drawCheck(true));
-  if (fli) import('./like-log.js?v=25').then(() => import('./follow-log.js?v=34')).then((m) => m.drawList(true));
+  if (an) import('./like-log.js?v=26').then((m) => m.drawAnalysis(true));
+  if (ll) import('./like-log.js?v=26').then((m) => m.drawLog(true));
+  if (fo) import('./like-log.js?v=26').then(() => import('./follow-log.js?v=35')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=26').then(() => import('./follow-log.js?v=35')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=26').then(() => import('./follow-log.js?v=35')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=26').then(() => import('./follow-log.js?v=35')).then((m) => m.drawCheck(true));
+  if (fli) import('./like-log.js?v=26').then(() => import('./follow-log.js?v=35')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
@@ -888,7 +888,7 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=25').catch(() => {});
+import('./like-log.js?v=26').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
 { const ib = document.getElementById('infoBtn'), ip = document.getElementById('infoPop');
   const setI = (on) => { ip.hidden = !on; ib.setAttribute('aria-expanded', on); };
