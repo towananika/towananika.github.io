@@ -9,6 +9,7 @@
 同じ体（`sample.vrm`）を6回使い回し、ちがう所は計算で作る。だから、人がふえても読む量はほとんどふえない。
 - `who-src.js`：だれがどんな見た目か（髪のふさ・目の色・顔・服・目印・立ち姿 `stand`・影 `shade`）。**ふつうはここだけ直す。**
 - `cast-src.js`：体から作り分けるしくみ／`hair-src.js`：髪のふさと、ゆれ／`rig-src.js`：走りの関節どおりに体を曲げる
+- 走る場面（`../index.html`）では `stage(list, o)` で何人かを同じカメラで1枚に重ね、`ch.sash(色)` でたすきをかける。
 - 決まり：目印は1人に1つ、悩みから。影の形はその子だけ。6人とも成人。体の強調・透け・張りつきなし。
 
 ## 使っているもの
@@ -22,6 +23,6 @@ ail@0.4 doc:play/light/run/chara asof:2026-12-23
 claim: 絵 = 3D(VRM)に決定 | src: user 2026-12-23 カード「VTuberと同じ形式の3D」 | conf: high
 claim: 6人 = sample.vrm 1つ + 計算の髪/目/服/影; 直すのは who-src.js | src: このフォルダ | conf: high
 claim: sample.vrm license = 再配布・改変・商用OK, クレジット不要 | src: ファイル内 meta (VRMC_vrm) | conf: high
-num: sample.vrm = 2.9MB; vrm.js = 約990KB(圧縮 約230KB) | src: 実測 | conf: high
+num: sample.vrm = 2.9MB; vrm.js = 約990KB(圧縮 約264KB) | src: 実測 | conf: high
 claim: 本物のスマホでの重さは未確認 | conf: high
 ```
