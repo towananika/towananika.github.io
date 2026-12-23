@@ -151,7 +151,7 @@ export const showPct = (v) => (v === null || v === undefined ? '' : v < 10 ? Mat
 export const showScore = (v) => Math.round(v || 0);
 
 // ---- 予測の信頼度（2026-12-17 remitech「予測システムの信頼度を導入。」） ----
-// 予測は2つ：model＝記録したときの見込み（est、この計算）、ai＝見込みがない古い記録のAIの予測（pred）。答え＝7日以内に返したか（res.fb）
+// 予測は2つ：model＝記録したときの見込み（est、この計算）、ai＝見込みがない古い記録のAIの予測（pred）。答え＝14日以内（いいねだけは7日）に返したか（res.fb）
 export const SRC = { model: (x) => (typeof x.est === 'number' ? x.est : null), ai: (x) => (typeof x.est !== 'number' && typeof x.pred === 'number' ? x.pred : null) };
 export const TRUST_HIGH_N = 60;
 const LVN = { low: 0, mid: 1, high: 2 }, LVS = ['low', 'mid', 'high'];
@@ -212,7 +212,9 @@ export function trustScore(t) {
 }
 
 // ---- 答え合わせをまとめて（2026-12-17 remitech「答え合わせの時点が必要かも。毎回ふぉろーしてくれたかなって確認するのは大変だから。でも、フォローリストで確認できるのなら、それはいいかも」） ----
-// 7日たった相手（list）を、そのアカウントのフォロワー一覧（followers）と、こちらへの反応があった相手（reacted）に照らす
+// フォローから14日後に返したかを見る（2026-12-23 remitech「フォローしたアカウントを覚えて、フォローバックされたかをフォローした14日後に確認する」。それまでは7日）。いいねだけの相手は7日のまま（like-log.js の CHECK_DAYS）
+export const FOLLOW_DAYS = 14;
+// 14日たった相手（list）を、そのアカウントのフォロワー一覧（followers）と、こちらへの反応があった相手（reacted）に照らす
 // back: true＝フォロワーにいる、'react'＝いないが反応あり、false＝どちらもない
 const kOf = (a) => String(a || '').trim().replace(/^@/, '').toLowerCase();
 export function matchDue(list, o = {}) {

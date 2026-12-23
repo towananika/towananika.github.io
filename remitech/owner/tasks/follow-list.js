@@ -2,8 +2,8 @@
 // プロジェクトと SNS を選ぶと、フォロー管理に登録したフォロー中の相手を1人1行で出す。状態・印・次の点検・解除候補か。
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, kstDay, esc, md, chName, profUrl } from './like-log.js?v=21';
-import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf, exOf } from './follow-check.js?v=24';
+import { PROJ, kstDay, esc, md, chName, profUrl } from './like-log.js?v=23';
+import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf, exOf } from './follow-check.js?v=25';
 
 // 2026-12-17 本人「フォローリストが長すぎるので、ページ型に」：1ページ PER 人、前へ・番号・次へ
 let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', PG = 0;
