@@ -22,6 +22,7 @@ towananika の公開サイトはすべてこの1つのリポジトリ（2026-11-
 | `nyanya/` | ゲーム「にゃん屋（仮）」 | `nyanya/CLAUDE.md` |
 | `asobi/` | あそびの好みさがし | `asobi/CLAUDE.md` |
 | `play/` | あそび場：自分で遊んで評価するゲーム（LIFE・CITY、REBIRTH・WORLD は準備中） | `play/CLAUDE.md` |
+| `engawa/` | えんがわ：休みの場。歌を聞き、季節の景色を見る（2026-12-23） | `engawa/CLAUDE.md` |
 | `drive/` | ゲーム「漢江ハイウェイ」 | `drive/CLAUDE.md` |
 | `autoai/` | AUTOAI：Claude が自分で作る小さな道具（トークン見積もりなど） | `autoai/CLAUDE.md` |
 | `artifacts/` | 保管庫：もとは Claude のアーティファクトだった資料の MD（2026-12-11 に移した） | `artifacts/README.md` |
