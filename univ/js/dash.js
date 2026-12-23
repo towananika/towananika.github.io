@@ -55,7 +55,7 @@
       <p class="small">${due ? `<button class="back" id="dsRev">🔁 ${t('今日の復習 {0} 問', due)}</button>` : t('今日の復習はありません。')}</p>
       <h2 class="group">${t('今日')}</h2>
       <table class="tr prof"><tr><th>${t('学習時間')}</th><td>${mins((S.time || {})[d])} ${t('分')}</td></tr><tr><th>${t('できた講')}</th><td>${passedToday}</td></tr><tr><th>${t('答えた問い')}</th><td>${tod[1]}${tod[1] ? ' · ' + t('正答率') + ' ' + pc(tod[0] / tod[1]) : ''}</td></tr>
-        <tr><th>${t('修得単位')}</th><td>${ea.total}${ea.gpa != null ? ' · GPA ' + ea.gpa.toFixed(2) : ''}</td></tr></table>
+        <tr><th>${t('修得単位')}</th><td>${ea.total}${ea.H ? ' · ' + t('準備中 {0}', ea.H) : ''}${ea.gpa != null ? ' · GPA ' + ea.gpa.toFixed(2) : ''}</td></tr></table>
       <h2 class="group">${t('履修')}</h2>
       ${rows.length ? `<table class="tr prof dscrs"><tr><th></th><th>${t('講')}</th><th>${t('理解度')}</th></tr>${rows.map(x => `<tr><th><a href="#" data-crs="${esc(x.id)}">${esc(x.x.sj.code || '')} ${esc(A.nm(x.x.sj))}</a><br><span class="small">${t(ST[x.st])}</span></th>
         <td>${x.ok}/${x.n}<br><span class="meter"><i style="width:${pc(x.n ? x.ok / x.n : 0)}"></i></span></td>

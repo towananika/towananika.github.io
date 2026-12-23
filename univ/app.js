@@ -890,7 +890,7 @@
         </div>
         <details class="prepinfo"><summary>${t('期末試験のしくみ')}</summary><ul>
           <li>${t('学習目標ごとに {0} 問、ぜんぶで {1} 問。講のクイズと同じ形です。', n, n * sj.goals.length)}</li>${fxOf(p, sj).length ? `<li>${t('目標ごとに一部は、初めて見る場面で使う問いです（練習には出ません）。')}</li>` : ''}
-          <li>${gradingOf(sj).quiz ? t('クイズ {0}% ＋ 期末 {1}% で 80 なら単位。', gradingOf(sj).quiz, gradingOf(sj).final) : t('期末 80 以上で単位。クイズの点は成績に入りません。')}</li>
+          <li>${gradingOf(sj).quiz ? t(crHold(sj) ? 'クイズ {0}% ＋ 期末 {1}% で 80 なら合格。' : 'クイズ {0}% ＋ 期末 {1}% で 80 なら単位。', gradingOf(sj).quiz, gradingOf(sj).final) : t(crHold(sj) ? '期末 80 以上で合格。クイズの点は成績に入りません。' : '期末 80 以上で単位。クイズの点は成績に入りません。')}</li>
           <li>${t('はじめる前に誠実さの宣誓。ヒントなし、自分の力だけで。')}</li>
           <li>${t('80 にとどかなければ、弱い目標を復習して、学期中にもう1回（最高 B-）。')}</li>
           <li>${t('練習テストは何回でも。毎回ちがう問いが出やすくなっています。')}</li>
@@ -1445,7 +1445,7 @@
   const cbeCr = p => Object.keys(regOf(p).cbe || {}).filter(id => cbeOk(p, id)).reduce((a, id) => a + (infoOf(p, id) ? infoOf(p, id).sj.credits : 0), 0);
   function canCbe(p, sj) {
     const r = regOf(p), st = sjState(p, sj), f = finOf(p, sj);
-    return isUni(p) && r.term > 0 && !!sj.goals && !sj.soon && !goneFor(p, sj) && ['', 'IP'].includes(st) && !(r.cbe || {})[sj.id] && !failsOf(p, sj.id) && !(f && f.tries) && cbeCr(p) + sj.credits <= CBE_MAX;
+    return isUni(p) && r.term > 0 && !crHold(sj) && !!sj.goals && !sj.soon && !goneFor(p, sj) && ['', 'IP'].includes(st) && !(r.cbe || {})[sj.id] && !failsOf(p, sj.id) && !(f && f.tries) && cbeCr(p) + sj.credits <= CBE_MAX;
   }
   // 編入試験の受け直し：入学したあと1回だけ。次の日から、最初の学期の追加・取り消し期間（2週）のうち。上がれば上の学年へ、下がっても今の学年のまま
   const yrOf = r => r.yr || (r.granted.length ? Math.max(...r.granted.map(id => yearOf(curriculum(pack()).find(l => l.id === id) || { id }))) + 1 : 1);
@@ -1460,6 +1460,13 @@
   /* 単位の条件：14講以上（2026-12-10 ひびき「１科目は１４章以上の講義をもって単位取得の認定条件となる」「１４章未満の講義は単位取得にならない」）。
      現来の科目の単位（C）と試験での認定（CBE）にだけ使う。編入の認定・ほかの大学の成績の読み込みは、ほかの大学の科目なので別 */
   function crFull(sj) { return (sj.units || []).length >= 14; }   // READY_N と同じ数
+  /* 単位は準備中（2026-12-23 ひびき「今はまだ、どの科目も単位付与にできない」、カード「前の単位も準備中にする」）：学ぶ量が 1単位＝15時間 にとどいた科目だけ、データに sj.cert = true をつける（いまは0科目）。
+     cert のない科目は、終えても（C）試験で認定しても（CBE の T）単位の合計・区分・学位に数えず、準備中（earned().H）に数える。成績の文字・GPA・履修済みの記録（S.done・r.terms）は変えない。cert をつければ、前に終えた分もそのまま単位にもどる。
+     編入の認定（granted）・ほかの大学の成績の読み込み（xcr・xext）は、ほかの大学の単位なので今までどおり */
+  const crHold = sj => !sj.cert;
+  const crHeld = (p, sj) => { const r = regOf(p), x = infoOf(p, sj.id); return crHold(sj) && !(x && r.granted.includes(x.l.id)) && !(r.xcr || {})[sj.id] && ['T', 'C'].includes(sjState(p, sj)); };
+  const crCnt = (p, sj) => hasCr(p, sj) && !crHeld(p, sj);   // 単位として数える
+  const heldNote = () => `<p class="small crhold">${t('いまは、どの科目も単位を「準備中」にしています。学ぶ量が 1単位＝15時間 にとどいた科目から、単位として数えます。成績と学習の記録は、すべて残っています。')}</p>`;
   function sjState(p, sj) {
     const r = regOf(p), x = infoOf(p, sj.id);
     if (x && r.granted.includes(x.l.id)) return 'T';
@@ -1498,10 +1505,11 @@
   /* 大学（UNI）では、教養必修の7科目（GEN7）は区分「教養」に数える（2026-12-08。前は HUM 100・LA 101・LA 105・STA 110・PHI 101 が「専攻必須」で、教養30単位に入らなかった） */
   const catOf = (sj, p = pack()) => p && p.id === UNI && gen7Of(sj) ? 'gen' : sj.cat;
   function earned(p) {
-    const o = { req: 0, maj: 0, gen: 0, min: 0, total: 0, T: 0, G: 0, X: 0, gp: 0, gcr: 0, gpa: null }, r = regOf(p), gc = { req: 0, maj: 0, gen: 0, min: 0 }, xc = { req: 0, maj: 0, gen: 0, min: 0 };
+    const o = { req: 0, maj: 0, gen: 0, min: 0, total: 0, H: 0, T: 0, G: 0, X: 0, gp: 0, gcr: 0, gpa: null }, r = regOf(p), gc = { req: 0, maj: 0, gen: 0, min: 0 }, xc = { req: 0, maj: 0, gen: 0, min: 0 };
     sjInfo(p).forEach(({ sj, l }) => {
       const st = sjState(p, sj), c = sj.credits, k = catOf(sj, p);
-      if (st === 'T' || st === 'C') { o[k] += c; o.total += c; if (st === 'T') o.T += c; if (st === 'T' && (r.granted || []).includes(l.id)) { o.G += c; gc[k] = (gc[k] || 0) + c; } else if (st === 'T' && (r.xcr || {})[sj.id]) { o.X += c; xc[k] = (xc[k] || 0) + c; } }
+      if (crHeld(p, sj)) o.H += c;
+      else if (st === 'T' || st === 'C') { o[k] += c; o.total += c; if (st === 'T') o.T += c; if (st === 'T' && (r.granted || []).includes(l.id)) { o.G += c; gc[k] = (gc[k] || 0) + c; } else if (st === 'T' && (r.xcr || {})[sj.id]) { o.X += c; xc[k] = (xc[k] || 0) + c; } }
       if (st === 'C' && letterOf(p, sj)) { o.gp += letterOf(p, sj)[2] * c; o.gcr += c; }
       if (st === 'F' || (integ(p).xf || {})[sj.id]) o.gcr += c;   // XF は取り直しても GPA に 0 が残る
     });
@@ -1602,7 +1610,7 @@
     if (!endedNow(sj)) return '';
     const subs = (sj.sub || []).map(id => infoOf(p, id)).filter(Boolean), go = teachOut(p, sj.id), got = hasCr(p, sj);
     return `<div class="endbox" role="note"><b>${t('この科目は {0} に閉講しました', ymName(sj.endEd))}</b>
-      <p>${got ? t('単位はそのまま。成績・成績証明書・受けた版のシラバスは、いつでもここで見られます。') : go ? t('いま受けている学期のうちは、最後まで受けて単位をとれます。新しく登録・取り直しはできません。') : t('新しく登録・取り直しはできません。前の記録・成績・シラバスは、このまま見られます。')}</p>
+      <p>${got ? t(crHold(sj) ? '記録はそのまま。成績・成績証明書・受けた版のシラバスは、いつでもここで見られます。' : '単位はそのまま。成績・成績証明書・受けた版のシラバスは、いつでもここで見られます。') : go ? t(crHold(sj) ? 'いま受けている学期のうちは、最後まで受けられます。新しく登録・取り直しはできません。' : 'いま受けている学期のうちは、最後まで受けて単位をとれます。新しく登録・取り直しはできません。') : t('新しく登録・取り直しはできません。前の記録・成績・シラバスは、このまま見られます。')}</p>
       ${subs.length && !got ? `<p class="small">${t('必修やコア科目に入っていた時は、代わりの科目で満たせます：')}${subs.map(x => `<button class="linkb" data-syl="${esc(x.sj.id)}">${esc(x.code)} ${esc(nm(x.sj))}</button>`).join('、')}</p>` : ''}</div>`;
   }
   function reqSub(p, id, dep = 0) {   // 要件の科目 → この学生がとる科目（閉講して終えられないなら代わりの科目）
@@ -1871,7 +1879,7 @@
       const cA = g ? Math.max(0, Math.min(x.sj.credits || 0, GEN_MAJ - o.gA)) : x.sj.credits || 0;
       if (!notReady(x.sj) && cA) { o.avail += cA; if (n >= 300) o.upAvail += cA; if (g) o.gA += cA; }
       const c = g ? Math.max(0, Math.min(x.sj.credits || 0, GEN_MAJ - o.gC)) : x.sj.credits || 0;
-      if (hasCr(p, x.sj) && c) { o.cr += c; if (n >= 300) o.up += c; if (g) o.gC += c; if (!(r0.granted || []).includes(x.l.id) && !(r0.xcr || {})[x.sj.id]) o.own += c; } });
+      if (crCnt(p, x.sj) && c) { o.cr += c; if (n >= 300) o.up += c; if (g) o.gC += c; if (!(r0.granted || []).includes(x.l.id) && !(r0.xcr || {})[x.sj.id]) o.own += c; } });
     /* 編入・成績の読み込みの単位も、内容が合えば専攻・副専攻に数える（2026-12-06 ひびき「そうする。ただし持ってこれる単位は学期ごとに15単位ずつ」、アメリカの大学と同じ）。
        ただし、それぞれの専攻・副専攻の半分以上（ownNeed）は、現来書院で修得する。編入の認定は最大 60（grantCap）、読み込みと合わせても 現来で最低 resNeed */
     const pm2 = (regOf(p).mplan || {}).major2, mine2 = [pm, pm2].filter(Boolean);
@@ -1885,7 +1893,7 @@
       sjInfo(p).forEach(x => { const [f, no] = String(x.code).split(' '), n = parseInt(no, 10) || 0, las = f === 'LAS', k = las ? (x.sj.fac || 'gen') : keiOf(f), c = x.sj.credits || 0;
         if (!FLD[f] || f === 'ENG' || NOT_DEPT.includes(f) && f !== 'LA' || other.includes(f) || catOf(x.sj, p) === 'gen' && !las || used.has(x.sj.id)) return; used.add(x.sj.id);
         if (!notReady(x.sj)) { o.avail += c; if (n >= 300) o.upAvail += c; o.facA[k] = (o.facA[k] || 0) + c; }
-        if (!decl || !hasCr(p, x.sj)) return;
+        if (!decl || !crCnt(p, x.sj)) return;
         const own = !(r0.granted || []).includes(x.l.id) && !(r0.xcr || {})[x.sj.id];
         o.cr += c; if (n >= 300) o.up += c; if (own) o.own += c; o.fac[k] = (o.fac[k] || 0) + c;
         const q = m[f]; if (q) { q.cr -= c; if (n >= 300) q.up -= c; if (own) q.own -= c; } });   // 教養学科に数えた科目は、ほかの学科には数えない
@@ -2755,7 +2763,7 @@
     app.innerHTML = `
       <section class="home syllabus">
         <div class="where"><button class="back" id="back" >← <span class="ql">${t('もどる')}</span></button><b class="tt">${t('シラバス')}</b></div>
-        <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}（${crHours(sj.credits)}）· ${t(CATS[catOf(sj)])}${gen7Of(sj) && pack().id === UNI ? ' · ' + t('教養必修（{0}）', t(gaNm(gen7Of(sj)))) : ''} · ${t('{0}年の科目', yearOf(x.l))}${langDept(pack()) || sj.xl ? ' · ' + t('英語のレベル') + ' ' + esc(x.lv) : ''}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
+        <p class="small"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}${crHold(sj) ? t('（単位は準備中）') : ''}（${crHours(sj.credits)}）· ${t(CATS[catOf(sj)])}${gen7Of(sj) && pack().id === UNI ? ' · ' + t('教養必修（{0}）', t(gaNm(gen7Of(sj)))) : ''} · ${t('{0}年の科目', yearOf(x.l))}${langDept(pack()) || sj.xl ? ' · ' + t('英語のレベル') + ' ' + esc(x.lv) : ''}${sj.tlv ? ' · ' + t('目標 {0}', esc(sj.tlv)) : ''}</p>
         <h1 class="syt">${esc(nm(sj))}</h1>
         ${endedBox(p, sj)}
         <p class="small edl">${esc(edName(edFor(sj, today().slice(0, 7))))}${took && took !== edFor(sj, today().slice(0, 7)) ? ' · ' + ((regOf(p).pre || {})[id] ? t('あなたが学ぶ版：{0}（新しい版を選びました）', esc(edName(took))) : t('あなたが受け始めた版：{0}', esc(edName(took)))) : ''}</p>
@@ -2765,7 +2773,7 @@
         <ul class="syl-l">${(sj.goals || us.map(u => [nm(u)])).map(([gl]) => `<li>${esc(gTxt(gl))}</li>`).join('')}</ul>
         ${sj.goals ? `<p class="small">${t('単位は、かけた時間ではなく、学習目標を身につけたかで決まります。講のクイズと期末試験が、目標ごとに確かめます。時間は目安で、人によってちがいます。')}</p>` : ''}
         <h2 class="group">${t('評価の方法')}</h2>
-        <table class="tr">${row(t('毎週の課のクイズ'), g.quiz ? g.quiz + '% · ' + t('各課の最初の1回の点') : t('成績に入りません · まちがえた問いだけを、できるまでもう一度'))}${sj.goals ? row(t('期末試験'), g.final + '% · ' + t('目標ごとに出題。学期中に再試験1回（最高 B-）')) : ''}${row(t('合格の基準'), t('80 以上で単位（B-）。A 93・A- 90・B+ 87・B 83'))}</table>
+        <table class="tr">${row(t('毎週の課のクイズ'), g.quiz ? g.quiz + '% · ' + t('各課の最初の1回の点') : t('成績に入りません · まちがえた問いだけを、できるまでもう一度'))}${sj.goals ? row(t('期末試験'), g.final + '% · ' + t('目標ごとに出題。学期中に再試験1回（最高 B-）')) : ''}${row(t('合格の基準'), t(crHold(sj) ? '80 以上で合格（B-）。A 93・A- 90・B+ 87・B 83' : '80 以上で単位（B-）。A 93・A- 90・B+ 87・B 83'))}</table>
         <p class="small">${sj.goals ? (!g.quiz ? t('クイズは練習です。まちがえても大丈夫。まちがえた問いだけをその場でもう一度解いて、全部できたら次の講へ。点数は出しません。講は第1〜14講まで、どれからでも受けられます。成績を信頼できるものにするため、成績は期末試験で決めます。') : g.final > g.quiz ? t('成績を信頼できるものにするため、どの科目も期末を重くしています。') : g.quiz > g.final ? t('この科目は経験を積む科目なので、毎週の課を重くしています。') : t('毎週の課と期末を同じ重さで見ます。')) : t('期末試験はありません。課のクイズだけで評価します。')}</p>
         <h2 class="group">${t('15週の流れ')}</h2>
         <p class="small">${t('第1〜14週：毎週1講とクイズ。第15週：期末試験。中間試験はありません。')} ${sj.goals ? t('講の半分を終えたら、成績に入らない練習テストと準備チェックで期末にそなえます。') + ' ' : ''}${us.length < LECTURES ? t('いま開いている講：{0} / {1}（学期の中で足していきます）', us.length, LECTURES) : ''}</p>
@@ -3316,7 +3324,7 @@
           <p class="can">${t('いまの力の記録です。期末のあと、ここからどれだけ伸びたかを見せます。知らなかった問いは、これから講で学びます。')}</p>
           <table class="prof goals"><tbody>${fsj.goals.map(([g], i) => { const [o, n] = pre.g[i]; return `<tr><td>${!n ? '–' : o + ' / ' + n}</td><td>${esc(gTxt(g))}</td></tr>`; }).join('')}</tbody></table>` : ''}
         ${fin ? `<p class="pass ${fin.ok ? 'ok' : ''}">${gradingOf(fsj).quiz ? t('期末 {0} 点 · 科目の成績 {1}（クイズ {2}% ＋ 期末 {3}%）', fin.sc, fin.pct, gradingOf(fsj).quiz, gradingOf(fsj).final) : t('期末 {0} 点 · 科目の成績 {1}', fin.sc, fin.pct)}</p>
-          <p class="can">${fin.ok ? t('合格！ この科目の単位がとれました。') + (fin.cap ? ' ' + t('再試験なので成績は B- まで。') : '') : fin.left ? t('80 で合格。✗ の目標を復習してから、学期中にもう1回だけ受けられます（最高 B-）。') : t('今学期は F。後の学期にこの科目を取り直せます（2回まで）。')}</p>
+          <p class="can">${fin.ok ? t(crHold(fsj) ? '合格！ この科目は履修済みです。単位は準備中で、成績は残ります。' : '合格！ この科目の単位がとれました。') + (fin.cap ? ' ' + t('再試験なので成績は B- まで。') : '') : fin.left ? t('80 で合格。✗ の目標を復習してから、学期中にもう1回だけ受けられます（最高 B-）。') : t('今学期は F。後の学期にこの科目を取り直せます（2回まで）。')}</p>
           ${gainHtml(gainOf(p0, fsj))}
           <table class="prof goals"><tbody>${fin.goals.map(([g, o, n]) => `<tr><td>${o === n ? '✓' : o / n >= 0.5 ? '△' : '✗'}</td><td>${esc(gTxt(g))}</td><td>${o} / ${n}</td></tr>`).join('')}</tbody></table>` : ''}
         ${placed ? `<p class="pass ok">${placed.top ? t('{0} まで合格', esc(placed.top)) + ' · ' : ''}${t('{0}年生', placed.year)}</p>
@@ -3529,7 +3537,7 @@
     }).filter(x => x.n);
     return c.length ? c.reduce((a, b) => b.d > a.d ? b : a).n : null;
   }
-  const credits = (p, l) => l.subjects.reduce((a, sj) => [a[0] + ((isUni(p) ? ['T', 'C'].includes(sjState(p, sj)) : subjectDone(p, sj)) ? sj.credits : 0), a[1] + sj.credits], [0, 0]);
+  const credits = (p, l) => l.subjects.reduce((a, sj) => [a[0] + ((isUni(p) ? crCnt(p, sj) : subjectDone(p, sj)) ? sj.credits : 0), a[1] + sj.credits], [0, 0]);
   const LOGO = `<img class="logo seal" src="seal.svg" alt="" width="40" height="40">`, SEAL = `<img class="logo seal" src="seal.svg" alt="" width="40" height="40">`;   // 正式な書類（合格通知など）は円の印
   // 学位の進み（分野ごと）
   function degreeHtml(p, d, e, r) {
@@ -3783,7 +3791,7 @@
     const rows = ids.map(id => { const x = infoOf(p, id); if (!x) return null; const st = (r.fails[k] || []).includes(id) ? 'F' : sjState(p, x.sj); return { x, st, L: letterOf(p, x.sj), rep: st !== 'F' && Object.keys(r.fails).some(j => +j < +k && r.fails[j].includes(id)) }; }).filter(Boolean);
     const gp = rows.filter(z => (z.st === 'C' && z.L) || z.st === 'F'), cr = gp.reduce((n, z) => n + z.x.sj.credits, 0);
     const gpa = cr ? gp.reduce((n, z) => n + (z.st === 'F' ? 0 : z.L[2]) * z.x.sj.credits, 0) / cr : null;
-    const got = rows.filter(z => z.st === 'C' || z.st === 'T').reduce((n, z) => n + z.x.sj.credits, 0);
+    const isC = z => z.st === 'C' || z.st === 'T', held = rows.filter(z => isC(z) && crHeld(p, z.x.sj)).reduce((n, z) => n + z.x.sj.credits, 0), got = rows.filter(isC).reduce((n, z) => n + z.x.sj.credits, 0) - held;
     const tSc = sj => { const v = (r.xcr || {})[sj.id]; return v ? v.school : cbeOk(p, sj.id) ? t('現来書院（試験）') : prevSchool(p); };
     const gr = z => z.st === 'T' ? 'T' + (tSc(z.x.sj) ? `<small class="tsc">${esc(tSc(z.x.sj))}</small>` : '') : z.st === 'IP' ? t('期末のあと') : z.st === 'F' ? (integ(p).xf[z.x.sj.id] ? 'XF' : 'F') : z.st === 'I' ? 'I' : z.L ? z.L[1] + (z.rep ? ' R' : '') : '—';
     app.innerHTML = `
@@ -3795,9 +3803,10 @@
           <label><span>${t('学期')}</span><select id="trTerm">${inAy.map(x => `<option value="${x.k}"${x.k === k ? ' selected' : ''}>${esc(x.name)}${+x.k === r.term && !r.closed[x.k] ? ' · ' + t('いま') : ''}</option>`).join('')}</select></label>
         </div>
         <table class="tr grades"><tr class="th"><td>${t('番号')}</td><th>${t('科目')}</th><td>${t('単位')}</td><td>${t('成績')}</td></tr>
-          ${rows.map(z => `<tr class="${z.st === 'C' || z.st === 'T' ? 'got' : ''}"><td class="code">${esc(z.x.code)}</td><th><button class="linkb trc" data-crs="${esc(z.x.sj.id)}">${esc(nm(z.x.sj))}</button>${closedTag(z.x.sj)}</th><td>${z.x.sj.credits}</td><td class="gr">${gr(z)}</td></tr>`).join('') || `<tr><td colspan="4" class="can">${t('この学期の科目はありません')}</td></tr>`}
+          ${rows.map(z => `<tr class="${z.st === 'C' || z.st === 'T' ? 'got' : ''}"><td class="code">${esc(z.x.code)}</td><th><button class="linkb trc" data-crs="${esc(z.x.sj.id)}">${esc(nm(z.x.sj))}</button>${closedTag(z.x.sj)}</th><td>${isC(z) && crHeld(p, z.x.sj) ? `<small>${t('準備中')}</small>` : z.x.sj.credits}</td><td class="gr">${gr(z)}</td></tr>`).join('') || `<tr><td colspan="4" class="can">${t('この学期の科目はありません')}</td></tr>`}
         </table>
-        <dl class="nums trsum"><div><dt>${t('この学期の単位')}</dt><dd>${got}</dd></div><div><dt>${t('この学期の GPA')}</dt><dd>${gpa != null ? gpa.toFixed(2) : '—'}</dd></div></dl>
+        <dl class="nums trsum"><div><dt>${t('この学期の単位')}</dt><dd>${got}${held ? ` <small>${t('準備中 {0}', held)}</small>` : ''}</dd></div><div><dt>${t('この学期の GPA')}</dt><dd>${gpa != null ? gpa.toFixed(2) : '—'}</dd></div></dl>
+        ${held ? heldNote() : ''}
         ${earned(p).G ? `<h2 class="group">${t('編入の認定')}</h2><table class="tr grades"><tr class="got"><td class="code">—</td><th>${t('前の学年の科目')}<br><small>${prevSchool(p) ? esc(prevSchool(p)) : t('前の大学（学籍で名前を書けます）')}</small></th><td>${earned(p).G}</td><td class="gr">T</td></tr></table>` : ''}
         ${Object.keys(r.xcr || {}).length + Object.keys(r.xext || {}).length ? `<h2 class="group">${t('ほかの大学の成績の認定')}</h2><table class="tr grades">${Object.entries(r.xcr || {}).map(([id, v]) => { const x = infoOf(p, id); return x ? `<tr class="got"><td class="code">${esc(x.code)}</td><th>${esc(nm(x.sj))}<br><small>${esc(v.school)} · ${esc(v.name)}</small></th><td>${x.sj.credits}</td><td class="gr">T (${esc(v.grade)})<small class="tsc">${esc(v.school)}</small></td></tr>` : ''; }).join('')}${Object.values(r.xext || {}).map(v => `<tr class="got"><td class="code">—</td><th>${esc(v.name)}<br><small>${esc(v.school)} · ${t('総単位に数える')}</small></th><td>${v.cr}</td><td class="gr">T (${esc(v.grade)})<small class="tsc">${esc(v.school)}</small></td></tr>`).join('')}</table>` : ''}
         <p class="small">${t('成績証明書には、期末のあとに決まった成績と、認定（T）の科目が載ります。PDF にも保存できます。')}</p>
@@ -4188,17 +4197,17 @@
     const terms = ks.map(k => {
       const d = (r.dates || {})[k], name = d ? ayOf(d.s) + '年度 ' + termSpan(d.s).n : tlName(p, k === '0' ? '0' : r.tl[k] || 'S' + k);
       const rows = (r.terms[k] || []).map(id => { const x = infoOf(p, id); if (!x) return null; const st = (r.fails[k] || []).includes(id) ? 'F' : sjState(p, x.sj), L = letterOf(p, x.sj);
-        if (st === 'C' && L) return [x, L[1], x.sj.credits, L[2]]; if (st === 'T') return [x, 'T', x.sj.credits, null]; if (st === 'F') return [x, integ(p).xf[id] ? 'XF' : 'F', 0, 0]; return null; }).filter(Boolean);
+        const c = crHeld(p, x.sj) ? 0 : x.sj.credits; if (st === 'C' && L) return [x, L[1], c, L[2]]; if (st === 'T') return [x, 'T', c, null]; if (st === 'F') return [x, integ(p).xf[id] ? 'XF' : 'F', 0, 0]; return null; }).filter(Boolean);
       if (!rows.length) return '';
       const g = rows.filter(z => z[3] != null), gcr = g.reduce((a, z) => a + z[0].sj.credits, 0), gpa = gcr ? g.reduce((a, z) => a + z[3] * z[0].sj.credits, 0) / gcr : null;
-      return `<h2>${esc(name)}</h2><table><tr><th>番号 Code</th><th>科目 Course</th><th>単位 Cr</th><th>成績 Grade</th></tr>${rows.map(([x, gr, c]) => `<tr><td>${esc(x.code)}</td><td>${esc(x.sj.title)}${x.sj.titleT ? `<br><small>${esc(x.sj.titleT)}</small>` : ''}</td><td>${c}</td><td>${esc(gr)}</td></tr>`).join('')}</table>
+      return `<h2>${esc(name)}</h2><table><tr><th>番号 Code</th><th>科目 Course</th><th>単位 Cr</th><th>成績 Grade</th></tr>${rows.map(([x, gr, c]) => `<tr><td>${esc(x.code)}</td><td>${esc(x.sj.title)}${x.sj.titleT ? `<br><small>${esc(x.sj.titleT)}</small>` : ''}</td><td>${crHeld(p, x.sj) ? '準備中 On hold' : c}</td><td>${esc(gr)}</td></tr>`).join('')}</table>
         <p class="pds">この学期の単位 ${rows.reduce((a, z) => a + z[2], 0)} · GPA ${gpa != null ? gpa.toFixed(2) : '—'}</p>`;
     }).join('');
     const inTerm = new Set(Object.values(r.terms).flat()), tx = sjInfo(p).filter(x => !inTerm.has(x.sj.id) && (cbeOk(p, x.sj.id) || (r.xcr || {})[x.sj.id]));
     const xe = Object.values(r.xext || {});
     const trs = tx.length || xe.length ? `<h2>認定 Credit by transfer / exam</h2><table><tr><th>番号 Code</th><th>科目 Course</th><th>単位 Cr</th><th>成績 Grade</th></tr>${tx.map(x => { const v = (r.xcr || {})[x.sj.id]; return `<tr><td>${esc(x.code)}</td><td>${esc(x.sj.title)}${v ? `<br><small>${esc(v.school)} · ${esc(v.name)}（${esc(v.grade)}）</small>` : '<br><small>現来書院（試験で認定）/ Genrai Academy, credit by exam</small>'}</td><td>${x.sj.credits}</td><td>T${v ? ` (${esc(v.grade)})` : ''}</td></tr>`; }).join('')}${xe.map(v => `<tr><td>—</td><td>${esc(v.name)}<br><small>${esc(v.school)} · 総単位に数える / Counts toward total credits</small></td><td>${v.cr}</td><td>T (${esc(v.grade)})</td></tr>`).join('')}</table><p class="pds">T＝認定。かっこの中はほかの大学の成績で、GPA には入りません / T = transfer; the grade in brackets is from the other university and is not in the GPA</p>` : '';
     printDoc('成績証明書 <span>Official Transcript</span>', certWho(p, r) + ((terms + trs) || '<p>まだ確定した成績はありません。/ No final grades yet.</p>')
-      + `<p class="pdt">合計単位 Total credits <b>${e.total}</b>${e.G ? `（編入の認定 ${e.G}${prevSchool(p) ? '・' + esc(prevSchool(p)) : ''} をふくむ / incl. ${e.G} transfer${prevSchool(p) ? ' from ' + esc(prevSchool(p)) : ''}）` : ''}${e.X ? `（ほかの大学の成績の認定 ${e.X} をふくむ / incl. ${e.X} from other universities）` : ''} · 通算 GPA Cumulative GPA <b>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</b></p>
+      + `<p class="pdt">合計単位 Total credits <b>${e.total}</b>${e.H ? `（準備中 ${e.H} は、ふくまない / ${e.H} on hold, not included）` : ''}${e.G ? `（編入の認定 ${e.G}${prevSchool(p) ? '・' + esc(prevSchool(p)) : ''} をふくむ / incl. ${e.G} transfer${prevSchool(p) ? ' from ' + esc(prevSchool(p)) : ''}）` : ''}${e.X ? `（ほかの大学の成績の認定 ${e.X} をふくむ / incl. ${e.X} from other universities）` : ''} · 通算 GPA Cumulative GPA <b>${e.gpa != null ? e.gpa.toFixed(2) : '—'}</b></p>
         <p class="small">T＝認定 / transfer credit · 成績は期末試験のあとに確定 / Grades are final only after the final exam.</p>`);
   }
   function printDiploma(id) {
@@ -4225,7 +4234,7 @@
         .concat(pns.length ? pns.map((pn, i) => [t(pns.length > 1 ? '副専攻{0}' : '副専攻', i + 1) + `<span class="small">${esc(t(fldName(pn.f)))} · ${t('現来書院で {0} / {1} 以上', pn.own || 0, ownNeed(MINOR_CR))}</span>`, pn.cr, MINOR_CR, pn.met]) : d.min ? [[t('副専攻'), e.min, d.min]] : []);
       const row = ([l, h, n, ok]) => { ok = ok === undefined ? h >= n : ok; return `<tr class="${ok ? 'got' : ''}"><th>${l}</th><td><b>${h}</b> / ${n}</td><td>${ok ? '✓' : t('あと {0}', Math.max(0, n - h)) + `<span class="small">${t('{0}科目', Math.ceil(Math.max(0, n - h) / 3))}</span>`}</td></tr>`; };   // 科目は3単位が基本（ひびき「科目は３単位を基本とするので、それにあわせる」）：要件の数はすべて3の倍数、残りは何科目分かも出す
       return `<section class="gradd ${got ? 'got' : ''}">
-        <p class="gbig">${t('総単位')} <b>${e.total} / ${d.total}</b><span class="small"> · ${got ? t('{0} に卒業', esc(got)) : left ? t('あと {0} 単位（{1}科目）', left, Math.ceil(left / 3)) : t('単位はそろいました')}</span></p>
+        <p class="gbig">${t('総単位')} <b>${e.total} / ${d.total}</b><span class="small"> · ${e.H ? t('準備中の単位 {0}', e.H) + ' · ' : ''}${got ? t('{0} に卒業', esc(got)) : left ? t('あと {0} 単位（{1}科目）', left, Math.ceil(left / 3)) : t('単位はそろいました')}</span></p>
         <table class="tr grades gcat"><tr class="gch"><th></th><td>${t('取得 / 必要')}</td><td>${t('残り')}</td></tr>${rows.map(row).join('')}</table>
         ${got ? `<p><button class="go ghost" data-diploma="${esc(d.id)}">🖨 ${t('卒業証明書を印刷')}</button></p>` : ''}
       </section>`;
@@ -4234,6 +4243,7 @@
       <section class="home transcript gr2 grad">
         ${recNav('grad')}
         ${one(p.degrees[p.degrees.length - 1])}
+        ${heldNote()}
         <p><button class="addcrs" id="toSim">🧮 ${t('卒業要件のシミュレーション')}</button></p>
         <p class="small">${t('専攻の組み合わせ（二重専攻・副専攻）や学部を変えたときに、必要な単位がどう変わるかを確認できます。')}</p>
         <p><button class="addcrs" id="toRules">📘 ${t('卒業要件')}</button></p>
@@ -4303,7 +4313,7 @@
   // 科目の見出し：番号・分野・Honors・CEFR・状態
   function sjHead(p, x, full) {
     const st = sjState(p, x.sj), L = letterOf(p, x.sj);
-    const stTag = { T: t('認定'), C: t('単位') + (L ? ' ' + L[1] : ''), IP: t('申請中'), A: t('単位外') + (L ? ' ' + L[1] : ''), F: 'F' }[st] || '';
+    const stTag = { T: t('認定'), C: t(crHeld(p, x.sj) ? '単位は準備中' : '単位') + (L ? ' ' + L[1] : ''), IP: t('申請中'), A: t('単位外') + (L ? ' ' + L[1] : ''), F: 'F' }[st] || '';
     if (!full) return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}${stTag && st !== 'IP' ? `<span class="tags"><span class="cr st-${st}">${stTag}</span></span>` : ''}</h3>`;
     return `<h3 class="subj"><span class="code">${esc(x.code)}</span> ${esc(nm(x.sj))}<span class="tags">${x.sj.core ? '<span class="tag hon">Core</span>' : ''}${x.sj.xl ? `<span class="tag">${esc((PACKS[x.sj.xl] || {}).self || t('Liberal Arts'))}</span>` : catTag(x.sj)}${x.sj.hard ? '<span class="tag hon">Honors</span>' : ''}<span class="tag cefr">${esc(x.sj.xl ? x.lv : lvLab(p, x))}</span><span class="cr st-${st || 'no'}">${t('{0} 単位', x.sj.credits)}${stTag ? ' · ' + stTag : ''}</span></span></h3>`;
   }
@@ -4313,7 +4323,7 @@
     return `<div class="campus">${LOGO}<div class="cinfo">
         <p class="uni">${t('現来書院')} · <i>Lux et Nexus</i></p>
         <p class="term"><b>${esc(termName(p))}</b>${r.deg && r.deg.aa ? `<span class="tag deg">🎓 ${esc(nm(aa))}</span>` : ''}</p>
-        <p class="small">${t('{0} / {1} 単位', e.total, target.total)}${e.gpa != null ? ` · GPA <b>${e.gpa.toFixed(2)}</b>` : ''}</p>
+        <p class="small">${t('{0} / {1} 単位', e.total, target.total)}${e.H ? ' · ' + t('準備中 {0}', e.H) : ''}${e.gpa != null ? ` · GPA <b>${e.gpa.toFixed(2)}</b>` : ''}</p>
         <p class="small">⏱ ${t('今日 {0} 分', minToday())} · ${t('合計 {0} 時間', hoursAll().toFixed(1))}</p>
         <div class="xpbar"><span style="width:${Math.min(100, Math.round(e.total / target.total * 100))}%"></span></div></div></div>`;
   }
@@ -4323,7 +4333,7 @@
     const f = finOf(p, sj), ok = finalOk(p, sj), open = finOpen(p, sj), left = finLeft(p, sj), pct = coursePct(p, sj), r = regOf(p), inc = (r.inc || {})[sj.id];
     return { ok, open, can: !!(open && left && !ok),
       head: `${t('期末試験')}${f && f.best != null ? ` · ${f.best}` : ''}${pct != null && f && f.best != null ? ` · ${t('成績 {0}', pct)}` : ''}`,
-      sub: ok ? t('合格') : !open ? t('講の80%ができたら受けられます') : left === FIN_TRIES ? (gradingOf(sj).quiz ? t('この科目で学んだことから出題。クイズ {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : t('この科目で学んだことから出題。80 以上で単位')) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます'),
+      sub: ok ? t('合格') : !open ? t('講の80%ができたら受けられます') : left === FIN_TRIES ? (gradingOf(sj).quiz ? t(crHold(sj) ? 'この科目で学んだことから出題。クイズ {0}% ＋ 期末 {1}% で 80 なら合格' : 'この科目で学んだことから出題。クイズ {0}% ＋ 期末 {1}% で 80 なら単位', gradingOf(sj).quiz, gradingOf(sj).final) : t(crHold(sj) ? 'この科目で学んだことから出題。80 以上で合格' : 'この科目で学んだことから出題。80 以上で単位')) : left ? t('再試験はあと1回（最高 B-）') : t('今学期の期末は終わり。後の学期に取り直せます'),
       inc: !ok && open && !inc && left < FIN_TRIES ? `<span class="incl" data-inc="${esc(sj.id)}">${t('特別な事情がある時は「I（未完了）」に')}</span>` : inc ? `<span class="incl">I · ${t('次の学期の終わりまでに')}</span>` : '' };
   }
   function finalBtn(p, sj) {   // 講が終わって期末を受ける時（finTop）に、次の講のボタンの場所に出す
@@ -4363,7 +4373,7 @@
     if (!ex && !ck) return '';
     const m = Math.min(ck, CHK_MAX), all = ex === n;
     return `<section class="prebox exbox"><h3>🧭 ${t('前に学んだ講')}</h3>
-      ${ex ? `<p>${all ? t('{0} 講すべて、いまも覚えているので免除です。期末試験だけで単位になります。', n) : t('いまも覚えている {0} 講は免除です（受けなくてよい講）。', ex)}</p>` : ''}
+      ${ex ? `<p>${all ? t(crHold(sj) ? '{0} 講すべて、いまも覚えているので免除です。期末試験だけで合格できます。' : '{0} 講すべて、いまも覚えているので免除です。期末試験だけで単位になります。', n) : t('いまも覚えている {0} 講は免除です（受けなくてよい講）。', ex)}</p>` : ''}
       ${ck ? `<p>${t('前に学んだけれど、うすれてきた講が {0} あります。確認テストで 80% なら免除、とどかなければその講を受けます。', ck)}</p>
         <button class="go ghost" id="cChk">${t('確認テスト（{0} 講・約{1}分）', m, Math.max(3, Math.round(m * CHK_Q * 0.5)))}</button>` : ''}
       <p class="small">${t('覚えている度合いは、問いに最後に答えた日と復習の回数から出しています。期末試験はいつも受けます。')}</p></section>`;
@@ -4383,11 +4393,11 @@
     const go = s => `<span class="v">${s ? s + ' ' : ''}›</span>`;
     const edRow = gone || subjectDone(p, sj) || !(inCur || aud) ? '' : isPre ? row({ n: '✨', x: t('新しい版（{0}）で学んでいます', esc(edName(tk))), s: t('前の版（{0}）にもどす', esc(edName(r.pre[id]))), at: 'id="edBack"', v: go(t('もどす')) })
       : nwEd && nwEd > tk ? row({ n: '✨', x: t('新しい版で学ぶ'), s: `${esc(edName(nwEd))}${uiLang() === 'ja' ? '・' : ' · '}${t('できた講と記録はそのまま。いつでももどせます')}`, at: 'id="edPre"', v: go(t('切りかえ')) }) : '';
-    const crRow = canAu ? row({ n: '🎓', x: aud ? t('単位外で受けています') : t('単位の科目として受けています'), s: aud ? t('単位の科目に変えられます') : t('単位外に変えられます'), at: `data-crm="${aud ? 'cr' : 'au'}"`, v: go(t('変える')) }) : '';
+    const crRow = canAu ? row({ n: '🎓', x: aud ? t('単位外で受けています') : t('単位の科目として受けています'), s: aud ? t('単位の科目に変えられます') : t(crHold(sj) ? '単位外に変えられます · 単位は準備中' : '単位外に変えられます'), at: `data-crm="${aud ? 'cr' : 'au'}"`, v: go(t('変える')) }) : '';
     const fi = gone || finTop ? null : finInfo(p, sj);
     const preOpen = !gone && preChkOpen(p, sj), preN = preOpen ? finPer(sj) * sj.goals.length : 0;
     app.innerHTML = `<section class="home course">
-      <div class="where"><button class="back" id="back">← <span class="ql">${t('もどる')}</span></button><span class="cmeta"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}${aud ? ' · ' + t('単位外') : ''}</span></div>
+      <div class="where"><button class="back" id="back">← <span class="ql">${t('もどる')}</span></button><span class="cmeta"><span class="code">${esc(x.code)}</span> · ${t('{0} 単位', sj.credits)}${aud ? ' · ' + t('単位外') : crHold(sj) ? t('（単位は準備中）') : ''}</span></div>
       <h1 class="syt">${esc(nm(sj))}</h1>
       ${endedBox(p, sj)}
       <div class="cprog2"><span class="cseg ${us.length > 20 ? 'many' : ''}" aria-hidden="true">${us.map(u => `<i class="${passed(p.id, u) ? 'on' : ''}"></i>`).join('')}</span><span class="small">${t('できた講 {0} / {1}', got, us.length)}</span></div>
@@ -4431,6 +4441,7 @@
       } else { cur.splice(cur.indexOf(id), 1); au.push(id); }
       regTouch(r); save(); courseScreen(id);
     });
+    if (window.TW_WK) { try { window.TW_WK.course(twApi(), sj, app.querySelector('section.course')); } catch (e) { /* なし */ } }   // 週・章・節（2026-12-23、js/week.js）
     if (window.TW_KNOW) { try { window.TW_KNOW.preBox(twApi(), sj, app.querySelector('section.course')); } catch (e) { /* なし */ } }   // 前提知識（計画 19）
     window.scrollTo(0, 0);
   }
@@ -4460,7 +4471,7 @@
     const cs = curSem(p);
     h += `<details class="catalog" ${cur.length ? '' : 'open'}><summary><b>${t('すべての科目')}</b></summary>
       ${(langDept(p) ? LVS.map(v => [v, x => x.lv === v, '', v === ((curriculum(p).find(l => semNo(l) === cs) || {}).cefr || 'C1')]) : [1, 2, 3, 4].map(y => [y, x => yearOf(x.l) === y, '', y === Math.ceil(cs / 2)])).map(([v, inG, , here]) => { const xs = sjInfo(p).filter(x => inG(x) && !hideSj(p, x.sj)); if (!xs.length) return ''; const ls = [...new Set(xs.map(x => x.l))], l0 = ls.find(l => l.life || l.can) || ls[0], lang = langDept(p), head = lang ? yrsOf(xs) + ' · ' + t('レベル {0}', esc(v)) : t('{0}年の科目', v);
-        const tot = xs.filter(x => !x.sj.soon).reduce((a, x) => a + x.sj.credits, 0), got = xs.filter(x => !x.sj.soon && hasCr(p, x.sj)).reduce((a, x) => a + x.sj.credits, 0);
+        const tot = xs.filter(x => !x.sj.soon).reduce((a, x) => a + x.sj.credits, 0), got = xs.filter(x => !x.sj.soon && crCnt(p, x.sj)).reduce((a, x) => a + x.sj.credits, 0);
         return `<details class="level ${here ? 'rec' : ''}" data-lv="${esc(String(v))}" ${here && !cur.length ? 'open' : ''}>
         <summary><b>${head}</b>${here ? `<span class="goal">${t(lang ? 'いまのレベル' : 'いまの学年')}</span>` : ''}${tot ? `<span class="cr">${t('{0}/{1} 単位', got, tot)}</span>` : ''}</summary>
         ${l0.life ? `<p class="life">${t('🎓 修了すると：')}<b>${esc(nm(l0, 'life'))}</b></p>` : ''}
@@ -5302,7 +5313,7 @@
   /* 学習ダッシュボード（2026-12-13 生涯学習基盤の計画 08・09・11〜15）：中身は js/dash.js（新しい機能は別のファイルに。計画 02）。
      ここは画面の枠と、dash.js に渡す小さな窓口（twApi）だけ */
   const dlText = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: (type || 'text/plain') + ';charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); };
-  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit: contUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home, passage: u => passageHtml(u, true), download: dlText, exportJson: exportRec, items: () => itemsOf(pack()), itemR, jaC, shuffle, isUni, makeQ, readQ, unitById, jaU, dLong, focus, app, uMin });
+  const twApi = () => ({ S, p: pack(), t, esc, nm, today, shiftDay, regOf, infoOf, sjInfo, subjectDone, earned, knowU, passed, reviewList, nextUnit: contUnit, startUnit, startReview, save, GAP, KEEP, courseScreen, urlOf, home, passage: u => passageHtml(u, true), download: dlText, exportJson: exportRec, items: () => itemsOf(pack()), itemR, jaC, shuffle, isUni, makeQ, readQ, unitById, jaU, dLong, focus, app, uMin, bodyHtml });
   // ライブラリ（2026-12-13 計画 16〜20）：中身は js/know.js。#know/find（横断検索）・dict（知識図鑑）・map（つながり）・note（ノート）
   // 研究・実践（2026-12-13 計画 25〜32）：中身は js/lab.js。#lab/sim・rs・refs・pr・pf・out
   function labPage(tab, arg) {

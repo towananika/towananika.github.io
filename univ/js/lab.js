@@ -97,7 +97,7 @@
     const goals = done.flatMap(sj => (sj.goals || []).map(g => ({ sj, g: Array.isArray(g) ? g[0] : g }))).slice(0, 40);
     const rs = (S.rs || []).filter(r => r.theme), pr = (S.pr || []).filter(x => x.done || x.res);
     return `<p class="mvrow"><button class="back" id="pfPrint">🖨 ${t('印刷・PDF')}</button></p>
-      <table class="tr prof"><tr><th>${t('修得単位')}</th><td>${ea.total}${ea.gpa != null ? ' · GPA ' + ea.gpa.toFixed(2) : ''}</td></tr><tr><th>${t('できた講')}</th><td>${lec}</td></tr><tr><th>${t('履修済みの科目')}</th><td>${done.length}</td></tr><tr><th>${t('研究ノート')}</th><td>${rs.length}</td></tr><tr><th>${t('実践課題')}</th><td>${pr.length}</td></tr></table>
+      <table class="tr prof"><tr><th>${t('修得単位')}</th><td>${ea.total}${ea.H ? ' · ' + t('準備中 {0}', ea.H) : ''}${ea.gpa != null ? ' · GPA ' + ea.gpa.toFixed(2) : ''}</td></tr><tr><th>${t('できた講')}</th><td>${lec}</td></tr><tr><th>${t('履修済みの科目')}</th><td>${done.length}</td></tr><tr><th>${t('研究ノート')}</th><td>${rs.length}</td></tr><tr><th>${t('実践課題')}</th><td>${pr.length}</td></tr></table>
       <h2 class="group">${t('履修済みの科目')}</h2>${done.length ? `<ul>${done.map(sj => `<li>${esc(sj.code || '')} ${esc(A.nm(sj))}（${sj.credits || 0}${t('単位')}）</li>`).join('')}</ul>` : `<p class="small">${t('まだありません。')}</p>`}
       <h2 class="group">${t('身につけた力（履修済みの科目の学習目標）')}</h2>${goals.length ? `<ul>${goals.map(x => `<li>${esc(x.g)} <span class="small">${esc(x.sj.code || '')}</span></li>`).join('')}</ul>` : `<p class="small">${t('科目が履修済みになると、その科目の学習目標がここに並びます。')}</p>`}
       <h2 class="group">${t('研究成果')}</h2>${rs.length ? `<ul>${rs.map(r => `<li><b>${esc(r.theme)}</b>${r.con ? '：' + esc(r.con) : ''}</li>`).join('')}</ul>` : `<p class="small">${t('研究ノートに結論を書くと、ここに出ます。')}</p>`}
@@ -119,12 +119,12 @@
   function aiText(A, ail) {
     const { S } = A, r = rows(A), ea = A.earned(A.p), w = weak(A), due = A.reviewList().length, d = A.today(), reg = A.regOf(A.p), cur = ((reg.terms || {})[reg.term] || []).map(id => (A.infoOf(A.p, id) || {}).sj).filter(Boolean);
     const notes = Object.entries(S.note || {}).filter(([k]) => k.startsWith(A.p.id + '|')).slice(-10);
-    if (ail) return [`ail@0.4 doc:towana-learning asof:${d}`, `claim: 修得単位=${ea.total}${ea.gpa != null ? ' gpa=' + ea.gpa.toFixed(2) : ''} | src: towana earned() | conf: high`,
+    if (ail) return [`ail@0.4 doc:towana-learning asof:${d}`, `claim: 修得単位=${ea.total}${ea.H ? ' 準備中=' + ea.H : ''}${ea.gpa != null ? ' gpa=' + ea.gpa.toFixed(2) : ''} | src: towana earned() | conf: high`,
       `claim: 履修中=[${cur.map(sj => sj.code).join(',')}] | src: reg.terms | conf: high`, `num: できた講=${r.filter(x => x.star >= 2).length} 記録のある講=${r.length} 今日の復習=${due} | src: S.units, reviewList | conf: high`,
       ...w.low.map(x => `claim: 苦手(最初の点) ${x.code}#${x.no} first=${x.first} | src: S.first | conf: mid`), ...w.fade.map(x => `claim: うすれ ${x.code}#${x.no} keep=${x.keep}% | src: 間隔反復の記録 | conf: mid`),
       ...w.miss.map(m => `claim: 誤答 n=${m.n} q="${(m.q || '').slice(0, 60)}" ans="${(m.a || '').slice(0, 40)}" mine="${(m.m || '').slice(0, 40)}" | src: S.miss | conf: high`),
       ...notes.map(([k, n]) => `claim: ノート ${k.split('|')[1]} ${[n.q && '疑問=' + n.q.slice(0, 80), n.e && '説明=' + n.e.slice(0, 80)].filter(Boolean).join(' ')} | src: S.note | conf: high`)].join('\n');
-    return `# 現来書院の学習のまとめ（${d}）\n\n- 修得単位：${ea.total}${ea.gpa != null ? '（GPA ' + ea.gpa.toFixed(2) + '）' : ''}\n- 履修中：${cur.map(sj => sj.code + ' ' + A.nm(sj)).join('、') || 'なし'}\n- できた講：${r.filter(x => x.star >= 2).length}（記録のある講 ${r.length}）\n- 今日の復習：${due} 問\n\n## 苦手なところ\n` +
+    return `# 現来書院の学習のまとめ（${d}）\n\n- 修得単位：${ea.total}${ea.H ? '（準備中 ' + ea.H + '）' : ''}${ea.gpa != null ? '（GPA ' + ea.gpa.toFixed(2) + '）' : ''}\n- 履修中：${cur.map(sj => sj.code + ' ' + A.nm(sj)).join('、') || 'なし'}\n- できた講：${r.filter(x => x.star >= 2).length}（記録のある講 ${r.length}）\n- 今日の復習：${due} 問\n\n## 苦手なところ\n` +
       (w.low.length ? w.low.map(x => `- ${x.code} 第${x.no}講「${x.lecture}」`).join('\n') : '- （なし）') + '\n' + w.fade.map(x => `- ${x.code} 第${x.no}講「${x.lecture}」：覚えている度合い ${x.keep}%`).join('\n') +
       `\n\n## よくまちがえる問い\n` + (w.miss.length ? w.miss.map(m => `- ${m.q}（正解：${m.a}／わたし：${m.m}、${m.n}回）`).join('\n') : '- なし') +
       `\n\n## ノート（新しい10）\n` + (notes.length ? notes.map(([k, n]) => `- ${k.split('|')[1]}：${[n.t, n.q && '疑問 ' + n.q, n.e && '説明 ' + n.e].filter(Boolean).join(' / ')}`).join('\n') : '- なし') +

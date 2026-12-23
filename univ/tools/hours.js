@@ -20,7 +20,9 @@ function unit(u) {
   const read = len([ja ? j.x : u.text, p('b'), p('s'), p('pre'), p('tr'), p('now')], ja) + (sc ? len([sc, p('fin'), ck], ja) + ck.length * 0.5 : 0);
   const quiz = (u.qs || []).length, use = us ? len([us.ex, us.pr, (us.w || [])[0]], ja) + (us.pr || []).length + 4 : 0;
   const hw = p('hw') || f.hw || {}, rd = hw.rd || [];
-  return { core: read + quiz + use, read, quiz, use, px: (hw.px || []).length * (hw.pm || 6), rd: rd.reduce((a, r) => a + (+r[2] || 0), 0) };
+  // 週の形（wkj、2026-12-23 js/week.js）：章・練習・週のクイズ。試作で、まだ合格の条件ではないので別に出す
+  const wk = f.wkj ? f.wkj.it.reduce((a, it) => a + it.st.reduce((n, [k, ...r]) => n + len(r, true) + (k === 'q' ? 1 : k === 'o' ? 2 : k === 'w' ? 4 : k === 'quiz' ? r[0].length : 0), 0), 0) : 0;
+  return { core: read + quiz + use, wk, read, quiz, use, px: (hw.px || []).length * (hw.pm || 6), rd: rd.reduce((a, r) => a + (+r[2] || 0), 0) };
 }
 const seen = new Set(), rows = [];
 Object.values(ctx.LANG_PACKS || {}).forEach(p => (p.levels || []).forEach(l => (l.subjects || []).forEach(sj => {
@@ -32,7 +34,7 @@ Object.values(ctx.LANG_PACKS || {}).forEach(p => (p.levels || []).forEach(l => (
 })));
 if (want) {
   const r = rows.find(x => x.id === want || x.code === want); if (!r) { console.log('科目が見つからない：', want); process.exit(1); }
-  r.v.forEach((x, i) => console.log(`第${i + 1}講 必ず通る ${x.core.toFixed(0)}分（読む ${x.read.toFixed(0)}・クイズ ${x.quiz}・使う ${x.use.toFixed(0)}） ／ 自由：練習 ${x.px}分・外の読み物 ${x.rd}分`));
+  r.v.forEach((x, i) => console.log(`第${i + 1}講 必ず通る ${x.core.toFixed(0)}分（読む ${x.read.toFixed(0)}・クイズ ${x.quiz}・使う ${x.use.toFixed(0)}）${x.wk ? ` ＋ 週の章・練習・クイズ ${x.wk.toFixed(0)}分（試作・まだ必須ではない）` : ''} ／ 自由：練習 ${x.px}分・外の読み物 ${x.rd}分`));
   console.log(`${r.code}（${r.credits}単位）必ず通る ${r.core.toFixed(1)}時間 / 目標 ${r.goal}時間 ＝ ${Math.round(r.core / r.goal * 100)}%  ／ 自由：練習 ${r.px.toFixed(1)}時間・外の読み物 ${r.rd.toFixed(1)}時間`);
 } else if (JSONOUT) console.log(JSON.stringify(rows.map(({ v, us, ...r }) => r)));
 else {
