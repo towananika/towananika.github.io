@@ -65,8 +65,8 @@
     { b: 'Euclid\'s Elements (about 300 BCE) proved geometry from five postulates (the axiomatic method), and its 1607 Chinese translation gave East Asia the word 幾何.', bj: 'ユークリッドの『原論』（紀元前300年ごろ）は5つの公準から幾何学を証明し（公理的方法）、1607年の中国語訳が東アジアに「幾何」という言葉を与えた。',
       s: ['Elements: 13 books, 5 postulates, hundreds of proofs.', 'Axiomatic method: clear rules → everything else.', '1607 Ricci & Xu: 幾何原本; kika, gihak.'], sj: ['『原論』：13巻、5つの公準、何百もの証明。', '公理的方法：はっきりした決まり→ほかのすべて。', '1607年リッチと徐光啓：『幾何原本』、きか・기하。'],
       k: ['axiomatic method', 'postulates'], kj: ['公理的方法', '公準'],
-      pre: ['Which is a postulate (a starting rule) in Euclid\'s geometry?', ['A straight line can be drawn between any two points', 'The angles of a triangle add to 180 degrees', 'The area of a circle is πr²'], 'The first. The others are proved from the postulates; a postulate is accepted at the start.', 0],
-      prej: ['ユークリッドの幾何学で公準（出発点の決まり）はどれ？', ['どの2点のあいだにも直線を引ける', '三角形の角の和は180度', '円の面積はπr²'], '最初のもの。ほかは公準から証明される。公準は最初に受け入れるもの。', 0],
+      pre: ['Which is a postulate (a starting rule) in Euclid\'s geometry?', ['The area of a circle is πr²', 'The angles of a triangle add to 180 degrees', 'A straight line can be drawn between any two points'], 'The third. The others are proved from the postulates; a postulate is accepted at the start.', 2],
+      prej: ['ユークリッドの幾何学で公準（出発点の決まり）はどれ？', ['円の面積はπr²', '三角形の角の和は180度', 'どの2点のあいだにも直線を引ける'], '3つ目。ほかは公準から証明される。公準は最初に受け入れるもの。', 2],
       tr: 'Write three "starting rules" for a game or club you know. What could you prove from them?', trj: '知っている遊びやクラブの「出発点の決まり」を3つ書く。そこから何が証明できる？' });
 
   // ---- 4. 影で高さ ----
@@ -137,8 +137,8 @@
     { b: 'Only triangles, squares and hexagons tile a plane alone, because their angles fit 360 degrees; the hexagon uses the least wall, as Hales proved in 1999 (the honeycomb conjecture).', bj: 'それだけで平面をしきつめられるのは三角形・正方形・六角形だけ。角が360度に合うから。六角形は壁がいちばん少なくてすむ。ヘイルズが1999年に証明（ハチの巣予想）。',
       s: ['Tiling: angles at a corner must total 360°.', 'Only 3 regular tiles: triangle 6, square 4, hexagon 3.', 'Honeycomb conjecture (Pappus) → proved by Hales 1999.'], sj: ['しきつめ：角に集まる角の和は360度。', '正多角形は3つだけ：三角形6、正方形4、六角形3。', 'ハチの巣予想（パップス）→ヘイルズ1999年に証明。'],
       k: ['tessellation', 'honeycomb conjecture'], kj: ['平面充てん', 'ハチの巣予想'],
-      pre: ['Which regular shape can NOT cover a floor by itself without gaps?', ['Triangle', 'Pentagon', 'Hexagon'], 'Pentagon. Its 108-degree angles never add up to exactly 360.', 1],
-      prej: ['それだけですきまなく床をおおえない正多角形は？', ['三角形', '五角形', '六角形'], '五角形。108度の角は、ちょうど360度にはならない。', 1],
+      pre: ['Which regular shape can NOT cover a floor by itself without gaps?', ['Hexagon', 'Triangle', 'Pentagon'], 'Pentagon. Its 108-degree angles never add up to exactly 360.', 2],
+      prej: ['それだけですきまなく床をおおえない正多角形は？', ['六角形', '三角形', '五角形'], '五角形。108度の角は、ちょうど360度にはならない。', 2],
       tr: 'Find three tilings around you (floor, wall, sidewalk). Which shapes are used, and how many meet at each corner?', trj: 'まわりのしきつめを3つ見つける（床・壁・歩道）。どの形が使われ、各角にいくつ集まっている？' });
 
   // ---- 8. 対称性 ----
@@ -173,8 +173,8 @@
     { b: 'Brunelleschi (about 1415) and Alberti (1435) made painting a geometric window with vanishing points; East Asian painters like Guo Xi used a moving viewpoint instead.', bj: 'ブルネレスキ（1415年ごろ）とアルベルティ（1435年）は、消失点を使って絵を幾何学の窓にした。郭熙のような東アジアの画家は、かわりに動く視点を使った。',
       s: ['Brunelleschi ~1415: panel, hole and mirror.', 'Alberti 1435: canvas = window; vanishing point.', 'Guo Xi: three distances, moving viewpoint; 3D games today.'], sj: ['ブルネレスキ1415年ごろ：板・穴・鏡。', 'アルベルティ1435年：画面＝窓、消失点。', '郭熙：3つの遠さ、動く視点。今の3Dゲーム。'],
       k: ['vanishing point', 'linear perspective'], kj: ['消失点', '線遠近法'],
-      pre: ['You stand on a straight railway track. In a photo, where do the two rails seem to go?', ['They stay the same distance apart', 'They meet at a point on the horizon', 'They curve apart'], 'They meet at a vanishing point on the horizon, though in reality they stay parallel.', 1],
-      prej: ['まっすぐな線路の上に立つ。写真で、2本のレールはどこへ向かうように見える？', ['同じはばのまま', '地平線の1点で交わる', '曲がって広がる'], '地平線の消失点で交わる。本当は平行のままなのに。', 1],
+      pre: ['You stand on a straight railway track. In a photo, where do the two rails seem to go?', ['They stay the same distance apart', 'They curve apart', 'They meet at a point on the horizon'], 'They meet at a vanishing point on the horizon, though in reality they stay parallel.', 2],
+      prej: ['まっすぐな線路の上に立つ。写真で、2本のレールはどこへ向かうように見える？', ['同じはばのまま', '曲がって広がる', '地平線の1点で交わる'], '地平線の消失点で交わる。本当は平行のままなのに。', 2],
       tr: 'Take a photo down a long hallway or road. Draw lines along the edges and find the vanishing point.', trj: '長いろうかか道の奥に向けて写真をとる。ふちにそって線を引き、消失点を見つける。' });
 
   // ---- 10. 座標 ----
@@ -263,8 +263,8 @@
     { b: 'Trisecting any angle is impossible with ruler and compass (Wantzel 1837) but possible by folding (Abe); origami geometry even shapes space hardware like the Miura fold.', bj: 'どんな角も3等分することは定規とコンパスでは不可能（ヴァンツェル1837年）だが、折り紙ならできる（阿部恒）。折り紙の幾何学は、ミウラ折りのように宇宙の機器さえ形づくる。',
       s: ['Trisection: impossible with ruler and compass (1837).', 'Origami can trisect (Abe, around 1980); Huzita\'s axioms.', 'Miura fold: space solar panel 1995; see, reason, discover.'], sj: ['角の3等分：定規とコンパスでは不可能（1837年）。', '折り紙ならできる（阿部、1980年ごろ）。藤田の公理。', 'ミウラ折り：1995年の宇宙の太陽電池。見る・推論する・見つける。'],
       k: ['trisection', 'Miura fold'], kj: ['3等分', 'ミウラ折り'],
-      pre: ['Which tool can split ANY angle into three equal parts exactly?', ['Straightedge and compass', 'Paper folding', 'Neither'], 'Paper folding. Ruler and compass cannot in general (proved 1837), but a single clever fold can.', 1],
-      prej: ['どんな角も正確に3等分できる道具は？', ['定規とコンパス', '折り紙', 'どちらもできない'], '折り紙。定規とコンパスでは一般にできない（1837年に証明）が、うまい1回の折りでできる。', 1],
+      pre: ['Which tool can split ANY angle into three equal parts exactly?', ['Paper folding', 'Straightedge and compass', 'Neither'], 'Paper folding. Ruler and compass cannot in general (proved 1837), but a single clever fold can.', 0],
+      prej: ['どんな角も正確に3等分できる道具は？', ['折り紙', '定規とコンパス', 'どちらもできない'], '折り紙。定規とコンパスでは一般にできない（1837年に証明）が、うまい1回の折りでできる。', 0],
       tr: 'Fold a sheet of paper in a Miura-style zigzag (search a simple guide). Open and close it. Why does it move so smoothly?', trj: '紙をミウラ折り風のジグザグに折る（かんたんな手順をさがす）。開いたり閉じたりする。なぜそんなになめらかに動く？' });
 
   const goals = [

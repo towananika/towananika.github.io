@@ -102,8 +102,8 @@
     { b: 'Doubled CO₂ alone gives about 1.2 °C; feedbacks from water vapor, ice and clouds raise climate sensitivity to about 3 °C (2.5–4), and some systems may have uncertain tipping points.', bj: 'CO₂が2倍だけなら約1.2度。水蒸気・氷・雲のフィードバックが気候感度を約3度（2.5〜4）に上げ、いくつかの系には不確かな転換点があるかもしれない。',
       s: ['No feedback: ~1.2 °C; water vapor +7% per °C.', 'Ice–albedo loop; Arctic sea ice −13%/decade; clouds = biggest uncertainty.', 'Sensitivity 2.5–4 °C (best 3); tipping points: ice sheets, permafrost, Atlantic current.'], sj: ['フィードバックなし：約1.2度、水蒸気は1度で＋7％。', '氷と反射の輪、北極の海氷は10年で−13％、雲が最大の不確かさ。', '感度2.5〜4度（最良3）、転換点：氷床・永久凍土・大西洋の海流。'],
       k: ['feedbacks', 'climate sensitivity'], kj: ['フィードバック', '気候感度'],
-      pre: ['Which surface reflects the most sunlight back to space?', ['Open ocean', 'Fresh snow', 'Forest'], 'Fresh snow, reflecting most of the sunlight. Replace it with dark ocean or land and much more is absorbed.', 1],
-      prej: ['日光をいちばん多く宇宙へ反射する地面は？', ['ひらけた海', '新雪', '森'], '新雪。日光の大部分を反射する。暗い海や陸に変わると、ずっと多くが吸収される。', 1],
+      pre: ['Which surface reflects the most sunlight back to space?', ['Open ocean', 'Forest', 'Fresh snow'], 'Fresh snow, reflecting most of the sunlight. Replace it with dark ocean or land and much more is absorbed.', 2],
+      prej: ['日光をいちばん多く宇宙へ反射する地面は？', ['ひらけた海', '森', '新雪'], '新雪。日光の大部分を反射する。暗い海や陸に変わると、ずっと多くが吸収される。', 2],
       tr: 'On a sunny day, put a white sheet of paper and a black one in the sun for 10 minutes, then touch them. Connect the result to the ice feedback.', trj: '晴れた日に、白い紙と黒い紙を10分日なたに置いてからさわる。結果を氷のフィードバックにつなげる。' });
 
   // ---- 6. だれが出したか ----
@@ -138,8 +138,8 @@
     { b: 'Climate damage is an externality; carbon taxes (Sweden 1991) and trading systems (EU 2005, Korea 2015, China 2021) price it, and how high depends on how much we value the future.', bj: '気候の被害は外部性。炭素税（スウェーデン1991年）と排出量取引（EU 2005年、韓国2015年、中国2021年）がそれに値段をつけ、どれくらい高いかは未来をどれだけ大事にするかで決まる。',
       s: ['Externality → make polluters pay (Pigou 1920).', 'Tax (Sweden 1991, >€100/t) or cap-and-trade (EU 2005, Korea 2015, China 2021).', 'Price depends on the discount rate: Nordhaus vs Stern.'], sj: ['外部性→汚す人に払わせる（ピグー1920年）。', '税（スウェーデン1991年、1トン100ユーロ超）か取引（EU 2005年、韓国2015年、中国2021年）。', '値段は割引率しだい：ノードハウス対スターン。'],
       k: ['externality', 'discount rate'], kj: ['外部性', '割引率'],
-      pre: ['A carbon price raises the cost of coal power. What usually happens?', ['People use no electricity', 'Cleaner sources become relatively cheaper and grow', 'Nothing changes'], 'Cleaner sources become relatively cheaper. A price works by changing comparisons, not by banning.', 1],
-      prej: ['炭素価格で石炭火力の費用が上がる。ふつう何が起こる？', ['人が電気をまったく使わなくなる', 'きれいな電源が相対的に安くなり増える', '何も変わらない'], 'きれいな電源が相対的に安くなる。値段は禁止ではなく、比較を変えることで働く。', 1],
+      pre: ['A carbon price raises the cost of coal power. What usually happens?', ['Cleaner sources become relatively cheaper and grow', 'People use no electricity', 'Nothing changes'], 'Cleaner sources become relatively cheaper. A price works by changing comparisons, not by banning.', 0],
+      prej: ['炭素価格で石炭火力の費用が上がる。ふつう何が起こる？', ['きれいな電源が相対的に安くなり増える', '人が電気をまったく使わなくなる', '何も変わらない'], 'きれいな電源が相対的に安くなる。値段は禁止ではなく、比較を変えることで働く。', 0],
       tr: 'Suppose a price of $100 per tonne of CO₂. One liter of gasoline releases about 2.3 kg of CO₂. How much would the price add per liter? Is that large or small for you?', trj: 'CO₂ 1トン100ドルの値段を考える。ガソリン1リットルは約2.3キロのCO₂を出す。1リットルあたりいくら足される？ 自分には大きい？ 小さい？' });
 
   // ---- 8. 協力の難しさ ----
@@ -156,8 +156,8 @@
     { b: 'Climate is a collective action problem with free riders; the Montreal Protocol worked for ozone because few producers had substitutes, while Paris (2015) relies on voluntary national plans that are not yet enough.', bj: '気候はただ乗りのある集合行為問題。モントリオール議定書は、つくる会社が少なく代わりがあったのでオゾンに効いた。パリ協定（2015年）は自主的な国の計画にたより、それはまだ足りない。',
       s: ['Free riders: benefit without paying.', 'Montreal 1987: universal, ozone recovering; Kigali 2016: up to 0.4 °C.', 'Kyoto 1997 (top-down) → Paris 2015 (bottom-up NDCs).'], sj: ['ただ乗り：払わずに恩恵を受ける。', 'モントリオール1987年：全加盟、オゾン回復中。キガリ2016年：最大0.4度。', '京都1997年（上から）→パリ2015年（下から、NDC）。'],
       k: ['free rider', 'Paris Agreement'], kj: ['ただ乗り', 'パリ協定'],
-      pre: ['Which international environmental treaty is ratified by every UN member?', ['The Kyoto Protocol', 'The Montreal Protocol', 'None'], 'The Montreal Protocol on ozone, the first treaty with universal ratification.', 1],
-      prej: ['国連のすべての加盟国が批准した国際環境条約は？', ['京都議定書', 'モントリオール議定書', 'ひとつもない'], 'オゾンについてのモントリオール議定書。すべての国が批准した最初の条約。', 1],
+      pre: ['Which international environmental treaty is ratified by every UN member?', ['The Montreal Protocol', 'The Kyoto Protocol', 'None'], 'The Montreal Protocol on ozone, the first treaty with universal ratification.', 0],
+      prej: ['国連のすべての加盟国が批准した国際環境条約は？', ['モントリオール議定書', '京都議定書', 'ひとつもない'], 'オゾンについてのモントリオール議定書。すべての国が批准した最初の条約。', 0],
       tr: 'Find your country\'s current NDC target on the UNFCCC website or in news. Write the target year and percentage in one line, and one reason it may be hard to reach.', trj: '自分の国の今のNDCの目標を、UNFCCCのサイトかニュースで調べる。目標の年と％を1行で書き、達成が難しいかもしれない理由を1つ書く。' });
 
   // ---- 9. 心理学 ----
@@ -192,8 +192,8 @@
     { b: 'Low-lying Tuvalu emits almost nothing but faces the worst harm; polluter pays, beneficiary pays and ability to pay give different answers, and real steps include the 2022 loss and damage fund and the 2023 Falepili treaty.', bj: '低いツバルはほとんど排出しないのに最悪の害に直面する。汚染者負担・受益者負担・支払い能力はちがう答えを出し、実際の一歩には2022年の損失と損害の基金と2023年のファレピリ条約がある。',
       s: ['Tuvalu: ~11,000 people, highest point ~4.6 m; Kofe 2021.', 'Polluter pays / beneficiary pays / ability to pay.', 'Loss and damage fund (2022); Falepili Union (2023): 280 a year.'], sj: ['ツバル：約1万1000人、最高点約4.6メートル、コフェ2021年。', '汚染者負担／受益者負担／支払い能力。', '損失と損害の基金（2022年）、ファレピリ連合（2023年）：年280人。'],
       k: ['climate justice', 'loss and damage'], kj: ['気候正義', '損失と損害'],
-      pre: ['Which principle says countries that got rich from fossil fuels should pay, even if past emitters did not know the harm?', ['Polluter pays', 'Beneficiary pays', 'Ability to pay'], 'Beneficiary pays. It focuses on who gained, not on who knew or who emitted.', 1],
-      prej: ['過去の排出者が害を知らなかったとしても、化石燃料で豊かになった国が払うべきだと言う原則は？', ['汚染者負担', '受益者負担', '支払い能力'], '受益者負担。だれが知っていたか、だれが出したかではなく、だれが得たかに注目する。', 1],
+      pre: ['Which principle says countries that got rich from fossil fuels should pay, even if past emitters did not know the harm?', ['Ability to pay', 'Polluter pays', 'Beneficiary pays'], 'Beneficiary pays. It focuses on who gained, not on who knew or who emitted.', 2],
+      prej: ['過去の排出者が害を知らなかったとしても、化石燃料で豊かになった国が払うべきだと言う原則は？', ['支払い能力', '汚染者負担', '受益者負担'], '受益者負担。だれが知っていたか、だれが出したかではなく、だれが得たかに注目する。', 2],
       tr: 'Choose one of the three principles and write how much your own country should contribute under it. Then try another principle. Does the answer change?', trj: '3つの原則から1つえらび、それによると自分の国がどれだけ負担すべきかを書く。次に別の原則でためす。答えは変わる？' });
 
   // ---- 11. 太陽光の学習曲線 ----
@@ -246,8 +246,8 @@
     { b: 'Hansen\'s 1988 testimony launched public attention, but false balance in news made consensus look uncertain; visuals like the hockey stick (1998–99) and warming stripes (2018) changed how people see the data.', bj: 'ハンセンの1988年の証言が社会の注目を生んだが、ニュースの偽りのバランスは合意を不確かに見せた。ホッケースティック（1998〜99年）や温暖化ストライプ（2018年）のような見せ方が、データの見え方を変えた。',
       s: ['Hansen 1988: "99 percent"; IPCC founded 1988.', 'Boykoff 2004: about half of articles balanced → false balance.', 'Hockey stick (Mann 1998–99); warming stripes (Hawkins 2018).'], sj: ['ハンセン1988年：「99％」、IPCC設立1988年。', 'ボイコフ2004年：記事の約半分がバランス→偽りのバランス。', 'ホッケースティック（マン1998〜99年）、温暖化ストライプ（ホーキンス2018年）。'],
       k: ['false balance', 'warming stripes'], kj: ['偽りのバランス', '温暖化ストライプ'],
-      pre: ['A TV debate gives one climate scientist and one doubter equal time. What impression does it likely give?', ['That scientists are split about 50–50', 'That the science is settled', 'No impression'], 'That scientists are split about 50–50, which is false. Equal time can create false balance.', 0],
-      prej: ['テレビの討論が、気候科学者1人と懐疑派1人に同じ時間を与える。どんな印象を与えやすい？', ['科学者が約半々に分かれている', '科学は決着している', '印象はない'], '科学者が約半々に分かれている、という印象。それはまちがい。同じ時間は偽りのバランスを生みうる。', 0],
+      pre: ['A TV debate gives one climate scientist and one doubter equal time. What impression does it likely give?', ['That the science is settled', 'No impression', 'That scientists are split about 50–50'], 'That scientists are split about 50–50, which is false. Equal time can create false balance.', 2],
+      prej: ['テレビの討論が、気候科学者1人と懐疑派1人に同じ時間を与える。どんな印象を与えやすい？', ['科学は決着している', '印象はない', '科学者が約半々に分かれている'], '科学者が約半々に分かれている、という印象。それはまちがい。同じ時間は偽りのバランスを生みうる。', 2],
       tr: 'Search for the warming stripes of your country (showyourstripes.info). Describe in one sentence what you see, then write one question the picture cannot answer.', trj: '自分の国の温暖化ストライプをさがす（showyourstripes.info）。見えるものを1文で書き、その絵では答えられない問いを1つ書く。' });
 
   // ---- 14. まとめ ----

@@ -29,8 +29,8 @@
     { b: 'Cooking releases more energy from food; Wrangham argues it let our ancestors grow smaller guts and bigger brains, and raw-food diets still leave many people underweight.', bj: '料理は食べものからより多くのエネルギーを取り出す。ランガムは、それで祖先の腸が小さく脳が大きくなったと論じる。生食だけでは、いまもやせすぎの人が多い。',
       s: ['Wrangham 2009: Catching Fire, the cooking hypothesis.', 'Homo erectus about 1.8 million years ago: small gut, big brain.', 'Raw-food study: underweight, disrupted cycles.'], sj: ['ランガム2009年：『火の賜物』、料理仮説。', '約180万年前のホモ・エレクトス：小さい腸、大きい脳。', '生食の研究：やせすぎ、月経の乱れ。'],
       k: ['Wrangham', 'Homo erectus'], kj: ['ランガム', 'ホモ・エレクトス'],
-      pre: ['Chimpanzees chew for hours a day. Why do humans chew so much less?', ['Our teeth are stronger', 'Cooking softens food and releases its energy', 'We eat less food'], 'Cooking softens food and makes its energy easier to absorb: Wrangham\'s cooking hypothesis.', 1],
-      prej: ['チンパンジーは1日に何時間もかむ。人がずっと少ししかかまないのはなぜ？', ['歯が強いから', '料理が食べものをやわらかくし、エネルギーを取り出すから', '食べる量が少ないから'], '料理が食べものをやわらかくし、エネルギーを吸収しやすくするから。ランガムの料理仮説。', 1],
+      pre: ['Chimpanzees chew for hours a day. Why do humans chew so much less?', ['We eat less food', 'Our teeth are stronger', 'Cooking softens food and releases its energy'], 'Cooking softens food and makes its energy easier to absorb: Wrangham\'s cooking hypothesis.', 2],
+      prej: ['チンパンジーは1日に何時間もかむ。人がずっと少ししかかまないのはなぜ？', ['食べる量が少ないから', '歯が強いから', '料理が食べものをやわらかくし、エネルギーを取り出すから'], '料理が食べものをやわらかくし、エネルギーを吸収しやすくするから。ランガムの料理仮説。', 2],
       tr: 'At your next meal, count how many times you chew one bite. Then think how long it would take raw.', trj: '次の食事で、ひと口を何回かむか数える。生だったらどれくらいかかるか考える。' });
 
   // ---- 2. 味は鼻 ----
@@ -47,8 +47,8 @@
     { b: 'The tongue senses only a few basic tastes; most flavor is smell rising from the mouth into the nose, and the tongue map is a myth.', bj: '舌が感じるのは少しの基本の味だけ。風味の多くは、口から鼻へのぼるにおい。舌の地図は作り話。',
       s: ['Basic tastes: sweet, salty, sour, bitter, umami.', 'Retronasal smell + taste + texture = flavor.', 'Tongue map: 1901 study misread in 1942.'], sj: ['基本の味：甘・塩・酸・苦・うま味。', '口中香＋味＋食感＝風味。', '舌の地図：1901年の研究を1942年に読みちがえた。'],
       k: ['retronasal smell', 'flavor', 'tongue map'], kj: ['口中香', '風味', '舌の地図'],
-      pre: ['Hold your nose and eat a fruit candy. What can you still tell?', ['The exact fruit', 'Only that it is sweet', 'Nothing at all'], 'Only that it is sweet. The fruit flavor comes mostly from smell.', 1],
-      prej: ['鼻をつまんで果物のあめを食べる。まだわかるのは？', ['何の果物か', '甘いことだけ', '何もわからない'], '甘いことだけ。果物の風味は、おもににおいから来る。', 1],
+      pre: ['Hold your nose and eat a fruit candy. What can you still tell?', ['Only that it is sweet', 'The exact fruit', 'Nothing at all'], 'Only that it is sweet. The fruit flavor comes mostly from smell.', 0],
+      prej: ['鼻をつまんで果物のあめを食べる。まだわかるのは？', ['甘いことだけ', '何の果物か', '何もわからない'], '甘いことだけ。果物の風味は、おもににおいから来る。', 0],
       tr: 'At your next meal, hold your nose for the first bite, then let go. Notice what changes.', trj: '次の食事で、最初のひと口は鼻をつまんで食べ、それからはなす。何が変わるかに気づく。' });
 
   // ---- 3. 辛さ ----
@@ -65,8 +65,8 @@
     { b: 'Chili heat is pain: capsaicin tricks the TRPV1 heat receptor; birds are immune and spread the seeds, and humans enjoy the harmless alarm.', bj: 'トウガラシの辛さは痛み。カプサイシンが熱の受容体TRPV1をだます。鳥には効かず種を運び、人は無害な警報を楽しむ。',
       s: ['Capsaicin → TRPV1 (Julius 1997, Nobel 2021).', 'Birds unaffected, spread seeds; mammals deterred.', 'Scoville 1912; Rozin: benign masochism; fat cools.'], sj: ['カプサイシン→TRPV1（ジュリアス1997年、ノーベル賞2021年）。', '鳥には効かず種を運ぶ、哺乳類は追いはらわれる。', 'スコヴィル1912年、ロジン：無害なマゾヒズム、脂で冷える。'],
       k: ['capsaicin', 'TRPV1', 'benign masochism'], kj: ['カプサイシン', 'TRPV1', '無害なマゾヒズム'],
-      pre: ['Your mouth is burning from spicy food. What helps most?', ['Cold water', 'Milk', 'Ice'], 'Milk. Capsaicin dissolves in fat, so water just spreads it around.', 1],
-      prej: ['辛い料理で口が燃えている。いちばん効くのは？', ['冷たい水', '牛乳', '氷'], '牛乳。カプサイシンは脂にとけるので、水は広げるだけ。', 1],
+      pre: ['Your mouth is burning from spicy food. What helps most?', ['Ice', 'Cold water', 'Milk'], 'Milk. Capsaicin dissolves in fat, so water just spreads it around.', 2],
+      prej: ['辛い料理で口が燃えている。いちばん効くのは？', ['氷', '冷たい水', '牛乳'], '牛乳。カプサイシンは脂にとけるので、水は広げるだけ。', 2],
       tr: 'Next time you eat something spicy, notice where you feel it: tongue, lips, nose, eyes? That map is your heat sensors.', trj: '次に辛いものを食べたら、どこで感じるかに気づく：舌・くちびる・鼻・目？ それが熱の感覚の地図。' });
 
   // ---- 4. 発酵 ----
@@ -119,8 +119,8 @@
     { b: 'Food taboos are often about order and belonging, not health: Mary Douglas showed the pig breaks Leviticus\'s categories, and Korean temple food avoids five pungent vegetables.', bj: '食べもののタブーは、健康より秩序と所属に関わることが多い。ダグラスは豚が『レビ記』の分類をやぶると示し、韓国の寺の料理は香りの強い5つの野菜をさける。',
       s: ['Kosher, halal, beef, dogs, insects: rules differ.', 'Douglas 1966: dirt = matter out of place; the pig and Leviticus.', 'Korean temple food: no meat, no five pungent vegetables.'], sj: ['コーシャ・ハラール・牛・犬・虫：決まりはちがう。', 'ダグラス1966年：よごれ＝場ちがいなもの、豚と『レビ記』。', '韓国の寺の料理：肉なし、香りの強い5つの野菜なし。'],
       k: ['matter out of place', 'kosher', 'halal'], kj: ['場ちがいなもの', 'コーシャ', 'ハラール'],
-      pre: ['Korean temple cooking avoids garlic and green onion. Why?', ['They are poisonous', 'Monks believed they stirred up anger and desire', 'They were too expensive'], 'Monks believed these pungent vegetables stirred up anger and desire. Food rules often carry values, not health warnings.', 1],
-      prej: ['韓国の寺の料理は、にんにくやねぎをさける。なぜ？', ['毒だから', '僧が、怒りや欲を起こすと考えたから', '高すぎたから'], '僧たちは、香りの強い野菜が怒りや欲を起こすと考えた。食べものの決まりは、健康の注意より価値を運ぶことが多い。', 1],
+      pre: ['Korean temple cooking avoids garlic and green onion. Why?', ['They were too expensive', 'They are poisonous', 'Monks believed they stirred up anger and desire'], 'Monks believed these pungent vegetables stirred up anger and desire. Food rules often carry values, not health warnings.', 2],
+      prej: ['韓国の寺の料理は、にんにくやねぎをさける。なぜ？', ['高すぎたから', '毒だから', '僧が、怒りや欲を起こすと考えたから'], '僧たちは、香りの強い野菜が怒りや欲を起こすと考えた。食べものの決まりは、健康の注意より価値を運ぶことが多い。', 2],
       tr: 'Name one food you would not eat although it is safe. Where did that rule come from?', trj: '安全なのに自分は食べない食べものをひとつあげる。その決まりはどこから来た？' });
 
   // ---- 7. 箸とフォーク ----
@@ -191,8 +191,8 @@
     { b: 'Borlaug\'s short, sturdy wheat stopped lodging and nearly doubled harvests in India and Pakistan; the Green Revolution fed millions but drained groundwater and narrowed crops.', bj: 'ボーローグの短くじょうぶな小麦は倒伏を止め、インドとパキスタンの収穫をほぼ2倍にした。緑の革命は何百万人も養ったが、地下水をからし作物をせばめた。',
       s: ['Borlaug: semi-dwarf wheat (Japanese genes), no lodging.', 'India/Pakistan 1960s: harvests nearly doubled; Korea Tongil rice.', 'Nobel Peace 1970; costs: groundwater, pollution, fewer crops.'], sj: ['ボーローグ：半矮性の小麦（日本の遺伝子）、倒伏なし。', 'インド・パキスタン1960年代：収穫ほぼ2倍、韓国の統一米。', 'ノーベル平和賞1970年。コスト：地下水・汚染・作物の減少。'],
       k: ['Green Revolution', 'lodging', 'semi-dwarf'], kj: ['緑の革命', '倒伏', '半矮性'],
-      pre: ['Why would a farmer want a shorter wheat plant?', ['It looks nicer', 'It does not fall over under a heavy harvest', 'It needs no water'], 'It does not fall over. Tall wheat with heavy grain collapses; short, strong stems keep the harvest.', 1],
-      prej: ['農家はなぜ背の低い小麦をほしがる？', ['見た目がよいから', '収穫が重くてもたおれないから', '水が要らないから'], 'たおれないから。重い穂の背の高い小麦はたおれる。短くじょうぶな茎が収穫を守る。', 1],
+      pre: ['Why would a farmer want a shorter wheat plant?', ['It looks nicer', 'It needs no water', 'It does not fall over under a heavy harvest'], 'It does not fall over. Tall wheat with heavy grain collapses; short, strong stems keep the harvest.', 2],
+      prej: ['農家はなぜ背の低い小麦をほしがる？', ['見た目がよいから', '水が要らないから', '収穫が重くてもたおれないから'], 'たおれないから。重い穂の背の高い小麦はたおれる。短くじょうぶな茎が収穫を守る。', 2],
       tr: 'Look at a bowl of rice or bread at your next meal. Name one scientist, farmer or worker who made it possible.', trj: '次の食事で、ごはんやパンを見る。それを可能にした科学者・農家・働く人を、ひとり思いうかべる。' });
 
   // ---- 11. 超加工食品 ----
@@ -227,8 +227,8 @@
     { b: 'About a third of food is lost or wasted, most at home in rich countries; Korea\'s pay-by-weight food waste system and France\'s 2016 donation law show that a visible price reduces waste.', bj: '食べものの約3分の1が失われるか捨てられ、豊かな国では家庭がいちばん多い。韓国の重さで払う生ごみ制度とフランスの2016年の寄付の法律は、見える値段がむだをへらすと示す。',
       s: ['FAO 2011: about 1/3, 1.3 billion tonnes a year.', 'Poor countries: losses after harvest; rich: waste in shops and homes.', 'Korea 2013: pay by weight; France 2016: donate unsold food.'], sj: ['国連食糧農業機関2011年：約3分の1、年13億トン。', '貧しい国：収穫後の損失、豊かな国：店と家庭の廃棄。', '韓国2013年：重さで料金、フランス2016年：売れ残りを寄付。'],
       k: ['food waste', 'methane'], kj: ['生ごみ', 'メタン'],
-      pre: ['In rich countries, where is the most food wasted?', ['On farms', 'In homes', 'On ships'], 'In homes. Later UN reports found households are the largest single source of food waste.', 1],
-      prej: ['豊かな国で、いちばん多く食べものが捨てられるのはどこ？', ['農場', '家庭', '船'], '家庭。のちの国連の報告で、家庭がいちばん大きな出どころとされた。', 1],
+      pre: ['In rich countries, where is the most food wasted?', ['On ships', 'On farms', 'In homes'], 'In homes. Later UN reports found households are the largest single source of food waste.', 2],
+      prej: ['豊かな国で、いちばん多く食べものが捨てられるのはどこ？', ['船', '農場', '家庭'], '家庭。のちの国連の報告で、家庭がいちばん大きな出どころとされた。', 2],
       tr: 'For three days, write down every food you throw away. Which one could you have avoided?', trj: '3日間、捨てた食べものをすべて書く。さけられたものはどれ？' });
 
   // ---- 13. 皿の上の気候 ----
@@ -245,8 +245,8 @@
     { b: 'Food causes about a quarter of emissions; beef emits dozens of times more than beans, transport is only about 6 percent, so what you eat matters more than where it comes from.', bj: '食べものは排出の約4分の1。牛肉は豆の何十倍も出し、輸送は約6％だけ。だから、どこから来たかより何を食べるかが大事。',
       s: ['Poore & Nemecek 2018: about 38,700 farms, 119 countries.', 'Beef about 100 kg CO2e per kg; peas, beans, tofu about 1–3.', 'Transport about 6%; rice paddies release methane.'], sj: ['プアとネメチェク2018年：約3万8700の農場、119か国。', '牛肉は1kgあたり約100kg、豆・豆腐は約1〜3kg。', '輸送は約6％、田んぼはメタンを出す。'],
       k: ['carbon dioxide equivalent', 'transport'], kj: ['二酸化炭素に換算', '輸送'],
-      pre: ['Which lowers the climate impact of a meal more?', ['Choosing local beef over imported beef', 'Choosing beans or chicken instead of beef', 'They are about the same'], 'Choosing beans or chicken instead of beef, by far. Transport is only about 6 percent of food emissions on average.', 1],
-      prej: ['食事の気候への影響をよりへらすのは？', ['輸入牛肉より地元の牛肉を選ぶ', '牛肉のかわりに豆や鶏肉を選ぶ', 'ほぼ同じ'], '牛肉のかわりに豆や鶏肉を選ぶほうが、圧倒的に効く。輸送は食べものの排出の平均約6％だけ。', 1],
+      pre: ['Which lowers the climate impact of a meal more?', ['Choosing beans or chicken instead of beef', 'Choosing local beef over imported beef', 'They are about the same'], 'Choosing beans or chicken instead of beef, by far. Transport is only about 6 percent of food emissions on average.', 0],
+      prej: ['食事の気候への影響をよりへらすのは？', ['牛肉のかわりに豆や鶏肉を選ぶ', '輸入牛肉より地元の牛肉を選ぶ', 'ほぼ同じ'], '牛肉のかわりに豆や鶏肉を選ぶほうが、圧倒的に効く。輸送は食べものの排出の平均約6％だけ。', 0],
       tr: 'Look at your meals this week. Pick one where you could swap beef for chicken, tofu or beans.', trj: '今週の食事を見る。牛肉を鶏肉・豆腐・豆にかえられる食事をひとつ選ぶ。' });
 
   // ---- 14. いっしょに食べる ----
@@ -263,8 +263,8 @@
     { b: 'Eating together (commensality) builds relationships in every culture, from Korea\'s sikgu to Japan\'s same pot, and people who eat with others report more happiness and trust.', bj: 'いっしょに食べること（共食）は、韓国の食口から日本の同じ釜の飯まで、どの文化でも関係をつくる。人とよく食べる人ほど、幸せと信頼が多いと答える。',
       s: ['Sikgu = eating mouths; "Have you eaten?"; same pot.', 'Commensality: weddings, funerals, first dates.', 'Dunbar 2017: more happiness and trust (correlation); koshoku.'], sj: ['食口＝食べる口、「ごはん食べた？」、同じ釜の飯。', '共食：結婚式・葬儀・初デート。', 'ダンバー2017年：幸せと信頼が多い（相関）、孤食。'],
       k: ['commensality', 'sikgu', 'koshoku'], kj: ['共食', '食口', '孤食'],
-      pre: ['People who often eat with others tend to report…', ['Less happiness', 'More happiness and more close friends', 'No difference'], 'More happiness and more close friends, in a 2017 survey analysis, though cause and effect are unclear.', 1],
-      prej: ['よく人と食べる人は、どう答えがち？', ['幸せが少ない', '幸せが多く、親しい友だちも多い', 'ちがいはない'], '幸せが多く、親しい友だちも多い（2017年の調査の分析）。ただし、どちらが原因かははっきりしない。', 1],
+      pre: ['People who often eat with others tend to report…', ['More happiness and more close friends', 'Less happiness', 'No difference'], 'More happiness and more close friends, in a 2017 survey analysis, though cause and effect are unclear.', 0],
+      prej: ['よく人と食べる人は、どう答えがち？', ['幸せが多く、親しい友だちも多い', '幸せが少ない', 'ちがいはない'], '幸せが多く、親しい友だちも多い（2017年の調査の分析）。ただし、どちらが原因かははっきりしない。', 0],
       tr: 'This week, invite someone to share one meal. Notice what you talk about.', trj: '今週、だれかを誘って1回食事をともにする。何を話したかに気づく。' });
 
   const goals = [

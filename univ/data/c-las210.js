@@ -47,8 +47,8 @@
     { b: 'Phases come from how much of the Moon\'s sunlit half we see, not the Earth\'s shadow; the Moon\'s pull makes two tidal bulges.', bj: '満ち欠けは、地球の影ではなく、月の日の当たった半分がどれだけ見えるかで決まる。月の引力が潮の2つのふくらみをつくる。',
       s: ['The Sun always lights half the Moon; cycle 29.5 days.', 'Lunar eclipse only at full moon; orbit tilted 5°.', 'Two tidal bulges; Incheon up to about 9 m.'], sj: ['太陽はいつも月の半分を照らす。周期29.5日。', '月食は満月のときだけ。軌道は5度かたむく。', '潮の2つのふくらみ。仁川は約9mにも。'],
       k: ['lunar eclipse', 'two bulges'], kj: ['月食', '2つのふくらみ'],
-      pre: ['Why do we see a half moon?', ['The Earth\'s shadow covers half', 'We see half of the Moon\'s sunlit side', 'Half the Moon is missing'], 'We see half of its sunlit side. The Earth\'s shadow reaches the Moon only in a lunar eclipse.', 1],
-      prej: ['半月が見えるのはなぜ？', ['地球の影が半分をおおうから', '月の日の当たった側の半分が見えるから', '月の半分がなくなったから'], '日の当たった側の半分が見えるから。地球の影が月に届くのは月食のときだけ。', 1],
+      pre: ['Why do we see a half moon?', ['Half the Moon is missing', 'The Earth\'s shadow covers half', 'We see half of the Moon\'s sunlit side'], 'We see half of its sunlit side. The Earth\'s shadow reaches the Moon only in a lunar eclipse.', 2],
+      prej: ['半月が見えるのはなぜ？', ['月の半分がなくなったから', '地球の影が半分をおおうから', '月の日の当たった側の半分が見えるから'], '日の当たった側の半分が見えるから。地球の影が月に届くのは月食のときだけ。', 2],
       tr: 'Look at the Moon tonight. Where is the Sun (or where did it set)? The lit side always faces the Sun.', trj: '今夜、月を見る。太陽はどこ（どこにしずんだ）？ 光っている側はいつも太陽のほうを向いている。' });
 
   // ---- 3. 地球が動く証拠 ----
@@ -65,8 +65,8 @@
     { b: 'The ancients rejected a moving Earth because they saw no parallax; the stars were just too far, and Bessel finally measured it in 1838.', bj: '昔の人は視差が見えないので地球が動くことを否定した。星が遠すぎただけで、1838年にベッセルがついにはかった。',
       s: ['Parallax: nearby objects shift when you move.', 'Copernicus 1543; Bessel 1838 (61 Cygni).', 'Foucault 1851: pendulum shows rotation.'], sj: ['視差：自分が動くと近いものがずれる。', 'コペルニクス1543年、ベッセル1838年（はくちょう座61番星）。', 'フーコー1851年：ふりこが自転を示す。'],
       k: ['parallax', 'Foucault'], kj: ['視差', 'フーコー'],
-      pre: ['The Greeks saw no yearly shift in the stars. What did that really mean?', ['The Earth stands still', 'The stars are extremely far away', 'The stars move with us'], 'The stars are extremely far away. The shift exists but was too small to see until 1838.', 1],
-      prej: ['ギリシャ人には、星の1年のずれが見えなかった。それは本当は何を意味した？', ['地球は止まっている', '星はとてつもなく遠い', '星もいっしょに動く'], '星はとてつもなく遠い。ずれはあるが、1838年まで見えないほど小さかった。', 1],
+      pre: ['The Greeks saw no yearly shift in the stars. What did that really mean?', ['The stars are extremely far away', 'The Earth stands still', 'The stars move with us'], 'The stars are extremely far away. The shift exists but was too small to see until 1838.', 0],
+      prej: ['ギリシャ人には、星の1年のずれが見えなかった。それは本当は何を意味した？', ['星はとてつもなく遠い', '地球は止まっている', '星もいっしょに動く'], '星はとてつもなく遠い。ずれはあるが、1838年まで見えないほど小さかった。', 0],
       tr: 'Hold up a finger and blink each eye. Then move it farther away. Notice how the jump gets smaller.', trj: '指を立てて、片目ずつまばたきする。次に指を遠ざける。とび方が小さくなるのを確かめる。' });
 
   // ---- 4. 軌道 ----
@@ -155,8 +155,8 @@
     { b: 'East Asian court records of guest stars in 1054 and 1604 turned out to be supernovae, and they still help astronomers today.', bj: '1054年と1604年の客星の東アジアの宮廷の記録は超新星だとわかり、いまも天文学者の役に立っている。',
       s: ['1054: Song dynasty guest star → Crab Nebula.', 'Fujiwara no Teika copied it into Meigetsuki.', '1604: Joseon Annals tracked a supernova for months.'], sj: ['1054年：宋の客星→かに星雲。', '藤原定家が『明月記』に書き写した。', '1604年：『朝鮮王朝実録』が何か月も超新星を追った。'],
       k: ['guest star', 'supernova', 'Crab Nebula'], kj: ['客星', '超新星', 'かに星雲'],
-      pre: ['In 1054, a new star appeared bright enough to see in daylight. What was it?', ['A comet', 'An exploding star', 'An airplane'], 'An exploding star, a supernova. Its remains are the Crab Nebula, which is still expanding.', 1],
-      prej: ['1054年、昼間でも見えるほど明るい新しい星が現れた。それは何？', ['すい星', '爆発する星', '飛行機'], '爆発する星、超新星。その残りがかに星雲で、いまも広がっている。', 1],
+      pre: ['In 1054, a new star appeared bright enough to see in daylight. What was it?', ['An airplane', 'A comet', 'An exploding star'], 'An exploding star, a supernova. Its remains are the Crab Nebula, which is still expanding.', 2],
+      prej: ['1054年、昼間でも見えるほど明るい新しい星が現れた。それは何？', ['飛行機', 'すい星', '爆発する星'], '爆発する星、超新星。その残りがかに星雲で、いまも広がっている。', 2],
       tr: 'For one week, note the Moon\'s shape and time each night. You are keeping a record like the court astronomers.', trj: '1週間、毎晩の月の形と時刻を書きとめる。宮廷の天文官のように記録をつけてみる。' });
 
   // ---- 9. 宇宙は広がる ----
@@ -173,8 +173,8 @@
     { b: 'Leavitt\'s Cepheids measured distance; Hubble showed Andromeda is a separate galaxy and that farther galaxies recede faster: space itself is stretching.', bj: 'リーヴィットのケフェイドが距離をはかった。ハッブルはアンドロメダが別の銀河で、遠い銀河ほど速く遠ざかると示した。空間そのものがのびている。',
       s: ['Leavitt 1912: Cepheid rhythm → distance.', 'Hubble 1924: Andromeda is a galaxy.', 'Lemaître 1927, Hubble 1929: the universe expands.'], sj: ['リーヴィット1912年：ケフェイドのリズム→距離。', 'ハッブル1924年：アンドロメダは銀河。', 'ルメートル1927年・ハッブル1929年：宇宙は膨張する。'],
       k: ['Cepheids', 'stretching', 'galaxy'], kj: ['ケフェイド', 'のびている', '銀河'],
-      pre: ['Distant galaxies are moving away from us. Does that mean we are at the center?', ['Yes', 'No, every galaxy sees the others moving away', 'Galaxies do not move'], 'No. On a stretching balloon, every dot sees all the others moving away. There is no center.', 1],
-      prej: ['遠くの銀河はわたしたちから遠ざかっている。わたしたちは中心にいる？', ['はい', 'いいえ。どの銀河からも、ほかが遠ざかって見える', '銀河は動かない'], 'いいえ。のびる風船の上では、どの点からも、ほかのすべての点が遠ざかって見える。中心はない。', 1],
+      pre: ['Distant galaxies are moving away from us. Does that mean we are at the center?', ['No, every galaxy sees the others moving away', 'Yes', 'Galaxies do not move'], 'No. On a stretching balloon, every dot sees all the others moving away. There is no center.', 0],
+      prej: ['遠くの銀河はわたしたちから遠ざかっている。わたしたちは中心にいる？', ['いいえ。どの銀河からも、ほかが遠ざかって見える', 'はい', '銀河は動かない'], 'いいえ。のびる風船の上では、どの点からも、ほかのすべての点が遠ざかって見える。中心はない。', 0],
       tr: 'Draw dots on a balloon, then blow it up. Watch the distances between all the dots grow.', trj: '風船に点を描いてふくらませる。すべての点のあいだの距離がのびるのを見る。' });
 
   // ---- 10. 背景放射 ----
@@ -191,8 +191,8 @@
     { b: 'A noise that survived pigeon cleaning was the afterglow of the early universe, about 2.7 degrees above absolute zero, and it confirmed the Big Bang.', bj: 'ハトのそうじのあとも残った雑音は、初期の宇宙の残光で、絶対零度より約2.7度高く、ビッグバンを確かめた。',
       s: ['Penzias & Wilson 1964: noise from every direction.', 'Light from 380,000 years after the start; about 2.7 K.', 'Nobel 1978; age of the universe about 13.8 billion years.'], sj: ['ペンジアスとウィルソン1964年：あらゆる方向からの雑音。', 'はじまりから38万年後の光、約2.7K。', 'ノーベル賞1978年、宇宙の年齢約138億年。'],
       k: ['cosmic microwave background', 'Big Bang'], kj: ['宇宙マイクロ波背景放射', 'ビッグバン'],
-      pre: ['A strange noise comes from every direction in the sky, day and night. What is the first thing to check?', ['Aliens', 'Your own equipment', 'Nothing; ignore it'], 'Your own equipment, as Penzias and Wilson did. Only when every local cause was ruled out could they claim a cosmic one.', 1],
-      prej: ['空のあらゆる方向から、昼も夜もふしぎな雑音が来る。まず確かめるべきは？', ['宇宙人', '自分の装置', '何も。無視する'], '自分の装置。ペンジアスとウィルソンのように。身近な原因をすべてのぞいてはじめて、宇宙の原因と言えた。', 1],
+      pre: ['A strange noise comes from every direction in the sky, day and night. What is the first thing to check?', ['Nothing; ignore it', 'Aliens', 'Your own equipment'], 'Your own equipment, as Penzias and Wilson did. Only when every local cause was ruled out could they claim a cosmic one.', 2],
+      prej: ['空のあらゆる方向から、昼も夜もふしぎな雑音が来る。まず確かめるべきは？', ['何も。無視する', '宇宙人', '自分の装置'], '自分の装置。ペンジアスとウィルソンのように。身近な原因をすべてのぞいてはじめて、宇宙の原因と言えた。', 2],
       tr: 'Next time an experiment or app gives a strange result, list three ordinary causes before any exciting one.', trj: '次に実験やアプリがふしぎな結果を出したら、わくわくする原因の前に、ふつうの原因を3つ書き出す。' });
 
   // ---- 11. 見えない物質 ----
@@ -245,8 +245,8 @@
     { b: 'Fermi asked where everybody is; Drake\'s equation shows what we must learn; icy ocean moons are promising, but there is no evidence of alien life yet.', bj: 'フェルミは「みんなはどこ？」と問い、ドレイクの式は何を学ぶべきかを示す。氷の海をもつ衛星は有望だが、宇宙の生命の証拠はまだない。',
       s: ['Fermi 1950: "Where is everybody?"', 'Drake 1961: a chain of factors, most unknown.', 'Europa and Enceladus: oceans under ice.'], sj: ['フェルミ1950年：「みんなはどこ？」', 'ドレイク1961年：要素の連なり、ほとんどが不明。', 'エウロパとエンケラドゥス：氷の下の海。'],
       k: ['Fermi paradox', 'Drake'], kj: ['フェルミのパラドックス', 'ドレイク'],
-      pre: ['Has any evidence of life beyond Earth been confirmed?', ['Yes, many times', 'Not yet', 'It has been proved impossible'], 'Not yet. Scientists keep looking, especially on icy moons with oceans.', 1],
-      prej: ['地球の外の生命の証拠は、確かめられた？', ['はい、何度も', 'まだない', 'ありえないと証明された'], 'まだない。科学者はさがし続けている。とくに海をもつ氷の衛星で。', 1],
+      pre: ['Has any evidence of life beyond Earth been confirmed?', ['Not yet', 'Yes, many times', 'It has been proved impossible'], 'Not yet. Scientists keep looking, especially on icy moons with oceans.', 0],
+      prej: ['地球の外の生命の証拠は、確かめられた？', ['まだない', 'はい、何度も', 'ありえないと証明された'], 'まだない。科学者はさがし続けている。とくに海をもつ氷の衛星で。', 0],
       tr: 'Write your own guess for one factor in the Drake equation, and one fact that would change your mind.', trj: 'ドレイクの式の要素をひとつ選んで自分の推測を書き、考えを変えるような事実をひとつ書く。' });
 
   // ---- 14. 光害 ----

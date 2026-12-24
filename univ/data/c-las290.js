@@ -29,8 +29,8 @@
     { b: 'In the quadrivium, music was the study of number in relation (ratio); its lasting essence is finding ratio and pattern in what we hear.', bj: '四科での音楽は、関係のなかの数（比）の学問だった。そのかわらない本質は、聞こえるもののなかに比とパターンを見つけること。',
       s: ['Arithmetic = number; music = ratio; geometry = size; astronomy = motion.', 'Pythagoras\'s hammers: a good story, wrong physics.', 'Boethius: three musics; we keep ratio and pattern.'], sj: ['算術＝数、音楽＝比、幾何＝大きさ、天文＝動き。', 'ピタゴラスのハンマー：よい話だが物理はまちがい。', 'ボエティウス：3つの音楽。残すのは比とパターン。'],
       k: ['ratio', 'quadrivium'], kj: ['比', '四科'],
-      pre: ['Which of these was one of the seven liberal arts in medieval universities?', ['Painting', 'Music', 'Medicine'], 'Music. It was taught as a mathematical art, the study of ratios, beside arithmetic, geometry and astronomy.', 1],
-      prej: ['中世の大学で、自由七科の一つだったのは？', ['絵画', '音楽', '医学'], '音楽。算術・幾何・天文と並ぶ、比を学ぶ数学的な学問として教えられた。', 1],
+      pre: ['Which of these was one of the seven liberal arts in medieval universities?', ['Medicine', 'Painting', 'Music'], 'Music. It was taught as a mathematical art, the study of ratios, beside arithmetic, geometry and astronomy.', 2],
+      prej: ['中世の大学で、自由七科の一つだったのは？', ['医学', '絵画', '音楽'], '音楽。算術・幾何・天文と並ぶ、比を学ぶ数学的な学問として教えられた。', 2],
       tr: 'Tap two glasses or two pots with a spoon. Which sounds higher? Guess what about the object makes the difference, then test one idea.', trj: 'コップか鍋を2つ、スプーンでたたく。どちらが高い？ 物のどこがちがいを生むか予想し、1つの考えをためす。' });
 
   // ---- 2. 弦と2:1 ----
@@ -83,8 +83,8 @@
     { b: 'Close frequencies create beats; simple ratios share overtones and sound smooth (consonance), but a 2016 study found the preference for consonance is shaped by culture.', bj: '近い周波数はうなりを生む。単純な比は倍音を共有してなめらかに聞こえる（協和）。でも2016年の研究では、協和を好むことは文化が形づくっていた。',
       s: ['Beats per second = frequency difference.', 'Simple ratios → shared overtones → consonance.', 'Tsimane\' (2016): hear it, but no preference.'], sj: ['1秒のうなりの数＝周波数の差。', '単純な比→倍音を共有→協和。', 'チマネ（2016年）：聞き分けるが、好みはない。'],
       k: ['beats', 'consonance'], kj: ['うなり', '協和'],
-      pre: ['You tune a guitar string against a reference note and hear a slow wobble that gets slower as you turn the peg. What does it mean?', ['You are getting farther from the note', 'You are getting closer to the note', 'The string is broken'], 'Closer. The wobble (beats) equals the frequency difference, so slower beats mean the two notes are nearly equal.', 1],
-      prej: ['ギターの弦を基準の音に合わせていて、ペグを回すとゆっくりしたゆれがさらにゆっくりになる。何を意味する？', ['音から遠ざかっている', '音に近づいている', '弦が切れている'], '近づいている。ゆれ（うなり）は周波数の差なので、遅くなるほど2つの音はほぼ等しい。', 1],
+      pre: ['You tune a guitar string against a reference note and hear a slow wobble that gets slower as you turn the peg. What does it mean?', ['You are getting closer to the note', 'The string is broken', 'You are getting farther from the note'], 'Closer. The wobble (beats) equals the frequency difference, so slower beats mean the two notes are nearly equal.', 0],
+      prej: ['ギターの弦を基準の音に合わせていて、ペグを回すとゆっくりしたゆれがさらにゆっくりになる。何を意味する？', ['音に近づいている', '弦が切れている', '音から遠ざかっている'], '近づいている。ゆれ（うなり）は周波数の差なので、遅くなるほど2つの音はほぼ等しい。', 0],
       tr: 'Use two phones with a tone generator app: play 440 Hz on one and 441, 443, then 450 Hz on the other. Count the beats and describe when they turn rough.', trj: '音を出すアプリで2台のスマホを使う。片方で440ヘルツ、もう片方で441、443、450ヘルツを鳴らす。うなりを数え、いつざらつきに変わるか書く。' });
 
   // ---- 5. ピタゴラスのコンマ ----
@@ -173,8 +173,8 @@
     { b: 'Four stacked fifths make the five-note pentatonic scale with no semitones, found from East Asia (宮商角徴羽, yonanuki) to Scotland, West Africa and the blues.', bj: '5度を4回重ねると、半音のない五音音階になる。東アジア（宮商角徴羽、ヨナ抜き）からスコットランド、西アフリカ、ブルースまで見られる。',
       s: ['C-G-D-A-E → C D E G A.', 'No semitones → few clashes; 宮商角徴羽.', 'Yonanuki: no 4th, 7th; Sukiyaki #1 in the US, 1963.'], sj: ['ド・ソ・レ・ラ・ミ→ドレミソラ。', '半音なし→ぶつかりにくい。宮商角徴羽。', 'ヨナ抜き：4と7なし。スキヤキ1963年アメリカ1位。'],
       k: ['pentatonic', 'yonanuki'], kj: ['五音音階', 'ヨナ抜き'],
-      pre: ['A child plays only the black keys of a piano in any order. What tends to happen?', ['It sounds harsh', 'It sounds pleasant', 'No sound comes out'], 'It sounds pleasant. The five black keys form a pentatonic scale, which has no semitones to clash.', 1],
-      prej: ['子どもがピアノの黒鍵だけを好きな順にひく。どうなりやすい？', ['耳ざわりに聞こえる', '心地よく聞こえる', '音が出ない'], '心地よく聞こえる。5つの黒鍵は五音音階で、ぶつかる半音がない。', 1],
+      pre: ['A child plays only the black keys of a piano in any order. What tends to happen?', ['It sounds pleasant', 'No sound comes out', 'It sounds harsh'], 'It sounds pleasant. The five black keys form a pentatonic scale, which has no semitones to clash.', 0],
+      prej: ['子どもがピアノの黒鍵だけを好きな順にひく。どうなりやすい？', ['心地よく聞こえる', '音が出ない', '耳ざわりに聞こえる'], '心地よく聞こえる。5つの黒鍵は五音音階で、ぶつかる半音がない。', 0],
       tr: 'Hum a song you know well. Does it use fa or ti? Try humming it with only do re mi sol la and notice the feeling.', trj: 'よく知っている歌をハミングする。ファやシを使っている？ ドレミソラだけでハミングしてみて、感じのちがいに気づく。' });
 
   // ---- 10. 鐘と板 ----
@@ -191,8 +191,8 @@
     { b: 'Plates and bells have inharmonic overtones (Chladni 1787); the Seongdeok bell\'s pulsing hum is beats from two close modes, and scales like gamelan\'s fit their instruments\' timbre.', bj: '板や鐘には非調和な倍音がある（クラドニ1787年）。聖徳大王神鐘の脈打つうなりは近い2つのモードのうなりで、ガムランのような音階は楽器の音色に合っている。',
       s: ['Chladni 1787: sand on nodal lines; Germain prize 1816.', 'Inharmonic overtones in plates, bars, bells.', 'Seongdeok bell (771): maengnori = beats; gamelan tuning fits timbre.'], sj: ['クラドニ1787年：節線の砂、ジェルマン受賞1816年。', '板・棒・鐘の非調和な倍音。', '聖徳大王神鐘（771年）：メンノリ＝うなり、ガムランの調律は音色に合う。'],
       k: ['Chladni', 'inharmonic'], kj: ['クラドニ', '非調和'],
-      pre: ['A bell, a guitar string and a flute play "the same note". Which is most likely to have overtones that are NOT whole-number multiples?', ['Guitar string', 'Flute', 'Bell'], 'The bell. Strings and air columns have neat harmonic overtones; bells and plates have inharmonic ones.', 2],
-      prej: ['鐘、ギターの弦、フルートが「同じ音」を鳴らす。整数倍でない倍音をいちばん持ちやすいのは？', ['ギターの弦', 'フルート', '鐘'], '鐘。弦と空気の柱は整った倍音、鐘や板は非調和な倍音を持つ。', 2],
+      pre: ['A bell, a guitar string and a flute play "the same note". Which is most likely to have overtones that are NOT whole-number multiples?', ['Flute', 'Bell', 'Guitar string'], 'The bell. Strings and air columns have neat harmonic overtones; bells and plates have inharmonic ones.', 1],
+      prej: ['鐘、ギターの弦、フルートが「同じ音」を鳴らす。整数倍でない倍音をいちばん持ちやすいのは？', ['フルート', '鐘', 'ギターの弦'], '鐘。弦と空気の柱は整った倍音、鐘や板は非調和な倍音を持つ。', 1],
       tr: 'Strike a metal pot lid or a wine glass and listen as the sound dies away. Can you hear more than one pitch, or a slow wobble? Describe it.', trj: '金属の鍋のふたかワイングラスをたたき、音が消えていくのを聞く。2つ以上の高さや、ゆっくりしたゆれが聞こえる？ 言葉で書く。' });
 
   // ---- 11. 声とフォルマント ----
@@ -209,8 +209,8 @@
     { b: 'The voice is a source (vocal folds making a harmonic series) plus a filter (the mouth): formant peaks decide vowels, the singer\'s formant carries opera, and throat singers pick out single harmonics.', bj: '声は音源（倍音列をつくる声帯）とフィルター（口）。フォルマントの山が母音を決め、歌手のフォルマントがオペラを届け、喉歌は1つの倍音をうかびあがらせる。',
       s: ['Vocal folds → harmonic buzz; mouth → filter.', 'Formants F1, F2 decide vowels; pitch is separate.', 'Singer\'s formant ~3,000 Hz (Sundberg); throat singing.'], sj: ['声帯→倍音のブー、口→フィルター。', 'フォルマントF1・F2が母音を決め、高さは別。', '歌手のフォルマント約3000ヘルツ（スンドベリ）、喉歌。'],
       k: ['formants', 'vocal folds'], kj: ['フォルマント', '声帯'],
-      pre: ['Can you sing the vowels a, i, u, e, o all on exactly the same pitch?', ['No, each vowel has its own pitch', 'Yes, pitch and vowel are separate', 'Only trained singers can'], 'Yes. Pitch comes from the vocal folds; the vowel comes from the mouth\'s shape, which filters the sound.', 1],
-      prej: ['あ・い・う・え・おを、すべてぴったり同じ高さで歌える？', ['いいえ、母音ごとに高さがある', 'はい、高さと母音は別のもの', '訓練した歌手だけできる'], 'はい。高さは声帯から、母音は音にフィルターをかける口の形から来る。', 1],
+      pre: ['Can you sing the vowels a, i, u, e, o all on exactly the same pitch?', ['Yes, pitch and vowel are separate', 'No, each vowel has its own pitch', 'Only trained singers can'], 'Yes. Pitch comes from the vocal folds; the vowel comes from the mouth\'s shape, which filters the sound.', 0],
+      prej: ['あ・い・う・え・おを、すべてぴったり同じ高さで歌える？', ['はい、高さと母音は別のもの', 'いいえ、母音ごとに高さがある', '訓練した歌手だけできる'], 'はい。高さは声帯から、母音は音にフィルターをかける口の形から来る。', 0],
       tr: 'With a spectrum analyzer app, sing "a" then "i" on one note. Look for where the strong bands move. Then whisper both vowels: the formants remain even with no pitch.', trj: 'スペクトル表示アプリで、1つの高さで「あ」、次に「い」と歌う。強い帯がどこに動くか見る。次に両方をささやく。高さがなくてもフォルマントはのこる。' });
 
   // ---- 12. デジタルの音 ----

@@ -31,8 +31,8 @@
     { b: 'Memory is reconstructed each time from fragments and cultural schemas (Bartlett, 1932), so personal and social memories alike are shaped by expectations, interests and power.', bj: '記憶は毎回、断片と文化のスキーマから再構成される（バートレット、1932年）。だから個人の記憶も社会の記憶も、予想・利害・力に形づくられる。',
       s: ['War of the Ghosts: canoes → boats, strange parts dropped.', 'Memory = reconstruction; schemas fill gaps.', 'Course question: how and why is it remembered this way?'], sj: ['幽霊たちの戦い：カヌー→ボート、ふしぎな部分は消える。', '記憶＝再構成、スキーマがすきまをうめる。', '科目の問い：なぜ、どうこのように覚えられているか。'],
       k: ['reconstruction', 'schemas'], kj: ['再構成', 'スキーマ'],
-      pre: ['You tell a story from a foreign film to a friend a month later. What usually happens?', ['You keep every detail', 'It becomes shorter and more like stories you know', 'You remember it better than before'], 'It becomes shorter and more familiar. Bartlett found that memory is rebuilt using what we already know.', 1],
-      prej: ['外国の映画の話を、1か月後に友だちに話す。ふつう何が起きる？', ['すべての細部がのこる', '短くなり、知っている話に近くなる', '前よりよく覚えている'], '短くなり、なじみのあるものになる。バートレットは、記憶はすでに知っていることを使って組み立てなおされると見つけた。', 1],
+      pre: ['You tell a story from a foreign film to a friend a month later. What usually happens?', ['You remember it better than before', 'You keep every detail', 'It becomes shorter and more like stories you know'], 'It becomes shorter and more familiar. Bartlett found that memory is rebuilt using what we already know.', 2],
+      prej: ['外国の映画の話を、1か月後に友だちに話す。ふつう何が起きる？', ['前よりよく覚えている', 'すべての細部がのこる', '短くなり、知っている話に近くなる'], '短くなり、なじみのあるものになる。バートレットは、記憶はすでに知っていることを使って組み立てなおされると見つけた。', 2],
       tr: 'Ask two family members separately to describe the same family event. Note what each adds, drops or changes, and what that says about their schemas.', trj: '家族2人に、同じ家族のできごとを別々に話してもらう。それぞれが足したもの・落としたもの・変えたものを書き、そこから見えるスキーマを考える。' });
 
   // ---- 2. フラッシュバルブ記憶 ----
@@ -49,8 +49,8 @@
     { b: 'Flashbulb memories of shocking events feel vivid but change like ordinary memories while confidence stays high (Neisser and Harsch, Challenger 1986); records made at the time are more reliable.', bj: '衝撃的なできごとのフラッシュバルブ記憶はあざやかに感じるが、確信は高いままふつうの記憶のように変わる（ナイサーとハーシュ、チャレンジャー1986年）。そのときの記録のほうが信頼できる。',
       s: ['Brown & Kulik 1977: "flashbulb" memories.', 'Challenger 1986: ~¼ wrong on every major detail after 2.5 years.', 'Confidence ≠ accuracy; trust records made at the time.'], sj: ['ブラウンとクーリック1977年：「フラッシュバルブ」記憶。', 'チャレンジャー1986年：2年半後、約¼が主な細部すべてでまちがい。', '確信≠正確さ、そのときの記録を信じる。'],
       k: ['flashbulb memories', 'confidence'], kj: ['フラッシュバルブ記憶', '確信'],
-      pre: ['You are 100% sure where you were when you heard big news five years ago. How likely is it that your memory has changed?', ['Very unlikely; I am sure', 'Quite likely, despite my confidence', 'Impossible to change'], 'Quite likely. Studies show such memories often change a lot while people stay highly confident.', 1],
-      prej: ['5年前に大きなニュースを聞いたときどこにいたか、100％確かだ。記憶が変わっている見込みは？', ['とても低い。確かだから', '確信があっても、かなりある', '変わることはありえない'], 'かなりある。研究では、そのような記憶は大きく変わるのに、人は高い確信を持ち続ける。', 1],
+      pre: ['You are 100% sure where you were when you heard big news five years ago. How likely is it that your memory has changed?', ['Impossible to change', 'Quite likely, despite my confidence', 'Very unlikely; I am sure'], 'Quite likely. Studies show such memories often change a lot while people stay highly confident.', 1],
+      prej: ['5年前に大きなニュースを聞いたときどこにいたか、100％確かだ。記憶が変わっている見込みは？', ['変わることはありえない', '確信があっても、かなりある', 'とても低い。確かだから'], 'かなりある。研究では、そのような記憶は大きく変わるのに、人は高い確信を持ち続ける。', 1],
       tr: 'Write down where you were when you heard a major recent news event. Find a message, post or photo from that day and compare.', trj: '最近の大きなニュースを聞いたときどこにいたかを書く。その日のメッセージ・投稿・写真をさがしてくらべる。' });
 
   // ---- 3. 記憶の宮殿 ----
@@ -121,8 +121,8 @@
     { b: 'As lived memory weakens, societies create sites of memory (Nora, 1984–92); preserving ruins like the Atomic Bomb Dome (World Heritage 1996) or Auschwitz is a choice that asks visitors to remember.', bj: '生きた記憶が弱まると、社会は記憶の場をつくる（ノラ、1984〜92年）。原爆ドーム（世界遺産1996年）やアウシュヴィッツのような廃墟を保つのは、訪れる人に覚えてほしいと求める選択。',
       s: ['Nora: lieux de mémoire = sites deliberately used to remember.', 'Atomic Bomb Dome: preserved 1966, World Heritage 1996.', 'Auschwitz 1979; ask who chose to keep a place and how it is explained.'], sj: ['ノラ：記憶の場＝覚えるために意図して使う場。', '原爆ドーム：1966年に保存決定、1996年世界遺産。', 'アウシュヴィッツ1979年。だれが保つとえらび、どう説明しているかを問う。'],
       k: ['sites of memory', 'World Heritage'], kj: ['記憶の場', '世界遺産'],
-      pre: ['After a disaster, a city decides to keep a damaged building as a ruin instead of repairing it. What is the main purpose?', ['To save money', 'To help future people remember and ask why', 'To attract only tourists'], 'To help future people remember and ask why. Preserving ruins is a deliberate act of memory.', 1],
-      prej: ['災害のあと、市がこわれた建物を修理せずに廃墟として保つと決める。おもな目的は？', ['お金の節約', '未来の人が覚え、なぜかを問えるようにする', '観光客だけを呼ぶ'], '未来の人が覚え、なぜかを問えるようにする。廃墟を保つのは、意図した記憶の行為。', 1],
+      pre: ['After a disaster, a city decides to keep a damaged building as a ruin instead of repairing it. What is the main purpose?', ['To attract only tourists', 'To help future people remember and ask why', 'To save money'], 'To help future people remember and ask why. Preserving ruins is a deliberate act of memory.', 1],
+      prej: ['災害のあと、市がこわれた建物を修理せずに廃墟として保つと決める。おもな目的は？', ['観光客だけを呼ぶ', '未来の人が覚え、なぜかを問えるようにする', 'お金の節約'], '未来の人が覚え、なぜかを問えるようにする。廃墟を保つのは、意図した記憶の行為。', 1],
       tr: 'Find one monument, plaque or memorial in your area. Read what it says. Who put it there, when, and what does it leave out?', trj: '近くの記念碑・銘板・慰霊碑を1つ見つける。書いてあることを読む。だれが、いつ置き、何を書いていない？' });
 
   // ---- 7. つまずきの石と対抗記念碑 ----
@@ -139,8 +139,8 @@
     { b: 'New forms of memorial, such as Stolpersteine (100,000+ by 2023), the sinking Harburg counter-monument and Maya Lin\'s wall of names, remember individuals in everyday places and ask viewers to do the remembering.', bj: 'つまずきの石（2023年までに10万個以上）、しずむハールブルクの対抗記念碑、マヤ・リンの名前の壁のような新しい形の慰霊は、ふつうの場所で一人ひとりを覚え、見る人に覚えることを求める。',
       s: ['Stolpersteine since 1992; 100,000th in 2023; 30+ countries.', 'Harburg counter-monument: column sank 1986–93.', 'Maya Lin 1982: black wall, 58,000+ names, reflects faces.'], sj: ['つまずきの石1992年〜、2023年に10万個目、30か国以上。', 'ハールブルクの対抗記念碑：柱が1986〜93年にしずんだ。', 'マヤ・リン1982年：黒い壁、5万8000人以上の名前、顔を映す。'],
       k: ['Stolpersteine', 'counter-monuments'], kj: ['つまずきの石', '対抗記念碑'],
-      pre: ['A memorial shows one name per person in the street where they lived, instead of one big statue. What effect does that design aim for?', ['To be cheaper', 'To make memory personal and part of daily life', 'To hide the past'], 'To make memory personal and part of daily life. You meet one person\'s name where they actually lived.', 1],
-      prej: ['慰霊が、1つの大きな像ではなく、住んでいた通りに一人ひとりの名前を示す。その設計がねらう効果は？', ['安くするため', '記憶を個人的で日々の暮らしの一部にするため', '過去をかくすため'], '記憶を個人的で日々の暮らしの一部にするため。その人が実際に住んだ場所で、1人の名前に出会う。', 1],
+      pre: ['A memorial shows one name per person in the street where they lived, instead of one big statue. What effect does that design aim for?', ['To hide the past', 'To be cheaper', 'To make memory personal and part of daily life'], 'To make memory personal and part of daily life. You meet one person\'s name where they actually lived.', 2],
+      prej: ['慰霊が、1つの大きな像ではなく、住んでいた通りに一人ひとりの名前を示す。その設計がねらう効果は？', ['過去をかくすため', '安くするため', '記憶を個人的で日々の暮らしの一部にするため'], '記憶を個人的で日々の暮らしの一部にするため。その人が実際に住んだ場所で、1人の名前に出会う。', 2],
       tr: 'Sketch a small memorial for something your community should remember. Will it be tall or low, central or scattered, with names or without? Explain your choice to someone.', trj: '自分の地域が覚えておくべきことのための、小さな慰霊の形をかく。高いか低いか、中心か散らばるか、名前ありかなしか。えらんだ理由をだれかに話す。' });
 
   // ---- 8. 真実委員会 ----
@@ -157,8 +157,8 @@
     { b: 'Truth commissions turn memory into a public process: South Africa\'s TRC (1996–98) traded amnesty for full truth, and Korea\'s Jeju 4.3 investigation led to a 2003 report and a presidential apology.', bj: '真実委員会は記憶を公のプロセスにする。南アフリカの真実和解委員会（1996〜98年）は真実をすべて語ることと恩赦をひきかえにし、韓国の済州4・3の調査は2003年の報告書と大統領の謝罪につながった。',
       s: ['TRC 1996–98 (Tutu): ~21,000 statements; amnesty for full disclosure (~850 granted).', 'Jeju 4.3 (1947–54): ~25,000–30,000 dead; 2000 law, 2003 report, apology.', 'Truth, records and recognition; justice debates remain.'], sj: ['真実和解委員会1996〜98年（ツツ）：約2万1000の証言、すべて明かせば恩赦（約850件）。', '済州4・3（1947〜54年）：約2万5000〜3万人死亡、2000年の法律、2003年報告書、謝罪。', '真実・記録・承認。正義の議論はのこる。'],
       k: ['truth commission', 'amnesty'], kj: ['真実和解委員会', '恩赦'],
-      pre: ['A new government must decide: punish all former officials, forget the past, or hold public hearings where victims speak and perpetrators confess. South Africa chose…', ['Punish everyone', 'Forget the past', 'Public hearings with amnesty for full truth'], 'Public hearings with amnesty for full truth. It created an undeniable record, though many victims felt justice was incomplete.', 2],
-      prej: ['新しい政府が決めなければならない。元役人を全員罰するか、過去を忘れるか、被害者が語り加害者が告白する公開の聴聞会を開くか。南アフリカがえらんだのは…', ['全員を罰する', '過去を忘れる', 'すべての真実とひきかえの恩赦をともなう公開の聴聞会'], 'すべての真実とひきかえの恩赦をともなう公開の聴聞会。否定できない記録をつくったが、多くの被害者は正義が不十分だと感じた。', 2],
+      pre: ['A new government must decide: punish all former officials, forget the past, or hold public hearings where victims speak and perpetrators confess. South Africa chose…', ['Forget the past', 'Punish everyone', 'Public hearings with amnesty for full truth'], 'Public hearings with amnesty for full truth. It created an undeniable record, though many victims felt justice was incomplete.', 2],
+      prej: ['新しい政府が決めなければならない。元役人を全員罰するか、過去を忘れるか、被害者が語り加害者が告白する公開の聴聞会を開くか。南アフリカがえらんだのは…', ['過去を忘れる', '全員を罰する', 'すべての真実とひきかえの恩赦をともなう公開の聴聞会'], 'すべての真実とひきかえの恩赦をともなう公開の聴聞会。否定できない記録をつくったが、多くの被害者は正義が不十分だと感じた。', 2],
       tr: 'Discuss with someone: after serious wrongs, which matters more for the future, punishment, truth or forgiveness? Can a society have all three?', trj: 'だれかと話す。重大なあやまちのあと、未来にとって大事なのは、罰か、真実か、ゆるしか？ 社会は3つすべてを持てる？' });
 
   // ---- 9. 共通の歴史教科書 ----
@@ -175,8 +175,8 @@
     { b: 'Textbooks carry national narratives; France and Germany (2006), Germany and Poland (2016) and scholars from Japan, China and Korea (2005) wrote shared histories to read the past through more than one country\'s eyes.', bj: '教科書は国の物語を運ぶ。フランスとドイツ（2006年）、ドイツとポーランド（2016年）、日本・中国・韓国の研究者（2005年）は、過去を1つより多くの国の目で読むために共有の歴史を書いた。',
       s: ['Textbooks = national narratives; neighbors as threats or victims.', 'France–Germany 2006; Germany–Poland 2016.', 'Japan–China–Korea shared history 2005 (and 2012): many facts agreed, rest discussed.'], sj: ['教科書＝国の物語、となりは脅威か被害者。', 'フランスとドイツ2006年、ドイツとポーランド2016年。', '日中韓の共有の歴史2005年（と2012年）：多くの事実に同意、のこりは話しあう。'],
       k: ['national narrative', 'joint'], kj: ['国の物語', '共通'],
-      pre: ['A joint history textbook written by two former enemies usually…', ['Erases all disagreements', 'Shows different national views side by side', 'Blames one side only'], 'Shows different national views side by side and asks students to compare. The aim is understanding, not one official story.', 1],
-      prej: ['かつての敵どうしの2国が書いた共通の歴史教科書は、ふつう…', ['すべての意見のちがいを消す', 'ちがう国の見方を並べて示す', '片方だけを責める'], 'ちがう国の見方を並べて示し、生徒にくらべるよう求める。目的は1つの公式の物語ではなく理解。', 1],
+      pre: ['A joint history textbook written by two former enemies usually…', ['Shows different national views side by side', 'Blames one side only', 'Erases all disagreements'], 'Shows different national views side by side and asks students to compare. The aim is understanding, not one official story.', 0],
+      prej: ['かつての敵どうしの2国が書いた共通の歴史教科書は、ふつう…', ['ちがう国の見方を並べて示す', '片方だけを責める', 'すべての意見のちがいを消す'], 'ちがう国の見方を並べて示し、生徒にくらべるよう求める。目的は1つの公式の物語ではなく理解。', 0],
       tr: 'Find how one event (for example the end of a war or a famous battle) is described in two countries\' sources or encyclopedias. List one fact both share and one difference in emphasis.', trj: '1つのできごと（たとえば戦争の終わりや有名な戦い）が、2つの国の資料や百科事典でどう書かれているか調べる。両方に共通の事実を1つ、強調のちがいを1つ書く。' });
 
   // ---- 10. 語り部と証言 ----
@@ -211,8 +211,8 @@
     { b: 'The Joseon Annals (1392–1863) were kept honest by historians independent of the king and survived because copies were stored in several places; trustworthy memory needs independence and redundancy.', bj: '朝鮮王朝実録（1392〜1863年）は王から独立した史官によって正直に保たれ、写しを何か所にも保存したので生きのびた。信頼できる記憶には独立と重ねての保存が要る。',
       s: ['Annals: 472 years, ~1,900 volumes; sagwan recorded daily.', 'Taejong 1404: "don\'t tell the historian" was recorded.', 'Jeonju copy survived the 1590s; Memory of the World 1997.'], sj: ['実録：472年、約1900巻、史官が毎日記録。', '太宗1404年：「史官に知らせるな」も記録された。', '全州本が1590年代を生きのび、世界の記憶1997年。'],
       k: ['Annals', 'Memory of the World'], kj: ['実録', '世界の記憶'],
-      pre: ['A king orders, "Do not let the historian know I fell from my horse." What did the Joseon historian do?', ['Obeyed and wrote nothing', 'Recorded the fall and the order', 'Wrote that the king never rode horses'], 'Recorded both the fall and the order. That independence is why the Annals are trusted today.', 1],
-      prej: ['王が「馬から落ちたことを史官に知らせるな」と命じる。朝鮮の史官はどうした？', ['従って何も書かなかった', '落ちたことと命令の両方を記録した', '王は馬に乗らないと書いた'], '落ちたことと命令の両方を記録した。その独立が、今日実録が信頼される理由。', 1],
+      pre: ['A king orders, "Do not let the historian know I fell from my horse." What did the Joseon historian do?', ['Wrote that the king never rode horses', 'Obeyed and wrote nothing', 'Recorded the fall and the order'], 'Recorded both the fall and the order. That independence is why the Annals are trusted today.', 2],
+      prej: ['王が「馬から落ちたことを史官に知らせるな」と命じる。朝鮮の史官はどうした？', ['王は馬に乗らないと書いた', '従って何も書かなかった', '落ちたことと命令の両方を記録した'], '落ちたことと命令の両方を記録した。その独立が、今日実録が信頼される理由。', 2],
       tr: 'Check where your most important photos and documents are stored. Are they in more than one place? Make one extra backup this week.', trj: '自分のいちばん大事な写真や書類がどこにあるか確かめる。1か所より多い場所にある？ 今週、バックアップを1つ増やす。' });
 
   // ---- 12. 忘れられる権利 ----
@@ -229,8 +229,8 @@
     { b: 'Digital technology made remembering the default; the EU\'s 2014 Costeja ruling created a right to have outdated search links removed, raising the question of who decides what the world remembers about us.', bj: 'デジタル技術は覚えることをふつうにした。EUの2014年のコステハ判決は、古い検索のリンクを消してもらう権利を生み、世界が私たちについて何を覚えるかをだれが決めるのかという問いを投げかけた。',
       s: ['Before: forgetting was default; now remembering is.', 'Costeja (1998 notice) → EU court 2014: delist irrelevant links; source stays.', '1M+ requests; censorship vs second chances.'], sj: ['昔：忘れるのがふつう、今：覚えるのがふつう。', 'コステハ（1998年の告知）→EUの裁判所2014年：無関係なリンクを消す、元はのこる。', '100万件以上の求め、検閲 対 やりなおしの機会。'],
       k: ['right to be forgotten', 'forgetting'], kj: ['忘れられる権利', '忘れる'],
-      pre: ['Under the EU right to be forgotten, if a search link to your old debt notice is removed, what happens to the original newspaper article?', ['It is deleted', 'It can stay; only the search link is removed', 'It is rewritten'], 'It can stay. The ruling targets search links, so the original record remains for those who look for it directly.', 1],
-      prej: ['EUの忘れられる権利で、昔の借金の告知への検索のリンクが消されたら、もとの新聞記事はどうなる？', ['消される', 'のこってよい。検索のリンクだけが消される', '書きかえられる'], 'のこってよい。判決は検索のリンクを対象にするので、直接さがす人のためにもとの記録はのこる。', 1],
+      pre: ['Under the EU right to be forgotten, if a search link to your old debt notice is removed, what happens to the original newspaper article?', ['It can stay; only the search link is removed', 'It is rewritten', 'It is deleted'], 'It can stay. The ruling targets search links, so the original record remains for those who look for it directly.', 0],
+      prej: ['EUの忘れられる権利で、昔の借金の告知への検索のリンクが消されたら、もとの新聞記事はどうなる？', ['のこってよい。検索のリンクだけが消される', '書きかえられる', '消される'], 'のこってよい。判決は検索のリンクを対象にするので、直接さがす人のためにもとの記録はのこる。', 0],
       tr: 'Search your own name online. Is there anything you would want removed? Discuss with someone whether it should be.', trj: '自分の名前をネットで検索する。消してほしいものはある？ 消すべきかを、だれかと話す。' });
 
   // ---- 13. 撮影で覚えにくくなる ----
@@ -247,8 +247,8 @@
     { b: 'Photographing things can reduce memory of them (Henkel, 2014) because we offload remembering to the device, but deliberate attention preserves memory, so use records as partners, not replacements.', bj: '物を写真にとると、その記憶が減ることがある（ヘンケル、2014年）。覚えることを機械に任せるから。でも意図した注意は記憶を保つので、記録は代わりではなく相棒として使う。',
       s: ['Henkel 2014: photographed objects remembered less.', 'Cognitive offloading: trust the device, pay less attention.', 'Zooming on a detail preserved memory; look first, then one photo.'], sj: ['ヘンケル2014年：写真にとった物は覚えていない。', '認知のオフロード：機械を信じ、注意が減る。', '細部へのズームは記憶を保つ。まず見て、それから1枚。'],
       k: ['photo-taking impairment', 'cognitive offloading'], kj: ['撮影による記憶の低下', '認知のオフロード'],
-      pre: ['At a museum, you photograph half the paintings and only look at the other half. Tomorrow, which will you remember better?', ['The photographed ones', 'The ones you only looked at', 'Both equally'], 'The ones you only looked at, in Henkel\'s study. Trusting the camera can reduce your own attention.', 1],
-      prej: ['博物館で、絵の半分は写真にとり、のこりは見るだけにする。明日、どちらをよく覚えている？', ['写真にとった方', '見ただけの方', 'どちらも同じ'], 'ヘンケルの研究では、見ただけの方。カメラを信じると、自分の注意が減ることがある。', 1],
+      pre: ['At a museum, you photograph half the paintings and only look at the other half. Tomorrow, which will you remember better?', ['The ones you only looked at', 'The photographed ones', 'Both equally'], 'The ones you only looked at, in Henkel\'s study. Trusting the camera can reduce your own attention.', 0],
+      prej: ['博物館で、絵の半分は写真にとり、のこりは見るだけにする。明日、どちらをよく覚えている？', ['見ただけの方', '写真にとった方', 'どちらも同じ'], 'ヘンケルの研究では、見ただけの方。カメラを信じると、自分の注意が減ることがある。', 0],
       tr: 'At your next event or outing, look for one full minute before taking any photo, then take just one. A week later, compare your memory with other times.', trj: '次のイベントや外出で、写真をとる前にまるまる1分見て、それから1枚だけとる。1週間後、ほかのときの記憶とくらべる。' });
 
   // ---- 14. 忘れることの意味 ----
@@ -265,8 +265,8 @@
     { b: 'Forgetting is useful for individuals (Funes, hyperthymesia) and societies face a balance between forgetting and remembering (Spain\'s 1977 pact and later memory laws); the goal is to remember accurately, fairly and in a way that lets people live together.', bj: '忘れることは個人に役立ち（フネス、超記憶症候群）、社会は忘れることと覚えることのバランスに直面する（スペインの1977年の協定とのちの記憶の法律）。目標は、正確に、公平に、人がいっしょに生きられる形で覚えること。',
       s: ['Funes (1942): remembering all prevents thinking.', 'Jill Price (2006): total recall as a burden; forgetting helps generalize.', 'Spain: pact of forgetting (1977) → memory laws (2007, 2022); remember well.'], sj: ['フネス（1942年）：すべて覚えると考えられない。', 'ジル・プライス（2006年）：完全な記憶は重荷、忘れることは一般化を助ける。', 'スペイン：忘却の協定（1977年）→記憶の法律（2007年・2022年）。よく覚える。'],
       k: ['forgetting', 'pact of forgetting'], kj: ['忘れること', '忘却の協定'],
-      pre: ['If you could remember every moment of your life perfectly, what would most likely happen, according to research and fiction?', ['You would think better than everyone', 'Thinking and moving on could become harder', 'Nothing would change'], 'Thinking and moving on could become harder. Forgetting details helps us generalize and let go of pain.', 1],
-      prej: ['人生のすべての瞬間を完ぺきに覚えていられたら、研究と物語によると、何が起きそう？', ['だれよりもよく考えられる', '考えることや前に進むことが難しくなりうる', '何も変わらない'], '考えることや前に進むことが難しくなりうる。細部を忘れることが、一般化とつらさを手放すことを助ける。', 1],
+      pre: ['If you could remember every moment of your life perfectly, what would most likely happen, according to research and fiction?', ['Thinking and moving on could become harder', 'You would think better than everyone', 'Nothing would change'], 'Thinking and moving on could become harder. Forgetting details helps us generalize and let go of pain.', 0],
+      prej: ['人生のすべての瞬間を完ぺきに覚えていられたら、研究と物語によると、何が起きそう？', ['考えることや前に進むことが難しくなりうる', 'だれよりもよく考えられる', '何も変わらない'], '考えることや前に進むことが難しくなりうる。細部を忘れることが、一般化とつらさを手放すことを助ける。', 0],
       tr: 'Write one thing you want to remember forever and one thing you are glad you have forgotten. What does each do for you?', trj: 'ずっと覚えておきたいことを1つ、忘れてよかったことを1つ書く。それぞれが自分に何をしてくれている？' });
 
   const goals = [

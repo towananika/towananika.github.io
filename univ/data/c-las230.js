@@ -29,8 +29,8 @@
     { b: 'More than half of humanity now lives in cities because closeness (agglomeration) makes people more productive and gives more choices; urban studies asks how to keep that while cutting the costs.', bj: '人類の半分以上がいま都市に住む。近さ（集積）が生産性と選択肢を高めるから。都市学は、それを残しつつコストをへらす方法を問う。',
       s: ['UN: urban majority around 2007; about 2/3 by 2050.', 'Agglomeration: jobs, suppliers, ideas nearby.', 'Marshall 1890: secrets "in the air".'], sj: ['国連：2007年ごろ都市が多数派、2050年に約3分の2。', '集積：仕事・仕入れ先・考えが近くに。', 'マーシャル1890年：秘密は「空気の中」。'],
       k: ['agglomeration', 'in the air'], kj: ['集積', '空気の中'],
-      pre: ['A young programmer can work from a cheap village or a costly big city. Which usually helps her career more?', ['The village', 'The big city', 'No difference'], 'Usually the big city. Being near many people and firms spreads skills and chances: agglomeration.', 1],
-      prej: ['若いプログラマーが、安い村でも高い大都市でも働ける。たいていキャリアにより役立つのは？', ['村', '大都市', 'ちがいはない'], 'たいてい大都市。多くの人や会社の近くにいると、技術と機会が広がる。それが集積。', 1],
+      pre: ['A young programmer can work from a cheap village or a costly big city. Which usually helps her career more?', ['The big city', 'The village', 'No difference'], 'Usually the big city. Being near many people and firms spreads skills and chances: agglomeration.', 0],
+      prej: ['若いプログラマーが、安い村でも高い大都市でも働ける。たいていキャリアにより役立つのは？', ['大都市', '村', 'ちがいはない'], 'たいてい大都市。多くの人や会社の近くにいると、技術と機会が広がる。それが集積。', 0],
       tr: 'Write three things you can do in your city that you could not do in a small village.', trj: '小さな村ではできず、自分の町ではできることを3つ書く。' });
 
   // ---- 2. スケーリング ----
@@ -47,8 +47,8 @@
     { b: 'Double a city and wages, ideas and crime rise about 15 percent per person, while roads and cables need about 15 percent less per person.', bj: '都市を2倍にすると、賃金・アイデア・犯罪は一人あたり約15％増え、道路や電線は一人あたり約15％少なくてすむ。',
       s: ['West & Bettencourt 2007: urban scaling.', 'Interaction outputs: about +15% per person (good and bad).', 'Infrastructure: about −15% per person; cities speed up.'], sj: ['ウェストとベッテンコート2007年：都市のスケーリング。', 'やりとりの産物：一人あたり約＋15％（よいものも悪いものも）。', 'インフラ：一人あたり約−15％。都市は速くなる。'],
       k: ['urban scaling', 'infrastructure'], kj: ['スケーリング', 'インフラ'],
-      pre: ['People in bigger cities tend to walk…', ['Slower', 'Faster', 'At the same speed'], 'Faster. Bigger cities speed up life, and many outputs per person rise with size.', 1],
-      prej: ['大きな都市の人は、歩くのが…', ['おそい', '速い', '同じ'], '速い。大都市は暮らしを速め、一人あたりの多くの産物が大きさとともに増える。', 1],
+      pre: ['People in bigger cities tend to walk…', ['Faster', 'Slower', 'At the same speed'], 'Faster. Bigger cities speed up life, and many outputs per person rise with size.', 0],
+      prej: ['大きな都市の人は、歩くのが…', ['速い', 'おそい', '同じ'], '速い。大都市は暮らしを速め、一人あたりの多くの産物が大きさとともに増える。', 0],
       tr: 'Time how long it takes you to walk 50 meters in a busy area and in a quiet one. Is there a difference?', trj: 'にぎやかな場所と静かな場所で、50メートル歩く時間をはかる。ちがいはある？' });
 
   // ---- 3. 通勤1時間 ----
@@ -101,8 +101,8 @@
     { b: 'Charging for crowded roads at busy times (Singapore 1975, London 2003, Stockholm 2006) cuts traffic because some trips can shift, and people often support it once they see results.', bj: 'こむ時間のこむ道にお金をとると（シンガポール1975年、ロンドン2003年、ストックホルム2006年）、動かせる移動があるので交通がへる。結果を見ると人は支持することが多い。',
       s: ['Singapore 1975; electronic pricing 1998.', 'London 2003: delays fell about a quarter to a third.', 'Stockholm 2006: −20% traffic, support after the trial; New York 2025.'], sj: ['シンガポール1975年、電子料金1998年。', 'ロンドン2003年：遅れが約4分の1〜3分の1へる。', 'ストックホルム2006年：交通−20％、お試しのあと支持。ニューヨーク2025年。'],
       k: ['congestion charge', 'pricing'], kj: ['渋滞税', '値段'],
-      pre: ['Before a trial of a downtown driving charge, most residents opposed it. After seeing the results, they…', ['Opposed it even more', 'Voted to keep it', 'Forgot about it'], 'In Stockholm they voted to keep it. Seeing shorter queues changed minds.', 1],
-      prej: ['都心の走行料金のお試しの前、住民の多くは反対だった。結果を見たあと…', ['もっと反対した', '続けることに賛成した', '忘れた'], 'ストックホルムでは続けることに賛成した。列が短くなるのを見て考えが変わった。', 1],
+      pre: ['Before a trial of a downtown driving charge, most residents opposed it. After seeing the results, they…', ['Voted to keep it', 'Opposed it even more', 'Forgot about it'], 'In Stockholm they voted to keep it. Seeing shorter queues changed minds.', 0],
+      prej: ['都心の走行料金のお試しの前、住民の多くは反対だった。結果を見たあと…', ['続けることに賛成した', 'もっと反対した', '忘れた'], 'ストックホルムでは続けることに賛成した。列が短くなるのを見て考えが変わった。', 0],
       tr: 'Name one trip you make at a busy time that could move to a quieter time. What would it take?', trj: 'こむ時間にしている移動で、すいた時間にずらせるものをひとつあげる。何があればずらせる？' });
 
   // ---- 6. 駐車場 ----
@@ -155,8 +155,8 @@
     { b: 'Curitiba\'s bus rapid transit and Seoul\'s 2004 reform made buses fast by giving them their own lanes, easy payment and transfers, and a designed network.', bj: 'クリチバのBRTとソウルの2004年の改革は、専用の車線・かんたんな支払いと乗りかえ・設計された網で、バスを速くした。',
       s: ['Curitiba 1970s (Lerner): bus rapid transit.', 'Seoul July 2004: median lanes, trunk/local colors, transfer card.', 'Chaotic start, faster buses and more riders within years.'], sj: ['クリチバ1970年代（レルネル）：BRT。', 'ソウル2004年7月：中央車線・幹線と地域の色・乗りかえカード。', '混乱の始まり、数年で速いバスと増えた利用者。'],
       k: ['bus rapid transit', 'median bus lanes', 'transfers'], kj: ['バス高速輸送システム', '中央バス専用車線', '乗りかえ'],
-      pre: ['A city cannot afford a subway. What gives the most subway-like service for the money?', ['More taxis', 'Buses with their own lanes and fast stations', 'Wider car roads'], 'Buses with their own lanes and fast stations: bus rapid transit, pioneered in Curitiba.', 1],
-      prej: ['都市に地下鉄をつくるお金がない。お金のわりにいちばん地下鉄に近いサービスは？', ['タクシーを増やす', '専用の車線と速い駅のあるバス', '車の道を広げる'], '専用の車線と速い駅のあるバス。クリチバが始めたBRT。', 1],
+      pre: ['A city cannot afford a subway. What gives the most subway-like service for the money?', ['Wider car roads', 'More taxis', 'Buses with their own lanes and fast stations'], 'Buses with their own lanes and fast stations: bus rapid transit, pioneered in Curitiba.', 2],
+      prej: ['都市に地下鉄をつくるお金がない。お金のわりにいちばん地下鉄に近いサービスは？', ['車の道を広げる', 'タクシーを増やす', '専用の車線と速い駅のあるバス'], '専用の車線と速い駅のあるバス。クリチバが始めたBRT。', 2],
       tr: 'Ride or watch one bus route. Note where it loses time: traffic, paying, boarding or waiting at lights.', trj: 'バスの路線をひとつ乗るか見る。どこで時間を失っているか書く：渋滞・支払い・乗りおり・信号待ち。' });
 
   // ---- 9. 団地 ----
@@ -173,8 +173,8 @@
     { b: 'The same tower shape failed in St. Louis and succeeded in Korea, where about two thirds of homes are apartments: who lives there, upkeep and management matter as much as design.', bj: '同じ塔の形が、セントルイスでは失敗し、住まいの約3分の2がアパートの韓国では成功した。だれが住み、手入れと管理がどうかが、設計と同じくらい大事。',
       s: ['Le Corbusier: towers in parks.', 'Pruitt-Igoe: built mid-1950s, demolished from 1972.', 'Korea: about 2/3 apartments, "Republic of Apartments".'], sj: ['ル・コルビュジエ：公園の中の塔。', 'プルーイット・アイゴー：1950年代半ば完成、1972年から取りこわし。', '韓国：約3分の2がアパート、「アパート共和国」。'],
       k: ['Pruitt-Igoe', 'Republic of Apartments'], kj: ['プルーイット・アイゴー', 'アパート共和国'],
-      pre: ['A city plans high-rise towers. What will most decide whether they succeed?', ['The height of the towers', 'Who lives there and how they are managed and maintained', 'The color of the walls'], 'Who lives there and how they are run. The same shape failed in St. Louis and thrived in Seoul.', 1],
-      prej: ['都市が高層の塔を計画している。成功するかどうかをいちばん決めるのは？', ['塔の高さ', 'だれが住み、どう管理・維持されるか', '壁の色'], 'だれが住み、どう運営されるか。同じ形がセントルイスでは失敗し、ソウルでは栄えた。', 1],
+      pre: ['A city plans high-rise towers. What will most decide whether they succeed?', ['The height of the towers', 'The color of the walls', 'Who lives there and how they are managed and maintained'], 'Who lives there and how they are run. The same shape failed in St. Louis and thrived in Seoul.', 2],
+      prej: ['都市が高層の塔を計画している。成功するかどうかをいちばん決めるのは？', ['塔の高さ', '壁の色', 'だれが住み、どう管理・維持されるか'], 'だれが住み、どう運営されるか。同じ形がセントルイスでは失敗し、ソウルでは栄えた。', 2],
       tr: 'Look at an apartment building near you. Who keeps it clean and safe, and who pays for that?', trj: '近くのアパートの建物を見る。だれがきれいで安全に保ち、そのお金をだれがはらっている？' });
 
   // ---- 10. 家賃 ----
@@ -191,8 +191,8 @@
     { b: 'Rents soar when jobs grow but homes are not built; Tokyo\'s national, permissive zoning lets it build a lot, so its rents rose far more slowly than London\'s or Seoul\'s.', bj: '仕事が増えて家が建たないと家賃ははね上がる。東京は国の、ゆるやかな用途地域でたくさん建てられるので、家賃はロンドンやソウルよりずっとゆっくり上がった。',
       s: ['Rents rise when supply lags demand.', 'Japan: national zoning limits nuisance, not apartments.', 'Greater Tokyo 2014: 140,000+ housing starts.'], sj: ['供給が需要におくれると家賃が上がる。', '日本：国の用途地域はアパートでなく迷惑を制限。', '東京圏2014年：14万戸以上の着工。'],
       k: ['zoning', 'supply and demand'], kj: ['用途地域', '需要と供給'],
-      pre: ['In 2014, which started building more homes: greater Tokyo or the whole state of California?', ['California', 'Greater Tokyo', 'About the same'], 'Greater Tokyo, with more than 140,000 housing starts. Building a lot keeps rents steadier.', 1],
-      prej: ['2014年、家をより多く建てはじめたのは、東京圏とカリフォルニア州全体のどちら？', ['カリフォルニア', '東京圏', 'ほぼ同じ'], '東京圏。14万戸をこえる着工。たくさん建てると家賃が安定しやすい。', 1],
+      pre: ['In 2014, which started building more homes: greater Tokyo or the whole state of California?', ['Greater Tokyo', 'California', 'About the same'], 'Greater Tokyo, with more than 140,000 housing starts. Building a lot keeps rents steadier.', 0],
+      prej: ['2014年、家をより多く建てはじめたのは、東京圏とカリフォルニア州全体のどちら？', ['東京圏', 'カリフォルニア', 'ほぼ同じ'], '東京圏。14万戸をこえる着工。たくさん建てると家賃が安定しやすい。', 0],
       tr: 'Look up how much rents in your city rose in five years, and compare with how much wages rose.', trj: '自分の町の家賃が5年でどれだけ上がったかを調べ、賃金の上がり方とくらべる。' });
 
   // ---- 11. ジェントリフィケーション ----
@@ -209,8 +209,8 @@
     { b: 'Gentrification (Ruth Glass, 1964) brings investment but can push out renters and the very shops that made a street popular, as in Seoul; evidence on displacement is mixed.', bj: 'ジェントリフィケーション（ルース・グラス1964年）は投資を呼ぶが、ソウルのように借り手や通りを人気にした店を追い出すこともある。追い出しの証拠は入りまじる。',
       s: ['Glass 1964: London, the word gentrification.', 'Seoul: Gyeongnidan-gil, Yeonnam-dong, Seongsu-dong; Seongdong ordinance 2015.', 'Mixed evidence; more homes, tenant protection, shop ownership.'], sj: ['グラス1964年：ロンドン、ジェントリフィケーションという言葉。', 'ソウル：経理団通り・延南洞・聖水洞、城東区の条例2015年。', '証拠は入りまじる。家を増やす・借り手を守る・店の持ち場。'],
       k: ['gentrification', 'displacement', 'ordinance'], kj: ['ジェントリフィケーション', '追い出し', '条例'],
-      pre: ['A small café makes a quiet street famous. Five years later, who is most at risk of leaving?', ['The new visitors', 'The café owner who rents the shop', 'The landlord'], 'Often the café owner who rents. Rising rents can push out the very shops that made the street popular.', 1],
-      prej: ['小さなカフェが静かな通りを有名にした。5年後、いちばん出ていくおそれがあるのは？', ['新しい客', '店を借りているカフェの店主', '大家'], 'しばしば、借りているカフェの店主。上がる家賃が、通りを人気にした当の店を追い出すことがある。', 1],
+      pre: ['A small café makes a quiet street famous. Five years later, who is most at risk of leaving?', ['The landlord', 'The café owner who rents the shop', 'The new visitors'], 'Often the café owner who rents. Rising rents can push out the very shops that made the street popular.', 1],
+      prej: ['小さなカフェが静かな通りを有名にした。5年後、いちばん出ていくおそれがあるのは？', ['大家', '店を借りているカフェの店主', '新しい客'], 'しばしば、借りているカフェの店主。上がる家賃が、通りを人気にした当の店を追い出すことがある。', 1],
       tr: 'Think of a shop you loved that closed. Find out why it closed: rent, customers or something else?', trj: '好きだったのに閉まった店をひとつ思い出す。なぜ閉まったかを調べる：家賃？ 客？ それとも別の理由？' });
 
   // ---- 12. スラム ----
@@ -227,8 +227,8 @@
     { b: 'Over a billion people live in slums, which are also economies and first steps; forced clearance far from jobs (as in Korea\'s 1971 incident) often fails, while upgrading in place works better.', bj: '10億をこえる人がスラムに住み、そこは経済でも最初の一歩でもある。仕事から遠くへの強制的な立ちのき（韓国1971年）はしばしば失敗し、その場でよくするほうがうまくいく。',
       s: ['UN-Habitat: over a billion in slums.', 'Dharavi: about a million people, a busy economy.', 'Korea: daldongne; 1971 Gwangju Grand Complex; upgrade in place.'], sj: ['ユーエヌ・ハビタット：10億人以上がスラムに。', 'ダラヴィ：約100万人、にぎやかな経済。', '韓国：タルトンネ、1971年広州大団地事件、その場でよくする。'],
       k: ['informal settlements', 'upgrading in place', 'Dharavi'], kj: ['非正規の居住地', 'その場でよくする', 'ダラヴィ'],
-      pre: ['A city wants to improve a crowded informal district. Which usually works better?', ['Move everyone to new towers far outside the city', 'Add water, sewers, paths and land rights where people live', 'Do nothing'], 'Upgrading in place usually works better, because it keeps people\'s jobs and networks.', 1],
-      prej: ['都市が、こみあった非正規の地区をよくしたい。たいていうまくいくのは？', ['全員を市の外の遠い新しい塔へ移す', '人が住む場所に水・下水・道・土地の権利を足す', '何もしない'], 'その場でよくするほうがたいていうまくいく。人の仕事とつながりを保つから。', 1],
+      pre: ['A city wants to improve a crowded informal district. Which usually works better?', ['Move everyone to new towers far outside the city', 'Do nothing', 'Add water, sewers, paths and land rights where people live'], 'Upgrading in place usually works better, because it keeps people\'s jobs and networks.', 2],
+      prej: ['都市が、こみあった非正規の地区をよくしたい。たいていうまくいくのは？', ['全員を市の外の遠い新しい塔へ移す', '何もしない', '人が住む場所に水・下水・道・土地の権利を足す'], 'その場でよくするほうがたいていうまくいく。人の仕事とつながりを保つから。', 2],
       tr: 'Find out where people in your city lived 60 years ago that is now a different kind of neighborhood. What happened to the residents?', trj: '自分の町で、60年前に人が住んでいて、いまはちがう種類の地区になった場所をさがす。住んでいた人はどうなった？' });
 
   // ---- 13. 縮む都市 ----
@@ -245,8 +245,8 @@
     { b: 'Detroit lost about two thirds of its people, and low birth rates threaten half of Japan\'s municipalities; shrinking cities can concentrate homes and services along transit, as Toyama does.', bj: 'デトロイトは人口の約3分の2を失い、低い出生率は日本の市区町村の半分をおびやかす。縮む都市は、富山のように、住まいとサービスを公共交通ぞいに集められる。',
       s: ['Detroit: 1.85 million (1950) → about 640,000 (2020).', 'Japan 2014: 896 municipalities at risk; Korea 2016: local extinction index.', 'Toyama 2006: light rail, compact city.'], sj: ['デトロイト：185万人（1950年）→約64万人（2020年）。', '日本2014年：896市区町村が危機、韓国2016年：地方消滅指数。', '富山2006年：ライトレール、コンパクトシティ。'],
       k: ['shrinking', 'compact city'], kj: ['縮む', 'コンパクトシティ'],
-      pre: ['A town loses half its people. What should it do with its services?', ['Spread them out more widely', 'Gather them near stations and centers', 'Close everything'], 'Gather them near transit and centers, like Toyama\'s compact city. Spreading thin makes every service costlier.', 1],
-      prej: ['町の人口が半分になった。サービスをどうすべき？', ['もっと広く散らす', '駅や中心の近くに集める', 'すべて閉じる'], '公共交通と中心の近くに集める。富山のコンパクトシティのように。うすく広げると、どのサービスも高くつく。', 1],
+      pre: ['A town loses half its people. What should it do with its services?', ['Close everything', 'Spread them out more widely', 'Gather them near stations and centers'], 'Gather them near transit and centers, like Toyama\'s compact city. Spreading thin makes every service costlier.', 2],
+      prej: ['町の人口が半分になった。サービスをどうすべき？', ['すべて閉じる', 'もっと広く散らす', '駅や中心の近くに集める'], '公共交通と中心の近くに集める。富山のコンパクトシティのように。うすく広げると、どのサービスも高くつく。', 2],
       tr: 'Look up how your hometown\'s population changed over 30 years. Is it growing or shrinking?', trj: 'ふるさとの人口が30年でどう変わったかを調べる。増えている？ へっている？' });
 
   // ---- 14. 人のための町 ----
@@ -263,8 +263,8 @@
     { b: 'Gehl counted people, not cars; the 15-minute city (Moreno 2016, Paris, Barcelona\'s superblocks) brings daily needs close, though rents and long commutes remain concerns.', bj: 'ゲールは車ではなく人を数えた。15分都市（モレノ2016年、パリ、バルセロナのスーパーブロック）は毎日要るものを近くにするが、家賃と長い通勤の心配は残る。',
       s: ['Gehl: count people who stay; Strøget 1962.', 'Moreno 2016: the 15-minute city; Paris 2020.', 'Barcelona superblocks; city = a place for people to meet.'], sj: ['ゲール：とどまる人を数える。ストロイエ1962年。', 'モレノ2016年：15分都市、パリ2020年。', 'バルセロナのスーパーブロック。都市＝人が出会う場所。'],
       k: ['15-minute city', 'superblocks', 'pedestrian street'], kj: ['15分都市', 'スーパーブロック', '歩行者の通り'],
-      pre: ['A shopping street is closed to cars. A few years later, the street is usually…', ['Empty', 'Busier with people', 'Turned back into a road at once'], 'Usually busier with people. When Copenhagen did it in 1962, skeptics were proved wrong.', 1],
-      prej: ['買い物通りが車の通行止めになった。数年後、その通りはたいてい…', ['空っぽ', '人でにぎわう', 'すぐ道路にもどされる'], 'たいてい人でにぎわう。1962年にコペンハーゲンがそうしたとき、うたがった人たちはまちがっていた。', 1],
+      pre: ['A shopping street is closed to cars. A few years later, the street is usually…', ['Turned back into a road at once', 'Empty', 'Busier with people'], 'Usually busier with people. When Copenhagen did it in 1962, skeptics were proved wrong.', 2],
+      prej: ['買い物通りが車の通行止めになった。数年後、その通りはたいてい…', ['すぐ道路にもどされる', '空っぽ', '人でにぎわう'], 'たいてい人でにぎわう。1962年にコペンハーゲンがそうしたとき、うたがった人たちはまちがっていた。', 2],
       tr: 'Draw a 15-minute walking circle around your home. List what you can reach: shop, clinic, park, school, work.', trj: '家のまわりに歩いて15分の円を描く。行けるものを書き出す：店・病院・公園・学校・職場。' });
 
   const goals = [

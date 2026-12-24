@@ -173,8 +173,8 @@
     { b: 'Crash test dummies, pulse oximeters and office temperatures were built around one default user, so others were less protected; design must ask whose body it assumes.', bj: '衝突実験人形も、パルスオキシメーターも、オフィスの温度も、1つの標準の利用者に合わせてつくられ、ほかの人はあまり守られなかった。設計は、だれの体を前提にしているかを問わなければならない。',
       s: ['Dummy = average man; belted women ~47% more serious injury (2011).', 'Pulse oximeters missed low oxygen ~3× more in Black patients (2020).', 'Ask who the default user is; test the full range.'], sj: ['人形＝平均的な男性。ベルトをした女性は約47％重いけがをしやすい（2011年）。', 'パルスオキシメーターは黒人の患者で低い酸素を約3倍見のがした（2020年）。', '標準の利用者はだれかを問い、全体の幅でテスト。'],
       k: ['default user', 'crash test dummy'], kj: ['標準の利用者', '衝突実験人形'],
-      pre: ['A company tests a new phone grip on its own engineers only. Is that enough?', ['Yes, engineers know best', 'No, test with people of different hands, ages and abilities', 'Testing is not needed'], 'No. Testing only on the makers turns them into the default user; the rest of the world is left out.', 1],
-      prej: ['会社が新しいスマホのグリップを自分の技術者だけでテストした。それで十分？', ['はい、技術者がいちばんよく知っている', 'いいえ、手の大きさ・年齢・体の力がちがう人でテストする', 'テストはいらない'], 'いいえ。つくる人だけでテストすると、その人たちが標準の利用者になり、ほかの世界がとり残される。', 1],
+      pre: ['A company tests a new phone grip on its own engineers only. Is that enough?', ['No, test with people of different hands, ages and abilities', 'Yes, engineers know best', 'Testing is not needed'], 'No. Testing only on the makers turns them into the default user; the rest of the world is left out.', 0],
+      prej: ['会社が新しいスマホのグリップを自分の技術者だけでテストした。それで十分？', ['いいえ、手の大きさ・年齢・体の力がちがう人でテストする', 'はい、技術者がいちばんよく知っている', 'テストはいらない'], 'いいえ。つくる人だけでテストすると、その人たちが標準の利用者になり、ほかの世界がとり残される。', 0],
       tr: 'Look at one object at home (a shelf, a tool, a seat). Who is it designed for, and who finds it hard to use?', trj: '家の物を1つ見る（棚・道具・いすなど）。だれに合わせて設計され、だれには使いにくい？' });
 
   // ---- 10. アシロマ ----

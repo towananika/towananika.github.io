@@ -101,8 +101,8 @@
     { b: 'News is a selection: gatekeepers pass about one story in ten, and news values favor the negative, sudden, near and famous.', bj: 'ニュースは選りぬき。門番は記事の約10本に1本を通し、ニュース価値は悪いこと・急なこと・近いこと・有名なことを好む。',
       s: ['White 1950: "Mr. Gates" used about 1 in 10 stories.', 'Galtung & Ruge 1965: news values.', 'Today: editors, rankings and sharers all keep the gate.'], sj: ['ホワイト1950年：「ゲーツさん」は約10本に1本。', 'ガルトゥングとルーゲ1965年：ニュース価値。', 'いま：編集者・順位づけ・シェアする人がみな門番。'],
       k: ['gatekeeper', 'news values'], kj: ['ゲートキーパー', 'ニュース価値'],
-      pre: ['Which is more likely to be today\'s top story?', ['One plane crash', 'Air travel getting safer every year', 'Both equally'], 'The plane crash. It is sudden and negative; steady improvement fits few news values.', 0],
-      prej: ['今日のトップニュースになりやすいのは？', ['1件の飛行機事故', '空の旅が毎年安全になっていること', 'どちらも同じ'], '飛行機事故。急で悪いことだから。着実な改善はニュース価値にほとんど合わない。', 0],
+      pre: ['Which is more likely to be today\'s top story?', ['Air travel getting safer every year', 'One plane crash', 'Both equally'], 'The plane crash. It is sudden and negative; steady improvement fits few news values.', 1],
+      prej: ['今日のトップニュースになりやすいのは？', ['空の旅が毎年安全になっていること', '1件の飛行機事故', 'どちらも同じ'], '飛行機事故。急で悪いことだから。着実な改善はニュース価値にほとんど合わない。', 1],
       tr: 'Look at today\'s top story. Name the news values it fits (negative, sudden, near, famous, personal).', trj: '今日のトップニュースを見る。合っているニュース価値に名前をつける（悪い・急・近い・有名・個人）。' });
 
   // ---- 6. 培養理論 ----
@@ -119,8 +119,8 @@
     { b: 'Cultivation: years of the same stories shape our picture of the world, so heavy viewers see a meaner world than real statistics show.', bj: '培養：何年も同じ物語にふれると世界の見え方が形づくられ、多視聴者は本当の統計より意地悪な世界を見る。',
       s: ['Gerbner: counted TV violence from the 1960s.', 'Mean world syndrome: heavy viewers overestimate danger.', 'Effects real but small; ask what your feed cultivates.'], sj: ['ガーブナー：1960年代からテレビの暴力を数えた。', 'ミーン・ワールド症候群：多視聴者は危険を大きく見つもる。', '効果は本物だが小さい。タイムラインが何を育てるか問う。'],
       k: ['cultivation', 'mean world syndrome'], kj: ['培養', 'ミーン・ワールド症候群'],
-      pre: ['In many countries crime fell for years. What did most people tell surveys?', ['That it was falling', 'That it was rising', 'That they did not know'], 'Most said it was rising. A steady diet of crime stories cultivates a meaner picture of the world.', 1],
-      prej: ['多くの国で犯罪は何年もへっていた。ほとんどの人は調査に何と答えた？', ['へっている', '増えている', 'わからない'], 'ほとんどの人は増えていると答えた。犯罪の話をずっと食べ続けると、より意地悪な世界の像が育つ。', 1],
+      pre: ['In many countries crime fell for years. What did most people tell surveys?', ['That it was rising', 'That it was falling', 'That they did not know'], 'Most said it was rising. A steady diet of crime stories cultivates a meaner picture of the world.', 0],
+      prej: ['多くの国で犯罪は何年もへっていた。ほとんどの人は調査に何と答えた？', ['増えている', 'へっている', 'わからない'], 'ほとんどの人は増えていると答えた。犯罪の話をずっと食べ続けると、より意地悪な世界の像が育つ。', 0],
       tr: 'Scroll your feed for two minutes. Count stories that make the world look dangerous versus safe.', trj: 'タイムラインを2分スクロールする。世界を危なく見せる話と、安全に見せる話の数を数える。' });
 
   // ---- 7. あなたが商品 ----
@@ -137,8 +137,8 @@
     { b: 'The 1833 penny paper sold readers\' attention to advertisers, and the 1835 Moon Hoax shows the pull toward whatever grabs attention; free apps use the same model.', bj: '1833年の1セント新聞は読者の注意を広告主に売った。1835年の月の大うそは、注意を引くものへの引っぱりを示す。無料アプリも同じ型。',
       s: ['The Sun 1833: one cent, paid by ads.', 'Great Moon Hoax 1835: invented moon creatures, soaring sales.', 'Simon 1971: information wealth, attention poverty.'], sj: ['ザ・サン1833年：1セント、広告で支える。', '月の大うそ1835年：でっち上げの月の生きもの、売り上げ急増。', 'サイモン1971年：情報の豊かさ、注意の貧しさ。'],
       k: ['attention economy', 'Great Moon Hoax'], kj: ['注意の経済', '月の大うそ'],
-      pre: ['A newspaper costs one cent, though printing it costs more. How does it survive?', ['Rich owners pay', 'Advertisers pay for readers\' attention', 'It does not survive'], 'Advertisers pay for readers\' attention. In 1833 The Sun invented the model free apps use today.', 1],
-      prej: ['新聞が1部1セント。印刷代のほうが高い。どうやって続く？', ['お金持ちの持ち主が払う', '広告主が読者の注意にお金を払う', '続かない'], '広告主が読者の注意にお金を払う。1833年のザ・サンは、いまの無料アプリが使う型を発明した。', 1],
+      pre: ['A newspaper costs one cent, though printing it costs more. How does it survive?', ['Rich owners pay', 'It does not survive', 'Advertisers pay for readers\' attention'], 'Advertisers pay for readers\' attention. In 1833 The Sun invented the model free apps use today.', 2],
+      prej: ['新聞が1部1セント。印刷代のほうが高い。どうやって続く？', ['お金持ちの持ち主が払う', '続かない', '広告主が読者の注意にお金を払う'], '広告主が読者の注意にお金を払う。1833年のザ・サンは、いまの無料アプリが使う型を発明した。', 2],
       tr: 'Pick one free app you use daily. Write who pays for it and what they get.', trj: '毎日使う無料アプリをひとつ選ぶ。だれがお金を払い、その人たちは何を得ているかを書く。' });
 
   // ---- 8. 写真は証拠か ----
@@ -173,8 +173,8 @@
     { b: 'False news spreads farther and faster than truth, about 70 percent more likely to be shared, because people love novelty; that wow is a reason to check.', bj: 'うそのニュースは真実より遠く速く広がり、約70％共有されやすい。人が新しさを好むから。その「わあ」が確かめる理由。',
       s: ['Vosoughi, Roy & Aral 2018: about 126,000 stories, 2006–2017.', 'False news: about 70% more retweets; truth 6× slower.', 'Bots spread both equally; people drive the difference.'], sj: ['ヴォスギ・ロイ・アラル2018年：約12万6000の話、2006〜2017年。', 'うそ：リツイート約70％多い、真実は6倍おそい。', 'ボットは両方を同じだけ広める。ちがいは人から。'],
       k: ['novel', 'bots'], kj: ['新しく', 'ボット'],
-      pre: ['On Twitter from 2006 to 2017, which spread faster?', ['True news', 'False news', 'They spread equally'], 'False news, by far. It was about 70 percent more likely to be retweeted, mostly because people found it new and surprising.', 1],
-      prej: ['2006〜2017年のツイッターで、速く広がったのは？', ['本当のニュース', 'うそのニュース', '同じだけ'], 'うそのニュースが圧倒的に。リツイートされやすさは約70％高く、おもに人が新しくおどろくと感じたから。', 1],
+      pre: ['On Twitter from 2006 to 2017, which spread faster?', ['False news', 'True news', 'They spread equally'], 'False news, by far. It was about 70 percent more likely to be retweeted, mostly because people found it new and surprising.', 0],
+      prej: ['2006〜2017年のツイッターで、速く広がったのは？', ['うそのニュース', '本当のニュース', '同じだけ'], 'うそのニュースが圧倒的に。リツイートされやすさは約70％高く、おもに人が新しくおどろくと感じたから。', 0],
       tr: 'Next time you feel "I must share this", wait one minute and search for the claim first.', trj: '次に「これは広めなきゃ」と感じたら、1分待って、まずその話を検索する。' });
 
   // ---- 10. 泡の中？ ----
@@ -191,8 +191,8 @@
     { b: 'Filter bubbles are real but weaker than feared: our own clicks narrow our news more than the ranking does, so choose a few good opposing sources on purpose.', bj: 'フィルターバブルは本物だが、おそれられたほど強くない。順位づけより自分のクリックがニュースをせばめる。だから意見のちがうよい情報源をわざと選ぶ。',
       s: ['Pariser 2011: filter bubble; echo chamber.', 'Facebook 2015: own choices narrowed more than ranking.', '2023 feed experiments: little change in attitudes.'], sj: ['パリサー2011年：フィルターバブル、エコーチェンバー。', 'フェイスブック2015年：順位づけより本人の選択がせばめた。', '2023年のフィード実験：態度はほとんど変わらず。'],
       k: ['filter bubble', 'echo chamber'], kj: ['フィルターバブル', 'エコーチェンバー'],
-      pre: ['What narrows the political news people see on Facebook more?', ['The ranking algorithm', 'People\'s own choices of what to click', 'Neither'], 'People\'s own choices, in a 2015 study of about ten million users. The ranking also narrowed it, but less.', 1],
-      prej: ['フェイスブックで人が見る政治のニュースを、よりせばめるのは？', ['順位づけのアルゴリズム', '何をクリックするかという本人の選択', 'どちらでもない'], '本人の選択。約1000万人の2015年の研究で。順位づけもせばめたが、それより小さかった。', 1],
+      pre: ['What narrows the political news people see on Facebook more?', ['People\'s own choices of what to click', 'The ranking algorithm', 'Neither'], 'People\'s own choices, in a 2015 study of about ten million users. The ranking also narrowed it, but less.', 0],
+      prej: ['フェイスブックで人が見る政治のニュースを、よりせばめるのは？', ['何をクリックするかという本人の選択', '順位づけのアルゴリズム', 'どちらでもない'], '本人の選択。約1000万人の2015年の研究で。順位づけもせばめたが、それより小さかった。', 0],
       tr: 'Follow one careful source that often disagrees with you. Read one of its pieces this week.', trj: '自分とよく意見のちがう、ていねいな情報源をひとつフォローする。今週その記事をひとつ読む。' });
 
   // ---- 11. 名前のない声 ----
@@ -263,8 +263,8 @@
     { b: 'People actively use media for their needs; screen time\'s link to teen well-being is tiny, about the size of eating potatoes, so ask what you use media for and design your own diet.', bj: '人は必要のためにメディアを能動的に使う。画面の時間と10代の幸せの結びつきはジャガイモを食べるのと同じくらい小さい。何のために使うかを問い、自分の食事をデザインする。',
       s: ['Katz, Blumler & Gurevitch: uses and gratifications.', 'Orben & Przybylski 2019: at most about 0.4%, like potatoes.', 'Bullying and sleep matter far more; ask what it is for.'], sj: ['カッツ・ブラムラー・グレヴィッチ：利用と満足。', 'オーベンとプシビルスキ2019年：せいぜい約0.4％、ジャガイモ並み。', 'いじめと睡眠のほうがずっと大事。何のためかを問う。'],
       k: ['uses and gratifications', 'well-being'], kj: ['利用と満足', '幸せ'],
-      pre: ['In a 2019 study of over 350,000 teens, which was linked to well-being about as weakly as technology use?', ['Being bullied', 'Eating potatoes', 'Sleep'], 'Eating potatoes. Bullying and sleep mattered far more than screen time.', 1],
-      prej: ['35万人をこえる10代の2019年の研究で、技術を使うことと同じくらい弱く幸せと結びついていたのは？', ['いじめられること', 'ジャガイモを食べること', '睡眠'], 'ジャガイモを食べること。いじめと睡眠は、画面の時間よりずっと大きく関係していた。', 1],
+      pre: ['In a 2019 study of over 350,000 teens, which was linked to well-being about as weakly as technology use?', ['Being bullied', 'Sleep', 'Eating potatoes'], 'Eating potatoes. Bullying and sleep mattered far more than screen time.', 2],
+      prej: ['35万人をこえる10代の2019年の研究で、技術を使うことと同じくらい弱く幸せと結びついていたのは？', ['いじめられること', '睡眠', 'ジャガイモを食べること'], 'ジャガイモを食べること。いじめと睡眠は、画面の時間よりずっと大きく関係していた。', 2],
       tr: 'List your three most-used apps. For each, write what need it meets and whether it is working.', trj: 'いちばん使うアプリを3つ書く。それぞれ、どんな必要を満たしていて、うまくいっているかを書く。' });
 
   const goals = [

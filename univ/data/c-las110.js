@@ -45,8 +45,8 @@
     { b: 'When size grows, area grows as the square and weight as the cube, so the same shape cannot work at every scale.', bj: '大きさがふえると、面積は2乗、重さは3乗でふえる。だから同じ形が、どの大きさでも働くわけではない。',
       s: ['Square-cube law: double size = 4× area, 8× weight.', 'Giants’ bones would snap; elephants need thick legs.', 'Mice survive falls; babies lose heat faster.'], sj: ['二乗三乗の法則：2倍の大きさ＝面積4倍・重さ8倍。', '巨人の骨は折れる。ゾウには太い脚がいる。', 'ネズミは落ちても平気、赤ちゃんは早く冷える。'],
       k: ['square-cube law', 'cross-section', 'volume'], kj: ['二乗三乗の法則', '切り口', '体積'],
-      pre: ['A cat and a horse fall the same distance. Which is more likely to be badly hurt?', ['The cat', 'The horse', 'The same'], 'The horse. Weight grows faster than surface area, so large animals hit the ground much harder for their size.', 1],
-      prej: ['ネコとウマが同じ高さから落ちた。ひどくけがをしやすいのは？', ['ネコ', 'ウマ', '同じ'], 'ウマ。重さは表面の面積より速くふえるので、大きな動物ほど、体のわりに強く地面にぶつかる。', 1],
+      pre: ['A cat and a horse fall the same distance. Which is more likely to be badly hurt?', ['The horse', 'The cat', 'The same'], 'The horse. Weight grows faster than surface area, so large animals hit the ground much harder for their size.', 0],
+      prej: ['ネコとウマが同じ高さから落ちた。ひどくけがをしやすいのは？', ['ウマ', 'ネコ', '同じ'], 'ウマ。重さは表面の面積より速くふえるので、大きな動物ほど、体のわりに強く地面にぶつかる。', 0],
       tr: 'Find one thing that changes when it is made bigger or smaller (a cake in the oven, a phone screen). Which grows faster, area or volume?', trj: '大きくしたり小さくしたりすると変わるもの（オーブンのケーキ、スマホの画面）をひとつ見つける。面積と体積、どちらが速くふえる？' });
 
   L('lsb3', '➕', '1から100まで、一瞬で足す', 'Adding 1 to 100 in a moment',
@@ -62,8 +62,8 @@
     { b: 'Mathematicians look for a structure that removes the work, like pairing numbers so that 1 to 100 becomes 50 × 101.', bj: '数学者は、作業を消す構造をさがす。数を組にすれば、1から100は50×101になる。',
       s: ['Pairs: 1 + 100, 2 + 99… each 101; 50 pairs.', 'Rule: n × (n + 1) ÷ 2; handshakes: n × (n − 1) ÷ 2.', 'Stop and look for a pattern first.'], sj: ['組：1＋100、2＋99…どれも101で50組。', '決まり：n×(n＋1)÷2、あく手：n×(n−1)÷2。', 'まず止まってパターンをさがす。'],
       k: ['pattern', 'triangle numbers', 'pairs'], kj: ['パターン', '三角数', '組'],
-      pre: ['Add 1 + 2 + 3 + … + 100 in your head. How would you start?', ['Add from the beginning', 'Pair the ends', 'Give up'], 'Pairing the ends turns it into 50 pairs of 101, which is 5,050.', 1],
-      prej: ['1＋2＋3＋…＋100 を頭の中で足す。どう始める？', ['はじめから足す', 'はしどうしを組にする', 'あきらめる'], 'はしどうしを組にすると101の組が50になり、5,050。', 1],
+      pre: ['Add 1 + 2 + 3 + … + 100 in your head. How would you start?', ['Pair the ends', 'Give up', 'Add from the beginning'], 'Pairing the ends turns it into 50 pairs of 101, which is 5,050.', 0],
+      prej: ['1＋2＋3＋…＋100 を頭の中で足す。どう始める？', ['はしどうしを組にする', 'あきらめる', 'はじめから足す'], 'はしどうしを組にすると101の組が50になり、5,050。', 0],
       tr: 'In your class or team, how many pairs of people are there? Use the handshake rule.', trj: '自分のクラスやチームに、2人の組は何組ある？ あく手の決まりで計算してみる。' });
 
   // ---- 2. 倍々の伸びと対数 ----
@@ -201,8 +201,8 @@
     { b: 'Euclid proved by contradiction that primes never end, and the difficulty of splitting big numbers into primes later became the basis of online security.', bj: 'ユークリッドは背理法で素数が終わらないことを証明した。大きな数を素数に分けるむずかしさは、のちにネットの安全の土台になった。',
       s: ['Primes: divisible only by 1 and themselves.', 'Euclid: multiply all, add 1, contradiction.', 'RSA 1977: easy to multiply, hard to undo.'], sj: ['素数：1と自分でしか割り切れない。', 'ユークリッド：全部かけて1足すと矛盾。', 'RSA 1977年：かけるのはやさしく、もどすのはむずかしい。'],
       k: ['prime number', 'proof by contradiction', 'RSA'], kj: ['素数', '背理法', 'RSA'],
-      pre: ['Primes get rarer as numbers grow. Do they eventually stop?', ['Yes, at some huge number', 'No, never', 'Nobody knows'], 'No, never. Euclid proved it about 2,300 years ago with a short argument.', 1],
-      prej: ['数が大きくなると素数はまれになる。いつか終わる？', ['ある巨大な数で終わる', '終わらない', 'だれにも分からない'], '終わらない。約2,300年前、ユークリッドが短い議論で証明した。', 1],
+      pre: ['Primes get rarer as numbers grow. Do they eventually stop?', ['No, never', 'Yes, at some huge number', 'Nobody knows'], 'No, never. Euclid proved it about 2,300 years ago with a short argument.', 0],
+      prej: ['数が大きくなると素数はまれになる。いつか終わる？', ['終わらない', 'ある巨大な数で終わる', 'だれにも分からない'], '終わらない。約2,300年前、ユークリッドが短い議論で証明した。', 0],
       tr: 'Use proof by contradiction on an everyday claim: "There is a largest number." Assume it is true. What goes wrong?', trj: '身近な主張「いちばん大きな数がある」に背理法を使ってみる。正しいと仮定すると、何がおかしくなる？' });
 
   L('lsb12', '🌉', 'ケーニヒスベルクの7つの橋', 'The seven bridges of Königsberg',
@@ -218,8 +218,8 @@
     { b: 'Euler solved the bridge puzzle by turning land into points and bridges into lines, and that graph idea now runs route planners and networks.', bj: 'オイラーは陸を点に、橋を線にして橋のパズルを解いた。そのグラフの考えは、今は乗りかえ案内やネットワークを動かしている。',
       s: ['1736: no walk crosses all seven bridges once.', 'Middle stops need an even number of bridges.', 'Keep the structure, drop the details.'], sj: ['1736年：7つの橋を1回ずつわたる散歩はない。', 'とちゅうの陸には偶数の橋がいる。', '構造を残し、細かいところを捨てる。'],
       k: ['graph', 'even number', 'structure'], kj: ['グラフ', '偶数', '構造'],
-      pre: ['Seven bridges link four land areas, each with an odd number of bridges. Can you cross each bridge exactly once?', ['Yes, with the right route', 'No, impossible', 'Only by boat'], 'No. A walk can have at most two land areas with an odd number of bridges: the start and the end.', 1],
-      prej: ['7つの橋が4つの陸をつなぎ、どの陸にも奇数の橋がある。どの橋もちょうど1回ずつわたれる？', ['道順しだいでわたれる', '不可能', '舟を使えばわたれる'], '不可能。奇数の橋でよい陸は多くて2つ、出発点と終点だけ。', 1],
+      pre: ['Seven bridges link four land areas, each with an odd number of bridges. Can you cross each bridge exactly once?', ['Only by boat', 'No, impossible', 'Yes, with the right route'], 'No. A walk can have at most two land areas with an odd number of bridges: the start and the end.', 1],
+      prej: ['7つの橋が4つの陸をつなぎ、どの陸にも奇数の橋がある。どの橋もちょうど1回ずつわたれる？', ['舟を使えばわたれる', '不可能', '道順しだいでわたれる'], '不可能。奇数の橋でよい陸は多くて2つ、出発点と終点だけ。', 1],
       tr: 'Draw your daily route (home, station, school or work, shop) as a graph of points and lines. What details did you drop?', trj: '毎日の道（家・駅・学校や職場・店）を、点と線のグラフにかいてみる。どんな細かいところを捨てた？' });
 
   L('lsb13', '🏨', '満室のホテルに、もう1人', 'One more guest at a full hotel',
@@ -235,8 +235,8 @@
     { b: 'Infinity breaks ordinary rules, so a full infinite hotel can still take new guests, and Cantor showed that some infinities are bigger than others.', bj: '無限はふつうの決まりをこわす。だから満室の無限ホテルにも新しい客が泊まれ、カントールは、もっと大きな無限があることを示した。',
       s: ['One guest: move n → n + 1.', 'Infinitely many guests: move n → 2n.', 'Cantor 1891: the number line is a bigger infinity.'], sj: ['客1人：n→n＋1へ移る。', '無限の客：n→2nへ移る。', 'カントール1891年：数直線はもっと大きな無限。'],
       k: ['infinity', 'diagonal argument', 'Hilbert'], kj: ['無限', '対角線論法', 'ヒルベルト'],
-      pre: ['A hotel with infinitely many rooms is completely full. A new guest arrives. Can the manager give them a room?', ['No, it is full', 'Yes, by moving everyone one room up', 'Only if someone leaves'], 'Yes. Everyone moves from room n to n + 1, and room 1 becomes free.', 1],
-      prej: ['部屋が無限にあるホテルが満室。新しい客が来た。支配人は部屋を用意できる？', ['できない。満室', 'できる。全員に1つ上の部屋へ移ってもらう', 'だれかが出ていけば'], 'できる。全員がn号室からn＋1号室へ移れば、1号室が空く。', 1],
+      pre: ['A hotel with infinitely many rooms is completely full. A new guest arrives. Can the manager give them a room?', ['Yes, by moving everyone one room up', 'No, it is full', 'Only if someone leaves'], 'Yes. Everyone moves from room n to n + 1, and room 1 becomes free.', 0],
+      prej: ['部屋が無限にあるホテルが満室。新しい客が来た。支配人は部屋を用意できる？', ['できる。全員に1つ上の部屋へ移ってもらう', 'できない。満室', 'だれかが出ていけば'], 'できる。全員がn号室からn＋1号室へ移れば、1号室が空く。', 0],
       tr: 'Are there more even numbers than whole numbers? Try pairing them (1 with 2, 2 with 4…). What do you conclude?', trj: '偶数は、自然数より少ない？ 組にしてみる（1と2、2と4…）。どんな結論になる？' });
 
   L('lsb14', '🛰️', '数学はなぜ世界に効くのか', 'Why does mathematics work so well?',
