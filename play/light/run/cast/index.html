@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0d1026">
 <title>6人と、6つの影 | 光の駅伝 | あそび場</title>
 <!-- 2026-12-23 ひびき「キャラを魅力的にいろいろつくってみ」「ビジュアルだけだと量産型になるから、ユニークになったほうがいいよね」。
-     絵は ../chara/vrm.js の cast()（だれがどんな見た目か：../chara/who-src.js）。体のモデルは ../chara/sample.vrm を6人で使い回す。 -->
+     絵は ../chara/vrm.js の cast()（だれがどんな見た目か：../chara/who-src.js）。体のモデルは ../chara/body.vrm を6人で使い回す。 -->
 <style>
 :root{--bg:#0d1026;--ink:#f6f4ff;--sub:#b4badb;--tile:#1c2247;--c:#f4512f;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -96,7 +96,7 @@ $('vw').addEventListener('click', (e) => { const b = e.target.closest('button');
 let dr = null; cv.addEventListener('pointerdown', (e) => { dr = [e.clientX, e.pointerId]; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', (e) => { if (dr && dr[1] === e.pointerId) { const d = (e.clientX - dr[0]) * 0.011; dr[0] = e.clientX; if (view === 'mark') spin -= d; else ang -= d; } }); for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, () => { dr = null; });
 new ResizeObserver(fit).observe($('st')); new IntersectionObserver((e) => { onScreen = e[0].isIntersecting; }).observe($('st'));
 try {
-  const m = await import('../chara/vrm.js'); K = await m.cast('../chara/sample.vrm', (k) => { $('ld').textContent = `3Dの体を読みこみ中 ${Math.round(k * 100)}%`; }); fit(); await pick('rina'); frame(0); $('ld').hidden = true; $('ld').style.display = 'none'; requestAnimationFrame(loop);
+  const m = await import('../chara/vrm.js'); K = await m.cast('../chara/body.vrm', (k) => { $('ld').textContent = `3Dの体を読みこみ中 ${Math.round(k * 100)}%`; }); fit(); await pick('rina'); frame(0); $('ld').hidden = true; $('ld').style.display = 'none'; requestAnimationFrame(loop);
   for (const i of IDS) { const c = await K.get(i), b = document.createElement('button'), k = document.createElement('canvas'); b.dataset.i = i; b.setAttribute('aria-pressed', i === id); k.width = k.height = 160; b.append(k, c.w.name); $('wh').append(b); b.onclick = () => pick(i); const was = t; paint(k.getContext('2d'), 80, 80, c, { x: 0, y: 1.455 * c.w.h, up: 0, d: 2.4, fov: 9.6, a: 0.28 }, false, 0.4, 0, 2, false);
     const L = document.createElement('button'), q = document.createElement('canvas'), n = document.createElement('span'); q.width = 420; q.height = 700; n.textContent = c.w.name; L.append(q, n); L.setAttribute('aria-label', c.w.name + 'を大きく見る'); L.onclick = () => { pick(i); $('st').scrollIntoView({ behavior: CALM ? 'auto' : 'smooth', block: 'center' }); }; $('ln').append(L); paint(q.getContext('2d'), 210, 350, c, { x: 0.17, y: 0.93, up: 0.1, d: 6, fov: 21.2, a: 0.2 }, false, 0.4, 0, 2, true); await new Promise((r) => setTimeout(r, 30)); }
   window.__cast = { hold(v) { held = v; }, frame, pick, set(v, a) { view = v; if (a != null) ang = a; cam = null; }, get dpr() { return dpr; }, K, done: 1 };
