@@ -58,7 +58,7 @@
         const top = o.order[0]; for (let i = 0; i < lamps.length; i++) { const z = -39 + i * 13, l = lamps[i]; if (l.team < 0 && o.t > 0.3 && lead > z && z > -5) l.team = top.team; if (l.team >= 0) l.k = Math.min(1, l.k + dt * 2.4); if (winT) { l.team = winTeam(); } }
         if (o.n && !winT) { winT = t; } if (merge || V.merge) { merge = Math.min(1, merge + dt / 2.6); const T = M.filter((m) => m.a.team === winTeam()), c = [0, 0, 0]; T.forEach((m) => m.p.forEach((v, i) => { c[i] += v / 4; })); st.gather && st.gather(T.map((m) => m.i), [c[0], c[1] + 2.75, c[2]], ss(merge)); }
         camera(dt); return V; },
-      draw(dt) { const d = clamp(0.04 + 0.62 * ss((fs / L - 0.3) / 0.75), 0, 1); const kd = R.course.kindAt(clamp(fs, 0, L - 1)); V.pet = mix(V.pet || 0, kd === 'hill' || fs > L - 20 ? 0.8 : kd === 'river' ? 0.4 : 0.08, Math.min(1, dt)); const hd = R.course.head(fs), hw = R.course.headwind(fs), sw = R.course.sidewind(fs); st.frame({ day: V.day, wind: [0.6 - Math.sin(hd) * hw + Math.cos(hd) * sw, 0.3 - Math.cos(hd) * hw - Math.sin(hd) * sw], me: fs, mid: V.mid, tail: V.tail, t, dawn: d, sky: SKY[0].map((c, i) => c.map((v, j) => mix(v, SKY[1][i][j], d))), lamps, sig: V.sig || 0, white: V.white || 0, petal: V.pet, first: o.n ? o.order[0].k : -1, dt }); } };
+      draw(dt) { const d = clamp(0.04 + 0.62 * ss((fs / L - 0.3) / 0.75), 0, 1); const kd = R.course.kindAt(clamp(fs, 0, L - 1)); V.pet = mix(V.pet || 0, kd === 'hill' || fs > L - 20 ? 0.8 : kd === 'river' ? 0.4 : 0.08, Math.min(1, dt)); const hd = R.course.head(fs), hw = R.course.headwind(fs), sw = R.course.sidewind(fs); st.frame({ day: V.day, cut: shot, wind: [0.6 - Math.sin(hd) * hw + Math.cos(hd) * sw, 0.3 - Math.cos(hd) * hw - Math.sin(hd) * sw], me: fs, mid: V.mid, tail: V.tail, t, dawn: d, sky: SKY[0].map((c, i) => c.map((v, j) => mix(v, SKY[1][i][j], d))), lamps, sig: V.sig || 0, white: V.white || 0, petal: V.pet, first: o.n ? o.order[0].k : -1, dt }); } };
     // 走り終わって立つ形：前かがみで大きく息をして、少しずつ体を起こす。勝ったチームは、上を見る
     // ひざに手をつく：力を使いきった子ほど長く。勝ったチームは短い
     const knees = (m) => m.a.pain < 0.2 ? 0 : ss(m.rest / 0.9) * (1 - ss((m.rest - (m.a.team === winTeam() ? 1.5 : 3 + 5 * m.a.pain * (1.2 - m.a.s.st / 100))) / 1.3));
@@ -76,7 +76,7 @@
       // ななめ前・ななめ後ろ：道のはしを、いっしょに進む。コーンとふちの灯が手前を通りすぎる
       quarter: (k, a, f, m, g) => ({ C: [f + 3.6, g * (R.course.half(f + 3.6) + 0.95), 1.12], T: [f - 0.1, m.a.lat * 0.85, 0.92], fh: st.cam.aspect < 0.8 ? 30 : 42 }),
       // 真横：道の向こうから長いレンズで。うしろの家が大きいまま流れるので、いちばん速く見える
-      side: (k, a, f, m, g) => ({ C: [f + 0.7, g * O(f), 1.12], T: [f + 0.12, m.a.lat * 0.85, 0.9], fh: zoom(st.cam.aspect < 0.8 ? 27 : 44, O(f) - g * m.a.lat) }),
+      side: (k, a, f, m, g) => ({ C: [f + 0.7, g * O(f), 1.12], T: [f + 0.12, m.a.lat * 0.85, V.day ? 1.16 : 0.9], fh: zoom((st.cam.aspect < 0.8 ? 27 : 44) * (V.day ? 1.06 : 1), O(f) - g * m.a.lat) }),
       chase: (k, a, f, m, g) => ({ C: [f - 3.3, g * (R.course.half(f - 3.3) + 0.7), 1.2], T: [f + 1.7, m.a.lat * 0.8, 0.9], fh: 42 }),
       wide: (k, a, f, m, g) => ({ C: [f - 11, g * 3.2, 6.8], T: [f + 6, 0, 0.8], fh: 48 }),
       water: (k, a, f, m, g) => ({ C: [f + 7 - a * 0.8, g * 13.5, 2.7], T: [f + 0.5, 0, 1.7], fh: 50 }),
