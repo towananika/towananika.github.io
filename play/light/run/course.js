@@ -22,7 +22,8 @@
     let x = 0, y = 0, z = 0, h = 0; const at0 = Math.round(-S0 / DS); for (let i = at0; i < n; i++) { const s = S0 + i * DS; X[i] = x; Y[i] = y; Z[i] = z; H[i] = h; K[i] = curv(s); h += (curv(s) + curv(s + DS)) / 2 * DS; x += Math.sin(h - curv(s) * DS / 2) * DS; z += Math.cos(h - curv(s) * DS / 2) * DS; y += slope(s + DS / 2) * DS; } for (let i = 0; i < at0; i++) Z[i] = S0 + i * DS;
     for (let i = 0; i < n; i++) { const s = S0 + i * DS, w = (q) => q < 0 || q >= L ? 4.2 : KIND[p.parts[iOf(q)]].w; let a = 0, c = 0; for (let q = -9; q <= 9; q += 3) { a += w(s + q); c++; } W[i] = a / c; } // はばは、なめらかに変わる
     const O = { X, Y, Z, H, K, W }, get = (A, s) => { const f = clamp((s - S0) / DS, 0, n - 1.001), i = Math.floor(f); return A[i] + (A[i + 1] - A[i]) * (f - i); };
-    return Object.assign(p, { seed, L, PART, S0, S1, dirs, iOf, kindAt: (s) => p.parts[iOf(s)], half: (s) => get(W, s), curv: (s) => get(K, s), slope, head: (s) => get(H, s), y: (s) => get(Y, s),
+    const wet = p.parts.indexOf('river'), base = wet < 0 ? (seed % 2 ? 1 : -1) : -dirs[wet]; // カメラを置く側。川ぞいは水の側（うしろに家が流れる）、ほかは同じ側のまま＝走る向きが画面で入れかわらない
+    return Object.assign(p, { camSide: (s) => p.parts[iOf(s)] === 'river' ? -dirs[iOf(s)] : base, N, headwind: () => 0, sidewind: () => 0, seed, L, PART, S0, S1, dirs, iOf, kindAt: (s) => p.parts[iOf(s)], half: (s) => get(W, s), curv: (s) => get(K, s), slope, head: (s) => get(H, s), y: (s) => get(Y, s),
       // 道の上の場所（s＝進んだ長さ、x＝右へ、h＝高さ）→ 世界の場所
       at: (s, x, h, out) => { const a = get(H, s); out = out || [0, 0, 0]; out[0] = get(X, s) + Math.cos(a) * (x || 0); out[1] = get(Y, s) + (h || 0); out[2] = get(Z, s) - Math.sin(a) * (x || 0); return out; } });
   }

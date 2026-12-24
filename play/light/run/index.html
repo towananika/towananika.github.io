@@ -65,7 +65,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
 <body>
 <canvas id="cv" aria-label="夜の町を走る12人"></canvas>
 <div id="fade"></div>
-<div class="hud" id="hud" hidden><div class="bar" id="bar"><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i><i style="left:100%"></i></div><div class="rk" id="rk"></div></div>
+<div class="hud" id="hud" hidden><div class="bar" id="bar"></div><div class="rk" id="rk"></div></div>
 <button id="quit" hidden>やめる</button>
 <section class="over" id="sTop"><div class="top"><span><a href="../">← ひかりのこ</a>　<a href="cast/">6人と影</a></span><button class="snd"></button></div><div class="in">
   <h1>光の駅伝</h1>
@@ -86,7 +86,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
 <script>
 (function () {
   'use strict';
-  const C = window.LightCourse, K = window.LightPack, $ = (i) => document.getElementById(i), KEY = 'play-light-run-v1', clamp = (x, a, b) => Math.max(a, Math.min(b, x)), L = C.L, DT = 1 / 60;
+  const C = window.LightCourse, K = window.LightPack, $ = (i) => document.getElementById(i), KEY = 'play-light-run-v1', clamp = (x, a, b) => Math.max(a, Math.min(b, x)), DT = 1 / 60;
   const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, NAME = { coco: 'ココ', sora: 'ソラ', yuna: 'ユナ', rina: 'リナ', haru: 'ハル', mio: 'ミオ', toki: '7番の子', mata: '8番の子', tou: '9番の子', mori: '10番の子', biri: '11番の子', kagami: '12番の子' }, TEAM = ['あなたのチーム', '青いチーム', '緑のチーム'];
   let S = { v: 1, runs: [], near: 0, body: 0, sound: true, st4: null, plan: null, q: 0 }; try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = Object.assign(S, x); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, BASE = [{ sp: 58, st: 60, gu: 62, wi: 66, he: 74 }, { sp: 62, st: 66, gu: 54, wi: 60, he: 58 }, { sp: 64, st: 56, gu: 58, wi: 74, he: 52 }, { sp: 68, st: 58, gu: 70, wi: 48, he: 66 }], good = (a) => Array.isArray(a) && a.length === 4 && a.every((s) => s && Object.keys(K.STAT).every((k) => s[k] >= 1 && s[k] <= 100));
@@ -104,7 +104,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
 
   // ---- 出場前：今夜の道と、4人の作戦
   const ICON = { town: '<path d="M3 18V8h7v10M10 18V3h9v15M19 18v-7h8v7M13 7h3M13 11h3M6 12h1"/>', river: '<path d="M2 7c4-4 7 4 12 0s8 4 14 0M2 14c4-4 7 4 12 0s8 4 14 0"/>', bridge: '<path d="M2 14h26M4 14C9 1 21 1 26 14M10 6v8M15 4v10M20 6v8"/>', hill: '<path d="M2 18C12 18 16 5 28 4M22 3l6 1-3 5"/>', curve: '<path d="M4 18c0-9 4-13 19-13M18 1l6 4-6 5"/>', no: '<path d="M11 7a4 4 0 1 1 5 4c-1 .4-1 1-1 2M15 17v.1"/>' };
-  let race = null, seed = 0; const run4 = () => S.st4.map((s, i) => ({ s, plan: S.plan[i] })), seen = () => race.course.seen.map((i) => race.course.parts[i]);
+  let race = null, seed = 0, L = 420; const run4 = () => S.st4.map((s, i) => ({ s, plan: S.plan[i] })), seen = () => race.course.seen.map((i) => race.course.parts[i]);
   function draw() {
     $('road').innerHTML = race.course.parts.map((k, i) => { const on = race.course.seen.includes(i); return `<li class="${on ? 'on' : ''}"><svg viewBox="0 0 30 20" aria-hidden="true">${ICON[on ? k : 'no']}</svg>${on ? C.KIND[k].n : 'まだ暗い'}</li>`; }).join('');
     $('girls').innerHTML = K.WHO.slice(0, 4).map((w, i) => { const s = S.st4[i]; return `<div class="g"><p class="gh"><b>${NAME[w[0]]}</b><span>◎${C.KIND[w[3]].n}</span><span style="margin:0">△${C.KIND[w[4]].n}</span></p><div class="s5">${Object.keys(K.STAT).map((k) => `<div style="--w:${s[k]}%"><span>${K.STAT[k]}<i>${s[k]}</i></span></div>`).join('')}</div><div class="pl" role="group" aria-label="${NAME[w[0]]}の作戦">${K.PK.map((p) => `<button data-i="${i}" data-p="${p}" aria-pressed="${S.plan[i] === p}">${K.PLAN[p]}<small>${p === w[1] ? '◎ 得意' : p === w[2] ? '△ 苦手' : 'ふつう'}</small></button>`).join('')}</div></div>`; }).join('');
@@ -115,7 +115,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
 
   // ---- 走らせる
   let st = null, V = null, mode = 'load', raf = 0, last = 0, acc = 0, clock = 0, goAt = 0, sigN = 0, partN = -1, endT = 0, rkT = 0, slow = 1; const dots = [];
-  const newRace = () => { seed = Date.now() % 99991 + 7; race = { seed, course: C.make(seed), foe: K.rivals(seed * 13 + 5) }; };
+  const newRace = () => { seed = Date.now() % 99991 + 7; race = { seed, course: C.make(seed), foe: K.rivals(seed * 13 + 5) }; L = race.course.L; $('bar').querySelectorAll('i').forEach((x) => x.remove()); for (let i = 1; i <= race.course.N; i++) { const x = document.createElement('i'); x.style.left = i / race.course.N * 100 + '%'; $('bar').prepend(x); } };
   function setPack() { race.run = run4().concat(race.foe); race.o = K.create(seed + 9, race.run, race.course); }
   const LV = [{ d: 2, bloom: 1, refl: 1, aa: 4 }, { d: 1.6, bloom: 1, refl: 1, aa: 2 }, { d: 1.35, bloom: 1, refl: 0, aa: 2 }, { d: 1.1, bloom: 0, refl: 0, aa: 0 }, { d: 0.8, bloom: 0, refl: 0, aa: 0 }]; let lv = clamp(S.q | 0, 0, 4), ema = 0, seenF = 0; // 重い端末では、1段ずつ軽くする
   function fit() { if (!st) return; const q = LV[lv]; st.size(innerWidth, innerHeight, Math.min(q.d, devicePixelRatio || 1, Math.sqrt(3.2e6 / (innerWidth * innerHeight))), { bloom: !!q.bloom, refl: !!q.refl, aa: q.aa }); }
@@ -136,7 +136,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
   const breath = (m, inn) => { if (!ac || !S.sound || !bed || !m.go) return; const d = Math.hypot(m.at[0] - st.cam.position.x, m.at[2] - st.cam.position.z); if (d > 5.5 || m.hard < 0.25) return; const k = Math.pow(1 - d / 5.5, 1.3) * m.hard * (m.i < 4 ? 1 : 0.6); if (inn) puff(0.035 * k, 0.30, 1700, 2500, 1.1); else puff(0.06 * k, 0.36, 1300, 620, 0.9); };
   function frame(now) { raf = requestAnimationFrame(frame); const real = Math.min(0.1, (now - last) / 1000); last = now; if (!V || document.hidden || mode === 'load') return;
     seenF++; if (real < 0.09) ema += (real * 1000 - ema) * 0.05; if (seenF > 90 && ema > 25 && lv < 4) { lv++; S.q = lv; save(); fit(); seenF = 0; ema = 16; }
-    if (mode === 'run') { acc += real * slow; let n = 0; while (acc >= DT && n++ < 6 && mode === 'run') { acc -= DT; tick(DT); } if (n > 6) acc = 0; if (call && mode === 'run') call.step(race.o, race.course); if (mode === 'run' && now - rkT > 120) { rkT = now; hud(); } if (bed) { const a = race.o.order[0], t = ac.currentTime, v = V.men[0].a.v; bed.wind.g.gain.setTargetAtTime(0.085 * Math.pow(clamp(v / 8, 0, 1.15), 2), t, 0.3); bed.wind.f.frequency.setTargetAtTime(260 + v * 75, t, 0.3); bed.crowd.g.gain.setTargetAtTime(race.o.t <= 0 ? 0.012 : endT ? 0.10 : a.x > L - 60 ? 0.07 : ['town', 'curve'].includes(race.course.kindAt(clamp(a.x, 0, L - 1))) ? 0.035 : 0.016, t, 0.5); } } else V.step(real, 0);
+    if (mode === 'run') { acc += real * slow; let n = 0; while (acc >= DT && n++ < 6 && mode === 'run') { acc -= DT; tick(DT); } if (n > 6) acc = 0; if (call && mode === 'run') call.step(race.o, race.course); if (mode === 'run' && now - rkT > 120) { rkT = now; hud(); } if (bed) { const a = race.o.order[0], t = ac.currentTime, m0 = race.o.A.reduce((p, q) => { const f = (a) => { const m = V.men[a.k]; return Math.hypot(m.at[0] - st.cam.position.x, m.at[2] - st.cam.position.z); }; return f(q) < f(p) ? q : p; }), v = Math.hypot(V.men[m0.k].wf, V.men[m0.k].ws); bed.wind.g.gain.setTargetAtTime(0.085 * Math.pow(clamp(v / 8, 0, 1.6), 2), t, 0.3); bed.wind.f.frequency.setTargetAtTime(260 + v * 75, t, 0.3); bed.crowd.g.gain.setTargetAtTime(race.o.t <= 0 ? 0.012 : endT ? 0.10 : a.x > L - 60 ? 0.07 : ['town', 'curve'].includes(race.course.kindAt(clamp(a.x, 0, L - 1))) ? 0.035 : 0.016, t, 0.5); } } else V.step(real, 0);
     V.draw(real); }
   // ---- 結果：だれが先に着いたか、4人の順位、1つだけのヒント
   const HOME = [['coco', 'おかし、1つ多く買ってあるんだ。4人で分けよ'], ['yuna', '帰り道の休けいは、15分とってある'], ['rina', '負けても、おなかはすくんだね'], ['sora', '月、まだいるね'], ['coco', '近道、知ってるよ。……たぶん']], GLAD = [['rina', '……前に、だれもいなかった。ほんとに？'], ['coco', '見てたよ、ぜんぶ見てた'], ['yuna', '予定より、うれしい'], ['sora', '足音、4つとも聞こえてた']];

@@ -18,7 +18,7 @@
     return (2 * u3 - 3 * u2 + 1) * b[1] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * c[1] + (u3 - u2) * m1;
   }
   const STYLE = { knee: 1, kick: 1, arm: 1, elbow: 0, out: 0, lean: 0, bounce: 1, twist: 1, head: 0, len: 1 }; // 1人ずつのくせ
-  const stepLen = (v) => 0.62 + 0.176 * v, contact = (v) => Math.min(0.92, 0.56 + 0.055 * v); // 1歩の長さ・足が着いている間に進む長さ（m）。着いている時間は、走る人の実測（3.8m/秒で0.20秒、4.8で0.175、5.4で0.168）に合わせた
+  const stepLen = (v) => Math.min(0.62 + 0.205 * v, 1.6 + 0.051 * v), contact = (v) => Math.min(0.95, 0.59 + 0.055 * v); // 1歩の長さ・足が着いている間に進む長さ（m）。女子800m世界選手権の決勝（Hanley 2022）は 6.46m/秒で1秒3.29歩、6.85で3.52歩＝1歩 約1.95m でほぼ止まり、そこからは歩数で速くなる。着いている時間は、走る人の実測（3.8m/秒で0.20秒、4.8で0.175、5.4で0.168）に合わせた
   const AMAX = 5.4, REACH = (TH + SH) * 0.997, BMAX = 64; // この加速（m/秒²）で acc = 1
 
   // 「位置について」と「用意」。足は線の手前に着いたまま、体重だけが前足へうつる。px＝腰が前へ出る長さ
@@ -55,7 +55,7 @@
   function pose(r, m) {
     m = m || {}; const st = r.st, v = r.v, acc = Math.max(0, r.acc), brake = Math.max(0, -r.acc), T = m.tired || 0, dg = r.on ? m.dig || 0 : 0, pw = dg * (1 - T * 0.55), br = m.br || 0, slope = r.slope, sd = r.sd, run = clamp(v / 6.5, 0, 1.1), ph = cyc(r.ph), L0 = READY[0], L1 = READY[1], S = (k) => mix(L0[k], L1[k], r.set), g = r.on ? ss(r.t / 0.42) : 0;
     const tw2 = Math.cos(TAU * 2 * ph), amp = r.on ? clamp(0.35 + v / 4, 0, 1) : 0;
-    let sp = 8 + 42 * Math.pow(acc, 0.9) + slope * (slope > 0 ? 95 : 45) + st.lean - T * 4 - brake * 26 + 9 * dg + 4 * pw + 2.2 * tw2 * run, ch = sp * 0.93 - 3 * tw2 * run + T * 6 - br * 2.2, hd = Math.min(sp * 0.42, 22) - 3 + dg * 3 + T * 5 * (1 + Math.sin(TAU * 2 * ph) * 0.6) - br * 1.5 * (dg + T) + st.head;
+    let sp = 7 + 42 * Math.pow(acc, 0.9) + slope * (slope > 0 ? 95 : 45) + st.lean - T * 4 - brake * 26 + 2 * dg + (m.rise || 0) * 9 + (m.wind || 0) + 2.2 * tw2 * run, ch = sp * 0.93 - 3 * tw2 * run + T * 6 - br * 2.2, hd = Math.min(sp * 0.42, 22) - 3 + dg * 3 + T * 5 * (1 + Math.sin(TAU * 2 * ph) * 0.6) - br * 1.5 * (dg + T) + st.head;
     let pt = 0.17 * amp * st.twist * Math.cos(TAU * (ph - 0.8)) * (1 + acc * 0.5 + pw * 0.2), tw = -pt * (1.75 + 0.35 * pw + 0.5 * T);
     // 腰の高さ：着いている間は沈み、浮いている間は放物線
     const Ts = r.SL / Math.max(1.2, v), hp = cyc(ph * 2), c2 = clamp(sd * 2, 0.05, 0.98), tc = Ts * c2, tf = Ts - tc, vy = G * tf / 2, y0 = 0.835 - 0.07 * acc - 0.012 * T, t = (hp - c2) / (1 - c2) * tf;
@@ -65,7 +65,7 @@
     // 骨盤は、浮いている足の側が少し下がり、体重は着いている足の上へ
     const on = hp < c2 ? Math.sin(Math.PI * hp / c2) : 0, side = ph < 0.5 ? -1 : 1, lat = side * (0.022 * on * run + 0.03 * T * Math.sin(Math.PI * hp)) * g, pd = side * 0.07 * on * run * g;
     const q = { w: -1, hy: 0, ph, amp: 1, roll: 0, pt, tw, pdrop: pd, px: r.on ? 0 : r.px || 0 }, dir = (x, a) => [x, -Math.cos(a), Math.sin(a)];
-    const thM = (30 + 5.6 * Math.min(v, 7.4)) * st.knee * (1 - T * 0.2) + acc * 12 + pw * 10 + slope * 90, knM = (52 + 10 * Math.min(v, 7.4)) * st.kick * (1 - T * 0.12) - acc * 24 + pw * 8;
+    const thM = (25 + 5.6 * Math.min(v, 7.6)) * st.knee * (1 - T * 0.2) + acc * 12 + pw * 19 + slope * 90, knM = (52 + 10 * Math.min(v, 7.4)) * st.kick * (1 - T * 0.12) - acc * 24 + pw * 8; // 全力では、前のももが地面と平行に近くなり、かかとがおしりへつく（ひざは約133度まで曲がる＝短距離選手の実測）
     for (const [s, k, o] of [['R', -1, 0], ['L', 1, 0.5]]) {
       const F = r.f[s], p = cyc(ph + o), yw = [Math.sin(k * 0.05), 0, Math.cos(0.05)], hz = -0.03 * Math.sin(sp * D) - Math.sin(pt) * HIP * k, hy = Y - 0.03 * Math.cos(sp * D); let th, kn, foot; q['y' + s] = k * 0.05;
       const flat = (b) => [yw[0] * Math.cos(b), -Math.sin(b), Math.cos(b)];
@@ -84,8 +84,8 @@
       }
       q['d' + s] = foot; q['t' + s] = dir(-k * 0.05 + k * 0.03 * T, th * D); q['s' + s] = dir(-k * 0.015, (th - kn) * D);
       // 腕：反対の足といっしょに前へ。加速の間は大きく、つかれると小さく横へ
-      const w = Math.cos(TAU * (p - 0.29)), aa = (16 + 30 * run + acc * 15 + pw * 13) * st.arm * (1 - T * 0.24) * mix(1, 0.9, T), R = S0(r, s);
-      let a = -13 - acc * 2 + aa * w + (w > 0 ? 3 : 0), e = 93 + st.elbow + 11 * w - 14 * Math.exp(-Math.pow((w + 0.1) / 0.35, 2)) - T * 6 - pw * 10 * Math.max(0, -w), out = 0.16 + 0.12 * Math.max(0, -w) + T * 0.16 + st.out; // 全力の時は、後ろへ引いた腕のひじが少し開く
+      const w = Math.cos(TAU * (p - 0.29)), aa = (14 + 26 * run + acc * 15 + pw * 25) * st.arm * (1 - T * 0.24) * mix(1, 0.9, T), R = S0(r, s);
+      let a = -13 - acc * 2 + aa * w + (w > 0 ? 3 : 0) - 4 * pw, e = 93 + st.elbow + (11 + 24 * pw) * Math.max(0, w) + 11 * Math.min(0, w) - 14 * Math.exp(-Math.pow((w + 0.1) / 0.35, 2)) - T * 6 - pw * 10 * Math.max(0, -w), out = 0.16 + 0.12 * Math.max(0, -w) + T * 0.16 + st.out; // 全力の時は、後ろへ引いた腕のひじが少し開く
       const ga = r.on ? ss(r.t / 0.3) : 0; a = mix(R[0], a, ga); out = mix(R[1], out, ga); e = mix(R[2], e, ga); const f = (a + e) * D; a *= D;
       q['a' + s] = [k * out, -Math.cos(a), Math.sin(a)]; q['f' + s] = [-k * mix(0.05, 0.42, clamp(0.5 + w * 0.5, 0, 1)) * mix(0.3, 1, ga), -Math.cos(f), Math.sin(f)]; q['g' + s] = w * 0.03 * run;
     }
