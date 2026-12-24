@@ -1,7 +1,7 @@
 // 顔の画風。2026-12-24 ひびき「３Dモデルだと１３かな」＝9つの見本の1（線がはっきりしたポップ）と3（やわらかいウェブ漫画）。
 // 同じ日に、3つの案から「切れ長の目・細いあご」に決まった。
 // 色と形のちがい（1人ずつ）は who-src.js、ここは全員に共通の描き方。体型は変えない。
-export const STYLE = { profile: 1, smooth: 0.75, hairShade: '#ecaaae', hairDrop: [0.004, -0.011], through: 0.42, line: 1.35, ex: 1.18, ey: 1.12, eyMax: 1.34, tilt: 0.09, eyeY: -0.002, iris: 1.04, jaw: 0.06, chin: 0, short: 0, round: 0, browT: 1.1, lash: 1.2, wing: 1.35, warm: 0.35, crisp: 0.5, blush: 0.45, bang: 0.8, lip: 0.8, faceLit: 0.25, toony: 0.85, skinShade: '#f0b0a4', skinLine: '#6e3136', glow: 1 };
+export const STYLE = { profile: 1, smooth: 0.75, hairShade: '#ecaaae', hairDrop: [0.004, -0.011], through: 0.42, line: 1.35, ex: 1.18, ey: 1.12, eyMax: 1.34, tilt: 0.09, eyeY: -0.002, iris: 1.04, jaw: 0.06, chin: 0, short: 0, round: 0, browT: 1.1, lash: 1.2, wing: 1.35, warm: 0.35, crisp: 0.5, blush: 0.45, bang: 0.8, lip: 0.8, faceLit: 0.25, toony: 0.85, skinShade: '#f0b0a4', skinLine: '#6e3136', glow: 1, form: 1 };
 
 export function irisArt(c, E, S) {
   c.fillStyle = E.d; c.fillRect(0, 0, 1024, 512);
@@ -41,7 +41,7 @@ export function lashArt(T, o, f, S, EX) {
     curves.push(C); const add = (x, y, z, v, u, tp) => { pos.push(x * s, y, z); near.push(v); uvs.push(u, 0.5); at.push([side, Math.min(1, u), tp || 0]); return pos.length / 3 - 1; }; let pa = -1, pb = -1; const th = (u) => S.lash * (0.0011 + 0.0043 * Math.pow(u, 1.15)) * Math.min(1, 0.35 + u * 4);
     C.forEach((q, i) => { const u = i / N, a = add(q.x, q.y - 0.0003, q.z + 0.0012, q.v, u), b = add(q.x + 0.0008 * u, q.y + th(u), q.z + 0.0009, q.v, u); if (i) idx.push(pa, a, pb, pb, a, b); pa = a; pb = b; });
     // 外へのはね
-    const E = C[N], F2 = C[N - 2], w = S.wing * (1 + f.tilt * 2), tip = add(E.x + 0.0062 * w, E.y + (0.0044 + f.tilt * 0.02) * w, E.z - 0.004, E.v, 1, 1), r0 = add(F2.x, F2.y - 0.0002, F2.z + 0.001, F2.v, 0.9); idx.push(r0, tip, pb, r0, pa, tip);
+    const E = C[N], F2 = C[N - 2], w = S.wing * (1 + f.tilt * 2), tip = add(E.x + 0.0066 * w, E.y + (S.form ? 0.0024 + f.tilt * 0.014 : 0.0044 + f.tilt * 0.02) * w, E.z - 0.004, E.v, 1, 1), r0 = add(F2.x, F2.y - 0.0002, F2.z + 0.001, F2.v, 0.9); idx.push(r0, tip, pb, r0, pa, tip);
     for (const [k, l, h] of [[0.84, 0.0036, 0.0046], [0.62, 0.0016, 0.0034]]) { const i = Math.round(k * N), q = C[i], n = C[i + 1], t = th(k); const a = add(q.x - 0.0004, q.y + t * 0.5, q.z + 0.001, q.v, k), b = add(n.x + 0.0008, n.y + t * 0.6, n.z + 0.001, n.v, k), c = add(q.x + l * S.wing, q.y + t + h * 0.62 * S.wing, q.z + 0.0002, q.v, k, 0.7); idx.push(a, b, c); }
   }
   const g = new T.BufferGeometry(), n = near.length, SI = new Uint16Array(n * 4), SW = new Float32Array(n * 4), NN = new Float32Array(n * 3); near.forEach((v, i) => { for (let k = 0; k < 4; k++) { SI[i * 4 + k] = si.getComponent(v, k); SW[i * 4 + k] = sw.getComponent(v, k); } NN[i * 3 + 2] = 1; });
@@ -67,5 +67,11 @@ export function skinArt(c, src, s, S) {
   if (s.eyeC) for (const [x, k] of [[348, -1], [676, 1]]) { soft(x + k * 60, 536, 62, 40, s.eyeC, 0.5); soft(x + k * 34, 604, 56, 15, s.eyeC, 0.42); }
   // くちびる
   soft(512, 793, 44, 13, 'rgba(232,84,84,A)', S.lip); soft(512, 789, 16, 5, 'rgba(255,255,255,A)', S.lip * 0.9);
+  // 立体：光は左上から。鼻の右がわと下、下くちびるの下、ほおの外がわだけに、うすい影を置く
+  if (S.form) { const sh = 'rgba(214,112,96,A)', f = S.form; c.save(); c.globalCompositeOperation = 'multiply';
+    soft(534, 628, 15, 46, sh, 0.12 * f); c.fillStyle = `rgba(206,104,92,${0.38 * f})`; c.beginPath(); c.moveTo(515, 660); c.quadraticCurveTo(533, 668, 534, 681); c.quadraticCurveTo(520, 690, 503, 684); c.quadraticCurveTo(517, 680, 515, 660); c.fill();
+    soft(512, 738, 12, 14, sh, 0.09 * f); soft(514, 827, 36, 10, sh, 0.4 * f); soft(208, 770, 74, 130, sh, 0.2 * f); soft(816, 760, 100, 150, sh, 0.28 * f); soft(700, 880, 120, 44, sh, 0.2 * f); c.restore();
+    c.strokeStyle = `rgba(118,38,44,${0.85 * f})`; c.lineWidth = 5; c.beginPath(); c.moveTo(458, 767); c.quadraticCurveTo(512, 769, 566, 767); c.stroke();
+    c.strokeStyle = 'rgba(96,34,42,.75)'; c.lineWidth = 3.5; for (const k of [-1, 1]) for (const [a, l] of [[62, 13], [48, 10]]) { const x = 512 + k * (164 + a), y = 552 + 45 * Math.sqrt(1 - Math.pow(a / 69, 2)); c.beginPath(); c.moveTo(x, y); c.lineTo(x + k * l * 0.75, y + l * 0.6); c.stroke(); } }
   if (s.freckle) { c.fillStyle = 'rgba(176,96,66,.5)'; for (let i = 0; i < 22; i++) { const q = Math.sin(i * 91.7) * 0.5 + 0.5, r = Math.sin(i * 47.3 + 2) * 0.5 + 0.5, x = (i % 2 ? 318 : 704) + (q - 0.5) * 150; c.beginPath(); c.arc(x, 640 + r * 46, 3 + q * 2, 0, 7); c.fill(); } } if (s.mole) { c.fillStyle = '#5a2c2c'; c.beginPath(); c.arc(...s.mole, 5.5, 0, 7); c.fill(); }
 }

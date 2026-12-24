@@ -3,7 +3,7 @@ import * as T from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { rig } from './rig-src.js';
-import { guide, hair, hairTex, onHead } from './hair-src.js';
+import { guide, flow, hair, hairTex, onHead } from './hair-src.js';
 import { skirt } from './skirt-src.js';
 import { WHO, fine } from './who-src.js';
 import { town } from './town-src.js';
@@ -119,7 +119,7 @@ async function build(buf, w, id, S) {
 
   // ---- 髪
   for (const o of of(/^(N00_\S*)?Hair_00_HAIR|Hair_00_HAIR/)) o.visible = false; const tex = hairTex(w.hair), hm = of(/HairBack/)[0]; for (const m of mats(hm)) paint(m, w.hair.b, dark(w.hair.b), lineC(w.hair.b)); hm.visible = true;
-  const H = hair(fine(w.locks({ guide, onHead }), guide, w.lux), copy(cloth, tex, w.hair.shade || '#8a6fae', w.hair.line || lineC(w.hair.b), w.hair.rim), tex, { lux: w.hair.lux }); G.add(H.mesh);
+  const H = hair(fine(w.locks({ guide, flow, onHead }), guide, w.lux), copy(cloth, tex, w.hair.shade || '#8a6fae', w.hair.line || lineC(w.hair.b), w.hair.rim), tex, { lux: w.hair.lux, round: w.hair.round }); G.add(H.mesh);
   // 髪と顔の重なり（3D VTuber でよく使う見せ方）。1＝顔、64＝顔の上にかかった髪、の印をつけて描きわける
   const see = []; { const st = (m, ref, mask, func, wm) => { m.stencilWrite = true; m.stencilRef = ref; m.stencilFuncMask = mask; m.stencilWriteMask = wm; m.stencilFunc = func; m.stencilZPass = T.ReplaceStencilOp; };
     for (const o of of(/Face_00_SKIN|EyeWhite/)) for (const m of mats(o)) if (!m.isOutline) st(m, 1, 255, T.AlwaysStencilFunc, 1);
