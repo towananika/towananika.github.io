@@ -121,10 +121,10 @@ export const badChips = (e) => badsOf(e).map(([k, n]) => { const [t, how] = BAD_
 export const topOf = (e, today) => { const s = topStage(e, today || kstDay()); return s && !reactedOf(e, today) && !isOwn(e.acct) ? s : null; };
 // 次に見る日：最優先解除は予定の日、ほかは次の点検の日
 export const nextOf = (e, today) => (e && topOf(e, today) ? e.top : e?.next || null);
-// 解除は1アカウント1日10人まで（2026-12-18 本人がカードで「追加10・解除10・間隔ばらつき」を選択。前は「解除は１日５人制限」）
-export const UNF_LIMIT = 10;
-// NACHA X だけ1日20人（2026-12-21 本人がカードで「1日20人に増やす」を選択。改善後2週で NACHA X だけ増え方が週+3.5→+15.5人に）
-export const UNF_LIMITS = { 'nacha|X': 20 };
+// 解除の1日の上限＝フォロー追加の数＋10人（2026-12-24 本人「前者にしよ」。先にフォローした相手の7日後の解除だけで枠が埋まり、点数で外す分が残らないため。前は10人、NACHA X だけ20人）
+// HIYOKO は 10＋10、NACHA は 20＋10
+export const UNF_LIMIT = 20;
+export const UNF_LIMITS = { 'nacha|X': 30, 'nacha|IG': 30 };
 export const unfLimit = (p, ch) => UNF_LIMITS[`${p}|${ch}`] || UNF_LIMIT;
 // アカウントごとの「雰囲気が合う」基準（本人「最初の表示する１行では短く、クリックして詳細がみれるように」）
 export const VIBE = {
@@ -582,7 +582,7 @@ export function renderCheck(el, docs, regs) {
   // 雰囲気の基準（1行・押すと詳細）
   const vps = WORK.filter((p) => PFILTER === 'all' || PFILTER === p);
   const vibe = ['order', 'cls'].includes(FILTER) && vps.length ? `<div class="card fcvibe">${vps.map((p) => `<details><summary><b>${esc(PROJ[p])}</b> ${tr('雰囲気が合う', '분위기 맞음')}：${esc(VIBE[p].short())}</summary><ul>${VIBE[p].items().map((t) => `<li>${esc(t)}</li>`).join('')}</ul></details>`).join('')}</div>` : '';
-  // 解除は1アカウント1日10人：今日の数と、今日やる分（残り）だけを先頭に
+  // 解除の1日の上限（unfLimit）：今日の数と、今日やる分（残り）だけを先頭に
   const today = kstDay(), done = {};
   for (const p of WORK) for (const ch of ['X', 'IG']) done[`${p}|${ch}`] = Object.values(regs[p]?.people?.[ch] || {}).filter((x) => x.state === 'gone' && x.goneAt === today).length;
   let lim = '';
@@ -590,7 +590,7 @@ export function renderCheck(el, docs, regs) {
     const left = {}; for (const k of Object.keys(done)) left[k] = Math.max(0, unfLimit(...k.split('|')) - done[k]);
     for (const r of pick) { const k = `${r.p}|${r.ch}`; if (k in left) { r.over = left[k] <= 0; if (!r.over) left[k]--; } }
     pick.sort((a, b) => (a.over ? 1 : 0) - (b.over ? 1 : 0));
-    lim = `<p class="foot fclim">${tr(`解除は1アカウント1日${UNF_LIMIT}人まで（NACHA X は20人）。今日：`, `언팔로우는 계정당 하루 ${UNF_LIMIT}명까지(NACHA X는 20명). 오늘: `)}${Object.entries(done).filter(([k]) => vps.includes(k.split('|')[0])).map(([k, n]) => { const [p, ch] = k.split('|'), L = unfLimit(p, ch); return `${esc(chName(p, ch))} ${n >= L ? `<b class="warn">${n}/${L}</b>` : `${n}/${L}`}`; }).join('・')}</p>`;
+    lim = `<p class="foot fclim">${tr(`解除は1アカウント1日${UNF_LIMIT}人まで（NACHA は30人）。今日：`, `언팔로우는 계정당 하루 ${UNF_LIMIT}명까지(NACHA는 30명). 오늘: `)}${Object.entries(done).filter(([k]) => vps.includes(k.split('|')[0])).map(([k, n]) => { const [p, ch] = k.split('|'), L = unfLimit(p, ch); return `${esc(chName(p, ch))} ${n >= L ? `<b class="warn">${n}/${L}</b>` : `${n}/${L}`}`; }).join('・')}</p>`;
   }
   const MAX = 200;
   const lst = pick.length
