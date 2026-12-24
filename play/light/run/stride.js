@@ -50,21 +50,22 @@
     const out = d > REACH; d = clamp(d, 0.3, REACH); const f = Math.atan2(dz, dy);
     return { th: (f + Math.acos(clamp((TH * TH + d * d - SH * SH) / (2 * TH * d), -1, 1))) / D, out, kn: 180 - Math.acos(clamp((TH * TH + SH * SH - d * d) / (2 * TH * SH), -1, 1)) / D, b };
   }
-  // いまの姿勢。m：tired 0〜1（つかれ）、slope（坂。上りが＋）、dig 0〜1（最後の力）、turn（曲がり）
+  // いまの姿勢。m：tired 0〜1（つかれ）、slope（坂。上りが＋）、dig 0〜1（どれだけ力を出しているか）、turn（曲がり）、br −1〜1（息。＋で吸う）
+  // 全力（dig）：前へ倒れ、ひざと腕が大きく振れる。力が残っていない子（tired）は、ひざが上がらず、頭と肩がゆれ、腕が体の前で横へ流れる
   function pose(r, m) {
-    m = m || {}; const st = r.st, v = r.v, acc = Math.max(0, r.acc), brake = Math.max(0, -r.acc), T = m.tired || 0, slope = r.slope, sd = r.sd, run = clamp(v / 6.5, 0, 1.1), ph = cyc(r.ph), L0 = READY[0], L1 = READY[1], S = (k) => mix(L0[k], L1[k], r.set), g = r.on ? ss(r.t / 0.42) : 0;
+    m = m || {}; const st = r.st, v = r.v, acc = Math.max(0, r.acc), brake = Math.max(0, -r.acc), T = m.tired || 0, dg = r.on ? m.dig || 0 : 0, pw = dg * (1 - T * 0.55), br = m.br || 0, slope = r.slope, sd = r.sd, run = clamp(v / 6.5, 0, 1.1), ph = cyc(r.ph), L0 = READY[0], L1 = READY[1], S = (k) => mix(L0[k], L1[k], r.set), g = r.on ? ss(r.t / 0.42) : 0;
     const tw2 = Math.cos(TAU * 2 * ph), amp = r.on ? clamp(0.35 + v / 4, 0, 1) : 0;
-    let sp = 7 + 42 * Math.pow(acc, 0.9) + slope * (slope > 0 ? 95 : 45) + st.lean - T * 5 - brake * 26 + (m.dig || 0) * 8 + 2.2 * tw2 * run, ch = sp * 0.93 - 3 * tw2 * run + T * 3, hd = Math.min(sp * 0.42, 22) - 3 + T * 5 * (1 + Math.sin(TAU * 2 * ph) * 0.4) + st.head;
-    let pt = 0.17 * amp * st.twist * Math.cos(TAU * (ph - 0.8)) * (1 + acc * 0.5), tw = -pt * 1.75;
+    let sp = 8 + 42 * Math.pow(acc, 0.9) + slope * (slope > 0 ? 95 : 45) + st.lean - T * 4 - brake * 26 + 9 * dg + 4 * pw + 2.2 * tw2 * run, ch = sp * 0.93 - 3 * tw2 * run + T * 6 - br * 2.2, hd = Math.min(sp * 0.42, 22) - 3 + dg * 3 + T * 5 * (1 + Math.sin(TAU * 2 * ph) * 0.6) - br * 1.5 * (dg + T) + st.head;
+    let pt = 0.17 * amp * st.twist * Math.cos(TAU * (ph - 0.8)) * (1 + acc * 0.5 + pw * 0.2), tw = -pt * (1.75 + 0.35 * pw + 0.5 * T);
     // 腰の高さ：着いている間は沈み、浮いている間は放物線
     const Ts = r.SL / Math.max(1.2, v), hp = cyc(ph * 2), c2 = clamp(sd * 2, 0.05, 0.98), tc = Ts * c2, tf = Ts - tc, vy = G * tf / 2, y0 = 0.835 - 0.07 * acc - 0.012 * T, t = (hp - c2) / (1 - c2) * tf;
     const sink = Math.min(0.05, vy * tc / Math.PI * 1.25 + 0.006) * st.bounce * (1 + T * 0.3), wv = Math.sin(Math.PI * clamp(hp / c2, 0, 1)); r.load = r.on ? hp < c2 ? 1 + sink * Math.pow(Math.PI / tc, 2) / G * wv : 0 : 1; // 地面を押す力（体重の何倍か）
     let Y = hp < c2 ? y0 - sink * wv : y0 + (vy * t - G * t * t / 2) * st.bounce;
     if (g < 1) { sp = mix(S('sp'), sp, g); ch = mix(S('ch'), ch, g); hd = mix(S('hd'), hd, g); pt = mix(S('pt'), pt, g); tw = mix(S('tw'), tw, g); Y = mix(S('Y'), Y, g); }
     // 骨盤は、浮いている足の側が少し下がり、体重は着いている足の上へ
-    const on = hp < c2 ? Math.sin(Math.PI * hp / c2) : 0, side = ph < 0.5 ? -1 : 1, lat = side * (0.022 * on * run + 0.02 * T * Math.sin(Math.PI * hp)) * g, pd = side * 0.07 * on * run * g;
+    const on = hp < c2 ? Math.sin(Math.PI * hp / c2) : 0, side = ph < 0.5 ? -1 : 1, lat = side * (0.022 * on * run + 0.03 * T * Math.sin(Math.PI * hp)) * g, pd = side * 0.07 * on * run * g;
     const q = { w: -1, hy: 0, ph, amp: 1, roll: 0, pt, tw, pdrop: pd, px: r.on ? 0 : r.px || 0 }, dir = (x, a) => [x, -Math.cos(a), Math.sin(a)];
-    const thM = (30 + 5.6 * Math.min(v, 7.4)) * st.knee * (1 - T * 0.2) + acc * 12 + slope * 90, knM = (52 + 10 * Math.min(v, 7.4)) * st.kick * (1 - T * 0.12) - acc * 24;
+    const thM = (30 + 5.6 * Math.min(v, 7.4)) * st.knee * (1 - T * 0.2) + acc * 12 + pw * 10 + slope * 90, knM = (52 + 10 * Math.min(v, 7.4)) * st.kick * (1 - T * 0.12) - acc * 24 + pw * 8;
     for (const [s, k, o] of [['R', -1, 0], ['L', 1, 0.5]]) {
       const F = r.f[s], p = cyc(ph + o), yw = [Math.sin(k * 0.05), 0, Math.cos(0.05)], hz = -0.03 * Math.sin(sp * D) - Math.sin(pt) * HIP * k, hy = Y - 0.03 * Math.cos(sp * D); let th, kn, foot; q['y' + s] = k * 0.05;
       const flat = (b) => [yw[0] * Math.cos(b), -Math.sin(b), Math.cos(b)];
@@ -83,12 +84,12 @@
       }
       q['d' + s] = foot; q['t' + s] = dir(-k * 0.05 + k * 0.03 * T, th * D); q['s' + s] = dir(-k * 0.015, (th - kn) * D);
       // 腕：反対の足といっしょに前へ。加速の間は大きく、つかれると小さく横へ
-      const w = Math.cos(TAU * (p - 0.29)), aa = (16 + 30 * run + acc * 15) * st.arm * (1 - T * 0.24) * mix(1, 0.9, T), R = S0(r, s);
-      let a = -13 - acc * 2 + aa * w + (w > 0 ? 3 : 0), e = 93 + st.elbow + 11 * w - 14 * Math.exp(-Math.pow((w + 0.1) / 0.35, 2)) - T * 6, out = 0.16 + 0.12 * Math.max(0, -w) + T * 0.13 + st.out;
+      const w = Math.cos(TAU * (p - 0.29)), aa = (16 + 30 * run + acc * 15 + pw * 13) * st.arm * (1 - T * 0.24) * mix(1, 0.9, T), R = S0(r, s);
+      let a = -13 - acc * 2 + aa * w + (w > 0 ? 3 : 0), e = 93 + st.elbow + 11 * w - 14 * Math.exp(-Math.pow((w + 0.1) / 0.35, 2)) - T * 6 - pw * 10 * Math.max(0, -w), out = 0.16 + 0.12 * Math.max(0, -w) + T * 0.16 + st.out; // 全力の時は、後ろへ引いた腕のひじが少し開く
       const ga = r.on ? ss(r.t / 0.3) : 0; a = mix(R[0], a, ga); out = mix(R[1], out, ga); e = mix(R[2], e, ga); const f = (a + e) * D; a *= D;
       q['a' + s] = [k * out, -Math.cos(a), Math.sin(a)]; q['f' + s] = [-k * mix(0.05, 0.42, clamp(0.5 + w * 0.5, 0, 1)) * mix(0.3, 1, ga), -Math.cos(f), Math.sin(f)]; q['g' + s] = w * 0.03 * run;
     }
-    q.lo = -Y; q.sp = [lat, Math.cos(sp * D), Math.sin(sp * D)]; q.ch = [-lat * 0.7 + (m.turn || 0), Math.cos(ch * D), Math.sin(ch * D)]; q.hd = [lat * 0.3 + Math.sin(TAU * ph) * 0.03 * T, Math.cos(hd * D), Math.sin(hd * D)];
+    q.br = br * 0.9 + T * 0.7 + dg * 0.25; q.lo = -Y; q.sp = [lat, Math.cos(sp * D), Math.sin(sp * D)]; q.ch = [-lat * 0.7 + (m.turn || 0), Math.cos(ch * D), Math.sin(ch * D)]; q.hd = [lat * 0.3 + Math.sin(TAU * ph) * (0.03 * T + 0.05 * T * dg), Math.cos(hd * D), Math.sin(hd * D)];
     return q;
   }
   const S0 = (r, s) => READY[0].arm['a' + s].map((x, i) => mix(x, READY[1].arm['a' + s][i], r.set));
