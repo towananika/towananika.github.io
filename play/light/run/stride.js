@@ -1,0 +1,93 @@
+// 走りの姿勢を、足が地面を押す力から作る。画面なし・node でも動く。fig2.js の joints() に渡す形（q）を返す
+// 2026-12-24 本人「走るのが本格ではない気がする。スタートのちゃんとしてほしい。本当の踏み込みによる姿勢が表れるように」
+// 考え方：
+//  1. 足の裏は、着いた所から動かない。ひざと股の角度は、足の場所から逆に計算する（だからすべらない）
+//  2. 加速の強さ acc で、足の着く所と体の倒れ方が決まる（強く押すほど、足は体の後ろに着き、体は前へ倒れる）
+//  3. 腰は、着いている間に沈んで、けったぶんだけ浮く。浮いている間は放物線
+//  4. 骨盤は出した足へ回り、胸と腕は反対へ回って、つりあう
+// 使い方：r = create(くせ, 体の大きさ) → stand(r, k)（0 位置について〜1 用意） → go(r) → 毎フレーム step(r, {v, a}, dt) と pose(r, m)
+(function (root) {
+  'use strict';
+  const D = Math.PI / 180, TAU = Math.PI * 2, TH = 0.39, SH = 0.395, HIP = 0.078, ANK = 0.07, BALL = 0.098, G = 9.8, HEEL = 0.052, TOE = 0.062;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, ss = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, cyc = (p) => ((p % 1) + 1) % 1;
+  const norm = (a) => { const n = Math.hypot(...a) || 1; return a.map((x) => x / n); }, m3 = (a, b, k) => norm(a.map((c, i) => mix(c, b[i], k)));
+  // なめらかな曲線（とちゅうの点を全部通る）
+  function curve(P, t) {
+    let i = 0; while (i < P.length - 2 && P[i + 1][0] <= t) i++;
+    const b = P[i], c = P[i + 1], a = P[i - 1] || [2 * b[0] - c[0], b[1]], d = P[i + 2] || [2 * c[0] - b[0], c[1]], h = c[0] - b[0], u = clamp((t - b[0]) / h, 0, 1), m0 = (c[1] - a[1]) / (c[0] - a[0]) * h, m1 = (d[1] - b[1]) / (d[0] - b[0]) * h, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * b[1] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * c[1] + (u3 - u2) * m1;
+  }
+  const STYLE = { knee: 1, kick: 1, arm: 1, elbow: 0, out: 0, lean: 0, bounce: 1, twist: 1, head: 0, len: 1 }; // 1人ずつのくせ
+  const stepLen = (v) => 0.62 + 0.176 * v, contact = (v) => Math.min(0.74, 0.44 + 0.045 * v); // 1歩の長さ・足が着いている間に進む長さ（m）。7m/秒で 1.85m・0.107秒
+  const AMAX = 5.4, REACH = (TH + SH) * 0.997, BMAX = 64; // この加速（m/秒²）で acc = 1
+
+  // 「位置について」と「用意」。足は線の手前に着いたまま、体重だけが前足へうつる。px＝腰が前へ出る長さ
+  const ZF = 0.17, ZB = -0.27, READY = [
+    { px: 0, Y: 0.84, sp: 7, ch: 9, hd: 4, bL: 2, bR: 22, tw: 0.05, pt: -0.04, arm: { aL: [-12, 0.2, 62], aR: [2, 0.2, 58] } },
+    { px: 0.11, Y: 0.735, sp: 43, ch: 47, hd: 20, bL: 7, bR: 40, tw: 0.2, pt: -0.12, arm: { aL: [-56, 0.2, 92], aR: [42, 0.14, 88] } }];
+
+  function create(style, size) { return { ph: 0.5, acc: 0, v: 0, sd: 0.3, SL: 0.62, st: Object.assign({}, STYLE, style), size: size || 1, n: 0, hit: '', set: 0, on: false, t: 0, f: { L: { z: ZF, b: 2, g: true }, R: { z: ZB, b: 22, g: true } } }; }
+  function stand(r, k) { const A = READY[0], B = READY[1], e = ss(k), px = mix(A.px, B.px, e); r.on = false; r.set = e; r.f.L.z = ZF - px; r.f.R.z = ZB - px; r.f.L.b = mix(A.bL, B.bL, e); r.f.R.b = mix(A.bR, B.bR, e); r.px = px * r.size; }
+  // 合図。前足（左）で押して、後ろ足（右）が前へ出る
+  function go(r) { r.on = true; r.t = 0; r.ph = 0.5; r.acc = 0.9; r.f.L.g = true; r.f.R.g = false; r.f.L.len = r.f.L.z + 0.5; r.f.L.z0 = r.f.L.z; r.f.R.u0 = 0.5; r.f.L.b0 = null; }
+
+  const landZ = (r) => -0.05 - 0.27 * Math.max(0, r.acc) + 0.16 * Math.max(0, -r.acc) + contact(r.v) * 0.47; // 次に着く足の場所（腰から前へ）
+  function step(r, m, dt) {
+    const v = Math.max(0, m.v) / r.size; r.t += dt; r.v = v; r.acc += (clamp((m.a || 0) / AMAX, -0.6, 1) - r.acc) * (1 - Math.exp(-dt / 0.1));
+    r.SL = stepLen(v) * r.st.len; r.sd = clamp(contact(v) / (2 * r.SL), 0.12, 0.42); const adv = v * dt, p0 = r.ph; r.ph += adv / (2 * r.SL); r.hit = '';
+    for (const s of ['R', 'L']) { const o = s === 'R' ? 0 : 0.5, p = cyc(r.ph + o), q0 = cyc(p0 + o), F = r.f[s];
+      if (p < q0) { F.g = true; F.out = false; F.z = landZ(r); F.z0 = F.z; F.len = contact(v); r.hit = s === 'R' ? 'right' : 'left'; r.n++; }
+      if (F.g) { F.z -= adv; F.s = clamp((F.z0 - F.z) / F.len, 0, 1); if (F.out || F.z <= F.z0 - F.len || p >= Math.max(r.sd, 0.44)) { F.g = false; F.u0 = Math.min(p, 0.6); } } }
+  }
+
+  const heel = (s, acc) => (acc * 15 + 4 * (1 - ss(s / 0.25))) * (1 - ss((s - 0.3) / 0.2)) + (58 + 8 * acc) * Math.pow(ss((s - 0.34) / 0.86), 1.05); // かかとの上がり（度）
+  // 足のうらの玉の場所 bz・かかとの上がり b（度）と、股の場所から、ももとひざの角度（度）を出す
+  function ik(bz, bd, hz, hy) {
+    let b, dz, dy, d; do { b = bd * D; dz = bz - BALL * Math.cos(b) + ANK * Math.sin(b) - hz; dy = hy - (BALL * Math.sin(b) + ANK * Math.cos(b) + 0.004); d = Math.hypot(dz, dy); bd += 0.4; } while (d > REACH && dz < 0 && bd < BMAX); // 足がとどかない時は、かかとをもっと上げる
+    const out = d > REACH; d = clamp(d, 0.3, REACH); const f = Math.atan2(dz, dy);
+    return { th: (f + Math.acos(clamp((TH * TH + d * d - SH * SH) / (2 * TH * d), -1, 1))) / D, out, kn: 180 - Math.acos(clamp((TH * TH + SH * SH - d * d) / (2 * TH * SH), -1, 1)) / D, b };
+  }
+  // いまの姿勢。m：tired 0〜1（つかれ）、slope（坂。上りが＋）、dig 0〜1（最後の力）、turn（曲がり）
+  function pose(r, m) {
+    m = m || {}; const st = r.st, v = r.v, acc = Math.max(0, r.acc), brake = Math.max(0, -r.acc), T = m.tired || 0, slope = m.slope || 0, sd = r.sd, run = clamp(v / 6.5, 0, 1.1), ph = cyc(r.ph), L0 = READY[0], L1 = READY[1], S = (k) => mix(L0[k], L1[k], r.set), g = r.on ? ss(r.t / 0.42) : 0;
+    const tw2 = Math.cos(TAU * 2 * ph), amp = r.on ? clamp(0.35 + v / 4, 0, 1) : 0;
+    let sp = 7 + 42 * Math.pow(acc, 0.9) + slope * 95 + st.lean - T * 5 - brake * 26 + (m.dig || 0) * 8 + 2.2 * tw2 * run, ch = sp * 0.93 - 3 * tw2 * run + T * 3, hd = Math.min(sp * 0.42, 22) - 3 + T * 5 * (1 + Math.sin(TAU * 2 * ph) * 0.4) + st.head;
+    let pt = 0.17 * amp * st.twist * Math.cos(TAU * (ph - 0.8)) * (1 + acc * 0.5), tw = -pt * 1.75;
+    // 腰の高さ：着いている間は沈み、浮いている間は放物線
+    const Ts = r.SL / Math.max(1.2, v), hp = cyc(ph * 2), c2 = clamp(sd * 2, 0.05, 0.98), tc = Ts * c2, tf = Ts - tc, vy = G * tf / 2, y0 = 0.835 - 0.07 * acc - 0.012 * T, t = (hp - c2) / (1 - c2) * tf;
+    let Y = hp < c2 ? y0 - Math.min(0.05, vy * tc / Math.PI * 1.25 + 0.006) * st.bounce * Math.sin(Math.PI * hp / c2) : y0 + (vy * t - G * t * t / 2) * st.bounce;
+    if (g < 1) { sp = mix(S('sp'), sp, g); ch = mix(S('ch'), ch, g); hd = mix(S('hd'), hd, g); pt = mix(S('pt'), pt, g); tw = mix(S('tw'), tw, g); Y = mix(S('Y'), Y, g); }
+    // 骨盤は、浮いている足の側が少し下がり、体重は着いている足の上へ
+    const on = hp < c2 ? Math.sin(Math.PI * hp / c2) : 0, side = ph < 0.5 ? -1 : 1, lat = side * (0.022 * on * run + 0.02 * T * Math.sin(Math.PI * hp)) * g, pd = side * 0.07 * on * run * g;
+    const q = { w: -1, hy: 0, ph, amp: 1, roll: 0, pt, tw, pdrop: pd, px: r.on ? 0 : r.px || 0 }, dir = (x, a) => [x, -Math.cos(a), Math.sin(a)];
+    const thM = (30 + 5.6 * Math.min(v, 7.4)) * st.knee * (1 - T * 0.2) + acc * 12, knM = (52 + 10 * Math.min(v, 7.4)) * st.kick * (1 - T * 0.12) - acc * 24;
+    for (const [s, k, o] of [['R', -1, 0], ['L', 1, 0.5]]) {
+      const F = r.f[s], p = cyc(ph + o), yw = [Math.sin(k * 0.05), 0, Math.cos(0.05)], hz = -0.03 * Math.sin(sp * D) - Math.sin(pt) * HIP * k, hy = Y - 0.03 * Math.cos(sp * D); let th, kn, foot; q['y' + s] = k * 0.05;
+      const flat = (b) => [yw[0] * Math.cos(b), -Math.sin(b), Math.cos(b)];
+      if (F.g) { // 着いている足
+        if (r.on) F.b = r.n < 1 && s === 'L' ? mix(F.b0 = F.b0 == null ? F.b : F.b0, 62, ss((F.s || 0) / 0.95)) : heel(F.s || 0, acc);
+        const a = ik(F.z, F.b, hz, hy); th = a.th; kn = a.kn; foot = flat(a.b); F.th = th; F.kn = kn; F.ba = a.b; F.out = a.out && r.on && F.z < 0; q['e' + s] = [yw[0], -0.02, 1]; q['p' + s] = clamp(a.b / 1.1, 0, 1);
+      } else { // 浮いている足：けった形 A から、ひざを前へ、次に着く形 Z へ
+        const u = clamp((p - (F.u0 || 0)) / (1 - (F.u0 || 0)), 0, 1), pz = 0.17 * amp * st.twist * Math.cos(TAU * (o - 0.8 + (k < 0 ? 0 : 0))) * (1 + acc * 0.5), Z = ik(landZ(r), heel(0, acc), -0.03 * Math.sin(sp * D) - Math.sin(pz) * HIP * k, y0 - 0.03), A = { th: F.th, kn: F.kn }; if (A.th == null) { const a = ik(F.z, F.b, hz, hy); A.th = F.th = a.th; A.kn = F.kn = a.kn; }
+        const up = Math.max(thM, Z.th + 8), top = Math.max(knM, A.kn + 10);
+        th = curve([[-0.1, A.th + 7], [0, A.th], [0.1, A.th + 1], [0.3, mix(A.th, up, 0.36)], [0.55, up * 0.94], [0.68, up], [0.84, mix(up, Z.th, 0.45)], [1, Z.th], [1.1, Z.th - 9]], u);
+        kn = curve([[-0.1, A.kn - 4], [0, A.kn], [0.14, mix(A.kn, top, 0.6)], [0.36, top], [0.56, top * 0.9], [0.76, mix(top, Z.kn, 0.55)], [0.92, Math.max(9, mix(top, Z.kn, 0.97))], [1, Z.kn], [1.1, Z.kn + 6]], u);
+        const b0 = F.ba == null ? F.b * D : F.ba, b1 = Z.b, need = 0.045 * Math.sin(Math.PI * clamp(u, 0, 1)); let i = 0, low, toe;
+        do { const sh = (th - kn) * D, fl = sh + (88 - 36 * Math.exp(-u * 9)) * D; foot = m3(m3([yw[0] * 0.8, -Math.cos(fl), Math.sin(fl)], flat(b0), 1 - ss(u / 0.22)), flat(b1), ss((u - 0.66) / 0.34)); toe = m3([yw[0], -0.02, 1], foot, ss(u / 0.16));
+          const ay = hy - TH * Math.cos(th * D) - SH * Math.cos(sh), c = Math.hypot(foot[0], foot[2]), sy = -ANK * c * (foot[2] < 0 ? -1 : 1); low = Math.min(ay + sy - HEEL * foot[1], ay + sy + BALL * foot[1], ay + sy + BALL * foot[1] + TOE * toe[1]) - need; if (low < 0) { th += Math.min(3, -low * 90); kn += Math.min(6, -low * 180); } } while (low < -0.001 && ++i < 14); // 足が地面にもぐらない
+        q['p' + s] = 0.2; q['e' + s] = toe;
+      }
+      q['d' + s] = foot; q['t' + s] = dir(-k * 0.05 + k * 0.03 * T, th * D); q['s' + s] = dir(-k * 0.015, (th - kn) * D);
+      // 腕：反対の足といっしょに前へ。加速の間は大きく、つかれると小さく横へ
+      const w = Math.cos(TAU * (p - 0.29)), aa = (16 + 30 * run + acc * 15) * st.arm * (1 - T * 0.24) * mix(1, 0.9, T), R = S0(r, s);
+      let a = -13 - acc * 2 + aa * w + (w > 0 ? 3 : 0), e = 93 + st.elbow + 11 * w - 14 * Math.exp(-Math.pow((w + 0.1) / 0.35, 2)) - T * 6, out = 0.16 + 0.12 * Math.max(0, -w) + T * 0.13 + st.out;
+      const ga = r.on ? ss(r.t / 0.3) : 0; a = mix(R[0], a, ga); out = mix(R[1], out, ga); e = mix(R[2], e, ga); const f = (a + e) * D; a *= D;
+      q['a' + s] = [k * out, -Math.cos(a), Math.sin(a)]; q['f' + s] = [-k * mix(0.05, 0.42, clamp(0.5 + w * 0.5, 0, 1)) * mix(0.3, 1, ga), -Math.cos(f), Math.sin(f)]; q['g' + s] = w * 0.03 * run;
+    }
+    q.lo = -Y; q.sp = [lat, Math.cos(sp * D), Math.sin(sp * D)]; q.ch = [-lat * 0.7 + (m.turn || 0), Math.cos(ch * D), Math.sin(ch * D)]; q.hd = [lat * 0.3 + Math.sin(TAU * ph) * 0.03 * T, Math.cos(hd * D), Math.sin(hd * D)];
+    return q;
+  }
+  const S0 = (r, s) => READY[0].arm['a' + s].map((x, i) => mix(x, READY[1].arm['a' + s][i], r.set));
+  root.LightStride = { create, stand, go, step, pose, STYLE, AMAX, stepLen, contact };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.LightStride;
+})(typeof window !== 'undefined' ? window : globalThis);

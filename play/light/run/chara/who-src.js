@@ -143,6 +143,78 @@ export const WHO = {
       [[-46, 0.165, 0.044, -0.06], [-32, 0.144, 0.05, -0.14], [-18, 0.126, 0.05, -0.2], [-5, 0.112, 0.046, -0.22], [8, 0.11, 0.044, -0.12], [21, 0.124, 0.048, 0.1], [34, 0.142, 0.048, 0.14], [47, 0.165, 0.042, 0.08]].map(([a, l, w, s], i) => L(guide, a, 69, l + 0.055, w * 1.12, 0.013, { sweep: s, off: 0.15, wave: 0.12, ph: i })), [L(guide, 150, 82, 0.09, 0.013, 0.005, { lift: 0.3, off: 0.18, sweep: 0.7 })]),
     extra: ({ stick, solid }) => { const f = '#d9b36a'; for (const s of [1, -1]) { const g = new T.TorusGeometry(0.0255, 0.0016, 8, 32); g.scale(1.06, 1, 1); stick('head', put(solid(g, f), [s * 0.0365, 1.437, 0.0835], [-0.05, s * 0.2, 0])); stick('head', solid(tubeAt([[s * 0.062, 1.443, 0.079], [s * 0.085, 1.447, 0.045], [s * 0.099, 1.447, 0.0]], 0.0014, 12), f)); } stick('head', solid(tubeAt([[-0.011, 1.441, 0.0875], [0, 1.4445, 0.0905], [0.011, 1.441, 0.0875]], 0.0015, 8), f));
       const s = new T.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + Math.PI / 2, r = i % 2 ? 0.0068 : 0.0145; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } s.closePath(); const g = new T.ExtrudeGeometry(s, { depth: 0.003, bevelEnabled: true, bevelSize: 0.0012, bevelThickness: 0.0012, bevelSegments: 1 }); stick('head', put(solid(g, '#ffd86a'), [-0.072, 1.522, 0.083], [-0.2, -0.62, 0.2])); }
+  },
+  // ---- 2026-12-24 本人「12人にしよ」「登場人物も３Dに」：となりの組の6人。悩みは企画書 #girls。走る場面では、軽い体（lite.bin）だけを使う
+  toki: { // 時間がない子：働きながら走る。髪をまとめ直す間もない
+    say: 'あと10分だけ、走れる', worry: '働きながらで、時間がない', mark: 'ジャージの下から出たままの、エプロンのひも', shadow: '', stand: { q: {} }, name: '', h: 1.02, head: 0.895, bib: '7',
+    hair: { a: '#4a3a34', b: '#231a1c', tip: '#7a5a42', in: '#5e4538', hi: '#c0987a' }, eye: { d: '#2e1a0e', m: '#a06a2a', l: '#f0c060', g: '#fff0b8' },
+    face: { ex: 1.0, ey: 0.9, tilt: 0.04, jaw: 0.05, iris: 0.98, brow: -0.02, browT: 1.3 }, skin: { tone: '#f8e2d2', blush: 0.25 }, mood: { MTH_Fun: 0.12 },
+    wear: { top: '#3a4a86', trim: '#f2ead8', side: '#28335e', zip: 1, pants: '#2a2e44', pantsTrim: '#f2ead8', hem: 0.5, loose: 0.02, tights: '#23232f', sleeves: '#3a4a86', cuff: '#28335e', sleeve: 0.022, shoe: ['#e9e4d8', '#3a4a86'] },
+    locks: ({ guide }) => { const out = [].concat(
+      ring(guide, 13, 58, 302, 74, 0.17, 0.062, 0.013, (k) => ({ tuck: 0.7, off: 0.075, sweep: (0.5 - k) * 1.6, stiff: 0.5 })), ring(guide, 7, 110, 250, 34, 0.1, 0.058, 0.011, (k) => ({ tuck: 0.6, off: 0.05, sweep: (0.5 - k) * 1.7, stiff: 0.5 })),
+      [[-46, 0.2, 0.034, -0.12], [-32, 0.13, 0.042, -0.2], [-18, 0.108, 0.044, -0.24], [-4, 0.1, 0.04, -0.2], [9, 0.112, 0.042, 0.2], [23, 0.126, 0.044, 0.24], [37, 0.15, 0.04, 0.2], [48, 0.21, 0.03, 0.1]].map(([a, l, w, s]) => L(guide, a, 68, l + 0.05, w * 1.1, 0.013, { sweep: s, off: 0.14 })),
+      [1, -1].flatMap((s) => [[58, 0.24, 0.016], [70, 0.2, 0.014], [82, 0.17, 0.013]].map(([a, l, w]) => L(guide, s * a, 60, l, w, 0.008, { off: 0.13, wave: 0.2, ph: a })))); // 出たままの後れ毛
+      for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, x = Math.cos(a) * 0.015, y = Math.sin(a) * 0.012; out.push({ g: guide({ from: [x, 1.572 + y, -0.118], dir: [x * 9, 0.35 + y * 6, -0.95], len: 0.34 + (i % 3) * 0.035, n: 14, keep: 0.85, flare: 0.1 }), w: 0.034, t: 0.02, prof: 'tail', col: i % 3 === 1 ? 1 : 0, stiff: 0.05, off: () => [x * 1.3, y * 1.4] }); } return out; },
+    extra: ({ stick, solid }) => { stick('head', put(solid(new T.TorusGeometry(0.021, 0.008, 8, 18), '#f2ead8'), [0, 1.572, -0.122], [0.25, 0, 0])); const c = '#f6efe0';
+      for (const s of [1, -1]) { stick('spine', put(solid(slab(0.075, 0.045, 0.008, 0.45), c), [s * 0.043, 0.985, -0.142], [0.1, s * 0.3, s * 0.28])); stick('spine', put(solid(slab(0.022, 0.21, 0.004, 0.08), c), [s * 0.026, 0.86, -0.152], [-0.08, 0, s * 0.1])); } stick('spine', put(solid(slab(0.024, 0.03, 0.016, 0.4), '#e2d6c0'), [0, 0.985, -0.148])); }
+  },
+  mata: { // やり直している子：短いえんぴつを、すてられない
+    say: 'もう1回、のほうが長い', worry: '何度もやり直して、同じ年の子に先を行かれた', mark: '胸のポケットの、短くなったえんぴつ3本', shadow: '', stand: { q: {} }, name: '', h: 1.0, head: 0.9, bib: '8',
+    hair: { a: '#8f86a8', b: '#5a5276', tip: '#b4acc8', in: '#6d6488', hi: '#e2dcf0' }, eye: { d: '#241c3a', m: '#6a5aa0', l: '#c0b4f0', g: '#f4f0ff' },
+    face: { ex: 1.02, ey: 0.95, tilt: -0.05, jaw: 0.02, iris: 1, brow: 0.03, browT: 1.2 }, skin: { tone: '#fdeee6', blush: 0.25 }, mood: { MTH_Small: 0.15 },
+    wear: { top: '#b9b2d4', trim: '#5c5488', side: '#8c84b4', pants: '#4a4668', pantsTrim: '#b9b2d4', hem: 0.62, loose: 0.02, tights: '#33304a', sleeves: '#f2eff8', cuff: '#8c84b4', sleeve: 0.014, shoe: ['#5c5488', '#f2eff8'] },
+    locks: ({ guide }) => [].concat(
+      ring(guide, 15, 48, 312, 74, (k, i) => 0.235 + zig(i, 0.006, -0.004), 0.058, 0.014, { off: 0.105, tuck: 0.35, prof: 'blunt' }), ring(guide, 11, 74, 286, 36, 0.165, 0.054, 0.012, { off: 0.06, tuck: 0.3, col: 1, prof: 'blunt' }),
+      [1, -1].flatMap((s) => [[45, 0.235, 0.036], [57, 0.24, 0.036]].map(([a, l, w]) => L(guide, s * a, 62, l, w, 0.013, { off: 0.13, tuck: 0.2 }))),
+      [[-40, 0.12, 0.044, -0.4], [-26, 0.1, 0.046, -0.6], [-10, 0.085, 0.046, -0.9], [6, 0.1, 0.044, 0.5], [20, 0.125, 0.046, 0.25], [34, 0.145, 0.044, 0.16]].map(([a, l, w, s]) => L(guide, a, 69, l + 0.055, w * 1.12, 0.013, { sweep: s, off: 0.14 }))),
+    extra: ({ stick, solid }) => { for (const [x, y, r] of [[-0.052, 1.533, 0.5], [-0.066, 1.518, 0.62]]) stick('head', put(solid(slab(0.04, 0.0062, 0.0036, 0.4), '#ffd86a'), [x, y, 0.0925], [-0.25, -0.5, r]));
+      stick('upperChest', put(solid(slab(0.05, 0.052, 0.006, 0.12), '#8c84b4'), [0.066, 1.196, 0.094], [-0.12, 0.35, 0])); ['#ffb84a', '#6ab7e8', '#ff7f8a'].forEach((c, i) => { stick('upperChest', put(solid(new T.CylinderGeometry(0.0042, 0.0042, 0.04, 7), c), [0.053 + i * 0.012, 1.23 + (i % 2) * 0.006, 0.0925 - i * 0.004], [-0.12, 0, (i - 1) * 0.12])); stick('upperChest', put(solid(new T.ConeGeometry(0.0042, 0.011, 7), '#f6dcc0'), [0.053 + i * 0.012, 1.2555 + (i % 2) * 0.006, 0.0895 - i * 0.004], [-0.12, 0, (i - 1) * 0.12])); }); }
+  },
+  tou: { // 遠くから来た子：地元では一番、都会ではふつう
+    say: '地元では、一番だったのに', worry: '遠くから来た。ここでは、だれも自分を知らない', mark: 'くつの底に残った、ふるさとの土', shadow: '', stand: { q: {} }, name: '', h: 1.05, head: 0.89, bib: '9',
+    hair: { a: '#3c4a3e', b: '#1b2520', tip: '#5e7258', in: '#2c3a30', hi: '#9ab08e' }, eye: { d: '#1a2a30', m: '#3e7c8c', l: '#a0dce0', g: '#f0ffff' },
+    face: { ex: 1.02, ey: 0.98, tilt: 0, jaw: 0.0, round: 0.05, iris: 1.03, brow: 0, browT: 1.6 }, skin: { tone: '#f3d8c2', blush: 0.4, freckle: 1 }, mood: { MTH_Fun: 0.1 },
+    wear: { top: '#4a86b8', trim: '#fdf6e4', side: '#2f5f8c', yoke: '#fdf6e4', pants: '#3b4454', pantsTrim: '#4a86b8', hem: 0.16, loose: 0.028, sleeves: '#4a86b8', cuff: '#fdf6e4', sleeve: 0.02, shoe: ['#d8cdb8', '#8a6242'] },
+    locks: ({ guide }) => { const out = [].concat(
+      ring(guide, 13, 58, 302, 76, 0.215, 0.064, 0.014, (k) => ({ tuck: 0.8, off: 0.09, sweep: (0.5 - k) * 0.8, stiff: 0.5 })), ring(guide, 7, 110, 250, 30, 0.13, 0.06, 0.012, (k) => ({ tuck: 0.6, off: 0.055, sweep: (0.5 - k) * 1.1, stiff: 0.5 })),
+      [[-48, 0.18, 0.042, 0], [-34, 0.142, 0.048, -0.04], [-19, 0.13, 0.048, -0.02], [-5, 0.124, 0.046, 0.02], [9, 0.124, 0.046, 0.04], [23, 0.13, 0.048, 0.06], [37, 0.146, 0.046, 0.06], [49, 0.185, 0.04, 0]].map(([a, l, w, s]) => L(guide, a, 68, l + 0.046, w * 1.12, 0.013, { sweep: s, off: 0.14, tuck: 0.08 })));
+      const g = guide({ from: [0, 1.395, -0.112], dir: [0, -0.6, -0.8], len: 0.42, n: 34, keep: 0.6 }); for (let s = 0; s < 3; s++) { const ph = s * 2.094; out.push({ g, w: 0.05, t: 0.024, prof: 'tube', col: s === 1 ? 1 : 0, stiff: 0.05, off: (i, k) => { const a = i * 0.52 + ph, r = 1 - k * 0.4; return [Math.sin(a) * 0.026 * r, Math.sin(2 * a) * 0.013 * r]; } }); }
+      const e = g.P[33], d = g.P[33].clone().sub(g.P[32]).normalize(); for (const q of [-1, 0, 1]) out.push({ g: { P: g.P.slice(30).map((p, i) => i < 3 ? p.clone() : e.clone().addScaledVector(d, 0.06).add(new T.Vector3(q * 0.016, 0, 0))), free: 0 }, w: 0.03, t: 0.016, stiff: 0.05 }); return out; },
+    extra: ({ stick, solid }) => { for (const s of ['left', 'right']) stick(s + 'Foot', put(solid(slab(0.07, 0.17, 0.012, 0.3), '#7a5233'), [(s === 'left' ? 1 : -1) * 0.083, 0.007, 0.028], [Math.PI / 2, 0, 0])); }
+  },
+  mori: { // 家をあけられない子：いつでも電話に出られるように
+    say: 'もう帰らなきゃ', worry: '家族の世話で、長く家をあけられない', mark: '腕につけたスマホ。家からの電話を待っている', shadow: '', stand: { q: {} }, name: '', h: 0.98, head: 0.91, bib: '10',
+    hair: { a: '#8a5e66', b: '#523640', tip: '#b08088', in: '#6c4a52', hi: '#e6bcc0' }, eye: { d: '#3a1c28', m: '#a05a70', l: '#f0b0b8', g: '#fff0ee' },
+    face: { ex: 1.0, ey: 0.94, tilt: -0.14, jaw: 0.0, round: 0.08, iris: 1, brow: 0.05, browT: 1.15 }, skin: { tone: '#ffeee4', blush: 0.4 }, mood: { MTH_Fun: 0.25 },
+    wear: { top: '#7c5a94', trim: '#f0e2ee', side: '#5a3e70', zip: 1, pants: '#d9ccd8', pantsTrim: '#7c5a94', hem: 0.44, loose: 0.03, tights: '#4a3e54', sleeves: '#7c5a94', cuff: '#f0e2ee', sleeve: 0.024, shoe: ['#f0e2ee', '#7c5a94'] },
+    locks: ({ guide }) => { const out = [].concat(
+      ring(guide, 13, 58, 302, 75, 0.19, 0.062, 0.014, (k) => ({ tuck: 0.8, off: 0.1, sweep: (0.5 - k) * 0.9, stiff: 0.5 })), ring(guide, 7, 112, 248, 30, 0.1, 0.058, 0.011, { off: 0.05, tuck: 0.6, stiff: 0.5 }),
+      [[-50, 0.24, 0.032, 0.05], [-38, 0.17, 0.042, -0.2], [-24, 0.135, 0.046, -0.26], [-9, 0.115, 0.044, -0.3], [6, 0.115, 0.044, 0.2], [20, 0.13, 0.046, 0.26], [35, 0.16, 0.044, 0.22], [49, 0.24, 0.032, 0]].map(([a, l, w, s]) => L(guide, a, 68, l + 0.05, w * 1.1, 0.013, { sweep: s, off: 0.15, wave: 0.1, ph: a })));
+      const c = new T.Vector3(0, 1.45, -0.148), ax = new T.Vector3(0, 0.25, -1).normalize(), u = new T.Vector3(1, 0, 0), v = ax.clone().cross(u); for (const [r, up, w, t2, ph] of [[0.036, 0.004, 0.044, 0.028, 0], [0.028, 0.022, 0.04, 0.026, 2], [0.012, 0.038, 0.036, 0.024, 4]]) { const P = []; for (let i = 0; i <= 26; i++) { const a = i / 26 * 6.5 + ph; P.push(c.clone().addScaledVector(u, Math.cos(a) * r).addScaledVector(v, Math.sin(a) * r).addScaledVector(ax, up)); } out.push({ g: { P, free: 26 }, w, t: t2, prof: 'tube', col: ph === 2 ? 1 : 0, flat: 1, v: 0.3 }); }
+      for (const [x, l] of [[0.03, 0.12], [-0.034, 0.1], [0.012, 0.14]]) out.push({ g: guide({ from: [x, 1.43, -0.15], dir: [x * 8, -0.8, -0.4], len: l, n: 8, keep: 0.5 }), w: 0.013, t: 0.008, prof: 'lock', stiff: 0.05 }); return out; },
+    extra: ({ stick, solid, boneAt }) => { const h = boneAt('leftUpperArm').lerp(boneAt('leftLowerArm'), 0.56).toArray(); const b = solid(new T.CylinderGeometry(0.05, 0.05, 0.05, 20, 1, true), '#2c2836', { side: 1 }); stick('leftUpperArm', put(b, h, [0, 0, Math.PI / 2])); stick('leftUpperArm', put(solid(slab(0.085, 0.046, 0.008, 0.2), '#1f1c28'), [h[0], h[1] + 0.052, h[2]], [-Math.PI / 2, 0, 0])); stick('leftUpperArm', put(solid(slab(0.074, 0.037, 0.003, 0.16), '#bfe6ff', { glow: 0.6 }), [h[0], h[1] + 0.0585, h[2]], [-Math.PI / 2, 0, 0])); }
+  },
+  biri: { // 成績がいちばん下だった子：笑われる前に、自分で笑う
+    say: '下から数えて、1番！', worry: 'ずっと最下位。笑われる前に、自分で笑いにする', mark: '腰にはさんだ、折った答案', shadow: '', stand: { q: {} }, name: '', h: 0.96, head: 0.93, bib: '11',
+    hair: { a: '#e2b45a', b: '#a87434', tip: '#f6d88a', in: '#c08c42', hi: '#fff0c0' }, eye: { d: '#143046', m: '#2f86b8', l: '#9ae0ff', g: '#f0fdff' },
+    face: { ex: 1.05, ey: 1.08, tilt: 0.06, jaw: -0.04, short: 0.05, round: 0.1, iris: 1.05, brow: -0.02, browT: 1.5, browY: 0.002 }, skin: { tone: '#ffead8', blush: 0.5 }, mood: { MTH_Joy: 0.25, EYE_Fun: 0.08 },
+    wear: { top: '#e0607e', trim: '#fff4e2', side: '#b03e5c', pants: '#fff4e2', pantsTrim: '#e0607e', hem: 0.66, loose: 0.03, tights: '#5a3444', sleeves: '#fff4e2', cuff: '#e0607e', sleeve: 0.016, shoe: ['#ffd24a', '#e0607e'] },
+    locks: ({ guide }) => [].concat(
+      ring(guide, 16, 46, 314, 72, (k, i) => 0.2 + zig(i, 0.028, -0.018), 0.052, 0.016, (k, i) => ({ off: 0.13, wave: 0.5, ph: i * 1.7, flare: 0.75, sweep: i % 2 ? 0.3 : -0.3, lift: 0.05 })), ring(guide, 11, 70, 290, 40, (k, i) => 0.14 + zig(i, 0.02, 0), 0.046, 0.014, (k, i) => ({ off: 0.08, wave: 0.5, ph: i * 2.3, flare: 0.9, col: 1 })),
+      ring(guide, 7, 0, 309, 86, 0.1, 0.03, 0.012, (k, i) => ({ off: 0.2, lift: 0.18, sweep: i % 2 ? 0.8 : -0.8, wave: 0.3, ph: i })),
+      [[-48, 0.16, 0.036, -0.3], [-34, 0.125, 0.04, 0.3], [-20, 0.105, 0.042, -0.4], [-6, 0.095, 0.04, 0.36], [8, 0.11, 0.042, -0.3], [22, 0.12, 0.042, 0.4], [36, 0.13, 0.04, -0.2], [49, 0.16, 0.036, 0.3]].map(([a, l, w, s], i) => L(guide, a, 70, l + 0.05, w * 1.1, 0.014, { sweep: s, off: 0.17, wave: 0.3, ph: i * 2 }))),
+    extra: ({ stick, solid, canvasTex, copy, cloth }) => { const paper = canvasTex(128, 128, (c) => { c.fillStyle = '#fffdf4'; c.fillRect(0, 0, 128, 128); c.strokeStyle = '#a8b4cc'; c.lineWidth = 2; for (let y = 20; y < 128; y += 14) { c.beginPath(); c.moveTo(10, y); c.lineTo(118, y); c.stroke(); } c.strokeStyle = '#e0384a'; c.lineWidth = 7; for (const [x, y] of [[34, 48], [76, 84]]) { c.beginPath(); c.moveTo(x - 12, y - 12); c.lineTo(x + 12, y + 12); c.moveTo(x + 12, y - 12); c.lineTo(x - 12, y + 12); c.stroke(); } }); const g = new T.PlaneGeometry(0.085, 0.1, 3, 3), ms = copy(cloth, paper, '#c8bcd0', '#6a5a70'); ms.forEach((_, i) => g.addGroup(0, g.index.count, i)); ms[0].side = T.DoubleSide; stick('hips', put(new T.Mesh(g, ms), [0.128, 0.86, 0.075], [-0.1, 0.95, -0.2])); }
+  },
+  kagami: { // 共感するふりをする子：台本どおりに、うなずく
+    say: 'うんうん、わかるよ。', worry: '人の気持ちがわからない。わかるふりだけ、うまくなった', mark: '手のひらに書いた、小さな台本', shadow: '', stand: { q: {} }, name: '', h: 1.04, head: 0.89, bib: '12',
+    hair: { a: '#d6d8e8', b: '#9a9cbc', tip: '#eceef8', in: '#b4b6d0', hi: '#ffffff' }, eye: { d: '#2a1030', m: '#8a3a8c', l: '#e8a0e0', g: '#ffe8ff' },
+    face: { ex: 1.02, ey: 0.86, tilt: 0.14, jaw: 0.08, chin: 0.002, iris: 0.94, brow: -0.04, browT: 1.0 }, skin: { tone: '#fdf0ee', blush: 0.12 }, mood: { MTH_Fun: 0.35, EYE_Fun: 0.12 },
+    wear: { top: '#2b2734', trim: '#e0506a', side: '#46405a', zip: 1, pants: '#2b2734', pantsTrim: '#e0506a', hem: 0.58, loose: 0.014, tights: '#3a3548', sleeves: '#2b2734', cuff: '#e0506a', sleeve: 0.014, shoe: ['#2b2734', '#e0506a'] },
+    locks: ({ guide }) => [].concat(
+      ring(guide, 15, 62, 298, 74, 0.52, 0.056, 0.012, { off: 0.085, tuck: 0.02, prof: 'blunt' }), ring(guide, 12, 90, 270, 36, 0.44, 0.054, 0.011, { off: 0.05, prof: 'blunt', col: 1 }),
+      [1, -1].flatMap((s) => [[46, 0.215, 0.04], [56, 0.215, 0.04]].map(([a, l, w]) => L(guide, s * a, 60, l, w, 0.012, { off: 0.125, prof: 'blunt', tuck: 0.05 }))),
+      [[-40, 0.14], [-29, 0.137], [-18, 0.135], [-7, 0.134], [4, 0.134], [15, 0.134], [26, 0.136], [37, 0.139]].map(([a, l]) => L(guide, a, 66, l + 0.042, 0.038, 0.011, { off: 0.13, prof: 'blunt' }))),
+    extra: ({ stick, solid, boneAt }) => { const h = boneAt('rightHand').toArray(); for (const [i, l] of [[0, 0.03], [1, 0.024], [2, 0.028]]) stick('rightHand', put(solid(slab(l, 0.0022, 0.001, 0.1), '#3a3a6a'), [h[0] - 0.05, h[1] - 0.018, h[2] + 0.012 - i * 0.008], [Math.PI / 2, 0, 0])); }
   }
 };
 

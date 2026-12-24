@@ -47,7 +47,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 </table></div>
 <p class="sub" style="margin-top:10px">3Dの見本は pixiv が配っている VRM モデル（VRM1_Constraint_Twist_Sample、© 2022 pixiv Inc.）に、ユニフォームの色とたすきをつけたものです。顔と髪は見本の人で、リナではありません。</p>
 </main>
-<script src="../run.js"></script><script src="../fig.js"></script><script src="../fig2.js"></script>
+<script src="../run.js"></script><script src="../fig.js"></script><script src="../joints.js"></script><script src="../fig2.js"></script>
 <script type="module">
 const R = window.LightRun, F1 = window.LightFig, F2 = window.LightFig2, V = F1.vec, $ = (i) => document.getElementById(i), TAU = Math.PI * 2, mix = R.mix, clamp = R.clamp;
 const P = [...document.querySelectorAll('.p')].map((el, i) => ({ el, i, cv: el.querySelector('canvas'), c: el.querySelector('canvas').getContext('2d'), sw: (i ? F2 : F1).sway() })), glc = P[2].el.querySelectorAll('canvas')[1];
