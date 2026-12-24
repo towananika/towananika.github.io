@@ -2,28 +2,36 @@
 // 見ること：言ったことが本当か、話しすぎないか、話が重ならないか、1着を言うまでの速さ、一度も鳴らないせりふ、つづけて遊んだ時の同じ話
 'use strict';
 const fs = require('fs'), path = require('path'), dir = path.join(__dirname, '../light/run/'), C = require(dir + 'course.js'), K = require(dir + 'pack.js'), X = require(dir + 'call.js'), N = +process.argv[2] || 300, SHOW = process.argv[3] === 'show';
-const tab = JSON.parse(fs.readFileSync(dir + 'call-a.json')), len = (k) => tab[k] ? tab[k][1] : 0, all = Object.keys(tab), cnt = {}, bad = [];
-let lines = 0, talk = 0, time = 0, rep = 0, body = 0, quiet = 0, most = 0, goalLate = 0, noWord = 0, before = new Set();
+const J = (f) => JSON.parse(fs.readFileSync(dir + f)), tab = J('call-a.json'), why = J('call-why.json'); for (const k in why) tab['w-' + k] = why[k];
+const SOON = []; // まだ鳴らないせりふの頭（用意だけの時）
+const len = (k) => tab[k] ? tab[k][1] : 0, all = Object.keys(tab), cnt = {}, bad = [];
+let lines = 0, talk = 0, time = 0, rep = 0, body = 0, quiet = 0, most = 0, goalLate = 0, noWord = 0, before = new Set(), whys = 0, pairs = 0, whyTalk = 0;
+// 解説が本当か。解説の鍵・話の子・レース・道・（レースのあとだけ）これまでの記録
+const plan = (p) => (a) => a.plan === p, med = (o) => { const t = o.A.map((a) => a.tank).sort((a, b) => a - b); return (t[t.length / 2 - 1] + t[t.length / 2]) / 2; }, last = (o) => o.order[o.A.length - 1], OUR = (o) => o.A.slice(0, 4);
+const TRUE = { late: plan('late'), follow: plan('follow'), lead: (a, o, c, w) => w === 'lead-2' ? o.order[0] === a : a.plan === 'lead', save: (a, o) => a.tank > med(o), strong: (a, o) => a.tank > med(o) && a.team > 0, tired: (a, o, c, w) => a.tank < med(o), good: (a, o, c) => a.w[3] === c.kindAt(o.order[0].x), open: (a, o) => o.t < 3, wind: (a, o, c, w, i, pre) => /^wind/.test(pre),
+  near: (a, o) => o.order[0].x - o.order[o.A.length / 2 - 1].x < 5.01, team: (a, o) => OUR(o).every((x) => x.rk <= o.A.length * 2 / 3), spread: (a, o) => o.order[0].x - last(o).x > 28, keep: (a, o, c, w, i) => { const m = o.A.find((x) => x.id === i); return m.tank > med(o) && m.plan !== 'lead' && m.rk > 1; }, used: (a, o, c, w, i) => { const m = o.A.find((x) => x.id === i); return m.tank < med(o) && OUR(o).every((x) => x.tank >= m.tank); },
+  won: (a, o, c, w) => a.team === 0 && (w === 'won-wind' ? OUR(o).some((m) => m !== a && a.behind[m.k] > 4) : a.plan === w.slice(4)), lost: (a, o, c, w) => a.team > 0 && (w !== 'lost-close' || Math.min(...OUR(o).map((x) => x.fin)) - a.fin < 0.7) };
 const need = (c, t) => { if (!c && bad.length < 12) bad.push(t); else if (!c) bad.push(''); };
 for (let i = 0; i < N; i++) {
   const c = C.make(i * 7 + 3), r = K.rng(i + 77), run = K.WHO.slice(0, 4).map((w) => ({ s: K.roll(r), plan: r() < 0.5 ? w[1] : K.PK[Math.floor(r() * 3)] })).concat(K.rivals(i * 13 + 5)), o = K.create(i + 9, run, c), B = X.brain(len);
   let now = 0, goal = 0, end = 0, gap0 = 0, got = 0, slowT = 0; const log = [];
   while (!(o.end && now > goal + 8) && now < 200) { // ゴールの瞬間0.55秒は、絵がゆっくりになる（音の時計はそのまま）
     const slow = goal && now - goal < 0.55 ? 0.35 : 1; o.step(slow / 60); now += 1 / 60; if (o.n && !goal) goal = now;
-    const q = B.step(o, c, now); if (!q) continue; const [h, id] = q.k.split('-'), a = o.A.find((x) => x.id === id), top = o.order[0];
+    const q = B.step(o, c, now); if (!q) continue; const top = o.order[0], solo = q.k.startsWith('w-'), [h, id] = q.k.split('-'), a = o.A.find((x) => x.id === id), full = len(q.k) + (q.re ? X.R.back + len(q.re) : 0), w = solo ? q.k : q.re;
+    if (w) { whys++; const v = w.slice(2), [g, i] = v.split('-'), m = solo ? null : ['up', 'wind'].includes(h) ? a : top; need(tab[w], w + ' の音がない'); if (C.KIND[g]) need(h === 'at' && id === g, w + ' の場所がちがう'); else need(TRUE[g] && TRUE[g](m, o, c, v, i, q.k), w + ' が本当ではない（' + q.k + '）'); cnt[w] = (cnt[w] || 0) + 1; if (!goal) { whyTalk += len(w); need(c.L - top.x > 58 + len(w) * 4, w + ' が最後の直線にかかる'); } if (q.re) pairs++; }
     need(tab[q.k], q.k + ' の音がない'); need(q.cut || now >= end, q.k + ' が前の話に重なる'); if (!q.cut && log.length) gap0 = Math.max(gap0, now - end);
     if (h === 'lead' || h === 'front' || h === 'top') need(top === a, q.k + ' なのに先頭ではない');
     if (h === 'goal') { need(o.n >= 1 && top === a && a.fin, q.k + ' なのに1着ではない'); goalLate = Math.max(goalLate, now - goal); got = 1; }
     if (h === 'win' || h === 'lose') { need((top.team === 0) === (h === 'win'), q.k + ' の勝ち負けがちがう'); need(o.A.slice(0, 4).every((x) => x.fin), q.k + ' を4人が着く前に言った'); }
     if (h === 'chase' || h === 'hold') need(a.team === 0 && a !== top && !a.fin, q.k + ' がおかしい'); if (h === 'at') need(c.kindAt(top.x) === id, q.k + ' の場所がちがう');
-    if (h === 'up') need(a.rk <= 6 && a.rk > 1, q.k + ' なのに上がっていない'); if (!goal && now + len(q.k) - end > 0) { /* 直線の話が、1着で切られないか */ }
-    if (before.has(q.k) && !/^(goal|top|chase|hold|close)/.test(q.k)) rep++; if (!/^(goal|win|lose)/.test(q.k)) { body++; talk += len(q.k); } cnt[q.k] = (cnt[q.k] || 0) + 1; lines++; end = now + len(q.k); log.push([now.toFixed(1), q.k, 'x=' + top.x.toFixed(0)]);
+    if (h === 'up') need(a.rk <= o.A.length / 2 && a.rk > 1, q.k + ' なのに上がっていない');
+    if (before.has(q.k) && !/^(goal|top|chase|hold|close)/.test(q.k)) rep++; if (!goal) { body += q.re ? 2 : 1; talk += full; } if (!solo) cnt[q.k] = (cnt[q.k] || 0) + 1; lines += q.re ? 2 : 1; end = now + full; log.push([now.toFixed(1), q.k + (q.re ? ' ＋ ' + q.re : ''), 'x=' + top.x.toFixed(0)]);
   }
-  if (!got) noWord++; time += goal; quiet = Math.max(quiet, gap0); most = Math.max(most, log.length); before = new Set(log.map((x) => x[1]));
+  if (!got) noWord++; time += goal; quiet = Math.max(quiet, gap0); most = Math.max(most, log.reduce((n, x) => n + (x[1].includes('＋') ? 2 : 1), 0)); before = new Set(log.flatMap((x) => x[1].split(' ＋ ')));
   if (SHOW && i < 4) { console.log('--', c.parts.join(' ')); log.forEach((x) => console.log('  ' + x.join('  '))); }
 }
-const never = all.filter((k) => !cnt[k]), pc = talk / time * 100;
-console.log(`1レース ${(lines / N).toFixed(1)}本（走る間 ${(body / N).toFixed(1)}本、最大 ${most}本）　話している時間 ${pc.toFixed(0)}%　だまっている間は最長 ${quiet.toFixed(1)}秒　1着を言うまで最大 ${goalLate.toFixed(2)}秒　前のレースと同じ話 ${(rep / N).toFixed(2)}本`);
+const never = all.filter((k) => !cnt[k] && !SOON.some((x) => k.startsWith(x))), pc = talk / time * 100;
+console.log(`1レース ${(lines / N).toFixed(1)}本（走る間 ${(body / N).toFixed(1)}本、最大 ${most}本）　話している時間 ${pc.toFixed(0)}%　だまっている間は最長 ${quiet.toFixed(1)}秒　1着を言うまで最大 ${goalLate.toFixed(2)}秒　前のレースと同じ話 ${(rep / N).toFixed(2)}本　解説 ${(whys / N).toFixed(1)}本（掛け合い ${(pairs / N).toFixed(1)}回、走る間の ${(whyTalk / time * 100).toFixed(0)}%）`);
 const by = {}; for (const k in cnt) { const h = k.split('-')[0]; by[h] = (by[h] || 0) + cnt[k]; } console.log(Object.entries(by).map(([k, v]) => `${k} ${(v / N).toFixed(2)}`).join('　')); if (never.length) console.log('一度も鳴らない：' + never.join(' '));
-if (pc > 40) bad.push('話しすぎ（走る間の40%まで）'); if (goalLate > 0.1) bad.push('1着を言うのがおそい'); if (noWord) bad.push('1着を言わないレースがある'); if (N >= 300 && never.length) bad.push('鳴らないせりふがある');
+if (pc > 55) bad.push('話しすぎ（走る間の55%まで）'); if (goalLate > 0.1) bad.push('1着を言うのがおそい'); if (noWord) bad.push('1着を言わないレースがある'); if (N >= 300 && never.length) bad.push('鳴らないせりふがある');
 bad.filter(Boolean).forEach((b) => console.log('  × ' + b)); console.log(bad.length ? 'だめな所あり' : 'OK'); if (bad.length) process.exitCode = 1;
