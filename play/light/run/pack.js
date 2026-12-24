@@ -9,7 +9,7 @@
   const WHO = [['coco', 'follow', 'lead', 'town', 'bridge'], ['sora', 'lead', 'late', 'river', 'town'], ['yuna', 'lead', 'follow', 'hill', 'river'], ['rina', 'late', 'lead', 'bridge', 'hill'],
     ['toki', 'lead', 'follow', 'town', 'hill'], ['mata', 'lead', 'late', 'town', 'bridge'], ['tou', 'follow', 'late', 'river', 'town'], ['mori', 'late', 'lead', 'hill', 'river'],
     ['haru', 'follow', 'late', 'bridge', 'town'], ['mio', 'late', 'lead', 'river', 'bridge'], ['biri', 'late', 'lead', 'hill', 'town'], ['kagami', 'follow', 'lead', 'town', 'hill']];
-  const P = { v: [6.92, 0.17], tau: 1.25, tank: [0.823, 0.158], use: 3.2, dry: 0.626, fade: 0.13, guts: 0.825, draft: 0.9, mate: 0.83, press: 0.103, kick: 0.347, will: 0.086, form: 0.009, fitHi: 0.965, fitLo: 1.035, placeHi: 1.028, placeLo: 0.967, up: 1.065, down: 0.95, lead: 1.003, late: 1.036, hold: 0.95,
+  const P = { v: [6.92, 0.17], tau: 1.25, tank: [0.823, 0.158], use: 3.2, dry: 0.626, fade: 0.13, guts: 0.825, draft: 0.9, mate: 0.83, press: 0.103, kick: 0.347, will: 0.086, form: 0.009, fitHi: 0.96, fitLo: 1.04, placeHi: 1.028, placeLo: 0.967, up: 1.065, down: 0.95, lead: 1.003, late: 1.036, hold: 0.95,
     kind: { town: { sp: 1.6 }, river: { use: 1.07, good: 'follow', bad: 'lead' }, bridge: { press: 2.2, use: 0.97, calm: 1, good: 'lead', bad: 'late' }, hill: { use: 1.05, will: 1.9, slow: 0.955, good: 'late', bad: 'lead' }, curve: { slow: 0.975, good: 'lead', bad: 'late' } } };
   const roll = (r) => { const n = () => Math.round(40 + 40 * (r() + r()) / 2); return { sp: n(), st: n(), gu: n(), wi: n(), he: n() }; };
 

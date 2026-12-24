@@ -12,8 +12,8 @@
     hill: { n: '坂', hint: '力が残っている子が、のぼれる', w: 3.4, turn: 0.28, up: 6.2 },
     curve: { n: '急カーブ', hint: 'うしろの子は外を回るので、遠くなる', w: 3.6, turn: 1.45, up: 0 }
   }, KK = Object.keys(KIND);
-  // seed → 場所のならび。となりどうしは別の場所、同じ場所は2回まで
-  function pick(seed) { const r = rng(seed), out = []; while (out.length < N) { const k = KK[Math.floor(r() * KK.length)]; if (k !== out[out.length - 1] && out.filter((q) => q === k).length < 2) out.push(k); } const a = Math.floor(r() * N), b = (a + 1 + Math.floor(r() * (N - 1))) % N; return { parts: out, seen: [a, b].sort((x, y) => x - y), dir: r() < 0.5 ? 1 : -1 }; }
+  // seed → 場所のならび。となりどうしは別の場所、同じ場所は2回まで。橋からは始めない（ならんだ12人が、けたにかくれるため）
+  function pick(seed) { const r = rng(seed), out = []; while (out.length < N) { const k = KK[Math.floor(r() * KK.length)]; if (k !== (out.length ? out[out.length - 1] : 'bridge') && out.filter((q) => q === k).length < 2) out.push(k); } const a = Math.floor(r() * N), b = (a + 1 + Math.floor(r() * (N - 1))) % N; return { parts: out, seen: [a, b].sort((x, y) => x - y), dir: r() < 0.5 ? 1 : -1 }; }
   function make(seed, parts) {
     const p = pick(seed); if (parts) p.parts = parts; const n = Math.round((S1 - S0) / DS) + 1, X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n), H = new Float64Array(n), K = new Float64Array(n), W = new Float64Array(n); let d = p.dir;
     const dirs = p.parts.map((k) => { const q = d; if (KIND[k].turn) d = -d; return q; }); // 曲がる向きは、交互に
