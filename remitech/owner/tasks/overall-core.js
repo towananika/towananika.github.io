@@ -4,7 +4,7 @@
 //   fol   フォローした相手：フォローから7日たった相手のうち、返してくれた人（14日の確定より前の、途中の数）
 //   like  いいねだけの相手：7日たった相手のうち、フォローしてくれた人
 //   came  向こうから先にフォローしてくれて、こちらが返した人（うちリールから・BOTかも）
-import { plusDays, UNF_DAYS, MIN_N, TRUST_HIGH_N } from './odds-core.js?v=13';
+import { plusDays, UNF_DAYS, MIN_N, TRUST_HIGH_N } from './odds-core.js?v=14';
 
 export const DAYS = 14;
 const chOf = (c) => (c === 'IG' ? 'IG' : 'X');

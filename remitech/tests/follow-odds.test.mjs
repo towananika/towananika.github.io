@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LIFT, scoreOf, scoreNext, SCORE_OK, folStage, dayResult, settled, botStage, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { LIFT, scoreOf, scoreNext, scoreReview, improved, cleanRx, rxSum, rxMax, toRule, toFollower, SCORE_OK, folStage, dayResult, settled, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -182,18 +182,10 @@ test('返し率：7日で分かった「返した」は、14日の日が来る�
   assert.equal(m.n, 0); assert.equal(m.fb, 0);
 });
 
-test('BOTかも：フォローした日から7日後に見て、フォローがなければ優先解除', () => {
-  const e = { bot: true, from: 'fb', since: '2026-12-23', state: 'watch' };
-  assert.equal(botStage(e, '2026-12-29'), 'wait'); assert.equal(botStage(e, '2026-12-30'), 'due');
-  assert.equal(botStage({ ...e, fy: { ok: false }, state: 'cand' }, '2026-12-30'), 'cut');
-  assert.equal(botStage({ ...e, fy: { ok: true } }, '2026-12-30'), 'kept');
-  for (const o of [{ from: 'old' }, { keep: true }, { state: 'gone' }, { last: '2026-12-28' }, { bot: undefined }]) assert.equal(botStage({ ...e, ...o }, '2026-12-30'), null);
-});
-
 test('最優先解除：予定の日の前は待ち、来たら解除。返してくれた・解除しない・解除済みは対象外', () => {
   const e = { top: '2026-12-24', from: 'old', since: '2026-12-17', state: 'watch', mutual: false };
   assert.equal(topStage(e, '2026-12-23'), 'wait'); assert.equal(topStage(e, '2026-12-24'), 'now'); assert.equal(topStage(e, '2026-12-26'), 'now');
-  for (const o of [{ top: undefined }, { keep: true }, { state: 'gone' }, { mutual: true }, { fy: { ok: true } }]) assert.equal(topStage({ ...e, ...o }, '2026-12-24'), null);
+  for (const o of [{ top: undefined }, { keep: true }, { state: 'gone' }, { mutual: true }]) assert.equal(topStage({ ...e, ...o }, '2026-12-24'), null);
 });
 
 test('相手の種類：個人・ビジネスだけを残し、ほかの値は未記入にする', () => {
@@ -202,22 +194,59 @@ test('相手の種類：個人・ビジネスだけを残し、ほかの値は�
   assert.equal(kindOf({ kd: 'biz' }), 'biz'); assert.equal(kindOf({}), ''); assert.equal(kindOf(null), '');
 });
 
-test('IG フォローバックのスコア：活動・反応・雰囲気を足し、BOTかも・交換目的・フォロー外しを引く', () => {
-  const d = { date: '2026-12-31', rel: null };
-  const pt = (o) => scoreOf({ ...d, ...o }).pt;
-  assert.equal(pt({ lastPost: '2026-12-30' }), 50);
-  assert.equal(pt({ lastPost: '2026-12-05' }), 40);
-  assert.equal(pt({ lastPost: '2026-11-10' }), 25);
-  assert.equal(pt({ posts: 0 }), 10);
-  assert.equal(pt({ posts: 0, reacted: true }), 50);                    // 投稿しない人でも、こちらに反応があれば続ける
-  assert.equal(pt({ priv: true, posts: 12 }), 40); assert.equal(pt({ priv: true, posts: 0 }), 10);
-  assert.equal(pt({ lastPost: '2026-12-30', bot: true }), 20); assert.equal(pt({ lastPost: '2026-12-05', rel: false }), 30);
-  assert.equal(pt({ lastPost: '2026-12-05', mutual: false }), 20); assert.equal(pt({ posts: 0, bot: true, ex: true }), 0);
-  assert.equal(pt({ lastPost: '2026-12-30', reacted: true, rel: true }), 100);
+test('点数：反応・フォロー・活動・雰囲気を足し、BOT・詐欺・交換目的を引く', () => {
+  const pt = (o) => scoreOf({ ch: 'X', date: '2026-12-31', rel: null, lastPost: '2026-12-20', ...o }).pt;
+  assert.equal(pt({}), 45);                                              // 投稿しているフォロワーは、反応がなくても残る
+  assert.equal(pt({ rel: false }), 40);                                  // 雰囲気が合わなくても、投稿しているフォロワーは残る（線はゆるめ）
+  assert.ok(pt({ rel: false }) >= SCORE_OK && pt({ lastPost: null }) < SCORE_OK && pt({ bot: true }) < SCORE_OK && pt({ ex: true }) < SCORE_OK);
+  assert.equal(pt({ rel: false, rx: { like: 1 } }), 45);
+  assert.equal(pt({ rel: false, bot: true }), 10); assert.equal(pt({ rel: false, bot: true, rx: { reply: 1 } }), 45);
+  assert.equal(pt({ bot: true, harm: true }), 15);                       // BOT と詐欺は合わせて30だけ引く
+  assert.equal(pt({ ex: true }), 25);
+  assert.equal(pt({ lastPost: null }), 25); assert.equal(pt({ lastPost: '2026-11-10' }), 35);
+  assert.equal(pt({ lastPost: null, rx: { like: 1 } }), 50);             // 投稿しない人でも反応があれば活動あり
+  assert.equal(pt({ lastPost: null, priv: true, posts: 12 }), 45); assert.equal(pt({ lastPost: null, priv: true, posts: 0 }), 25);
+  assert.equal(pt({ mutual: false }), 25); assert.equal(pt({ mutual: false, rx: { reply: 1 } }), 60);
+  assert.equal(pt({ rel: true, rx: { quote: 3 } }), 100);
+  assert.equal(pt({ ch: 'IG', rx: { like: 1, comment: 1 } }), 90);
 });
 
-test('解除候補：40点未満で入り、7日たっても改善がなければ解除、改善すれば続ける', () => {
+test('反応の数：種類の決まり、日ごとの合計、二重に数えない', () => {
+  assert.deepEqual(cleanRx('X', 2), { like: 2 }); assert.deepEqual(cleanRx('IG', { comment: 1, like: 0 }), { comment: 1 }); assert.deepEqual(cleanRx('X', ''), {});
+  assert.throws(() => cleanRx('X', { comment: 1 })); assert.throws(() => cleanRx('IG', { reply: 1 }));
+  const days = { '2026-12-01': { like: 1 }, '2026-12-02': { like: 2 }, '2026-12-31': { reply: 1 } };
+  assert.deepEqual(rxSum(days, '2026-12-31', 30), { like: 2, reply: 1 });
+  assert.deepEqual(rxMax({ like: 2 }, { like: 1, reply: 1 }), { like: 2, reply: 1 });
+});
+
+test('解除候補：7日後は30日の点数でなく、その7日間によくなったかで決める', () => {
   assert.equal(scoreNext(SCORE_OK, null, '2026-12-31'), 'keep'); assert.equal(scoreNext(SCORE_OK - 1, null, '2026-12-31'), 'low');
   assert.equal(scoreNext(10, '2026-12-31', '2027-01-06'), 'wait'); assert.equal(scoreNext(10, '2026-12-31', '2027-01-07'), 'cut');
-  assert.equal(scoreNext(50, '2026-12-31', '2027-01-07'), 'keep');
+  assert.equal(scoreNext(10, '2026-12-31', '2027-01-07', true), 'keep');
+  const b = { act: 0, fol: 20 };
+  assert.equal(improved({ react: 1, before: b, now: b }), true); assert.equal(improved({ react: 0, before: b, now: b }), false);
+  assert.equal(improved({ before: b, now: { act: 20, fol: 20 } }), true); assert.equal(improved({ before: { act: 20, fol: 0 }, now: { act: 20, fol: 20 } }), true);
+  assert.equal(improved({ before: { act: 20, fol: 20 }, now: { act: 20, fol: 0 } }), false);
+});
+
+test('今の決まりに乗せる：A は7日ごと、B は30日ごと、前からの相手は30日に散らす', () => {
+  const r = (e) => toRule({ state: 'watch', since: '2026-12-24', next: '2026-12-31', ...e }, 'abc');
+  assert.deepEqual([r({ from: 'fb', rule: 'score' }).rule, r({ from: 'fb', rule: 'score' }).next], ['s30', '2027-01-23']);
+  assert.deepEqual([r({ from: 'react' }).rule, r({ from: 'react' }).next], ['react', '2026-12-31']);
+  const e = r({ from: 'react' }); toFollower(e, '2027-01-10'); assert.deepEqual([e.rule, e.from, e.next], ['s30', 'follow', '2027-02-09']);
+  assert.equal(r({ from: 'fb', state: 'cand', next: null }).next, null); assert.equal('rule' in r({ from: 'fb', state: 'gone' }), false);
+  const n = {}; for (let i = 0; i < 900; i++) { const d = toRule({ state: 'watch', from: 'old', since: '2026-12-17' }, 'user' + i).next; n[d] = (n[d] || 0) + 1; }
+  const ds = Object.keys(n).sort(); assert.equal(ds.length, 30); assert.ok(ds[0] >= '2026-12-25' && ds[29] <= '2027-01-23'); assert.ok(Math.max(...Object.values(n)) < 60);
+  const same = { rule: 's30', from: 'fb', state: 'watch', since: '2026-12-24', next: '2027-03-01' }; assert.equal(toRule(same, 'x').next, '2027-03-01');
+});
+
+test('点数の答え合わせ：採点から30日たった人だけ数える', () => {
+  const R = scoreReview([
+    { hist: [{ date: '2026-12-25', pt: 80 }], rx: { '2027-01-02': { like: 1 } } },
+    { hist: [{ date: '2026-12-25', pt: 30 }], leftAt: '2027-01-05' },
+    { hist: [{ date: '2027-01-20', pt: 50 }] },
+    { state: 'gone', goneAt: '2027-01-08', leftAt: '2027-01-12', hist: [{ date: '2026-12-25', pt: 10 }], rx: { '2027-01-10': { like: 1 } } },
+  ], '2027-01-30');
+  assert.deepEqual(R.bands.map((b) => [b.n, b.react, b.left]), [[1, 1, 0], [0, 0, 0], [1, 0, 1], [1, 1, 1]]);
+  assert.deepEqual(R.cut, { n: 1, react: 1, left: 1 }); assert.equal(R.first, '2027-02-19');
 });
