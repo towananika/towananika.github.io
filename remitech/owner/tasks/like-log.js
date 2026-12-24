@@ -7,8 +7,8 @@
 //       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, rs?:['notif',…], tf?, tg?, age?, bot?, w7?:{ at, by, react? }, res?:{ fb, lb, at, by, early? } }] }] }] }
 //   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, KINDS, cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=14';
-import { makeJudge, numsOf, oddsWord } from './judge.js?v=16';
+import { UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, KINDS, cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=15';
+import { makeJudge, numsOf, oddsWord } from './judge.js?v=17';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
