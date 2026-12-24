@@ -264,6 +264,7 @@ const sureTag = (n) => { const s = sureOf(n); return `<span class="sure s-${s}" 
 const rateS = (k, n) => (!n ? '<small>—</small>' : n < MIN_N ? `<span class="weak">${rate(k, n)}</span> ${sureTag(n)}` : rate(k, n));
 
 // 全体：アカウントを並べて、どの行動がフォロワーにつながったかを比べる（数え方は overall-core.js）
+// スマホは1アカウント1行（2026-12-24 本人「できればモバイルでは一行で表示されてほしい」）：信頼度が低い率は「仮」の札（.mk）、くわしい数は行を押すと出る（tr.open）
 function overallHtml(docs) {
   const seen = new Set(), accs = [];
   for (const li of docs.ch?.lists || []) {
@@ -273,14 +274,15 @@ function overallHtml(docs) {
   }
   const rows = overall(docs, accs, kstDay()), sign = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±') + nf(Math.abs(n));
   const EF = { low: tr('効果 低い', '효과 낮음'), mid: tr('効果 ふつう', '효과 보통'), high: tr('効果 高い', '효과 높음') };
-  const cell = (l, t) => { const e = effectOf(t.k, t.n); return `<td data-l="${l}">${t.n ? `<span class="rt${t.n < MIN_N ? ' weak' : ''}"><b>${pct(t.k, t.n)}%</b> <small>${t.k}/${t.n}${tr('人', '명')}</small></span><span class="tags">${e ? `<span class="ef e-${e}">${EF[e]}</span>` : ''}${sureTag(t.n)}</span>` : `<small>${t.wait ? tr(`答え待ち ${t.wait}人`, `결과 대기 ${t.wait}명`) : '—'}</small>`}</td>`; };
+  const cell = (l, t) => { const e = effectOf(t.k, t.n); return `<td data-l="${l}">${t.n ? `<span class="rt${t.n < MIN_N ? ' weak' : ''}"><b>${pct(t.k, t.n)}%</b> <small>${t.k}/${t.n}${tr('人', '명')}</small></span><span class="tags">${e ? `<span class="ef e-${e}">${EF[e]}</span>` : ''}${sureTag(t.n)}</span><span class="mk${e ? '' : ' s-low'}">${e ? SURE_W()[e] : tr('仮', '임시')}</span>` : `<small class="nd">${t.wait ? tr(`答え待ち ${t.wait}人`, `결과 대기 ${t.wait}명`) : '—'}</small>`}</td>`; };
   const H = [tr('フォロワー', '팔로워'), tr('フォロー返し', '팔로우 답례'), tr('いいねだけ', '좋아요만'), tr('向こうから先に', '상대가 먼저')];
-  const body = rows.map((r) => `<tr><th scope="row">${esc(chName(r.p, r.ch))}</th>` +
-    `<td data-l="${H[0]}"><span>${r.gain ? `<b class="gn ${r.gain.n > 0 ? 'up' : r.gain.n < 0 ? 'dn' : ''}">${sign(r.gain.n)}${tr('人', '명')}</b> <small>${nf(r.gain.a)} → ${nf(r.gain.b)}</small>` : '<small>—</small>'}</span></td>` +
+  const S = [tr('増えた', '증가'), tr('返した', '답례'), tr('いいね', '좋아요'), tr('先に来た', '먼저 옴')];  // スマホの短い見出し
+  const body = rows.map((r) => `<tr data-ovr><th scope="row"><button type="button" class="ovb" aria-expanded="false"><span class="ln">${esc(chName(r.p, r.ch))}</span><span class="sn">${esc((r.p === 'yuyu' ? 'YUYU' : PROJ[r.p]) + ' ' + r.ch)}</span></button></th>` +
+    `<td data-l="${H[0]}"><span>${r.gain ? `<b class="gn ${r.gain.n > 0 ? 'up' : r.gain.n < 0 ? 'dn' : ''}">${sign(r.gain.n)}<span class="un">${tr('人', '명')}</span></b> <small>${nf(r.gain.a)} → ${nf(r.gain.b)}</small>` : '<small>—</small>'}</span></td>` +
     cell(H[1], r.fol) + cell(H[2], r.like) +
-    `<td data-l="${H[3]}"><span>${r.came.n ? `<b>${r.came.n}${tr('人', '명')}</b> <small>${[r.came.reel ? tr(`リールから ${r.came.reel}`, `릴스에서 ${r.came.reel}`) : '', r.came.bot ? tr(`BOTかも ${r.came.bot}`, `BOT일 수도 ${r.came.bot}`) : ''].filter(Boolean).join('・')}</small>` : '<small>—</small>'}</span></td></tr>`).join('');
-  return `<h3>${tr(`アカウントごとの効き方（この${OV_DAYS}日）`, `계정별 효과(최근 ${OV_DAYS}일)`)}</h3><div class="card tbl ovt"><table><thead><tr><th>SNS</th>${H.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>` +
-    `<p class="foot">${tr(`率は、${UNF_DAYS}日たった相手のうちフォローしてくれた人（フォローした相手の率は${FOLLOW_DAYS}日後に確定）。効果は答えが${MIN_N}人そろってから出す：3%未満＝低い、6%以上＝高い。向こうから先に＝先にフォローしてくれて、こちらが返した人。`, `비율은 ${UNF_DAYS}일 지난 상대 중 팔로우해 준 사람(팔로우한 상대의 비율은 ${FOLLOW_DAYS}일 후 확정). 효과는 결과가 ${MIN_N}명 모인 뒤에 표시: 3% 미만=낮음, 6% 이상=높음. 상대가 먼저=먼저 팔로우해 줘서 우리가 맞팔한 사람.`)}</p></div>`;
+    `<td data-l="${H[3]}"><span>${r.came.n ? `<b>${r.came.n}<span class="un">${tr('人', '명')}</span></b> <small>${[r.came.reel ? tr(`リールから ${r.came.reel}`, `릴스에서 ${r.came.reel}`) : '', r.came.bot ? tr(`BOTかも ${r.came.bot}`, `BOT일 수도 ${r.came.bot}`) : ''].filter(Boolean).join('・')}</small>` : '<small>—</small>'}</span></td></tr>`).join('');
+  return `<h3>${tr(`アカウントごとの効き方（この${OV_DAYS}日）`, `계정별 효과(최근 ${OV_DAYS}일)`)}</h3><div class="card tbl ovt"><table><thead><tr><th>SNS</th>${H.map((h, i) => `<th><span class="ln">${h}</span><span class="sn">${S[i]}</span></th>`).join('')}</tr></thead><tbody>${body}</tbody></table>` +
+    `<p class="foot sn">${tr(`「仮」のうすい率＝信頼度 低い（答えが${MIN_N}人未満）。低い・ふつう・高い＝効果。行を押すとくわしく出る。`, `"임시"로 흐린 비율=신뢰도 낮음(결과 ${MIN_N}명 미만). 낮음·보통·높음=효과. 행을 누르면 자세히 나온다.`)}</p><p class="foot">${tr(`率は、${UNF_DAYS}日たった相手のうちフォローしてくれた人（フォローした相手の率は${FOLLOW_DAYS}日後に確定）。効果は答えが${MIN_N}人そろってから出す：3%未満＝低い、6%以上＝高い。向こうから先に＝先にフォローしてくれて、こちらが返した人。`, `비율은 ${UNF_DAYS}일 지난 상대 중 팔로우해 준 사람(팔로우한 상대의 비율은 ${FOLLOW_DAYS}일 후 확정). 효과는 결과가 ${MIN_N}명 모인 뒤에 표시: 3% 미만=낮음, 6% 이상=높음. 상대가 먼저=먼저 팔로우해 줘서 우리가 맞팔한 사람.`)}</p></div>`;
 }
 
 function table(title, rows, keyName) {
@@ -479,6 +481,9 @@ function redrawVisible() {
 document.addEventListener('click', (e) => { const a = e.target.closest('a[data-fcgo]'); if (a) try { sessionStorage.setItem('fc-filter', a.dataset.fcgo); } catch {} });
 
 document.addEventListener('click', (e) => {
+  // 全体の1アカウント1行（スマホ）：押すとくわしい数を開く・閉じる
+  const row = e.target.closest('#folAnaBody tr[data-ovr]');
+  if (row) { row.querySelector('.ovb').setAttribute('aria-expanded', String(row.classList.toggle('open'))); return; }
   const b = e.target.closest('#folAnaBody button[data-faf]');
   if (!b) return;
   ANA_FILTER = b.dataset.faf;
