@@ -224,6 +224,7 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .fol .fli{font-size:15px;color:var(--muted);cursor:help;font-weight:400}
 .fol .flpg{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:10px 0 4px;border-top:1px solid var(--line);margin-top:4px}.fol .flpg .logbtn{min-width:34px}.fol .flpg .logbtn[aria-current="page"]{background:var(--text);color:var(--panel);border-color:var(--text)}.fol .flpg .logbtn:disabled{opacity:.35;cursor:default}.fol .flpg .gap{color:var(--muted);padding:0 2px}.fol .flpg .cnt{margin-left:auto;font-size:12px;color:var(--muted)}
 .fol .flq{width:100%;max-width:320px;margin:0 0 10px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font-size:15px}
+.fcbad{border:1px solid var(--line);border-radius:8px;margin:0;padding:6px 10px;display:grid;gap:2px 16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));min-width:0}.fcbad legend{font-size:12px;font-weight:700;color:var(--muted);padding:0 4px}.logf .fcbad label{display:flex;align-items:flex-start;gap:8px;padding:6px 0;font-weight:400;font-size:13px;color:var(--text);cursor:pointer}.logf .fcbad input[type=checkbox]{width:18px;height:18px;min-height:0;margin:1px 0 0;flex:none}.logf .fcbad input[type=number]{width:52px;flex:none;padding:3px 6px}.fcbad em{font-style:normal;font-weight:700;color:var(--muted)}.fcbad small{display:block;font-size:12px;line-height:1.5;color:var(--muted)}
 .fol .fcvibe{padding:8px 14px}.fol .fcvibe details{padding:4px 0}.fol .fcvibe summary{cursor:pointer;font-size:14px}.fol .fcvibe ul{margin:6px 0 4px;padding-left:20px;font-size:13px;color:var(--muted)}
 .fol .fcl li.fcover{opacity:.55}.fol .fclim{margin:4px 0 8px}
 .fol .fcs-off{color:var(--muted);background:color-mix(in srgb,#888 14%,transparent)}
@@ -803,13 +804,13 @@ function showSub() {
   }
   if (lk) drawLikes();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=28').then((m) => m.drawAnalysis(true));
-  if (ll) import('./like-log.js?v=28').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=39')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=39')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=39')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=39')).then((m) => m.drawCheck(true));
-  if (fli) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=39')).then((m) => m.drawList(true));
+  if (an) import('./like-log.js?v=29').then((m) => m.drawAnalysis(true));
+  if (ll) import('./like-log.js?v=29').then((m) => m.drawLog(true));
+  if (fo) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=41')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=41')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=41')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=41')).then((m) => m.drawCheck(true));
+  if (fli) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=41')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
@@ -888,7 +889,7 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=28').catch(() => {});
+import('./like-log.js?v=29').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
 { const ib = document.getElementById('infoBtn'), ip = document.getElementById('infoPop');
   const setI = (on) => { ip.hidden = !on; ib.setAttribute('aria-expanded', on); };

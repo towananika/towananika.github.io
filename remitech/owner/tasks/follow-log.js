@@ -3,12 +3,12 @@
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, UNF_DAYS, FOLLOW_DAYS, isDue, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, folResults, setKinds, predModel } from './like-log.js?v=28';
-import { makeJudge, KL, TL, trustWhy, trustBadge } from './judge.js?v=16';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FB_ROUND, REACT_MIN, scoreRule, SCORE_DAYS, HOLD_DAYS, add as fcAdd, syncMutual, isOwn } from './follow-check.js?v=31';
+import { PROJ, UNF_DAYS, FOLLOW_DAYS, isDue, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, folResults, setKinds, predModel } from './like-log.js?v=29';
+import { makeJudge, KL, TL, trustWhy, trustBadge } from './judge.js?v=17';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FB_ROUND, REACT_MIN, scoreRule, badRule, SCORE_DAYS, HOLD_DAYS, add as fcAdd, syncMutual, isOwn } from './follow-check.js?v=32';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
 // 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
-import { REASONS, kindOf, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, folStage, needCheck, settled, matchDue, followersComplete, FOLLOWERS_MIN_RATIO } from './odds-core.js?v=14';
+import { REASONS, kindOf, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, folStage, needCheck, settled, matchDue, followersComplete, FOLLOWERS_MIN_RATIO } from './odds-core.js?v=15';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -195,7 +195,7 @@ function renderWork(el, docs) {
   const tItem = (k, n, ja, ko) => `<li${n ? ' class="on"' : ''}><a href="#follow-check" data-fcgo="${k}"><b>${n}</b>${tr('人', '명')}</a> ${tr(ja, ko)}</li>`;
   const tTodo = todo.length ? `<h3>${tr('フォロー管理でやること', '팔로우 관리 할 일')}</h3><div class="card"><ul class="fctodo">` +
     tItem('wait7', T.wait7, `先にフォローして${UNF_DAYS}日たった相手：フォローを返したか確認`, `먼저 팔로우하고 ${UNF_DAYS}일 지난 상대: 맞팔했는지 확인`) +
-    tItem('unf', T.unf, `${UNF_DAYS}日たっても返さず反応もない相手：解除する（BOTかもを先に）`, `${UNF_DAYS}일 지나도 맞팔도 반응도 없는 상대: 언팔로우(BOT일 수도 있는 상대 먼저)`) +
+    tItem('unf', T.unf, `${UNF_DAYS}日たっても返さず反応もない相手：解除する（減点のある人を先に）`, `${UNF_DAYS}일 지나도 맞팔도 반응도 없는 상대: 언팔로우(감점이 있는 상대 먼저)`) +
     tItem('due', T.due, '点検の日が来た相手：反応と最近の投稿を見て点数を付ける', '점검일이 된 상대: 반응과 최근 게시물을 보고 점수 매기기') +
     tItem('cand', T.cand, '最優先解除・点数の改善なし・反応がなくなった相手：解除する', '최우선 언팔로우·점수 개선 없음·반응이 없어진 상대: 언팔로우') +
     tItem('wait14', T.wait14, `フォローから${FOLLOW_DAYS}日たった相手：返し率の答えを確定する`, `팔로우 ${FOLLOW_DAYS}일이 지난 상대: 맞팔률 결과 확정`) +
@@ -210,7 +210,7 @@ function renderWork(el, docs) {
     `<li>${tr(`<b>B フォローしてくれた相手</b>（返してくれた A の相手・前からの相手も）：フォローしてくれた日か、分かった日から<b>${SCORE_DAYS}日ごと</b>に点数を付ける。日数だけでは解除しない。${scoreRule()}`, `<b>B 팔로우해 준 상대</b>(맞팔해 준 A의 상대·이전부터의 상대도): 팔로우해 준 날이나 알게 된 날부터 <b>${SCORE_DAYS}일마다</b> 점수를 매긴다. 날짜만으로는 언팔로우하지 않는다. ${scoreRule()}`)}</li>` +
     `<li>${tr('<b>個人・ビジネス</b>：フォローするときに相手の種類を付ける。<b>個人</b>＝1人の人（作家・ファンなど。絵の依頼を受けていても個人）、<b>ビジネス</b>＝会社・店・団体・メディア・公式。返し率は「分析」で分けて見る。', '<b>개인·비즈니스</b>: 팔로우할 때 상대의 종류를 붙인다. <b>개인</b>=한 사람(작가·팬 등. 그림 의뢰를 받아도 개인), <b>비즈니스</b>=회사·가게·단체·미디어·공식. 맞팔률은 "분석"에서 나눠 본다.')}</li>` +
     `<li>${tr('<b>最優先解除</b>：<b>長くフォローしているのに返してくれない相手</b>に付ける印。一覧の古い方（X はフォロー中の一覧の下が昔）から、名前・最近の投稿・こちらへのいいねなどの反応を見て決め、予定の日にいちばん先に解除する。最近30日に反応がある相手には付けない。', '<b>최우선 언팔로우</b>: <b>오래 팔로우했는데 맞팔하지 않는 상대</b>에게 붙이는 표시. 목록의 오래된 쪽(X는 팔로우 중 목록의 아래가 예전)부터 이름·최근 게시물·우리에게 준 좋아요 등 반응을 보고 정하고, 예정일에 가장 먼저 언팔로우한다. 최근 30일 안에 반응이 있는 상대에게는 붙이지 않는다.')}</li>` +
-    `<li>${tr('<b>BOT・スパム・詐欺・成人向け</b>：流れは B と同じで、点数から引く。いい反応があれば残る（宣伝だけの返信は反応に数えない）。フォロワー−フォローの余裕が足りないアカウントだけ、解除候補の7日を待たずに先に外してよい。', '<b>BOT·스팸·사기·성인물</b>: 흐름은 B와 같고 점수에서 뺀다. 좋은 반응이 있으면 남는다(광고뿐인 답글은 반응으로 세지 않음). 팔로워−팔로우 여유가 부족한 계정만 언팔로우 후보의 7일을 기다리지 않고 먼저 언팔로우해도 된다.')}</li>` +
+    `<li>${tr(`<b>うちに悪い影響（減点）</b>：流れは B と同じで、当てはまるものの点を引く。いい反応があれば残る（宣伝だけの返信は反応に数えない）。<br>${badRule()}<br><b>引かないもの</b>：投稿しない・ジャンルが違う・暗号資産の話だけ・フォローが多いだけ（その分の点が入らないだけ）。フォロワー−フォローの余裕が足りないアカウントだけ、解除候補の7日を待たずに、減点の大きい人から先に外してよい。`, `<b>우리에게 나쁜 영향(감점)</b>: 흐름은 B와 같고 해당하는 것의 점수를 뺀다. 좋은 반응이 있으면 남는다(광고뿐인 답글은 반응으로 세지 않음).<br>${badRule()}<br><b>감점하지 않는 것</b>: 게시하지 않음·장르가 다름·암호화폐 이야기만·팔로우가 많을 뿐(그만큼 점수가 안 들어갈 뿐). 팔로워−팔로우 여유가 부족한 계정만 언팔로우 후보의 7일을 기다리지 않고 감점이 큰 사람부터 먼저 언팔로우해도 된다.`)}</li>` +
     `<li>${tr('<b>点数の見直し</b>：点数と線はやってみながら良くしていく。「解除」のページの「点数の様子」に、合格・落第の人数と、採点から30日後の答え合わせ（反応をくれたか・フォローを外されたか、解除した人のその後）が出る。', '<b>점수 재검토</b>: 점수와 기준은 해 보면서 개선한다. "언팔" 페이지의 "점수 현황"에 합격·탈락 인원과 채점 30일 후 결과 확인(반응을 줬는지·팔로우를 끊었는지, 언팔로우한 사람의 그 후)이 나온다.')}</li>` +
     `<li>${tr('<b>作業するアカウント</b>：フォローの作業（追加・フォローバック・点検・解除・7日確認）は <b>HIYOKO と NACHA だけ</b>。REEL・YUYU などは登録して残すが、作業はしない（「作業対象外」）。', '<b>작업하는 계정</b>: 팔로우 작업(추가·맞팔로우·점검·언팔로우·7일 확인)은 <b>HIYOKO와 NACHA만</b>. REEL·YUYU 등은 등록해서 남기지만 작업은 하지 않는다("작업 대상 아님").')}</li>` +
     `<li>${tr('<b>フォロー解除</b>：すぐしてよい。大量の解除・追加は注意。<b>Remitech で運営するアカウント同士（HIYOKO・NACHA・REEL など）は解除しない</b>（点検の解除候補にも出ない）。解除するのは、A で反応がない相手と、B で点数の改善がない相手、最優先解除の相手だけ。雰囲気や活動だけでは解除しない（点数の中で見る）。解除は<b>1アカウント1日10人まで</b>（NACHA X だけ20人。30〜60秒のばらつきをあけ、フォローしてから48時間以内には外さない）。解除した理由はフォロー管理の記録に残す（あとで基準を見直すため）。各アカウントの「雰囲気が合う」基準は点検の「解除の順番」の上に。', '<b>언팔로우</b>: 바로 해도 된다. 대량 언팔로우·추가는 주의. <b>Remitech 운영 계정끼리(HIYOKO·NACHA·REEL 등)는 언팔로우하지 않는다</b>(점검의 언팔로우 후보에도 안 나옴). 언팔로우하는 것은 A에서 반응이 없는 상대, B에서 점수 개선이 없는 상대, 최우선 언팔로우 상대뿐. 분위기나 활동만으로는 언팔로우하지 않는다(점수 안에서 본다). 언팔로우는 <b>계정당 하루 10명까지</b>(NACHA X만 20명. 30~60초 간격을 불규칙하게, 팔로우 후 48시간 안에는 취소하지 않는다). 언팔로우한 이유는 팔로우 관리 기록에 남긴다(나중에 기준을 다시 보기 위해). 각 계정의 "분위기 맞음" 기준은 점검의 "언팔로우 순서" 위에.')}</li>` +
@@ -427,7 +427,7 @@ export async function drawList(force) {
   busy = true;
   try {
     const docs = await ensureCache(force);
-    const { renderList, bindList } = await import('./follow-list.js?v=14');
+    const { renderList, bindList } = await import('./follow-list.js?v=15');
     renderList(el, docs.regs);
     bindList(el, () => renderList(el, CACHE.regs));
   } catch (e) { el.innerHTML = errHtml(e); }
