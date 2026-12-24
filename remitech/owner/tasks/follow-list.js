@@ -3,7 +3,7 @@
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
 import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=28';
-import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf, botWait, botCut, topOf, nextOf, exOf, lowWait, scoreHold, scoreTip, SCORE_OK } from './follow-check.js?v=30';
+import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf, harmOf, topOf, nextOf, exOf, lowWait, scoreTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=31';
 
 // 2026-12-17 本人「フォローリストが長すぎるので、ページ型に」：1ページ PER 人、前へ・番号・次へ
 let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', PG = 0;
@@ -12,18 +12,18 @@ const STS = ['all', 'order', 'keep', 'gone'];
 
 const ST_L = () => ({
   all: tr('フォロー中', '팔로우 중'), watch: tr('見守り中', '지켜보는 중'), due: tr('点検の日', '점검일'), order: tr('解除候補', '언팔로우 후보'),
-  cand: tr('非アクティブ', '비활성'), keep: tr('残す', '남김'), gone: tr('解除済み', '언팔로우함'),
+  cand: tr('解除する', '언팔로우'), keep: tr('残す', '남김'), gone: tr('解除済み', '언팔로우함'),
 });
 const FROM = () => ({ fb: tr('フォローバック', '맞팔로우'), follow: tr('先にフォロー→返した', '먼저 팔로우→맞팔'), react: tr('先にフォロー→反応あり', '먼저 팔로우→반응 있음'), old: tr('以前から', '이전부터') });
 
 // 1人の状態（フォロー点検の決まりと同じ）
 function info(p, e, today) {
   const own = isOwn(e.acct);
-  const st = e.state === 'gone' ? 'gone' : own ? 'watch' : e.state === 'cand' || topOf(e, today) === 'now' ? 'cand' : (nextOf(e, today) || '9') <= today ? 'due' : 'watch';
+  const st = e.state === 'gone' ? 'gone' : own || e.keep ? 'watch' : e.state === 'cand' || topOf(e, today) === 'now' ? 'cand' : (nextOf(e, today) || '9') <= today ? 'due' : 'watch';
   const reacted = reactedOf(e, today);
-  const order = isWork(p) && st !== 'gone' && !e.keep && !own && ((!botWait(e, today) && !scoreHold(e)) || topOf(e, today)) && (st === 'cand' || (!reacted && (topOf(e, today) || botCut(e, today) || lowOf(e, today) || relOf(e) === 'unrel')));
+  const order = isWork(p) && st !== 'gone' && !e.keep && !own && (st === 'cand' || !!topOf(e, today));
   const keep = st !== 'gone' && (e.keep || own || reacted);
-  return { st, order, keep, reacted, own, nofy: !!e.fy && !e.fy.ok, low: lowWait(e), top: topOf(e, today) };
+  return { st, order, keep, reacted, own, low: lowWait(e), top: topOf(e, today) };
 }
 
 // 判断の短い札（2〜4字、フォロー記録と同じ形）。長い名前は title に
@@ -32,13 +32,14 @@ function chips(e, x) {
   if (x.own) b.push(['keep', tr('運営', '운영'), tr('運営アカウント（解除しない）', '운영 계정(언팔로우 안 함)')]);
   else if (e.keep) b.push(['keep', tr('残す', '남김'), tr('解除しない印', '언팔로우 안 함 표시')]);
   if (x.top) b.push(['cand', tr('最優先', '최우선'), tr(`最優先解除（長くフォローしているのに返さない）${md(e.top)} に解除`, `최우선 언팔로우(오래 팔로우했는데 맞팔 안 함) ${md(e.top)}에 언팔로우`)]);
-  if (x.reacted) b.push(['watch', tr('反応', '반응'), tr('60日以内にこちらへ反応あり', '60일 이내 우리에게 반응 있음') + (lastReactOf(e) ? ' ' + md(lastReactOf(e)) : '')]);
+  if (x.reacted) b.push(['watch', tr('反応', '반응'), tr(`${REACT_DAYS}日以内にこちらへ反応あり`, `${REACT_DAYS}일 이내 우리에게 반응 있음`) + (lastReactOf(e) ? ' ' + md(lastReactOf(e)) : '')]);
   const r = relOf(e);
   if (exOf(e)) b.push(['btc', tr('交換', '교환'), tr('交換目的（#followback・F4F など）→ 雰囲気が合わない側', '교환 목적(#followback·F4F 등) → 분위기 안 맞음 쪽')]);
   else if (r === 'rel') b.push(['watch', tr('近い', '비슷'), tr('雰囲気が近い', '분위기 비슷')]);
   else if (e.rel === false) b.push(['btc', tr('合わない', '안 맞음'), tr('雰囲気が合わない', '분위기 안 맞음')]);
   if (e.tag === 'btc') b.push(['btc', 'BTC', tr('BTC・暗号資産関連', 'BTC·암호화폐 관련')]);
-  if (botOf(e)) b.push(['btc', tr('BOTかも', 'BOT?'), tr('BOTかもしれない（フォローから7日後に相手のフォローがなければ優先して解除）', 'BOT일 수도(팔로우 7일 후 상대의 팔로우가 없으면 우선 언팔로우)')]);
+  if (botOf(e)) b.push(['btc', tr('BOTかも', 'BOT?'), tr('BOTかもしれない（点数から30点引く）', 'BOT일 수도(점수에서 30점 감점)')]);
+  if (harmOf(e)) b.push(['btc', tr('詐欺等', '사기 등'), tr('詐欺・成人向け（点数から30点引く）', '사기·성인물(점수에서 30점 감점)')]);
   if (lowOf(e)) b.push(['btc', tr('活動少', '활동 적음'), tr('最近30日に投稿がない', '최근 30일 게시물 없음')]);
   if (e.sc) b.push([e.sc.pt >= SCORE_OK ? 'watch' : 'cand', tr(`${e.sc.pt}点`, `${e.sc.pt}점`), tr('スコア：', '점수: ') + scoreTip(e)]);
   if (e.mutual === true) b.push(['', tr('相互', '맞팔'), tr('相手もフォローしている', '상대도 팔로우 중')]);
@@ -50,7 +51,7 @@ const chipHtml = (b) => b.map(([c, t, l]) => `<span class="fcs${c ? ' fcs-' + c 
 const stLabel = (x) => {
   const L = ST_L();
   if (x.st === 'gone') return ['gone', L.gone];
-  if (x.st === 'cand') return ['cand', x.nofy || x.top ? tr('先に解除', '먼저 언팔') : L.cand];
+  if (x.st === 'cand') return ['cand', x.top ? tr('先に解除', '먼저 언팔') : L.cand];
   if (x.order) return ['unf', L.order];
   if (x.st === 'due') return ['due', L.due];
   if (x.low) return ['cand', tr('候補', '후보')];
