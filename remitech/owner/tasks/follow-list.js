@@ -2,8 +2,8 @@
 // プロジェクトと SNS を選ぶと、フォロー管理に登録したフォロー中の相手を1人1行で出す。状態・印・次の点検・解除候補か。
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=29';
-import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, badChips, topOf, nextOf, lowWait, scoreTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=35';
+import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=30';
+import { refollowAt, WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, badChips, topOf, nextOf, lowWait, scoreTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=36';
 
 // 2026-12-17 本人「フォローリストが長すぎるので、ページ型に」：1ページ PER 人、前へ・番号・次へ
 let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', PG = 0;
@@ -96,7 +96,8 @@ export function renderList(el, regs) {
     row(tr('判断', '판단'), cb.map((c) => esc(c[2])).join('・'));
     if (e.sc) row(tr('点数', '점수'), `<b>${tr(`${e.sc.pt}点`, `${e.sc.pt}점`)}</b>（${md(e.sc.date)}）${esc(scoreTip(e))}`);
     if (x.st === 'gone') row(tr('解除', '언팔로우'), `${md(e.goneAt || today)}${e.goneWhy ? '：' + esc(e.goneWhy) : ''}`);
-    else row(tr('次の点検', '다음 점검'), nextOf(e, today) ? md(nextOf(e, today)) : '');
+    if (refollowAt(e, today)) row(tr('再フォロー', '재팔로우'), tr(`${md(refollowAt(e, today))}からできる（それまでは点数がよくなってもしない）`, `${md(refollowAt(e, today))}부터(그때까지는 점수가 좋아져도 하지 않음)`));
+    if (x.st !== 'gone') row(tr('次の点検', '다음 점검'), nextOf(e, today) ? md(nextOf(e, today)) : '');
     if (e.ana) row(tr('分析', '분석'), `${md(e.ana.date)}：${esc(e.ana.why)}`);
     row(tr('メモ', '메모'), esc(e.note || ''));
     row(tr('入った', '들어옴'), `${esc(F[e.from] || '')}${e.since ? ' ' + md(e.since) : ''}`);

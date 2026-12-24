@@ -259,6 +259,11 @@ export function topStage(e, today = today0()) {
 //   A に点数は使わない（「7日のは、相手がフォローしてくれるとか反応とかをわからない状況」「うちも相手へ探していいねはしない」）：通知とフォロワー一覧だけで見る
 //   点数と線は「やってみながら確認しよ」（同じ日の本人「これだと落第おおいかもしれない」）。直すのはここの数だけ
 export const SCORE_DAYS = 30, GRACE_DAYS = 7, HOLD_DAYS = 7, SCORE_OK = 40;
+// 解除した相手は REFOLLOW_DAYS 日のあいだフォローしない（2026-12-24 本人「フォロー解除されたものは、（おすすめの期間）の間、スコアがフォローしてよくなっても追加しない」）。
+// 90日＝採点3回分（30日×3）。公式の日数はないので目安。X は、増やすためにフォローと解除をくり返すことを禁止している
+export const REFOLLOW_DAYS = 90;
+// 解除した相手 e を date にフォローしてよいか：まだなら、次にフォローできる日。よければ null（解除より前の日の記録は止めない）
+export const refollowAt = (e, date = today0()) => { if (!e || e.state !== 'gone' || !e.goneAt || date < e.goneAt) return null; const d = plusDays(e.goneAt, REFOLLOW_DAYS); return d > date ? d : null; };
 // こちらへの反応1回の点。X は公開コードの重み（いいね0.7・リポスト1・返信5・引用7）の比率。IG は重みの公式の数がないので見立て。保存・DM は誰か見えないので数えない
 export const REACT_PT = { X: { like: 5, repost: 7, reply: 35, quote: 50 }, IG: { like: 10, comment: 35, share: 50 } }, REACT_MAX = 50;
 // 反応の数の形をそろえる：3 → いいね3、{like:1,reply:1} → そのまま。知らない種類は止める（黙って消えると点が低く出るため）
