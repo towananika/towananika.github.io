@@ -1,7 +1,7 @@
 // フォローリスト（2026-12-17 remitech「フォロータブを追加。プロジェクトとSNSを選んで、フォローリストとステータス？などをみれるようにしたい」）
 // プロジェクトと SNS を選ぶと、フォロー管理に登録したフォロー中の相手を1人1行で出す。状態・印・次の点検・解除候補か。
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
-import { tr } from '/remitech/owner/owner-nav.js?v=15';
+import { tr } from '/remitech/owner/owner-nav.js?v=16';
 import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=30';
 import { refollowAt, WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, badChips, topOf, nextOf, lowWait, scoreTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=36';
 

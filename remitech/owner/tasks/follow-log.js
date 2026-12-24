@@ -2,7 +2,7 @@
 // 2026-12-17「フォローに関する作業をフォロー管理と名前を変更」。点検（30日・180日）と7日後・14日後の確認は follow-check.js）
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
-import { tr } from '/remitech/owner/owner-nav.js?v=15';
+import { tr } from '/remitech/owner/owner-nav.js?v=16';
 import { PROJ, UNF_DAYS, FOLLOW_DAYS, isDue, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, folResults, setKinds, predModel } from './like-log.js?v=30';
 import { makeJudge, KL, TL, trustWhy, trustBadge } from './judge.js?v=18';
 import { REFOLLOW_DAYS, refollowAt, loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FB_ROUND, REACT_MIN, scoreRule, badRule, SCORE_DAYS, HOLD_DAYS, add as fcAdd, syncMutual, isOwn } from './follow-check.js?v=36';
