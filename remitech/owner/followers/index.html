@@ -18,9 +18,11 @@
    タブ：1 フォロワー・2 見られた数・3 反応・4 投稿数（数は「この7日」、先週比）。見本から B「タブで切りかえ」を選択。URL は #m=views などで残る。
    フォロワー（旧名：フォロワーボード）：株価アプリのウォッチリストのように、チャンネル（プロジェクト × SNS）ごとに
    数・1か月の線・増減を1行で並べる。スマホ縦でも PC でも全部が1画面に入る（2026-12-07 remitech指定）。
-   決まり（remitech指定）：合計は出さない／チャートは1か月前から今日までの1か月だけ（切り替えなし）／SNS名を押すとそのアカウントへ（矢印なし）／シンプルに。
+   決まり（remitech指定）：合計は出さない／SNS名を押すとそのアカウントへ（矢印なし）／シンプルに。
    数字は /remitech/kpi.json（公開ファイル）、プロジェクトの名前・色・アカウントの URL は /remitech/posts.json。書き込みはしない。
    1行は SNS名・数・増減（▲▼と人数）・1か月の線だけ（2026-12-07 remitech「1行に情報が多すぎる」で札・％・点線をやめた）。
+   期間（2026-12-24 remitech「KPIチャートに期間設定もできるようにしよ」。前の「1か月だけ・切り替えなし」をかえた）：1週・1か月（はじめ）・3か月・6か月・1年・日付で選ぶ。
+   線・増減・大きいチャートの全部に効く。2〜4 のタブは線だけ（増減は先週比のまま）。URL の #r=3m や #r=2026-10-01_2026-11-01 で残る。
    言語は日本語・韓国語（見出し右の切りかえ。予約管理と同じ board-lang に保存。2026-12-07 remitech指定）。改行は句のまとまりで（ja は auto-phrase、ko は keep-all）。
    2026-12-07「それらのデザを参考してよいものに」：SNS分析ツール（Sprout Social・Hootsuite・Metricool）の見せ方から、SNSのアイコン・期間（11/7〜12/7）の表示・
    カードの見出しに列名（フォロワー／1か月）・チャートで「何人から何人へ・何%」を取り入れた。1行の要素は増やさない（アイコンは SNS名の一部）。
@@ -57,6 +59,15 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em;
 .note span{white-space:nowrap}
 .note a{color:inherit}
 .note .warn{color:var(--text)}
+
+/* 期間（株価アプリのように）：KPI のタブより軽い見た目にする */
+.per{margin:0 0 8px}
+.pbtns{display:flex;gap:2px}
+.pbtns button{flex:1 1 0;min-width:0;font:500 12.5px/1 var(--f);color:var(--muted);background:none;border:0;border-radius:7px;padding:0 2px;min-height:32px;cursor:pointer;white-space:nowrap}
+.pbtns button:hover{color:var(--text)}
+.pbtns button[aria-pressed="true"]{background:color-mix(in srgb,var(--link) 16%,transparent);color:var(--link);font-weight:700}
+.pdates{display:flex;align-items:center;gap:8px;margin:6px 0 0;font-size:13px;color:var(--muted)}
+.pdates input{flex:1 1 0;min-width:0;max-width:170px;font:16px var(--num);color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:0 8px;height:36px}
 
 /* プロジェクトのまとまり（パネル） */
 #out{display:grid;gap:6px}
@@ -138,6 +149,11 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em;
 
 /* PC：文字を少し大きく（2列は上の 960px から） */
 @media (min-width:760px){
+  .per{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+  .pbtns{flex:0 0 440px}
+  .pbtns button{font-size:13.5px}
+  .pdates{margin:0}
+  .pdates input{font-size:14px;height:34px}
   main,main.wrap{padding-block:20px 32px}
   .top{margin-bottom:14px}
   .note{font-size:13px;margin-top:2px}
@@ -179,6 +195,10 @@ h1{margin:0;font-size:18px;line-height:1.4;font-weight:700;letter-spacing:.04em;
     <div class="lang" role="group" id="lang"><button type="button" data-lang="ja" lang="ja">日本語</button><button type="button" data-lang="ko" lang="ko">한국어</button></div>
   </div>
   <div class="mtabs" id="mtabs" role="tablist" hidden></div>
+  <div class="per" id="per" hidden>
+    <div class="pbtns" id="pbtns" role="group"></div>
+    <div class="pdates" id="pdates" hidden><input type="date" id="pfrom"><span aria-hidden="true">〜</span><input type="date" id="pto"></div>
+  </div>
   <div id="gate" class="gate" hidden></div>
   <div id="body">
     <div id="out"><div class="sk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…"><i class="w4"></i><i class="k"></i><i class="k"></i><i class="k"></i></div></div>
@@ -194,20 +214,25 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SNS = [['X', 'X'], ['IG', 'Instagram'], ['FB', 'Facebook'], ['TT', 'TikTok'], ['YT', 'YouTube']];  // 並びは X→IG→FB→TikTok→YouTube（予約管理と同じ）
 const KIND = { X: 'X', Instagram: 'IG', Facebook: 'FB', TikTok: 'TT', YouTube: 'YT' };
-const DAY = 86400000, RANGE = 30;  // チャートは1か月前から今日までの1か月だけ（2026-12-07 remitech指定）
+const DAY = 86400000;
+// 期間（日数）。はじめは1か月。c＝日付で選ぶ
+const PERIODS = { '1w': 7, '1m': 30, '3m': 90, '6m': 180, '1y': 365 };
 const day = (s) => Date.parse(s + 'T00:00:00Z');
 const md = (t) => { const d = new Date(t); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); };
+// 期間が長い（同じ月日が2回出る）ときや去年までのときは、年もつける
+const mdy = (t, from, end) => (end - from > 300 * DAY || new Date(end).getUTCFullYear() < new Date().getFullYear() ? String(new Date(t).getUTCFullYear()).slice(2) + '/' : '') + md(t);
+const iso = (t) => new Date(t).toISOString().slice(0, 10);
 const fmt = (n) => n.toLocaleString('ja-JP');
 // 文言（日本語・韓国語。2026-12-07 remitech指定）。言語は <html lang>（上の帯 owner-nav.js も同じものを見る）
 const TX = {
   ja: {
-    title: 'KPI', langs: '言語', colNum: 'フォロワー', colChg: '1か月', range: (a, b) => `${a} 〜 <b>${b}</b>`,
+    title: 'KPI', langs: '言語', colNum: 'フォロワー', per: '期間', p: { '1w': '1週', '1m': '1か月', '3m': '3か月', '6m': '6か月', '1y': '1年', c: '日付' }, pc: '期間', pfrom: 'はじめの日', pto: 'おわりの日', range: (a, b) => `${a} 〜 <b>${b}</b>`,
     tapRow: '行を押すとチャート', tapName: 'SNS名でアカウントへ',
     stale: (d) => `最後の記録は ${d}`, recount: '数えなおす（旧バージョン）', noUpd: (d) => `${d} から<br>更新なし`,
-    people: (n) => `${n}人`, month: (s, pc, a, b) => `${a} → ${b} 人（<b>${s}</b>${pc}）`, noMonth: 'この1か月の記録なし', noChart: 'この1か月の記録はありません',
+    people: (n) => `${n}人`, month: (s, pc, a, b) => `${a} → ${b} 人（<b>${s}</b>${pc}）`, noMonth: 'この期間はくらべる記録なし', noChart: 'この期間の記録はありません', part: '記録が期間の途中から始まる行は、最初の記録とくらべた数', recFrom: (d) => `記録は ${d} から`,
     countedOn: (d) => `${d} に数えた数`, at: (d) => `${d} 時点`, lastDay: (d) => `最後に数えた日 ${d}`, since: (d) => `（${d}から）`,
     dir: { up: '増加', down: '減少', flat: '変わらず', none: '記録なし' },
-    aria: (ch, pf, n, d) => `${ch} ${pf} ${n}人、1か月で${d}`, openAcc: (ch, pf) => `${ch} の ${pf} を開く`, chart: (ch, pf) => `${ch} ${pf} のフォロワー推移`,
+    aria: (ch, pf, n, d, p) => `${ch} ${pf} ${n}人、${p} ${d}`, openAcc: (ch, pf) => `${ch} の ${pf} を開く`, chart: (ch, pf) => `${ch} ${pf} のフォロワー推移`,
     loading: '読み込んでいます…', empty: 'まだ記録がありません。', loadFail: '数字を読み込めませんでした。少し待ってから開きなおしてください。',
     checking: '確認しています…', ownerOnly: 'このページはオーナー用です。ログインしてください。', login: 'ログインする', authFail: 'ログインの準備ができませんでした。少し待ってから開きなおしてください。',
     old: '旧バージョン（リミテクハブ）', auto: 'X・YouTube・TikTok は毎日自動で記録',
@@ -216,13 +241,13 @@ const TX = {
     mdet: (a, b) => `先週 ${a} → この7日 ${b}`, others: 'そのほかのKPI（この7日）', ng: (s) => `自動で取れなかった：${s}`,
   },
   ko: {
-    title: 'KPI', langs: '언어', colNum: '팔로워', colChg: '1개월', range: (a, b) => `${a} ~ <b>${b}</b>`,
+    title: 'KPI', langs: '언어', colNum: '팔로워', per: '기간', p: { '1w': '1주', '1m': '1개월', '3m': '3개월', '6m': '6개월', '1y': '1년', c: '날짜' }, pc: '기간', pfrom: '시작일', pto: '종료일', range: (a, b) => `${a} ~ <b>${b}</b>`,
     tapRow: '줄을 누르면 차트', tapName: 'SNS 이름을 누르면 계정으로',
     stale: (d) => `마지막 기록 ${d}`, recount: '다시 세기(이전 버전)', noUpd: (d) => `${d} 이후<br>기록 없음`,
-    people: (n) => `${n}명`, month: (s, pc, a, b) => `${a} → ${b}명 (<b>${s}</b>${pc})`, noMonth: '최근 1개월 기록 없음', noChart: '최근 1개월 기록이 없습니다',
+    people: (n) => `${n}명`, month: (s, pc, a, b) => `${a} → ${b}명 (<b>${s}</b>${pc})`, noMonth: '이 기간에 비교할 기록 없음', noChart: '이 기간의 기록이 없습니다', part: '기록이 기간 중간부터 시작된 줄은 첫 기록과 비교한 수', recFrom: (d) => `기록은 ${d}부터`,
     countedOn: (d) => `${d}에 센 수`, at: (d) => `${d} 기준`, lastDay: (d) => `마지막으로 센 날 ${d}`, since: (d) => ` (${d}부터)`,
     dir: { up: '증가', down: '감소', flat: '변동 없음', none: '기록 없음' },
-    aria: (ch, pf, n, d) => `${ch} ${pf} ${n}명, 1개월 ${d}`, openAcc: (ch, pf) => `${ch}의 ${pf} 열기`, chart: (ch, pf) => `${ch} ${pf} 팔로워 추이`,
+    aria: (ch, pf, n, d, p) => `${ch} ${pf} ${n}명, ${p} ${d}`, openAcc: (ch, pf) => `${ch}의 ${pf} 열기`, chart: (ch, pf) => `${ch} ${pf} 팔로워 추이`,
     loading: '불러오는 중…', empty: '아직 기록이 없습니다.', loadFail: '숫자를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.',
     checking: '확인 중…', ownerOnly: '이 페이지는 오너 전용입니다. 로그인해 주세요.', login: '로그인', authFail: '로그인을 준비하지 못했습니다. 잠시 후 다시 열어 주세요.',
     old: '이전 버전 (리미테크 허브)', auto: 'X·YouTube·TikTok은 매일 자동 기록',
@@ -248,6 +273,19 @@ const MET = {
 };
 let M = METRICS.includes((location.hash.match(/m=(\w+)/) || [])[1]) ? location.hash.match(/m=(\w+)/)[1] : 'f';
 
+// 期間 P：PERIODS の鍵か、{ from, to }（日付で選んだとき）
+let P = (() => {
+  const v = (location.hash.match(/r=([\w-]+)/) || [])[1] || '1m';
+  if (PERIODS[v]) return v;
+  const c = v.match(/^(\d{4}-\d\d-\d\d)_(\d{4}-\d\d-\d\d)$/);
+  return c && day(c[1]) < day(c[2]) ? { from: day(c[1]), to: day(c[2]) } : '1m';
+})();
+const span = () => (typeof P === 'string' ? { from: data.end - PERIODS[P] * DAY, end: data.end } : { from: P.from, end: Math.min(P.to, data.end) });
+function saveHash() {
+  const h = [M !== 'f' && 'm=' + M, P !== '1m' && 'r=' + (typeof P === 'string' ? P : iso(P.from) + '_' + iso(P.to))].filter(Boolean).join('&');
+  history.replaceState(null, '', location.pathname + location.search + (h && '#' + h));
+}
+
 function series(rows, ch, pf, m = 'f') {
   const spec = m === 'f' ? ['followers'] : MET[m][pf];
   if (!spec) return [];
@@ -259,9 +297,10 @@ function series(rows, ch, pf, m = 'f') {
   return pts.map((p) => { const b = pts.filter((q) => q.t <= p.t - 7 * DAY).pop(); return b && p.t - b.t <= 9 * DAY ? { ...p, v: Math.max(0, p.v - b.v) } : null; }).filter(Boolean);
 }
 
-// 1か月の窓。窓より前の最後の記録を、窓の左はしの起点にする（株価の「前の終値」のように）
-function view(all, end, m = 'f') {
-  const from = end - RANGE * DAY;
+// 期間の窓。窓より前の最後の記録を、窓の左はしの起点にする（株価の「前の終値」のように）
+function view(all, from, end, m = 'f') {
+  all = all.filter((p) => p.t <= end);  // おわりの日を過去にしたときは、その日までの記録で見る
+  if (!all.length) return null;
   if (m !== 'f') {  // 7日の数は「先週」（7日前の記録）と比べる
     const inside = all.filter((p) => p.t >= from), cur = all.at(-1), base = all.filter((p) => p.t <= cur.t - 7 * DAY).pop() || null;
     const d = base ? cur.v - base.v : null, dir = d === null ? 'none' : d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
@@ -277,7 +316,7 @@ function view(all, end, m = 'f') {
 }
 
 function sparkSVG(v, end) {
-  const { pts, from, base } = v;
+  const { pts, from } = v;
   if (pts.length < 2) return '<span></span>';
   const W = 100, H = 22, vs = pts.map((p) => p.v);
   let lo = Math.min(...vs), hi = Math.max(...vs); if (hi === lo) { hi += 1; lo -= 1; }
@@ -304,7 +343,7 @@ function chartSVG(v, end, label) {
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(label)}">
     ${ticks.map((y) => `<line class="grid-l" x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" vector-effect="non-scaling-stroke"/><text class="ax" x="${W - R + 6}" y="${Y(y) + 4}">${fmt(y)}</text>`).join('')}
     <line class="base" x1="${L}" x2="${W - R}" y1="${Y(base.v)}" y2="${Y(base.v)}" vector-effect="non-scaling-stroke"/>
-    <text class="ax" x="${L}" y="${H - 4}">${md(from)}</text><text class="ax" x="${X(mid)}" y="${H - 4}" text-anchor="middle">${md(mid)}</text><text class="ax" x="${W - R}" y="${H - 4}" text-anchor="end">${md(end)}</text>
+    <text class="ax" x="${L}" y="${H - 4}">${mdy(from, from, end)}</text><text class="ax" x="${X(mid)}" y="${H - 4}" text-anchor="middle">${mdy(mid, from, end)}</text><text class="ax" x="${W - R}" y="${H - 4}" text-anchor="end">${mdy(end, from, end)}</text>
     ${area ? `<path class="ar" d="${area}"/>` : ''}<path class="ln" d="${line}"/>
     <circle class="dot" cx="${X(last.t)}" cy="${Y(last.v)}" r="3.5"/>
     <line class="xh" y1="${T}" y2="${H - B}" hidden vector-effect="non-scaling-stroke"/><circle class="dot hv" r="3.5" hidden/>
@@ -312,9 +351,10 @@ function chartSVG(v, end, label) {
 }
 
 function render() {
-  const { rows, chans, end, latest, daily } = data, t = T();
-  const m = M;
-  let html = '';
+  const { rows, chans, latest, daily } = data, t = T(), { from, end } = span();
+  const m = M, D = (x) => mdy(x, from, end), live = end >= Math.min(todayT(), data.end), pname1 = typeof P === 'string' ? t.p[P] : t.pc;
+  let html = '', part = false;
+  renderPeriod();
   $('mtabs').hidden = false;
   $('mtabs').innerHTML = METRICS.map((x, i) => `<button type="button" role="tab" data-m="${x}" aria-selected="${x === m}"><b>${i + 1}</b>${esc(t.m[x])}</button>`).join('');
   chans.forEach((c) => {
@@ -322,42 +362,71 @@ function render() {
     SNS.forEach(([pf, pname]) => {
       const all = series(rows, c.id, pf, m);
       if (!all.length) return;
-      const v = view(all, end, m), k = c.id + '|' + pf, stale = end - v.cur.t > 7 * DAY;
-      if (m !== 'f' && stale) return;  // 7日の数は、古いもの（1週間より前）を出さない
+      const v = view(all, from, end, m); if (!v) return;
+      const k = c.id + '|' + pf, old = end - v.cur.t > 7 * DAY, stale = old && live;  // 「更新なし」は今日までの期間だけ。過去の期間は、その中の増減を出す
+      const late = m === 'f' && v.d !== null && v.base.t - from > 7 * DAY; if (late && v.d && !stale) part = true;  // 記録が期間の途中から
+      if (m !== 'f' && old) return;  // 7日の数は、古いもの（1週間より前）を出さない
       const url = c.urls && c.urls[pf];
       const label = `<svg aria-hidden="true"><use href="#ic-${pf}"/></svg><span>${pname}</span>`;
       const name = url ? `<a class="sns" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(t.openAcc(c.name, pname))}">${label}</a>` : `<span class="sns">${label}</span>`;
       // 最終更新日：今日なら出さない。昨日は灰色、2日以上前は黄土色（1週間より古いものは右の「から更新なし」で出すので、ここでは出さない）
-      const age = Math.round((todayT() - v.cur.t) / DAY);
-      const lu = age >= 1 && !stale ? `<small class="lu${age >= 2 ? ' old' : ''}" title="${esc(t.lastDay(md(v.cur.t)))}">${esc(t.at(md(v.cur.t)))}</small>` : '';
+      const age = Math.round((Math.min(todayT(), end) - v.cur.t) / DAY);
+      const lu = age >= 1 && !stale ? `<small class="lu${age >= 2 && live ? ' old' : ''}" title="${esc(t.lastDay(md(v.cur.t)))}">${esc(t.at(md(v.cur.t)))}</small>` : '';
       const title = stale ? t.countedOn(md(v.cur.t)) : t.at(md(v.cur.t));
       const chgWord = v.d === null ? t.dir.none : (m === 'f' ? t.people(sign(v.d)) : sign(v.d)) + ' ' + t.dir[v.dir];
-      items += `<div class="item ${v.dir}${stale ? ' stale' : ''}" data-k="${esc(k)}" tabindex="0" role="button" aria-expanded="${open.has(k)}" aria-label="${esc(t.aria(c.name, pname, fmt(v.cur.v), chgWord))}">
+      items += `<div class="item ${v.dir}${stale ? ' stale' : ''}" data-k="${esc(k)}" tabindex="0" role="button" aria-expanded="${open.has(k)}" aria-label="${esc(t.aria(c.name, pname, fmt(v.cur.v), chgWord, m === 'f' ? pname1 : t.colWeek))}">
         <span class="nm">${name}${lu}</span>
         <span class="num" title="${esc(title)}">${fmt(v.cur.v)}</span>
-        <span class="chg"${v.pc === null ? '' : ` title="${esc((v.pc > 0 ? '+' : '') + v.pc.toFixed(1) + '%' + t.since(md(v.base.t)))}"`}>${stale ? `<span class="stl">${t.noUpd(md(v.cur.t))}</span>` : v.d === null ? (m === 'f' ? md(v.cur.t) : `<span title="${esc(t.noWeek)}">—</span>`) : (v.dir === 'up' ? '▲' : v.dir === 'down' ? '▼' : '±') + ' ' + fmt(Math.abs(v.d)) + (v.pc === null ? '' : `<small>${pct(v.pc)}</small>`)}</span>
+        <span class="chg"${v.pc === null ? '' : ` title="${esc((v.pc > 0 ? '+' : '') + v.pc.toFixed(1) + '%' + t.since(D(v.base.t)))}"`}>${stale ? `<span class="stl">${t.noUpd(md(v.cur.t))}</span>` : v.d === null ? (m === 'f' ? md(v.cur.t) : `<span title="${esc(t.noWeek)}">—</span>`) : (v.dir === 'up' ? '▲' : v.dir === 'down' ? '▼' : '±') + ' ' + fmt(Math.abs(v.d)) + (v.pc === null ? '' : `<small>${pct(v.pc)}</small>`)}</span>
         ${sparkSVG(v, end)}
-        ${open.has(k) ? `<div class="detail" data-k="${esc(k)}"><div class="meta"><span>${m !== 'f' ? (v.d === null ? esc(t.mnote[m]) : t.mdet(fmt(v.base.v), fmt(v.cur.v))) : v.d === null ? t.noMonth : t.month(sign(v.d), v.pc === null ? '' : ' · ' + (v.pc > 0 ? '+' : v.pc < 0 ? '−' : '±') + Math.abs(v.pc).toFixed(1) + '%', fmt(v.base.v), fmt(v.cur.v))}</span><span>${stale ? t.lastDay(md(v.cur.t)) : t.at(md(v.cur.t))}</span></div><div class="chart" data-k="${esc(k)}">${chartSVG(v, end, t.chart(c.name, pname))}<div class="tip" hidden></div></div></div>` : ''}
+        ${open.has(k) ? `<div class="detail" data-k="${esc(k)}"><div class="meta"><span>${m !== 'f' ? (v.d === null ? esc(t.mnote[m]) : t.mdet(fmt(v.base.v), fmt(v.cur.v))) : v.d === null ? t.noMonth : t.month(sign(v.d), v.pc === null ? '' : ' · ' + (v.pc > 0 ? '+' : v.pc < 0 ? '−' : '±') + Math.abs(v.pc).toFixed(1) + '%', fmt(v.base.v), fmt(v.cur.v))}</span><span>${late ? esc(t.recFrom(D(v.base.t))) + ' · ' : ''}${stale ? t.lastDay(md(v.cur.t)) : t.at(md(v.cur.t))}</span></div><div class="chart" data-k="${esc(k)}">${chartSVG(v, end, t.chart(c.name, pname))}<div class="tip" hidden></div></div></div>` : ''}
       </div>`;
     });
     if (!items) return;
     // カードの見出しに列名（分析ツールの表のように。数と増減の上にそろう）
-    html += `<section class="proj" id="p-${esc(c.id)}" style="--c:${esc(c.color || '#888')}"><h2><span class="pn"><i aria-hidden="true"></i>${esc(c.name)}</span><span class="col cn" aria-hidden="true">${t.colNum}</span><span class="col" aria-hidden="true">${m === 'f' ? t.colChg : t.colWeek}</span><span></span></h2>${items}</section>`;
+    html += `<section class="proj" id="p-${esc(c.id)}" style="--c:${esc(c.color || '#888')}"><h2><span class="pn"><i aria-hidden="true"></i>${esc(c.name)}</span><span class="col cn" aria-hidden="true">${t.colNum}</span><span class="col" aria-hidden="true">${m === 'f' ? pname1 : t.colWeek}</span><span></span></h2>${items}</section>`;
   });
   $('out').innerHTML = html || `<p class="empty">${t.empty}</p>`;
   const ago = Math.round((todayT() - latest) / DAY);
-  $('asof').innerHTML = t.range(md(end - RANGE * DAY), md(end));
+  $('asof').innerHTML = t.range(D(from), D(end));
   // 一覧の下：読み方（句ごとに折りかえす）。記録が古い（4日以上前）ときは、最後の記録と数えなおす場所も
   $('note').innerHTML = (ago > 3 ? `<span class="warn">${esc(t.stale(md(latest)))}</span><span><a href="/remitech/old/#tab=kpi">${esc(t.recount)}</a></span>` : '')
     + (daily && daily.failed && daily.failed.length && todayT() - day(String(daily.ran).slice(0, 10)) <= DAY ? `<span class="warn ng">${esc(t.ng(daily.failed.map((f) => String(f).split(':')[0]).join('・')))}</span>` : '')
     + (m !== 'f' ? `<span class="mn">${esc(t.mnote[m])}</span>` : '')
+    + (part ? `<span>${esc(t.part)}</span>` : '')
     + [t.auto, t.tapRow, t.tapName].map((x) => `<span>${esc(x)}</span>`).join('');
 }
 
 // KPI のタブ（2026-12-10 remitech が見本から B「タブで切りかえ」を選択）
 $('mtabs').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-m]'); if (!b || b.dataset.m === M) return;
-  M = b.dataset.m; open.clear(); history.replaceState(null, '', M === 'f' ? location.pathname + location.search : '#m=' + M); render();
+  M = b.dataset.m; open.clear(); saveHash(); render();
+});
+
+// 期間の切りかえ。日付の欄は作りなおさない（入力の途中で消えないように）
+function renderPeriod() {
+  const t = T(), { from, end } = span(), custom = typeof P !== 'string';
+  $('per').hidden = false;
+  $('pbtns').setAttribute('aria-label', t.per);
+  $('pbtns').innerHTML = [...Object.keys(PERIODS), 'c'].map((k) => `<button type="button" data-p="${k}" aria-pressed="${custom ? k === 'c' : k === P}">${esc(t.p[k])}</button>`).join('');
+  $('pdates').hidden = !custom;
+  [['pfrom', from], ['pto', end]].forEach(([id, v]) => {
+    const el = $(id); el.setAttribute('aria-label', t[id]); el.min = data.first; el.max = iso(data.end);
+    if (document.activeElement !== el) el.value = iso(v);
+  });
+}
+$('pbtns').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-p]'); if (!b) return;
+  const k = b.dataset.p;
+  if (k === 'c') { if (typeof P !== 'string') return; const s = span(); P = { from: Math.max(s.from, day(data.first)), to: s.end }; } else P = k;
+  saveHash(); render();
+  $('pbtns').querySelector(`[data-p="${k}"]`).focus({ preventScroll: true });
+});
+$('pdates').addEventListener('change', () => {
+  const a = $('pfrom'), b = $('pto');
+  if (!a.value || !b.value || !a.checkValidity() || !b.checkValidity() || a.value === b.value) return;
+  const [x, y] = [day(a.value), day(b.value)].sort((m, n) => m - n);  // 前後が逆なら入れかえる
+  P = { from: x, to: y }; saveHash(); render();
 });
 
 // 行を押すと大きいチャートを開く／閉じる（SNS名はリンク）
@@ -377,7 +446,7 @@ $('out').addEventListener('keydown', (e) => {
 function hover(e) {
   const box = e.target.closest('.chart'); if (!box || !data) return;
   const [ch, pf] = box.dataset.k.split('|');
-  const mm = M, { pts } = view(series(data.rows, ch, pf, mm), data.end, mm);
+  const mm = M, { from, end } = span(), { pts } = view(series(data.rows, ch, pf, mm), from, end, mm);
   const svg = box.querySelector('svg'); if (!svg || !pts.length) return;
   const r = svg.getBoundingClientRect(), vx = (e.clientX - r.left) / r.width * 320;
   const xs = svg.querySelector('.ln').getAttribute('d').match(/[ML][\d.]+ [\d.]+/g).map((s) => s.slice(1).split(' ').map(Number));
@@ -407,7 +476,7 @@ Promise.all([
   // SNS 名を押すと、そのアカウントのページへ（URL は posts.json の links）
   const known = (posts.channels || []).map((c) => ({ id: c.id, name: c.name, color: c.color, urls: Object.fromEntries((c.links || []).filter((l) => KIND[l.kind] && /^https:\/\//.test(l.url || '')).map((l) => [KIND[l.kind], l.url])) }));
   [...new Set(rows.map((r) => r.channel))].forEach((id) => { if (!known.some((c) => c.id === id)) known.push({ id, name: id.toUpperCase(), color: '#888', urls: {} }); });
-  data = { rows, chans: known, end: Math.max(todayT(), latest), latest, daily: kpi.daily };
+  data = { rows, chans: known, end: Math.max(todayT(), latest), latest, first: rows.reduce((a, r) => (r.date < a ? r.date : a), rows[0].date), daily: kpi.daily };
   render();
 }).catch(() => { $('out').innerHTML = `<p class="empty">${T().loadFail}</p>`; });
 
