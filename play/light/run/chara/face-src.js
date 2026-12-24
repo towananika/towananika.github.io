@@ -1,7 +1,7 @@
 // 顔の画風。2026-12-24 ひびき「３Dモデルだと１３かな」＝9つの見本の1（線がはっきりしたポップ）と3（やわらかいウェブ漫画）。
 // 同じ日に、3つの案から「切れ長の目・細いあご」に決まった。
 // 色と形のちがい（1人ずつ）は who-src.js、ここは全員に共通の描き方。体型は変えない。
-export const STYLE = { smooth: 0.75, hairShade: '#ecaaae', hairDrop: [0.004, -0.011], through: 0.42, line: 1.35, ex: 1.18, ey: 1.12, eyMax: 1.34, tilt: 0.09, eyeY: -0.002, iris: 1.04, jaw: 0.06, chin: 0, short: 0, round: 0, browT: 1.1, lash: 1.2, wing: 1.35, warm: 0.35, crisp: 0.5, blush: 0.45, bang: 0.8, lip: 0.8, faceLit: 0.25, toony: 0.85, skinShade: '#f0b0a4', skinLine: '#6e3136', glow: 1 };
+export const STYLE = { profile: 1, smooth: 0.75, hairShade: '#ecaaae', hairDrop: [0.004, -0.011], through: 0.42, line: 1.35, ex: 1.18, ey: 1.12, eyMax: 1.34, tilt: 0.09, eyeY: -0.002, iris: 1.04, jaw: 0.06, chin: 0, short: 0, round: 0, browT: 1.1, lash: 1.2, wing: 1.35, warm: 0.35, crisp: 0.5, blush: 0.45, bang: 0.8, lip: 0.8, faceLit: 0.25, toony: 0.85, skinShade: '#f0b0a4', skinLine: '#6e3136', glow: 1 };
 
 export function irisArt(c, E, S) {
   c.fillStyle = E.d; c.fillRect(0, 0, 1024, 512);
@@ -34,19 +34,22 @@ export function whiteArt(c, S) { // 白目：上に、まぶたの影
 export function lashArt(T, o, f, S, EX) {
   const G = o.geometry, p = G.attributes.position, uv = G.attributes.uv, si = G.attributes.skinIndex, sw = G.attributes.skinWeight, mt = G.morphAttributes.position || [], ix = G.index, used = new Set(); for (let i = 0; i < ix.count; i++) used.add(ix.getX(i));
   const V = [...used].filter((v) => uv.getY(v) > 0.24), pos = [], near = [], uvs = [], idx = [];
-  for (const s of [1, -1]) {
-    const W = V.filter((v) => p.getX(v) * s > 0), ax = W.map((v) => p.getX(v) * s), a0 = Math.min(...ax), a1 = Math.max(...ax), N = 22, C = [];
+  const at = [], curves = []; for (const s of [1, -1]) {
+    const side = curves.length, W = V.filter((v) => p.getX(v) * s > 0), ax = W.map((v) => p.getX(v) * s), a0 = Math.min(...ax), a1 = Math.max(...ax), N = 22, C = [];
     for (let i = 0; i <= N; i++) { const x = a0 + (a1 - a0) * i / N, c = W.slice().sort((a, b) => Math.abs(p.getX(a) * s - x) - Math.abs(p.getX(b) * s - x)).slice(0, 4); let lo = c[0]; for (const v of c) if (p.getY(v) < p.getY(lo) && Math.abs(p.getX(v) * s - x) < 0.004) lo = v; C.push({ x, y: p.getY(lo), z: Math.max(...c.map((v) => p.getZ(v))), v: lo }); }
     const cut = C.reduce((b, q, i) => (q.y > C[b].y ? i : b), 0); for (let k = 0; k < 3; k++) for (let i = 1; i < N; i++) C[i].y = C[i].y * 0.5 + (C[i - 1].y + C[i + 1].y) * 0.25;
-    const add = (x, y, z, v, u) => { pos.push(x * s, y, z); near.push(v); uvs.push(u, 0.5); return pos.length / 3 - 1; }; let pa = -1, pb = -1; const th = (u) => S.lash * (0.0011 + 0.0043 * Math.pow(u, 1.15)) * Math.min(1, 0.35 + u * 4);
+    curves.push(C); const add = (x, y, z, v, u, tp) => { pos.push(x * s, y, z); near.push(v); uvs.push(u, 0.5); at.push([side, Math.min(1, u), tp || 0]); return pos.length / 3 - 1; }; let pa = -1, pb = -1; const th = (u) => S.lash * (0.0011 + 0.0043 * Math.pow(u, 1.15)) * Math.min(1, 0.35 + u * 4);
     C.forEach((q, i) => { const u = i / N, a = add(q.x, q.y - 0.0003, q.z + 0.0012, q.v, u), b = add(q.x + 0.0008 * u, q.y + th(u), q.z + 0.0009, q.v, u); if (i) idx.push(pa, a, pb, pb, a, b); pa = a; pb = b; });
     // 外へのはね
-    const E = C[N], F2 = C[N - 2], w = S.wing * (1 + f.tilt * 2), tip = add(E.x + 0.0062 * w, E.y + (0.0044 + f.tilt * 0.02) * w, E.z - 0.004, E.v, 1), r0 = add(F2.x, F2.y - 0.0002, F2.z + 0.001, F2.v, 0.9); idx.push(r0, tip, pb, r0, pa, tip);
-    for (const [k, l, h] of [[0.84, 0.0036, 0.0046], [0.62, 0.0016, 0.0034]]) { const i = Math.round(k * N), q = C[i], n = C[i + 1], t = th(k); const a = add(q.x - 0.0004, q.y + t * 0.5, q.z + 0.001, q.v, k), b = add(n.x + 0.0008, n.y + t * 0.6, n.z + 0.001, n.v, k), c = add(q.x + l * S.wing, q.y + t + h * 0.62 * S.wing, q.z + 0.0002, q.v, 1); idx.push(a, b, c); }
+    const E = C[N], F2 = C[N - 2], w = S.wing * (1 + f.tilt * 2), tip = add(E.x + 0.0062 * w, E.y + (0.0044 + f.tilt * 0.02) * w, E.z - 0.004, E.v, 1, 1), r0 = add(F2.x, F2.y - 0.0002, F2.z + 0.001, F2.v, 0.9); idx.push(r0, tip, pb, r0, pa, tip);
+    for (const [k, l, h] of [[0.84, 0.0036, 0.0046], [0.62, 0.0016, 0.0034]]) { const i = Math.round(k * N), q = C[i], n = C[i + 1], t = th(k); const a = add(q.x - 0.0004, q.y + t * 0.5, q.z + 0.001, q.v, k), b = add(n.x + 0.0008, n.y + t * 0.6, n.z + 0.001, n.v, k), c = add(q.x + l * S.wing, q.y + t + h * 0.62 * S.wing, q.z + 0.0002, q.v, k, 0.7); idx.push(a, b, c); }
   }
   const g = new T.BufferGeometry(), n = near.length, SI = new Uint16Array(n * 4), SW = new Float32Array(n * 4), NN = new Float32Array(n * 3); near.forEach((v, i) => { for (let k = 0; k < 4; k++) { SI[i * 4 + k] = si.getComponent(v, k); SW[i * 4 + k] = sw.getComponent(v, k); } NN[i * 3 + 2] = 1; });
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(NN, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uvs, 2)); g.setAttribute('skinIndex', new T.BufferAttribute(SI, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(SW, 4)); g.setIndex(idx);
-  g.morphAttributes.position = mt.map((a) => { const d = new Float32Array(n * 3); near.forEach((v, i) => { d[i * 3] = a.getX(v); d[i * 3 + 1] = a.getY(v); d[i * 3 + 2] = a.getZ(v); }); return new T.BufferAttribute(d, 3); }); g.morphTargetsRelative = G.morphTargetsRelative; return g;
+  g.morphAttributes.position = mt.map((a) => { const d = new Float32Array(n * 3); near.forEach((v, i) => { d[i * 3] = a.getX(v); d[i * 3 + 1] = a.getY(v); d[i * 3 + 2] = a.getZ(v); });
+    // 目を閉じる動きのとき：目じりのまつげも、まぶたの線になめらかにつづける
+    curves.forEach((C, q) => { const N = C.length - 1, cy = C.map((c) => c.y + a.getY(c.v)), mid = C.slice(N * 0.3 | 0, N * 0.7 | 0).reduce((z, c) => z + a.getY(c.v), 0) / (N * 0.4); if (mid > -0.004) return; const e = cy.map(() => 0), i0 = Math.round(N * 0.62); let y = cy[i0]; for (let i = i0 + 1; i <= N; i++) { const lim = y - 0.0002 - 0.0007 * (i - i0) / (N - i0); y = Math.min(cy[i], lim); e[i] = y - cy[i]; }
+      at.forEach(([w2, u, tp], i) => { if (w2 !== q) return; const k = u * N, j = Math.min(N - 1, Math.floor(k)), r = k - j; d[i * 3 + 1] += e[j] * (1 - r) + e[j + 1] * r - tp * 0.0052; d[i * 3 + 2] += 0.0022 * Math.max(0, u - 0.5) * 2; }); }); return new T.BufferAttribute(d, 3); }); g.morphTargetsRelative = G.morphTargetsRelative; return g;
 }
 
 export function skinArt(c, src, s, S) {
