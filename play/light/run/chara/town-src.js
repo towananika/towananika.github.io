@@ -182,13 +182,16 @@ export function town(P) { // P = { TOTAL, HILL, SLOPE, lamps:[{x,z}], crowd:[{x,
   const scene = new T.Scene(), add = (g, m, o) => { const q = new T.Mesh(g, m); q.frustumCulled = false; q.renderOrder = o || 0; return q; };
   const wallMesh = S.mesh(wallM), trM = TR.mesh(wallM), roadG = new T.PlaneGeometry(6.4, Z1 - Z0, 1, (Z1 - Z0) / 2); roadG.rotateX(-Math.PI / 2); roadG.translate(0, 0.0, (Z0 + Z1) / 2);
   const wat = new T.PlaneGeometry(130, 116); wat.rotateX(-Math.PI / 2); wat.translate(0, -2.7, 150);
-  scene.add(add(new T.IcosahedronGeometry(1, 3), skyM, -10), wallMesh, trM, add(wat, waterM), add(billG, billM), add(roadG, roadM, 5), add(glowG, glowM, 9));
+  scene.add(add(new T.IcosahedronGeometry(1, 3), skyM, 8), wallMesh, trM, add(wat, waterM), add(billG, billM), add(roadG, roadM, 5), add(glowG, glowM, 9));
   const cam = new T.PerspectiveCamera(40, 1, 0.12, 620), vis = scene.children, tA = glowG.attributes.aT, L0 = glow.findIndex((g) => g[7] === 2), warm = rgb('#ffc88a'), cool = rgb(LK.foe);
+  const sz = new T.Vector2(), pv = new T.Vector3(); let cutY = 0, split = false; vis[0].onBeforeRender = (gl) => { if (split) { gl.setScissor(0, cutY, sz.x, sz.y - cutY); gl.setScissorTest(true); } }; vis[0].onAfterRender = (gl) => { if (split) gl.setScissorTest(false); };
   // gl に、町だけを1枚描く。s = { me, t, beat, dawn, energy, sky:[上,中,下](0〜1), lamps:[{own,k}], low:重い時は映りこみをやめる }
-  return { cam, tris: S.i.length / 3 + (bill.length + glow.length) * 2, draw(gl, c, s) {
+  return { cam, scene, tris: S.i.length / 3 + (bill.length + glow.length) * 2, draw(gl, c, s) {
     U.uMe.value = s.me; U.uT.value = s.t; U.uB.value = s.beat; U.uDk.value = s.dawn; U.uE.value = s.energy; s.sky.forEach((k, i) => U.uSk.value[i].set(...k)); U.uHz.value.setRGB(...s.sky[2].map((v, i) => mix(v, s.sky[1][i], 0.45)), T.LinearSRGBColorSpace);
     s.lamps.forEach((l, i) => { const k = l.own < 0 ? cool : warm; for (let j = 0; j < 2; j++) tA.setXYZW(L0 + i * 2 + j, k[0], k[1], k[2], j ? 0.5 * l.k : 0.12 + 0.95 * l.k); }); tA.needsUpdate = true; trM.position.x = ((s.t * 7) % 190) - 110;
     const [sky, wall, tr, water, folk2, road, gl2] = vis; const near = c.position.z; water.visible = near > 40 && near < 290; tr.visible = near < 90;
-    // ぬれた道に映る町：上下を返して先に描き、その上に道をうすくかさねる
-    gl.autoClear = false; const w = water.visible; road.visible = folk2.visible = water.visible = false; if (s.low) { wall.visible = tr.visible = gl2.visible = false; } U.uFl.value = -1; gl.render(scene, c); gl.clearDepth(); U.uFl.value = 1; road.visible = folk2.visible = wall.visible = gl2.visible = true; tr.visible = near < 90; water.visible = w; sky.visible = false; gl.render(scene, c); sky.visible = true; } };
+    // ぬれた道に映る町：上下を返して先に描き、その上に道をうすくかさねる。映るのは道の高さから下だけなので、そこだけ描く（空は、いつも最後に、すき間にだけ）
+    gl.getSize(sz); let top = -1; for (let i = 0; i <= 24; i++) { const z = c.position.z + 0.6 + (Z1 - c.position.z - 0.6) * Math.pow(i / 24, 2); for (const x of [-3.3, 3.3]) { pv.set(x, Math.max(0, Math.min(TOTAL - HILL, z - HILL)) * SLOPE, z).applyMatrix4(c.matrixWorldInverse); if (pv.z > -0.3) continue; top = Math.max(top, pv.applyMatrix4(c.projectionMatrix).y); } }
+    c.getWorldDirection(pv); pv.y = 0; pv.normalize().multiplyScalar(500).add(c.position); pv.applyMatrix4(c.matrixWorldInverse); if (pv.z < 0) top = Math.max(top, pv.applyMatrix4(c.projectionMatrix).y); cutY = Math.max(0, Math.min(sz.y, Math.ceil((top * 0.5 + 0.5) * sz.y) + 3));
+    gl.autoClear = false; const w = water.visible; road.visible = folk2.visible = water.visible = false; if (s.low) { wall.visible = tr.visible = gl2.visible = false; } U.uFl.value = -1; gl.setScissor(0, 0, sz.x, cutY); gl.setScissorTest(true); if (cutY > 0) gl.render(scene, c); gl.setScissorTest(false); gl.clearDepth(); U.uFl.value = 1; road.visible = folk2.visible = wall.visible = gl2.visible = true; tr.visible = near < 90; water.visible = w; split = true; gl.render(scene, c); split = false; } };
 }

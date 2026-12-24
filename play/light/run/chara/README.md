@@ -26,6 +26,7 @@
 - 決まり：目印は1人に1つ、悩みから。影の形はその子だけ。6人とも成人。体の強調・透け・張りつきなし。
 
 ## 使っているもの
+- `body.vrm`：`sample.vrm` から、6人では使わないもの（もとの髪、使わない表情、法線の絵、髪のゆれ骨の設定）を外したもの。約1.3MB（圧縮 約0.63MB、もとは圧縮 約1.2MB）。`node play/tools/slim-body.js` で作り直す。使う表情をふやす時は、その `KEEP` に足す。`sample.vrm` は、この絵くらべのページと、作り直しの元に使う
 - `sample.vrm`：pixiv の見本モデル「VRM1_Constraint_Twist_Sample」v1.0.1（© 2022 pixiv Inc.）。ファイルの中の利用条件は、再配布OK・改変と改変したものの配布OK・法人の商用OK・クレジット不要・反社会的な利用や憎悪表現は禁止（[VRM Public License 1.0](https://vrm.dev/licenses/1.0/)）。もとは [three-vrm の見本](https://github.com/pixiv/three-vrm/tree/dev/packages/three-vrm/examples/models)。
   変えた所：絵を小さくして 10.8MB → 2.9MB。色・タイツ・長そで・たすき・ゼッケンは、動かす時に `vrm-src.js` でつける。
 - `vrm.js` の中身：[three.js](https://threejs.org/)（MIT）、[@pixiv/three-vrm](https://github.com/pixiv/three-vrm)（MIT）。
