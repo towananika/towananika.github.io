@@ -284,17 +284,37 @@ export function rxMax(a, b) {
   for (const [k, c] of Object.entries(b || {})) out[k] = Math.max(out[k] || 0, c);
   return out;
 }
-// v：{ ch, date 採点の日, rx 30日の反応, lastPost いちばん新しい投稿の日, changed 投稿数が前回と違う, priv 非公開で投稿が見えない, posts 投稿数, mutual こちらをフォローしているか（false だけ0点）, rel 雰囲気（true/false/null）, bot, harm 詐欺・成人向け, ex 交換目的 }
+// うちに悪い影響があるものの減点（2026-12-24 本人「減点でうちへ悪い影響のものを具体的にする」）。見分け方の文は follow-check.js の BAD_L
+//   copy なりすまし・無断転載（何点でも0点にする）／scam 詐欺／adult 成人向け／bot BOT／ex 交換目的（X・Meta とも交換は規約違反）／spam うちの投稿への宣伝コメント・無関係なタグ付け（1回ごと、SPAM_MAX 回まで）
+//   harm は 12/24 の「詐欺・成人向け」の印（scam か adult に付け直すまで同じ点）。合わせて BAD_MAX 点まで
+//   引かないもの：投稿しない・ジャンルが違う・暗号資産の話だけ・フォロー数が多いだけ（その分の点が入らないだけ。本人「BTCでもいい影響なら残す」）
+//   公式に数がある減点ではなく見立て。相手をフォローしているだけで順位が下がるという公式の説明はなく、IG は「ボットのフォロワーを消してもリーチは変わらない」（Mosseri）
+export const BAD_PT = { copy: 100, scam: 30, adult: 30, harm: 30, bot: 30, ex: 20, spam: 20 }, BAD_MAX = 50, SPAM_MAX = 2;
+// 記録 e に付いている減点の一覧 [[種類, 点]]。spam は見た日の並びで、date までの SCORE_DAYS 日だけ数える
+export function badOf(e, date) {
+  const out = [];
+  for (const k of Object.keys(BAD_PT)) {
+    if (k !== 'spam') { if (e?.[k] === true) out.push([k, BAD_PT[k]]); continue; }
+    const n = (e?.spam || []).filter((d) => d > plusDays(date, -SCORE_DAYS) && d <= date).length;
+    if (n) out.push([k, BAD_PT.spam * Math.min(SPAM_MAX, n)]);
+  }
+  return out;
+}
+export const badSum = (list) => (list.some(([k]) => k === 'copy') ? BAD_PT.copy : Math.min(BAD_MAX, list.reduce((a, [, n]) => a + n, 0)));
+// 解除候補の7日間に、うちへ直接の害があったか（なりすまし・その間の宣伝コメント）。あれば反応があっても残さない
+export const hurtSince = (e, lowAt) => e?.copy === true || (e?.spam || []).some((d) => d > lowAt);
+// v：{ ch, date 採点の日, rx 30日の反応, lastPost いちばん新しい投稿の日, changed 投稿数が前回と違う, priv 非公開で投稿が見えない, posts 投稿数, mutual こちらをフォローしているか（false だけ0点）, rel 雰囲気（true/false/null）, 減点の印 copy・scam・adult・bot・ex・spam（badOf） }
 export function scoreOf(v) {
   const T = REACT_PT[v.ch === 'IG' ? 'IG' : 'X'], ago = (n) => !!v.lastPost && v.lastPost >= plusDays(v.date, -n);
   const react = Math.min(REACT_MAX, Object.entries(v.rx || {}).reduce((a, [k, c]) => a + (T[k] || 0) * c, 0));
   const active = ago(30) || v.changed || react > 0 || (v.priv && !v.lastPost && v.posts > 0);
-  const parts = { react, fol: v.mutual === false ? 0 : 20, act: active ? 20 : ago(60) ? 10 : 0, vibe: v.rel === true ? 10 : v.rel === false ? 0 : 5, bad: (v.bot || v.harm ? -30 : 0) + (v.ex ? -20 : 0) };
+  const bad = badSum(badOf(v, v.date));
+  const parts = { react, fol: v.mutual === false ? 0 : 20, act: active ? 20 : ago(60) ? 10 : 0, vibe: v.rel === true ? 10 : v.rel === false ? 0 : 5, bad: bad ? -bad : 0 };
   return { pt: Math.max(0, parts.react + parts.fol + parts.act + parts.vibe + parts.bad), parts };
 }
-// 解除候補になってからの7日間によくなったか：こちらへの反応が1回でもあった／止まっていた投稿を再開した／外していたうちのフォローを戻した
+// 解除候補になってからの7日間によくなったか：こちらへの反応が1回でもあった／止まっていた投稿を再開した／外していたうちのフォローを戻した。その間にうちへ害があった（hurt）なら、残さない
 // before＝解除候補になったときの内訳 { act, fol }、now＝今の内訳、react＝解除候補になったあとの反応の数
-export const improved = ({ react = 0, before, now }) => react > 0 || (!!before && !!now && (now.act > before.act || now.fol > before.fol));
+export const improved = ({ react = 0, before, now, hurt = false }) => !hurt && (react > 0 || (!!before && !!now && (now.act > before.act || now.fol > before.fol)));
 // 採点の結果で次にどうするか：'keep' 続ける／'low' 解除候補に入れる（ここから GRACE_DAYS 日）／'wait' 解除候補のまま（まだ日が来ていない）／'cut' よくなっていない→解除
 export function scoreNext(pt, lowAt, date, better = false) {
   if (!lowAt) return pt >= SCORE_OK ? 'keep' : 'low';
@@ -323,7 +343,7 @@ export function toFollower(e, date) {
 // 点の高い人ほど反応が多ければ点数は当たっている。解除した人が反応をくれた・うちのフォローを外したなら、線が厳しすぎるかもしれない
 export const BANDS = [[60, 101], [SCORE_OK, 60], [25, SCORE_OK], [0, 25]];
 export function scoreReview(list, today = today0()) {
-  const bands = BANDS.map(([from, to]) => ({ from, to, n: 0, react: 0, left: 0 })), cut = { n: 0, react: 0, left: 0 };
+  const bands = BANDS.map(([from, to]) => ({ from, to, n: 0, react: 0, left: 0 })), cut = { n: 0, react: 0, left: 0 }, bad = {};
   let first = null;
   for (const e of list || []) {
     const after = (d) => Object.keys(e.rx || {}).some((x) => x > d && x <= plusDays(d, SCORE_DAYS));
@@ -333,10 +353,11 @@ export function scoreReview(list, today = today0()) {
       if (end > today) { if (!first || end < first) first = end; continue; }
       const b = bands.find((y) => x.pt >= y.from && x.pt < y.to);
       b.n++; if (after(x.date)) b.react++; if (e.leftAt > x.date) b.left++;
+      for (const k of x.bad || []) { const y = bad[k] = bad[k] || { n: 0, react: 0, left: 0 }; y.n++; if (after(x.date)) y.react++; if (e.leftAt > x.date) y.left++; }
     }
     if (e.state === 'gone' && h.length && e.goneAt) { cut.n++; if (after(e.goneAt)) cut.react++; if (e.leftAt >= e.goneAt) cut.left++; }
   }
-  return { bands, cut, first };
+  return { bands, cut, bad, first };
 }
 // 確認の日が来た相手（list）を、そのアカウントのフォロワー一覧（followers）と、こちらへの反応があった相手（reacted）に照らす
 // back: true＝フォロワーにいる、'react'＝いないが反応あり、false＝どちらもない

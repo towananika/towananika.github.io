@@ -2,8 +2,8 @@
 // プロジェクトと SNS を選ぶと、フォロー管理に登録したフォロー中の相手を1人1行で出す。状態・印・次の点検・解除候補か。
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=28';
-import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf, harmOf, topOf, nextOf, exOf, lowWait, scoreTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=31';
+import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=29';
+import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, badChips, topOf, nextOf, lowWait, scoreTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=32';
 
 // 2026-12-17 本人「フォローリストが長すぎるので、ページ型に」：1ページ PER 人、前へ・番号・次へ
 let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', PG = 0;
@@ -34,12 +34,10 @@ function chips(e, x) {
   if (x.top) b.push(['cand', tr('最優先', '최우선'), tr(`最優先解除（長くフォローしているのに返さない）${md(e.top)} に解除`, `최우선 언팔로우(오래 팔로우했는데 맞팔 안 함) ${md(e.top)}에 언팔로우`)]);
   if (x.reacted) b.push(['watch', tr('反応', '반응'), tr(`${REACT_DAYS}日以内にこちらへ反応あり`, `${REACT_DAYS}일 이내 우리에게 반응 있음`) + (lastReactOf(e) ? ' ' + md(lastReactOf(e)) : '')]);
   const r = relOf(e);
-  if (exOf(e)) b.push(['btc', tr('交換', '교환'), tr('交換目的（#followback・F4F など）→ 雰囲気が合わない側', '교환 목적(#followback·F4F 등) → 분위기 안 맞음 쪽')]);
-  else if (r === 'rel') b.push(['watch', tr('近い', '비슷'), tr('雰囲気が近い', '분위기 비슷')]);
+  if (r === 'rel') b.push(['watch', tr('近い', '비슷'), tr('雰囲気が近い', '분위기 비슷')]);
   else if (e.rel === false) b.push(['btc', tr('合わない', '안 맞음'), tr('雰囲気が合わない', '분위기 안 맞음')]);
   if (e.tag === 'btc') b.push(['btc', 'BTC', tr('BTC・暗号資産関連', 'BTC·암호화폐 관련')]);
-  if (botOf(e)) b.push(['btc', tr('BOTかも', 'BOT?'), tr('BOTかもしれない（点数から30点引く）', 'BOT일 수도(점수에서 30점 감점)')]);
-  if (harmOf(e)) b.push(['btc', tr('詐欺等', '사기 등'), tr('詐欺・成人向け（点数から30点引く）', '사기·성인물(점수에서 30점 감점)')]);
+  for (const [t, l] of badChips(e)) b.push(['cand', t, l]);
   if (lowOf(e)) b.push(['btc', tr('活動少', '활동 적음'), tr('最近30日に投稿がない', '최근 30일 게시물 없음')]);
   if (e.sc) b.push([e.sc.pt >= SCORE_OK ? 'watch' : 'cand', tr(`${e.sc.pt}点`, `${e.sc.pt}점`), tr('スコア：', '점수: ') + scoreTip(e)]);
   if (e.mutual === true) b.push(['', tr('相互', '맞팔'), tr('相手もフォローしている', '상대도 팔로우 중')]);

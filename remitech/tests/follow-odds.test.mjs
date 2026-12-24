@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LIFT, scoreOf, scoreNext, scoreReview, improved, cleanRx, rxSum, rxMax, toRule, toFollower, SCORE_OK, folStage, dayResult, settled, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { LIFT, scoreOf, badOf, hurtSince, scoreNext, scoreReview, improved, cleanRx, rxSum, rxMax, toRule, toFollower, SCORE_OK, folStage, dayResult, settled, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -201,7 +201,8 @@ test('点数：反応・フォロー・活動・雰囲気を足し、BOT・詐�
   assert.ok(pt({ rel: false }) >= SCORE_OK && pt({ lastPost: null }) < SCORE_OK && pt({ bot: true }) < SCORE_OK && pt({ ex: true }) < SCORE_OK);
   assert.equal(pt({ rel: false, rx: { like: 1 } }), 45);
   assert.equal(pt({ rel: false, bot: true }), 10); assert.equal(pt({ rel: false, bot: true, rx: { reply: 1 } }), 45);
-  assert.equal(pt({ bot: true, harm: true }), 15);                       // BOT と詐欺は合わせて30だけ引く
+  assert.equal(pt({ bot: true, scam: true }), 0); assert.equal(pt({ bot: true, scam: true, rel: true, rx: { quote: 1 } }), 50);   // 合わせて50まで。強い反応があれば残る
+  assert.equal(pt({ harm: true }), 15);                                  // 前の印（詐欺・成人向け）も同じ点
   assert.equal(pt({ ex: true }), 25);
   assert.equal(pt({ lastPost: null }), 25); assert.equal(pt({ lastPost: '2026-11-10' }), 35);
   assert.equal(pt({ lastPost: null, rx: { like: 1 } }), 50);             // 投稿しない人でも反応があれば活動あり
@@ -249,4 +250,18 @@ test('点数の答え合わせ：採点から30日たった人だけ数える', 
   ], '2027-01-30');
   assert.deepEqual(R.bands.map((b) => [b.n, b.react, b.left]), [[1, 1, 0], [0, 0, 0], [1, 0, 1], [1, 1, 1]]);
   assert.deepEqual(R.cut, { n: 1, react: 1, left: 1 }); assert.equal(R.first, '2027-02-19');
+});
+
+test('減点：種類ごとの点、宣伝は30日の回数、なりすましは0点', () => {
+  const pt = (o) => scoreOf({ ch: 'X', date: '2026-12-31', rel: null, lastPost: '2026-12-20', ...o }).pt;
+  assert.equal(pt({ scam: true }), 15); assert.equal(pt({ adult: true }), 15); assert.equal(pt({ ex: true }), 25);
+  assert.equal(pt({ spam: ['2026-12-30'] }), 25); assert.equal(pt({ spam: ['2026-12-28', '2026-12-29', '2026-12-30'] }), 5);   // 2回分まで
+  assert.equal(pt({ spam: ['2026-11-30'] }), 45); assert.equal(pt({ spam: ['2027-01-02'] }), 45);                          // 30日より前・採点の後は数えない
+  assert.equal(pt({ copy: true, rel: true, rx: { quote: 3 } }), 0);
+  assert.deepEqual(scoreOf({ ch: 'X', date: '2026-12-31', lastPost: '2026-12-20' }).parts.bad, 0);
+  assert.deepEqual(badOf({ bot: true, ex: true }, '2026-12-31'), [['bot', 30], ['ex', 20]]);
+  assert.equal(improved({ react: 2, hurt: true }), false); assert.equal(improved({ react: 2 }), true);
+  assert.equal(hurtSince({ spam: ['2026-12-24'] }, '2026-12-24'), false); assert.equal(hurtSince({ spam: ['2026-12-25'] }, '2026-12-24'), true); assert.equal(hurtSince({ copy: true }, '2026-12-24'), true);
+  const R = scoreReview([{ rx: { '2026-11-10': { like: 1 } }, hist: [{ date: '2026-11-01', pt: 15, bad: ['bot'] }] }, { hist: [{ date: '2026-11-01', pt: 15, bad: ['bot'] }] }], '2026-12-31');
+  assert.deepEqual(R.bad, { bot: { n: 2, react: 1, left: 0 } });
 });
