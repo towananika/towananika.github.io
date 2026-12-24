@@ -101,8 +101,8 @@
     { b: 'Real arguments are enthymemes that leave a step for the audience to supply; that makes them persuasive, and it is also where weak reasoning hides.', bj: '本物の議論は、聞き手がおぎなう段階を1つ残すエンテューメーマ。だから説得力があり、そこに弱い理屈もかくれる。',
       s: ['Syllogism: every step stated.', 'Enthymeme: one step left to the audience.', 'Test: say the missing premise out loud.'], sj: ['三段論法：すべての段階を言う。', 'エンテューメーマ：1段階を聞き手にまかせる。', 'ためす：足りない前提を声に出す。'],
       k: ['enthymeme', 'syllogism', 'unstated premise'], kj: ['エンテューメーマ', '三段論法', '言われていない前提'],
-      pre: ['"He must be tired. He worked all night." Did the speaker say everything needed?', ['Yes, it is complete', 'No, "working all night makes people tired" is unsaid', 'No, it has no reason at all'], 'The step "working all night makes people tired" is unsaid; you supplied it. That is an enthymeme.', 1],
-      prej: ['「彼は疲れているはずだ。徹夜で働いたのだから。」必要なことはすべて言われている？', ['はい、完全', 'いいえ、「徹夜で働くと人は疲れる」が言われていない', 'いいえ、理由がまったくない'], '「徹夜で働くと人は疲れる」という段階が言われておらず、あなたがおぎなった。それがエンテューメーマ。', 1],
+      pre: ['"He must be tired. He worked all night." Did the speaker say everything needed?', ['No, "working all night makes people tired" is unsaid', 'Yes, it is complete', 'No, it has no reason at all'], 'The step "working all night makes people tired" is unsaid; you supplied it. That is an enthymeme.', 0],
+      prej: ['「彼は疲れているはずだ。徹夜で働いたのだから。」必要なことはすべて言われている？', ['いいえ、「徹夜で働くと人は疲れる」が言われていない', 'はい、完全', 'いいえ、理由がまったくない'], '「徹夜で働くと人は疲れる」という段階が言われておらず、あなたがおぎなった。それがエンテューメーマ。', 0],
       tr: 'Find one ad slogan. Write the hidden premise it needs. Is that premise true?', trj: '広告のキャッチコピーをひとつ見つける。それに必要なかくれた前提を書く。その前提は正しい？' });
 
   // ---- 6. 聞き手 ----
@@ -119,8 +119,8 @@
     { b: 'People weigh your reasons when they care and can think (central route); otherwise they follow cues like prestige (peripheral route).', bj: '人は、気にかけていて考えられるとき理由をはかり（中心ルート）、そうでないと肩書きなどの手がかりに従う（周辺ルート）。',
       s: ['Know your audience: Aristotle on young and old listeners.', 'Petty & Cacioppo: central and peripheral routes.', '1981 exam study: caring made argument quality matter.'], sj: ['聞き手を知れ：アリストテレスの若い聞き手と年をとった聞き手。', 'ペティとカシオッポ：中心ルートと周辺ルート。', '1981年の試験の研究：気にかけると議論の質が効く。'],
       k: ['elaboration likelihood model', 'central route', 'peripheral route'], kj: ['精緻化見込みモデル', '中心ルート', '周辺ルート'],
-      pre: ['A new exam rule will start next year at your school. What will persuade you most?', ['The speaker\'s famous title', 'How strong the reasons are', 'How long the speech is'], 'When a topic affects you, the strength of the reasons matters most. That is the central route.', 1],
-      prej: ['新しい試験の決まりが来年から自分の学校で始まる。いちばん説得されるのは？', ['話し手の有名な肩書き', '理由がどれだけ強いか', '話の長さ'], '自分に関わる話題では、理由の強さがいちばん効く。それが中心ルート。', 1],
+      pre: ['A new exam rule will start next year at your school. What will persuade you most?', ['How long the speech is', 'The speaker\'s famous title', 'How strong the reasons are'], 'When a topic affects you, the strength of the reasons matters most. That is the central route.', 2],
+      prej: ['新しい試験の決まりが来年から自分の学校で始まる。いちばん説得されるのは？', ['話の長さ', '話し手の有名な肩書き', '理由がどれだけ強いか'], '自分に関わる話題では、理由の強さがいちばん効く。それが中心ルート。', 2],
       tr: 'Before your next request, write one line on why it matters to the listener, not to you.', trj: '次に何かを頼む前に、それが自分ではなく相手にとってなぜ大事かを1行で書く。' });
 
   // ---- 7. カイロス ----
@@ -155,8 +155,8 @@
     { b: 'Speeches answer three questions: what to do (deliberative, future), what happened (judicial, past) and what to value (ceremonial, present); use the kind the occasion needs.', bj: '演説は3つの問いに答える。何をすべきか（審議・未来）、何が起きたか（法廷・過去）、何を大切にするか（式典・現在）。場に合った種類を使う。',
       s: ['Deliberative: future, advantage and harm.', 'Judicial: past, guilt and fairness.', 'Ceremonial: present, praise and values (Pericles 431 BC).'], sj: ['審議：未来、得と害。', '法廷：過去、罪と公正。', '式典：現在、ほめることと価値（ペリクレス紀元前431年）。'],
       k: ['Deliberative', 'Judicial', 'ceremonial'], kj: ['審議の弁論', '法廷の弁論', '式典の弁論'],
-      pre: ['At a retirement party, which line fits best?', ['"Here is why the company should change its policy."', '"Let us review who made mistakes last year."', '"Ms. Park taught three generations of us how to do this work well."'], 'The third. A ceremony is about present values and praise, not policy or blame.', 2],
-      prej: ['退職のパーティーで、いちばん合うのは？', ['「会社が方針を変えるべき理由はこうです。」', '「去年だれがまちがえたかをふり返りましょう。」', '「パクさんは、わたしたち3世代にこの仕事をよくやる方法を教えてくれました。」'], '3つ目。式典はいまの価値とほめることの場で、方針や非難の場ではない。', 2],
+      pre: ['At a retirement party, which line fits best?', ['"Ms. Park taught three generations of us how to do this work well."', '"Let us review who made mistakes last year."', '"Here is why the company should change its policy."'], 'The first. A ceremony is about present values and praise, not policy or blame.', 0],
+      prej: ['退職のパーティーで、いちばん合うのは？', ['「パクさんは、わたしたち3世代にこの仕事をよくやる方法を教えてくれました。」', '「去年だれがまちがえたかをふり返りましょう。」', '「会社が方針を変えるべき理由はこうです。」'], '1つ目。式典はいまの価値とほめることの場で、方針や非難の場ではない。', 0],
       tr: 'For your next speech or message, write which kind it is: future, past or present values.', trj: '次に話すことかメッセージについて、どの種類か書く：未来・過去・いまの価値。' });
 
   // ---- 9. 5つの仕事 ----
@@ -173,8 +173,8 @@
     { b: 'Speaking is five jobs (invention, arrangement, style, memory, delivery); Demosthenes shows that delivery is trained, not born.', bj: '話すことは5つの仕事（発想・配置・修辞・記憶・発表）。デモステネスは、話しぶりは生まれつきでなく練習でつくると示す。',
       s: ['Five canons: invention, arrangement, style, memory, delivery.', 'Demosthenes: pebbles, hills and the sea.', 'Listeners judge tone and posture within seconds.'], sj: ['5つの部門：発想・配置・修辞・記憶・発表。', 'デモステネス：小石・坂・海。', '聞き手は数秒で声の調子と姿勢を判断する。'],
       k: ['five canons', 'Invention', 'Delivery'], kj: ['5つの部門', '発想', '発表'],
-      pre: ['You have a presentation tomorrow. What do most people skip?', ['Making slides', 'Practicing out loud', 'Choosing a title'], 'Practicing out loud. Delivery is one of the five canons, and Demosthenes trained it hard.', 1],
-      prej: ['明日プレゼンがある。多くの人が飛ばすのは？', ['スライドを作る', '声に出して練習する', 'タイトルを決める'], '声に出して練習すること。発表は5つの部門の1つで、デモステネスはそれをきびしく鍛えた。', 1],
+      pre: ['You have a presentation tomorrow. What do most people skip?', ['Making slides', 'Choosing a title', 'Practicing out loud'], 'Practicing out loud. Delivery is one of the five canons, and Demosthenes trained it hard.', 2],
+      prej: ['明日プレゼンがある。多くの人が飛ばすのは？', ['スライドを作る', 'タイトルを決める', '声に出して練習する'], '声に出して練習すること。発表は5つの部門の1つで、デモステネスはそれをきびしく鍛えた。', 2],
       tr: 'Record yourself saying one minute of something you need to explain. Listen once and fix one thing.', trj: '説明する必要があることを1分話して録音する。1回聞いて、ひとつ直す。' });
 
   // ---- 10. 並べ方 ----
@@ -191,8 +191,8 @@
     { b: 'Arrange a speech in the order the listener\'s mind needs it: attention, facts, proof, then refutation and conclusion; Monroe\'s sequence ends with a clear action.', bj: '話は聞き手の頭が必要とする順に並べる。注意・事実・論証、そして反論と結論。モンローの順序は、はっきりした行動で終わる。',
       s: ['Six parts: introduction, facts, division, proof, refutation, conclusion.', 'Refutation after proof.', 'Monroe 1935: attention, need, satisfaction, visualization, action.'], sj: ['6つの部分：序論・叙述・区分・論証・反論・結論。', '反論は論証の後。', 'モンロー1935年：注意・必要・満足・具体化・行動。'],
       k: ['refutation', 'motivated sequence'], kj: ['反論', '動機づけの順序'],
-      pre: ['You want your family to start recycling. Which should come first?', ['Where the recycling bins go', 'A surprising fact about our trash', 'What everyone must do from Monday'], 'The surprising fact. Attention and need come before the solution and the action.', 1],
-      prej: ['家族にリサイクルを始めてほしい。最初に来るべきは？', ['リサイクル箱を置く場所', 'うちのごみについての意外な事実', '月曜から全員がやること'], '意外な事実。注意と必要が、解決策と行動より先に来る。', 1],
+      pre: ['You want your family to start recycling. Which should come first?', ['What everyone must do from Monday', 'Where the recycling bins go', 'A surprising fact about our trash'], 'The surprising fact. Attention and need come before the solution and the action.', 2],
+      prej: ['家族にリサイクルを始めてほしい。最初に来るべきは？', ['月曜から全員がやること', 'リサイクル箱を置く場所', 'うちのごみについての意外な事実'], '意外な事実。注意と必要が、解決策と行動より先に来る。', 2],
       tr: 'Write a five-line message asking someone to do something, one line for each step: attention, need, satisfaction, visualization, action.', trj: 'だれかに何かを頼む5行のメッセージを書く。注意・必要・満足・具体化・行動に1行ずつ。' });
 
   // ---- 11. 文彩 ----
@@ -263,8 +263,8 @@
     { b: 'Confucius asked that words match character, East Asian and English readers expect different shapes, and persuasion is honest if it still works when the audience sees exactly what you are doing.', bj: '孔子は言葉が人柄に合うことを求めた。東アジアと英語の読み手は別の形を期待する。そして説得が正直なのは、聞き手がしていることを正確に見ても、まだ効くとき。',
       s: ['Confucius: 巧言令色、鮮なし仁; words must match character.', '起承転結 vs main point first: choose the reader\'s shape.', 'Test: would it still work if they knew what you were doing?'], sj: ['孔子：巧言令色、鮮なし仁。言葉は人柄に合うべし。', '起承転結と要点先出し：読み手の形を選ぶ。', 'ためす：相手が知っても、まだ効くか？'],
       k: ['Confucius', 'manipulation'], kj: ['孔子', '起承転結'],
-      pre: ['Which sales method would still work if the customer knew exactly what the seller was doing?', ['"Only 2 left!" (when there are 200)', 'A clear comparison with other products', 'A fee hidden in small print'], 'The clear comparison. Persuasion that survives being seen is honest; tricks that need to stay hidden are manipulation.', 1],
-      prej: ['お客さんが売り手のしていることを正確に知っていても、まだ効く売り方は？', ['「残り2つ！」（本当は200ある）', 'ほかの商品とのはっきりした比較', '小さな字にかくした料金'], 'はっきりした比較。見られても残る説得は正直。かくしておく必要のある手口は操作。', 1],
+      pre: ['Which sales method would still work if the customer knew exactly what the seller was doing?', ['A fee hidden in small print', 'A clear comparison with other products', '"Only 2 left!" (when there are 200)'], 'The clear comparison. Persuasion that survives being seen is honest; tricks that need to stay hidden are manipulation.', 1],
+      prej: ['お客さんが売り手のしていることを正確に知っていても、まだ効く売り方は？', ['小さな字にかくした料金', 'ほかの商品とのはっきりした比較', '「残り2つ！」（本当は200ある）'], 'はっきりした比較。見られても残る説得は正直。かくしておく必要のある手口は操作。', 1],
       tr: 'Take the last thing you tried to persuade someone of. Would your method still work if they knew exactly what you did? Write yes or no and why.', trj: '最後にだれかを説得しようとしたことを思い出す。相手があなたのしたことを正確に知っていても、そのやり方はまだ効いた？ はい・いいえと理由を書く。' });
 
   const goals = [

@@ -30,8 +30,8 @@
     { b: 'Bioethics reasons with four principles, respect for autonomy, beneficence, non-maleficence and justice (Beauchamp and Childress, 1979); they often conflict, so they guide reasoning rather than give automatic answers.', bj: '生命倫理学は4原則、自律の尊重・善行・無危害・正義（ビーチャムとチルドレス、1979年）で考える。原則はよくぶつかるので、自動の答えではなく考え方の道しるべになる。',
       s: ['Autonomy, beneficence, non-maleficence, justice (1979).', 'They conflict: transfusion refusal = autonomy vs beneficence.', 'Shared language to locate disagreement.'], sj: ['自律・善行・無危害・正義（1979年）。', 'ぶつかる：輸血拒否＝自律対善行。', '意見のちがいの場所を見つける共通の言葉。'],
       k: ['autonomy', 'beneficence'], kj: ['自律', '善行'],
-      pre: ['An adult who fully understands the risk refuses a life-saving transfusion. In many countries, what does the law usually allow?', ['The doctor must transfuse anyway', 'The adult may refuse', 'The family decides'], 'In many countries a capable adult may refuse, even if death follows. Rules for children are different.', 1],
-      prej: ['危険をよく理解した大人が、命を救う輸血を断る。多くの国で法律はふつう何を認める？', ['医師はそれでも輸血しなければならない', '大人は断れる', '家族が決める'], '多くの国では、判断できる大人は死につながっても断れる。子どもの決まりはちがう。', 1],
+      pre: ['An adult who fully understands the risk refuses a life-saving transfusion. In many countries, what does the law usually allow?', ['The family decides', 'The doctor must transfuse anyway', 'The adult may refuse'], 'In many countries a capable adult may refuse, even if death follows. Rules for children are different.', 2],
+      prej: ['危険をよく理解した大人が、命を救う輸血を断る。多くの国で法律はふつう何を認める？', ['家族が決める', '医師はそれでも輸血しなければならない', '大人は断れる'], '多くの国では、判断できる大人は死につながっても断れる。子どもの決まりはちがう。', 2],
       tr: 'Think of a recent health decision in your family. Which of the four principles mattered most? Talk about it with someone.', trj: '家族の最近の健康の決定を1つ思いうかべる。4原則のどれがいちばん大事だった？ だれかと話してみる。' });
 
   // ---- 2. ニュルンベルク ----
@@ -48,8 +48,8 @@
     { b: 'The 1947 Nuremberg Code, written after the Nazi doctors\' trial, made voluntary consent essential, while Unit 731\'s leaders escaped trial in exchange for data, showing that rules need accountability.', bj: 'ナチスの医師裁判のあとに書かれた1947年のニュルンベルク綱領は、自発的な同意を欠かせないものにした。一方731部隊の指導者はデータとひきかえに裁きをのがれ、決まりには責任の追及が要ることを示した。',
       s: ['Doctors\' Trial 1946–47: 23 defendants, 16 convicted, 7 death sentences.', 'Nuremberg Code: voluntary consent, right to stop.', 'Unit 731: immunity for data; rules need accountability.'], sj: ['医師裁判1946〜47年：被告23人、有罪16人、死刑7人。', 'ニュルンベルク綱領：自発的な同意、やめる権利。', '731部隊：データとひきかえの免除。決まりには責任の追及が要る。'],
       k: ['Nuremberg Code', 'voluntary consent'], kj: ['ニュルンベルク綱領', '自発的な同意'],
-      pre: ['A prisoner "agrees" to an experiment in exchange for extra food. Is this voluntary consent under the Nuremberg Code?', ['Yes, he agreed', 'Doubtful, because his situation may force him', 'Only if he signs'], 'Doubtful. Consent must be free from force, and a prisoner\'s situation can pressure him even without threats.', 1],
-      prej: ['捕虜が、食べ物を増やしてもらうかわりに実験に「同意」する。ニュルンベルク綱領での自発的な同意か？', ['はい、同意した', '疑わしい。状況が強いているかもしれない', '署名すればよい'], '疑わしい。同意は力から自由でなければならず、捕虜の状況はおどしがなくても圧力になりうる。', 1],
+      pre: ['A prisoner "agrees" to an experiment in exchange for extra food. Is this voluntary consent under the Nuremberg Code?', ['Doubtful, because his situation may force him', 'Yes, he agreed', 'Only if he signs'], 'Doubtful. Consent must be free from force, and a prisoner\'s situation can pressure him even without threats.', 0],
+      prej: ['捕虜が、食べ物を増やしてもらうかわりに実験に「同意」する。ニュルンベルク綱領での自発的な同意か？', ['疑わしい。状況が強いているかもしれない', 'はい、同意した', '署名すればよい'], '疑わしい。同意は力から自由でなければならず、捕虜の状況はおどしがなくても圧力になりうる。', 0],
       tr: 'Read the ten points of the Nuremberg Code (short, searchable online). Pick one that surprises you and explain why to someone.', trj: 'ニュルンベルク綱領の10項目を読む（短く、ネットでさがせる）。意外だった1つをえらび、なぜかをだれかに話す。' });
 
   // ---- 3. タスキギー ----
@@ -120,8 +120,8 @@
     { b: 'Ventilators created brain death (Harvard criteria, 1968); Japan\'s doubtful 1968 Wada transplant caused 30 years of distrust, and even after the 1997 law its donor rate remains very low.', bj: '人工呼吸器が脳死を生んだ（ハーバード基準、1968年）。疑わしかった1968年の和田移植は日本に30年の不信を残し、1997年の法律のあとも提供の割合はとても低い。',
       s: ['Ventilators → brain death; Harvard criteria 1968.', 'Wada transplant 1968 → distrust; next heart 1999 after 1997 law; 2009 revision.', 'Japan ~1 donor per million vs Spain 40+; death is also trust.'], sj: ['人工呼吸器→脳死、ハーバード基準1968年。', '和田移植1968年→不信、1997年の法律のあと次の心臓は1999年、2009年改正。', '日本は100万人あたり約1人、スペインは40人以上。死は信頼でもある。'],
       k: ['brain death', 'transplant'], kj: ['脳死', '移植'],
-      pre: ['A patient\'s whole brain has permanently stopped, but a ventilator keeps the heart beating. In Japan today, can this person be a heart donor?', ['Never', 'Yes, under the law\'s conditions with consent', 'Only after the heart stops naturally'], 'Yes, under the Organ Transplant Act\'s conditions, with the person\'s or family\'s consent since 2010.', 1],
-      prej: ['患者の脳全体が永久に止まったが、人工呼吸器で心臓は動いている。今の日本で、この人は心臓の提供者になれる？', ['決してなれない', 'はい、法律の条件と同意のもとで', '心臓が自然に止まってからだけ'], 'はい。臓器移植法の条件のもと、本人か、2010年からは家族の同意で。', 1],
+      pre: ['A patient\'s whole brain has permanently stopped, but a ventilator keeps the heart beating. In Japan today, can this person be a heart donor?', ['Never', 'Only after the heart stops naturally', 'Yes, under the law\'s conditions with consent'], 'Yes, under the Organ Transplant Act\'s conditions, with the person\'s or family\'s consent since 2010.', 2],
+      prej: ['患者の脳全体が永久に止まったが、人工呼吸器で心臓は動いている。今の日本で、この人は心臓の提供者になれる？', ['決してなれない', '心臓が自然に止まってからだけ', 'はい、法律の条件と同意のもとで'], 'はい。臓器移植法の条件のもと、本人か、2010年からは家族の同意で。', 2],
       tr: 'Check whether your ID card or health insurance card has an organ donation section. Talk with your family about what you would want.', trj: '身分証や保険証に臓器提供の欄があるか確かめる。自分が何を望むか家族と話す。' });
 
   // ---- 7. 延命治療と事前指示 ----
@@ -138,8 +138,8 @@
     { b: 'From Quinlan (1976) to Korea\'s Grandmother Kim (2009) and its 2018 law, societies let people refuse life-sustaining treatment in advance; documents help, but early, repeated conversations matter most.', bj: 'クインラン（1976年）から韓国のキムおばあさん（2009年）と2018年の法律まで、社会は延命治療を前もって断れるようにしてきた。書類は役に立つが、早く何度も話すことがいちばん大事。',
       s: ['Quinlan 1976: family may remove ventilator.', 'Korea: Grandmother Kim 2009 → Act Feb 2018; 2M+ directives by 2023.', 'Japan: jinsei kaigi (ACP); talk early, wishes change.'], sj: ['クインラン1976年：家族が人工呼吸器を外せる。', '韓国：キムおばあさん2009年→2018年2月の法律、2023年までに200万人以上。', '日本：人生会議（ACP）、早く話す、望みは変わる。'],
       k: ['advance directive', 'life-sustaining treatment'], kj: ['事前指示書', '延命'],
-      pre: ['In South Korea, can an adult officially register in advance that they do not want a ventilator at the end of life?', ['No, it is not allowed', 'Yes, since 2018', 'Only doctors can register'], 'Yes. Since the Life-Sustaining Treatment Decision Act took effect in February 2018, more than two million people have done so.', 1],
-      prej: ['韓国で、大人は人生の終わりに人工呼吸器を望まないと前もって正式に登録できる？', ['いいえ、認められていない', 'はい、2018年から', '医師だけが登録できる'], 'はい。2018年2月に延命医療決定法が施行されてから、200万人以上が登録した。', 1],
+      pre: ['In South Korea, can an adult officially register in advance that they do not want a ventilator at the end of life?', ['Yes, since 2018', 'No, it is not allowed', 'Only doctors can register'], 'Yes. Since the Life-Sustaining Treatment Decision Act took effect in February 2018, more than two million people have done so.', 0],
+      prej: ['韓国で、大人は人生の終わりに人工呼吸器を望まないと前もって正式に登録できる？', ['はい、2018年から', 'いいえ、認められていない', '医師だけが登録できる'], 'はい。2018年2月に延命医療決定法が施行されてから、200万人以上が登録した。', 0],
       tr: 'Ask a family member one "life meeting" question: if you could not speak, what would matter most to you? Listen without arguing.', trj: '家族に「人生会議」の問いを1つ聞く。もし話せなくなったら、何がいちばん大事？ 反論せずに聞く。' });
 
   // ---- 8. 安楽死 ----
@@ -228,8 +228,8 @@
     { b: 'Animal research helped medicine but causes suffering; the three Rs (Russell and Burch, 1959) guide replacing, reducing and refining it, and organoids, chips and models are expanding alternatives.', bj: '動物実験は医学を助けたが苦しみを生む。3つのR（ラッセルとバーチ、1959年）が置きかえ・削減・改善を導き、オルガノイド・チップ・モデルが代わりを広げている。',
       s: ['Animals helped vaccines, insulin, surgery; but they suffer.', '3Rs 1959: replace, reduce, refine; in laws worldwide.', 'Organoids, organ-on-a-chip; EU cosmetics ban 2013; US 2022 law.'], sj: ['動物はワクチン・インスリン・手術を助けたが、苦しむ。', '3R 1959年：置きかえ・削減・改善、世界の法律に。', 'オルガノイド・臓器チップ、EU化粧品禁止2013年、アメリカ2022年の法律。'],
       k: ['three Rs', 'organoids'], kj: ['3つのR', 'オルガノイド'],
-      pre: ['A lab can answer its question with 40 mice instead of 100 by using better statistics. Which R is this?', ['Replace', 'Reduce', 'Refine'], 'Reduce: fewer animals for the same knowledge. Replace means no animals; refine means less suffering per animal.', 1],
-      prej: ['よりよい統計で、研究室は100匹ではなく40匹のマウスで問いに答えられる。どのR？', ['置きかえ', '削減', '改善'], '削減：同じ知識に、より少ない動物。置きかえは動物を使わないこと、改善は1匹あたりの苦しみを減らすこと。', 1],
+      pre: ['A lab can answer its question with 40 mice instead of 100 by using better statistics. Which R is this?', ['Refine', 'Replace', 'Reduce'], 'Reduce: fewer animals for the same knowledge. Replace means no animals; refine means less suffering per animal.', 2],
+      prej: ['よりよい統計で、研究室は100匹ではなく40匹のマウスで問いに答えられる。どのR？', ['改善', '置きかえ', '削減'], '削減：同じ知識に、より少ない動物。置きかえは動物を使わないこと、改善は1匹あたりの苦しみを減らすこと。', 2],
       tr: 'Check whether a cosmetic or shampoo you use says "not tested on animals". Discuss with someone whether medicines should follow the same rule.', trj: '使っている化粧品かシャンプーに「動物実験をしていない」とあるか確かめる。薬も同じ決まりに従うべきか、だれかと話す。' });
 
   // ---- 13. 遺伝子データとAI ----
@@ -246,8 +246,8 @@
     { b: 'Genetic data exposes relatives (Golden State Killer 2018, 23andMe breach 2023), and medical AI can encode injustice (Obermeyer 2019), so consent, privacy and fairness must be designed in from the start.', bj: '遺伝のデータは親戚もさらし（ゴールデン・ステート・キラー2018年、23andMeの流出2023年）、医療AIは不正義を組みこみうる（オーバーマイヤー2019年）。だから同意・プライバシー・公平さははじめから設計しなければならない。',
       s: ['Your DNA = your relatives\' data too.', 'Golden State Killer 2018 via genealogy; 23andMe breach 2023, bankruptcy 2025.', 'Obermeyer 2019: cost as proxy → bias; fix 18% → 47%.'], sj: ['あなたのDNA＝親戚のデータでもある。', 'ゴールデン・ステート・キラー2018年、家系サイトで。23andMe流出2023年、破産2025年。', 'オーバーマイヤー2019年：費用を代わりに→偏り、直すと18％→47％。'],
       k: ['genetic data', 'algorithm'], kj: ['遺伝のデータ', 'アルゴリズム'],
-      pre: ['An algorithm picks patients for extra care by predicting how much money will be spent on them. What could go wrong?', ['Nothing; money equals need', 'Groups who historically received less care will look healthier than they are', 'It will pick everyone'], 'Groups who received less care will look healthier. Cost is not the same as need, as Obermeyer\'s 2019 study showed.', 1],
-      prej: ['アルゴリズムが、使われるお金を予測して、特別なケアの患者をえらぶ。何がまずくなりうる？', ['何も。お金＝必要', '歴史的にケアが少なかった集団が実際より健康に見える', 'みんなをえらぶ'], 'ケアが少なかった集団が健康に見える。2019年のオーバーマイヤーの研究が示したように、費用は必要と同じではない。', 1],
+      pre: ['An algorithm picks patients for extra care by predicting how much money will be spent on them. What could go wrong?', ['Nothing; money equals need', 'It will pick everyone', 'Groups who historically received less care will look healthier than they are'], 'Groups who received less care will look healthier. Cost is not the same as need, as Obermeyer\'s 2019 study showed.', 2],
+      prej: ['アルゴリズムが、使われるお金を予測して、特別なケアの患者をえらぶ。何がまずくなりうる？', ['何も。お金＝必要', 'みんなをえらぶ', '歴史的にケアが少なかった集団が実際より健康に見える'], 'ケアが少なかった集団が健康に見える。2019年のオーバーマイヤーの研究が示したように、費用は必要と同じではない。', 2],
       tr: 'If a family member wanted to send their DNA to a testing company, what would you want to ask them first? Talk it over.', trj: '家族がDNAを検査会社に送りたいと言ったら、まず何を聞きたい？ 話しあう。' });
 
   // ---- 14. 原則から判断へ ----

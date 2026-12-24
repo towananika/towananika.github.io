@@ -56,8 +56,8 @@
     { b: "Gage's personality changed after an iron rod damaged the front of his brain, supporting physicalism, but he later recovered in part.", bj: "鉄の棒が脳の前の部分をきずつけたあと、ゲージの性格は変わった。物理主義を支える例だが、彼はのちに一部回復した。",
       s: ["1848: an iron rod through Gage's head; he survived.", "\"No longer Gage\": the brain is involved in personality.", "Macmillan: later stories exaggerated; he drove stagecoaches in Chile."], sj: ["1848年：鉄の棒がゲージの頭を通りぬけ、生きのびた。", "「もうゲージではない」：脳は性格に関わる。", "マクミラン：話は大げさに。チリで御者として働いた。"],
       k: ["physicalism", "frontal lobe"], kj: ["物理主義", "前頭葉"],
-      pre: ["If part of your brain were damaged, could your personality change?", ["Yes", "No", "Only memories, not personality"], "Yes. Gage's case is a famous example, though the full story includes recovery.",0],
-      prej: ["脳の一部がきずついたら、性格は変わりうる？", ["変わりうる", "変わらない", "記憶だけで、性格は変わらない"], "変わりうる。ゲージの例が有名だ。ただし、話には回復も入っている。",0],
+      pre: ["If part of your brain were damaged, could your personality change?", ["Only memories, not personality", "No", "Yes"], "Yes. Gage's case is a famous example, though the full story includes recovery.",2],
+      prej: ["脳の一部がきずついたら、性格は変わりうる？", ["記憶だけで、性格は変わらない", "変わらない", "変わりうる"], "変わりうる。ゲージの例が有名だ。ただし、話には回復も入っている。",2],
       tr: "Argue the other side: write how a dualist like Descartes could explain Gage's change without saying the mind is the brain.", trj: "反対側から考える：デカルトのような二元論者なら、心は脳だと言わずに、ゲージの変化をどう説明できるか書く。" });
 
   L(3, '🐔', '分かれた脳', 'The divided brain',
@@ -183,8 +183,8 @@
     { b: "A woman diagnosed as vegetative showed brain activity matching imagined tennis and walking; such hidden responses show that behavior is not the only sign of a mind.", bj: "植物状態と診断された女性は、テニスと歩くことを思いうかべた脳の働きを見せた。こうしたかくれた反応は、ふるまいだけが心のしるしではないことを示す。",
       s: ["Owen (2006): a \"vegetative\" patient imagined tennis on request.", "2010: yes/no answers by imagining.", "2024: about a quarter of unresponsive patients show hidden responses."], sj: ["オーウェン2006年：「植物状態」の患者が頼みでテニスを思いうかべた。", "2010年：思いうかべることで、はい・いいえ。", "2024年：応えない患者の約4分の1にかくれた反応。"],
       k: ["vegetative state", "covert awareness"], kj: ["植物状態", "かくれた意識"],
-      pre: ["If someone shows no response at all, can they still be aware?", ["No", "Possibly", "Only in dreams"], "Possibly. Brain scans have found hidden responses in some patients who show no outward sign.",1],
-      prej: ["まったく反応を見せない人にも、意識はありうる？", ["ありえない", "ありうる", "夢の中だけ"], "ありうる。外にしるしを見せない患者の一部に、脳の画像でかくれた反応が見つかっている。",1],
+      pre: ["If someone shows no response at all, can they still be aware?", ["Possibly", "No", "Only in dreams"], "Possibly. Brain scans have found hidden responses in some patients who show no outward sign.",0],
+      prej: ["まったく反応を見せない人にも、意識はありうる？", ["ありうる", "ありえない", "夢の中だけ"], "ありうる。外にしるしを見せない患者の一部に、脳の画像でかくれた反応が見つかっている。",0],
       tr: "Argue the other side: write one reason a skeptic might say the scans do not prove awareness.", trj: "反対側から考える：脳の画像は意識の証明にならない、と疑う人の理由を1つ書く。" });
 
   // ---- 3. ほかの心・自由・自分の体 ----
@@ -247,8 +247,8 @@
     { b: "When a rubber hand is stroked in time with a hidden real hand, people feel it as their own: the brain builds the sense of owning a body.", bj: "ゴムの手を、かくれた本物の手と同時になでると、人はそれを自分の手と感じる。体を「自分のもの」と感じることは、脳が作り上げている。",
       s: ["Botvinick and Cohen (1998): the rubber hand illusion.", "Threatening the rubber hand causes a stress response.", "Body ownership is built from sight, touch and position sense."], sj: ["ボトヴィニックとコーエン1998年：ゴムの手の錯覚。", "ゴムの手をおびやかすと、ストレスの反応。", "「自分の体」は、見る・さわる・位置の感覚から作られる。"],
       k: ["body ownership", "rubber hand illusion"], kj: ["身体所有感", "ゴムの手の錯覚"],
-      pre: ["Could you ever feel a rubber hand as your own?", ["Never", "Yes, under the right conditions", "Only in dreams"], "Yes. In a simple experiment, many people feel a rubber hand as their own within a couple of minutes.",1],
-      prej: ["ゴムの手を自分の手と感じることはありうる？", ["決してない", "条件がそろえばありうる", "夢の中だけ"], "ありうる。かんたんな実験で、多くの人が1〜2分でゴムの手を自分の手と感じる。",1],
+      pre: ["Could you ever feel a rubber hand as your own?", ["Yes, under the right conditions", "Only in dreams", "Never"], "Yes. In a simple experiment, many people feel a rubber hand as their own within a couple of minutes.",0],
+      prej: ["ゴムの手を自分の手と感じることはありうる？", ["条件がそろえばありうる", "夢の中だけ", "決してない"], "ありうる。かんたんな実験で、多くの人が1〜2分でゴムの手を自分の手と感じる。",0],
       tr: "Argue the other side: write why someone might say the illusion shows only a trick of attention, not anything about the self.", trj: "反対側から考える：この錯覚は注意のトリックにすぎず、自分については何も示さない、と言う人の理由を書く。" });
 
   // ---- 4. 機械の心と広がる心と自分 ----

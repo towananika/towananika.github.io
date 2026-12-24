@@ -66,8 +66,8 @@
     { b: 'Shrink a big problem into one sentence that names who, where, what you will observe and what counts as change, check that it truly needs more than one field, and write the current state and a target.', bj: '大きな問題を、だれが・どこで・何を観察し・何を変化とみなすかを名指す1文にしぼる。本当に2つ以上の分野が要るかをたしかめ、今の状態と目標を書く。',
       s: ['Big topic → workable question.', 'Interdisciplinary test: what does each field add?', 'Problem statement: for whom, what, where, how we know.'], sj: ['大きな話題→あつかえる問い。', '学際のテスト：各分野は何を足す？', '問題文：だれに・何が・どこで・どう分かる。'],
       k: ['problem statement', 'narrow'], kj: ['問題文', 'しぼる'],
-      pre: ['Which question is the best start for a practical project?', ['Do new staff who eat alone in month 1 feel less connected at month 3, and would a lunch-buddy system help?', 'Why are people lonely?', 'What is loneliness?'], 'The first. It names who, when and what to observe, and it can be tested and improved.', 0],
-      prej: ['実践の計画の出発点として、いちばんよい問いは？', ['入社1か月にひとりで食べる新人は3か月後につながりを感じにくいか。昼食の相手のしくみは役立つか', '人はなぜさびしいのか', 'さびしさとは何か'], '1つ目。だれが・いつ・何を観察するかを名指し、ためして改善できる。', 0],
+      pre: ['Which question is the best start for a practical project?', ['What is loneliness?', 'Why are people lonely?', 'Do new staff who eat alone in month 1 feel less connected at month 3, and would a lunch-buddy system help?'], 'The third. It names who, when and what to observe, and it can be tested and improved.', 2],
+      prej: ['実践の計画の出発点として、いちばんよい問いは？', ['さびしさとは何か', '人はなぜさびしいのか', '入社1か月にひとりで食べる新人は3か月後につながりを感じにくいか。昼食の相手のしくみは役立つか'], '3つ目。だれが・いつ・何を観察するかを名指し、ためして改善できる。', 2],
       tr: 'Rewrite your problem as a one-sentence problem statement: for whom, what problem, where, and how you will know it improved. Add the current state as a number if you can, and a target.', trj: '自分の問題を1文の問題文に書きかえる：だれのために、どんな問題が、どこで、改善をどう知るか。できれば今の状態を数で、目標も書く。' });
 
   // ---- 4. 分野ごとのレンズ ----
@@ -84,8 +84,8 @@
     { b: 'In Chicago\'s 1995 heat wave, medicine saw who died, but sociology (Klinenberg) saw why two similar neighborhoods differed tenfold: street life; each field\'s lens is its questions, assumptions, methods and evidence.', bj: 'シカゴの1995年の熱波で、医学はだれが亡くなったかを見たが、社会学（クリネンバーグ）は似た2地区が10倍ちがった理由、通りの生活を見た。分野のレンズは、問い・前提・方法・証拠。',
       s: ['Chicago 1995: ~739 extra deaths in a week.', 'North vs South Lawndale: ~10× difference; social autopsy.', 'Lens = questions, assumptions, methods, evidence.'], sj: ['シカゴ1995年：1週間で約739人多く死亡。', 'ノース対サウス・ローンデール：約10倍、社会的な検死。', 'レンズ＝問い・前提・方法・証拠。'],
       k: ['lens', 'social autopsy'], kj: ['レンズ', '社会的な検死'],
-      pre: ['Two neighborhoods with similar ages and incomes face the same heat wave. One has busy shops and streets; the other has empty lots and closed shops. Which has more deaths?', ['The one with empty streets', 'The one with busy streets', 'They are the same'], 'The one with empty streets, about ten times more. Older people stayed inside, and fewer neighbors noticed.', 0],
-      prej: ['年齢も収入も似た2つの地区が同じ熱波にあう。一方は店と通りがにぎやか、もう一方は空き地と閉じた店。死者が多いのは？', ['通りががらんとした地区', '通りがにぎやかな地区', '同じ'], 'がらんとした地区。約10倍。お年よりが家にとどまり、気づく近所の人が少なかった。', 0],
+      pre: ['Two neighborhoods with similar ages and incomes face the same heat wave. One has busy shops and streets; the other has empty lots and closed shops. Which has more deaths?', ['The one with busy streets', 'The one with empty streets', 'They are the same'], 'The one with empty streets, about ten times more. Older people stayed inside, and fewer neighbors noticed.', 1],
+      prej: ['年齢も収入も似た2つの地区が同じ熱波にあう。一方は店と通りがにぎやか、もう一方は空き地と閉じた店。死者が多いのは？', ['通りがにぎやかな地区', '通りががらんとした地区', '同じ'], 'がらんとした地区。約10倍。お年よりが家にとどまり、気づく近所の人が少なかった。', 1],
       tr: 'List three fields that could look at your problem. For each, write its question, one assumption, its method and the evidence it would trust. Which lens shows something the others miss?', trj: '自分の問題を見られる分野を3つ挙げる。それぞれの問い・前提を1つ・方法・信じる証拠を書く。ほかが見落とすものを見せるレンズはどれ？' });
 
   // ---- 5. 分野をまたいで調べる ----
@@ -102,8 +102,8 @@
     { b: 'Fields name the same thing differently (burnout, overwork, turnover, karoshi), so build a vocabulary list, start with reviews, chain citations backward and forward, include practical sources, and keep a reading table.', bj: '分野は同じものを別の名前で呼ぶ（燃えつき・過重労働・離職・過労死）。ことばの表をつくり、レビューから始め、引用を前後にたどり、実践の資料も入れ、読書の表をつける。',
       s: ['Burnout (Maslach 1981), overwork, turnover, karoshi.', 'Vocabulary list; reviews first.', 'Citation chaining; practical sources; reading table.'], sj: ['燃えつき（マスラック1981年）・過重労働・離職・過労死。', 'ことばの表、まずレビュー。', '引用をたどる、実践の資料、読書の表。'],
       k: ['citation chaining', 'review articles'], kj: ['引用をたどる', 'レビュー論文'],
-      pre: ['You need research on staff burnout fast. Where is the best first stop?', ['A recent review article that summarizes many studies', 'The oldest paper you can find', 'One blog post'], 'A review article. It shows the main findings and debates quickly, and its references lead you further.', 0],
-      prej: ['職員の燃えつきの研究をすぐ知りたい。最初によいのは？', ['多くの研究をまとめた最近のレビュー論文', '見つかるいちばん古い論文', 'ブログの記事1つ'], 'レビュー論文。おもな発見と論争がすぐ分かり、参考文献がその先へ案内する。', 0],
+      pre: ['You need research on staff burnout fast. Where is the best first stop?', ['One blog post', 'A recent review article that summarizes many studies', 'The oldest paper you can find'], 'A review article. It shows the main findings and debates quickly, and its references lead you further.', 1],
+      prej: ['職員の燃えつきの研究をすぐ知りたい。最初によいのは？', ['ブログの記事1つ', '多くの研究をまとめた最近のレビュー論文', '見つかるいちばん古い論文'], 'レビュー論文。おもな発見と論争がすぐ分かり、参考文献がその先へ案内する。', 1],
       tr: 'Make a vocabulary list for your problem: for each of your fields, 2–3 key terms and synonyms. Find one review article or official report, and start a reading table with five columns: source, field, claim, evidence, use.', trj: '自分の問題のことばの表をつくる：分野ごとに鍵になることばと言いかえを2〜3。レビュー論文か公的な報告を1つ見つけ、5列の読書の表を始める：資料・分野・主張・証拠・使い道。' });
 
   // ---- 6. 分野がぶつかるとき ----
@@ -120,8 +120,8 @@
     { b: 'Rapa Nui shows conflicting insights (Diamond\'s self-inflicted collapse vs Hunt and Lipo\'s rats and post-contact disease); list claims and evidence, find where they truly disagree, and ask whether data, assumptions or definitions differ.', bj: 'ラパ・ヌイはぶつかる知見を示す（ダイアモンドの自滅説 対 ハントとリポのネズミと接触後の病気）。主張と証拠を並べ、本当に分かれる点を見つけ、データ・前提・定義のどれがちがうかを問う。',
       s: ['Diamond 2005: ecocide before contact.', 'Hunt & Lipo: rats, walking statues, collapse after 1722 contact.', 'Conflict → data, assumptions or definitions?'], sj: ['ダイアモンド2005年：接触前の環境破壊。', 'ハントとリポ：ネズミ、歩く像、1722年接触後の崩壊。', 'ぶつかり→データ・前提・定義のどれ？'],
       k: ['conflict', 'radiocarbon'], kj: ['ぶつかり', '放射性炭素'],
-      pre: ['Two research teams disagree about why an island\'s population fell. What is the most useful first move?', ['List each claim with its evidence and find exactly where they disagree', 'Pick the more famous author', 'Average the two stories'], 'List claims and evidence and find the exact disagreement: timing, causes or what "collapse" means.', 0],
-      prej: ['2つの研究チームが、島の人口が減った理由で意見が分かれる。いちばん役立つ最初の一手は？', ['それぞれの主張と証拠を並べ、どこで分かれるかを正確に見つける', '有名な著者のほうを選ぶ', '2つの話を平均する'], '主張と証拠を並べ、分かれる点を正確に見つける：時期か、原因か、「崩壊」の意味か。', 0],
+      pre: ['Two research teams disagree about why an island\'s population fell. What is the most useful first move?', ['Pick the more famous author', 'Average the two stories', 'List each claim with its evidence and find exactly where they disagree'], 'List claims and evidence and find the exact disagreement: timing, causes or what "collapse" means.', 2],
+      prej: ['2つの研究チームが、島の人口が減った理由で意見が分かれる。いちばん役立つ最初の一手は？', ['有名な著者のほうを選ぶ', '2つの話を平均する', 'それぞれの主張と証拠を並べ、どこで分かれるかを正確に見つける'], '主張と証拠を並べ、分かれる点を正確に見つける：時期か、原因か、「崩壊」の意味か。', 2],
       tr: 'From your reading table, find two claims from different fields that seem to conflict about your problem. Write whether the conflict comes from different data, assumptions or definitions, and what you would need to check.', trj: '読書の表から、自分の問題についてぶつかって見える、ちがう分野の主張を2つ見つける。ぶつかりがデータ・前提・定義のどれから来るか、何をたしかめる必要があるかを書く。' });
 
   // ---- 7. 共通の土台 ----
@@ -138,8 +138,8 @@
     { b: 'Tinbergen\'s four whys (mechanism, development, function, evolution) show many conflicts are answers at different levels; common ground comes from organization, redefinition, extension and transformation (Newell).', bj: 'ティンバーゲンの4つのなぜ（しくみ・発達・機能・進化）は、多くのぶつかりがちがう段階の答えだと示す。共通の土台は、整理・再定義・拡張・変換（ニューエル）でつくる。',
       s: ['Tinbergen 1963: mechanism, development, function, evolution.', 'Different levels, not rival answers.', 'Newell: organization, redefinition, extension, transformation.'], sj: ['ティンバーゲン1963年：しくみ・発達・機能・進化。', '競う答えではなく、ちがう段階。', 'ニューエル：整理・再定義・拡張・変換。'],
       k: ['common ground', 'redefinition'], kj: ['共通の土台', '再定義'],
-      pre: ['A doctor says babies cry because of hunger signals; a biologist says crying evolved to keep parents close. Who is right?', ['Both: they answer different kinds of why', 'Only the doctor', 'Only the biologist'], 'Both. One explains the mechanism, the other the evolution. They are different levels, not rivals.', 0],
-      prej: ['医者は、赤ちゃんは空腹の信号で泣くと言う。生物学者は、泣くのは親を近くにとどめるために進化したと言う。正しいのは？', ['両方。ちがう種類のなぜに答えている', '医者だけ', '生物学者だけ'], '両方。一方はしくみを、もう一方は進化を説明する。競いあいではなく、ちがう段階。', 0],
+      pre: ['A doctor says babies cry because of hunger signals; a biologist says crying evolved to keep parents close. Who is right?', ['Both: they answer different kinds of why', 'Only the biologist', 'Only the doctor'], 'Both. One explains the mechanism, the other the evolution. They are different levels, not rivals.', 0],
+      prej: ['医者は、赤ちゃんは空腹の信号で泣くと言う。生物学者は、泣くのは親を近くにとどめるために進化したと言う。正しいのは？', ['両方。ちがう種類のなぜに答えている', '生物学者だけ', '医者だけ'], '両方。一方はしくみを、もう一方は進化を説明する。競いあいではなく、ちがう段階。', 0],
       tr: 'Take your two conflicting claims from lecture 6. Try one technique: organize them by level, redefine a key word, extend one idea, or turn the opposites into a range. Write the common ground in one sentence.', trj: '第6講のぶつかる2つの主張を使う。技法を1つためす：段階で整理する、鍵のことばを再定義する、一方の考えを広げる、正反対をものさしにする。共通の土台を1文で書く。' });
 
   // ---- 8. 統合する ----
@@ -174,8 +174,8 @@
     { b: 'Marienthal (1931–32) combined counts, walking times, diaries, essays and interviews to reveal a "weary community"; mixed methods (convergent, explanatory, exploratory) show how much, how and what it means.', bj: 'マリエンタール（1931〜32年）は、数・歩く時間・日記・作文・インタビューを組み合わせ、「疲れた共同体」を明らかにした。混合研究法（並行型・説明型・探索型）は、どれだけ・どのように・何を意味するかを示す。',
       s: ['Marienthal: 367 of 478 families on relief.', 'Library loans halved; slow walking; diaries, essays.', 'Mixed methods: convergent, explanatory, exploratory.'], sj: ['マリエンタール：478家族中367家族が手当。', '貸し出し半減、ゆっくり歩く、日記・作文。', '混合研究法：並行型・説明型・探索型。'],
       k: ['mixed methods', 'weary community'], kj: ['混合研究法', '疲れた共同体'],
-      pre: ['A village loses its factory, and people suddenly have much more free time. What happens to free library borrowing?', ['It falls by about half', 'It doubles', 'It stays the same'], 'It falls by about half. Long unemployment drained energy and structure, not only money.', 0],
-      prej: ['村が工場を失い、人々はとつぜん自由な時間がずっとふえた。無料の図書館の貸し出しはどうなる？', ['約半分に減る', '2倍になる', '同じ'], '約半分に減る。長い失業は、お金だけでなく、気力と生活の形もうばった。', 0],
+      pre: ['A village loses its factory, and people suddenly have much more free time. What happens to free library borrowing?', ['It doubles', 'It falls by about half', 'It stays the same'], 'It falls by about half. Long unemployment drained energy and structure, not only money.', 1],
+      prej: ['村が工場を失い、人々はとつぜん自由な時間がずっとふえた。無料の図書館の貸し出しはどうなる？', ['2倍になる', '約半分に減る', '同じ'], '約半分に減る。長い失業は、お金だけでなく、気力と生活の形もうばった。', 1],
       tr: 'Design a small mix for your problem: one thing you will count or measure, and 3–5 short conversations with people involved. Write which design you are using (convergent, explanatory or exploratory) and why.', trj: '自分の問題に小さな組み合わせを設計する：数えるかはかるものを1つ、関わる人との短い会話を3〜5人。どの設計（並行型・説明型・探索型）を使うか、なぜかを書く。' });
 
   // ---- 10. チームで ----
@@ -192,8 +192,8 @@
     { b: 'Teams now produce most highly cited work (Wuchty, Jones and Uzzi 2007), but words differ across fields; trading zones and boundary objects (a shared diagram, prototype or table) plus a glossary help teams work together, not just side by side.', bj: '今はチームがよく引用される仕事の多くを生む（ウフティ、ジョーンズ、ウッツィ2007年）。でもことばは分野でちがう。交易圏と境界物（共有の図・試作品・表）と用語集が、横に並ぶのではなく一緒に働くのを助ける。',
       s: ['~20 million papers: teams rising, more cited.', 'Same word, different meanings ("model").', 'Trading zones (Galison), boundary objects (Star & Griesemer 1989), glossary.'], sj: ['約2,000万本：チームがふえ、よく引用される。', '同じことば、ちがう意味（「モデル」）。', '交易圏（ギャリソン）・境界物（スターとグリーゼマー1989年）・用語集。'],
       k: ['boundary objects', 'trading zones'], kj: ['境界物', '交易圏'],
-      pre: ['An engineer, a designer and an economist all say "let\'s build a model". What will each probably imagine?', ['Equations, a physical prototype and a simplified theory', 'Exactly the same thing', 'A fashion model'], 'Three different things. That is why mixed teams need a shared glossary early.', 0],
-      prej: ['技術者・デザイナー・経済学者が「モデルをつくろう」と言う。それぞれが思いうかべるのは？', ['式、実物の試作品、単純にした理論', 'まったく同じもの', 'ファッションモデル'], '3つのちがうもの。だから分野のまざったチームには早めの用語集が要る。', 0],
+      pre: ['An engineer, a designer and an economist all say "let\'s build a model". What will each probably imagine?', ['Exactly the same thing', 'A fashion model', 'Equations, a physical prototype and a simplified theory'], 'Three different things. That is why mixed teams need a shared glossary early.', 2],
+      prej: ['技術者・デザイナー・経済学者が「モデルをつくろう」と言う。それぞれが思いうかべるのは？', ['まったく同じもの', 'ファッションモデル', '式、実物の試作品、単純にした理論'], '3つのちがうもの。だから分野のまざったチームには早めの用語集が要る。', 2],
       tr: 'List the people (or kinds of people) you would need for your problem. Write a five-word glossary of key terms everyone should share, and choose one boundary object (a diagram, table or prototype) that everyone can point to.', trj: '自分の問題に必要な人（または人の種類）を挙げる。全員が共有すべき鍵のことば5つの用語集を書き、全員が指させる境界物（図・表・試作品）を1つ選ぶ。' });
 
   // ---- 11. 社会と一緒に ----
@@ -210,8 +210,8 @@
     { b: 'In Flint (2014–15), residents\' sampling, engineers\' tests and a pediatrician\'s blood data together proved lead contamination officials denied; transdisciplinary work treats affected people as partners with real knowledge.', bj: 'フリント（2014〜15年）では、住民の採水、技術者の検査、小児科医の血液のデータが合わさり、当局が否定した鉛の汚染を証明した。超学際的な仕事は、影響を受ける人を本物の知識を持つ仲間としてあつかう。',
       s: ['Flint 2014: cheaper source → lead from pipes.', 'Residents + Virginia Tech + pediatrician (2.4% → 4.9%).', 'Transdisciplinary: affected people as partners.'], sj: ['フリント2014年：安い水源→管から鉛。', '住民＋バージニア工科大学＋小児科医（2.4％→4.9％）。', '超学際：影響を受ける人を仲間に。'],
       k: ['transdisciplinary', 'residents'], kj: ['超学際的', '住民'],
-      pre: ['Residents say their water looks and smells wrong. Officials say tests show it is safe. What is the best next step?', ['Test together with residents, using careful methods', 'Trust officials and do nothing', 'Tell residents they are imagining it'], 'Test together. In Flint, residents\' samples plus engineers and doctors proved the lead problem.', 0],
-      prej: ['住民は水の色とにおいがおかしいと言う。役所は検査で安全だと言う。次の一手としていちばんよいのは？', ['ていねいな方法で住民と一緒に調べる', '役所を信じて何もしない', '住民に気のせいだと言う'], '一緒に調べる。フリントでは、住民の採水と技術者と医者が鉛の問題を証明した。', 0],
+      pre: ['Residents say their water looks and smells wrong. Officials say tests show it is safe. What is the best next step?', ['Trust officials and do nothing', 'Test together with residents, using careful methods', 'Tell residents they are imagining it'], 'Test together. In Flint, residents\' samples plus engineers and doctors proved the lead problem.', 1],
+      prej: ['住民は水の色とにおいがおかしいと言う。役所は検査で安全だと言う。次の一手としていちばんよいのは？', ['役所を信じて何もしない', 'ていねいな方法で住民と一緒に調べる', '住民に気のせいだと言う'], '一緒に調べる。フリントでは、住民の採水と技術者と医者が鉛の問題を証明した。', 1],
       tr: 'Name two people who live with your problem every day (not experts). Ask each one question: "What do you notice that others miss?" Write what you learned and how it changes your plan.', trj: '自分の問題と毎日ともに生きている人（専門家ではない人）を2人挙げる。それぞれに1つ問う：「ほかの人が見落としていて、あなたが気づくことは？」 学んだことと、それで計画がどう変わるかを書く。' });
 
   // ---- 12. 内側の人にたしかめる ----
@@ -246,8 +246,8 @@
     { b: 'Humboldt\'s 1807 picture of Chimborazo lined up plants and measurements by altitude, communicating integration at a glance; lead with the problem and answer, translate terms, use one shared figure and pass the two-expert test.', bj: 'フンボルトの1807年のチンボラソの絵は、植物とはかった数を高さでそろえ、統合を一目で伝えた。問題と答えを先に、ことばを言いかえ、共有の図を1つ使い、2人の専門家テストを通す。',
       s: ['Chimborazo 1802; Naturgemälde 1807.', 'Lead with problem + answer; translate terms; one shared figure.', 'Two-expert test; plain words for practical audiences.'], sj: ['チンボラソ1802年、ナトゥーアゲメルデ1807年。', '問題＋答えを先に、言いかえ、共有の図1つ。', '2人の専門家テスト。実践の読み手にはやさしいことばで。'],
       k: ['Naturgemälde', 'two-expert test'], kj: ['ナトゥーアゲメルデ', '2人の専門家テスト'],
-      pre: ['You present a plan that mixes psychology and management to your team leader. What should your first slide show?', ['The problem and your combined answer in plain words', 'A history of psychology', 'A list of 40 references'], 'The problem and your combined answer in plain words. Details from each field come after.', 0],
-      prej: ['心理学と経営学をまぜた計画をチームのリーダーに説明する。最初のスライドに何を出す？', ['問題と合わせた答えを、やさしいことばで', '心理学の歴史', '40の参考文献の一覧'], '問題と合わせた答えを、やさしいことばで。各分野の細部はそのあと。', 0],
+      pre: ['You present a plan that mixes psychology and management to your team leader. What should your first slide show?', ['A history of psychology', 'The problem and your combined answer in plain words', 'A list of 40 references'], 'The problem and your combined answer in plain words. Details from each field come after.', 1],
+      prej: ['心理学と経営学をまぜた計画をチームのリーダーに説明する。最初のスライドに何を出す？', ['心理学の歴史', '問題と合わせた答えを、やさしいことばで', '40の参考文献の一覧'], '問題と合わせた答えを、やさしいことばで。各分野の細部はそのあと。', 1],
       tr: 'Draw one figure for your problem that shows how your fields connect (a map, a flow or a table). Under it, write your problem and integrated idea in three plain sentences. Show it to someone outside your fields: what did they understand?', trj: '自分の問題について、分野のつながりを示す図を1つ描く（地図・流れ・表）。その下に、問題と統合した案をやさしい3文で書く。分野の外の人に見せる：何が伝わった？' });
 
   // ---- 14. 行動計画 ----
@@ -264,8 +264,8 @@
     { b: 'A tax letter that added one social-norm sentence, tested at random against other letters, raised on-time payment cheaply; a practical interdisciplinary plan fits on one page: problem, fields, integrated idea, small test, measures and a checked risk.', bj: '社会の習わしの1文を足した税の手紙は、ほかの手紙とでたらめにくらべてためされ、期限どおりの支払いを安く上げた。実践的な学際の計画は1ページに収まる：問題・分野・統合した案・小さなためし・ものさし・たしかめた危険。',
       s: ['Tax letters: social norm sentence, random comparison.', 'A few points more paid on time, almost no cost.', 'One-page plan; test small, then widen or adjust; LA 490 optional.'], sj: ['税の手紙：習わしの1文、でたらめにくらべる。', '期限どおりが数ポイント増、費用ほぼなし。', '1ページの計画。小さくためし、広げるか直す。LA 490 は選択。'],
       k: ['small test', 'social norm'], kj: ['小さなためし', '社会の習わし'],
-      pre: ['You want more people to pay a bill on time. Which first step is most practical?', ['Test two letter wordings on random groups and compare', 'Launch a national TV campaign', 'Wait and hope'], 'Test two wordings and compare. A small, cheap test shows what works before you spend big.', 0],
-      prej: ['請求書を期限どおりにはらう人をふやしたい。いちばん実践的な最初の一歩は？', ['2つの書き方の手紙をでたらめなグループでためしてくらべる', '全国のテレビ運動を始める', '待って願う'], '2つの書き方をためしてくらべる。小さく安いためしで、大きくお金を使う前に何が効くか分かる。', 0],
+      pre: ['You want more people to pay a bill on time. Which first step is most practical?', ['Wait and hope', 'Launch a national TV campaign', 'Test two letter wordings on random groups and compare'], 'Test two wordings and compare. A small, cheap test shows what works before you spend big.', 2],
+      prej: ['請求書を期限どおりにはらう人をふやしたい。いちばん実践的な最初の一歩は？', ['待って願う', '全国のテレビ運動を始める', '2つの書き方の手紙をでたらめなグループでためしてくらべる'], '2つの書き方をためしてくらべる。小さく安いためしで、大きくお金を使う前に何が効くか分かる。', 2],
       tr: 'Write your one-page plan with the six parts: problem statement, fields and insights, integrated idea, small test (2–6 weeks), measures and voices, and one risk checked by an insider. Then start the test this week.', trj: '6つの部分で1ページの計画を書く：問題文、分野と知見、統合した案、小さなためし（2〜6週間）、ものさしと声、内側の人がたしかめた危険1つ。そして今週ためしを始める。' });
 
   const goals = [

@@ -65,8 +65,8 @@
     { b: 'Compression gives short codes to common things, from Morse\'s E to Huffman codes; lossy formats like JPEG also drop details we barely notice.', bj: '圧縮は、モールスのEからハフマン符号まで、よく出るものに短い符号を与える。JPEGのような非可逆の形式は、気づきにくい細部も捨てる。',
       s: ['Morse & Vail: E = one dot (counted printer\'s type).', 'Huffman 1952: the best such code; lossless.', 'JPEG 1992, MP3: lossy, drop what we miss.'], sj: ['モールスとヴェイル：E＝点1つ（活字を数えた）。', 'ハフマン1952年：いちばんよい符号、可逆。', 'JPEG1992年・MP3：非可逆、気づかない所を捨てる。'],
       k: ['compression', 'lossless', 'lossy'], kj: ['圧縮', '可逆圧縮', '非可逆圧縮'],
-      pre: ['You design a code for text messages. Which letter should get the shortest code?', ['Z', 'The most common letter', 'The first letter of the alphabet'], 'The most common letter. Short codes for common things make the whole message shorter.', 1],
-      prej: ['メッセージ用の符号をつくる。いちばん短い符号を与えるべき文字は？', ['Z', 'いちばんよく使う文字', 'アルファベットの最初の文字'], 'いちばんよく使う文字。よく出るものに短い符号を与えると、全体が短くなる。', 1],
+      pre: ['You design a code for text messages. Which letter should get the shortest code?', ['Z', 'The first letter of the alphabet', 'The most common letter'], 'The most common letter. Short codes for common things make the whole message shorter.', 2],
+      prej: ['メッセージ用の符号をつくる。いちばん短い符号を与えるべき文字は？', ['Z', 'アルファベットの最初の文字', 'いちばんよく使う文字'], 'いちばんよく使う文字。よく出るものに短い符号を与えると、全体が短くなる。', 2],
       tr: 'Count which letter or character appears most in one paragraph you wrote. That one deserves the shortest code.', trj: '自分が書いた1段落で、いちばん多く出る文字を数える。それがいちばん短い符号にふさわしい。' });
 
   // ---- 4. 誤り訂正 ----
@@ -191,8 +191,8 @@
     { b: 'Bugs are mistaken assumptions: Ariane 5 exploded because reused code squeezed a too-large number into 16 bits, and its backup ran the same code.', bj: 'バグはまちがった思いこみ。アリアン5は、使い回したプログラムが大きすぎる数を16ビットにつめこみ、予備も同じプログラムだったので爆発した。',
       s: ['1947: a real moth in Harvard Mark II.', 'Ariane 5, 1996: 64-bit → 16-bit overflow at 37 seconds.', 'Test real conditions; question reused code; diverse backups.'], sj: ['1947年：ハーバード・マークIIの本物の蛾。', 'アリアン5、1996年：64→16ビットのあふれ、37秒。', '本物の条件でためす、使い回しを疑う、ちがう予備。'],
       k: ['bug', 'Ariane 5', '16-bit'], kj: ['バグ', 'アリアン5', '16ビット'],
-      pre: ['A rocket\'s backup computer runs exactly the same software as the main one. Is that safe?', ['Yes, two are always safer', 'No, the same bug can hit both', 'It does not matter'], 'No. Ariane 5\'s backup ran the same code and failed the same way, 37 seconds after launch.', 1],
-      prej: ['ロケットの予備のコンピューターが、主のものとまったく同じソフトを動かす。安全？', ['はい、2つならいつも安全', 'いいえ、同じバグが両方に起きうる', '関係ない'], 'いいえ。アリアン5の予備は同じプログラムで、打ち上げ37秒後に同じように失敗した。', 1],
+      pre: ['A rocket\'s backup computer runs exactly the same software as the main one. Is that safe?', ['No, the same bug can hit both', 'Yes, two are always safer', 'It does not matter'], 'No. Ariane 5\'s backup ran the same code and failed the same way, 37 seconds after launch.', 0],
+      prej: ['ロケットの予備のコンピューターが、主のものとまったく同じソフトを動かす。安全？', ['いいえ、同じバグが両方に起きうる', 'はい、2つならいつも安全', '関係ない'], 'いいえ。アリアン5の予備は同じプログラムで、打ち上げ37秒後に同じように失敗した。', 0],
       tr: 'Think of a "backup" in your life (a second alarm, a copy of a file). Is it truly different from the first, or could both fail together?', trj: '自分の暮らしの「予備」をひとつ思いうかべる（2つ目の目覚まし、ファイルのコピー）。本当にちがうもの？ 両方いっしょにだめになりうる？' });
 
   // ---- 11. インターネット ----
@@ -209,8 +209,8 @@
     { b: 'The internet cuts data into addressed packets that find their own routes; ARPANET\'s first message in 1969 was "LO", and Korea\'s SDN joined the idea in 1982.', bj: 'インターネットはデータを宛先つきのパケットに切り、それぞれが道を見つける。1969年のARPANETの最初のメッセージは「LO」、韓国のSDNは1982年に加わった。',
       s: ['Circuit switching vs packet switching (Baran, Davies, 1960s).', 'ARPANET 1969: "LO"; TCP/IP from 1 January 1983.', 'Korea SDN 1982: Seoul–Gumi, Chon Kilnam.'], sj: ['回線交換とパケット交換（バラン、デイヴィス、1960年代）。', 'ARPANET1969年：「LO」、1983年1月1日からTCP/IP。', '韓国SDN1982年：ソウル〜亀尾、チョン・ギルナム。'],
       k: ['packet switching', 'TCP/IP', 'ARPANET'], kj: ['パケット交換', 'TCP/IP', 'ARPANET'],
-      pre: ['When you watch a video online, how does it travel?', ['Along one reserved cable from start to end', 'As thousands of small packets taking different paths', 'By satellite only'], 'As thousands of packets, each finding its own path, rebuilt in order by your device.', 1],
-      prej: ['ネットで動画を見るとき、動画はどう運ばれる？', ['はじめから終わりまで1本の決まった線で', 'ちがう道を通る何千もの小さなパケットとして', '人工衛星だけで'], '何千ものパケットとして。それぞれが自分の道を見つけ、端末が順に組み立て直す。', 1],
+      pre: ['When you watch a video online, how does it travel?', ['By satellite only', 'Along one reserved cable from start to end', 'As thousands of small packets taking different paths'], 'As thousands of packets, each finding its own path, rebuilt in order by your device.', 2],
+      prej: ['ネットで動画を見るとき、動画はどう運ばれる？', ['人工衛星だけで', 'はじめから終わりまで1本の決まった線で', 'ちがう道を通る何千もの小さなパケットとして'], '何千ものパケットとして。それぞれが自分の道を見つけ、端末が順に組み立て直す。', 2],
       tr: 'Tear a short note into 5 numbered pieces, mix them and hand them to a friend. Can they rebuild it? That is packet switching.', trj: '短いメモを番号つきの5切れにやぶり、まぜて友だちにわたす。組み立て直せる？ それがパケット交換。' });
 
   // ---- 12. パスワード ----
@@ -245,8 +245,8 @@
     { b: 'Diffie and Hellman showed in 1976 how strangers can agree on a secret in public, like mixing paint that cannot be unmixed; the browser padlock relies on it.', bj: 'ディフィーとヘルマンは1976年、もとにもどせない絵の具まぜのように、見知らぬ人どうしが公の場で秘密を決める方法を示した。ブラウザの鍵のマークはそれにたよる。',
       s: ['Old problem: sharing the key first.', 'Diffie & Hellman 1976: public key agreement (paint mixing).', 'GCHQ found it earlier, secret until 1997; browser padlock.'], sj: ['昔の問題：先に鍵を分け合うこと。', 'ディフィーとヘルマン1976年：公開の鍵の取り決め（絵の具まぜ）。', 'GCHQは先に見つけ1997年まで秘密。ブラウザの鍵マーク。'],
       k: ['secret key', 'eavesdropper', 'padlock'], kj: ['秘密の鍵', '盗み聞きする人', '鍵のマーク'],
-      pre: ['You and a stranger must agree on a secret while everyone hears you. Is it possible?', ['No, never', 'Yes, with the right math', 'Only by whispering'], 'Yes. Since 1976, public-key methods let strangers agree on secrets in public, like mixing paint that cannot be unmixed.', 1],
-      prej: ['みんなが聞いているなかで、見知らぬ人と秘密を決めなければならない。できる？', ['いいえ、決して', 'はい、正しい数学があれば', 'ささやけば'], 'はい。1976年から、公開鍵の方法で、見知らぬ人どうしが公の場で秘密を決められる。もとにもどせない絵の具まぜのように。', 1],
+      pre: ['You and a stranger must agree on a secret while everyone hears you. Is it possible?', ['Yes, with the right math', 'No, never', 'Only by whispering'], 'Yes. Since 1976, public-key methods let strangers agree on secrets in public, like mixing paint that cannot be unmixed.', 0],
+      prej: ['みんなが聞いているなかで、見知らぬ人と秘密を決めなければならない。できる？', ['はい、正しい数学があれば', 'いいえ、決して', 'ささやけば'], 'はい。1976年から、公開鍵の方法で、見知らぬ人どうしが公の場で秘密を決められる。もとにもどせない絵の具まぜのように。', 0],
       tr: 'Click the padlock next to a website address in your browser. Read who issued its certificate.', trj: 'ブラウザで、サイトのアドレスの横の鍵のマークを押す。証明書をだれが発行したか読む。' });
 
   // ---- 14. デジタルの未来 ----
@@ -263,8 +263,8 @@
     { b: 'Chips doubled for decades, but the BBC\'s 1986 digital Domesday became nearly unreadable while the 1086 book survives: digital memory needs open formats, copies and checks.', bj: 'チップは何十年も倍になり続けたが、BBCの1986年のデジタル版はほとんど読めなくなり、1086年の本は残った。デジタルの記憶には、公開の形式・写し・確認が要る。',
       s: ['Moore\'s law: transistors double about every 2 years.', 'BBC Domesday 1986: unreadable by the early 2000s.', 'Cerf 2015: "digital dark age"; open formats, copies, checks.'], sj: ['ムーアの法則：約2年でトランジスタが倍。', 'BBCドゥームズデイ1986年：2000年代はじめに読めず。', 'サーフ2015年：「デジタルの暗黒時代」。公開形式・写し・確認。'],
       k: ['Moore\'s law', 'digital dark age'], kj: ['ムーアの法則', 'デジタルの暗黒時代'],
-      pre: ['Which was easier to read in the early 2000s?', ['A book written in 1086', 'A digital project made in 1986', 'Both the same'], 'The book from 1086. The 1986 laser discs needed rare machines and almost became unreadable.', 0],
-      prej: ['2000年代のはじめに読みやすかったのは？', ['1086年に書かれた本', '1986年につくられたデジタルの企画', 'どちらも同じ'], '1086年の本。1986年のレーザーディスクはめずらしい機械が要り、ほとんど読めなくなった。', 0],
+      pre: ['Which was easier to read in the early 2000s?', ['A digital project made in 1986', 'A book written in 1086', 'Both the same'], 'The book from 1086. The 1986 laser discs needed rare machines and almost became unreadable.', 1],
+      prej: ['2000年代のはじめに読みやすかったのは？', ['1986年につくられたデジタルの企画', '1086年に書かれた本', 'どちらも同じ'], '1086年の本。1986年のレーザーディスクはめずらしい機械が要り、ほとんど読めなくなった。', 1],
       tr: 'Pick your most important photos or files. Make sure a copy exists in a second place today.', trj: 'いちばん大事な写真やファイルを選ぶ。今日、2か所目に写しがあるかを確かめる。' });
 
   const goals = [

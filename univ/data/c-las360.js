@@ -66,8 +66,8 @@
     { b: 'War wastes what could be divided, so a better deal usually exists; Fearon (1995) showed wars happen when hidden information invites bluffing, when shifting power makes promises unbelievable, or when issues seem indivisible.', bj: '戦争は分けられたはずのものをむだにするので、ふつうはよりよい取り決めがある。フィアロン（1995年）は、かくれた情報がはったりをまねくとき、力の移りで約束が信じられないとき、争点が分けられないと思えるときに戦争が起きると示した。',
       s: ['A deal both prefer should exist.', 'Hidden information + bluffing; commitment problem.', 'Indivisible issues; fixes: information, guarantees, creative sharing.'], sj: ['両方がのぞむ取り決めはあるはず。', 'かくれた情報とはったり、コミットメント問題。', '分けられない争点。手当て：情報・保証・創造的な分けあい。'],
       k: ['commitment problem', 'bluff'], kj: ['コミットメント問題', 'はったり'],
-      pre: ['Two sides each privately believe they have a 70% chance of winning a war. What is likely?', ['Fighting looks better than any deal to both', 'They easily agree on a deal', 'Both give up at once'], 'Fighting looks better to both. Their chances add up to 140%, so at least one is wrong, and war becomes a costly way to find out.', 0],
-      prej: ['両方が内心、戦争に勝つ見こみを70％だと信じている。起こりやすいのは？', ['両方にとって、どの取り決めより戦うほうがよく見える', 'すぐ取り決めに合意する', '両方がすぐあきらめる'], '両方にとって戦うほうがよく見える。見こみを足すと140％。少なくとも片方がまちがっていて、戦争はそれを知る高くつく方法になる。', 0],
+      pre: ['Two sides each privately believe they have a 70% chance of winning a war. What is likely?', ['Both give up at once', 'They easily agree on a deal', 'Fighting looks better than any deal to both'], 'Fighting looks better to both. Their chances add up to 140%, so at least one is wrong, and war becomes a costly way to find out.', 2],
+      prej: ['両方が内心、戦争に勝つ見こみを70％だと信じている。起こりやすいのは？', ['両方がすぐあきらめる', 'すぐ取り決めに合意する', '両方にとって、どの取り決めより戦うほうがよく見える'], '両方にとって戦うほうがよく見える。見こみを足すと140％。少なくとも片方がまちがっていて、戦争はそれを知る高くつく方法になる。', 2],
       tr: 'Recall a quarrel that went on longer than it needed to. Which of the three causes fits best: hidden information, a promise nobody believed, or something that felt impossible to share? Write one fix.', trj: '必要以上に長びいた言いあいを思い出す。3つの原因のどれがいちばん合う？ かくれた情報、だれも信じない約束、分けられないと思えたもの。手当てを1つ書く。' });
 
   // ---- 4. 安全保障のジレンマ ----
@@ -84,8 +84,8 @@
     { b: 'In the security dilemma (Herz 1950), one side\'s defense looks like a threat and both arm, as in the Dreadnought race; it softens with transparency and confidence-building measures such as hotlines (1963) and notified exercises (1986).', bj: '安全保障のジレンマ（ハーツ1950年）では、一方の防衛がおどしに見え、両方が武装する。ドレッドノートの競争のように。透明性と、ホットライン（1963年）や演習の通知（1986年）のような信頼醸成措置で弱まる。',
       s: ['Herz 1950: defense looks like threat.', 'Dreadnought 1906 → naval race before 1914.', 'Jervis 1978; transparency, hotline 1963, notified exercises 1986.'], sj: ['ハーツ1950年：防衛がおどしに見える。', 'ドレッドノート1906年→1914年前の建艦競争。', 'ジャーヴィス1978年。透明性・ホットライン1963年・演習の通知1986年。'],
       k: ['security dilemma', 'confidence-building'], kj: ['安全保障のジレンマ', '信頼醸成'],
-      pre: ['Britain launches a powerful new battleship in 1906 to stay safe. What does Germany do next?', ['Builds its own, starting a race', 'Feels safer and cuts its navy', 'Ignores it'], 'Builds its own. Each side\'s defense looked like a threat to the other, and both felt less safe.', 0],
-      prej: ['1906年、イギリスは安全のために強力な新しい戦艦を進水させる。ドイツは次に何をした？', ['自分も建造し、競争が始まった', '安心して海軍を減らした', '気にしなかった'], '自分も建造した。それぞれの防衛が相手にはおどしに見え、両方が不安になった。', 0],
+      pre: ['Britain launches a powerful new battleship in 1906 to stay safe. What does Germany do next?', ['Feels safer and cuts its navy', 'Builds its own, starting a race', 'Ignores it'], 'Builds its own. Each side\'s defense looked like a threat to the other, and both felt less safe.', 1],
+      prej: ['1906年、イギリスは安全のために強力な新しい戦艦を進水させる。ドイツは次に何をした？', ['安心して海軍を減らした', '自分も建造し、競争が始まった', '気にしなかった'], '自分も建造した。それぞれの防衛が相手にはおどしに見え、両方が不安になった。', 1],
       tr: 'Think of a time when something you did to protect yourself (locking a door, keeping a secret, preparing an argument) made someone else more defensive. Write one way you could have made your intention visible.', trj: '自分を守るためにしたこと（かぎをかける・秘密にする・言い分を準備する）で、相手がかえって身がまえたときを思い出す。自分の意図を見えるようにする方法を1つ書く。' });
 
   // ---- 5. 核の瀬戸際 ----
@@ -102,8 +102,8 @@
     { b: 'Nuclear deterrence relied on people and machines; Arkhipov (1962) and Petrov (1983) prevented possible disasters by judgment, and arms control (NPT 1970) cut warheads from ~70,000 (1986) to ~12,000.', bj: '核の抑止は人と機械にたよっていた。アルヒーポフ（1962年）とペトロフ（1983年）は判断で大惨事になりえた事態を防ぎ、軍備管理（NPT 1970年）は核弾頭を約7万発（1986年）から約1万2,000発へ減らした。',
       s: ['Deterrence: no attack because the answer is unbearable.', 'Arkhipov B-59 1962; Petrov false alarm 1983.', 'NPT 1970 (~190 members); 70,000 → 12,000 warheads.'], sj: ['抑止：反撃がたえられないので攻撃しない。', 'アルヒーポフB-59 1962年、ペトロフの誤報1983年。', 'NPT 1970年（約190か国）、7万→1万2,000発。'],
       k: ['deterrence', 'arms control'], kj: ['抑止', '軍備管理'],
-      pre: ['A warning system reports 5 incoming missiles. The officer on duty knows a real attack would use hundreds. What did Petrov decide in 1983?', ['Report a false alarm', 'Report an attack at once', 'Leave his post'], 'He reported a false alarm, and he was right: sunlight on clouds had fooled the satellites.', 0],
-      prej: ['警戒システムが、ミサイル5発が来ると報告する。当番の将校は、本当の攻撃なら何百発だと知っている。1983年、ペトロフはどう決めた？', ['誤報と報告した', 'すぐ攻撃と報告した', '持ち場をはなれた'], '誤報と報告し、正しかった。雲に当たった日光が衛星をだましていた。', 0],
+      pre: ['A warning system reports 5 incoming missiles. The officer on duty knows a real attack would use hundreds. What did Petrov decide in 1983?', ['Leave his post', 'Report an attack at once', 'Report a false alarm'], 'He reported a false alarm, and he was right: sunlight on clouds had fooled the satellites.', 2],
+      prej: ['警戒システムが、ミサイル5発が来ると報告する。当番の将校は、本当の攻撃なら何百発だと知っている。1983年、ペトロフはどう決めた？', ['持ち場をはなれた', 'すぐ攻撃と報告した', '誤報と報告した'], '誤報と報告し、正しかった。雲に当たった日光が衛星をだましていた。', 2],
       tr: 'Write about a time an alarm, message or rumor turned out to be false. What made you (or someone) check before reacting? Write one rule you will use next time before passing on alarming news.', trj: '警報・メッセージ・うわさがまちがいだったときのことを書く。反応する前にたしかめさせたものは何だった？ 次に不安なニュースを人に伝える前に使うルールを1つ書く。' });
 
   // ---- 6. 協力の進化 ----
@@ -120,8 +120,8 @@
     { b: 'In Axelrod\'s tournaments (1980) tit for tat won by being nice, retaliatory, forgiving and clear; cooperation grows under a long shadow of the future, as in the live-and-let-live system of the First World War trenches.', bj: 'アクセルロッドの大会（1980年）で、しっぺ返しは、やさしい・やり返す・ゆるす・わかりやすいことで勝った。協力は未来の影が長いときに育つ。第一次世界大戦の塹壕の「生かしておく」しくみのように。',
       s: ['Tit for tat (Rapoport) won twice.', 'Nice, retaliatory, forgiving, clear.', 'Shadow of the future; trench live-and-let-live, Christmas 1914.'], sj: ['しっぺ返し（ラパポート）が2回勝った。', 'やさしい・やり返す・ゆるす・わかりやすい。', '未来の影。塹壕の生かしておくしくみ、1914年のクリスマス。'],
       k: ['tit for tat', 'shadow of the future'], kj: ['しっぺ返し', '未来の影'],
-      pre: ['In a tournament of programs playing a repeated cooperate-or-cheat game, which kind of program won?', ['A short one: cooperate first, then copy the other', 'One that always cheats', 'A very long, clever one that tricks others'], 'The short one, tit for tat. Being nice, retaliatory, forgiving and clear beat cleverness.', 0],
-      prej: ['協力か裏切りかをくり返すゲームのプログラム大会で、勝ったのはどんなプログラム？', ['短いもの：最初は協力し、あとは相手をまねる', 'いつも裏切るもの', '相手をだますとても長くかしこいもの'], '短いもの、しっぺ返し。やさしく、やり返し、ゆるし、わかりやすいことが、かしこさに勝った。', 0],
+      pre: ['In a tournament of programs playing a repeated cooperate-or-cheat game, which kind of program won?', ['A very long, clever one that tricks others', 'A short one: cooperate first, then copy the other', 'One that always cheats'], 'The short one, tit for tat. Being nice, retaliatory, forgiving and clear beat cleverness.', 1],
+      prej: ['協力か裏切りかをくり返すゲームのプログラム大会で、勝ったのはどんなプログラム？', ['相手をだますとても長くかしこいもの', '短いもの：最初は協力し、あとは相手をまねる', 'いつも裏切るもの'], '短いもの、しっぺ返し。やさしく、やり返し、ゆるし、わかりやすいことが、かしこさに勝った。', 1],
       tr: 'With someone you see often (a classmate, coworker, family member), try tit for tat for a week in small things: start by cooperating, return kindness, answer unfairness once, then forgive. Note what changed.', trj: 'よく会う人（同級生・同僚・家族）と、1週間、小さなことでしっぺ返しをためす。まず協力し、親切には親切を返し、不公平には1回こたえ、それからゆるす。何が変わったか記録する。' });
 
   // ---- 7. 非暴力の力 ----
@@ -156,8 +156,8 @@
     { b: 'After three wars, France and Germany pooled coal and steel (Schuman 1950, ECSC 1951) and built youth exchanges (1963); the Kantian triangle (democracy, interdependence, shared institutions) correlates strongly with peace but guarantees nothing.', bj: '3回の戦争のあと、フランスとドイツは石炭と鉄鋼を共同にし（シューマン1950年、ECSC 1951年）、青少年交流をつくった（1963年）。カントの三角形（民主主義・相互依存・共通の機関）は平和と強く相関するが、何も保証しない。',
       s: ['Schuman 1950: war materially impossible.', 'ECSC 1951; Élysée 1963, 9 million+ youth exchanges.', 'Kant 1795 → Kantian triangle; ASEAN 1967.'], sj: ['シューマン1950年：戦争を物理的に不可能に。', 'ECSC 1951年、エリゼ1963年、900万人超の交流。', 'カント1795年→カントの三角形、ASEAN 1967年。'],
       k: ['Kantian triangle', 'interdependence'], kj: ['カントの三角形', '相互依存'],
-      pre: ['In 1950, five years after a terrible war, France proposed a plan with Germany. What was it?', ['Share control of coal and steel', 'Build a wall on the border', 'Stop all trade'], 'Share control of coal and steel, so that war between them would become materially impossible.', 0],
-      prej: ['ひどい戦争から5年後の1950年、フランスはドイツとの計画を提案した。何？', ['石炭と鉄鋼の管理を分けあう', '国境に壁をつくる', '貿易をすべて止める'], '石炭と鉄鋼の管理を分けあう。2国のあいだの戦争を物理的に不可能にするために。', 0],
+      pre: ['In 1950, five years after a terrible war, France proposed a plan with Germany. What was it?', ['Stop all trade', 'Build a wall on the border', 'Share control of coal and steel'], 'Share control of coal and steel, so that war between them would become materially impossible.', 2],
+      prej: ['ひどい戦争から5年後の1950年、フランスはドイツとの計画を提案した。何？', ['貿易をすべて止める', '国境に壁をつくる', '石炭と鉄鋼の管理を分けあう'], '石炭と鉄鋼の管理を分けあう。2国のあいだの戦争を物理的に不可能にするために。', 2],
       tr: 'Think of someone you do not get along with. Name one shared interest you have (a project, a place, a person you both care about). Write one small step that would tie your interests together.', trj: 'うまくいかない人を1人思いうかべる。共通の利益を1つ挙げる（仕事・場所・2人とも大切な人）。利益を結びつける小さな一歩を1つ書く。' });
 
   // ---- 9. 仲介と熟した時 ----
@@ -174,8 +174,8 @@
     { b: 'After nearly 30 years of war and the 2004 tsunami, Aceh\'s 2005 Helsinki agreement, mediated by Ahtisaari, traded independence and weapons for self-government and local parties; ripeness, mediation and credible design worked together.', bj: '30年近い戦いと2004年の津波のあと、アハティサーリの仲介によるアチェの2005年ヘルシンキ合意は、独立と武器を自治と地方政党と交換した。熟した時・仲介・信じられる設計が一緒にはたらいた。',
       s: ['Aceh 1976–2005: ~15,000 deaths.', 'Tsunami 2004 → Helsinki 2005 (Ahtisaari, Nobel 2008).', 'Ripeness (Zartman); monitors, parties for ex-fighters.'], sj: ['アチェ1976〜2005年：約1万5,000人死亡。', '津波2004年→ヘルシンキ2005年（アハティサーリ、ノーベル賞2008年）。', '熟した時（ザートマン）、監視団、元戦闘員の政党。'],
       k: ['mediator', 'ripeness'], kj: ['仲介者', '熟した時'],
-      pre: ['After the 2004 tsunami devastated Aceh, where a war had lasted almost 30 years, what happened within a year?', ['A peace agreement was signed', 'The war became much worse', 'Nothing changed'], 'A peace agreement was signed in Helsinki in August 2005, and it has held.', 0],
-      prej: ['30年近く戦いが続いていたアチェを2004年の津波がおそったあと、1年以内に何が起きた？', ['和平合意が結ばれた', '戦いがずっとひどくなった', '何も変わらなかった'], '2005年8月、ヘルシンキで和平合意が結ばれ、守られている。', 0],
+      pre: ['After the 2004 tsunami devastated Aceh, where a war had lasted almost 30 years, what happened within a year?', ['Nothing changed', 'The war became much worse', 'A peace agreement was signed'], 'A peace agreement was signed in Helsinki in August 2005, and it has held.', 2],
+      prej: ['30年近く戦いが続いていたアチェを2004年の津波がおそったあと、1年以内に何が起きた？', ['何も変わらなかった', '戦いがずっとひどくなった', '和平合意が結ばれた'], '2005年8月、ヘルシンキで和平合意が結ばれ、守られている。', 2],
       tr: 'Offer to help two friends or coworkers who disagree. Meet each one alone first, ask what they need (not what they demand), and look for one thing both could accept. Write what you learned.', trj: '意見が合わない友だちや同僚2人の手助けを申し出る。まずひとりずつ会い、求めることではなく必要なことを聞き、両方が受け入れられることを1つさがす。学んだことを書く。' });
 
   // ---- 10. 戦いのあと ----
@@ -192,8 +192,8 @@
     { b: 'Colombia\'s 2016 FARC agreement survived a referendum defeat (50.2–49.8) by revision, and about 13,000 members went through DDR, but uneven implementation and over 400 killed ex-fighters show that a signature starts peace rather than ends it.', bj: 'コロンビアの2016年のFARC合意は、国民投票の否決（50.2対49.8）を見直しでのりこえ、約1万3,000人がDDRを通った。でも、でこぼこの実行と400人をこえる元戦闘員の死は、署名が平和の終わりではなく始まりだと示す。',
       s: ['Colombia 1964–2016: 260,000+ deaths.', 'Referendum no 50.2% → revised, approved by Congress.', 'DDR ~13,000; 400+ ex-fighters killed; many wars restart.'], sj: ['コロンビア1964〜2016年：26万人超死亡。', '国民投票否決50.2％→見直し、議会が承認。', 'DDR約1万3,000人、元戦闘員400人超が殺害、多くの戦争が再開。'],
       k: ['DDR', 'reintegration'], kj: ['DDR', '社会復帰'],
-      pre: ['Colombia\'s 2016 peace deal was rejected by voters, 50.2% to 49.8%. What happened next?', ['It was revised and approved by Congress', 'The war restarted the next day', 'The deal was forgotten'], 'It was revised and approved by Congress within two months. The process bent instead of breaking.', 0],
-      prej: ['コロンビアの2016年の和平合意は、50.2％対49.8％で国民に否決された。そのあとは？', ['見直されて議会が承認した', '翌日に戦いが再開した', '合意は忘れられた'], '2か月以内に見直され、議会が承認した。過程は折れずに曲がった。', 0],
+      pre: ['Colombia\'s 2016 peace deal was rejected by voters, 50.2% to 49.8%. What happened next?', ['The deal was forgotten', 'It was revised and approved by Congress', 'The war restarted the next day'], 'It was revised and approved by Congress within two months. The process bent instead of breaking.', 1],
+      prej: ['コロンビアの2016年の和平合意は、50.2％対49.8％で国民に否決された。そのあとは？', ['合意は忘れられた', '見直されて議会が承認した', '翌日に戦いが再開した'], '2か月以内に見直され、議会が承認した。過程は折れずに曲がった。', 1],
       tr: 'After your next argument is "settled", check in a week later: is the agreement working? Write what needed follow-up and what you will do to keep it.', trj: '次の言いあいが「おさまった」ら、1週間後にたしかめる：取り決めは守られている？ あとから手当てが必要だったことと、守るためにすることを書く。' });
 
   // ---- 11. 女性と和平 ----
@@ -228,8 +228,8 @@
     { b: 'UN peacekeeping has painful failures (Rwanda 1994, Srebrenica 1995, Haiti cholera 2010), yet comparisons show peace lasts much longer and fewer civilians die where peacekeepers are present: judge institutions against realistic alternatives.', bj: '国連の平和維持活動にはつらい失敗（ルワンダ1994年・スレブレニツァ1995年・ハイチのコレラ2010年）があるが、くらべると、平和維持要員がいる場所では平和がずっと長く続き、殺される市民も少ない。制度は現実的な代わりとくらべて判断する。',
       s: ['Since 1948; Nobel 1988; 4,000+ deaths on duty.', 'Failures: Rwanda, Srebrenica, Haiti cholera.', 'Fortna: peace lasts longer; more troops → fewer civilian deaths.'], sj: ['1948年から、1988年ノーベル賞、任務中の死者4,000人超。', '失敗：ルワンダ・スレブレニツァ・ハイチのコレラ。', 'フォートナ：平和が長く続く。部隊が多いと市民の死が少ない。'],
       k: ['peacekeeping', 'ceasefire'], kj: ['平和維持', '停戦'],
-      pre: ['Peacekeepers are usually sent to the hardest post-war cases. Compared with similar cases without them, peace where they are present lasts…', ['Much longer', 'Shorter', 'About the same'], 'Much longer, even though they go to harder cases.', 0],
-      prej: ['平和維持要員は、ふつう戦後のいちばんむずかしい場所に送られる。いない似た場所とくらべ、いる場所の平和は…', ['ずっと長く続く', '短い', 'ほぼ同じ'], 'ずっと長く続く。よりむずかしい場所に行くのに。', 0],
+      pre: ['Peacekeepers are usually sent to the hardest post-war cases. Compared with similar cases without them, peace where they are present lasts…', ['Shorter', 'Much longer', 'About the same'], 'Much longer, even though they go to harder cases.', 1],
+      prej: ['平和維持要員は、ふつう戦後のいちばんむずかしい場所に送られる。いない似た場所とくらべ、いる場所の平和は…', ['短い', 'ずっと長く続く', 'ほぼ同じ'], 'ずっと長く続く。よりむずかしい場所に行くのに。', 1],
       tr: 'Pick an institution people criticize (a school rule, a referee, a public service). Write its biggest failure, then ask: what would happen without it? Write one fix that keeps what works.', trj: '人々が批判する制度を1つ選ぶ（校則・審判・公共サービス）。いちばん大きな失敗を書き、なかったらどうなるかを問う。うまくいっている部分を残す手当てを1つ書く。' });
 
   // ---- 13. 水と紛争 ----
@@ -264,8 +264,8 @@
     { b: 'Scientists (Russell–Einstein 1955, Pugwash) and citizens (landmine campaign, Ottawa Treaty 1997) have moved states toward peace, but withdrawals in 2025 show peace must be maintained and renewed by each generation.', bj: '科学者（ラッセル＝アインシュタイン宣言1955年・パグウォッシュ）と市民（地雷禁止キャンペーン・オタワ条約1997年）は国を平和へ動かしてきた。でも2025年の脱退は、平和が世代ごとに保たれ新しくされなければならないことを示す。',
       s: ['Russell–Einstein 1955 (Yukawa); Pugwash, Nobel 1995.', 'ICBL 1992 → Ottawa Treaty 1997, Nobel 1997.', '2025 withdrawals; peace is maintained, not achieved once.'], sj: ['ラッセル＝アインシュタイン1955年（湯川）、パグウォッシュ1995年ノーベル賞。', '地雷禁止キャンペーン1992年→オタワ条約1997年、ノーベル賞。', '2025年の脱退。平和は一度でなく、保つもの。'],
       k: ['Pugwash', 'Ottawa Treaty'], kj: ['パグウォッシュ', 'オタワ条約'],
-      pre: ['In 1992 a few citizen groups started a campaign to ban landmines. By 1997, what had happened?', ['A treaty banning them was signed', 'The campaign had disappeared', 'More mines were being made than ever'], 'A treaty was signed in Ottawa, and more than 160 countries later joined.', 0],
-      prej: ['1992年、いくつかの市民団体が地雷を禁じるキャンペーンを始めた。1997年までに何が起きた？', ['禁止の条約が結ばれた', 'キャンペーンは消えた', 'これまでになく多くの地雷がつくられた'], 'オタワで条約が結ばれ、のちに160をこえる国が加わった。', 0],
+      pre: ['In 1992 a few citizen groups started a campaign to ban landmines. By 1997, what had happened?', ['More mines were being made than ever', 'A treaty banning them was signed', 'The campaign had disappeared'], 'A treaty was signed in Ottawa, and more than 160 countries later joined.', 1],
+      prej: ['1992年、いくつかの市民団体が地雷を禁じるキャンペーンを始めた。1997年までに何が起きた？', ['これまでになく多くの地雷がつくられた', '禁止の条約が結ばれた', 'キャンペーンは消えた'], 'オタワで条約が結ばれ、のちに160をこえる国が加わった。', 1],
       tr: 'Choose one tool from this course and use it this week in one real conflict, at home, school, work or online. Write the situation, the tool, what you did and what happened.', trj: 'この科目の道具を1つ選び、今週、家・学校・職場・オンラインの本物の対立で使う。状況・道具・したこと・どうなったかを書く。' });
 
   const goals = [

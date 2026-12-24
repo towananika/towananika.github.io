@@ -33,8 +33,8 @@
     { b: 'Creative confidence is not a personality trait; like Bandura\'s snake-phobia patients, people build it through small successes they achieve themselves.', bj: '創造的な自信は性格ではない。バンデューラのヘビこわがりの人たちのように、自分で達成する小さな成功で育つ。',
       s: ['Bandura: guided mastery, tiny steps → holding the snake.', 'Self-efficacy grows from your own small wins.', 'Kelley: the same works for "I am not creative."'], sj: ['バンデューラ：導かれた習熟、小さな段階→ヘビを持てた。', '自己効力感は自分の小さな成功から育つ。', 'ケリー：「自分は創造的じゃない」にも同じことが効く。'],
       k: ['self-efficacy', 'creative confidence'], kj: ['自己効力感', '創造的な自信'],
-      pre: ['A student says, "I am just not a creative person." What usually changes this belief?', ['Being told "you are creative!"', 'A few small creative things they actually finish', 'Waiting until they feel ready'], 'Small finished things. Belief follows action more than encouragement.', 1],
-      prej: ['ある学生が「私はそもそも創造的な人じゃない」と言う。ふつう、この信念を変えるのは？', ['「あなたは創造的だよ！」と言われること', '実際にやり終えた小さな創造的なこといくつか', '準備ができたと感じるまで待つこと'], 'やり終えた小さなこと。信念は、はげましより行動のあとについてくる。', 1],
+      pre: ['A student says, "I am just not a creative person." What usually changes this belief?', ['A few small creative things they actually finish', 'Waiting until they feel ready', 'Being told "you are creative!"'], 'Small finished things. Belief follows action more than encouragement.', 0],
+      prej: ['ある学生が「私はそもそも創造的な人じゃない」と言う。ふつう、この信念を変えるのは？', ['実際にやり終えた小さな創造的なこといくつか', '準備ができたと感じるまで待つこと', '「あなたは創造的だよ！」と言われること'], 'やり終えた小さなこと。信念は、はげましより行動のあとについてくる。', 0],
       tr: 'Use the steps above on one thing you avoid. Material draw for this week: a paper cup, your commute, a song you like. Use one of them in step 1.', trj: '上の手順を、さけてきたことに1つ使う。今週の素材くじ：紙コップ・通勤や通学の道・好きな歌。段階1でどれか1つを使う。' });
 
   // ---- 2. 目標を言い直す ----
@@ -53,8 +53,8 @@
     { b: 'The first statement of a problem is only one possible goal; restating it as "How might we...?" (problem finding) opens new kinds of ideas.', bj: '問題の最初の言い方は、ありうる目標の1つにすぎない。「どうすれば私たちは…できるか？」と言い直すと（問題発見）、新しい種類のアイデアが開く。',
       s: ['Elevator: faster motor vs pleasant wait.', 'Getzels & Csikszentmihalyi: explorers drew more original work.', 'Rewrite the goal 3 ways before solving.'], sj: ['エレベーター：速いモーターか、気持ちよい待ち時間か。', 'ゲッツェルスとチクセントミハイ：さぐった学生ほど独創的。', '解く前に、目標を3通りに言い直す。'],
       k: ['problem finding', 'How might we'], kj: ['問題発見', 'どうすれば私たちは'],
-      pre: ['Your goal: "study English more hours." Which restatement opens the most new ideas?', ['Study English even more hours', 'How might we make English part of things I already enjoy?', 'Buy a thicker textbook'], 'The second. It changes the goal from time to enjoyment, so songs, games and friends become possible answers.', 1],
-      prej: ['目標：「英語をもっと長く勉強する」。いちばん新しいアイデアを開く言い直しは？', ['英語をさらにもっと長く勉強する', 'どうすれば英語を、もう楽しんでいることの一部にできるか？', 'もっと厚い教科書を買う'], '2つ目。目標を時間から楽しさに変えるので、歌・ゲーム・友だちが答えの候補になる。', 1],
+      pre: ['Your goal: "study English more hours." Which restatement opens the most new ideas?', ['Buy a thicker textbook', 'Study English even more hours', 'How might we make English part of things I already enjoy?'], 'The third. It changes the goal from time to enjoyment, so songs, games and friends become possible answers.', 2],
+      prej: ['目標：「英語をもっと長く勉強する」。いちばん新しいアイデアを開く言い直しは？', ['もっと厚い教科書を買う', '英語をさらにもっと長く勉強する', 'どうすれば英語を、もう楽しんでいることの一部にできるか？'], '3つ目。目標を時間から楽しさに変えるので、歌・ゲーム・友だちが答えの候補になる。', 2],
       tr: 'Pick one goal from your life and rewrite it 3 ways. Material draw: a mirror, a bus stop, a birthday. Can one of them inspire a fourth version?', trj: '生活の目標を1つ選び、3通りに書きかえる。素材くじ：鏡・バス停・誕生日。どれかが4つ目の言い方のヒントになる？' });
 
   // ---- 3. 早くやめない ----
@@ -73,8 +73,8 @@
     { b: 'We stop too early because we believe our ideas will run out (the creative cliff illusion); a quota carries us past the hard moment where fresher ideas begin.', bj: 'アイデアがもうすぐ尽きると思いこむので、私たちは早くやめすぎる（創造性のがけの錯覚）。ノルマがあると、新しいアイデアの始まる重い瞬間をこえられる。',
       s: ['Lucas & Nordgren 2015: people underestimate persistence.', 'Feeling hard = leaving the familiar, not the end.', 'Set a quota: 20 ideas in 12 minutes.'], sj: ['ルーカスとノードグレン2015年：人はねばり強さの価値を低く見る。', '重い感じ＝なじみのものを出た合図で、終わりではない。', 'ノルマを決める：12分で20個。'],
       k: ['creative cliff illusion', 'idea quota'], kj: ['創造性のがけの錯覚', 'ノルマ'],
-      pre: ['After 10 minutes of brainstorming you feel stuck. If you push 10 more minutes, what usually happens?', ['Nothing new comes', 'More ideas come, and some are better', 'Only worse ideas come'], 'More ideas, some better. People reliably underestimate what persistence will give them.', 1],
-      prej: ['10分アイデアを出して行きづまった。あと10分ねばると、ふつうどうなる？', ['新しいものは何も出ない', 'もっとアイデアが出て、よりよいものもある', '悪いアイデアしか出ない'], 'もっと出て、よりよいものもある。人はねばり強さがくれるものを、いつも低く見積もる。', 1],
+      pre: ['After 10 minutes of brainstorming you feel stuck. If you push 10 more minutes, what usually happens?', ['Only worse ideas come', 'More ideas come, and some are better', 'Nothing new comes'], 'More ideas, some better. People reliably underestimate what persistence will give them.', 1],
+      prej: ['10分アイデアを出して行きづまった。あと10分ねばると、ふつうどうなる？', ['悪いアイデアしか出ない', 'もっとアイデアが出て、よりよいものもある', '新しいものは何も出ない'], 'もっと出て、よりよいものもある。人はねばり強さがくれるものを、いつも低く見積もる。', 1],
       tr: 'Do the 20-ideas quota on one real goal. Material draw: a raincoat, a train timetable, a cat. When you get stuck, borrow one of them and keep going.', trj: '本物の目標1つで、20個のノルマをやる。素材くじ：レインコート・電車の時刻表・ねこ。行きづまったら、どれかを借りて続ける。' });
 
   // ---- 4. 関係なさそうな素材を足す ----
@@ -93,8 +93,8 @@
     { b: 'Pick a material unrelated to your goal, list its features and force each one onto the goal (de Bono\'s random entry): it starts your search from a place the usual road never reaches.', bj: '目標と関係のない素材を選び、その特徴を書き出して、1つずつ目標にむりやり当てはめる（デ・ボノのランダム・エントリー）。ふだんの道が届かない場所から探し始められる。',
       s: ['De Bono 1970: random entry.', 'Material → 5 features → force each onto the goal.', 'Do not judge until you have tried several.'], sj: ['デ・ボノ1970年：ランダム・エントリー。', '素材→特徴5つ→1つずつ目標に当てはめる。', 'いくつかためすまで判断しない。'],
       k: ['random entry', 'features'], kj: ['ランダム・エントリー', '特徴'],
-      pre: ['Goal: make a café more welcoming. Random material: "library card". Which idea used the material?', ['Lower the prices', 'A café "card" that records the books you read there and suggests a seat', 'Play louder music'], 'The card idea. It borrows a feature (a record of what you borrowed) and moves it to the café.', 1],
-      prej: ['目標：カフェをもっと居心地よくする。素材：「図書館カード」。素材を使ったアイデアは？', ['値段を下げる', 'そこで読んだ本を記録して、席をすすめるカフェの「カード」', '音楽を大きくする'], 'カードの案。特徴（借りたものの記録）を借りて、カフェに移している。', 1],
+      pre: ['Goal: make a café more welcoming. Random material: "library card". Which idea used the material?', ['Lower the prices', 'Play louder music', 'A café "card" that records the books you read there and suggests a seat'], 'The card idea. It borrows a feature (a record of what you borrowed) and moves it to the café.', 2],
+      prej: ['目標：カフェをもっと居心地よくする。素材：「図書館カード」。素材を使ったアイデアは？', ['値段を下げる', '音楽を大きくする', 'そこで読んだ本を記録して、席をすすめるカフェの「カード」'], 'カードの案。特徴（借りたものの記録）を借りて、カフェに移している。', 2],
       tr: 'Do the steps on one real goal. Material draw: an umbrella, a vending machine, a lighthouse. Force all three, then pick your favourite connection and sketch it.', trj: '本物の目標1つで手順をやる。素材くじ：かさ・自動販売機・灯台。3つすべてをむりやり当てはめ、いちばん好きなつながりを選んで絵にする。' });
 
   // ---- 5. 素材の遠さ ----
@@ -113,8 +113,8 @@
     { b: 'Materials work best at a medium distance: remote but with one feature you can carry over (an inverted U), so draw three and throw away the one that is too far.', bj: '素材は中くらいの遠さでいちばん効く。遠いけれど運べる特徴が1つある素材（逆U字）。だから3つ引いて、遠すぎる1つを捨てる。',
       s: ['Wang & Nickerson 2019: remote > unrelated for novelty.', 'Chan, Dow & Schunn: very far sources gave no clear edge.', 'Draw 3, drop the farthest, use 2.'], sj: ['ワンとニッカーソン2019年：新しさは、無関係より遠い関係。', 'チャン・ダウ・シュン：とても遠い出どころに、はっきりした有利さはない。', '3つ引き、いちばん遠いものを捨て、2つ使う。'],
       k: ['remotely related', 'draw rule'], kj: ['遠いけれど関係', 'くじの決まり'],
-      pre: ['Goal: a new school festival game. Which material is likely to help most?', ['Another school festival game', 'Airport security check', 'The chemical formula of salt'], 'Airport security. It is clearly different but has features you can carry over (lines, checks, passes). The game is too near, the formula too far.', 1],
-      prej: ['目標：学園祭の新しいゲーム。いちばん役立ちそうな素材は？', ['別の学園祭のゲーム', '空港の保安検査', '塩の化学式'], '空港の保安検査。はっきりちがうが、運べる特徴（列・検査・通行証）がある。ゲームは近すぎ、化学式は遠すぎる。', 1],
+      pre: ['Goal: a new school festival game. Which material is likely to help most?', ['Airport security check', 'Another school festival game', 'The chemical formula of salt'], 'Airport security. It is clearly different but has features you can carry over (lines, checks, passes). The game is too near, the formula too far.', 0],
+      prej: ['目標：学園祭の新しいゲーム。いちばん役立ちそうな素材は？', ['空港の保安検査', '別の学園祭のゲーム', '塩の化学式'], '空港の保安検査。はっきりちがうが、運べる特徴（列・検査・通行証）がある。ゲームは近すぎ、化学式は遠すぎる。', 0],
       tr: 'Use the draw rule on one goal. Material draw: a recipe, a museum ticket, the moon, a fire drill. Throw away the farthest one and use two.', trj: '目標1つでくじの決まりを使う。素材くじ：レシピ・美術館のチケット・月・避難訓練。いちばん遠いものを捨て、2つを使う。' });
 
   // ---- 6. しばりを足す ----
@@ -133,8 +133,8 @@
     { b: 'A moderate constraint pushes you off the easy path (Oulipo, Acar and colleagues\' 145 studies): add one constraint when bored, remove one when trapped.', bj: 'ほどほどの制約は、楽な道からおし出してくれる（ウリポ、アジャルたちの145の研究）。退屈なら1つ足し、閉じこめられたら1つ外す。',
       s: ['Oulipo 1960; Perec 1969: a novel without e.', 'Acar et al. 2019: inverted U across 145 studies.', 'Four types: material, time, form, forbidden.'], sj: ['ウリポ1960年、ペレック1969年：e のない小説。', 'アジャルたち2019年：145の研究で逆U字。', '4つの種類：材料・時間・形・禁止。'],
       k: ['constraint', 'Oulipo'], kj: ['制約', 'ウリポ'],
-      pre: ['You must make a birthday gift for a friend. Which rule is most likely to produce a memorable gift?', ['Anything you want, any budget', 'Only things you can find in your kitchen', 'It must be built from 200 exact parts in 5 minutes'], 'Only the kitchen. One clear constraint pushes invention; total freedom and an impossible rule both block it.', 1],
-      prej: ['友だちに誕生日のプレゼントをつくる。いちばん心に残るものが生まれそうな決まりは？', ['何でもよい、予算も自由', '台所で見つかる物だけ', 'ちょうど200個の部品を5分で組み立てる'], '台所だけ。はっきりした制約1つが工夫をうむ。まったくの自由も、無理な決まりも、それをふさぐ。', 1],
+      pre: ['You must make a birthday gift for a friend. Which rule is most likely to produce a memorable gift?', ['Only things you can find in your kitchen', 'It must be built from 200 exact parts in 5 minutes', 'Anything you want, any budget'], 'Only the kitchen. One clear constraint pushes invention; total freedom and an impossible rule both block it.', 0],
+      prej: ['友だちに誕生日のプレゼントをつくる。いちばん心に残るものが生まれそうな決まりは？', ['台所で見つかる物だけ', 'ちょうど200個の部品を5分で組み立てる', '何でもよい、予算も自由'], '台所だけ。はっきりした制約1つが工夫をうむ。まったくの自由も、無理な決まりも、それをふさぐ。', 0],
       tr: 'Make one small thing (a message, a drawing, a plan) with one constraint. Material draw: only words of one syllable, only things that are blue, a 3-minute limit. Pick one.', trj: '小さなもの（メッセージ・絵・計画）を、制約1つでつくる。素材くじ：2文字以内の言葉だけ・青い物だけ・3分以内。1つ選ぶ。' });
 
   // ---- 7. お手本に引きずられない ----
@@ -153,8 +153,8 @@
     { b: 'An example pulls ideas toward itself, even its flaws (Jansson and Smith\'s design fixation); make your own ideas first, then look at many different examples.', bj: 'お手本は、欠点までふくめてアイデアを自分へ引きよせる（ジャンソンとスミスのデザインの固着）。まず自分のアイデアを出し、それからちがうお手本をたくさん見る。',
       s: ['Jansson & Smith 1991: the straw and mouthpiece were copied.', 'Model-answer habits make it stronger.', 'Own ideas first, many examples, drop one shared feature.'], sj: ['ジャンソンとスミス1991年：ストローと飲み口がまねられた。', '模範解答の習慣は固着を強める。', 'まず自分のアイデア、お手本はたくさん、共通の特徴を1つ外す。'],
       k: ['design fixation', 'example'], kj: ['デザインの固着', 'お手本'],
-      pre: ['You need a poster for a club. What should you do first?', ['Search for good club posters online', 'Sketch 10 of your own ideas', 'Copy last year\'s poster'], 'Your own ideas first. Looking first pulls you toward what you saw.', 1],
-      prej: ['クラブのポスターが必要。最初にすべきことは？', ['よいクラブのポスターをネットで探す', '自分のアイデアを10個スケッチする', '去年のポスターを写す'], 'まず自分のアイデア。先に見ると、見たものへ引きよせられる。', 1],
+      pre: ['You need a poster for a club. What should you do first?', ['Copy last year\'s poster', 'Search for good club posters online', 'Sketch 10 of your own ideas'], 'Your own ideas first. Looking first pulls you toward what you saw.', 2],
+      prej: ['クラブのポスターが必要。最初にすべきことは？', ['去年のポスターを写す', 'よいクラブのポスターをネットで探す', '自分のアイデアを10個スケッチする'], 'まず自分のアイデア。先に見ると、見たものへ引きよせられる。', 2],
       tr: 'Redesign something you use daily (a bag, a notebook, an app screen). Own ideas first, then 5 examples. Material draw for the dropped feature: no handle, no paper, no buttons.', trj: '毎日使う物（かばん・ノート・アプリの画面）を設計し直す。まず自分のアイデア、それからお手本5つ。外す特徴の素材くじ：取っ手なし・紙なし・ボタンなし。' });
 
   // ---- 8. 入れかえ・組み合わせ ----
@@ -173,8 +173,8 @@
     { b: 'Most new things are old things changed in typical ways; SCAMPER\'s seven questions turn "any ideas?" into concrete moves (substitute, combine, adapt, modify, put to other use, eliminate, reverse).', bj: '新しいもののほとんどは、古いものを決まった方法で変えたもの。SCAMPERの7つの質問は「何かアイデアは？」を具体的な動きに変える（置きかえ・組み合わせ・応用・修正・ほかの使い道・取りのぞき・逆にする）。',
       s: ['Eberle 1971: SCAMPER.', 'Rice ball: combine, modify, rearrange.', 'Concrete techniques beat "be creative"; use them fast, not mechanically.'], sj: ['エバール1971年：SCAMPER。', 'おにぎり：組み合わせ・修正・並べかえ。', '具体的な技法は「創造的になれ」に勝る。機械的でなく、すばやく使う。'],
       k: ['SCAMPER', 'eliminate'], kj: ['SCAMPER', '取りのぞき'],
-      pre: ['Take an ordinary umbrella and apply "Reverse". Which is a reverse idea?', ['A bigger umbrella', 'An umbrella that folds inside-out so the wet side stays inside', 'A cheaper umbrella'], 'The inside-out umbrella. Reversing the direction of folding solves the wet-floor problem; such umbrellas are now sold.', 1],
-      prej: ['ふつうのかさに「逆にする」を当てはめる。逆にしたアイデアは？', ['もっと大きいかさ', 'ぬれた面が内側にくるよう、裏返しにたたむかさ', 'もっと安いかさ'], '裏返しのかさ。たたむ向きを逆にして、床がぬれる問題を解く。こうしたかさは今は売られている。', 1],
+      pre: ['Take an ordinary umbrella and apply "Reverse". Which is a reverse idea?', ['A cheaper umbrella', 'A bigger umbrella', 'An umbrella that folds inside-out so the wet side stays inside'], 'The inside-out umbrella. Reversing the direction of folding solves the wet-floor problem; such umbrellas are now sold.', 2],
+      prej: ['ふつうのかさに「逆にする」を当てはめる。逆にしたアイデアは？', ['もっと安いかさ', 'もっと大きいかさ', 'ぬれた面が内側にくるよう、裏返しにたたむかさ'], '裏返しのかさ。たたむ向きを逆にして、床がぬれる問題を解く。こうしたかさは今は売られている。', 2],
       tr: 'Run SCAMPER on one thing you use daily. Material draw for "Combine": a calendar, a plant, a stranger. Combine your object with one of them.', trj: '毎日使う物1つに SCAMPER をかける。「組み合わせ」の素材くじ：カレンダー・植物・知らない人。どれかと組み合わせる。' });
 
   // ---- 9. アナロジー ----
@@ -193,8 +193,8 @@
     { b: 'People rarely use a distant analogy on their own, even when they know it (Gick and Holyoak); so state your problem abstractly and deliberately ask where else it has been solved.', bj: '人は遠いたとえを、知っていても自分からはめったに使わない（ジックとホリオーク）。だから問題を抽象的に言い、ほかのどこで解かれたかをわざと聞く。',
       s: ['Gick & Holyoak 1980: fortress → many weak rays.', 'Story alone ≈ 3 in 10; with a hint ≈ 3 in 4.', 'Abstract the problem, then search distant fields.'], sj: ['ジックとホリオーク1980年：城→弱い放射線をたくさん。', '物語だけ約10人に3人、ヒントつき約4人に3人。', '問題を抽象化し、遠い分野を探す。'],
       k: ['analogy', 'abstract'], kj: ['アナロジー', '抽象的'],
-      pre: ['Problem: too many students arrive at the cafeteria at 12:00. Which distant field offers the most useful answer?', ['Another cafeteria', 'Electricity pricing that is cheaper at off-peak hours', 'A recipe book'], 'Off-peak pricing. Abstract shape: "too much demand at one time"; power companies solved it by making other times attractive.', 1],
-      prej: ['問題：12時に学食へ学生が集まりすぎる。いちばん役立つ答えをくれる遠い分野は？', ['別の学食', 'ピーク以外の時間が安い電気料金', 'レシピの本'], 'ピーク以外を安くする料金。抽象的な形は「一つの時間に需要が集中しすぎる」。電力会社はほかの時間を魅力的にして解いた。', 1],
+      pre: ['Problem: too many students arrive at the cafeteria at 12:00. Which distant field offers the most useful answer?', ['A recipe book', 'Electricity pricing that is cheaper at off-peak hours', 'Another cafeteria'], 'Off-peak pricing. Abstract shape: "too much demand at one time"; power companies solved it by making other times attractive.', 1],
+      prej: ['問題：12時に学食へ学生が集まりすぎる。いちばん役立つ答えをくれる遠い分野は？', ['レシピの本', 'ピーク以外の時間が安い電気料金', '別の学食'], 'ピーク以外を安くする料金。抽象的な形は「一つの時間に需要が集中しすぎる」。電力会社はほかの時間を魅力的にして解いた。', 1],
       tr: 'Use the steps on one real problem. Material draw of distant fields: an ant colony, a football team, a kitchen at rush hour. Find how each solves your abstract problem.', trj: '本物の問題1つで手順をやる。遠い分野の素材くじ：アリの巣・サッカーのチーム・ピーク時の厨房。それぞれがあなたの抽象的な問題をどう解いているかを探す。' });
 
   // ---- 10. 人の困りごとから始める ----
@@ -213,8 +213,8 @@
     { b: 'Doug Dietz changed the experience, not the machine, after watching a frightened child; start creative work by understanding real people (empathy) through observation and "tell me about the last time" questions.', bj: 'ダグ・ディーツは、おびえる子どもを見て、機械ではなく体験を変えた。創造の仕事は、観察と「最後に…したとき」の質問で、本物の人を理解すること（共感）から始める。',
       s: ['Dietz: MRI rooms as pirate ships; far fewer sedations.', 'Empathy first, ideas second.', 'Observe; ask about the last time, not opinions.'], sj: ['ディーツ：MRIの部屋を海賊船に。鎮静がずっと少なく。', 'まず共感、アイデアはその次。', '観察する。意見ではなく、最後のときを聞く。'],
       k: ['empathy', 'observe'], kj: ['共感', '観察'],
-      pre: ['You want to design a better lunch for office workers. What should you do first?', ['Ask "Would you like healthier lunches?"', 'Watch three workers eat lunch and ask about yesterday\'s lunch', 'Search for the best-selling lunch'], 'Watch and ask about yesterday. Almost everyone says yes to "healthier"; what they actually do tells you the real need.', 1],
-      prej: ['会社員のために、よりよい昼ごはんを設計したい。最初にすべきことは？', ['「もっと健康的な昼ごはんがほしいですか？」と聞く', '3人の会社員が昼を食べるのを見て、きのうの昼ごはんを聞く', 'いちばん売れている弁当を探す'], '見て、きのうのことを聞く。「健康的」にはほとんどの人がはいと言う。実際にしていることが本当の必要を教えてくれる。', 1],
+      pre: ['You want to design a better lunch for office workers. What should you do first?', ['Search for the best-selling lunch', 'Ask "Would you like healthier lunches?"', 'Watch three workers eat lunch and ask about yesterday\'s lunch'], 'Watch and ask about yesterday. Almost everyone says yes to "healthier"; what they actually do tells you the real need.', 2],
+      prej: ['会社員のために、よりよい昼ごはんを設計したい。最初にすべきことは？', ['いちばん売れている弁当を探す', '「もっと健康的な昼ごはんがほしいですか？」と聞く', '3人の会社員が昼を食べるのを見て、きのうの昼ごはんを聞く'], '見て、きのうのことを聞く。「健康的」にはほとんどの人がはいと言う。実際にしていることが本当の必要を教えてくれる。', 2],
       tr: 'Do one 10-minute observation and one "last time" interview this week. Material draw for your idea step: a pirate ship, a bakery, a train conductor.', trj: '今週、10分の観察と「最後のとき」のインタビューを1回ずつする。アイデアの段階の素材くじ：海賊船・パン屋・電車の車掌。' });
 
   // ---- 11. 早く小さく試作する ----
@@ -233,8 +233,8 @@
     { b: 'Children beat graduates at the marshmallow challenge by building and failing early, and parallel prototypes produced better work and more confidence (Dow 2010): make failures small enough not to fear.', bj: '子どもたちは、早くつくって早く失敗することで、マシュマロ・チャレンジで卒業生に勝った。並行の試作はよりよい作品と自信を生んだ（ダウ2010年）。こわくないほど小さく失敗する。',
       s: ['Marshmallow challenge: build early, test, rebuild.', 'Dow et al. 2010: parallel designs → better ads, more confidence.', 'Cheap, fast, early failures shrink the fear of failure.'], sj: ['マシュマロ・チャレンジ：早くつくり、ためし、つくり直す。', 'ダウたち2010年：並行の案→よりよい広告と自信。', '安く、速く、早い失敗が、失敗へのこわさを小さくする。'],
       k: ['prototyping', 'parallel'], kj: ['試作', '並行'],
-      pre: ['You have one week to design a club website. Which plan probably gives the best result?', ['Plan carefully for 6 days, build on day 7', 'Make 3 rough paper versions on day 1 and show friends', 'Copy another club\'s website'], 'Three rough versions on day 1. You learn what fails while there is still time to fix it.', 1],
-      prej: ['クラブのウェブサイトを1週間で設計する。いちばんよい結果になりそうな計画は？', ['6日間しっかり計画し、7日目につくる', '1日目に紙でおおざっぱな形を3つつくり、友だちに見せる', 'ほかのクラブのサイトを写す'], '1日目のおおざっぱな3つ。直す時間があるうちに、何が失敗するかがわかる。', 1],
+      pre: ['You have one week to design a club website. Which plan probably gives the best result?', ['Plan carefully for 6 days, build on day 7', 'Copy another club\'s website', 'Make 3 rough paper versions on day 1 and show friends'], 'Three rough versions on day 1. You learn what fails while there is still time to fix it.', 2],
+      prej: ['クラブのウェブサイトを1週間で設計する。いちばんよい結果になりそうな計画は？', ['6日間しっかり計画し、7日目につくる', 'ほかのクラブのサイトを写す', '1日目に紙でおおざっぱな形を3つつくり、友だちに見せる'], '1日目のおおざっぱな3つ。直す時間があるうちに、何が失敗するかがわかる。', 2],
       tr: 'Make three rough prototypes of one idea in one hour. Material draw: cardboard, sticky notes, your voice. Use at least one of them.', trj: '1つのアイデアのおおざっぱな試作を、1時間で3つつくる。素材くじ：段ボール・ふせん・自分の声。少なくとも1つを使う。' });
 
   // ---- 12. 人に見せて直す ----
@@ -273,8 +273,8 @@
     { b: 'Walking raised creative idea generation by about 60 percent (Oppezzo and Schwartz 2014) but did not help find single correct answers: walk to open, sit to close.', bj: '歩くと創造的なアイデアが約60%増えた（オペッツォとシュワルツ2014年）が、ただ1つの正解をさがすのには役立たなかった。歩いて開き、すわって閉じる。',
       s: ['Oppezzo & Schwartz 2014: walking → ~60% more ideas.', 'No help for single-answer problems.', 'Idea walk: goal + 2 materials, record by voice, sort at a desk.'], sj: ['オペッツォとシュワルツ2014年：歩くと約60%多くのアイデア。', '正解が1つの問題には役立たない。', 'アイデア散歩：目標＋素材2つ、声で録音、机で整理。'],
       k: ['idea walk', 'generation'], kj: ['アイデア散歩', '生む'],
-      pre: ['You need 20 ideas for a class project and also need to check a math answer. Which plan fits the research?', ['Walk for both', 'Walk for the ideas, sit for the math', 'Sit for both'], 'Walk for ideas, sit for math. Walking helps generation but not single-answer reasoning.', 1],
-      prej: ['授業のプロジェクトのアイデアが20個要り、数学の答えも確かめたい。研究に合う計画は？', ['どちらも歩く', 'アイデアは歩き、数学はすわる', 'どちらもすわる'], 'アイデアは歩き、数学はすわる。歩くことは生むのに役立つが、正解が1つの推論には役立たない。', 1],
+      pre: ['You need 20 ideas for a class project and also need to check a math answer. Which plan fits the research?', ['Walk for the ideas, sit for the math', 'Walk for both', 'Sit for both'], 'Walk for ideas, sit for math. Walking helps generation but not single-answer reasoning.', 0],
+      prej: ['授業のプロジェクトのアイデアが20個要り、数学の答えも確かめたい。研究に合う計画は？', ['アイデアは歩き、数学はすわる', 'どちらも歩く', 'どちらもすわる'], 'アイデアは歩き、数学はすわる。歩くことは生むのに役立つが、正解が1つの推論には役立たない。', 0],
       tr: 'Take one 15-minute idea walk this week. Material draw: a traffic light, a pair of socks, a library. Take two with you.', trj: '今週、15分のアイデア散歩を1回する。素材くじ：信号機・くつ下・図書館。2つを持って出かける。' });
 
   // ---- 14. 自分の発想の型をつくる ----

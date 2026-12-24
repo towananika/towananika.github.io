@@ -77,8 +77,8 @@
     { b: "In a study of 43,000 Japanese adults, those without ikigai were about 1.5 times more likely to die over seven years; ikigai is often small and part of daily life.", bj: "日本の大人4万3000人の研究で、生きがいがない人は7年間に亡くなる割合が約1.5倍だった。生きがいは、小さく毎日の暮らしの一部であることが多い。",
       s: ["Ohsaki 1994–2008: about 43,000 adults, 59% had ikigai.", "No ikigai: about 1.5 times the risk of death over 7 years.", "The four-circle diagram is a 2014 Western invention."], sj: ["大崎1994〜2008年：約4万3000人、約59％に生きがい。", "生きがいなし：7年で死亡の割合が約1.5倍。", "4つの円の図は2014年の西洋の作。"],
       k: ["ikigai", "purpose in life"], kj: ["生きがい", "人生の目的"],
-      pre: ["Does ikigai have to be your job?", ["Yes", "No", "Only after retirement"], "No. In Japan it is often small: a hobby, a person, a daily routine.",1],
-      prej: ["生きがいは仕事でなければならない？", ["はい", "いいえ", "退職後だけ"], "いいえ。日本では、趣味・人・毎日の習慣のような小さなものが多い。",1],
+      pre: ["Does ikigai have to be your job?", ["No", "Yes", "Only after retirement"], "No. In Japan it is often small: a hobby, a person, a daily routine.",0],
+      prej: ["生きがいは仕事でなければならない？", ["いいえ", "はい", "退職後だけ"], "いいえ。日本では、趣味・人・毎日の習慣のような小さなものが多い。",0],
       tr: "List three small things this week that made your day worth living. Circle the one you want more of.", trj: "今週、その日を生きる価値のあるものにした小さなことを3つ書き、もっとふやしたいものに丸をつける。" });
 
   // ---- 2. 長い人生から学ぶ ----
@@ -99,8 +99,8 @@
     { b: "Over 85 years, the Harvard study found that warm relationships at midlife predicted health and happiness in old age better than cholesterol.", bj: "85年にわたるハーバードの研究は、中年の温かい人間関係が、コレステロールより、老後の健康と幸せをよく予測することを見つけた。",
       s: ["Since 1938: 268 Harvard students and 456 Boston boys, now their children too.", "Relationship satisfaction at 50 predicted health at 80.", "Quality over quantity; conflict can be worse than being alone."], sj: ["1938年から：ハーバードの学生268人とボストンの少年456人、いまは子どもも。", "50歳の関係の満足が、80歳の健康を予測した。", "数より質。争いはひとりより悪いことも。"],
       k: ["longitudinal study", "relationship quality"], kj: ["長期の追跡研究", "関係の質"],
-      pre: ["At 50, which best predicted being healthy at 80 in the Harvard study?", ["Cholesterol level", "Relationship satisfaction", "Income"], "Relationship satisfaction predicted better than cholesterol.",1],
-      prej: ["ハーバードの研究で、50歳のとき、80歳の健康をいちばん予測したのは？", ["コレステロールの値", "人間関係の満足", "収入"], "人間関係の満足が、コレステロールよりよく予測した。",1],
+      pre: ["At 50, which best predicted being healthy at 80 in the Harvard study?", ["Cholesterol level", "Income", "Relationship satisfaction"], "Relationship satisfaction predicted better than cholesterol.",2],
+      prej: ["ハーバードの研究で、50歳のとき、80歳の健康をいちばん予測したのは？", ["コレステロールの値", "収入", "人間関係の満足"], "人間関係の満足が、コレステロールよりよく予測した。",2],
       tr: "Write the names of two people whose relationship with you you want to be strong at 80. Plan one small step for each.", trj: "80歳のときにも強いつながりでいたい人を2人書き、それぞれに小さな一歩を1つ計画する。" });
 
   L(5, '🌅', '最期に後悔すること', 'What people regret at the end',
@@ -120,8 +120,8 @@
     { b: "The dying most often regretted not living true to themselves, and research shows that over time people regret what they did not do more than what they did.", bj: "人生の終わりの人がいちばん後悔したのは、自分に正直に生きなかったこと。研究でも、時がたつと「したこと」より「しなかったこと」を後悔する。",
       s: ["Ware: top regret, not living true to oneself; also overwork, unspoken feelings, lost friends.", "Gilovich and Medvec 1995: short term, actions; long term, inactions.", "Imagine yourself at 80 looking back."], sj: ["ウェア：いちばんの後悔は自分に正直でなかったこと。働きすぎ・言わなかった気持ち・友だちも。", "ギロヴィッチとメドヴェック1995年：短期はしたこと、長期はしなかったこと。", "80歳の自分からふり返る。"],
       k: ["regret", "inaction"], kj: ["後悔", "しなかったこと"],
-      pre: ["Looking back over many years, which do people regret more?", ["Things they did", "Things they did not do", "Both the same"], "Things they did not do. Inactions stay open in the mind.",1],
-      prej: ["何年もたってふり返ると、人がより後悔するのは？", ["したこと", "しなかったこと", "同じ"], "しなかったこと。心の中で閉じないまま残る。",1],
+      pre: ["Looking back over many years, which do people regret more?", ["Things they did not do", "Things they did", "Both the same"], "Things they did not do. Inactions stay open in the mind.",0],
+      prej: ["何年もたってふり返ると、人がより後悔するのは？", ["しなかったこと", "したこと", "同じ"], "しなかったこと。心の中で閉じないまま残る。",0],
       tr: "Write one thing you have been putting off. Imagine yourself at 80 and write what that person would tell you.", trj: "先のばしにしていることを1つ書き、80歳の自分がそれについて何と言うかを書く。" });
 
   L(6, '⌛', '残り時間が見えると、人は何を選ぶ', 'When time feels short, what do we choose?',
@@ -184,8 +184,8 @@
     { b: "Students built far fewer Lego models when each one was taken apart in front of them, even for the same pay, because seeing work destroyed drains meaning and motivation.", bj: "同じお金でも、作ったレゴを目の前でこわされると、学生はずっと少なくしか作らなかった。仕事がこわされると、意味もやる気も失われる。",
       s: ["Ariely and others 2008: pay fell 11 cents per model.", "Kept: about 11 models; taken apart (Sisyphus): about 7.", "Seeing work used and noticed protects motivation."], sj: ["アリエリーたち2008年：1体ごとに11セント減。", "残す：約11体、こわす（シーシュポス）：約7体。", "仕事が使われ、気づかれることが、やる気を守る。"],
       k: ["Sisyphus condition", "meaningful work"], kj: ["シーシュポスの条件", "意味のある仕事"],
-      pre: ["Same pay. In one group, each Lego model is taken apart while you build the next. Will people build fewer?", ["No, pay is what matters", "Yes, many fewer", "Only children would"], "Yes: about 7 against about 11 when models were kept.",1],
-      prej: ["お金は同じ。一方のグループでは、次を作るあいだに前のレゴがこわされる。作る数は減る？", ["減らない、大事なのはお金", "はい、ずっと減る", "子どもだけ"], "減る。こわされると約7体、残すと約11体。",1],
+      pre: ["Same pay. In one group, each Lego model is taken apart while you build the next. Will people build fewer?", ["No, pay is what matters", "Only children would", "Yes, many fewer"], "Yes: about 7 against about 11 when models were kept.",2],
+      prej: ["お金は同じ。一方のグループでは、次を作るあいだに前のレゴがこわされる。作る数は減る？", ["減らない、大事なのはお金", "子どもだけ", "はい、ずっと減る"], "減る。こわされると約7体、残すと約11体。",2],
       tr: "Tell one person today how something they made or did was useful to you.", trj: "今日だれか1人に、その人が作ったものやしたことが、自分にどう役立ったかを伝える。" });
 
   L(9, '📞', '5分の出会いと、募金の電話', 'Five minutes that changed a call center',
@@ -269,8 +269,8 @@
     { b: "Writing about deep thoughts and feelings for 15 minutes over four days led to fewer health center visits, partly because people built a story that made sense of events.", bj: "4日間、15分ずつ深い考えと気持ちを書くと、保健センターに行く回数が減った。起きたことに筋の通る物語を組み立てたことが理由の1つ。",
       s: ["Pennebaker and Beall 1986: 46 students, 15 minutes, 4 days.", "Upset at first; fewer health center visits later.", "Benefit grew with words like \"because\" and \"realize\": making meaning."], sj: ["ペネベーカーとビール1986年：46人・15分・4日。", "はじめはつらく、のちに保健センターが減った。", "「なぜなら」「気づいた」がふえるほど効果：意味を作る。"],
       k: ["expressive writing", "sense-making"], kj: ["表現的筆記", "意味づけ"],
-      pre: ["Right after writing about a painful experience, how do most people feel?", ["Better at once", "Worse at first", "No change"], "Worse at first; the benefits came weeks and months later.",1],
-      prej: ["つらい経験について書いた直後、多くの人はどう感じる？", ["すぐによくなる", "はじめは悪くなる", "変わらない"], "はじめは悪くなる。よい効果は、何週間・何か月かあとにあらわれた。",1],
+      pre: ["Right after writing about a painful experience, how do most people feel?", ["Worse at first", "Better at once", "No change"], "Worse at first; the benefits came weeks and months later.",0],
+      prej: ["つらい経験について書いた直後、多くの人はどう感じる？", ["はじめは悪くなる", "すぐによくなる", "変わらない"], "はじめは悪くなる。よい効果は、何週間・何か月かあとにあらわれた。",0],
       tr: "If you want, write privately for 15 minutes about something that still bothers you. You can throw it away after.", trj: "もしよければ、まだ気になっていることについて、ひとりで15分書く。書いたあとはすててもよい。" });
 
   L(13, '🤝', '人のためのボランティアは長生き？', 'Do volunteers for others live longer?',
@@ -311,8 +311,8 @@
     { b: "One minute looking up at towering trees made students more helpful, because awe shrinks the self and connects us to something larger.", bj: "高い木を1分見上げるだけで、学生はより人を助けた。畏敬の念は自分を小さくし、もっと大きなものとつなぐ。",
       s: ["Piff and Keltner 2015: one minute under 60-meter eucalyptus trees.", "Tree group picked up more dropped pens than the building group.", "Small self: less \"me\", more connection; awe is common in daily life."], sj: ["ピフとケルトナー2015年：60メートルのユーカリの下で1分。", "木を見たグループは、建物のグループより多くペンを拾った。", "小さな自分：「わたし」が静まり、つながる。畏敬は日常にもある。"],
       k: ["awe", "small self"], kj: ["畏敬の念", "小さな自分"],
-      pre: ["Which do you think makes people more helpful afterwards?", ["One minute looking at tall trees", "One minute looking at a tall building", "No difference"], "The trees: students who felt awe picked up more dropped pens.",0],
-      prej: ["あとで人をより助けるようになるのは、どちらだと思う？", ["高い木を1分見る", "高い建物を1分見る", "差はない"], "木。畏敬の念を感じた学生は、落ちたペンを多く拾った。",0],
+      pre: ["Which do you think makes people more helpful afterwards?", ["One minute looking at a tall building", "One minute looking at tall trees", "No difference"], "The trees: students who felt awe picked up more dropped pens.",1],
+      prej: ["あとで人をより助けるようになるのは、どちらだと思う？", ["高い建物を1分見る", "高い木を1分見る", "差はない"], "木。畏敬の念を感じた学生は、落ちたペンを多く拾った。",1],
       tr: "Take an awe walk this week: 15 minutes outside, looking for one vast or beautiful thing. Write what you noticed.", trj: "今週「畏敬の散歩」をする。15分外を歩き、大きなもの・美しいものを1つ探す。気づいたことを書く。" });
 
   const goals = [

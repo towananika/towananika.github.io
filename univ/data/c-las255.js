@@ -30,8 +30,8 @@
     { b: "Before pensions, old age depended on work, children or charity; industry weakened those supports, and Germany created the first national old-age insurance in 1889.", bj: "年金の前、老後は仕事・子ども・施しだのみだった。産業がその支えを弱め、1889年にドイツがはじめて国の老齢保険を作った。",
       s: ["Old ways: work, family, charity.", "Industry: smaller families, lost wages.", "Germany 1889: first national old-age insurance."], sj: ["昔：仕事・家族・施し。", "産業：小さな家族、失う給料。", "1889年ドイツ：はじめての国の老齢保険。"],
       k: ["pension", "old-age insurance"], kj: ["年金", "老齢保険"],
-      pre: ["A 75-year-old in 1850 could no longer work in the fields. Who was most likely to support him?", ["The national government", "His children and family", "A private insurance company"], "Usually his family. National pensions did not exist yet; the first came in Germany in 1889.",1],
-      prej: ["1850年、75歳の人が畑で働けなくなった。いちばん支えてくれそうなのは？", ["国", "子どもと家族", "民間の保険会社"], "たいてい家族。国の年金はまだなく、はじめてできたのは1889年のドイツ。",1],
+      pre: ["A 75-year-old in 1850 could no longer work in the fields. Who was most likely to support him?", ["A private insurance company", "The national government", "His children and family"], "Usually his family. National pensions did not exist yet; the first came in Germany in 1889.",2],
+      prej: ["1850年、75歳の人が畑で働けなくなった。いちばん支えてくれそうなのは？", ["民間の保険会社", "国", "子どもと家族"], "たいてい家族。国の年金はまだなく、はじめてできたのは1889年のドイツ。",2],
       tr: "Ask an older family member how their parents lived after they stopped working. Write one sentence.", trj: "家族の年上の人に、その人の親が働かなくなってからどう暮らしたか聞いてみる。1文で書く。" });
 
   // ---- 2. 長生きのリスク ----
@@ -192,8 +192,8 @@
     { b: "Present bias, inertia and complex choices make people under-save; automatic enrolment and Save More Tomorrow use those habits to raise saving dramatically.", bj: "現在バイアス・惰性・複雑な選択で、人は貯めなさすぎる。自動加入と「明日はもっと貯めよう」は、そのくせを使って貯蓄を大きく増やす。",
       s: ["Present bias, inertia, choice overload.", "Auto-enrolment: 37% → 86% (Madrian & Shea 2001).", "Save More Tomorrow: 3.5% → 13.6%; UK 2012 → ~88%."], sj: ["現在バイアス・惰性・選択が多すぎる。", "自動加入：37％→86％（マドリアンとシェイ2001）。", "明日はもっと：3.5％→13.6％、イギリス2012→約88％。"],
       k: ["present bias", "default", "automatic enrolment"], kj: ["現在バイアス", "初期設定（デフォルト）", "自動加入"],
-      pre: ["A company changes its pension plan from 'sign up if you want' to 'you're in unless you leave'. What happens to participation?", ["Almost no change", "It rises a lot", "It falls"], "It rises a lot: in one famous case from about 37 to 86 percent. The default is powerful.",1],
-      prej: ["会社が年金の制度を「入りたければ申しこむ」から「ぬけないかぎり入っている」に変えた。加入率はどうなる？", ["ほとんど変わらない", "大きく上がる", "下がる"], "大きく上がる。有名な例では約37％から86％へ。初期設定には強い力がある。",1],
+      pre: ["A company changes its pension plan from 'sign up if you want' to 'you're in unless you leave'. What happens to participation?", ["It falls", "Almost no change", "It rises a lot"], "It rises a lot: in one famous case from about 37 to 86 percent. The default is powerful.",2],
+      prej: ["会社が年金の制度を「入りたければ申しこむ」から「ぬけないかぎり入っている」に変えた。加入率はどうなる？", ["下がる", "ほとんど変わらない", "大きく上がる"], "大きく上がる。有名な例では約37％から86％へ。初期設定には強い力がある。",2],
       tr: "Set one automatic transfer to savings on your payday, even a small one. Decide now to raise it at your next pay rise.", trj: "給料日に、少しでも自動で貯金へ移す設定を1つ作る。次の昇給でその額を上げると、いま決める。" });
 
   // ---- 11. 改革の道具 ----
@@ -210,8 +210,8 @@
     { b: "Pension reform has four levers, contributions, benefits, pension age and the number of workers; linking the age to life expectancy and automatic balancing make change steadier and fairer.", bj: "年金改革のレバーは4つ：保険料・年金の額・始まる年・働く人の数。年を寿命に結ぶことと自動の釣り合いが、変化をおだやかで公平にする。",
       s: ["Levers: pay more, get less, start later, more workers.", "Age linked to life expectancy (Denmark: 70 by 2040).", "Sweden: notional accounts + automatic brake; start early, go slow."], sj: ["レバー：多く払う・少なくもらう・遅く始める・働く人を増やす。", "年を寿命に結ぶ（デンマーク：2040年までに70）。", "スウェーデン：みなしの口座＋自動ブレーキ。早く始めゆっくり。"],
       k: ["pension age", "automatic balancing", "notional account"], kj: ["年金の始まる年", "自動の釣り合い", "みなしの口座"],
-      pre: ["Which reform is most likely to keep public trust?", ["A cut announced suddenly for people retiring next year", "A gradual change announced 20 years ahead", "No change until the money runs out"], "The gradual change announced early. People can plan, and nobody near retirement is surprised.",1],
-      prej: ["人々の信頼をいちばん保ちやすい改革は？", ["来年引退する人に急に知らせる削減", "20年前に知らせるゆっくりした変化", "お金がつきるまで何も変えない"], "早く知らせるゆっくりした変化。人は計画でき、引退まぢかの人もおどろかない。",1],
+      pre: ["Which reform is most likely to keep public trust?", ["A cut announced suddenly for people retiring next year", "No change until the money runs out", "A gradual change announced 20 years ahead"], "The gradual change announced early. People can plan, and nobody near retirement is surprised.",2],
+      prej: ["人々の信頼をいちばん保ちやすい改革は？", ["来年引退する人に急に知らせる削減", "お金がつきるまで何も変えない", "20年前に知らせるゆっくりした変化"], "早く知らせるゆっくりした変化。人は計画でき、引退まぢかの人もおどろかない。",2],
       tr: "Choose one lever you would pull if your country's pension ran short. Write who pays the cost and how you would make it fair.", trj: "自分の国の年金が足りなくなったら、どのレバーを引くか1つ選ぶ。だれが負担し、どう公平にするかを書く。" });
 
   // ---- 12. 老後の貧困 ----

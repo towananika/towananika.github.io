@@ -29,8 +29,8 @@
     { b: 'Medieval arithmetic was not bookkeeping but the study of numbers themselves; today it is number theory, a tool for finding structure that holds for every number.', bj: '中世の算術は帳簿づけではなく、数そのものの学問だった。今の数論は、どの数にも成り立つしくみを見つける道具。',
       s: ['Logistike = calculating; arithmetike = the nature of numbers.', 'Nicomachus (~100 CE) → Boethius → 1,000 years of teaching.', 'Number theory: easy to ask, hard to prove.'], sj: ['ロギスティケー＝計算、アリトメティケー＝数の性質。', 'ニコマコス（100年ごろ）→ボエティウス→1000年の教え。', '数論：問うのはかんたん、証明は難しい。'],
       k: ['arithmetic', 'number theory'], kj: ['算術', '数論'],
-      pre: ['Without calculating: is 123,456,789 + 987,654,321 odd or even?', ['Odd', 'Even', 'You must calculate to know'], 'Even. Both numbers end in an odd digit, and odd + odd is always even. You can see a property of a number without computing it.', 1],
-      prej: ['計算せずに：123,456,789＋987,654,321 は奇数か偶数か？', ['奇数', '偶数', '計算しないとわからない'], '偶数。どちらも一の位が奇数で、奇数＋奇数はいつも偶数。計算しなくても、数の性質は見える。', 1],
+      pre: ['Without calculating: is 123,456,789 + 987,654,321 odd or even?', ['Even', 'Odd', 'You must calculate to know'], 'Even. Both numbers end in an odd digit, and odd + odd is always even. You can see a property of a number without computing it.', 0],
+      prej: ['計算せずに：123,456,789＋987,654,321 は奇数か偶数か？', ['偶数', '奇数', '計算しないとわからない'], '偶数。どちらも一の位が奇数で、奇数＋奇数はいつも偶数。計算しなくても、数の性質は見える。', 0],
       tr: 'Explain to someone why odd + odd is always even, using a drawing of pairs of dots instead of examples.', trj: '奇数＋奇数がいつも偶数になる理由を、例ではなく点のペアの絵を使って、だれかに説明する。' });
 
   // ---- 2. ゼロ ----

@@ -46,8 +46,8 @@
     { b: 'North-up is only a convention; maps have been drawn with east or south on top, and every map reflects the point of view of its maker.', bj: '北が上はただの習慣。東や南を上にした地図もあり、どの地図も作り手の視点を映している。',
       s: ['T-O maps: east on top → "orient yourself".', 'Al-Idrisi 1154: south on top.', 'McArthur 1979: a south-up map; maps have a point of view.'], sj: ['T-O図：東が上→「orient」。', 'イドリーシー1154年：南が上。', 'マッカーサー1979年：南が上の地図。地図には視点がある。'],
       k: ['T-O maps', 'orient', 'point of view'], kj: ['T-O図', 'オリエント', '視点'],
-      pre: ['Why do we usually put north at the top of maps?', ['Because north is really up', 'Habit and history', 'Because the Earth spins north'], 'Habit and history. Medieval European maps often had east on top; al-Idrisi’s had south.', 1],
-      prej: ['地図の上をふつう北にするのはなぜ？', ['北が本当に上だから', '習慣と歴史', '地球が北に回るから'], '習慣と歴史。中世ヨーロッパの地図はよく東が上で、イドリーシーの地図は南が上だった。', 1],
+      pre: ['Why do we usually put north at the top of maps?', ['Habit and history', 'Because the Earth spins north', 'Because north is really up'], 'Habit and history. Medieval European maps often had east on top; al-Idrisi’s had south.', 0],
+      prej: ['地図の上をふつう北にするのはなぜ？', ['習慣と歴史', '地球が北に回るから', '北が本当に上だから'], '習慣と歴史。中世ヨーロッパの地図はよく東が上で、イドリーシーの地図は南が上だった。', 0],
       tr: 'Turn a map of your country upside down. What looks different? Which places now feel central?', trj: '自分の国の地図を上下さかさまにしてみる。何がちがって見える？ どこが中心に感じられる？' });
 
   L(3, '📮', '住所は町の設計図', 'Addresses are a city’s design',
@@ -63,8 +63,8 @@
     { b: 'Addresses are systems for turning places into words, and Japan’s block numbers, Kyoto’s crossings and Korea’s 2014 road names show how a society designs its space.', bj: '住所は場所をことばに変える仕組み。日本の区画の番号、京都の交差点、韓国の2014年の道路名は、社会が空間をどう設計するかを示す。',
       s: ['Japan: district, block, building; few street names.', 'Korea 2014: road-name addresses; odd and even sides.', 'GIS: coordinates plus layers of data.'], sj: ['日本：地区・区画・建物、通りの名前は少ない。', '韓国2014年：道路名住所、奇数と偶数の側。', 'GIS：座標＋データの層。'],
       k: ['road-name addresses', 'block', 'geographic information systems'], kj: ['道路名住所', '区画', '地理情報システム'],
-      pre: ['In a city where streets have no names, how would you give directions?', ['By blocks and landmarks', 'By compass degrees', 'You cannot'], 'By blocks and landmarks. That is how most Japanese addresses work, while Kyoto uses street crossings.', 0],
-      prej: ['通りに名前がない町で、道をどう教える？', ['区画と目じるしで', '方位の角度で', '教えられない'], '区画と目じるしで。日本のほとんどの住所はそうで、京都は通りの交差点を使う。', 0],
+      pre: ['In a city where streets have no names, how would you give directions?', ['You cannot', 'By compass degrees', 'By blocks and landmarks'], 'By blocks and landmarks. That is how most Japanese addresses work, while Kyoto uses street crossings.', 2],
+      prej: ['通りに名前がない町で、道をどう教える？', ['教えられない', '方位の角度で', '区画と目じるしで'], '区画と目じるしで。日本のほとんどの住所はそうで、京都は通りの交差点を使う。', 2],
       tr: 'Write your address (or a famous place’s) in two systems, for example lot number and road name. Which is easier for a visitor?', trj: '自分の住所（か有名な場所）を2つの仕組みで書いてみる（地番と道路名など）。旅行者に分かりやすいのはどちら？' });
 
   // ---- 2. 気候と地形 ----
@@ -81,8 +81,8 @@
     { b: 'Latitude shapes climate: strong sunlight at the equator lifts moist air into rain, and that air sinks dry near 30 degrees, creating the great deserts.', bj: '緯度が気候を形づくる。赤道の強い日光がしめった空気を持ち上げて雨にし、その空気が約30度でかわいてしずみ、大きな砂漠を作る。',
       s: ['Direct sunlight at the equator, slanting light near the poles.', 'Hadley cell: rise and rain at the equator, sink and dry near 30°.', 'Köppen (1900): climate types by temperature and rain.'], sj: ['赤道はまっすぐ、極はななめの光。', 'ハドレー循環：赤道でのぼって雨、約30度でしずんで乾燥。', 'ケッペン（1900年）：気温と雨による気候の型。'],
       k: ['latitude', 'Hadley cell', 'climate'], kj: ['緯度', 'ハドレー循環', '気候'],
-      pre: ['The Sahara, the Arabian Desert and central Australia share something. What?', ['They are all near the sea', 'They are all near 20–30 degrees latitude', 'They are all high mountains'], 'They lie near 20–30 degrees north or south, where dry air from the equator sinks.', 1],
-      prej: ['サハラ・アラビア砂漠・オーストラリアの中央に共通するものは？', ['どれも海に近い', 'どれも緯度20〜30度の近く', 'どれも高い山'], '北か南の20〜30度の近くにある。赤道からのかわいた空気がしずむところ。', 1],
+      pre: ['The Sahara, the Arabian Desert and central Australia share something. What?', ['They are all near the sea', 'They are all high mountains', 'They are all near 20–30 degrees latitude'], 'They lie near 20–30 degrees north or south, where dry air from the equator sinks.', 2],
+      prej: ['サハラ・アラビア砂漠・オーストラリアの中央に共通するものは？', ['どれも海に近い', 'どれも高い山', 'どれも緯度20〜30度の近く'], '北か南の20〜30度の近くにある。赤道からのかわいた空気がしずむところ。', 2],
       tr: 'Find your city’s latitude. Which famous places in the world share it? Is their climate similar?', trj: '自分の町の緯度を調べる。同じ緯度にある世界の有名な場所は？ 気候は似ている？' });
 
   L(5, '🌧️', '梅雨と季節風', 'The rainy season and the monsoon',
@@ -98,8 +98,8 @@
     { b: 'Because land and sea heat differently, East Asia’s winds reverse with the seasons, bringing a summer rainy season and dry, cold winter winds.', bj: '陸と海のあたたまり方がちがうので、東アジアの風は季節で入れかわり、夏には雨の季節、冬にはかわいた冷たい風をもたらす。',
       s: ['Summer: land heats, moist sea air flows in → rain.', 'Meiyu, tsuyu, jangma: the same rain band moving north.', 'Winter: dry cold wind from Siberia; samhan saon.'], sj: ['夏：陸があたたまり、しめった海の空気が流れこむ→雨。', 'メイユ・つゆ・長マ：北へ動く同じ雨の帯。', '冬：シベリアからのかわいた冷たい風、三寒四温。'],
       k: ['monsoon', 'jangma', 'pressure'], kj: ['季節風', '長マ', '気圧'],
-      pre: ['In Seoul, when does most of the year’s rain fall?', ['Spread evenly', 'In summer', 'In winter'], 'In summer. The monsoon rain band (jangma) and summer storms bring most of the year’s rain.', 1],
-      prej: ['ソウルで、1年の雨の大部分がふるのはいつ？', ['1年中同じくらい', '夏', '冬'], '夏。季節風の雨の帯（長マ）と夏のあらしが、1年の雨の大部分をもたらす。', 1],
+      pre: ['In Seoul, when does most of the year’s rain fall?', ['In winter', 'In summer', 'Spread evenly'], 'In summer. The monsoon rain band (jangma) and summer storms bring most of the year’s rain.', 1],
+      prej: ['ソウルで、1年の雨の大部分がふるのはいつ？', ['冬', '夏', '1年中同じくらい'], '夏。季節風の雨の帯（長マ）と夏のあらしが、1年の雨の大部分をもたらす。', 1],
       tr: 'Look up your city’s rainfall by month. Which months are wettest and driest? How do people adjust their lives?', trj: '自分の町の月ごとの雨の量を調べる。いちばん多い月と少ない月は？ 人々は暮らしをどう合わせている？' });
 
   L(6, '⛰️', '山が雨と火事を決める', 'Mountains decide rain and fire',
@@ -132,8 +132,8 @@
     { b: 'Rivers fed the first civilizations and often became borders, and because they flow one way, upstream countries can shape the lives of those downstream.', bj: '川は最初の文明を養い、よく国境になった。そして一方向に流れるので、上流の国は下流の暮らしを左右できる。',
       s: ['Nile floods, nilometers, and the Aswan High Dam (1970).', 'Borders on rivers: Amnok (Yalu) and Tumen.', 'Mekong: upstream dams, downstream concerns.'], sj: ['ナイルの洪水、ナイロメーター、アスワン・ハイ・ダム（1970年）。', '川の国境：鴨緑江と豆満江。', 'メコン：上流のダムと下流の心配。'],
       k: ['upstream', 'Nile', 'Mekong'], kj: ['上流', 'ナイル', 'メコン'],
-      pre: ['A country builds a big dam near the top of an international river. Who is most affected?', ['Only that country', 'Countries downstream', 'Countries upstream'], 'Countries downstream, whose water, fish and soil depend on what flows down.', 1],
-      prej: ['ある国が、国際河川の上流に大きなダムを作る。いちばん影響を受けるのは？', ['その国だけ', '下流の国', '上流の国'], '下流の国。水・魚・土が、流れてくるものにたよっているから。', 1],
+      pre: ['A country builds a big dam near the top of an international river. Who is most affected?', ['Countries upstream', 'Countries downstream', 'Only that country'], 'Countries downstream, whose water, fish and soil depend on what flows down.', 1],
+      prej: ['ある国が、国際河川の上流に大きなダムを作る。いちばん影響を受けるのは？', ['上流の国', '下流の国', 'その国だけ'], '下流の国。水・魚・土が、流れてくるものにたよっているから。', 1],
       tr: 'Find the river that flows through or near your city. Where does it start, and where does it end?', trj: '自分の町を流れる（か近くの）川を見つける。どこで始まり、どこで終わる？' });
 
   // ---- 3. 町・人口・国境 ----
@@ -150,8 +150,8 @@
     { b: 'A city’s location is explained by its site, the physical ground, and its situation, its connections to other places, and situation can change a city’s fate.', bj: '町の位置は、物理的な土地（サイト）と、ほかの場所とのつながり（シチュエーション）で説明でき、つながりは町の運命を変えうる。',
       s: ['Site = ground; situation = connections.', 'Fall line cities; Seoul (1394): mountains, Han River, center.', 'Shenzhen after 1980: situation changed everything.'], sj: ['サイト＝土地、シチュエーション＝つながり。', '滝線の町、ソウル（1394年）：山・漢江・中心。', '1980年からの深圳：つながりがすべてを変えた。'],
       k: ['site', 'situation', 'fall line'], kj: ['サイト', 'シチュエーション', '滝線'],
-      pre: ['Why did the Joseon dynasty choose Seoul as its capital in 1394?', ['It was on the coast', 'Mountains for defense, a river, and a central position', 'It had the most people'], 'Mountains for defense, the Han River and a central position on the peninsula.', 1],
-      prej: ['1394年に朝鮮王朝がソウルを首都に選んだのはなぜ？', ['海岸にあったから', '守りの山・川・中心の位置があったから', 'いちばん人が多かったから'], '守りのための山、漢江、半島の中心という位置があったから。', 1],
+      pre: ['Why did the Joseon dynasty choose Seoul as its capital in 1394?', ['It had the most people', 'Mountains for defense, a river, and a central position', 'It was on the coast'], 'Mountains for defense, the Han River and a central position on the peninsula.', 1],
+      prej: ['1394年に朝鮮王朝がソウルを首都に選んだのはなぜ？', ['いちばん人が多かったから', '守りの山・川・中心の位置があったから', '海岸にあったから'], '守りのための山、漢江、半島の中心という位置があったから。', 1],
       tr: 'Choose your town or city. List one fact about its site and one about its situation that explain why it grew there.', trj: '自分の町を選び、そこで育った理由を説明する、サイトの事実とシチュエーションの事実をひとつずつ書いてみる。' });
 
   L(9, '👥', '人はどこに住んでいるか', 'Where people live',
@@ -184,8 +184,8 @@
     { b: 'Central place theory explains why everyday shops are everywhere and rare services only in big cities, using threshold and range, and delivery is now changing range.', bj: '中心地理論は、閾値と到達範囲で、毎日の店がどこにでもあり、めずらしいサービスが大都市にしかない理由を説明する。いま配達が到達範囲を変えている。',
       s: ['Threshold: minimum customers; range: distance people travel.', 'Convenience stores (Korea 50,000+) vs department stores.', 'A hierarchy of places; online delivery changes range.'], sj: ['閾値：最低の客数、到達範囲：人が行くきょり。', 'コンビニ（韓国に5万以上）とデパート。', '場所の階層。ネットの配達が到達範囲を変える。'],
       k: ['central place theory', 'threshold', 'range'], kj: ['中心地理論', '閾値', '到達範囲'],
-      pre: ['A town of 3,000 people has no department store. Why?', ['Department stores dislike small towns', 'Too few customers to reach the threshold', 'Land is too cheap'], 'Too few customers. A department store needs a very large threshold.', 1],
-      prej: ['人口3,000人の町にデパートがない。なぜ？', ['デパートは小さな町がきらい', '閾値に届くほど客がいない', '土地が安すぎる'], '客が少なすぎる。デパートには、とても大きな閾値が必要。', 1],
+      pre: ['A town of 3,000 people has no department store. Why?', ['Too few customers to reach the threshold', 'Department stores dislike small towns', 'Land is too cheap'], 'Too few customers. A department store needs a very large threshold.', 0],
+      prej: ['人口3,000人の町にデパートがない。なぜ？', ['閾値に届くほど客がいない', 'デパートは小さな町がきらい', '土地が安すぎる'], '客が少なすぎる。デパートには、とても大きな閾値が必要。', 0],
       tr: 'Count how many convenience stores, clinics and large hospitals are within 10 minutes of your home. Does the pattern fit the theory?', trj: '家から10分以内にあるコンビニ・診療所・大病院の数を数える。パターンは理論に合う？' });
 
   L(11, '📏', '国境はどう引かれたか', 'How borders were drawn',
@@ -253,8 +253,8 @@
     { b: 'Tobler’s first law says near things are more alike than distant things, which makes maps powerful for finding patterns and warns us to watch the scale and the sample.', bj: 'トブラーの第一法則は、近いものは遠いものより似ていると言う。だから地図はパターンを見つける強い道具になり、尺度と標本に気をつけるよう教える。',
       s: ['Tobler 1970: near things are more related.', 'Spatial autocorrelation: prices, weather, infections, dialects.', 'Ask: where, why there, and so what?'], sj: ['トブラー1970年：近いものほど強く関係する。', '空間的自己相関：値段・天気・感染・方言。', '問う：どこ？ なぜそこ？ それで何が？'],
       k: ['first law of geography', 'spatial autocorrelation', 'scale'], kj: ['地理学の第一法則', '空間的自己相関', '尺度'],
-      pre: ['Two apartments are next to each other; a third is across the city. Whose prices are likely closest?', ['The two neighbors', 'One neighbor and the far one', 'No pattern'], 'The two neighbors. Near things tend to be more alike: Tobler’s first law of geography.', 0],
-      prej: ['2つのマンションがとなり合い、3つ目は町の反対側にある。値段がいちばん近そうなのは？', ['となりどうしの2つ', 'となりの1つと遠い1つ', 'パターンはない'], 'となりどうしの2つ。近いものは似やすい。トブラーの地理学の第一法則。', 0],
+      pre: ['Two apartments are next to each other; a third is across the city. Whose prices are likely closest?', ['One neighbor and the far one', 'The two neighbors', 'No pattern'], 'The two neighbors. Near things tend to be more alike: Tobler’s first law of geography.', 1],
+      prej: ['2つのマンションがとなり合い、3つ目は町の反対側にある。値段がいちばん近そうなのは？', ['となりの1つと遠い1つ', 'となりどうしの2つ', 'パターンはない'], 'となりどうしの2つ。近いものは似やすい。トブラーの地理学の第一法則。', 1],
       tr: 'Pick one issue you care about (rent, air quality, cafés). Ask the three geographic questions: where, why there, and so what?', trj: '気になる問題をひとつ選ぶ（家賃・空気・カフェ）。3つの地理の問いを立ててみる：どこ？ なぜそこ？ それで何が？' });
 
   const goals = [

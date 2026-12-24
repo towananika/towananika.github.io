@@ -45,8 +45,8 @@
     { b: 'About 99% of your body is six elements, led by oxygen, but tiny amounts of others, like iron and iodine, decide health.', bj: '体の約99%は酸素を先頭とする6つの元素。でも鉄やヨウ素のようなほんの少しの元素が、健康を左右する。',
       s: ['By weight: O 65%, C 18%, H 10%, N 3%, Ca and P.', 'By number of atoms, hydrogen is first.', 'Iodized salt (1922, 1924) prevented goiter and brain damage.'], sj: ['重さで：酸素65%・炭素18%・水素10%・窒素3%・カルシウムとリン。', '原子の数なら水素がいちばん。', 'ヨウ素入りの塩（1922年・1924年）が甲状腺腫と脳の障害を防いだ。'],
       k: ['oxygen', 'carbon', 'iodine'], kj: ['酸素', '炭素', 'ヨウ素'],
-      pre: ['Which element makes up the most of your body by weight?', ['Carbon', 'Oxygen', 'Calcium'], 'Oxygen, about 65%, because your body is mostly water.', 1],
-      prej: ['体の重さでいちばん多い元素は？', ['炭素', '酸素', 'カルシウム'], '酸素で約65%。体の大部分は水だから。', 1],
+      pre: ['Which element makes up the most of your body by weight?', ['Calcium', 'Carbon', 'Oxygen'], 'Oxygen, about 65%, because your body is mostly water.', 2],
+      prej: ['体の重さでいちばん多い元素は？', ['カルシウム', '炭素', '酸素'], '酸素で約65%。体の大部分は水だから。', 2],
       tr: 'Check whether the salt in your kitchen is iodized. If not, which foods might give you iodine (hint: seaweed)?', trj: '台所の塩にヨウ素が入っているか確かめる。入っていなければ、どの食べ物からとれそう？（ヒント：海そう）' });
 
   L('las120u3', '🧊', '氷の男と炭素の時計', 'The Iceman and the carbon clock',
@@ -97,8 +97,8 @@
     { b: 'Diamond, graphite and graphene are all pure carbon; only the arrangement of the atoms differs, and that structure decides how the material behaves.', bj: 'ダイヤモンド・黒鉛・グラフェンはどれも純粋な炭素。ちがうのは原子の並び方だけで、その構造が物質のふるまいを決める。',
       s: ['Diamond: 3D network, hardest natural material.', 'Graphite: sliding sheets; "pencil lead" from Borrowdale.', 'Graphene (2004): one-atom sheet, Nobel 2010.'], sj: ['ダイヤモンド：立体のあみの目、いちばんかたい。', '黒鉛：すべるシート、ボローデールの「鉛」。', 'グラフェン（2004年）：原子1個の厚さ、2010年ノーベル賞。'],
       k: ['structure', 'graphite', 'graphene'], kj: ['構造', '黒鉛', 'グラフェン'],
-      pre: ['What is the "lead" in a pencil actually made of?', ['Lead metal', 'Carbon', 'Clay only'], 'Carbon, as graphite (usually mixed with clay). There is no lead in a pencil.', 1],
-      prej: ['鉛筆の「芯」は、本当は何でできている？', ['金属の鉛', '炭素', 'ねん土だけ'], '炭素（黒鉛。ふつうはねん土をまぜる）。鉛筆に鉛は入っていない。', 1],
+      pre: ['What is the "lead" in a pencil actually made of?', ['Lead metal', 'Clay only', 'Carbon'], 'Carbon, as graphite (usually mixed with clay). There is no lead in a pencil.', 2],
+      prej: ['鉛筆の「芯」は、本当は何でできている？', ['金属の鉛', 'ねん土だけ', '炭素'], '炭素（黒鉛。ふつうはねん土をまぜる）。鉛筆に鉛は入っていない。', 2],
       tr: 'Find two things at home made of the same material but with different structures (for example cotton thread and cotton cloth).', trj: '家の中で、材料は同じなのに構造がちがう2つのものを見つける（たとえば木綿の糸と木綿の布）。' });
 
   L('las120u6', '🧼', '油と水と、せっけん', 'Oil, water and soap',
@@ -131,8 +131,8 @@
     { b: 'Many molecules come in mirror-image forms that the body treats differently, a fact that the thalidomide disaster made impossible to ignore.', bj: '多くの分子には鏡うつしの形があり、体はそれをちがうものとして扱う。サリドマイドの悲劇は、その事実を無視できないものにした。',
       s: ['Chirality: left- and right-handed forms of one molecule.', 'Carvone: spearmint vs caraway.', 'Thalidomide (from 1957): stricter drug testing worldwide.'], sj: ['キラリティー：1つの分子の左手と右手の形。', 'カルボン：スペアミントとキャラウェイ。', 'サリドマイド（1957年〜）：世界で薬の試験がきびしく。'],
       k: ['chirality', 'mirror', 'thalidomide'], kj: ['キラリティー', '鏡うつし', 'サリドマイド'],
-      pre: ['Two molecules are exact mirror images, with the same atoms in the same order. Will they smell the same?', ['Always', 'Not necessarily', 'They have no smell'], 'Not necessarily. One form of carvone smells like mint, the other like caraway.', 1],
-      prej: ['同じ原子が同じ順につながった、鏡うつしの2つの分子。においは同じ？', ['いつも同じ', '同じとはかぎらない', 'においはない'], '同じとはかぎらない。カルボンの片方はミント、もう片方はキャラウェイのにおい。', 1],
+      pre: ['Two molecules are exact mirror images, with the same atoms in the same order. Will they smell the same?', ['Always', 'They have no smell', 'Not necessarily'], 'Not necessarily. One form of carvone smells like mint, the other like caraway.', 2],
+      prej: ['同じ原子が同じ順につながった、鏡うつしの2つの分子。においは同じ？', ['いつも同じ', 'においはない', '同じとはかぎらない'], '同じとはかぎらない。カルボンの片方はミント、もう片方はキャラウェイのにおい。', 2],
       tr: 'Look at a medicine box at home. What warnings does it give about pregnancy or children? These come from rules like the ones after thalidomide.', trj: '家の薬の箱を見る。妊娠中や子どもについての注意は何と書いてある？ それはサリドマイドのあとのような決まりから来ている。' });
 
   // ---- 3. 反応とエネルギー ----
@@ -149,8 +149,8 @@
     { b: 'Browning in cooking comes mainly from the Maillard reaction between amino acids and sugars, which needs temperatures well above boiling water.', bj: '料理の焼き色は、おもにアミノ酸と糖のメイラード反応から来る。それには、ふっとうした水よりずっと高い温度がいる。',
       s: ['Maillard (1912): amino acids + sugars → color and aroma.', 'Speeds up at about 140–165°C; water stops at 100°C.', 'Caramelization is sugar alone; cook fries golden, not dark.'], sj: ['メイラード（1912年）：アミノ酸＋糖→色と香り。', '約140〜165℃で速まる。水は100℃まで。', 'カラメル化は砂糖だけ。ポテトはきつね色に。'],
       k: ['chemical reaction', 'Maillard reaction', 'caramelization'], kj: ['化学反応', 'メイラード反応', 'カラメル化'],
-      pre: ['You boil one piece of meat and fry another in a hot pan. Which turns brown?', ['The boiled one', 'The fried one', 'Both equally'], 'The fried one. Browning needs temperatures above about 140°C, and boiling water stays at 100°C.', 1],
-      prej: ['肉の1切れをゆで、もう1切れを熱いフライパンで焼く。茶色になるのは？', ['ゆでたほう', '焼いたほう', '同じくらい'], '焼いたほう。焼き色には約140℃以上が必要で、ふっとうした水は100℃のまま。', 1],
+      pre: ['You boil one piece of meat and fry another in a hot pan. Which turns brown?', ['The fried one', 'The boiled one', 'Both equally'], 'The fried one. Browning needs temperatures above about 140°C, and boiling water stays at 100°C.', 0],
+      prej: ['肉の1切れをゆで、もう1切れを熱いフライパンで焼く。茶色になるのは？', ['焼いたほう', 'ゆでたほう', '同じくらい'], '焼いたほう。焼き色には約140℃以上が必要で、ふっとうした水は100℃のまま。', 0],
       tr: 'Next time you cook or eat out, find one food that shows browning and one that does not. Can you explain the difference?', trj: '次に料理する時か外で食べる時、焼き色のついた食べ物とついていない食べ物をひとつずつ見つける。ちがいを説明できる？' });
 
   L('las120u9', '🔥', '火と重さ：ラヴォアジエ', 'Fire and weight: Lavoisier',
@@ -200,8 +200,8 @@
     { b: 'A battery splits a redox reaction so electrons must flow through a wire, from Volta’s zinc-copper pile in 1800 to the lithium-ion battery in your phone.', bj: '電池は酸化還元反応を分け、電子が導線を流れるようにする。1800年のボルタの亜鉛と銅の電池から、スマホのリチウムイオン電池まで。',
       s: ['Oxidized = loses electrons; reduced = gains them.', 'Volta 1800: zinc and copper discs, first steady current.', 'Lithium-ion: Sony 1991; Nobel 2019.'], sj: ['酸化＝電子を失う、還元＝電子を得る。', 'ボルタ1800年：亜鉛と銅の円板、はじめての電流。', 'リチウムイオン：ソニー1991年、ノーベル賞2019年。'],
       k: ['redox', 'oxidized', 'lithium-ion'], kj: ['酸化還元', '酸化', 'リチウムイオン'],
-      pre: ['When your phone battery runs down, what has mostly happened inside?', ['The electricity leaked out', 'Lithium ions moved back to one side', 'The battery got lighter'], 'Lithium ions moved back to one side as electrons flowed through the phone. Charging pushes them back.', 1],
-      prej: ['スマホの電池がへった時、中ではおもに何が起きた？', ['電気がもれ出た', 'リチウムイオンが片側にもどった', '電池が軽くなった'], '電子がスマホを流れるあいだに、リチウムイオンが片側にもどった。充電はそれをおし返す。', 1],
+      pre: ['When your phone battery runs down, what has mostly happened inside?', ['Lithium ions moved back to one side', 'The electricity leaked out', 'The battery got lighter'], 'Lithium ions moved back to one side as electrons flowed through the phone. Charging pushes them back.', 0],
+      prej: ['スマホの電池がへった時、中ではおもに何が起きた？', ['リチウムイオンが片側にもどった', '電気がもれ出た', '電池が軽くなった'], '電子がスマホを流れるあいだに、リチウムイオンが片側にもどった。充電はそれをおし返す。', 0],
       tr: 'Find three devices at home with lithium-ion batteries. Why are they all small, light and rechargeable?', trj: '家でリチウムイオン電池を使う機器を3つ見つける。どれも小さく、軽く、充電できるのはなぜ？' });
 
   // ---- 4. 化学と社会 ----
@@ -252,8 +252,8 @@
     { b: 'Toxicity depends on dose, so water can kill and natural toxins can be the deadliest; chemical literacy means asking which substance, how much and how often.', bj: '毒かどうかは量で決まる。水も命をうばい、天然の毒がいちばん強いこともある。化学のリテラシーとは、どの物質を、どれだけ、どれくらいの回数かを問うこと。',
       s: ['Paracelsus: the dose makes the poison.', 'Water and caffeine can kill at high doses; LD50 compares toxicity.', '"Chemical-free" is meaningless; ask which, how much, how often.'], sj: ['パラケルスス：量が毒を決める。', '水もカフェインも大量なら命にかかわる。LD50で毒の強さをくらべる。', '「化学物質ゼロ」は意味がない。何を・どれだけ・どれくらいの回数か。'],
       k: ['dose', 'LD50', 'chemical literacy'], kj: ['量', 'LD50', '化学のリテラシー'],
-      pre: ['Which of these can kill a person at a high enough dose?', ['Only artificial chemicals', 'Only natural poisons', 'Anything, even water'], 'Anything, even water. The dose makes the poison.', 2],
-      prej: ['十分に多い量なら人の命をうばうのはどれ？', ['人工の化学物質だけ', '天然の毒だけ', '何でも。水でさえ'], '何でも。水でさえ。量が毒を決める。', 2],
+      pre: ['Which of these can kill a person at a high enough dose?', ['Anything, even water', 'Only natural poisons', 'Only artificial chemicals'], 'Anything, even water. The dose makes the poison.', 0],
+      prej: ['十分に多い量なら人の命をうばうのはどれ？', ['何でも。水でさえ', '天然の毒だけ', '人工の化学物質だけ'], '何でも。水でさえ。量が毒を決める。', 0],
       tr: 'Find one product that claims to be "natural" or "chemical-free". Rewrite the claim as an honest question about dose.', trj: '「天然」や「化学物質ゼロ」をうたう製品をひとつ見つけ、その宣伝を、量についての正直な問いに書き直してみる。' });
 
   const goals = [
