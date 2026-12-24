@@ -425,7 +425,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <nav class="sub" aria-label="タスクの項目" data-ko-label="태스크 항목"><a href="#" id="subCheck" data-ko="대시보드">ダッシュボード</a><a href="#confirm" id="subConf"><span data-ko="확인">確認</span><b class="cnt" id="confCnt" hidden></b></a><a href="#likes" id="subLikeGroup" data-ko="좋아요">いいね</a><a href="#follow" id="subFolGroup" data-ko="팔로우">フォロー</a><a href="#reply" id="subWorkGroup" data-ko="작업">作業</a></nav>
   <nav class="sub2" id="subLikeNav" aria-label="いいねの項目" data-ko-label="좋아요 항목" hidden><a href="#likes" id="subLikes"><span class="tl" data-ko="오늘의 좋아요 돌기">今日のいいね回り</span><span class="ts" data-ko="오늘">今日</span></a><a href="#analysis" id="subAna"><span class="tl" data-ko="맞팔률 분석">返し率の分析</span><span class="ts" data-ko="분석">分析</span></a><a href="#like-log" id="subLikeLog"><span class="tl" data-ko="좋아요한 상대 기록">いいねした相手の記録</span><span class="ts" data-ko="기록">記録</span></a></nav>
   <nav class="sub2" id="subFolNav" aria-label="フォロー管理の項目" data-ko-label="팔로우 관리 항목" hidden><a href="#follow" id="subFol" data-ko="요약">まとめ</a><a href="#follow-list" id="subFolList" data-ko="목록">一覧</a><a href="#follow-check" id="subFolChk" data-ko="언팔">解除</a><a href="#follow-analysis" id="subFolAna" data-ko="분석">分析</a><a href="#follow-log" id="subFolLog" data-ko="신규">新規</a></nav>
-  <nav class="sub2" id="subWorkNav" aria-label="作業の項目" data-ko-label="작업 항목" hidden><a href="#reply" id="subReply" data-ko="답글">リプライ</a><a href="#tg" id="subTg" data-ko="게시 링크">投稿リンク</a></nav>
+  <nav class="sub2" id="subWorkNav" aria-label="作業の項目" data-ko-label="작업 항목" hidden><a href="#reply" id="subReply" data-ko="답글">リプライ</a><a href="#tg" id="subTg" data-ko="게시 링크">投稿リンク</a><a href="#hiworks" id="subHw" data-ko="하이웍스">ハイワークス</a></nav>
   <!-- 編集用パスワード（確認・いいね作業で、押して保存できなかったときだけ出る） -->
   <div class="likes"><div class="card lkcode" id="lkCode" hidden><label for="lkCodeIn" data-ko="편집용 비밀번호(대시보드와 같은 것)">編集用パスワード（ダッシュボードと同じもの）</label> <input id="lkCodeIn" type="password" autocomplete="current-password"> <button type="button" id="lkCodeGo" data-ko="저장">保存</button> <span id="lkCodeMsg"></span></div></div>
   <iframe class="pane" id="pane" scrolling="no" title="タスク" data-ko-title="태스크"></iframe>
@@ -470,6 +470,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <div class="card how"><h3>貼る・送る</h3><ol><li>貼る前に、<b>全部のリンクを開いて</b>投稿が出ることを確かめます。</li><li>Telegram の共有グループの、そのプロジェクトのトピックの入力欄に貼ります。</li><li>リンクのプレビューが出たら、右の <b>×</b> で消します（トピックを開き直すとプレビューが戻ることがある。そのときはもう一度 ×）。</li><li><b>送信は人</b>が押します（AI は送信の直前で止める）。</li><li>送信したら、ダッシュボードのその X の行の「Telegram」ボタンを押して緑にします。</li></ol></div>
     <p class="src"><a href="guide/#links">タスクの説明書（作業の手順）→</a></p>
   </section>
+  <!-- HIYOKO の問い合わせ（ハイワークスのメール。2026-12-24 remitech「タスクの作業で、ハイワークスを追加」）。中身は hiworks.js、記録は Worker の /board/inquiries（公開リポジトリに入れない） -->
+  <section id="hiworks" hidden><div id="hwBody"><span data-ko="불러오는 중…">読みこみ中…</span></div></section>
   <!-- いいね分析・予測（2026-12-11 remitech「良いね分析と予測タブをタスクについて」「いいね作業によってフォローしてくれる率を計算できるはず」）。中身は like-log.js、記録はハブの /posts（likes-YYYY-MM） -->
   <section class="likes ana" id="analysis" hidden>
     <h2 data-ko="맞팔률 분석·예측">返し率の分析・予測</h2>
@@ -808,23 +810,27 @@ document.getElementById('lkCodeGo').addEventListener('click', () => {
   document.getElementById('lkCodeIn').value = ''; document.getElementById('lkCode').hidden = true;
   const b = waitCode; waitCode = null; if (b && document.body.contains(b)) toggleSlot(b);
 });
+// ログインの確認が済んでから読む（済む前に開いたときは tri-user で読む）
+const drawHw = () => { if (window.TRI_USER) import('./hiworks.js?v=1').then((m) => m.drawInquiries(document.getElementById('hwBody'))); };
+document.addEventListener('tri-user', () => { if (location.hash === '#hiworks') drawHw(); });
 function showSub() {
   const h = location.hash;
   const lk = h === '#likes', an = h === '#analysis', ll = h === '#like-log';
   const fo = h === '#follow', fa = h === '#follow-analysis', fl = h === '#follow-log', fc = h === '#follow-check', fli = h === '#follow-list';
   const cf = h === '#confirm';
-  const rp = h === '#reply', tg = h === '#tg';
+  const rp = h === '#reply', tg = h === '#tg', hw = h === '#hiworks';
   const likeGrp = lk || an || ll, folGrp = fo || fa || fl || fc || fli;
-  const workGrp = rp || tg;
+  const workGrp = rp || tg || hw;
   const dash = !cf && !likeGrp && !folGrp && !workGrp;
-  for (const [id, show] of [['pane', dash], ['confirm', cf], ['likes', lk], ['analysis', an], ['like-log', ll], ['follow', fo], ['follow-analysis', fa], ['follow-log', fl], ['follow-check', fc], ['follow-list', fli], ['reply', rp], ['tg', tg], ['newtab', dash], ['subLikeNav', likeGrp], ['subFolNav', folGrp], ['subWorkNav', workGrp]]) {
+  for (const [id, show] of [['pane', dash], ['confirm', cf], ['likes', lk], ['analysis', an], ['like-log', ll], ['follow', fo], ['follow-analysis', fa], ['follow-log', fl], ['follow-check', fc], ['follow-list', fli], ['reply', rp], ['tg', tg], ['hiworks', hw], ['newtab', dash], ['subLikeNav', likeGrp], ['subFolNav', folGrp], ['subWorkNav', workGrp]]) {
     document.getElementById(id).hidden = !show;
   }
-  for (const [el, on] of [['subCheck', dash], ['subConf', cf], ['subLikeGroup', likeGrp], ['subFolGroup', folGrp], ['subWorkGroup', workGrp], ['subLikes', lk], ['subAna', an], ['subLikeLog', ll], ['subFol', fo], ['subFolAna', fa], ['subFolLog', fl], ['subFolChk', fc], ['subFolList', fli], ['subReply', rp], ['subTg', tg]]) {
+  for (const [el, on] of [['subCheck', dash], ['subConf', cf], ['subLikeGroup', likeGrp], ['subFolGroup', folGrp], ['subWorkGroup', workGrp], ['subLikes', lk], ['subAna', an], ['subLikeLog', ll], ['subFol', fo], ['subFolAna', fa], ['subFolLog', fl], ['subFolChk', fc], ['subFolList', fli], ['subReply', rp], ['subTg', tg], ['subHw', hw]]) {
     const a = document.getElementById(el);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   }
   if (lk) drawLikes();
+  if (hw) drawHw();
   if (cf) drawConfirm(true);
   if (an) import('./like-log.js?v=30').then((m) => m.drawAnalysis(true));
   if (ll) import('./like-log.js?v=30').then((m) => m.drawLog(true));
