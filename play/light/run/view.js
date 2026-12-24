@@ -1,0 +1,73 @@
+// 12人のレースを画面にする係：走りの計算（pack.js）→ 姿勢（stride.js・fig2.js）→ 町と体（race.js）。カメラもここ。
+// カメラの決まり：ゆらさない・かたむけない。いつも走る子と同じ速さで動き、切りかえは約6秒に1回。腰より下からは写さない（本人 2026-12-24「カメラの動きがちょっとめまいするかも」）
+(function (root) {
+  'use strict';
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, ss = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, hash = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+  // 1人ずつの走りのくせ（stride.js の STYLE）
+  const GAIT = { coco: { bounce: 1.12, arm: 1.08, len: 0.95, out: 0.03 }, sora: { bounce: 0.9, arm: 0.88, head: 2, twist: 0.9 }, yuna: { knee: 1.03, elbow: -4, arm: 0.95, bounce: 0.92 }, rina: { knee: 1.07, kick: 1.05, arm: 1.12, lean: 1.5 }, toki: { len: 0.94, arm: 1.1, lean: 2 }, mata: { knee: 0.97, elbow: 5 }, tou: { len: 1.05, kick: 1.05, knee: 1.03 }, mori: { arm: 0.86, bounce: 0.88, head: -2 }, haru: { len: 1.04, arm: 1.05, out: 0.02 }, mio: { knee: 0.98, kick: 0.96, bounce: 0.95 }, biri: { out: 0.05, arm: 1.12, bounce: 1.1 }, kagami: { twist: 0.85, elbow: 3, arm: 0.92 } };
+  const SKY = [[[0.030, 0.045, 0.165], [0.105, 0.125, 0.345], [0.33, 0.25, 0.47]], [[0.17, 0.19, 0.46], [0.47, 0.36, 0.64], [1, 0.66, 0.58]]];
+  const lerpJ = (A, B, k) => { const o = {}; for (const n in B) { const a = A[n], b = B[n]; o[n] = typeof b === 'number' && typeof a === 'number' ? mix(a, b, k) : Array.isArray(b) && Array.isArray(a) ? b.map((v, i) => typeof v === 'number' ? mix(a[i], v, k) : v) : b; } return o; };
+
+  function create(st) {
+    const F = root.LightJoints, S = root.LightStride, C = root.LightCourse, L = C.L; let R = null, o = null, M = [], t = 0, fs = 0, shot = null, shotT = 0, lamps = [], camS = null, merge = 0, winT = 0, calm = false, cuts = [], steps = null;
+    const V = { get me() { return fs; }, get shot() { return shot && shot.n; }, onStep: null, onCut: null, slow: 1,
+      // 走る前。race = { o:pack, course, low }
+      load(race) { R = race; o = race.o; t = 0; shot = null; camS = null; merge = 0; winT = 0; V.slow = 1; lamps = Array.from({ length: 46 }, () => ({ team: -1, k: 0 })); if (!race.keep) st.course(race.course, C, race.low); if (!st.man.length) st.runners(o.A.map((a) => a.id)); M = o.A.map((a, i) => { const r = S.create(GAIT[a.id], st.man[i].h); S.stand(r, 0); S.pose(r, {}); return { r, i, a, go: false, x0: 0, J: null, J0: null, rest: 0, yaw: 0, br: hash(i) * 6, bl: 1 + hash(i + 5) * 3, face: { smile: 0.15, sad: 0 }, back: 0 }; }); fs = 0; },
+      get men() { return M; }, set calm(v) { calm = v; }, cut(n) { pick(n); }, setCut(f) { V.auto = f; },
+      // set＝0 位置について 〜 1 用意、dt＝レースの時間
+      step(dt, set) { t += dt; const crs = R.course; let lead = -99, tail = 1e9, mid = 0;
+        for (const m of M) { const a = m.a, r = m.r; if (!m.go && (a.v > 0 || a.x > 0)) { S.go(r); m.go = true; m.x0 = r.px || 0; } if (!m.go) S.stand(r, set); else if (!m.rest) { const n = 1 + Math.floor(dt / 0.012); for (let i = 0; i < n; i++) { S.step(r, { v: a.v, a: a.a }, dt / n); if (r.hit && V.onStep) V.onStep(m, r.hit); if (r.hit && st.quality().refl) m.splash = r.hit; } }
+          const s = a.x + (m.go ? m.x0 : 0), x = a.lat; if (a.x > lead) lead = a.x; if (a.x < tail) tail = a.x; mid += a.x / 12; m.s = s;
+          const u = a.x / L, tired = clamp(a.pain * 0.9 - a.will * 0.5, 0, 1), hd = crs.head(s) + clamp((a.lv || 0) / Math.max(3, a.v), -0.16, 0.16), turn = crs.curv(s) * a.v * a.v / 9.8; let bank = clamp(turn * 0.8, -0.35, 0.35); if (!m.rest) m.yaw = hd;
+          const q = S.pose(r, { tired, slope: crs.slope(clamp(s, 0, L)), dig: a.will > 0.25 ? a.will : 0 }), at = crs.at(s, x, 0, []); let J = null;
+          if (a.fin && a.v < 0.9 && !m.rest) { m.rest = 0.001; m.J0 = null; }
+          if (m.rest) { m.rest += dt; if (!m.r2) { m.r2 = S.create(GAIT[a.id], st.man[m.i].h); S.stand(m.r2, 0.0); m.y0 = m.yaw; } const k = ss(m.rest / 0.8), want = m.y0 + (V.turn ? V.turn(m) : 0); m.yaw += clamp(want - m.yaw, -2.4 * dt, 2.4 * dt); S.stand(m.r2, 0); m.r2.f.L.z = 0.035; m.r2.f.R.z = -0.045; m.r2.f.L.b = 2; m.r2.f.R.b = 3; m.r2.px = 0; const q2 = rest(S.pose(m.r2, {}), m); const A = F.joints({ q, yaw: m.yaw, lo: q.lo, bank: 0 }, [0, 0, 0]), B = F.joints({ q: q2, yaw: m.yaw, lo: q2.lo, bank: 0 }, [0, 0, 0]); J = k < 1 ? lerpJ(A, B, k) : B; } else J = F.joints({ q, yaw: m.yaw, lo: q.lo, bank }, [0, 0, 0]);
+          // 顔と息：走るほど深く速く。苦しい時は口があき、先頭で最後の直線に入ると、少し笑う
+          const hard = m.go ? clamp(0.35 + a.v / 14 + a.pain * 0.5, 0, 1) : 0.15; m.br += dt * TAU * (m.go ? (a.fin ? 0.85 : 0.95 + hard * 0.55) : 0.3); const b = Math.sin(m.br), mouth = m.go ? clamp(0.10 + 0.38 * hard + 0.30 * hard * -b, 0, 1) : 0.03; m.bl -= dt; if (m.bl < -0.13) m.bl = 1.4 + hash(m.br) * 3; const blink = m.bl < 0 ? Math.sin(clamp(-m.bl / 0.13, 0, 1) * Math.PI) : a.will > 0.35 && !a.fin ? 0.2 : 0;
+          const sm = a.fin ? (o.A[0] && winTeam() === a.team ? 0.85 : 0.3) : u > 0.86 && a.rk <= 2 ? 0.35 : m.go ? 0 : 0.12, sd = a.fin ? 0 : a.pain * 0.5; m.face.smile += (sm - m.face.smile) * Math.min(1, dt * 2.5); m.face.sad += (sd - m.face.sad) * Math.min(1, dt * 2);
+          const w = Math.min(0.36, a.v * 0.048), hx = Math.sin(m.yaw), hz = Math.cos(m.yaw), fl = Math.sin(t * 11 + m.i * 2) * 0.03 * Math.min(1, a.v / 5); m.at = at; const ow = { dt, yaw: m.yaw, wind: [-hx * w + hz * fl, 0.02 + w * 0.08, -hz * w - hx * fl], blink, mouth, smile: m.face.smile * (1 - mouth * 0.5), sad: m.face.sad, br: 0.3 + b * (0.4 + hard * 0.7), s, v: a.v, glow: 0.75 + 0.25 * b * 0.4 + (a.rk === 1 && m.go ? 0.5 : 0) + a.will * 0.6 }; st.put(m.i, J, at, ow); m.p = at;
+          if (m.splash) { const f = st.man[m.i].bone(m.splash + 'Foot'); if (a.v > 3.5) st.splash(f.x, at[1], f.z, null, a.v / 7); m.splash = null; } }
+        V.lead = lead; V.mid = mid; V.tail = tail; fs = lead;
+        const top = o.order[0]; for (let i = 0; i < lamps.length; i++) { const z = -39 + i * 13, l = lamps[i]; if (l.team < 0 && o.t > 0.3 && lead > z && z > -5) l.team = top.team; if (l.team >= 0) l.k = Math.min(1, l.k + dt * 2.4); if (winT) { l.team = winTeam(); } }
+        if (o.n && !winT) { winT = t; } if (merge || V.merge) { merge = Math.min(1, merge + dt / 2.6); const T = M.filter((m) => m.a.team === winTeam()), c = [0, 0, 0]; T.forEach((m) => m.p.forEach((v, i) => { c[i] += v / 4; })); st.gather && st.gather(T.map((m) => m.i), [c[0], c[1] + 2.75, c[2]], ss(merge)); }
+        camera(dt); return V; },
+      draw(dt) { const d = clamp(0.04 + 0.62 * ss((fs / L - 0.3) / 0.75), 0, 1); const kd = R.course.kindAt(clamp(fs, 0, L - 1)); V.pet = mix(V.pet || 0, kd === 'hill' || fs > L - 20 ? 0.8 : kd === 'river' ? 0.4 : 0.08, Math.min(1, dt)); st.frame({ me: fs, mid: V.mid, tail: V.tail, t, dawn: d, sky: SKY[0].map((c, i) => c.map((v, j) => mix(v, SKY[1][i][j], d))), lamps, sig: V.sig || 0, white: V.white || 0, petal: V.pet, dt }); } };
+    // 走り終わって立つ形：前かがみで大きく息をして、少しずつ体を起こす。勝ったチームは、上を見る
+    function rest(q, m) { const win = m.a.team === winTeam(), deep = clamp(1.25 - m.rest * (win ? 0.5 : 0.2), 0, 1), b = Math.sin(m.br), D = Math.PI / 180, dir = (a) => [0, Math.cos(a * D), Math.sin(a * D)], sp = 4 + 17 * deep + b * 1.5 * (0.4 + deep); q.sp = dir(sp); q.ch = dir(sp * 1.12 - b * 2); q.hd = dir(win ? mix(16, -9, ss((m.rest - 1) / 1.5)) : 6 + 10 * deep); for (const [s, k] of [['L', 1], ['R', -1]]) { const f = 0.10 + 0.16 * deep; q['a' + s] = [k * (0.17 + 0.05 * deep), -1, f]; q['f' + s] = [k * (0.02 - 0.1 * deep), -1, 0.26 + 0.3 * deep]; } return q; }
+    const TAU = Math.PI * 2, winTeam = () => (o.order[0].fin ? o.order[0].team : -1), P = (n) => M[n].s == null ? 0 : M[n].s, best = () => M.filter((m) => m.i < 4).sort((a, b) => a.a.rk - b.a.rk)[0];
+    // ---- カメラ。s＝だれの前後か、x＝横、y＝高さ。戻り値 { C:[s,x,y], T:[s,x,y], fh:横に見える角度 }
+    const E = (s) => R.course.half(s) + 0.38, O = (s) => R.course.half(s) + 0.78, SH = {
+      title: (k, a) => ({ C: [5.1, 0.9 + Math.sin(a * 0.12) * 0.5, 1.5], T: [0, 1.15 + Math.sin(a * 0.12) * 0.25, st.cam.aspect < 0.8 ? -0.35 : 0.7], fh: st.cam.aspect < 0.8 ? 40 : 52, low: 1 }),
+      set: (k, a) => ({ C: [4.6 - a * 0.10, -3.3 + a * 0.62, 1.32], T: [-0.2, -2.2 + a * 0.62, 0.86], fh: 40 }),
+      setSide: (k, a) => ({ C: [3.1, -4.75, 1.18], T: [-0.1, -2.6, 0.84], fh: 42 }),
+      go: (k, a, f) => ({ C: [f + 5.0, -3.9, 1.28], T: [f - 0.3, -1.3, 0.78], fh: 44, low: 1 }),
+      front: (k, a, f, m, g) => ({ C: [f + 7.8 - a * 0.16, g * E(f + 7) * 0.62, 1.72], T: [f - 1.2, 0, 1.02], fh: 38 }),
+      side: (k, a, f, m, g) => ({ C: [f + 1.7 - a * 0.22, g * O(f), 1.22], T: [f - 0.1, m.a.lat * 0.75, 0.98], fh: 47 }),
+      chase: (k, a, f, m, g) => ({ C: [f - 6.4, g * 1.4, 2.55], T: [f + 7, 0, 1.45], fh: 44 }),
+      wide: (k, a, f, m, g) => ({ C: [f - 11, g * 3.2, 6.8], T: [f + 6, 0, 0.8], fh: 48 }),
+      water: (k, a, f, m, g) => ({ C: [f + 7 - a * 0.8, g * 13.5, 2.7], T: [f + 0.5, 0, 1.7], fh: 50 }),
+      close: (k, a, f, m, g) => ({ C: [f + 3.1, g * O(f + 3), 1.38], T: [f, m.a.lat, 1.12], fh: 33 }),
+      last: (k, a, f, m, g) => ({ C: [f + 6.2, g * E(f) * 0.72, 1.55], T: [f - 0.6, 0, 1.02], fh: 34 }),
+      goal: (k, a, f) => ({ C: [L + 7.2, -3.7, 1.5], T: [Math.min(f, L + 3), 0.2, 1.08], fh: 46, hard: 1 }),
+      win: (k, a, f, m) => ({ C: [m.s + 4.6, m.a.lat * 0.5 - 1.5 - Math.min(a, 5) * 0.1, 1.42], T: [m.s, m.a.lat, 1.12], fh: 40 }),
+      team: (k, a, f) => ({ C: [f + 6.8, -0.4, 1.7], T: [f - 1, 0, 1.72 + 0.3 * merge], fh: 56 })
+    };
+    const NEAR = { front: 0.7, chase: 0.8, last: 0.78, wide: 0.85 };
+    function pick(n, who, g) { if (n === cuts[cuts.length - 1] && o.t > 3) n = n === 'front' ? 'chase' : n === 'chase' ? 'front' : n === 'side' ? 'front' : n; if (who && (n === 'side' || n === 'close')) { const c = (e) => M.filter((m) => m !== who && Math.abs(m.s - who.s - 1) < 2.2 && (m.a.lat - who.a.lat) * e > 0).length, p = c(1), q = c(-1); g = p === q ? (who.a.lat > 0 ? 1 : -1) : p < q ? 1 : -1; } // 前をふさぐ子が少ない側から
+      shot = { n, f: SH[n], who, g: g || (hash(cuts.length + R.course.seed) < 0.5 ? -1 : 1) }; cuts.push(n); shotT = 0; camS = null; if (V.onCut) V.onCut(n); }
+    // だれを、どこから見るか：場所と順位で決める
+    function auto() { const lead = V.lead, b = best(), d = shotT, n = shot && shot.n; if (o.t <= 0) { if (!shot) pick('set'); return; } if (o.t < 3.1) { if (n !== 'go') pick('go', null, -1); return; }
+      if (o.n) { const top = M[o.order[0].k]; if (n === 'goal') { if (d > (V.goalHold || 1.9) && top.a.v < 4) pick('win', top); return; } if (n === 'win' && V.merge) pick('team', top); return; }
+      if (lead > L - 10) { if (n !== 'goal') pick('goal'); return; } if (lead > L - 66) { if (n !== 'last') pick('last', M[o.order[0].k], hash(R.course.seed) < 0.5 ? 1 : -1); return; }
+      const s = lead, kd = R.course.kindAt(clamp(s, 0, L - 1)), u = s % C.PART, i = R.course.iOf(s), out = -R.course.dirs[i]; if (n && n !== 'go' && d < 5.2) return; if (u > C.PART - 10 && n !== 'go') return; const last = cuts[cuts.length - 1], tight = b.a.rk <= 3 ? 'close' : 'side';
+      if (kd === 'bridge' && u < 9 && n !== 'go') return; if (kd === 'bridge') return void pick(u < 38 ? (last === 'water' ? 'front' : 'water') : u < 72 ? 'front' : 'chase', null, out); if (kd === 'river') return void pick(u < 30 ? 'chase' : u < 66 ? 'side' : 'front', b, -out); if (kd === 'curve') return void pick(u < 22 ? 'chase' : u < 62 ? 'front' : 'side', b, u < 22 ? -out : out); if (kd === 'hill') return void pick(u < 30 ? 'wide' : u < 66 ? tight : 'front', b); pick(last === 'go' || last === 'side' ? 'chase' : last === 'chase' ? 'front' : 'side', b); }
+    function camera(dt) { (V.auto || auto)(); if (!shot) return; shotT += dt; const m = shot.who || best(), f0 = shot.n === 'go' ? V.mid : shot.n === 'last' || shot.n === 'goal' ? V.lead : shot.n === 'team' ? L + 9 : shot.n === 'side' || shot.n === 'close' || shot.n === 'win' ? m.s : mix(V.lead, V.mid, 0.45);
+      if (!camS) camS = { f: f0, lat: m.a.lat, x: null }; const v = dt ? (V.mid - (camS.m == null ? V.mid : camS.m)) : 0; camS.m = V.mid; camS.f += v; camS.f += (f0 - camS.f) * Math.min(1, dt * 1.6); camS.lat += (m.a.lat - camS.lat) * Math.min(1, dt * 1.4);
+      const c = shot.f(0, shotT, camS.f, { s: camS.f, a: { lat: camS.lat } }, shot.g), crs = R.course; if (st.cam.aspect < 0.8 && NEAR[shot.n]) c.C[0] = camS.f + (c.C[0] - camS.f) * NEAR[shot.n]; // たての画面では、近くから
+      if (camS.x == null) camS.x = c.C[1]; else camS.x += (c.C[1] - camS.x) * Math.min(1, dt * 1.8); c.C[1] = camS.x; // 道のはばが変わっても、横へはゆっくり
+      const A = crs.at(c.C[0], c.C[1], c.C[2], []), B = crs.at(c.T[0], c.T[1], c.T[2] + (st.cam.aspect < 0.8 && !c.low ? 0.22 : 0), []), cam = st.cam; if (camS.C && !c.hard) { const k = Math.min(1, dt * 9); for (let i = 0; i < 3; i++) { A[i] = mix(camS.C[i] + (A[i] - camS.pA[i]) , A[i], k); } } camS.pA = crs.at(c.C[0], c.C[1], c.C[2], []); camS.C = A.slice();
+      cam.position.set(A[0], A[1], A[2]); cam.up.set(0, 1, 0); cam.lookAt(B[0], B[1], B[2]); const D = Math.PI / 180, vf = 2 * Math.atan(Math.tan(c.fh * D / 2) / Math.max(0.42, cam.aspect)) / D; cam.fov = cam.aspect > 1 ? clamp(vf * 1.18, 30, 46) : Math.min(vf, 62); }
+    return V;
+  }
+  root.LightView = { create, GAIT };
+})(window);
