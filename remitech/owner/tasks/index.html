@@ -344,6 +344,7 @@ html[lang="ko"] .ana .logf label.jc.auto::after{content:"자동"}
 .fol .cl li.cr>.cdet[hidden]{display:none}
 .fol .cl li.cr>.cdet div{display:grid;grid-template-columns:64px 1fr;gap:8px}.fol .cl li.cr>.cdet dt{color:var(--muted)}.fol .cl li.cr>.cdet dd{margin:0}
 .fol .cl .rnd-edit-slot:not(:empty){padding:6px 0}
+.fol .fccut{display:flex;flex-wrap:wrap;gap:0 16px}.fol .cl.fcc li.cr{grid-template-columns:minmax(150px,240px) minmax(0,1fr) 44px 88px}.fol .cl.fcc .ac small{font-weight:400;font-size:11px;color:var(--muted)}.fol .cl.fcc .fcs{font-size:11px;padding:0 6px;flex:none}.fol .cl.fcc .cp{font-size:12px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.fol .cl.fcc .ct{text-align:right}.fol .cl.fcc li.fcover{opacity:1}.fol .cl.fcc li.fcover>:not(.cutd){opacity:.55}.fol .cutd{grid-column:1/-1;margin:4px 0 2px;padding:6px 10px;border-left:3px solid var(--line);font-size:12px;cursor:default}.fol .cutd p{margin:0;line-height:1.6;color:var(--muted)}.fol .cutd .its-acts{display:flex;flex-wrap:wrap;margin-top:6px}.fol .fccut+.foot{margin:4px 0 8px}
 .fol .cl.fll2 .clh,.fol .cl.fll2 li.cr{grid-template-columns:minmax(110px,190px) minmax(0,1fr) 92px 52px}
 .fol .cl.fll2 .clh span:nth-child(3),.fol .cl.fll2 .clh span:nth-child(4){text-align:center}.fol .cl.fll2 .cs{text-align:center}.fol .cl.fll2 li.cr .ct{text-align:center}
 .fol .cl.fll2 li.cr .cj .fcs{font-size:11px;padding:0 6px;flex:none}
@@ -358,6 +359,7 @@ html[lang="ko"] .ana .logf label.jc.auto::after{content:"자동"}
   .fol .cl li.cr .rbb .tl{display:none}.fol .cl li.cr .rbb .ts{display:inline}.fol .cl li.cr .rbb{padding:3px 9px;font-size:13px}
   .fol .cl li.cr .cj{flex-wrap:wrap}
   .fol .cl li.cr .cj:has(.cw){flex-wrap:nowrap}.fol .cl li.cr .cj .rsn{flex:none}
+  .fol .cl.fcc li.cr{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"ac cp ct" "cj cj cj"}.fol .cl.fcc li.cr .cp{grid-area:cp}
   .fol .cl.fll2 li.cr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ac cs" "cj ct"}
   .fol .cl.fll2 li.cr .cs{grid-area:cs}
 }
@@ -482,7 +484,6 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <!-- フォロー点検（2026-12-17 remitech「私がフォローした人は30日以内に最近投稿したかを確認する。投稿があるまたは変動があれば、180日延長」「相手がフォローしなくて私がフォローした場合、7日後フォローしたかを確認する」）。中身は follow-check.js、記録はハブの /posts の fcheck-0000-00 -->
   <section class="likes ana fol" id="follow-check" hidden>
     <h2 data-ko="언팔">解除</h2>
-    <p class="when" data-ko="먼저 팔로우한 상대는 7일 후 맞팔도 반응도 없으면 언팔로우. 반응이 있으면 7일마다 보며 이어지는 한 남긴다. 팔로우해 준 상대는 30일마다 점수를 매기고, 40점 미만이면 언팔로우 후보에 넣는다. 그 후 7일 동안 반응이나 게시 재개가 없으면 언팔로우.">先にフォローした相手は、7日後に返しも反応もなければ解除する。反応があれば、7日ごとに見て続くかぎり残す。フォローしてくれた相手は30日ごとに点数を付け、40点未満なら解除候補に入れる。その後の7日間に反応や投稿の再開がなければ解除する。</p>
     <div id="folChkBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <!-- フォロー分析 -->
