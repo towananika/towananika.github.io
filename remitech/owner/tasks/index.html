@@ -161,6 +161,25 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .ana th,.ana td{padding:6px 8px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
 .ana thead th{border-top:0;font-size:12px;color:var(--muted);font-weight:400}
 .ana th[scope="row"],.ana thead th:first-child{text-align:left;white-space:normal;font-weight:700}
+.ana .weak{opacity:.55}
+.ana .sure{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;padding:0 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.ana .sure.s-low{border-style:dashed}
+.ana .ef{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;padding:1px 7px;border-radius:999px;background:var(--panel2);white-space:nowrap}
+/* 全体：アカウントごとの効き方（2026-12-24）。スマホは1アカウント1行、押すとくわしく */
+.ovt th[scope="row"],.ovt td{vertical-align:top}.ovt td>span small{display:block;line-height:1.5}.ovt td>span.rt small{display:inline}
+.ovt .tags{display:flex;gap:4px;justify-content:flex-end;margin-top:3px}
+.ovt .foot{padding:8px 0 6px;border-top:1px solid var(--line)}
+.ovt .ovb{all:unset;font:inherit}.ovt .sn,.ovt .mk{display:none}
+@media (max-width:760px){
+  .ana .ovt .ln,.ana .ovt tr:not(.open) td .tags,.ana .ovt tr:not(.open) td small:not(.nd){display:none}.ana .ovt .sn{display:inline}.ana .ovt p.sn{display:block}.ana .ovt p.sn+.foot{border-top:0;padding-top:0}
+  .ana .ovt tr{display:grid;grid-template-columns:minmax(0,1fr) 42px 60px 60px 46px;gap:0 4px;align-items:center;border-top:1px solid var(--line)}.ana .ovt thead tr{border-top:0}
+  .ana .ovt th,.ana .ovt td{border:0;padding:8px 0;white-space:nowrap}.ana .ovt thead th{font-size:11px;padding:4px 0}
+  .ana .ovt tbody tr{cursor:pointer}.ana .ovt th[scope="row"]{font-size:13px;white-space:nowrap}.ana .ovt tr:not(.open) td{font-size:13px}.ana .ovt tr:not(.open) b.gn,.ana .ovt tr:not(.open) td b{font-size:13px}
+  .ovt .ovb{cursor:pointer}.ovt .ovb:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+  .ana .ovt tr:not(.open) .un{display:none}.ana .ovt tr:not(.open) .mk{display:inline-block;margin-left:3px;font-size:11px;font-weight:700}.ana .ovt .mk.s-low{padding:0 3px;border:1px dashed var(--line);border-radius:6px;color:var(--muted);font-weight:400}
+  .ana .ovt tr.open{display:block;padding:4px 0 8px}.ana .ovt tr.open th[scope="row"]{display:block;font-size:14px;padding:4px 0}
+  .ana .ovt tr.open td{display:flex;align-items:baseline;gap:6px;padding:2px 0;text-align:left}.ana .ovt tr.open td::before{content:attr(data-l);flex:0 0 8em;color:var(--muted);font-size:12px}.ana .ovt tr.open td small{display:inline}.ana .ovt tr.open .tags{margin:0;flex-wrap:wrap;justify-content:flex-start}
+}
 .ana .rnd{padding:10px 14px}
 .ana .rnd summary{cursor:pointer;line-height:1.6}
 .ana .rnd .strat{color:var(--link)}.ana .rnd .meta{color:var(--muted);font-size:13px}
@@ -482,7 +501,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <!-- フォロー分析 -->
   <section class="likes ana fol" id="follow-analysis" hidden>
     <h2 data-ko="분석">分析</h2>
-    <p class="when" data-ko="팔로우한 상대의 팔로우 답례율, 판단별 확인(그 판단이 맞았는지), 예상과 실제를 본다.">フォローした相手のフォロー返し率と、判断ごとの答え合わせ（その判断が合っていたか）、予想と実際を見る。フォロー返し率の高い行動を強化してフォロワーを増やす。</p>
+    <p class="when" data-ko="&quot;전체&quot;는 계정을 나란히 놓고 어떤 행동이 팔로워로 이어졌는지 비교한다. 프로젝트를 고르면 판단·태그·방법별 팔로우 답례율을 볼 수 있다.">「全体」はアカウントを並べて、どの行動がフォロワーにつながったかを比べる。プロジェクトを選ぶと、判断・タグ・やり方ごとのフォロー返し率が見られる。</p>
     <div id="folAnaBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <!-- フォロー記録（投稿生成・編集・削除） -->
@@ -809,11 +828,11 @@ function showSub() {
   if (cf) drawConfirm(true);
   if (an) import('./like-log.js?v=29').then((m) => m.drawAnalysis(true));
   if (ll) import('./like-log.js?v=29').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=45')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=45')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=45')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=45')).then((m) => m.drawCheck(true));
-  if (fli) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=45')).then((m) => m.drawList(true));
+  if (fo) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=46')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=46')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=46')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=46')).then((m) => m.drawCheck(true));
+  if (fli) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=46')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
