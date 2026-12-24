@@ -10,7 +10,8 @@
     ['toki', 'lead', 'follow', 'town', 'hill'], ['mata', 'lead', 'late', 'town', 'bridge'], ['kagami', 'follow', 'lead', 'town', 'hill'], ['biri', 'late', 'lead', 'hill', 'town']],
     REST = [['tou', 'follow', 'late', 'river', 'town'], ['mori', 'late', 'lead', 'hill', 'river'], ['haru', 'follow', 'late', 'bridge', 'town'], ['mio', 'late', 'lead', 'river', 'bridge']], N = WHO.length;
   // 速さの目安：大学の女子1500mの決勝は、1着が4分16〜21秒（関東インカレ 2022・2023・2025）。平均で時速約21km。ここは坂と風のある夜の町なので、少しおそい
-  const P = { v: [5.5, 0.24], tau: 1.25, last: 0.07, // 最後の80mは、全員がもう1段上げる（だれも得をしない）
+  const P = { v: [5.5, 0.24], tau: 1.25, first: 0.13, tau0: 1.02, // はじめの100mは、だれもが場所をとるために出しきる（2025年の世界選手権・女子1500m決勝は、はじめの100mが止まった所から15.0〜15.6秒で、次の100mの16.2〜16.7秒より速い）。だれも得をしない
+    last: 0.07, // 最後の80mは、全員がもう1段上げる（だれも得をしない）
     tank: [0.823, 0.158], use: 3.2, burn: 0.87, dry: 0.5, fade: 0.13, guts: 0.825,
     air: 0.16, slip: 0.72, slipMate: 0.8, drag: 0.03, // 空気：抵抗は速さの2乗。1人で7.6m/秒なら、力の約16%が空気に使われる。すぐ後ろなら最大72%、同じチームなら位置を合わせてくれるので80%よけられる
     climb: [0.45, 0.5], bend: 0.7, grip: 4.7, gain: 1.6, // 坂：上りで増える力（Minetti 2002 の式）を、速さと体力に分けて受ける。曲がり角：外へふられるぶん、少しおそい
@@ -44,7 +45,7 @@
         let want = base * a.form * e * (1 - a.pain * P.fade * (1 - P.guts * s.gu / 100) + a.will * P.will * (pl.will || 1)); if (wall < 1.25) want = Math.min(want, wv + (wall - 0.85) * 1.2); // 前がふさがっていると、すぐには抜けない
         want *= 1 + P.last * ss((a.x - L + 80) / 30); // 折り返し：回れる速さまで、手前からゆるめる（横むきの力は体重の約半分まで）。回りおわったら、もう一度上げる
         for (let q = 0; q <= 21; q += 3) { const k = course.curv(a.x + q); if (Math.abs(k) > 0.05) { const R = Math.max(1.7, 1 / Math.abs(k) - Math.sign(k) * a.lat), top = Math.sqrt(P.grip * R + 2 * 1.9 * Math.max(0, q - 2)); if (top < want) want = top; } }
-        a.a = clamp((want - a.v) / (want > a.v ? P.tau : 0.5), -2.6, 5.6); a.v = Math.max(0, a.v + a.a * dt); if (a.a > 0 && a.x > 30) a.tank = Math.max(0, a.tank - a.a * a.v * dt * P.gain / L); const adv = a.v * dt / Math.max(0.42, 1 - kn * a.lat); a.x += adv;
+        if (a.x < 120) want *= 1 + P.first * (1 - ss((a.x - 45) / 70)); a.a = clamp((want - a.v) / (want > a.v ? a.x < 45 ? P.tau0 : P.tau : 0.5), -2.6, 5.6); a.v = Math.max(0, a.v + a.a * dt); if (a.a > 0 && a.x > 30) a.tank = Math.max(0, a.tank - a.a * a.v * dt * P.gain / L); const adv = a.v * dt / Math.max(0.42, 1 - kn * a.lat); a.x += adv;
         // 横の動き：曲がり角の内がわへ寄りながら、となりとぶつからない。前がふさがったら、あいている側へ出る
         const hw = course.half(a.x + 3) - 0.3, ahead = course.curv(a.x + 9); let to = clamp(clamp(ahead * 90, -1, 1) * hw * (Math.abs(ahead) > 0.05 ? 0.85 : 0.62) + a.pref * hw, -hw, hw); if (a.x < 26) to = a.lat + (to - a.lat) * ss((a.x - 6) / 20);
         if (wall < 1.7 && want >= wv - 0.1) { const f = (g) => { let n = 0; for (let j = 0; j < N; j++) if (j !== a.k && X[j] - X[a.k] > -0.8 && X[j] - X[a.k] < 3.2 && Math.abs(Y[j] - g) < 0.62) n++; return n + (Math.abs(g) > hw ? 9 : 0); }, l = f(a.lat - 0.85), q = f(a.lat + 0.85); to = a.lat + (l < q || (l === q && a.pref < 0) ? -1 : 1) * 0.9; }

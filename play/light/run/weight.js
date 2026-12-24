@@ -10,7 +10,7 @@
   const G = 9.8, TAU = Math.PI * 2, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ss = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, SIDE = ['L', 'R'];
   const P = {
     f: 4.2, z: 0.42, chest: 85, nod: 60, arm: 5, sh: 14, // 上半身のばね（1秒に4.2回、早めに止まる）と、沈み1mあたりの角度など
-    hair: { l: 0.17, drag: 0.23, c: 4.6, k: 26 }, cloth: { l: 0.13, drag: 0.15, c: 6, k: 60 }, // ひも1本の長さ（m）・風・空気の重さ・もとの形へもどる力
+    hair: { l: 0.17, drag: 0.34, c: 4.6, k: 21 }, cloth: { l: 0.13, drag: 0.22, c: 6, k: 52 }, // ひも1本の長さ（m）・風・空気の重さ・もとの形へもどる力
     bulge: [0.009, 0.007, 0.010], shake: [13, 0.2, 0.5]  // 張った時のふくらみ（m：前もも・裏もも・ふくらはぎ）。着地のふるえ：1秒の回数・止まりやすさ・はじめの速さ（m/秒）
   };
   const rope = (o) => ({ o, x: [[0, -o.l, 0], [0, -2 * o.l, 0]], v: [[0, 0, 0], [0, 0, 0]], a: null, out: [[0, 0, 0], [0, 0, 0]] });
@@ -36,7 +36,7 @@
 
   // 髪・布・筋肉。J＝joints の答え、yaw＝向き。near 0〜1＝近さ（遠い子は0にすると、筋肉の計算をとばす）
   function soft(w, r, J, yaw, dt, near) {
-    if (!dt) return w; const v = r.v * (r.size || 1), hx = Math.sin(yaw), hz = Math.cos(yaw), u = r.wf == null ? v : r.wf, q = r.ws || 0, au = Math.hypot(u, q), W = au * u, Q = au * q, wind = [-hx * W + hz * Q, 0.10 * W, -hz * W - hx * Q], a = (r.acc || 0) * 5.4, al = r.al || 0, acc = [hx * a + hz * al, 0, hz * a - hx * al]; // al＝曲がる時の、内がわへの加速。髪と服は外へ流れる
+    if (!dt) return w; const v = r.v * (r.size || 1), hx = Math.sin(yaw), hz = Math.cos(yaw), u = r.wf == null ? v : r.wf, q = r.ws || 0, au = Math.hypot(u, q), W = au * u, Q = au * q, wind = [-hx * W + hz * Q, 0.10 * W, -hz * W - hx * Q], a = (r.acc || 0) * 5.4, al = r.al || 0, acc = [hx * a + hz * al, 0, hz * a - hx * al], tm = w.tm = (w.tm || Math.random() * 9) + dt, ft = au * au * 0.055 * (Math.sin(tm * 31) + 0.6 * Math.sin(tm * 47 + 1)); wind[1] += ft; wind[0] += hz * ft * 0.6; wind[2] -= hx * ft * 0.6; /* 速いほど、髪と服のはしが風でばたつく */ // al＝曲がる時の、内がわへの加速。髪と服は外へ流れる
     pull(w.hair, J.hea, wind, acc, dt); pull(w.cloth, J.pel, wind, acc, dt); if (near === 0) return w;
     const T = r.tired || 0, sl = r.slope || 0, F = clamp(r.load || 0, 0, 4) / 3.4, go = r.on && v > 0.5 ? 1 : 0;
     SIDE.forEach((o, i) => { const f = r.f[o], g = f.g && go, c = f.s || 0, u = f.u || 0, A = w.act[o], S = w.sh[o], drop = (a, b, x) => ss((x - a) / (b - a)), hard = 1 + 0.3 * Math.max(0, r.acc);
