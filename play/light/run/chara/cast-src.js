@@ -5,16 +5,20 @@ import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 import { rig } from './rig-src.js';
 import { guide, hair, hairTex, onHead } from './hair-src.js';
 import { WHO } from './who-src.js';
+import { town } from './town-src.js';
 
 const v3 = (x, y, z) => new T.Vector3(x, y, z), mats = (o) => [].concat(o.material), sm = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const canvasTex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; return t; };
 
 export async function cast(url, onProgress) {
   const res = await fetch(url); if (!res.ok) throw new Error('sample.vrm ' + res.status); const rd = res.body.getReader(), parts = []; let got = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (onProgress) onProgress(Math.min(1, got / 2.88e6)); }
-  const buf = await new Blob(parts).arrayBuffer(), gl = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true }), made = {}, sc = new T.PerspectiveCamera(40, 1, 0.08, 90), black = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide }); let sized = '';
+  const buf = await new Blob(parts).arrayBuffer(), gl = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true, premultipliedAlpha: true }), made = {}, sc = new T.PerspectiveCamera(40, 1, 0.08, 90), black = new T.MeshBasicMaterial({ color: 0xffffff, side: T.DoubleSide }); let sized = '', tw = null;
   return { WHO, gl, async get(id) { return made[id] || (made[id] = await build(buf.slice(0), WHO[id], id)); },
     render(ch, o) { // o = { w, h, dpr, C, T, fov, shadow }
       const k = o.w + 'x' + o.h + 'x' + o.dpr; if (k !== sized) { sized = k; gl.setPixelRatio(o.dpr); gl.setSize(o.w, o.h, false); } const c = ch.cam; c.aspect = o.w / o.h; c.fov = o.fov; c.position.set(...o.C); c.lookAt(...o.T); c.updateProjectionMatrix(); ch.scene.overrideMaterial = o.shadow ? black : null; gl.setClearColor(0, 0); gl.render(ch.scene, c); return gl.domElement; },
+    // 町：town(P) で作り、place(カメラ, 今の様子) で1枚描く（カメラは stage と同じ形）
+    town(P) { tw = tw || town(P); return tw.tris; },
+    place(o, s) { const k = 's' + o.W + 'x' + o.H + 'x' + o.dpr; if (k !== sized) { sized = k; gl.setPixelRatio(o.dpr); gl.setSize(o.W, o.H, false); } const c = tw.cam; c.aspect = o.W / o.H; c.fov = 2 * Math.atan(o.H / 2 / o.F) * 180 / Math.PI; c.setViewOffset(o.W, o.H, 0, (0.5 - o.cy) * o.H, o.W, o.H); c.up.set(...o.up); c.position.set(...o.C); c.lookAt(...o.T); c.updateProjectionMatrix(); c.updateMatrixWorld(); gl.setClearColor(0, 0); gl.autoClear = false; gl.clear(); tw.draw(gl, c, s); gl.autoClear = true; return gl.domElement; },
     // 走る場面：何人かを、同じカメラで1枚に重ねて描く。前後のかさなりは奥行きで決まる。list = [{ ch, pos, over }]、o = { W, H, dpr, F(焦点距離px), cy(画面の中心の高さ0〜1), C, T, up }
     stage(list, o) { const k = 's' + o.W + 'x' + o.H + 'x' + o.dpr; if (k !== sized) { sized = k; gl.setPixelRatio(o.dpr); gl.setSize(o.W, o.H, false); } gl.setClearColor(0, 0); gl.autoClear = false; gl.clear();
       for (const { ch, pos, over } of list) { const c = sc; c.aspect = o.W / o.H; c.fov = 2 * Math.atan(o.H / 2 / o.F) * 180 / Math.PI; c.setViewOffset(o.W, o.H, 0, (0.5 - o.cy) * o.H, o.W, o.H); c.up.set(...o.up); c.position.set(o.C[0] - pos[0], o.C[1] - pos[1], o.C[2] - pos[2]); c.lookAt(o.T[0] - pos[0], o.T[1] - pos[1], o.T[2] - pos[2]); c.updateProjectionMatrix(); ch.scene.overrideMaterial = over ? black : null; gl.render(ch.scene, c); ch.scene.overrideMaterial = null; }
