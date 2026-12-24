@@ -6,17 +6,16 @@ import { rig } from './rig-src.js';
 import { guide, flow, hair, hairTex, onHead } from './hair-src.js';
 import { skirt } from './skirt-src.js';
 import { WHO, fine } from './who-src.js';
+import { leg } from './leg-src.js';
 import { STYLE, irisArt, whiteArt, lashArt, skinArt } from './face-src.js';
 
 const v3 = (x, y, z) => new T.Vector3(x, y, z), mats = (o) => [].concat(o.material), sm = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const canvasTex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; return t; };
 
-// 走る人の足：[高さ, 横の太さ, 前後の太さ]。ひざと足首を細く、ふくらはぎは高い位置に
-const LEG = [[0.02, 1, 1], [0.08, 0.98, 0.98], [0.13, 0.97, 0.96], [0.2, 0.96, 0.96], [0.27, 0.99, 1], [0.35, 1.04, 1.05], [0.4, 1.02, 1.03], [0.46, 0.93, 0.96], [0.5, 0.93, 0.97], [0.56, 0.95, 0.99], [0.64, 0.98, 1], [0.72, 0.98, 1], [0.8, 1, 1], [0.85, 1, 1]], MID = [[0.08, 0.078, -0.034], [0.2, 0.0805, -0.038], [0.38, 0.083, -0.042], [0.5, 0.079, -0.016], [0.62, 0.079, -0.003], [0.8, 0.079, 0.002]];
-const tab = (T0, y, k) => { let i = 1; while (i < T0.length - 1 && T0[i][0] < y) i++; const a = T0[i - 1], b = T0[i], q = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0]))), u = q * q * (3 - 2 * q); return a[k] + (b[k] - a[k]) * u; }, bump = (y, c, w) => Math.exp(-Math.pow((y - c) / w, 2));
-const runner = (p) => { if (p.y > 0.85 || p.y < 0.03 || Math.abs(p.x) > 0.2) return p; const s = Math.sign(p.x) || 1, cx = tab(MID, p.y, 1), cz = tab(MID, p.y, 2), x = Math.abs(p.x) - cx, z = p.z - cz, r = Math.hypot(x, z) || 1, f = Math.max(0, z / r), b = Math.max(0, -z / r), o = Math.max(0, x / r), n = Math.max(0, -x / r), y = p.y;
-  const m = 0.0045 * bump(y, 0.385, 0.05) * b * (0.6 + 0.6 * n) + 0.003 * bump(y, 0.41, 0.045) * b * o + 0.0035 * bump(y, 0.502, 0.02) * f - 0.002 * bump(y, 0.46, 0.015) * f + 0.005 * bump(y, 0.64, 0.07) * f * (0.5 + 0.6 * o) + 0.004 * bump(y, 0.555, 0.025) * f * n + 0.003 * bump(y, 0.64, 0.06) * b - 0.003 * bump(y, 0.5, 0.03) * b;
-  p.x = s * (cx + x * tab(LEG, y, 1) + x / r * m); p.z = cz + z * tab(LEG, y, 2) + z / r * m; return p; };
+const tab = (T0, y, k) => { let i = 1; while (i < T0.length - 1 && T0[i][0] < y) i++; const a = T0[i - 1], b = T0[i], q = Math.max(0, Math.min(1, (y - a[0]) / (b[0] - a[0]))), u = q * q * (3 - 2 * q); return a[k] + (b[k] - a[k]) * u; };
+const ARM = [[0.13, 1, 1], [0.2, 1.03, 1.03], [0.31, 1, 1], [0.37, 1.09, 1.07], [0.43, 1.14, 1.11], [0.5, 1.13, 1.09], [0.56, 1, 1]]; // うで：ひじの下をふくらませ、手首へ細く
+const runner = (p) => { const s = Math.sign(p.x) || 1; if (p.y > 1.1 && Math.abs(p.x) > 0.13 && Math.abs(p.x) < 0.56) { const X = Math.abs(p.x); p.y = 1.274 + (p.y - 1.274) * tab(ARM, X, 1); p.z = -0.025 + (p.z + 0.025) * tab(ARM, X, 2); return p; }
+  return leg(p); };
 // 形を変える。となりの点も動かしてみて、面の向きを合わせる
 const warp = (g, fn) => { const a = g.attributes.position, n = g.attributes.normal, e = 0.002, P = new T.Vector3(), N = new T.Vector3(), A = new T.Vector3(), B = new T.Vector3(), Q = new T.Vector3(), R0 = new T.Vector3(); for (let i = 0; i < a.count; i++) { P.fromBufferAttribute(a, i); N.fromBufferAttribute(n, i).normalize(); A.set(0, 1, 0); if (Math.abs(N.y) > 0.9) A.set(1, 0, 0); A.cross(N).normalize(); B.crossVectors(N, A); Q.copy(P).addScaledVector(A, e); R0.copy(P).addScaledVector(B, e); fn(P); fn(Q); fn(R0); a.setXYZ(i, P.x, P.y, P.z); Q.sub(P); R0.sub(P); Q.cross(R0).normalize(); if (Q.lengthSq() > 0.5) n.setXYZ(i, Q.x, Q.y, Q.z); } a.needsUpdate = n.needsUpdate = true; };
 
