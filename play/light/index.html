@@ -62,7 +62,7 @@ summary small{display:block;font-weight:400;font-size:14px;color:var(--sub)}
 .old img,.old .no{width:64px;height:64px;border-radius:12px}.old .no{background:var(--tile);display:grid;place-items:center;font-size:13px;color:var(--sub)}
 .old b{display:block;line-height:1.4}.old small{display:block;color:var(--sub);font-size:13.5px;line-height:1.5}
 footer{padding:36px 0 48px;font-size:14px;color:var(--sub)}
-@media (min-width:820px){.hero{grid-template-columns:1.35fr 1fr;gap:34px;align-items:center}.hero h1{margin-top:0;font-size:46px}.ask{grid-template-columns:repeat(3,1fr)}.lanes{display:grid;grid-template-columns:1fr 1fr;gap:8px 34px}}
+@media (min-width:820px){.hero{grid-template-columns:1.35fr 1fr;gap:34px;align-items:center}.hero h1{margin-top:0;font-size:46px}.ask{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}.lanes{display:grid;grid-template-columns:1fr 1fr;gap:8px 34px}}
 </style>
 </head>
 <body>
@@ -85,7 +85,7 @@ footer{padding:36px 0 48px;font-size:14px;color:var(--sub)}
   <details id="old"><summary>前の物<small id="oldn"></small></summary><ul class="old" id="olds"></ul></details>
   <footer>前の物は、どれも消さずに残しています。</footer>
 </main>
-<script src="now/now.js?v=20261225a"></script>
+<script src="now/now.js?v=20261225b"></script>
 <script>
 (() => {
   'use strict';
