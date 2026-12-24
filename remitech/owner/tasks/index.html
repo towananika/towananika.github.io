@@ -410,6 +410,31 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 .likes ul.acc .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .likes ul.acc .tms{flex:none}
 @media (max-width:640px){.likes ul.acc li{gap:6px}.likes ul.acc .tms{gap:3px}.likes .tm,.likes .tm.fw{min-width:0;padding:3px 5px;font-size:11px}.likes .tm.fw .fwi{width:13px;height:13px}.likes ul.acc .n small{display:none}.likes ul.acc .tags{padding-left:0}}
+/* 今日のいいね回りの作業画面（2026-12-24、like-run.js） */
+#likes .lr-h3{margin:22px 0 2px;font-size:1.05rem}
+#likeRun{padding:14px}
+.lr-seg{display:flex;gap:6px;margin:0 0 8px}.lr-seg button{flex:1;min-width:0;min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:4px 6px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--muted);font:700 13px/1.2 var(--f);cursor:pointer}
+.lr-seg button span{overflow:hidden;text-overflow:ellipsis}.lr-seg svg{width:14px;height:14px;flex:none;fill:currentColor}.lr-seg i{font-style:normal;color:var(--ok)}
+.lr-seg button[aria-pressed="true"]{border:2px solid var(--link);color:var(--text);background:color-mix(in srgb,var(--link) 9%,var(--panel))}
+.lr-last{display:flex;align-items:center;gap:8px;margin:4px 0 8px!important;font-size:14px;color:var(--ok)}.lr-last[hidden]{display:none}
+.lr-cols{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;margin-top:4px}
+.lr-hd{display:flex;align-items:center;gap:7px;min-width:0;font-size:15px}.lr-hd svg{width:17px;height:17px;flex:none;fill:currentColor}.lr-hd .hd{margin-left:auto;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr-go,.lr-fin{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 6px;width:100%;min-height:48px;margin:8px 0 0;padding:6px 10px;border:1.5px solid var(--link);border-radius:10px;background:var(--panel);color:var(--link);font:700 16px/1.35 var(--f);text-decoration:none;cursor:pointer}
+.lr-go small,.lr-fin small{font-weight:400;font-size:12px}.lr-go.pri,.lr-fin.pri{background:var(--link);color:var(--on)}
+.lr-fin{border-color:var(--line);color:var(--text)}.lr-fin.pri{background:var(--ok);border-color:var(--ok);color:#fff}.lr-fin:disabled{opacity:.6;cursor:wait}
+.lr-part{display:block;margin:6px auto 0;padding:4px 10px;border:0;background:none;color:var(--link);font:700 13px var(--f);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lr-cnt{display:flex;align-items:stretch;gap:6px;margin-top:10px}.lr-cnt button{flex:none;min-width:48px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:700 15px var(--f);cursor:pointer}.lr-cnt button.ten{min-width:62px;font-size:17px}.lr-cnt button:disabled{opacity:.4;cursor:default}
+.lr-cnt output{flex:1;display:flex;align-items:baseline;justify-content:center;font-variant-numeric:tabular-nums;white-space:nowrap}.lr-cnt output b{font-size:26px;line-height:46px}.lr-cnt output small{color:var(--muted);margin-left:3px}
+.lr-bar{height:4px;margin-top:8px;border-radius:4px;background:var(--panel2);overflow:hidden}.lr-bar i{display:block;height:100%;background:var(--ok)}
+.lr-done{margin:12px 0 0!important;font-weight:700;color:var(--ok)}.lr-msg{min-height:1.5em;margin:6px 0 0!important;font-size:13px;line-height:1.5;color:var(--muted)}
+.lr-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}.lr-tags span{color:var(--muted)}.lr-tags a{padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--link) 10%,transparent);text-decoration:none;line-height:1.7}.lr-tags a.on{background:var(--panel2);color:var(--muted)}
+.lr-g{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;font-size:13px;line-height:1.55}.lr-g ul{margin:3px 0 0;padding-left:1.2em}.lr-g li{margin:2px 0}.lr-g .y b{color:var(--ok)}.lr-g .n b{color:var(--muted)}
+.lr-keys{margin:12px 0 0!important;font-size:13px}.lr-keys small{display:block;color:var(--muted)}.lr-keys kbd{display:inline-block;min-width:22px;padding:0 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--panel2);font:700 12px/1.7 var(--f);text-align:center}
+.lr-pip{margin:10px 0 0!important}
+.lr-his{margin-top:12px;border-top:1px solid var(--line);padding-top:8px;font-size:13px}.lr-his summary{cursor:pointer;color:var(--muted)}.lr-his ul{list-style:none;margin:6px 0;padding:0}.lr-his li{display:flex;align-items:center;gap:8px;padding:3px 0}.lr-his svg{width:13px;height:13px;fill:currentColor}.lr-his .v{margin-left:auto;font-variant-numeric:tabular-nums}.lr-his p{color:var(--muted)}
+.lr-pipb{display:block;min-height:0;padding:12px;background:var(--panel);line-height:1.6}
+@media (hover:none),(pointer:coarse){.lr-keys,.lr-pip{display:none}}
+@media (max-width:640px){.lr-cols{grid-template-columns:minmax(0,1fr);gap:14px}#likeRun{padding:12px}.lr-seg{gap:4px}.lr-seg.acc button{flex-direction:column;gap:2px;font-size:11px;letter-spacing:0;position:relative}.lr-seg.acc i{position:absolute;top:2px;right:5px}}
 </style>
 </head>
 <body>
@@ -439,10 +464,10 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <!-- いいね作業のやり方（旧バージョンの説明タブ GUIDE_TXT の「いいね作業」と chores.json から。2026-12-09） -->
   <section class="likes" id="likes" hidden>
     <h2 data-ko="오늘의 좋아요 돌기">今日のいいね回り</h2>
-    <!-- 今の状態（2026-12-24 remitech「良いね作業中止」「良いね作業に関するすべての内容を関連ウェブにのせて」）。再開したらこのカードと説明書の #scope を直す -->
-    <div class="card" id="likePause"><p data-ko="&lt;b&gt;지금은 중지 중&lt;/b&gt;(2026-12-24부터). X와 Instagram의 좋아요는 규약 때문에 AI에게 맡길 수 없고, 누르는 것은 사람이다."><b>いまは中止中</b>（2026-12-24 から）。X と Instagram のいいねは規約により AI に任せられず、押すのは人。</p><p class="src"><a href="guide/#scope" data-ko="맡길 수 있는 범위(규약 원문)·방법·결과 →">任せられる範囲（規約の原文）・やり方・結果 →</a></p></div>
-    <p class="when" data-ko="시간: 09:00・13:00・17:00 하루 3번">時間：09:00・13:00・17:00 の3回</p>
-    <div class="card"><p data-ko="각 시간에 아래 횟수만큼 좋아요를 누른다. 끝나면 그 시간의 버튼을 눌러 완료로 한다(「대시보드」와 같은 기록).">それぞれの時間に、下の回数ぶん いいね を押す。終わったら、その時間のボタンを押して済みにする（「ダッシュボード」と同じ記録）。</p></div>
+    <!-- 作業画面（2026-12-24 remitech「自動でって理由でできないなら、早くさせるようにして」）。中身は like-run.js。前の「いまは中止中」のカードは、人が押す形で再開したので外した（状態と規約は説明書 guide/#scope） -->
+    <div class="card" id="likeRun"><span data-ko="불러오는 중…">読みこみ中…</span></div>
+    <h3 class="lr-h3" data-ko="오늘 전체">今日の全体</h3>
+    <p class="when" data-ko="09:00・13:00・17:00 하루 3번. 시간 버튼을 눌러도 완료가 된다(「대시보드」와 같은 기록).">9:00・13:00・17:00 の3回。時間のボタンを押しても済みになる（「ダッシュボード」と同じ記録）。</p>
     <div class="card"><ul class="acc" id="likeAcc"><li data-ko="불러오는 중…">読みこみ中…</li></ul></div>
     <!-- 自分たちの投稿へのいいね（2026-12-11 remitech「自分のアカウントで投稿したコンテンツの場合、投稿者はいいねはしてもよい。いいね10個以上なら、もっと伸びてほしいので、いいねする。他のアカウントでもね。48時間が過ぎたらいいねしなくてよい。ただ、48時間すぎてバイラルになってたらいいねして」） -->
     <div class="card own"><p><b data-ko="우리 게시물에 좋아요">自分たちの投稿へのいいね</b></p><ul>
@@ -452,6 +477,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
       <li data-ko="단, 48시간이 지나도 바이럴이 되고 있으면 좋아요를 누른다.">ただし、48時間を過ぎても<b>バイラルになっている</b>投稿にはいいねする。</li>
     </ul></div>
     <p class="src" data-ko="HIYOKO의 X만 60회, 유유관음당의 X만 20회, 나머지는 모두 40회.">HIYOKO の X だけ 60回、悠悠観音堂（Yuyu Kannondo）の X だけ 20回、ほかはすべて 40回。</p>
+    <p class="src"><a href="guide/#likes" data-ko="하는 방법과 정한 것 전체 →">やり方と決まりの全文 →</a></p>
     <p class="src" data-ko="NACHA의 태그와 요령: /nacha/like/"><a href="/nacha/like/">NACHA のいいね回り：検索するタグとコツ →</a></p>
   </section>
   <!-- リプライ作業の手順（2026-12-17 remitech「リプ、TG作業もタブを追加して」。日本語のみ） -->
@@ -617,6 +643,8 @@ async function drawLikes() {
     // いいねの回数はないがタグがあるアカウント（REEL・RET など）は下に
     for (const [chId, m] of Object.entries(TAGS)) for (const pf of ['X', 'IG']) if (m[pf]?.length && !seen.has(chId + '|' + pf)) rows += row(chId, pf, '');
     el.innerHTML = rows || `<li>${tr('いいね作業はありません', '좋아요 작업이 없습니다')}</li>`;
+    const handle = (p, pf) => (posts?.channels || []).find((c) => c.id === p)?.links?.find((l) => l.kind === (pf === 'IG' ? 'Instagram' : 'X'))?.handle || '';
+    import('./like-run.js?v=1').then((m) => m.draw({ el: document.getElementById('likeRun'), lists: ch.lists, tags: tg, date: () => kstNow().d, hm: () => kstNow().hm, done: (d) => ALL[d] || {}, name: nm, handle, mark: markOwn })).catch(() => { document.getElementById('likeRun').textContent = tr('読みこめませんでした。開きなおしてください。', '불러오지 못했습니다. 다시 열어 주세요.'); });
   } catch { el.innerHTML = `<li>${tr('読みこめませんでした。少し待ってから開きなおしてください。', '불러오지 못했습니다. 잠시 후 다시 열어 주세요.')}</li>`; likesDone = false; }
 }
 // 時間帯の始まり・締め切り（BOUNDS）か日付をまたいだら描き直す（黄の点滅を出す）
@@ -704,10 +732,19 @@ const runSig = () => { const d = kstNow().d; return Object.keys(ALL[d] || {}).fi
 //   await lkAiDone('hiyoko|X|4')    済み（仮チェック＝黄の点線）。作業中の印も外す
 async function chorePost(date, id, on) {
   const r = await fetch(CHORE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date, id, on, code: teamCode() }) });
-  if (r.status === 403) throw new Error('編集用パスワードがありません（remitech-team-code）');
+  if (r.status === 403) throw Object.assign(new Error('編集用パスワードがありません（remitech-team-code）'), { code: 403 });
   if (!r.ok) throw new Error('保存できませんでした ' + r.status);
   const dd = ALL[date] || (ALL[date] = {}), at = AT[date] || (AT[date] = {});
   if (on) { dd[id] = true; if (!at[id]) at[id] = new Date().toISOString(); } else { delete dd[id]; delete at[id]; }
+}
+// 人が作業画面（like-run.js）で「終わる」・「取り消す」を押したとき：緑（確定）にする／まだに戻す。AI の印と作業中の印も外す
+async function markOwn(d, id, on) {
+  const has = () => ALL[d] || {};
+  try {
+    if (!!has()[id] !== on) await chorePost(d, id, on);
+    for (const k of ['ai:' + id, 'run:' + id]) if (has()[k]) await chorePost(d, k, false);
+  } catch (e) { if (e.code === 403) { document.getElementById('lkCode').hidden = false; document.getElementById('lkCodeMsg').textContent = teamCode() ? tr('パスワードがちがいます', '비밀번호가 다릅니다') : ''; document.getElementById('lkCodeIn').focus(); } throw e; }
+  aiRedraw();
 }
 const aiRedraw = () => { RUN_SIG = runSig(); likesDone = false; if (!document.getElementById('likes').hidden) drawLikes(); drawConfirm(true); };
 window.lkAiRun = async (id, date) => {
