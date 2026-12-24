@@ -513,19 +513,19 @@ function rowHtml(r, cut) {
 // 解除する人の1行：相手・理由・点数・「解除した」。細かいことと印のボタンは、行を押すと出る
 function cutWhy(r) {
   const e = r.e, sc = e?.sc;
-  if (r.kind === 'unf') return [[tr(`${UNF_DAYS}日で返さない`, `${UNF_DAYS}일간 맞팔 없음`)], ...(r.it.bot ? badChips({ bot: true }) : [])];
+  if (r.kind === 'unf') return [[tr('返さない', '맞팔 없음')], ...(r.it.bot ? badChips({ bot: true }) : [])];
   if (topOf(e)) return [[tr('長く返さない', '오래 맞팔 없음')], ...badChips(e)];
-  if (e.rule === 'react') return [[tr('反応が止まった', '반응이 멈춤')], ...badChips(e)];
+  if (e.rule === 'react') return [[tr('反応なし', '반응 없음')], ...badChips(e)];
   if (!sc) return [[tr('投稿がない', '게시물 없음')], ...badChips(e)];
   return [...badChips(e), ...(sc.fol ? [] : [[tr('フォローなし', '맞팔 없음')]]), ...(sc.act >= 20 ? [] : [[sc.act ? tr('投稿が少ない', '게시물 적음') : tr('投稿がない', '게시물 없음')]]), ...(sc.react ? [] : [[tr('反応なし', '반응 없음')]])];
 }
 function cutRow(r, a, base, info, btns, form) {
   const why = esc(whyOf(r).join('・')), sc = r.e?.sc;
-  return `<li class="cr${r.over ? ' fcover' : ''}${form ? ' open' : ''}" title="${tr('押すと詳細', '누르면 상세')}"><span class="ac"><a href="${esc(profUrl(r.ch, a))}" target="_blank" rel="noopener">${esc(a)}</a> <small>${esc(chName(r.p, r.ch))}</small></span>` +
+  return `<li class="cr${r.over ? ' fcover' : ''}${form ? ' open' : ''}" title="${tr('押すと詳細', '누르면 상세')}"><span class="ac"><a href="${esc(profUrl(r.ch, a))}" target="_blank" rel="noopener">${esc(a)}</a></span>` +
     `<span class="cj">${cutWhy(r).slice(0, 3).map(([t, l]) => `<span class="fcs${l ? ' fcs-cand' : ''}"${l ? ` title="${esc(l)}"` : ''}>${esc(t)}</span>`).join('')}</span>` +
     `<span class="cp">${sc ? tr(`${sc.pt}点`, `${sc.pt}점`) : ''}</span>` +
     `<span class="ct">${r.over ? tr('明日以降', '내일 이후') : `<button type="button" class="logbtn sm" data-fc="gone"${r.it ? ' data-from="follow"' : ''} data-why="${why}" ${base}>${tr('解除した', '언팔로우함')}</button>`}</span>` +
-    `<div class="cutd"${form ? '' : ' hidden'}><p>${info}</p>${btns ? `<span class="its-acts">${btns}</span>` : ''}${form}</div></li>`;
+    `<div class="cutd"${form ? '' : ' hidden'}><p><b>${esc(a)}</b>：${why}</p><p>${info}</p>${btns ? `<span class="its-acts">${btns}</span>` : ''}${form}</div></li>`;
 }
 
 // スコアの付け方（点検の欄・運用のきまりに出す）
@@ -603,19 +603,17 @@ export function renderCheck(el, docs, regs) {
 function drawCut(el, all, regs, pri) {
   const today = kstDay(), ok = (r) => !r.e?.keep && !isOwn(r.e?.acct || r.it?.acct);
   const go = all.filter((r) => ok(r) && ['unf', 'cand'].includes(r.kind)).sort((a, b) => pri(a) - pri(b) || (a.e?.since || a.it?.date || '').localeCompare(b.e?.since || b.it?.date || ''));
-  const ps = WORK.filter((p) => regs[p]), lim = [];
+  // アカウントごとに分ける（上限がアカウントごとで、スマホでも1人1行に収めるため。2026-12-24 本人「できればモバイルでは一行で表示されてほしい」）
+  const ps = WORK.filter((p) => regs[p]), groups = [], MAX = 200;
   for (const p of ps.filter((x) => PFILTER === 'all' || PFILTER === x)) for (const ch of ['X', 'IG']) {
     const L = unfLimit(p, ch), n = Object.values(regs[p].people[ch]).filter((x) => x.state === 'gone' && x.goneAt === today).length;
-    let left = L - n; const mine = go.filter((r) => r.p === p && r.ch === ch);
-    for (const r of mine) r.over = left-- <= 0;
-    if (mine.length || n) lim.push(`${esc(chName(p, ch))} ${n}/${L}`);
+    const mine = go.filter((r) => r.p === p && r.ch === ch);
+    mine.forEach((r, k) => { r.over = k >= L - n; });
+    if (mine.length || n) groups.push(`<h3 class="fcg">${esc(chName(p, ch))} <b>${mine.length}${tr('人', '명')}</b><small>${tr('今日', '오늘')} ${n}/${L}</small></h3>` + (mine.length ? `<div class="card cl fcc"><ul class="crs">${mine.slice(0, MAX).map((r) => rowHtml(r, true)).join('')}</ul>${mine.length > MAX ? `<p class="foot">${tr(`ほか ${mine.length - MAX}人`, `그 외 ${mine.length - MAX}명`)}</p>` : ''}</div>` : ''));
   }
-  go.sort((a, b) => a.over - b.over);
-  const MAX = 200;
   const seg = (attr, on, opts) => `<div class="anaf" role="group">${opts.map(([k, t]) => `<button type="button" data-${attr}="${k}" aria-pressed="${on === k}">${t}</button>`).join('')}</div>`;
   el.innerHTML = `<div class="fccut">${ps.length > 1 ? seg('fcp', PFILTER, [['all', tr('すべて', '전체')], ...ps.map((p) => [p, esc(PROJ[p])])]) : ''}</div>` +
-    (lim.length ? `<p class="foot">${tr('今日の解除', '오늘 언팔로우')}：${lim.join('・')}</p>` : '') +
-    (go.length ? `<div class="card cl fcc"><ul class="crs">${go.slice(0, MAX).map((r) => rowHtml(r, true)).join('')}</ul>${go.length > MAX ? `<p class="foot">${tr(`ほか ${go.length - MAX}人`, `그 외 ${go.length - MAX}명`)}</p>` : ''}</div>` : `<div class="card"><p class="none">${tr('いません。', '없습니다.')}</p></div>`) +
+    (go.length ? '' : `<div class="card"><p class="none">${tr('いません。', '없습니다.')}</p></div>`) + groups.join('') +
     `<p class="foot"><button type="button" class="logbtn sm" data-fcv="work">${tr('点検・点数の様子を開く', '점검·점수 현황 열기')} →</button></p>`;
 }
 

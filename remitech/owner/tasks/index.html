@@ -344,9 +344,9 @@ html[lang="ko"] .ana .logf label.jc.auto::after{content:"자동"}
 .fol .cl li.cr>.cdet[hidden]{display:none}
 .fol .cl li.cr>.cdet div{display:grid;grid-template-columns:64px 1fr;gap:8px}.fol .cl li.cr>.cdet dt{color:var(--muted)}.fol .cl li.cr>.cdet dd{margin:0}
 .fol .cl .rnd-edit-slot:not(:empty){padding:6px 0}
-.fol .fccut{display:flex;flex-wrap:wrap;gap:0 16px}.fol .cl.fcc li.cr{grid-template-columns:minmax(150px,240px) minmax(0,1fr) 44px 88px}.fol .cl.fcc .ac small{font-weight:400;font-size:11px;color:var(--muted)}.fol .cl.fcc .fcs{font-size:11px;padding:0 6px;flex:none}.fol .cl.fcc .cp{font-size:12px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.fol .cl.fcc .ct{text-align:right}.fol .cl.fcc li.fcover{opacity:1}.fol .cl.fcc li.fcover>:not(.cutd){opacity:.55}.fol .cutd{grid-column:1/-1;margin:4px 0 2px;padding:6px 10px;border-left:3px solid var(--line);font-size:12px;cursor:default}.fol .cutd p{margin:0;line-height:1.6;color:var(--muted)}.fol .cutd .its-acts{display:flex;flex-wrap:wrap;margin-top:6px}.fol .fccut+.foot{margin:4px 0 8px}
-.fol .cl.fll2 .clh,.fol .cl.fll2 li.cr{grid-template-columns:minmax(110px,190px) minmax(0,1fr) 92px 52px}
-.fol .cl.fll2 .clh span:nth-child(3),.fol .cl.fll2 .clh span:nth-child(4){text-align:center}.fol .cl.fll2 .cs{text-align:center}.fol .cl.fll2 li.cr .ct{text-align:center}
+.fol .fccut{display:flex;flex-wrap:wrap;gap:0 16px}.fol .cl.fcc li.cr{grid-template-columns:minmax(150px,240px) minmax(0,1fr) 44px 88px}.fol .cl.fcc .fcs{font-size:11px;padding:0 6px;flex:none}.fol .cl.fcc .cp{font-size:12px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.fol .cl.fcc .ct{text-align:right}.fol .cl.fcc li.fcover{opacity:1}.fol .cl.fcc li.fcover>:not(.cutd){opacity:.55}.fol .cutd{grid-column:1/-1;margin:4px 0 2px;padding:6px 10px;border-left:3px solid var(--line);font-size:12px;cursor:default}.fol .cutd p{margin:0;line-height:1.6;color:var(--muted)}.fol .cutd .its-acts{display:flex;flex-wrap:wrap;margin-top:6px}.fol .fcg{display:flex;align-items:baseline;gap:8px;margin:14px 0 6px;font-size:14px}.fol .fcg b{font-weight:400}.fol .fcg small{margin-left:auto;font-weight:400;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fol .cl.fll2 .clh,.fol .cl.fll2 li.cr{grid-template-columns:minmax(110px,190px) minmax(0,1fr) 44px 92px 52px}
+.fol .cl.fll2 .clh span:nth-child(3){text-align:right}.fol .cl.fll2 .clh span:nth-child(n+4){text-align:center}.fol .cl.fll2 .cp{font-size:12px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text)}.fol .cl.fll2 .cp.lo{font-weight:700;color:color-mix(in srgb,#C9A227 60%,var(--text))}.fol .cl.fll2 .cs{text-align:center}.fol .cl.fll2 li.cr .ct{text-align:center}
 .fol .cl.fll2 li.cr .cj .fcs{font-size:11px;padding:0 6px;flex:none}
 @media (max-width:640px){
   .fol .cl{padding:2px 10px 6px}
@@ -359,8 +359,10 @@ html[lang="ko"] .ana .logf label.jc.auto::after{content:"자동"}
   .fol .cl li.cr .rbb .tl{display:none}.fol .cl li.cr .rbb .ts{display:inline}.fol .cl li.cr .rbb{padding:3px 9px;font-size:13px}
   .fol .cl li.cr .cj{flex-wrap:wrap}
   .fol .cl li.cr .cj:has(.cw){flex-wrap:nowrap}.fol .cl li.cr .cj .rsn{flex:none}
-  .fol .cl.fcc li.cr{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"ac cp ct" "cj cj cj"}.fol .cl.fcc li.cr .cp{grid-area:cp}
-  .fol .cl.fll2 li.cr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ac cs" "cj ct"}
+  /* スマホも1人1行（2026-12-24 本人）：札は先頭の1つだけ、残りとメモは行を押すと出る */
+  .fol .cl.fcc li.cr{grid-template-columns:minmax(0,1fr) auto 36px 68px;grid-template-areas:"ac cj cp ct";gap:0 6px}.fol .cl.fcc li.cr .cp{grid-area:cp}
+  .fol .cl.fcc .cj,.fol .cl.fll2 .cj{flex-wrap:nowrap}.fol .cl.fcc .cj>:nth-child(n+2),.fol .cl.fll2 .cj>:nth-child(n+2),.fol .cl.fll2 .cj .cw{display:none}.fol .cl.fcc li.cr .cj .fcs,.fol .cl.fll2 li.cr .cj .fcs{max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fol .cl.fcc .ct .logbtn{padding-inline:8px;white-space:nowrap}
+  .fol .cl.fll2 li.cr{grid-template-columns:minmax(0,1fr) auto 36px 62px 32px;grid-template-areas:"ac cj cp cs ct";gap:0 5px}.fol .cl.fll2 li.cr .cp{grid-area:cp}.fol .cl.fll2 li.cr .ct{text-align:right}.fol .cl.fll2 .cs .fcs{font-size:11px;padding:0 5px;white-space:nowrap}html[lang="ko"] .fol .cl.fll2 li.cr{grid-template-columns:minmax(0,1fr) auto 36px 72px 32px}
   .fol .cl.fll2 li.cr .cs{grid-area:cs}
 }
 .ana .vd{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
