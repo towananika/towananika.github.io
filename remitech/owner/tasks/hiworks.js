@@ -12,6 +12,7 @@
 // - 編集（2026-12-24 remitech「スプレッドシートのように内容の編集できるようにすること、状態を変更できることなど、編集可能にしてほしい。ただ、受信のメール内容はできないように」）：
 //   管理者とオーナーが、相手の名前・用件・担当・まとめ・メモ・状態・返信の下書き・返信履歴を直せる。届いたメール（mails）は画面では直せない。いま選んでいる言語の文だけを直す
 // - 日本語／한국어 はこの画面の中のボタンで選ぶ（localStorage 'remitech-inq-lang'）。選んだ言語だけを出し、その言語の文がないときだけもう一方を出す
+// - 共有リンクの「取り消す」は、その行でもう一度確かめてから（2026-12-24 remitech「共有リンクの取り消しの場合、もう一回確認するように」）
 // - 見るだけの共有ページ /remitech/share/ も mountShared を使う。owner-nav.js は読まない（共有の人にメニューを出さないため）
 // - AI がメールを足すとき：await inqTool.list() → item を直す → await inqTool.save(item)。inqTool.reply(id, at, by, {ja,ko})
 const API = (() => { let a = ''; try { a = localStorage.getItem('remitech-chore-api') || ''; } catch {} return (a || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, ''); })();
@@ -134,6 +135,7 @@ const CSS = `
 .inq-share ul{margin:0;padding:0;list-style:none}
 .inq-share li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .inq-share li .g{flex:1;min-width:0}
+.inq-share .ask{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;border-radius:9px;background:var(--panel2)}.inq-share .ask p{flex:1 1 240px;color:var(--text)}
 @media (max-width:760px){
   .inq-cols{grid-template-columns:minmax(0,1fr)}
   .inq.open .inq-list,.inq.open .inq-fil{display:none}.inq:not(.open) .inq-det{display:none}
@@ -179,7 +181,7 @@ async function copy(text) {
 // S = { items, write, owner, shared, shares, send(body), share(body) }
 function mount(root, S) {
   if (!document.getElementById('inq-css')) { const st = document.createElement('style'); st.id = 'inq-css'; st.textContent = CSS; document.head.append(st); }
-  let sel = '', fil = 'all', open = false, shareOpen = false, made = '', note = null, ed = null, chatKey = '', sumOpen = null;   // sumOpen＝内容のまとめを開いているか（null＝決めていない：PCは開く、スマホは閉じる）
+  let sel = '', fil = 'all', open = false, shareOpen = false, made = '', shAsk = '', note = null, ed = null, chatKey = '', sumOpen = null;   // shAsk＝取り消しを確かめている共有リンクの id。 sumOpen＝内容のまとめを開いているか（null＝決めていない：PCは開く、スマホは閉じる）
   // ed＝編集中のもの：{ k:'info', id, v:{name,subject,points,memo,person} } か { k:'rep', id, at:もとの日時（新しいものは ''）, v:{at,body} }。2つの言語の文を持つので、言語を変えても消えない
   const drafts = new Map();   // 書きかけの返信（id|言語）。画面を描き直しても消さない
   const dk = () => sel + '|' + lang;
@@ -259,7 +261,8 @@ function mount(root, S) {
       <div class="f"><input id="inqNote" maxlength="40" placeholder="${esc(tr('だれに渡すか（メモ）', '누구에게 줄지 (메모)'))}" aria-label="${esc(tr('だれに渡すか', '누구에게 줄지'))}"><select id="inqDays" aria-label="${esc(tr('期限', '기한'))}">${[7, 30, 90].map((n) => `<option value="${n}"${n === 30 ? ' selected' : ''}>${esc(tr(`${n}日`, `${n}일`))}</option>`).join('')}</select><button type="button" class="inq-btn pri" data-act="mk">${esc(tr('リンクを作る', '링크 만들기'))}</button></div>
       ${made ? `<div class="f"><input id="inqUrl" readonly value="${esc(made)}" aria-label="${esc(tr('共有リンク', '공유 링크'))}"><button type="button" class="inq-btn" data-act="cpurl">${esc(tr('コピー', '복사'))}</button></div><p>${esc(tr('このリンクは今だけ表示されます。コピーしてから閉じてください。', '이 링크는 지금만 표시됩니다. 복사한 뒤 닫아 주세요.'))}</p>` : ''}
       <span class="inq-msg" id="inqShMsg" role="status"></span>
-      ${S.shares?.length ? `<ul>${S.shares.map((v) => `<li><span class="g">${esc(v.note || tr('メモなし', '메모 없음'))}</span><span>${esc(tr(`${date(v.created)}〜${date(v.exp)}`, `${date(v.created)}~${date(v.exp)}`))}</span><span class="inq-tag">${esc(stx[v.state])}</span>${v.state === 'open' ? `<button type="button" class="inq-btn sm" data-act="rev" data-sid="${esc(v.id)}">${esc(tr('取り消す', '취소'))}</button>` : ''}</li>`).join('')}</ul>` : ''}</section>`;
+      ${S.shares?.length ? `<ul>${S.shares.map((v) => `<li><span class="g">${esc(v.note || tr('メモなし', '메모 없음'))}</span><span>${esc(tr(`${date(v.created)}〜${date(v.exp)}`, `${date(v.created)}~${date(v.exp)}`))}</span><span class="inq-tag">${esc(stx[v.state])}</span>${v.state !== 'open' ? '' : shAsk === v.id ? `<div class="ask" role="alert"><p>${esc(tr('このリンクを取り消しますか？ 渡した人はもう開けなくなり、元に戻せません。', '이 링크를 취소할까요? 받은 사람은 더 이상 열 수 없고, 되돌릴 수 없습니다.'))}</p><button type="button" class="inq-btn sm dng" data-act="rev" data-sid="${esc(v.id)}">${esc(tr('取り消す', '취소하기'))}</button><button type="button" class="inq-btn sm" data-act="revno">${esc(tr('やめる', '그만두기'))}</button></div>`
+        : `<button type="button" class="inq-btn sm" data-act="revask" data-sid="${esc(v.id)}">${esc(tr('取り消す', '취소'))}</button>`}</li>`).join('')}</ul>` : ''}</section>`;
   }
   function draw() {
     const all = sorted(), n = (k) => all.filter((x) => x.status === k).length;
@@ -342,14 +345,18 @@ function mount(root, S) {
     }
     const shSay = (t) => { const el = root.querySelector('#inqShMsg'); if (el) el.textContent = t; };
     if (act === 'share') {
-      shareOpen = !shareOpen; made = ''; draw();
+      shareOpen = !shareOpen; made = shAsk = ''; draw();
       if (shareOpen) try { S.shares = (await S.share()).shares; if (shareOpen) draw(); } catch { shSay(tr('一覧を読めませんでした', '목록을 불러오지 못했습니다')); }
       return;
+    }
+    if (act === 'revask' || act === 'revno') {
+      const id = b.dataset.sid || shAsk; shAsk = act === 'revask' ? id : ''; draw();
+      root.querySelector(act === 'revask' ? '[data-act=revno]' : `[data-act=revask][data-sid="${id}"]`)?.focus(); return;
     }
     if (act === 'mk' || act === 'rev') {
       const body = act === 'mk' ? { op: 'make', days: +root.querySelector('#inqDays').value, note: root.querySelector('#inqNote').value } : { op: 'revoke', id: b.dataset.sid };
       b.disabled = true;
-      try { const r = await S.share(body); S.shares = r.shares; if (r.token) made = location.origin + '/remitech/share/#' + r.token; draw(); if (act === 'rev') shSay(tr('取り消しました。もう開けません。', '취소했습니다. 더 이상 열 수 없습니다.')); }
+      try { const r = await S.share(body); S.shares = r.shares; shAsk = ''; if (r.token) made = location.origin + '/remitech/share/#' + r.token; draw(); if (act === 'rev') shSay(tr('取り消しました。もう開けません。', '취소했습니다. 더 이상 열 수 없습니다.')); }
       catch { b.disabled = false; shSay(tr('できませんでした。少し待ってからもう一度。', '처리하지 못했습니다. 잠시 후 다시 해 주세요.')); }
       return;
     }
