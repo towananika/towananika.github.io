@@ -5,10 +5,10 @@
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
 import { PROJ, UNF_DAYS, FOLLOW_DAYS, isDue, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, folResults, setKinds, predModel } from './like-log.js?v=28';
 import { makeJudge, KL, TL, trustWhy, trustBadge } from './judge.js?v=16';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN, scoreRule, SCORE_DAYS, add as fcAdd, botDue, botCheck, isOwn } from './follow-check.js?v=30';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FB_ROUND, REACT_MIN, scoreRule, SCORE_DAYS, HOLD_DAYS, add as fcAdd, syncMutual, isOwn } from './follow-check.js?v=31';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
 // 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
-import { REASONS, kindOf, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, folStage, needCheck, settled, matchDue, followersComplete, FOLLOWERS_MIN_RATIO } from './odds-core.js?v=13';
+import { REASONS, kindOf, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, folStage, needCheck, settled, matchDue, followersComplete, FOLLOWERS_MIN_RATIO } from './odds-core.js?v=14';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -52,34 +52,34 @@ async function add(p, round) {
 }
 // ---- 答え合わせをまとめて（2026-12-17 remitech「答え合わせの時点が必要かも…フォローリストで確認できるのなら、それはいいかも」） ----
 // 時点：毎日1回、9時の回の最初。そのアカウントのフォロワー一覧を1回読み、フォローした日から7日の相手（解除の判断）と14日の相手（返し率の答え）、
-// BOTかもで7日たった相手（フォロー管理）をまとめて入れる。反応（いいね・返信・リポスト）は通知から（2026-12-23 本人「折衷案にする」）
-// followLog.due('hiyoko','X') → いま確認が要る相手（stage：7・14・'bot'）
+// をまとめて入れる。同じ一覧で、フォロー管理の全員の「うちをフォローしているか」も新しくする（点数に使う。2026-12-24）。反応は通知から（2026-12-23 本人「折衷案にする」）
+// followLog.due('hiyoko','X') → いま確認が要る相手（stage：7・14）
 // followLog.checkDue('hiyoko','X',{ followers:[…一覧の全員], total: フォロワー数, reacted:[…通知で反応した人], dry:true }) → まとめて入れる（dry は試しだけ）
 async function dueOf(p, ch) {
   const docs = await ensureCache(true);
   return flatFol(docs).filter((x) => x.p === p && x.ch === ch && !isOwn(x.acct) && needCheck(x)).map((x) => ({ ...x, stage: folStage(x) === 'final' ? 14 : 7 }));
 }
-const dueRow = ({ acct, date, stage, back, bot }) => ({ acct, date, stage, ...(bot ? { bot: true } : {}), ...(back === undefined ? {} : { back }) });
+const dueRow = ({ acct, date, stage, back }) => ({ acct, date, stage, ...(back === undefined ? {} : { back }) });
 async function due(p, ch) {
   ch = ch === 'IG' ? 'IG' : 'X';
-  return [...(await dueOf(p, ch)), ...(await botDue(p, ch)).map((x) => ({ ...x, stage: 'bot' }))].map(dueRow);
+  return (await dueOf(p, ch)).map(dueRow);
 }
 async function checkDue(p, ch, o = {}) {
   ch = ch === 'IG' ? 'IG' : 'X';
   const fl = Array.isArray(o.followers) ? o.followers : null;
   if (!fl) throw new Error('followers: フォロワー一覧（全員）が要る');
   if (!o.force && !followersComplete(fl.length, o.total)) throw new Error(`followers: 一覧 ${fl.length}人がフォロワー数 ${o.total ?? '?'} の${FOLLOWERS_MIN_RATIO * 100}%に足りない（全部読めていないと「返していない」と誤るので止めた）`);
-  const m = matchDue(await dueOf(p, ch), o), bots = matchDue((await botDue(p, ch)).map((x) => ({ ...x, stage: 'bot' })), o), at = new Date().toISOString();
+  const m = matchDue(await dueOf(p, ch), o), at = new Date().toISOString();
   const n = (f) => m.filter(f).length;
-  const sum = { checked: m.length, day7: n((x) => x.stage === 7), day14: n((x) => x.stage === 14), back: n((x) => x.back === true), react: n((x) => x.back === 'react'), none: n((x) => x.back === false), bots: bots.length, botsGone: bots.filter((x) => x.back === false).length, at };
-  const list = [...m, ...bots].map(dueRow);
-  if (o.dry || !list.length) return { ...sum, dry: !!o.dry, list };
+  const sum = { checked: m.length, day7: n((x) => x.stage === 7), day14: n((x) => x.stage === 14), back: n((x) => x.back === true), react: n((x) => x.back === 'react'), none: n((x) => x.back === false), at };
+  const list = m.map(dueRow);
+  if (o.dry) return { ...sum, dry: !!o.dry, list };
   const byDate = {};
   for (const x of m) (byDate[x.date] ||= {})[x.acct] = x.back;
   for (const [date, map] of Object.entries(byDate)) await folResults(p, date, map, 'ai', { at, note: 'followers-list' });
   const items = m.filter((x) => x.back).map((x) => ({ acct: x.acct, followed: x.date, from: x.back === true ? 'follow' : 'react' }));
   if (items.length) await fcAdd(p, { ch, items, by: 'ai' });
-  if (bots.length) await botCheck(p, ch, Object.fromEntries(bots.map((x) => [x.acct, x.back === true])), 'ai', { reacted: o.reacted });
+  if (followersComplete(fl.length, o.total)) sum.mutual = await syncMutual(p, ch, fl);   // 一覧が足りないとき（force）は「外した」と誤るので入れない
   CACHE = null;
   return { ...sum, list };
 }
@@ -177,7 +177,7 @@ function renderWork(el, docs) {
     if (c) { asOfs.add(c.date); if (c.fdate) asOfs.add(c.fdate); }
     return `<tr><th scope="row">${esc(chName(a.p, a.ch))}</th><td>${nf(c?.followers)}</td><td>${nf(c?.following)}</td><td>${roomTxt}</td><td>${todayN}<small>/${a.add || PER_DAY}</small></td><td>${fbTxt}</td><td>${rate(st.fb, st.chk)}</td></tr>`;
   }).join('');
-  const tAcc = accs.length ? `<h3>${tr('アカウント', '계정')}</h3><div class="card tbl"><table><thead><tr><th>SNS</th><th>${tr('フォロワー', '팔로워')}</th><th>${tr('フォロー', '팔로우')}</th><th title="${tr(`フォロワー＞フォローを保ったまま、あと何人フォローできるか（X はフォロー${X_FOLLOW_SOFT}超なら フォロワー×${X_RATIO} まで）`, `팔로워>팔로우를 지키면서 몇 명 더 팔로우할 수 있는지(X는 팔로우 ${X_FOLLOW_SOFT} 초과면 팔로워×${X_RATIO}까지)`)}"><span class="tl">${tr('あとフォローできる', '더 팔로우 가능')}</span><span class="ts">${tr('あと', '여유')}</span></th><th><span class="tl">${tr('今日フォロー', '오늘 팔로우')}</span><span class="ts">${tr('今日', '오늘')}</span></th><th title="${tr(`今日のフォロバ（相手が先にフォローしてくれたので、うちがフォロー。1アカウント1日${FB_LIMIT.X}人まで。フォロー追加とは別に数える）`, `오늘 맞팔(상대가 먼저 팔로우해서 우리가 팔로우. 계정당 하루 ${FB_LIMIT.X}명까지. 팔로우 추가와 따로 셈)`)}"><span class="tl">${tr('今日フォロバ', '오늘 맞팔')}</span><span class="ts">${tr('フォロバ', '맞팔')}</span></th><th title="${tr('フォロー返し率（うちの行動で相手がフォローしてくれた率）', '팔로우 답례율(우리 행동으로 상대가 팔로우해 준 비율)')}"><span class="tl">${tr('フォロー返し率', '팔로우 답례율')}</span><span class="ts">${tr('返し率', '답례율')}</span></th></tr></thead><tbody>${rows}</tbody></table>` +
+  const tAcc = accs.length ? `<h3>${tr('アカウント', '계정')}</h3><div class="card tbl"><table><thead><tr><th>SNS</th><th>${tr('フォロワー', '팔로워')}</th><th>${tr('フォロー', '팔로우')}</th><th title="${tr(`フォロワー＞フォローを保ったまま、あと何人フォローできるか（X はフォロー${X_FOLLOW_SOFT}超なら フォロワー×${X_RATIO} まで）`, `팔로워>팔로우를 지키면서 몇 명 더 팔로우할 수 있는지(X는 팔로우 ${X_FOLLOW_SOFT} 초과면 팔로워×${X_RATIO}까지)`)}"><span class="tl">${tr('あとフォローできる', '더 팔로우 가능')}</span><span class="ts">${tr('あと', '여유')}</span></th><th><span class="tl">${tr('今日フォロー', '오늘 팔로우')}</span><span class="ts">${tr('今日', '오늘')}</span></th><th title="${tr(`今日のフォロバ（相手が先にフォローしてくれたので、うちがフォロー。1アカウント1日 IG ${FB_LIMIT.IG}人・X ${FB_LIMIT.X}人まで。フォロー追加とは別に数える）`, `오늘 맞팔(상대가 먼저 팔로우해서 우리가 팔로우. 계정당 하루 IG ${FB_LIMIT.IG}명·X ${FB_LIMIT.X}명까지. 팔로우 추가와 따로 셈)`)}"><span class="tl">${tr('今日フォロバ', '오늘 맞팔')}</span><span class="ts">${tr('フォロバ', '맞팔')}</span></th><th title="${tr('フォロー返し率（うちの行動で相手がフォローしてくれた率）', '팔로우 답례율(우리 행동으로 상대가 팔로우해 준 비율)')}"><span class="tl">${tr('フォロー返し率', '팔로우 답례율')}</span><span class="ts">${tr('返し率', '답례율')}</span></th></tr></thead><tbody>${rows}</tbody></table>` +
     `<p class="foot">${asOfs.size ? tr(`数は ${[...asOfs].sort().map(md).join('・')} 時点。`, `숫자는 ${[...asOfs].sort().map(md).join('・')} 기준. `) : ''}${tr('運用アカウントはいつも フォロワー＞フォロー。「あとフォローできる」が1日の人数より少ないときは ⚠（フォロー解除を先に、追加を減らす）。', '운영 계정은 항상 팔로워>팔로우. "더 팔로우 가능"이 하루 인원보다 적으면 ⚠(언팔로우 먼저, 추가는 줄이기).')}</p></div>` : '';
 
   const cntBtn = `<div class="logbar"><button type="button" class="logbtn" data-act="toggle-cnt">${tr('フォロワー・フォロー数を記録する', '팔로워·팔로우 수 기록하기')}</button></div>` +
@@ -195,26 +195,25 @@ function renderWork(el, docs) {
   const tItem = (k, n, ja, ko) => `<li${n ? ' class="on"' : ''}><a href="#follow-check" data-fcgo="${k}"><b>${n}</b>${tr('人', '명')}</a> ${tr(ja, ko)}</li>`;
   const tTodo = todo.length ? `<h3>${tr('フォロー管理でやること', '팔로우 관리 할 일')}</h3><div class="card"><ul class="fctodo">` +
     tItem('wait7', T.wait7, `先にフォローして${UNF_DAYS}日たった相手：フォローを返したか確認`, `먼저 팔로우하고 ${UNF_DAYS}일 지난 상대: 맞팔했는지 확인`) +
-    tItem('unf', T.unf, `${UNF_DAYS}日たっても返さなかった相手：解除する（BOTかもを先に）`, `${UNF_DAYS}일 지나도 맞팔하지 않은 상대: 언팔로우(BOT일 수도 있는 상대 먼저)`) +
-    tItem('due', T.due, `点検の日が来た相手：最近の投稿を見る（BOTかもは${UNF_DAYS}日後に相手のフォローがあるか）`, `점검일이 된 상대: 최근 게시물 보기(BOT일 수도 있는 상대는 ${UNF_DAYS}일 후 상대의 팔로우가 있는지)`) +
-    tItem('cand', T.cand, '最優先解除・非アクティブ・スコアの改善なし・BOTかもでフォローなし：解除する', '최우선 언팔로우·비활성·점수 개선 없음·BOT일 수도 있고 팔로우 없음: 언팔로우') +
+    tItem('unf', T.unf, `${UNF_DAYS}日たっても返さず反応もない相手：解除する（BOTかもを先に）`, `${UNF_DAYS}일 지나도 맞팔도 반응도 없는 상대: 언팔로우(BOT일 수도 있는 상대 먼저)`) +
+    tItem('due', T.due, '点検の日が来た相手：反応と最近の投稿を見て点数を付ける', '점검일이 된 상대: 반응과 최근 게시물을 보고 점수 매기기') +
+    tItem('cand', T.cand, '最優先解除・点数の改善なし・反応がなくなった相手：解除する', '최우선 언팔로우·점수 개선 없음·반응이 없어진 상대: 언팔로우') +
     tItem('wait14', T.wait14, `フォローから${FOLLOW_DAYS}日たった相手：返し率の答えを確定する`, `팔로우 ${FOLLOW_DAYS}일이 지난 상대: 맞팔률 결과 확정`) +
     `</ul><p class="foot">${tr(`解除候補（改善を待っている）${T.low}人・見守り中 ${T.watch}人。`, `언팔로우 후보(개선 대기) ${T.low}명·지켜보는 중 ${T.watch}명. `)}<a href="#follow-check">→ ${tr('解除を開く', '언팔 열기')}</a></p></div>` : '';
 
   const rules = `<h3>${tr('やり方（決まり）', '방법(규칙)')}</h3><div class="card"><ul class="rules">` +
     `<li>${tr(`<b>フォロー追加</b>：1アカウント1日<b>${PER_DAY}人</b>（12/12から。NACHA X だけ20人、12/21から）。時間は決めない。フォローする相手には先にいいね。`, `<b>팔로우 추가</b>: 계정당 하루 <b>${PER_DAY}명</b>(12/12부터. NACHA X만 20명, 12/21부터). 시간은 정하지 않는다. 팔로우할 상대에게는 먼저 좋아요.`)}</li>` +
     `<li>${tr(`<b>フォロー数の目安</b>：運用アカウントは フォロワー＞フォロー。<b>X はフォローが${X_FOLLOW_SOFT}人を超えたら「フォロー ≦ フォロワー×${X_RATIO}」</b>まで（超えると X の評価が下がる）。表の「あと」はこの線で数える。IG は対象外。`, `<b>팔로우 수 기준</b>: 운영 계정은 팔로워>팔로우. <b>X는 팔로우가 ${X_FOLLOW_SOFT}명을 넘으면 "팔로우 ≦ 팔로워×${X_RATIO}"</b>까지(넘으면 X 평가가 내려감). 표의 "여유"는 이 선으로 센다. IG는 대상 아님.`)}</li>` +
-    `<li>${tr(`<b>フォロバ（フォローバック）</b>：相手が先にフォローしてくれたため、ボタンが活性化している人（お知らせ・通知）を<b>うちがフォローすること</b>（IG はホーム → お知らせ →「すべて見る」のフォローバックボタン）。最近フォローしてくれたありがたい人たち。X・IG とも1アカウント1日<b>${FB_LIMIT.X}人まで</b>（#followback・#F4F など交換目的に見える相手は押さない）。<b>フォロー追加（1日${PER_DAY}人）とは別に数える</b>（タスクには別の項目で出さない）。待たずにすぐやってよい。フォロバした人はフォロー管理に入れる。X は通知の返信・メンションにもいいね（いいね作業の件数には入れない）。`, `<b>맞팔(우리가 팔로우)</b>: 상대가 먼저 팔로우해서 버튼이 활성화된 사람(알림)을 <b>우리가 팔로우하는 것</b>(IG는 홈 → 알림 → "모두 보기"의 맞팔로우 버튼). 최근 팔로우해 준 고마운 사람들. X·IG 모두 계정당 하루 <b>${FB_LIMIT.X}명까지</b>(#followback·#F4F 등 교환 목적으로 보이는 상대는 누르지 않는다). <b>팔로우 추가(하루 ${PER_DAY}명)와 따로 센다</b>(태스크에는 따로 항목으로 내지 않음). 기다리지 않고 바로 해도 된다. 맞팔한 사람은 팔로우 관리에 넣는다. X는 알림의 답글·멘션에도 좋아요(좋아요 작업 횟수에는 넣지 않음).`)}</li>` +
+    `<li>${tr(`<b>フォロバ（フォローバック）</b>：相手が先にフォローしてくれたため、ボタンが活性化している人（お知らせ・通知）を<b>うちがフォローすること</b>（IG はホーム → お知らせ →「すべて見る」のフォローバックボタン）。最近フォローしてくれたありがたい人たちなので、<b>全員返す</b>（暗号資産・BOTかも・成人向けも。残すかは点数で決める）。9・13・17時の3回に分け、1回 IG ${FB_ROUND.IG}人・X ${FB_ROUND.X}人まで（1アカウント1日 IG ${FB_LIMIT.IG}人・X ${FB_LIMIT.X}人）。超えた分は次の回へ。<b>フォロー追加（1日${PER_DAY}人）とは別に数える</b>（タスクには別の項目で出さない）。フォロバした人はフォロー管理に入れる。X は通知の返信・メンションにもいいね（いいね作業の件数には入れない）。`, `<b>맞팔(우리가 팔로우)</b>: 상대가 먼저 팔로우해서 버튼이 활성화된 사람(알림)을 <b>우리가 팔로우하는 것</b>(IG는 홈 → 알림 → "모두 보기"의 맞팔로우 버튼). 최근 팔로우해 준 고마운 사람들이므로 <b>모두 맞팔</b>(암호화폐·BOT일 수도·성인물도. 남길지는 점수로 정한다). 9·13·17시 3회로 나눠 1회 IG ${FB_ROUND.IG}명·X ${FB_ROUND.X}명까지(계정당 하루 IG ${FB_LIMIT.IG}명·X ${FB_LIMIT.X}명). 넘으면 다음 회로. <b>팔로우 추가(하루 ${PER_DAY}명)와 따로 센다</b>(태스크에는 따로 항목으로 내지 않음). 맞팔한 사람은 팔로우 관리에 넣는다. X는 알림의 답글·멘션에도 좋아요(좋아요 작업 횟수에는 넣지 않음).`)}</li>` +
     `<li>${tr('<b>フォロー返し</b>：うちのいいね・フォローなどの行動で、<b>相手がうちをフォローしてくれること</b>。<b>フォロー返し率が高い行動を分析して強化</b>し、フォロワーを増やす。', '<b>팔로우 답례</b>: 우리의 좋아요·팔로우 같은 행동으로 <b>상대가 우리를 팔로우해 주는 것</b>. <b>팔로우 답례율이 높은 행동을 분석·강화</b>해 팔로워를 늘린다.')}</li>` +
-    `<li>${tr(`<b>先にフォローした相手</b>：フォローした日から<b>${UNF_DAYS}日後</b>にフォローを返したか見る。返した → フォロー管理へ。返さなくても、こちらの投稿にいいね・返信・リポストを${REACT_MIN}回以上くれた（反応あり）→ フォローを続けてフォロー管理へ。どちらもない → 解除する。返し率の答えは<b>${FOLLOW_DAYS}日後</b>に確定する（解除した相手も、そのあと返してくれたかを見る）。`, `<b>먼저 팔로우한 상대</b>: 팔로우한 날부터 <b>${UNF_DAYS}일 후</b> 맞팔했는지 본다. 맞팔함 → 팔로우 관리로. 맞팔은 없어도 우리 게시물에 좋아요·답글·리포스트를 ${REACT_MIN}회 이상 줬다(반응 있음) → 팔로우 유지, 팔로우 관리로. 둘 다 없음 → 언팔로우. 맞팔률 결과는 <b>${FOLLOW_DAYS}일 후</b>에 확정(언팔로우한 상대도 그 후 팔로우해 줬는지 본다).`)}</li>` +
-    `<li>${tr(`<b>BOTかもしれない相手</b>：フォロー・フォロバはしておき、「BOTかも」の印とメモを残す。フォローした日から<b>${UNF_DAYS}日後</b>に相手のフォローがなければ、<b>いちばん先に解除</b>する（こちらへの反応があれば続ける）。`, `<b>BOT일지도 모르는 상대</b>: 팔로우·맞팔은 해 두고 "BOT일 수도" 표시와 메모를 남긴다. 팔로우한 날부터 <b>${UNF_DAYS}일 후</b> 상대의 팔로우가 없으면 <b>가장 먼저 언팔로우</b>한다(우리에게 반응이 있으면 유지).`)}</li>` +
+    `<li>${tr(`<b>A 先にフォローした相手</b>：言語は問わない。フォローした日から<b>${UNF_DAYS}日後</b>に見る。フォローを返した → B へ。返さなくても、こちらの投稿への反応（いいね・返信・リポストなど）が${REACT_MIN}回以上あれば続け、<b>${HOLD_DAYS}日ごとに見て、反応があるかぎり残す</b>（フォローしてくれなくてもありがたい人）。なくなったら解除。どちらもない → 解除する。返し率の答えは<b>${FOLLOW_DAYS}日後</b>に確定する（解除した相手も、そのあと返してくれたかを見る）。`, `<b>A 먼저 팔로우한 상대</b>: 언어는 상관없다. 팔로우한 날부터 <b>${UNF_DAYS}일 후</b> 본다. 맞팔함 → B로. 맞팔은 없어도 우리 게시물에 반응(좋아요·답글·리포스트 등)이 ${REACT_MIN}회 이상이면 유지하고, <b>${HOLD_DAYS}일마다 보며 반응이 있는 한 남긴다</b>(팔로우해 주지 않아도 고마운 사람). 없어지면 언팔로우. 둘 다 없음 → 언팔로우. 맞팔률 결과는 <b>${FOLLOW_DAYS}일 후</b>에 확정(언팔로우한 상대도 그 후 팔로우해 줬는지 본다).`)}</li>` +
+    `<li>${tr(`<b>B フォローしてくれた相手</b>（返してくれた A の相手・前からの相手も）：フォローしてくれた日か、分かった日から<b>${SCORE_DAYS}日ごと</b>に点数を付ける。日数だけでは解除しない。${scoreRule()}`, `<b>B 팔로우해 준 상대</b>(맞팔해 준 A의 상대·이전부터의 상대도): 팔로우해 준 날이나 알게 된 날부터 <b>${SCORE_DAYS}일마다</b> 점수를 매긴다. 날짜만으로는 언팔로우하지 않는다. ${scoreRule()}`)}</li>` +
     `<li>${tr('<b>個人・ビジネス</b>：フォローするときに相手の種類を付ける。<b>個人</b>＝1人の人（作家・ファンなど。絵の依頼を受けていても個人）、<b>ビジネス</b>＝会社・店・団体・メディア・公式。返し率は「分析」で分けて見る。', '<b>개인·비즈니스</b>: 팔로우할 때 상대의 종류를 붙인다. <b>개인</b>=한 사람(작가·팬 등. 그림 의뢰를 받아도 개인), <b>비즈니스</b>=회사·가게·단체·미디어·공식. 맞팔률은 "분석"에서 나눠 본다.')}</li>` +
-    `<li>${tr('<b>最優先解除</b>：<b>長くフォローしているのに返してくれない相手</b>に付ける印。一覧の古い方（X はフォロー中の一覧の下が昔）から、名前・最近の投稿・こちらへのいいねなどの反応を見て決め、予定の日にいちばん先に解除する。最近60日に反応がある相手には付けない。', '<b>최우선 언팔로우</b>: <b>오래 팔로우했는데 맞팔하지 않는 상대</b>에게 붙이는 표시. 목록의 오래된 쪽(X는 팔로우 중 목록의 아래가 예전)부터 이름·최근 게시물·우리에게 준 좋아요 등 반응을 보고 정하고, 예정일에 가장 먼저 언팔로우한다. 최근 60일 안에 반응이 있는 상대에게는 붙이지 않는다.')}</li>` +
-    `<li>${tr('<b>相互フォローの相手</b>：基本は残す。返さない相手を外しても余裕（フォロワー−フォロー）が足りないときだけ、<b>90日、投稿もこちらへの反応もない</b>相手を外す。', '<b>맞팔 상대</b>: 기본은 남긴다. 맞팔하지 않는 상대를 정리해도 여유(팔로워−팔로우)가 부족할 때만, <b>90일 동안 게시물도 우리에게 준 반응도 없는</b> 상대를 언팔로우한다.')}</li>` +
-    `<li>${tr(`<b>IG のフォローバック</b>（12/24から）：お知らせ →「フォロー」を開き、最近フォローしてくれた人を<b>基本全員フォローバック</b>する。${SCORE_DAYS}日後に活動を見て点数を付ける。`, `<b>IG 맞팔로우</b>(12/24부터): 알림 → "팔로우"를 열어 최근 팔로우해 준 사람을 <b>기본적으로 모두 맞팔로우</b>한다. ${SCORE_DAYS}일 후 활동을 보고 점수를 매긴다. `)}${scoreRule()}</li>` +
-    `<li>${tr(`<b>フォロー管理の点検</b>：入ってから IG ${FIRST.IG}日・X ${FIRST.X}日で、最近${RECENT_DAYS}日に投稿したかを見る。投稿がある、投稿数が変わった（削除で減った等）、またはこちらへの反応（いいね・返信・リポスト${REACT_MIN}回以上。最近${RECENT_DAYS}日に通知で見た反応も入る。X は外から見えない活動もあるので、見てくれている人を外さない）がある → ${NEXT_DAYS}日延長して、${NEXT_DAYS}日後にまた同じ点検。どれもない → 非アクティブなので解除する。`, `<b>팔로우 관리 점검</b>: 들어온 지 IG ${FIRST.IG}일·X ${FIRST.X}일에 최근 ${RECENT_DAYS}일 안에 게시물을 올렸는지 본다. 게시물이 있거나, 게시물 수가 바뀜(삭제로 줄어듦 등), 또는 우리에게 반응(좋아요·답글·리포스트 ${REACT_MIN}회 이상. 최근 ${RECENT_DAYS}일 안에 알림에서 본 반응도 포함. X는 밖에서 안 보이는 활동도 있으므로 봐 주는 사람을 빼지 않는다) → ${NEXT_DAYS}일 연장, ${NEXT_DAYS}일 후 다시 같은 점검. 모두 없음 → 비활성이므로 언팔로우.`)}</li>` +
+    `<li>${tr('<b>最優先解除</b>：<b>長くフォローしているのに返してくれない相手</b>に付ける印。一覧の古い方（X はフォロー中の一覧の下が昔）から、名前・最近の投稿・こちらへのいいねなどの反応を見て決め、予定の日にいちばん先に解除する。最近30日に反応がある相手には付けない。', '<b>최우선 언팔로우</b>: <b>오래 팔로우했는데 맞팔하지 않는 상대</b>에게 붙이는 표시. 목록의 오래된 쪽(X는 팔로우 중 목록의 아래가 예전)부터 이름·최근 게시물·우리에게 준 좋아요 등 반응을 보고 정하고, 예정일에 가장 먼저 언팔로우한다. 최근 30일 안에 반응이 있는 상대에게는 붙이지 않는다.')}</li>` +
+    `<li>${tr('<b>BOT・スパム・詐欺・成人向け</b>：流れは B と同じで、点数から引く。いい反応があれば残る（宣伝だけの返信は反応に数えない）。フォロワー−フォローの余裕が足りないアカウントだけ、解除候補の7日を待たずに先に外してよい。', '<b>BOT·스팸·사기·성인물</b>: 흐름은 B와 같고 점수에서 뺀다. 좋은 반응이 있으면 남는다(광고뿐인 답글은 반응으로 세지 않음). 팔로워−팔로우 여유가 부족한 계정만 언팔로우 후보의 7일을 기다리지 않고 먼저 언팔로우해도 된다.')}</li>` +
+    `<li>${tr('<b>点数の見直し</b>：点数と線はやってみながら良くしていく。「解除」のページの「点数の様子」に、合格・落第の人数と、採点から30日後の答え合わせ（反応をくれたか・フォローを外されたか、解除した人のその後）が出る。', '<b>점수 재검토</b>: 점수와 기준은 해 보면서 개선한다. "언팔" 페이지의 "점수 현황"에 합격·탈락 인원과 채점 30일 후 결과 확인(반응을 줬는지·팔로우를 끊었는지, 언팔로우한 사람의 그 후)이 나온다.')}</li>` +
     `<li>${tr('<b>作業するアカウント</b>：フォローの作業（追加・フォローバック・点検・解除・7日確認）は <b>HIYOKO と NACHA だけ</b>。REEL・YUYU などは登録して残すが、作業はしない（「作業対象外」）。', '<b>작업하는 계정</b>: 팔로우 작업(추가·맞팔로우·점검·언팔로우·7일 확인)은 <b>HIYOKO와 NACHA만</b>. REEL·YUYU 등은 등록해서 남기지만 작업은 하지 않는다("작업 대상 아님").')}</li>` +
-    `<li>${tr('<b>フォロー解除</b>：すぐしてよい。大量の解除・追加は注意。<b>Remitech で運営するアカウント同士（HIYOKO・NACHA・REEL など）は解除しない</b>（点検の解除候補にも出ない）。基本は<b>運営するアカウントの雰囲気に近い相手を残す</b>（まず「雰囲気が近い／合わない」で分ける。BTC関連と、<b>#followback・#F4F・フォロートレイン・like for like などの交換目的</b>も「合わない」。交換目的はフォローバックもしない）。<b>活動が活発で、最近60日にこちらへいいね・反応がある相手は、雰囲気が違っても続ける</b>（うちにいい影響があるので）。解除するのは<b>活動が低い（最近投稿がない）</b>相手と、<b>雰囲気が合わない</b>相手。順番は「反応なし・活動が低い・雰囲気が合わない」→「反応なし・雰囲気が合わない」→「反応なし・雰囲気は合う・活動が低い」。<b>BOTらしい相手</b>も、反応があれば残し、なければ先に解除。解除は<b>1アカウント1日10人まで</b>（NACHA X だけ20人。30〜60秒のばらつきをあけ、フォローしてから48時間以内には外さない）。解除した理由はフォロー管理の記録に残す（あとで基準を見直すため）。各アカウントの「雰囲気が合う」基準は点検の「解除の順番」の上に。', '<b>언팔로우</b>: 바로 해도 된다. 대량 언팔로우·추가는 주의. <b>Remitech 운영 계정끼리(HIYOKO·NACHA·REEL 등)는 언팔로우하지 않는다</b>(점검의 언팔로우 후보에도 안 나옴). 기본은 <b>운영 계정과 분위기가 비슷한 상대를 남긴다</b>(먼저 "분위기 비슷/안 맞음"으로 나눈다. BTC 관련과 <b>#followback·#F4F·팔로우 트레인·like for like 등 교환 목적</b>도 "안 맞음". 교환 목적은 맞팔로우도 하지 않는다). <b>활동이 활발하고 최근 60일 안에 우리에게 좋아요·반응이 있는 상대는 분위기가 달라도 계속 팔로우</b>(좋은 영향이 있으므로). 언팔로우하는 것은 <b>활동이 적은(최근 게시물 없음)</b> 상대와 <b>분위기가 안 맞는</b> 상대. 순서는 "반응 없음·활동 적음·분위기 안 맞음" → "반응 없음·분위기 안 맞음" → "반응 없음·분위기 맞음·활동 적음". <b>BOT 같은 상대</b>도 반응이 있으면 남기고, 없으면 먼저 언팔로우. 언팔로우는 <b>계정당 하루 10명까지</b>(NACHA X만 20명. 30~60초 간격을 불규칙하게, 팔로우 후 48시간 안에는 취소하지 않는다). 언팔로우한 이유는 팔로우 관리 기록에 남긴다(나중에 기준을 다시 보기 위해). 각 계정의 "분위기 맞음" 기준은 점검의 "언팔로우 순서" 위에.')}</li>` +
+    `<li>${tr('<b>フォロー解除</b>：すぐしてよい。大量の解除・追加は注意。<b>Remitech で運営するアカウント同士（HIYOKO・NACHA・REEL など）は解除しない</b>（点検の解除候補にも出ない）。解除するのは、A で反応がない相手と、B で点数の改善がない相手、最優先解除の相手だけ。雰囲気や活動だけでは解除しない（点数の中で見る）。解除は<b>1アカウント1日10人まで</b>（NACHA X だけ20人。30〜60秒のばらつきをあけ、フォローしてから48時間以内には外さない）。解除した理由はフォロー管理の記録に残す（あとで基準を見直すため）。各アカウントの「雰囲気が合う」基準は点検の「解除の順番」の上に。', '<b>언팔로우</b>: 바로 해도 된다. 대량 언팔로우·추가는 주의. <b>Remitech 운영 계정끼리(HIYOKO·NACHA·REEL 등)는 언팔로우하지 않는다</b>(점검의 언팔로우 후보에도 안 나옴). 언팔로우하는 것은 A에서 반응이 없는 상대, B에서 점수 개선이 없는 상대, 최우선 언팔로우 상대뿐. 분위기나 활동만으로는 언팔로우하지 않는다(점수 안에서 본다). 언팔로우는 <b>계정당 하루 10명까지</b>(NACHA X만 20명. 30~60초 간격을 불규칙하게, 팔로우 후 48시간 안에는 취소하지 않는다). 언팔로우한 이유는 팔로우 관리 기록에 남긴다(나중에 기준을 다시 보기 위해). 각 계정의 "분위기 맞음" 기준은 점검의 "언팔로우 순서" 위에.')}</li>` +
     `<li>${tr('済みのボタンは「ダッシュボード」と「今日のいいね回り」の人アイコン（フォロー−・＋）。', '완료 버튼은 "대시보드"와 "좋아요 작업"의 사람 아이콘(팔로우−·＋).')}</li></ul></div>`;
 
   const links = `<p class="foot"><a href="#follow-check">→ ${tr('解除を見る', '언팔 보기')}</a>　<a href="#follow-analysis">→ ${tr('分析を見る', '분석 보기')}</a>　<a href="#follow-log">→ ${tr('新規（追加・編集・削除）を見る', '신규(추가·편집·삭제) 보기')}</a></p>`;
@@ -428,7 +427,7 @@ export async function drawList(force) {
   busy = true;
   try {
     const docs = await ensureCache(force);
-    const { renderList, bindList } = await import('./follow-list.js?v=13');
+    const { renderList, bindList } = await import('./follow-list.js?v=14');
     renderList(el, docs.regs);
     bindList(el, () => renderList(el, CACHE.regs));
   } catch (e) { el.innerHTML = errHtml(e); }

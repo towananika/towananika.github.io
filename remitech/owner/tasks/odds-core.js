@@ -244,36 +244,99 @@ export function dayResult(it, back, today = today0(), date = it.date) {
 }
 // 率に数えてよい答えか（early は14日の日が来てから）
 export const settled = (x, today = today0()) => !!x?.res && !(x.res.early && x.res.early > today);
-// BOTかもしれない相手（フォロー管理の記録 e）：フォローは続けて、フォローした日から7日後に相手のフォローがまだあるかを見る。なければ優先して解除
-//   'wait' まだ／'due' 7日たった／'cut' フォローがない→優先解除／'kept' フォローがある（または反応あり）→続ける／null 対象外（以前からの相手・点検ずみ・解除しない印・解除済み）
 // 最優先解除（2026-12-23 本人「長期的にフォローしていたが、フォローバックなかったものを最優先解除と指定する」）：top＝解除する予定の日
 // null＝印なし・もう外した・解除しない相手・返してくれた相手、'wait'＝予定の日の前、'now'＝解除する
 export function topStage(e, today = today0()) {
-  if (!e || !e.top || e.state === 'gone' || e.keep || e.mutual === true || e.fy?.ok) return null;
+  if (!e || !e.top || e.state === 'gone' || e.keep || e.mutual === true) return null;
   return today < e.top ? 'wait' : 'now';
 }
-export function botStage(e, today = today0()) {
-  if (!e || e.bot !== true || e.from === 'old' || e.keep || e.state === 'gone') return null;
-  if (e.fy) return e.state === 'cand' ? 'cut' : 'kept';
-  if (e.last || !e.since) return null;
-  return e.since <= plusDays(today, -UNF_DAYS) ? 'due' : 'wait';
+// フォローから解除までの決まり（2026-12-24 本人。前の IG だけのスコア・90日・180日の決まりはなくした）
+//   A 'react'：うちから先にフォローして、返さないが反応をくれた相手。HOLD_DAYS 日ごとに見て、反応があるかぎり続ける（「反応があったら7日延長（無限）、なかったら解除」「フォローしてくれなくてもありがたい人」）
+//   B 's30'：フォローしてくれた相手・前からの相手。SCORE_DAYS 日ごとに採点（「30日ごとにモニタリング」「90日ルール削除」「スコアで」）。
+//     SCORE_OK 点以上は続ける／未満は解除候補 → GRACE_DAYS 日後に「その7日間によくなったか」を見る（improved）→ なっていなければ解除。BOT・スパムも同じ
+//     7日後の確認に30日の点数は使わない（同じ日の本人「7日間でフォローを外すかっていう作業ではこの30日間の基準だと合わないかも」。30日の数は7日ではほとんど動かず、いいね1回では線に届かないため）
+//     線はゆるめ（同じ日の本人「30日のは、うちへ先にフォローしてくれたのだから、緩めに、でもアルゴリズム的に良いものをのこす」）：投稿しているフォロワーは反応がなくても残る。落ちるのは 止まっている人・反応のない BOT や交換目的・フォローを外した人
+//   A に点数は使わない（「7日のは、相手がフォローしてくれるとか反応とかをわからない状況」「うちも相手へ探していいねはしない」）：通知とフォロワー一覧だけで見る
+//   点数と線は「やってみながら確認しよ」（同じ日の本人「これだと落第おおいかもしれない」）。直すのはここの数だけ
+export const SCORE_DAYS = 30, GRACE_DAYS = 7, HOLD_DAYS = 7, SCORE_OK = 40;
+// こちらへの反応1回の点。X は公開コードの重み（いいね0.7・リポスト1・返信5・引用7）の比率。IG は重みの公式の数がないので見立て。保存・DM は誰か見えないので数えない
+export const REACT_PT = { X: { like: 5, repost: 7, reply: 35, quote: 50 }, IG: { like: 10, comment: 35, share: 50 } }, REACT_MAX = 50;
+// 反応の数の形をそろえる：3 → いいね3、{like:1,reply:1} → そのまま。知らない種類は止める（黙って消えると点が低く出るため）
+export function cleanRx(ch, v) {
+  if (v === undefined || v === null || v === '') return {};
+  const src = typeof v === 'object' ? v : { like: v }, T = REACT_PT[ch === 'IG' ? 'IG' : 'X'], out = {};
+  for (const [k, n] of Object.entries(src)) {
+    if (!(k in T)) throw new Error(`react: ${k}（使えるのは ${Object.keys(T).join('・')}）`);
+    const m = Math.round(+n); if (m > 0) out[k] = m;
+  }
+  return out;
 }
-// IG でフォローバックした相手のスコア（2026-12-24 本人「全員基本フォローバックする。時間をおいて、彼らの活動を確認し、運営するアカウントにいい影響になるかをスコアリング。
-// 活動がないとか、悪い影響になるアカウントは解除候補にいれ、７日間、改善が見当たらないとき、解除とする」）。SCORE_FROM からの相手に使う
-//   フォローバック → SCORE_DAYS 日後に採点 → SCORE_OK 点以上は続ける（180日後にまた採点）／未満は解除候補 → GRACE_DAYS 日後にもう一度採点 → まだ未満なら解除
-export const SCORE_FROM = '2026-12-24', SCORE_DAYS = 7, GRACE_DAYS = 7, SCORE_OK = 40;
-// v：{ date 採点の日, lastPost いちばん新しい投稿の日, posts 投稿数, changed 投稿数が前回と違う, priv 非公開で投稿が見えない, reacted 最近60日にこちらへ反応, rel 雰囲気（true/false/null）, bot, ex 交換目的, mutual こちらをフォローしているか }
+export const rxCount = (rx) => Object.values(rx || {}).reduce((a, b) => a + b, 0);
+// 日ごとの反応 days（{ 'YYYY-MM-DD': {like:1} }）の、date までの n 日ぶんの合計
+export function rxSum(days, date, n) {
+  const out = {};
+  for (const [d, rx] of Object.entries(days || {})) if (d > plusDays(date, -n) && d <= date) for (const [k, c] of Object.entries(rx)) out[k] = (out[k] || 0) + c;
+  return out;
+}
+// 2つの数え方の大きいほう（毎日の記録と、点検のときに見た合計。足すと二重になる）
+export function rxMax(a, b) {
+  const out = { ...a };
+  for (const [k, c] of Object.entries(b || {})) out[k] = Math.max(out[k] || 0, c);
+  return out;
+}
+// v：{ ch, date 採点の日, rx 30日の反応, lastPost いちばん新しい投稿の日, changed 投稿数が前回と違う, priv 非公開で投稿が見えない, posts 投稿数, mutual こちらをフォローしているか（false だけ0点）, rel 雰囲気（true/false/null）, bot, harm 詐欺・成人向け, ex 交換目的 }
 export function scoreOf(v) {
-  const ago = (n) => !!v.lastPost && v.lastPost >= plusDays(v.date, -n);
-  const act = Math.max(ago(7) ? 40 : ago(30) ? 30 : ago(60) ? 15 : 0, v.changed ? 30 : 0, v.priv && !v.lastPost && v.posts > 0 ? 30 : 0);
-  const parts = { act, react: v.reacted ? 40 : 0, vibe: v.rel === true ? 20 : v.rel === false ? 0 : 10, bad: (v.bot ? -30 : 0) + (v.ex ? -30 : 0) + (v.mutual === false ? -20 : 0) };
-  return { pt: Math.max(0, Math.min(100, parts.act + parts.react + parts.vibe + parts.bad)), parts };
+  const T = REACT_PT[v.ch === 'IG' ? 'IG' : 'X'], ago = (n) => !!v.lastPost && v.lastPost >= plusDays(v.date, -n);
+  const react = Math.min(REACT_MAX, Object.entries(v.rx || {}).reduce((a, [k, c]) => a + (T[k] || 0) * c, 0));
+  const active = ago(30) || v.changed || react > 0 || (v.priv && !v.lastPost && v.posts > 0);
+  const parts = { react, fol: v.mutual === false ? 0 : 20, act: active ? 20 : ago(60) ? 10 : 0, vibe: v.rel === true ? 10 : v.rel === false ? 0 : 5, bad: (v.bot || v.harm ? -30 : 0) + (v.ex ? -20 : 0) };
+  return { pt: Math.max(0, parts.react + parts.fol + parts.act + parts.vibe + parts.bad), parts };
 }
-// 採点の結果で次にどうするか：'keep' 続ける／'low' 解除候補に入れる（ここから GRACE_DAYS 日）／'wait' 解除候補のまま（まだ日が来ていない）／'cut' 改善なし→解除
-export function scoreNext(pt, lowAt, date) {
-  if (pt >= SCORE_OK) return 'keep';
-  if (!lowAt) return 'low';
+// 解除候補になってからの7日間によくなったか：こちらへの反応が1回でもあった／止まっていた投稿を再開した／外していたうちのフォローを戻した
+// before＝解除候補になったときの内訳 { act, fol }、now＝今の内訳、react＝解除候補になったあとの反応の数
+export const improved = ({ react = 0, before, now }) => react > 0 || (!!before && !!now && (now.act > before.act || now.fol > before.fol));
+// 採点の結果で次にどうするか：'keep' 続ける／'low' 解除候補に入れる（ここから GRACE_DAYS 日）／'wait' 解除候補のまま（まだ日が来ていない）／'cut' よくなっていない→解除
+export function scoreNext(pt, lowAt, date, better = false) {
+  if (!lowAt) return pt >= SCORE_OK ? 'keep' : 'low';
+  if (better) return 'keep';
   return date < plusDays(lowAt, GRACE_DAYS) ? 'wait' : 'cut';
+}
+// フォロー管理の記録 e を今の決まりに乗せる（key はアカウント名）。前の決まりの次の点検の日は使わず、入った日（点検ずみならその日）から数え直す
+// 前からの相手（'old'）は人数が多いので、SPREAD_FROM から30日に散らす
+const SPREAD_FROM = '2026-12-25';
+const spread = (key) => [...String(key)].reduce((a, c) => (a * 131 + c.codePointAt(0)) >>> 0, 7) % SCORE_DAYS;
+export function toRule(e, key) {
+  if (!e || e.state === 'gone' || e.rule === 's30' || e.rule === 'react') return e;
+  e.rule = e.from === 'react' && e.mutual !== true ? 'react' : 's30';
+  delete e.lowAt; delete e.sc;
+  if (e.state === 'cand') return e;
+  const base = e.last && e.last > e.since ? e.last : e.since;
+  e.next = e.rule === 'react' ? plusDays(base, HOLD_DAYS) : e.from === 'old' && !e.last ? plusDays(e.since > SPREAD_FROM ? e.since : SPREAD_FROM, spread(key)) : plusDays(base, SCORE_DAYS);
+  return e;
+}
+// A の相手がフォローを返してくれた（date＝分かった日）→ B に移し、30日後に最初の採点
+export function toFollower(e, date) {
+  e.from = 'follow'; e.mutual = true; e.rule = 's30'; e.state = 'watch'; e.next = plusDays(date, SCORE_DAYS); delete e.lowAt;
+  return e;
+}
+// 点数の答え合わせ（2026-12-24 本人「やってみながら確認しよ」「良いものに改善したい」）：採点から SCORE_DAYS 日たった人が、そのあと反応をくれたか・うちのフォローを続けているか。
+// 点の高い人ほど反応が多ければ点数は当たっている。解除した人が反応をくれた・うちのフォローを外したなら、線が厳しすぎるかもしれない
+export const BANDS = [[60, 101], [SCORE_OK, 60], [25, SCORE_OK], [0, 25]];
+export function scoreReview(list, today = today0()) {
+  const bands = BANDS.map(([from, to]) => ({ from, to, n: 0, react: 0, left: 0 })), cut = { n: 0, react: 0, left: 0 };
+  let first = null;
+  for (const e of list || []) {
+    const after = (d) => Object.keys(e.rx || {}).some((x) => x > d && x <= plusDays(d, SCORE_DAYS));
+    const h = (e.hist || []).filter((x) => typeof x.pt === 'number');
+    for (const x of h) {
+      const end = plusDays(x.date, SCORE_DAYS);
+      if (end > today) { if (!first || end < first) first = end; continue; }
+      const b = bands.find((y) => x.pt >= y.from && x.pt < y.to);
+      b.n++; if (after(x.date)) b.react++; if (e.leftAt > x.date) b.left++;
+    }
+    if (e.state === 'gone' && h.length && e.goneAt) { cut.n++; if (after(e.goneAt)) cut.react++; if (e.leftAt >= e.goneAt) cut.left++; }
+  }
+  return { bands, cut, first };
 }
 // 確認の日が来た相手（list）を、そのアカウントのフォロワー一覧（followers）と、こちらへの反応があった相手（reacted）に照らす
 // back: true＝フォロワーにいる、'react'＝いないが反応あり、false＝どちらもない
