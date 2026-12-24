@@ -427,7 +427,7 @@ export async function drawList(force) {
   busy = true;
   try {
     const docs = await ensureCache(force);
-    const { renderList, bindList } = await import('./follow-list.js?v=15');
+    const { renderList, bindList } = await import('./follow-list.js?v=16');
     renderList(el, docs.regs);
     bindList(el, () => renderList(el, CACHE.regs));
   } catch (e) { el.innerHTML = errHtml(e); }

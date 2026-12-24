@@ -39,7 +39,6 @@ function chips(e, x) {
   if (e.tag === 'btc') b.push(['btc', 'BTC', tr('BTC・暗号資産関連', 'BTC·암호화폐 관련')]);
   for (const [t, l] of badChips(e)) b.push(['cand', t, l]);
   if (lowOf(e)) b.push(['btc', tr('活動少', '활동 적음'), tr('最近30日に投稿がない', '최근 30일 게시물 없음')]);
-  if (e.sc) b.push([e.sc.pt >= SCORE_OK ? 'watch' : 'cand', tr(`${e.sc.pt}点`, `${e.sc.pt}점`), tr('スコア：', '점수: ') + scoreTip(e)]);
   if (e.mutual === true) b.push(['', tr('相互', '맞팔'), tr('相手もフォローしている', '상대도 팔로우 중')]);
   else if (e.mutual === false) b.push(['', tr('返さない', '맞팔 아님'), tr('相手はフォローしていない', '상대는 팔로우하지 않음')]);
   return b;
@@ -83,8 +82,9 @@ export function renderList(el, regs) {
   const sf = `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}">${['all', 'order', 'keep', 'gone'].map((k) => `<button type="button" data-fls="${k}" aria-pressed="${ST === k}">${esc(L[k])} ${cnt[k] || 0}</button>`).join('')}</div>`;
   const search = `<input type="search" class="flq" placeholder="${tr('アカウントで探す', '계정으로 찾기')}" value="${esc(Q)}" aria-label="${tr('アカウントで探す', '계정으로 찾기')}">`;
   const F = FROM();
-  // 2026-12-17 本人「フィロー記録のように一行でみやすく」：フォロー記録と同じ形。1人1行（相手→判断→状態→次の点検）、行を押すと詳細
-  const head = `<div class="clh"><span>${tr('相手', '상대')}</span><span>${tr('判断', '판단')}</span><span>${tr('状態', '상태')}</span><span>${tr('次の点検', '다음 점검')}</span></div>`;
+  // 点数の列（2026-12-24 本人「一覧でスコアも必要かな」）：採点前と、点数を使わない相手（先にフォロー）は空欄。内訳は行を押すと出る
+  // 2026-12-17 本人「フィロー記録のように一行でみやすく」：フォロー記録と同じ形。1人1行（相手→判断→点数→状態→次の点検）、行を押すと詳細
+  const head = `<div class="clh"><span>${tr('相手', '상대')}</span><span>${tr('判断', '판단')}</span><span>${tr('点数', '점수')}</span><span>${tr('状態', '상태')}</span><span>${tr('次の点検', '다음 점검')}</span></div>`;
   const pages = Math.max(1, Math.ceil(pick.length / PER));
   if (PG >= pages) PG = pages - 1;
   const items = pick.slice(PG * PER, PG * PER + PER).map(({ e, x }) => {
@@ -94,6 +94,7 @@ export function renderList(el, regs) {
     const dl = [];
     const row = (k, v) => v && dl.push(`<div><dt>${k}</dt><dd>${v}</dd></div>`);
     row(tr('判断', '판단'), cb.map((c) => esc(c[2])).join('・'));
+    if (e.sc) row(tr('点数', '점수'), `<b>${tr(`${e.sc.pt}点`, `${e.sc.pt}점`)}</b>（${md(e.sc.date)}）${esc(scoreTip(e))}`);
     if (x.st === 'gone') row(tr('解除', '언팔로우'), `${md(e.goneAt || today)}${e.goneWhy ? '：' + esc(e.goneWhy) : ''}`);
     else row(tr('次の点検', '다음 점검'), nextOf(e, today) ? md(nextOf(e, today)) : '');
     if (e.ana) row(tr('分析', '분석'), `${md(e.ana.date)}：${esc(e.ana.why)}`);
@@ -102,6 +103,7 @@ export function renderList(el, regs) {
     row(tr('開く', '열기'), `<a href="${esc(profUrl(CH, e.acct))}" target="_blank" rel="noopener">${tr('プロフィール', '프로필')} ↗</a>`);
     return `<li class="cr" title="${tr('押すと詳細', '누르면 상세')}"><span class="ac">${esc(e.acct)}</span>` +
       `<span class="cj">${chipHtml(cb.slice(0, 3)) || (memo ? '' : '<span class="no">—</span>')}${memo ? `<span class="cw">${esc(memo)}</span>` : ''}</span>` +
+      `<span class="cp${e.sc && e.sc.pt < SCORE_OK ? ' lo' : ''}">${e.sc ? tr(`${e.sc.pt}点`, `${e.sc.pt}점`) : ''}</span>` +
       `<span class="cs"><span class="fcs fcs-${sc}">${esc(sl)}</span></span><span class="ct">${when}</span>` +
       `<dl class="cdet" hidden>${dl.join('')}</dl></li>`;
   }).join('');

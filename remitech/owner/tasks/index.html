@@ -335,8 +335,8 @@ html[lang="ko"] .ana .logf label.jc.auto::after{content:"자동"}
 .fol .cl li.cr>.cdet[hidden]{display:none}
 .fol .cl li.cr>.cdet div{display:grid;grid-template-columns:64px 1fr;gap:8px}.fol .cl li.cr>.cdet dt{color:var(--muted)}.fol .cl li.cr>.cdet dd{margin:0}
 .fol .cl .rnd-edit-slot:not(:empty){padding:6px 0}
-.fol .cl.fll2 .clh,.fol .cl.fll2 li.cr{grid-template-columns:minmax(110px,190px) minmax(0,1fr) 92px 52px}
-.fol .cl.fll2 .clh span:nth-child(3),.fol .cl.fll2 .clh span:nth-child(4){text-align:center}.fol .cl.fll2 .cs{text-align:center}.fol .cl.fll2 li.cr .ct{text-align:center}
+.fol .cl.fll2 .clh,.fol .cl.fll2 li.cr{grid-template-columns:minmax(110px,190px) minmax(0,1fr) 44px 92px 52px}
+.fol .cl.fll2 .clh span:nth-child(3){text-align:right}.fol .cl.fll2 .clh span:nth-child(n+4){text-align:center}.fol .cl.fll2 .cp{font-size:12px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text)}.fol .cl.fll2 .cp.lo{font-weight:700;color:color-mix(in srgb,#C9A227 60%,var(--text))}.fol .cl.fll2 .cs{text-align:center}.fol .cl.fll2 li.cr .ct{text-align:center}
 .fol .cl.fll2 li.cr .cj .fcs{font-size:11px;padding:0 6px;flex:none}
 @media (max-width:640px){
   .fol .cl{padding:2px 10px 6px}
@@ -349,7 +349,7 @@ html[lang="ko"] .ana .logf label.jc.auto::after{content:"자동"}
   .fol .cl li.cr .rbb .tl{display:none}.fol .cl li.cr .rbb .ts{display:inline}.fol .cl li.cr .rbb{padding:3px 9px;font-size:13px}
   .fol .cl li.cr .cj{flex-wrap:wrap}
   .fol .cl li.cr .cj:has(.cw){flex-wrap:nowrap}.fol .cl li.cr .cj .rsn{flex:none}
-  .fol .cl.fll2 li.cr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"ac cs" "cj ct"}
+  .fol .cl.fll2 li.cr{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"ac cp cs" "cj cj ct"}.fol .cl.fll2 li.cr .cp{grid-area:cp}
   .fol .cl.fll2 li.cr .cs{grid-area:cs}
 }
 .ana .vd{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
@@ -806,11 +806,11 @@ function showSub() {
   if (cf) drawConfirm(true);
   if (an) import('./like-log.js?v=29').then((m) => m.drawAnalysis(true));
   if (ll) import('./like-log.js?v=29').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=41')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=41')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=41')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=41')).then((m) => m.drawCheck(true));
-  if (fli) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=41')).then((m) => m.drawList(true));
+  if (fo) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=42')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=42')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=42')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=42')).then((m) => m.drawCheck(true));
+  if (fli) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=42')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
