@@ -17,7 +17,7 @@
 // 置き場所：ハブの /posts（KV）、プロジェクトごとに1つの文書 fcheck-0000-00（名前は Worker の決まり「英字-数字4-数字2」に合わせた固定名。投稿管理の一覧には出ない）。
 //   { sns:'fcheck', month:'0000-00', title, days:[], people:{ X:{ <key>:entry }, IG:{…} } }
 //   entry = { acct, from:'fb'|'follow'|'react'|'old', rule:'s30'|'react', keep?, tag?:'btc', mutual?, since, next, state:'watch'|'cand'|'gone', posts?, lastPost?, last?, rx?:{ 日:{like,reply,…} }, sc?:{date,pt,react,fol,act,vibe,bad}, lowAt?, lowSc?, leftAt?, goneAt?, note?, copy?, scam?, adult?, bot?, ex?, spam?:[日], harm?（12/24の古い印）, hist:[{date,posts,lastPost,pt,react,bad?,by}], by, at }
-import { tr } from '/remitech/owner/owner-nav.js?v=15';
+import { tr } from '/remitech/owner/owner-nav.js?v=16';
 import { PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=30';
 import { REFOLLOW_DAYS, refollowAt, folStage, topStage, plusDays, SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, REACT_PT, REACT_MAX, cleanRx, rxCount, rxSum, rxMax, scoreOf, scoreNext, improved, scoreReview, toRule, toFollower, BAD_PT, BAD_MAX, SPAM_MAX, badOf, badSum, hurtSince } from './odds-core.js?v=16';
 

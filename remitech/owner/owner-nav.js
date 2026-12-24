@@ -36,6 +36,8 @@ const NAV = [
   ['/remitech/owner/tasks/', 'tasks', 'staff'],  // 2026-12-08 remitech：旧バージョンのタスク機能をそのまま。2026-12-18 本人「フォローバックなど作業に関しては、関係者以上の権限があればみれるようにする」でオーナーだけ→関係者以上
   ['/remitech/owner/org/', 'org', 'staff'],  // 2026-12-08 remitech「リミテクの組織図を作る。これは関係者のみ」
 ];
+// メニューに出さないページ（ページと権限の確認はそのまま。戻すときはここから外し、入口 remitech/index.html のカードの hidden も外す）
+const HIDDEN = ['org'];  // 2026-12-24 remitech「組織図って使わないので、非表示。あとで使えるかもだけどわからないし」
 // オーナーだけのメニュー（3つめが true）。2026-12-08 remitech「タスクは私のためのものであるため、オーナーのみ見えるメニューとする」「投稿管理（投稿づくり）も同じく」
 // オーナー以外（ログインなし・関係者）にはメニューも入口のカードも出さず、そのページを開いたら入口 /remitech/ へ送る
 const OWNER_PAGES = NAV.filter((x) => x[2] === true).map((x) => x[0]);
@@ -118,7 +120,7 @@ function renderNav() {
   if (!nav) { nav = document.createElement('nav'); nav.className = 'gnav'; (logo ? logo.after(nav) : wrap.prepend(nav)); }
   nav.setAttribute('aria-label', t('nav'));
   const own = isOwnerNow(); document.documentElement.classList.toggle('is-owner', own);
-  nav.innerHTML = NAV.filter((x) => !x[2] || own || (x[2] === 'staff' && staffOk)).map(([h, k]) => `<a href="${h}"${here().startsWith(h) ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('');
+  nav.innerHTML = NAV.filter((x) => !HIDDEN.includes(x[1])).filter((x) => !x[2] || own || (x[2] === 'staff' && staffOk)).map(([h, k]) => `<a href="${h}"${here().startsWith(h) ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('');
   document.body.classList.add('has-gnav');
   requestAnimationFrame(fitNav);
 }
