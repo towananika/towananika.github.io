@@ -3,7 +3,7 @@
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
 import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=29';
-import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, badChips, topOf, nextOf, lowWait, scoreTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=33';
+import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, badChips, topOf, nextOf, lowWait, scoreTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=34';
 
 // 2026-12-17 本人「フォローリストが長すぎるので、ページ型に」：1ページ PER 人、前へ・番号・次へ
 let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', PG = 0;
@@ -100,7 +100,7 @@ export function renderList(el, regs) {
     if (e.ana) row(tr('分析', '분석'), `${md(e.ana.date)}：${esc(e.ana.why)}`);
     row(tr('メモ', '메모'), esc(e.note || ''));
     row(tr('入った', '들어옴'), `${esc(F[e.from] || '')}${e.since ? ' ' + md(e.since) : ''}`);
-    row(tr('開く', '열기'), `<a href="${esc(profUrl(CH, e.acct))}" target="_blank" rel="noopener">${tr('プロフィール', '프로필')} ↗</a>`);
+    row(tr('開く', '열기'), `<a href="${esc(profUrl(CH, e.acct))}" target="_blank" rel="noopener">${esc(e.acct)} ↗</a>`);
     return `<li class="cr" title="${tr('押すと詳細', '누르면 상세')}"><span class="ac">${esc(e.acct)}</span>` +
       `<span class="cj">${chipHtml(cb.slice(0, 3)) || (memo ? '' : '<span class="no">—</span>')}${memo ? `<span class="cw">${esc(memo)}</span>` : ''}</span>` +
       `<span class="cp${e.sc && e.sc.pt < SCORE_OK ? ' lo' : ''}">${e.sc ? tr(`${e.sc.pt}点`, `${e.sc.pt}점`) : ''}</span>` +
