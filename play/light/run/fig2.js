@@ -43,7 +43,7 @@
   }
   const table = new Map();
   function runLow(g0, ph, tired, amp) { // 足がつく間は足から、空中は放物線
-    const tq = Math.round(tired * 4) / 4, aq = Math.round(amp * 8) / 8, key = tq + '|' + aq; if (!table.has(key)) { const g = (p) => joints({ q: gait(p, tq, aq), yaw: 0 }, [0, 0, 0]).low, a = g(0.25), b = g(0.5), T = []; for (let i = 0; i < 32; i++) { const p = i / 64, k = (p - 0.25) / 0.25; T.push(p <= 0.25 ? g(p) : mix(a, b, k) - 0.19 * aq * k * (1 - k)); } table.set(key, T); }
+    const tq = Math.round(tired * 4) / 4, aq = Math.round(amp * 8) / 8, key = tq + '|' + aq; if (!table.has(key)) { const g = (p) => joints({ q: gait(p, tq, aq), yaw: 0 }, [0, 0, 0]).low, a = g(0.25), b = g(0.5), T = []; for (let i = 0; i < 32; i++) { const p = i / 64, k = (p - 0.25) / 0.25; T.push(p <= 0.25 ? g(p) : mix(a, b, k) - 0.25 * aq * k * (1 - k)); } table.set(key, T); }
     const T = table.get(key), x = (((ph * 2) % 1) + 1) % 1 * 32, i = Math.floor(x); return mix(T[i % 32], T[(i + 1) % 32], x - i);
   }
 
