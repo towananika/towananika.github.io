@@ -9,7 +9,7 @@
 export const STATUSES = ["new", "check", "doing", "done", "none"];   // 未返信・要確認・確認中・返信ずみ・返信不要
 export const SHARE_DAYS = [7, 30, 90];
 export const MAX_ITEMS = 300, MAX_ITEM_CHARS = 400000;
-const MAX_MAILS = 200, MAX_REPLIES = 100, MAX_SHARES = 50, KEEP_AFTER = 30 * 864e5;
+const MAX_MAILS = 200, MAX_REPLIES = 100, MAX_SHARES = 50, KEEP_AFTER = 30 * 864e5, MAX_AHEAD = 365 * 864e5;
 
 const text = (s, n) => String(s ?? "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").trim().slice(0, n);
 const line = (s, n) => text(s, n * 2).replace(/\s+/g, " ").slice(0, n);
@@ -75,6 +75,13 @@ export function cleanShares(list, now = Date.now()) {
 export function makeShare(b, hash, now = Date.now()) {
   if (!isHash(hash) || !SHARE_DAYS.includes(b && b.days)) return { error: "bad" };
   return { share: { id: hash.slice(0, 10), hash, note: line(b.note, 40), created: now, exp: now + b.days * 864e5, revokedAt: 0 } };
+}
+// 期限を延ばす（同じリンクのまま）。いまの期限に足す。期限切れなら今日から。取り消したリンクは戻せない。いちばん先は1年後まで
+export function extendShare(v, days, now = Date.now()) {
+  if (!v || !SHARE_DAYS.includes(days)) return { error: "bad" };
+  if (v.revokedAt) return { error: "revoked" };
+  const exp = Math.max(v.exp, now) + days * 864e5;
+  return exp > now + MAX_AHEAD ? { error: "too-long" } : { share: { ...v, exp } };
 }
 export const shareState = (v, now = Date.now()) => (v.revokedAt ? "revoked" : v.exp <= now ? "expired" : "open");
 export const shareView = (v, now = Date.now()) => ({ id: v.id, note: v.note, created: v.created, exp: v.exp, state: shareState(v, now) });

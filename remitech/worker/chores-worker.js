@@ -43,7 +43,7 @@ import { reelImages } from "./reel-images.js";
 import { postsImages } from "./posts-images.js";
 import { provisionAccount } from "./provision-account.mjs";
 import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf, cleanInvites, makeInvite, inviteView, joinInvite, cleanOrg } from "./board-roles.mjs";
-import { applyWrite, okId, MAX_ITEMS, MAX_ITEM_CHARS, isToken, cleanShares, makeShare, shareView, findShare, sharedView } from "./inquiries.mjs";
+import { applyWrite, okId, MAX_ITEMS, MAX_ITEM_CHARS, isToken, cleanShares, makeShare, extendShare, shareView, findShare, sharedView } from "./inquiries.mjs";
 
 const DAYS_KEPT = 60;
 const SNAP_MAX = 800000;   // /book の写し1行の大きさの上限（文字数。Durable Object の1行は 2MB まで）
@@ -1125,6 +1125,15 @@ export class HubDO extends DurableObject {
     if (b && b.op === "revoke") {
       if (!list.some((v) => v.id === b.id)) return json({ error: "not-found" }, 404, origin, nc);
       list = list.map((v) => (v.id === b.id ? { ...v, revokedAt: v.revokedAt || now } : v));
+      await this.ctx.storage.put("board:inqshares", list);
+      return json({ shares: views() }, 200, origin, nc);
+    }
+    if (b && b.op === "extend") {
+      const old = list.find((v) => v.id === b.id);
+      if (!old) return json({ error: "not-found" }, 404, origin, nc);
+      const ext = extendShare(old, b.days, now);
+      if (ext.error) return json({ error: ext.error }, 400, origin, nc);
+      list = list.map((v) => (v === old ? ext.share : v));
       await this.ctx.storage.put("board:inqshares", list);
       return json({ shares: views() }, 200, origin, nc);
     }
