@@ -30,7 +30,7 @@ export const WHO = {
     look: { aL: [0.1, -0.72, 0.6], fL: [-0.42, 0.86, 0.3], aR: [-0.16, -1, 0.05], fR: [0, -0.95, 0.3] },
     name: 'リナ', h: 1, head: 0.9, bib: '3',
     lux: { rim: '#ffd8c0', rimK: 0.3, wisps: 2, acK: 0.15 },
-    hair: { lux: 1, a: '#5a3038', b: '#331a26', tip: '#c65a4c', tip2: '#f0a07a', dip: [0.24, 0.4], in: '#a8463e', in2: '#7a2c34', ac: '#a04a44', acTip: '#f0a07a', hi: '#f0c0b0', hi2: '#c8705e', shade: '#7a5a9e', rim: '#6a4a8a' }, eye: { d: '#4a0c1c', m: '#e0281f', l: '#ff8a34', g: '#ffe27a', lux: '#ff5a9a', star: '#ffd25a' },
+    hair: { lux: 1, round: 0.55, flow: 1, a: '#5a3038', b: '#331a26', tip: '#c65a4c', tip2: '#f0a07a', dip: [0.24, 0.4], in: '#a8463e', in2: '#7a2c34', ac: '#a04a44', acTip: '#f0a07a', hi: '#f0c0b0', hi2: '#c8705e', shade: '#7a5a9e', rim: '#6a4a8a' }, eye: { d: '#4a0c1c', m: '#e0281f', l: '#ff8a34', g: '#ffe27a', lux: '#ff5a9a', star: '#ffd25a' },
     face: { ex: 1.04, ey: 1.06, tilt: 0.05, jaw: 0.02, iris: 1.04, brow: -0.07, browT: 1.7 }, skin: { tone: '#fff1e6', blush: 0.4, eyeC: 'rgba(255,70,60,A)' }, mood: { BRW_Angry: 0.18, MTH_Fun: 0.25 },
     // 服：リナが自分で選んだもの。何年も着ている大きめのスウェットと、動きやすい白いプリーツ（下は短パンとタイツ）。胸の小さなほうき星は、自分でぬったししゅう
     wear: { top: '#e08a72', trim: '#fff3e4', shade: '#c9a0a8', pants: '#f6ead8', hem: 0.685, loose: 0.018, tights: '#54424e', sleeves: '#e08a72', cuff: '#c8705c', sleeve: 0.021, endL: 0.46, shoe: ['#fff3e4', '#e08a72'], noNeck: 1, plain: 1, folds: 1, bibS: 0.62, bibY: 4, fit: { hem: 0.85, gather: 0.08, puff: 0.06, sleeve: 0.018, slim: 0.08 },
@@ -39,17 +39,24 @@ export const WHO = {
           c.save(); c.translate(312, 176); c.fillStyle = '#fff3e4'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 - 1.571, d = i % 2 ? 4 : 8.5; c.lineTo(Math.cos(a) * d, Math.sin(a) * d); } c.fill(); c.strokeStyle = '#fff3e4'; c.lineWidth = 2; c.lineCap = 'round'; for (const [x, y, l] of [[-9, 3, 22], [-8, 8, 15], [-11, -2, 12]]) { c.setLineDash([4, 3]); c.beginPath(); c.moveTo(x, y); c.lineTo(x - l, y + l * 0.45); c.stroke(); } c.restore(); }
         c.fillStyle = '#c8705c'; c.fillRect(40, 398, 432, 60); c.strokeStyle = 'rgba(80,20,20,.16)'; c.lineWidth = 2; for (let x = 100; x < 420; x += 7) { c.beginPath(); c.moveTo(x, 398); c.lineTo(x, 450); c.stroke(); } } },
     skirt: ({ canvasTex }) => ({ len: 0.222, shade: '#c8a8b0', line: '#6a4a4a', tex: canvasTex(128, 256, (c) => { const g = c.createLinearGradient(0, 0, 128, 0); g.addColorStop(0, '#e2cab6'); g.addColorStop(0.3, '#fff6ea'); g.addColorStop(1, '#f3e2d0'); c.fillStyle = g; c.fillRect(0, 0, 128, 256); c.fillStyle = '#e08a72'; c.fillRect(0, 234, 128, 6); }) }),
-    locks: ({ guide }) => [].concat(
-      ring(guide, 13, 56, 304, 74, (k, i) => 0.245 + zig(i, 0.022, -0.02), (k, i) => 0, 0.015, (k, i) => ({ w: i % 2 ? 0.082 : 0.064, prof: 'leaf', tuck: 0.12, sweep: (k - 0.5) * 0.2, off: i % 2 ? 0.17 : 0.12, flare: i % 3 === 1 ? 0.5 : 0.16 })),
-      ring(guide, 13, 72, 288, 34, (k, i) => 0.168 + zig(i, 0.014, 0), 0.05, 0.01, { col: 1, off: 0.055, tuck: 0.15 }),
-      [[50, 0.235, 0.05], [66, 0.24, 0.05], [84, 0.235, 0.05]].flatMap(([a, l, w], i) => [1, -1].map((s) => L(guide, s * a, 66, l + (s < 0 ? 0.008 : 0), w, 0.013, { off: 0.12, tuck: 0.55 - i * 0.1 }))),
-      [[-46, 0.15, 0.036, -0.1], [-31, 0.132, 0.04, 0.1], [-16, 0.122, 0.042, 0.22], [-1, 0.128, 0.04, 0.2], [14, 0.116, 0.038, 0.3], [30, 0.138, 0.042, 0.12], [46, 0.152, 0.038, 0.1]].map(([a, l, w, s]) => L(guide, a, 66, l + 0.05, w * 1.3, 0.013, { sweep: s, off: 0.15, prof: 'leaf' })),
-      [[70, 0.30, 0.028], [80, 0.27, 0.022]].map(([a, l, w]) => L(guide, a, 58, l, w, 0.011, { off: 0.15, tuck: 0.2 })), [[-72, 0.275, 0.026]].map(([a, l, w]) => L(guide, a, 58, l, w, 0.011, { off: 0.15, tuck: 0.2 })),
-      [[120, 0.25], [150, 0.26], [180, 0.265], [210, 0.26], [240, 0.25]].map(([a, l]) => L(guide, a, 50, l, 0.046, 0.011, { off: 0.12, flare: 0.42 })),
-      [L(guide, 5, 70, 0.108, 0.02, 0.01, { sweep: -0.3, off: 0.17 }), L(guide, 172, 82, 0.12, 0.016, 0.006, { lift: 0.42, off: 0.14, sweep: 0.5 }), L(guide, 150, 82, 0.085, 0.011, 0.005, { lift: 0.3, off: 0.15, sweep: -0.5 })]),
+    // 髪：大きなふさで形を作り、毛先を2〜3本ずつ寄せる。中・細いふさは、すき間と動きのためだけに足す
+    locks: ({ flow, guide }) => { const out = [], add = (az, to, y, w, o) => out.push(Object.assign({ g: flow(Object.assign({ az, to, y }, o)), w, t: 0.012, prof: 'tip', flex: y < 1.42 ? 0.6 : 0.3 }, o && o.k)), clump = (az, to, y, w, o) => { o = o || {}; const c = Object.assign({}, o), sd = o.side || 1; add(az, to, y, w, c); add(az + sd * w * 170, to + sd * w * 120, y + 0.016, w * 0.56, Object.assign({}, c, { off: (c.off || 0) + 0.003 })); if (o.three) add(az - sd * w * 190, to - sd * w * 150, y + 0.026, w * 0.42, Object.assign({}, c, { off: (c.off || 0) + 0.002 })); };
+      // 内がわ：えりあしまで、暗い色でうめる
+      for (let i = 0; i < 13; i++) { const az = 72 + i * 18; add(az, az + (i % 2 ? 5 : -5), 1.352 + (i % 3) * 0.007, 0.062, { off: -0.008, s: 0.3, n: 10, k: { col: 1 } }); }
+      // 後ろと横：つむじから下りる大きなふさ。毛先はとなりどうしで寄せ、ところどころ外へはねる
+      for (const [az, to, y, w, sd, fl, bow] of [[78, 88, 1.374, 0.064, -1, 0.004, 4], [103, 101, 1.39, 0.074, 1, 0.03, -5], [130, 138, 1.366, 0.07, -1, 0.004, 5], [156, 152, 1.384, 0.076, 1, 0.022, -4], [181, 189, 1.358, 0.07, -1, 0, 5], [207, 202, 1.38, 0.076, 1, 0.02, -5], [232, 236, 1.364, 0.07, -1, 0.004, 5], [258, 252, 1.392, 0.074, 1, 0.034, -5], [283, 275, 1.372, 0.064, 1, 0.006, -4]]) clump(az, to, y, w, { side: sd, off: 0.006, flick: fl, s: 0.03, bow, three: 1 });
+      // 顔の横：あごへ向かう、細長いふさ
+      add(60, 65, 1.348, 0.036, { off: 0.008, s: 0.08, lean: -0.016, bow: 4 }); add(71, 74, 1.382, 0.03, { off: 0.011, s: 0.08, flick: 0.012 }); add(-58, -63, 1.36, 0.034, { off: 0.008, s: 0.08, lean: 0.014, bow: -4 }); add(-70, -74, 1.39, 0.03, { off: 0.011, s: 0.08, flick: 0.016 });
+      // 前髪：分け目（少し左）から左右へ流す。大・中・小
+      for (const [az, to, y, w, o] of [[19, 36, 1.46, 0.054, 0.01], [34, 52, 1.436, 0.046, 0.007], [5, 17, 1.47, 0.046, 0.011], [-5, -9, 1.478, 0.034, 0.008], [-15, -25, 1.462, 0.052, 0.011], [-31, -43, 1.446, 0.048, 0.008], [-46, -56, 1.42, 0.04, 0.006], [48, 61, 1.41, 0.036, 0.006], [11, 29, 1.478, 0.018, 0.017], [27, 45, 1.452, 0.016, 0.015], [-9, -17, 1.472, 0.016, 0.017], [-24, -36, 1.458, 0.018, 0.015]]) add(az, to, y, w, { off: o, s: 0.05, bow: az > 0 ? -7 : 7 });
+      // 細いふさ：つやの切れ目と、外へはねる毛先
+      for (const [az, to, y, w, fl] of [[95, 105, 1.388, 0.016, 0.045], [122, 119, 1.376, 0.014, 0.02], [169, 175, 1.378, 0.015, 0.024], [218, 212, 1.38, 0.014, 0.03], [246, 243, 1.384, 0.016, 0.03], [270, 262, 1.386, 0.016, 0.05]]) add(az, to, y, w, { off: 0.014, s: 0.08, flick: fl, k: { col: 3, t: 0.006 } });
+      // 頭のてっぺんのはね毛：いつもの2本
+      out.push(L(guide, 172, 82, 0.115, 0.015, 0.006, { lift: 0.42, off: 0.14, sweep: 0.5, prof: 'tip' }), L(guide, 150, 82, 0.075, 0.01, 0.005, { lift: 0.3, off: 0.15, sweep: -0.5, prof: 'tip' }));
+      return out; },
     extra: ({ stick, solid, canvasTex, copy, cloth, boneAt }) => {
       collarOf(stick, solid, put, '#e08a72', '#fff3e4', null, { r0: 0.076, r1: 0.075, h: 0.044, open: 0.42 });
-      stick('head', put(solid(slab(0.034, 0.0052, 0.003), '#fff3e4'), [0.074, 1.535, 0.092], [-0.32, 0.72, -0.1]));
+      stick('head', put(solid(slab(0.034, 0.0052, 0.003), '#fff3e4'), [0.083, 1.53, 0.093], [-0.28, 0.72, -0.1]));
       rinaBand({ stick, solid, canvasTex, copy, cloth, boneAt }); // 目印：「夢の紙」のバンド
     }
   },
