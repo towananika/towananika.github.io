@@ -36,7 +36,8 @@
 
   // 髪・布・筋肉。J＝joints の答え、yaw＝向き。near 0〜1＝近さ（遠い子は0にすると、筋肉の計算をとばす）
   function soft(w, r, J, yaw, dt, near) {
-    if (!dt) return w; const v = r.v * (r.size || 1), hx = Math.sin(yaw), hz = Math.cos(yaw), u = r.wf == null ? v : r.wf, q = r.ws || 0, au = Math.hypot(u, q), W = au * u, Q = au * q, wind = [-hx * W + hz * Q, 0.10 * W, -hz * W - hx * Q], a = (r.acc || 0) * 5.4, acc = [hx * a, 0, hz * a]; pull(w.hair, J.hea, wind, acc, dt); pull(w.cloth, J.pel, wind, acc, dt); if (near === 0) return w;
+    if (!dt) return w; const v = r.v * (r.size || 1), hx = Math.sin(yaw), hz = Math.cos(yaw), u = r.wf == null ? v : r.wf, q = r.ws || 0, au = Math.hypot(u, q), W = au * u, Q = au * q, wind = [-hx * W + hz * Q, 0.10 * W, -hz * W - hx * Q], a = (r.acc || 0) * 5.4, al = r.al || 0, acc = [hx * a + hz * al, 0, hz * a - hx * al]; // al＝曲がる時の、内がわへの加速。髪と服は外へ流れる
+    pull(w.hair, J.hea, wind, acc, dt); pull(w.cloth, J.pel, wind, acc, dt); if (near === 0) return w;
     const T = r.tired || 0, sl = r.slope || 0, F = clamp(r.load || 0, 0, 4) / 3.4, go = r.on && v > 0.5 ? 1 : 0;
     SIDE.forEach((o, i) => { const f = r.f[o], g = f.g && go, c = f.s || 0, u = f.u || 0, A = w.act[o], S = w.sh[o], drop = (a, b, x) => ss((x - a) / (b - a)), hard = 1 + 0.3 * Math.max(0, r.acc);
       const want = go ? g ? [F * (1.05 - drop(0.4, 0.95, c)) * hard + Math.max(0, -sl) * 2.5, 0.6 * (1 - drop(0.1, 0.6, c)), F * (0.35 + 0.75 * drop(0.15, 0.55, c)) * hard + Math.max(0, sl) * 2.5] : [0.3 * drop(0.6, 0.85, u) + 0.2 * (1 - drop(0.1, 0.4, u)), 0.85 * drop(0.6, 0.85, u), 0.35 * drop(0.8, 1, u)] : [r.set * 0.6, r.set * 0.3, r.set * 0.6];
