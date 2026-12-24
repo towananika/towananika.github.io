@@ -29,8 +29,8 @@
     { b: 'In the quadrivium, music was the study of number in relation (ratio); its lasting essence is finding ratio and pattern in what we hear.', bj: '四科での音楽は、関係のなかの数（比）の学問だった。そのかわらない本質は、聞こえるもののなかに比とパターンを見つけること。',
       s: ['Arithmetic = number; music = ratio; geometry = size; astronomy = motion.', 'Pythagoras\'s hammers: a good story, wrong physics.', 'Boethius: three musics; we keep ratio and pattern.'], sj: ['算術＝数、音楽＝比、幾何＝大きさ、天文＝動き。', 'ピタゴラスのハンマー：よい話だが物理はまちがい。', 'ボエティウス：3つの音楽。残すのは比とパターン。'],
       k: ['ratio', 'quadrivium'], kj: ['比', '四科'],
-      pre: ['Which of these was one of the seven liberal arts in medieval universities?', ['Painting', 'Music', 'Medicine'], 'Music. It was taught as a mathematical art, the study of ratios, beside arithmetic, geometry and astronomy.'],
-      prej: ['中世の大学で、自由七科の一つだったのは？', ['絵画', '音楽', '医学'], '音楽。算術・幾何・天文と並ぶ、比を学ぶ数学的な学問として教えられた。'],
+      pre: ['Which of these was one of the seven liberal arts in medieval universities?', ['Painting', 'Music', 'Medicine'], 'Music. It was taught as a mathematical art, the study of ratios, beside arithmetic, geometry and astronomy.', 1],
+      prej: ['中世の大学で、自由七科の一つだったのは？', ['絵画', '音楽', '医学'], '音楽。算術・幾何・天文と並ぶ、比を学ぶ数学的な学問として教えられた。', 1],
       tr: 'Tap two glasses or two pots with a spoon. Which sounds higher? Guess what about the object makes the difference, then test one idea.', trj: 'コップか鍋を2つ、スプーンでたたく。どちらが高い？ 物のどこがちがいを生むか予想し、1つの考えをためす。' });
 
   // ---- 2. 弦と2:1 ----
@@ -47,8 +47,8 @@
     { b: 'Pitch depends on frequency, and intervals depend on frequency ratios: 2:1 is an octave, 3:2 a fifth, 4:3 a fourth.', bj: '音の高さは周波数で決まり、音程は周波数の比で決まる。2:1はオクターブ、3:2は5度、4:3は4度。',
       s: ['Monochord: ½ length → octave (2:1).', '⅔ → fifth (3:2); ¾ → fourth (4:3).', 'Ratio, not difference, decides the interval.'], sj: ['モノコード：長さ½→オクターブ（2:1）。', '⅔→5度（3:2）、¾→4度（4:3）。', '音程を決めるのは差ではなく比。'],
       k: ['octave', 'frequency'], kj: ['オクターブ', '周波数'],
-      pre: ['A note is 300 Hz. Which note sounds like "the same note, higher"?', ['400 Hz', '450 Hz', '600 Hz'], '600 Hz: twice 300, an octave. 450 Hz (3:2) is a fifth, and 400 Hz (4:3) a fourth.'],
-      prej: ['ある音が300ヘルツ。「同じ音で、高い」と聞こえるのは？', ['400ヘルツ', '450ヘルツ', '600ヘルツ'], '600ヘルツ：300の2倍でオクターブ。450ヘルツ（3:2）は5度、400ヘルツ（4:3）は4度。'],
+      pre: ['A note is 300 Hz. Which note sounds like "the same note, higher"?', ['400 Hz', '450 Hz', '600 Hz'], '600 Hz: twice 300, an octave. 450 Hz (3:2) is a fifth, and 400 Hz (4:3) a fourth.', 2],
+      prej: ['ある音が300ヘルツ。「同じ音で、高い」と聞こえるのは？', ['400ヘルツ', '450ヘルツ', '600ヘルツ'], '600ヘルツ：300の2倍でオクターブ。450ヘルツ（3:2）は5度、400ヘルツ（4:3）は4度。', 2],
       tr: 'Stretch a rubber band over a box. Pluck it, then hold it exactly in the middle and pluck one half. Do you hear the octave? Try a two-thirds point too.', trj: '箱に輪ゴムをかける。はじき、次にちょうど真ん中を押さえて片側をはじく。オクターブが聞こえる？ 3分の2の点もためす。' });
 
   // ---- 3. 倍音と音色 ----
@@ -65,8 +65,8 @@
     { b: 'Every musical note contains overtones at 1, 2, 3, 4… times its frequency; their mix gives each instrument its timbre, as Fourier and Helmholtz showed.', bj: 'どの楽音にも、周波数の1、2、3、4…倍の倍音がふくまれる。その混ざり方が楽器ごとの音色をつくることを、フーリエとヘルムホルツが示した。',
       s: ['Harmonic series: f, 2f, 3f, 4f…', 'Fourier 1822: any wave = sum of sines.', 'Helmholtz 1863: timbre = mix of overtones.'], sj: ['倍音列：f、2f、3f、4f…', 'フーリエ1822年：どんな波もサイン波の和。', 'ヘルムホルツ1863年：音色＝倍音の混ざり方。'],
       k: ['overtones', 'timbre'], kj: ['倍音', '音色'],
-      pre: ['A string\'s basic note is 100 Hz. Which of these is NOT one of its natural overtones?', ['200 Hz', '300 Hz', '250 Hz'], '250 Hz. Overtones are whole-number multiples: 200, 300, 400… 250 is 2.5 times, so it is not in the series.'],
-      prej: ['弦のもとの音が100ヘルツ。自然な倍音でないのは？', ['200ヘルツ', '300ヘルツ', '250ヘルツ'], '250ヘルツ。倍音は整数倍：200、300、400…。250は2.5倍なので列に入らない。'],
+      pre: ['A string\'s basic note is 100 Hz. Which of these is NOT one of its natural overtones?', ['200 Hz', '300 Hz', '250 Hz'], '250 Hz. Overtones are whole-number multiples: 200, 300, 400… 250 is 2.5 times, so it is not in the series.', 2],
+      prej: ['弦のもとの音が100ヘルツ。自然な倍音でないのは？', ['200ヘルツ', '300ヘルツ', '250ヘルツ'], '250ヘルツ。倍音は整数倍：200、300、400…。250は2.5倍なので列に入らない。', 2],
       tr: 'Install a free spectrum analyzer app. Sing or play one steady note and look for the evenly spaced peaks. Count how many harmonics you can see.', trj: '無料のスペクトル表示アプリを入れる。1つの音をのばして歌うか鳴らし、等間隔の山をさがす。倍音がいくつ見えるか数える。' });
 
   // ---- 4. 協和とうなり ----
@@ -83,8 +83,8 @@
     { b: 'Close frequencies create beats; simple ratios share overtones and sound smooth (consonance), but a 2016 study found the preference for consonance is shaped by culture.', bj: '近い周波数はうなりを生む。単純な比は倍音を共有してなめらかに聞こえる（協和）。でも2016年の研究では、協和を好むことは文化が形づくっていた。',
       s: ['Beats per second = frequency difference.', 'Simple ratios → shared overtones → consonance.', 'Tsimane\' (2016): hear it, but no preference.'], sj: ['1秒のうなりの数＝周波数の差。', '単純な比→倍音を共有→協和。', 'チマネ（2016年）：聞き分けるが、好みはない。'],
       k: ['beats', 'consonance'], kj: ['うなり', '協和'],
-      pre: ['You tune a guitar string against a reference note and hear a slow wobble that gets slower as you turn the peg. What does it mean?', ['You are getting farther from the note', 'You are getting closer to the note', 'The string is broken'], 'Closer. The wobble (beats) equals the frequency difference, so slower beats mean the two notes are nearly equal.'],
-      prej: ['ギターの弦を基準の音に合わせていて、ペグを回すとゆっくりしたゆれがさらにゆっくりになる。何を意味する？', ['音から遠ざかっている', '音に近づいている', '弦が切れている'], '近づいている。ゆれ（うなり）は周波数の差なので、遅くなるほど2つの音はほぼ等しい。'],
+      pre: ['You tune a guitar string against a reference note and hear a slow wobble that gets slower as you turn the peg. What does it mean?', ['You are getting farther from the note', 'You are getting closer to the note', 'The string is broken'], 'Closer. The wobble (beats) equals the frequency difference, so slower beats mean the two notes are nearly equal.', 1],
+      prej: ['ギターの弦を基準の音に合わせていて、ペグを回すとゆっくりしたゆれがさらにゆっくりになる。何を意味する？', ['音から遠ざかっている', '音に近づいている', '弦が切れている'], '近づいている。ゆれ（うなり）は周波数の差なので、遅くなるほど2つの音はほぼ等しい。', 1],
       tr: 'Use two phones with a tone generator app: play 440 Hz on one and 441, 443, then 450 Hz on the other. Count the beats and describe when they turn rough.', trj: '音を出すアプリで2台のスマホを使う。片方で440ヘルツ、もう片方で441、443、450ヘルツを鳴らす。うなりを数え、いつざらつきに変わるか書く。' });
 
   // ---- 5. ピタゴラスのコンマ ----
@@ -101,8 +101,8 @@
     { b: 'Twelve pure fifths overshoot seven octaves by the Pythagorean comma (about 1.0136), because odd powers of 3 never match powers of 2; Chinese sanfen sunyi met the same gap.', bj: '純正な5度12回は7オクターブをピタゴラスコンマ（約1.0136）だけこえる。3の累乗は2の累乗に決して一致しないから。中国の三分損益法も同じすきまに出会った。',
       s: ['(3/2)¹² ≈ 129.75 vs 2⁷ = 128.', 'Comma ≈ 1.0136, about ¼ semitone; odd ≠ even.', 'Sanfen sunyi (Guanzi, Lüshi Chunqiu) → 12 lü, same gap.'], sj: ['(3/2)¹² ≈ 129.75、2⁷＝128。', 'コンマ ≈ 1.0136、半音の約¼。奇数≠偶数。', '三分損益法（『管子』『呂氏春秋』）→十二律、同じすきま。'],
       k: ['Pythagorean comma', 'sanfen sunyi'], kj: ['ピタゴラスコンマ', '三分損益法'],
-      pre: ['Can you multiply 3/2 by itself some number of times and get exactly 2, 4, 8 or any power of 2?', ['Yes, after 12 times', 'Yes, after 7 times', 'Never'], 'Never. The top is a power of 3 (odd) and would have to equal a power of 2 times the bottom (even). This is why tuning needs compromise.'],
-      prej: ['3/2を何回かかけて、ぴったり2、4、8など2の累乗にできる？', ['12回でできる', '7回でできる', '決してできない'], '決してできない。分子は3の累乗（奇数）で、分母の2の累乗の何倍（偶数）にもならない。だから調律には妥協が要る。'],
+      pre: ['Can you multiply 3/2 by itself some number of times and get exactly 2, 4, 8 or any power of 2?', ['Yes, after 12 times', 'Yes, after 7 times', 'Never'], 'Never. The top is a power of 3 (odd) and would have to equal a power of 2 times the bottom (even). This is why tuning needs compromise.', 2],
+      prej: ['3/2を何回かかけて、ぴったり2、4、8など2の累乗にできる？', ['12回でできる', '7回でできる', '決してできない'], '決してできない。分子は3の累乗（奇数）で、分母の2の累乗の何倍（偶数）にもならない。だから調律には妥協が要る。', 2],
       tr: 'With a calculator, multiply 1.5 by itself 12 times and divide by 128. Then think: where would you hide the extra 1.36 percent?', trj: '電卓で1.5を12回かけ、128で割る。そして考える。はみ出た1.36％を、どこにかくす？' });
 
   // ---- 6. 平均律 ----
@@ -119,8 +119,8 @@
     { b: 'Equal temperament makes every semitone the twelfth root of 2 (≈1.05946), first calculated precisely by Zhu Zaiyu in 1584; it trades slightly impure intervals for freedom in every key.', bj: '平均律は半音をすべて2の12乗根（≈1.05946）にする。1584年に朱載堉が最初に正確に計算した。少し純正でない音程とひきかえに、すべての調の自由を得る。',
       s: ['Semitone = ¹²√2 ≈ 1.05946.', 'Zhu Zaiyu 1584; Stevin, Mersenne 1636.', 'Fifth 1.4983 (not 1.5); third 1.2599 (not 1.25); all keys equal.'], sj: ['半音＝¹²√2 ≈ 1.05946。', '朱載堉1584年、ステヴィン、メルセンヌ1636年。', '5度1.4983（1.5でない）、3度1.2599（1.25でない）、すべての調が同じ。'],
       k: ['equal temperament', 'semitone'], kj: ['平均律', '半音'],
-      pre: ['You want 12 equal steps that together double the frequency. Each step multiplies by about…', ['1.06', '1.17', '2 ÷ 12 ≈ 0.17'], 'About 1.06, the twelfth root of 2. Steps multiply, so you need a root, not a division.'],
-      prej: ['合わせて周波数が2倍になる、等しい12段がほしい。1段ごとにかける数はおよそ…', ['1.06', '1.17', '2÷12 ≈ 0.17'], '約1.06、2の12乗根。段はかけ算で重なるので、割り算ではなく根が要る。'],
+      pre: ['You want 12 equal steps that together double the frequency. Each step multiplies by about…', ['1.06', '1.17', '2 ÷ 12 ≈ 0.17'], 'About 1.06, the twelfth root of 2. Steps multiply, so you need a root, not a division.', 0],
+      prej: ['合わせて周波数が2倍になる、等しい12段がほしい。1段ごとにかける数はおよそ…', ['1.06', '1.17', '2÷12 ≈ 0.17'], '約1.06、2の12乗根。段はかけ算で重なるので、割り算ではなく根が要る。', 0],
       tr: 'On a calculator, multiply 440 by 1.05946 twelve times. Do you reach about 880? Then compare 440 × 1.5 with 440 × 1.05946 to the power 7.', trj: '電卓で440に1.05946を12回かける。約880になる？ 次に440×1.5と、440×1.05946の7乗をくらべる。' });
 
   // ---- 7. ラ＝440 と対数 ----
@@ -137,8 +137,8 @@
     { b: 'Concert pitch A = 440 Hz is an agreement (1939 conference, ISO 1955), and we hear pitch logarithmically, so each doubling of frequency feels like the same octave step.', bj: '基準のラ＝440ヘルツは取り決め（1939年の会議、ISO 1955年）。私たちは音の高さを対数的に聞くので、周波数が2倍になるたびに同じオクターブの一歩に感じる。',
       s: ['A varied ~400–450 Hz → 1939 London → ISO 1955: 440.', 'Piano A: 27.5, 55, 110 … 3,520 Hz.', 'Logarithmic hearing: equal ratios = equal steps.'], sj: ['ラは約400〜450ヘルツでばらばら→1939年ロンドン→ISO 1955年：440。', 'ピアノのラ：27.5、55、110…3520ヘルツ。', '対数的な聞こえ方：等しい比＝等しい一歩。'],
       k: ['logarithmic', 'concert pitch'], kj: ['対数', '基準の高さ'],
-      pre: ['The lowest A on a piano is 27.5 Hz. How many octaves up is A = 440 Hz?', ['2', '4', '16'], '4: 27.5 → 55 → 110 → 220 → 440. Each octave doubles, so 440 is 16 times 27.5, which is 4 doublings.'],
-      prej: ['ピアノのいちばん低いラは27.5ヘルツ。ラ＝440ヘルツは何オクターブ上？', ['2', '4', '16'], '4：27.5→55→110→220→440。オクターブごとに2倍なので、440は27.5の16倍、つまり2倍が4回。'],
+      pre: ['The lowest A on a piano is 27.5 Hz. How many octaves up is A = 440 Hz?', ['2', '4', '16'], '4: 27.5 → 55 → 110 → 220 → 440. Each octave doubles, so 440 is 16 times 27.5, which is 4 doublings.', 1],
+      prej: ['ピアノのいちばん低いラは27.5ヘルツ。ラ＝440ヘルツは何オクターブ上？', ['2', '4', '16'], '4：27.5→55→110→220→440。オクターブごとに2倍なので、440は27.5の16倍、つまり2倍が4回。', 1],
       tr: 'Use a tuner app on a piano, guitar or your voice. Find two notes an octave apart and check that the second frequency is double the first.', trj: 'チューナーアプリをピアノ・ギター・自分の声に使う。オクターブはなれた2つの音を見つけ、2つめの周波数が1つめの2倍か確かめる。' });
 
   // ---- 8. リズム ----
@@ -155,8 +155,8 @@
     { b: 'Rhythm is ratio in time: polyrhythms meet at the least common multiple, and spreading k hits evenly in n slots with Euclid\'s algorithm yields many world rhythms (Toussaint 2005).', bj: 'リズムは時間の比。ポリリズムは最小公倍数で出会い、ユークリッドの互除法でn個の枠にk回を均等に散らすと、世界の多くのリズムが生まれる（トゥーサン2005年）。',
       s: ['Notes = fractions; 3 against 2 meet every 6.', 'Euclidean rhythms: 3 in 8 = tresillo; 5 in 8 = cinquillo.', 'Near-even + small irregularity = syncopation.'], sj: ['音符＝分数、3対2は6ごとに出会う。', 'ユークリッドのリズム：8に3＝トレシーヨ、8に5＝シンキーヨ。', 'ほぼ均等＋小さな不規則＝シンコペーション。'],
       k: ['polyrhythm', 'Euclidean rhythms'], kj: ['ポリリズム', 'ユークリッドのリズム'],
-      pre: ['Tap 3 beats with your left hand and 4 with your right in the same time. After how many small units do they line up again?', ['7', '12', '34'], '12, the least common multiple of 3 and 4. That is why 3-against-4 feels longer and more complex than 3-against-2.'],
-      prej: ['同じ時間に左手で3拍、右手で4拍をたたく。小さな単位いくつごとに、またそろう？', ['7', '12', '34'], '12、3と4の最小公倍数。だから3対4は3対2より長く複雑に感じる。'],
+      pre: ['Tap 3 beats with your left hand and 4 with your right in the same time. After how many small units do they line up again?', ['7', '12', '34'], '12, the least common multiple of 3 and 4. That is why 3-against-4 feels longer and more complex than 3-against-2.', 1],
+      prej: ['同じ時間に左手で3拍、右手で4拍をたたく。小さな単位いくつごとに、またそろう？', ['7', '12', '34'], '12、3と4の最小公倍数。だから3対4は3対2より長く複雑に感じる。', 1],
       tr: 'Tap the tresillo (x . . x . . x .) on a table while counting 1 to 8. Then tap 5 in 8 (x . x x . x x .). Which makes you want to move more?', trj: '1から8を数えながら、机でトレシーヨ（x . . x . . x .）をたたく。次に8に5（x . x x . x x .）。どちらがより体を動かしたくなる？' });
 
   // ---- 9. 五音音階 ----
@@ -173,8 +173,8 @@
     { b: 'Four stacked fifths make the five-note pentatonic scale with no semitones, found from East Asia (宮商角徴羽, yonanuki) to Scotland, West Africa and the blues.', bj: '5度を4回重ねると、半音のない五音音階になる。東アジア（宮商角徴羽、ヨナ抜き）からスコットランド、西アフリカ、ブルースまで見られる。',
       s: ['C-G-D-A-E → C D E G A.', 'No semitones → few clashes; 宮商角徴羽.', 'Yonanuki: no 4th, 7th; Sukiyaki #1 in the US, 1963.'], sj: ['ド・ソ・レ・ラ・ミ→ドレミソラ。', '半音なし→ぶつかりにくい。宮商角徴羽。', 'ヨナ抜き：4と7なし。スキヤキ1963年アメリカ1位。'],
       k: ['pentatonic', 'yonanuki'], kj: ['五音音階', 'ヨナ抜き'],
-      pre: ['A child plays only the black keys of a piano in any order. What tends to happen?', ['It sounds harsh', 'It sounds pleasant', 'No sound comes out'], 'It sounds pleasant. The five black keys form a pentatonic scale, which has no semitones to clash.'],
-      prej: ['子どもがピアノの黒鍵だけを好きな順にひく。どうなりやすい？', ['耳ざわりに聞こえる', '心地よく聞こえる', '音が出ない'], '心地よく聞こえる。5つの黒鍵は五音音階で、ぶつかる半音がない。'],
+      pre: ['A child plays only the black keys of a piano in any order. What tends to happen?', ['It sounds harsh', 'It sounds pleasant', 'No sound comes out'], 'It sounds pleasant. The five black keys form a pentatonic scale, which has no semitones to clash.', 1],
+      prej: ['子どもがピアノの黒鍵だけを好きな順にひく。どうなりやすい？', ['耳ざわりに聞こえる', '心地よく聞こえる', '音が出ない'], '心地よく聞こえる。5つの黒鍵は五音音階で、ぶつかる半音がない。', 1],
       tr: 'Hum a song you know well. Does it use fa or ti? Try humming it with only do re mi sol la and notice the feeling.', trj: 'よく知っている歌をハミングする。ファやシを使っている？ ドレミソラだけでハミングしてみて、感じのちがいに気づく。' });
 
   // ---- 10. 鐘と板 ----
@@ -191,8 +191,8 @@
     { b: 'Plates and bells have inharmonic overtones (Chladni 1787); the Seongdeok bell\'s pulsing hum is beats from two close modes, and scales like gamelan\'s fit their instruments\' timbre.', bj: '板や鐘には非調和な倍音がある（クラドニ1787年）。聖徳大王神鐘の脈打つうなりは近い2つのモードのうなりで、ガムランのような音階は楽器の音色に合っている。',
       s: ['Chladni 1787: sand on nodal lines; Germain prize 1816.', 'Inharmonic overtones in plates, bars, bells.', 'Seongdeok bell (771): maengnori = beats; gamelan tuning fits timbre.'], sj: ['クラドニ1787年：節線の砂、ジェルマン受賞1816年。', '板・棒・鐘の非調和な倍音。', '聖徳大王神鐘（771年）：メンノリ＝うなり、ガムランの調律は音色に合う。'],
       k: ['Chladni', 'inharmonic'], kj: ['クラドニ', '非調和'],
-      pre: ['A bell, a guitar string and a flute play "the same note". Which is most likely to have overtones that are NOT whole-number multiples?', ['Guitar string', 'Flute', 'Bell'], 'The bell. Strings and air columns have neat harmonic overtones; bells and plates have inharmonic ones.'],
-      prej: ['鐘、ギターの弦、フルートが「同じ音」を鳴らす。整数倍でない倍音をいちばん持ちやすいのは？', ['ギターの弦', 'フルート', '鐘'], '鐘。弦と空気の柱は整った倍音、鐘や板は非調和な倍音を持つ。'],
+      pre: ['A bell, a guitar string and a flute play "the same note". Which is most likely to have overtones that are NOT whole-number multiples?', ['Guitar string', 'Flute', 'Bell'], 'The bell. Strings and air columns have neat harmonic overtones; bells and plates have inharmonic ones.', 2],
+      prej: ['鐘、ギターの弦、フルートが「同じ音」を鳴らす。整数倍でない倍音をいちばん持ちやすいのは？', ['ギターの弦', 'フルート', '鐘'], '鐘。弦と空気の柱は整った倍音、鐘や板は非調和な倍音を持つ。', 2],
       tr: 'Strike a metal pot lid or a wine glass and listen as the sound dies away. Can you hear more than one pitch, or a slow wobble? Describe it.', trj: '金属の鍋のふたかワイングラスをたたき、音が消えていくのを聞く。2つ以上の高さや、ゆっくりしたゆれが聞こえる？ 言葉で書く。' });
 
   // ---- 11. 声とフォルマント ----
@@ -209,8 +209,8 @@
     { b: 'The voice is a source (vocal folds making a harmonic series) plus a filter (the mouth): formant peaks decide vowels, the singer\'s formant carries opera, and throat singers pick out single harmonics.', bj: '声は音源（倍音列をつくる声帯）とフィルター（口）。フォルマントの山が母音を決め、歌手のフォルマントがオペラを届け、喉歌は1つの倍音をうかびあがらせる。',
       s: ['Vocal folds → harmonic buzz; mouth → filter.', 'Formants F1, F2 decide vowels; pitch is separate.', 'Singer\'s formant ~3,000 Hz (Sundberg); throat singing.'], sj: ['声帯→倍音のブー、口→フィルター。', 'フォルマントF1・F2が母音を決め、高さは別。', '歌手のフォルマント約3000ヘルツ（スンドベリ）、喉歌。'],
       k: ['formants', 'vocal folds'], kj: ['フォルマント', '声帯'],
-      pre: ['Can you sing the vowels a, i, u, e, o all on exactly the same pitch?', ['No, each vowel has its own pitch', 'Yes, pitch and vowel are separate', 'Only trained singers can'], 'Yes. Pitch comes from the vocal folds; the vowel comes from the mouth\'s shape, which filters the sound.'],
-      prej: ['あ・い・う・え・おを、すべてぴったり同じ高さで歌える？', ['いいえ、母音ごとに高さがある', 'はい、高さと母音は別のもの', '訓練した歌手だけできる'], 'はい。高さは声帯から、母音は音にフィルターをかける口の形から来る。'],
+      pre: ['Can you sing the vowels a, i, u, e, o all on exactly the same pitch?', ['No, each vowel has its own pitch', 'Yes, pitch and vowel are separate', 'Only trained singers can'], 'Yes. Pitch comes from the vocal folds; the vowel comes from the mouth\'s shape, which filters the sound.', 1],
+      prej: ['あ・い・う・え・おを、すべてぴったり同じ高さで歌える？', ['いいえ、母音ごとに高さがある', 'はい、高さと母音は別のもの', '訓練した歌手だけできる'], 'はい。高さは声帯から、母音は音にフィルターをかける口の形から来る。', 1],
       tr: 'With a spectrum analyzer app, sing "a" then "i" on one note. Look for where the strong bands move. Then whisper both vowels: the formants remain even with no pitch.', trj: 'スペクトル表示アプリで、1つの高さで「あ」、次に「い」と歌う。強い帯がどこに動くか見る。次に両方をささやく。高さがなくてもフォルマントはのこる。' });
 
   // ---- 12. デジタルの音 ----
@@ -227,8 +227,8 @@
     { b: 'Sampling faster than twice the highest frequency keeps a sound exactly (Nyquist, Shannon), so CDs use 44,100 samples per second at 16 bits for hearing up to about 20,000 Hz.', bj: 'いちばん高い周波数の2倍より速く標本化すれば音は正確にのこる（ナイキスト、シャノン）。だからCDは約2万ヘルツまでの耳のために、1秒44100回・16ビットを使う。',
       s: ['Sampling theorem: rate > 2 × highest frequency.', 'Too slow → aliasing (backward wheels).', 'CD 1982: 44,100/s, 16 bits = 65,536 levels; phones 8,000/s.'], sj: ['標本化定理：速さ＞いちばん高い周波数の2倍。', '遅すぎ→エイリアシング（逆回りの車輪）。', 'CD 1982年：1秒44100回、16ビット＝65,536段、電話は8000回。'],
       k: ['sampling theorem', 'aliasing'], kj: ['標本化定理', 'エイリアシング'],
-      pre: ['Your ears hear up to about 20,000 Hz. What is the minimum number of samples per second needed to record everything you can hear?', ['About 20,000', 'More than 40,000', '1,000,000'], 'More than 40,000: twice the highest frequency. CDs use 44,100.'],
-      prej: ['耳は約2万ヘルツまで聞こえる。聞こえるものすべてを録音するのに、1秒に最低どれだけの標本が要る？', ['約2万', '4万より多く', '100万'], '4万より多く：いちばん高い周波数の2倍。CDは44100を使う。'],
+      pre: ['Your ears hear up to about 20,000 Hz. What is the minimum number of samples per second needed to record everything you can hear?', ['About 20,000', 'More than 40,000', '1,000,000'], 'More than 40,000: twice the highest frequency. CDs use 44,100.', 1],
+      prej: ['耳は約2万ヘルツまで聞こえる。聞こえるものすべてを録音するのに、1秒に最低どれだけの標本が要る？', ['約2万', '4万より多く', '100万'], '4万より多く：いちばん高い周波数の2倍。CDは44100を使う。', 1],
       tr: 'Film a spinning fan or bicycle wheel with your phone. Do you see it slow down or turn backward? Explain it with sampling.', trj: '回る扇風機か自転車の車輪をスマホで撮る。遅く見えたり逆に回って見えたりする？ 標本化で説明する。' });
 
   // ---- 13. 惑星の和音 ----
@@ -245,8 +245,8 @@
     { b: 'Kepler\'s musical search for planetary harmony (1619) was partly mystical but yielded his third law, and real orbital resonances, like Jupiter\'s moons and TRAPPIST-1, show ratios truly organize orbits.', bj: 'ケプラーの惑星の調和さがし（1619年）は一部神秘的だったが第3法則を生んだ。木星の衛星やTRAPPIST-1のような本物の軌道共鳴は、比が本当に軌道を整えていることを示す。',
       s: ['Music of the spheres → Kepler 1619: Earth = mi fa mi.', 'Third law hidden in the same book.', 'Orbital resonance: Io–Europa–Ganymede 1:2:4; TRAPPIST-1 chain.'], sj: ['天球の音楽→ケプラー1619年：地球＝ミファミ。', '同じ本に第3法則がかくれていた。', '軌道共鳴：イオ・エウロパ・ガニメデ1:2:4、TRAPPIST-1の鎖。'],
       k: ['orbital resonance', 'music of the spheres'], kj: ['軌道共鳴', '天球の音楽'],
-      pre: ['Two moons: one circles its planet in 2 days, the other in 4 days. How often are they lined up in the same place again?', ['Every 2 days', 'Every 4 days', 'Every 6 days'], 'Every 4 days: the inner moon goes around twice while the outer goes once. Regular meetings like this can lock orbits into resonance.'],
-      prej: ['2つの月：1つは2日、もう1つは4日で惑星を回る。また同じ場所にそろうのはどれくらいごと？', ['2日ごと', '4日ごと', '6日ごと'], '4日ごと：内側の月が2周するあいだに外側は1周。このような規則的な出会いが、軌道を共鳴に固定することがある。'],
+      pre: ['Two moons: one circles its planet in 2 days, the other in 4 days. How often are they lined up in the same place again?', ['Every 2 days', 'Every 4 days', 'Every 6 days'], 'Every 4 days: the inner moon goes around twice while the outer goes once. Regular meetings like this can lock orbits into resonance.', 1],
+      prej: ['2つの月：1つは2日、もう1つは4日で惑星を回る。また同じ場所にそろうのはどれくらいごと？', ['2日ごと', '4日ごと', '6日ごと'], '4日ごと：内側の月が2周するあいだに外側は1周。このような規則的な出会いが、軌道を共鳴に固定することがある。', 1],
       tr: 'Search for a sonification of the TRAPPIST-1 system and listen. Then write which ratios from this course you can hear in it.', trj: 'TRAPPIST-1の系を音にしたものをさがして聞く。この科目のどの比が聞こえるか書く。' });
 
   // ---- 14. 音楽は数だけか ----
@@ -263,8 +263,8 @@
     { b: 'Music shows 1/f patterns between order and randomness, and computers can compose with rules, but numbers explain structure while people give meaning; the liberal art of music is listening both ways.', bj: '音楽は秩序とでたらめのあいだの1/fゆらぎを示し、コンピューターは決まりで作曲できる。でも数はしくみを説明し、意味は人が与える。自由七科の音楽とは、両方の聴き方をすること。',
       s: ['Voss & Clarke 1975: 1/f between white noise and repetition.', 'Cope (1980s) and AI compose by rules.', 'Numbers → structure; people → meaning.'], sj: ['ヴォスとクラーク1975年：白色雑音とくり返しのあいだの1/f。', 'コープ（1980年代）とAIは決まりで作曲する。', '数→しくみ、人→意味。'],
       k: ['1/f', 'meaning'], kj: ['1/fゆらぎ', '意味'],
-      pre: ['Which melody do listeners usually find most pleasing?', ['Notes chosen completely at random', 'One note repeated', 'A mix of small steps and occasional larger leaps'], 'A mix. Music tends to balance predictability and surprise, like the 1/f pattern Voss and Clarke found.'],
-      prej: ['聞き手がふつういちばん心地よいと感じるメロディーは？', ['まったくでたらめにえらんだ音', '1つの音のくり返し', '小さな動きとときどきの大きな跳躍のまじり'], 'まじり。音楽は予想しやすさと意外さのバランスをとる傾向がある。ヴォスとクラークが見つけた1/fのパターンのように。'],
+      pre: ['Which melody do listeners usually find most pleasing?', ['Notes chosen completely at random', 'One note repeated', 'A mix of small steps and occasional larger leaps'], 'A mix. Music tends to balance predictability and surprise, like the 1/f pattern Voss and Clarke found.', 2],
+      prej: ['聞き手がふつういちばん心地よいと感じるメロディーは？', ['まったくでたらめにえらんだ音', '1つの音のくり返し', '小さな動きとときどきの大きな跳躍のまじり'], 'まじり。音楽は予想しやすさと意外さのバランスをとる傾向がある。ヴォスとクラークが見つけた1/fのパターンのように。', 2],
       tr: 'Choose one song that matters to you. Write one thing about it that numbers can describe (tempo, scale, rhythm) and one thing they cannot.', trj: '自分にとって大事な歌を1つえらぶ。数で表せること（テンポ・音階・リズム）を1つ、表せないことを1つ書く。' });
 
   const goals = [
