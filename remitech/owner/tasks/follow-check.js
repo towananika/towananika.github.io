@@ -11,6 +11,7 @@
 //     （2026-12-23 本人「折衷案にする」「フォローした日から７日後ね」。同じ日の「フォローした14日後に確認する」は返し率の方に残す）
 //   BOTかもしれない相手（同じ日の本人「フォローはしておくが、メモとって。７日後フォロー無けれど優先削除対象」）：bot の印とメモ（ana）→ フォローから7日後に相手のフォローがあるか見る → なければ解除の順番のいちばん先
 //   点検：最近30日に投稿がある、または投稿数が前回と変わった → 180日後にまた点検。どちらもない → 非アクティブなので解除する（ユーザー「非アクティブアカウントはフォロー解除する」）
+//   IG でフォローバックした相手（2026-12-24〜）：7日後に採点（scoreOf）→ 40点未満は解除候補 → 7日後にもう一度採点して、まだ40点未満なら解除する
 //   フォローバックの1日10人はアカウントごと（ユーザー「アカウントごとに」）
 //   最初の点検は入ってから IG 60日・X 30日（2026-12-17 remitech「フォローバックしたフォローたちは60日後確認して…」「IGは60日に確定」）
 //
@@ -21,14 +22,15 @@
 //   { sns:'fcheck', month:'0000-00', title, days:[], people:{ X:{ <key>:entry }, IG:{…} } }
 //   entry = { acct, from:'fb'|'follow'|'old', keep?, tag?:'btc', mutual?, since, next, state:'watch'|'cand'|'gone', posts?, lastPost?, last?, res?:'active'|'dormant', goneAt?, note?, bot?, fy?:{date,ok,by}（BOTかもの7日後の確認）, hist:[{date,posts,lastPost,res,by}], by, at }
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=26';
-import { folStage, botStage, topStage, plusDays } from './odds-core.js?v=12';
+import { PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=27';
+import { folStage, botStage, topStage, plusDays, SCORE_FROM, SCORE_DAYS, GRACE_DAYS, SCORE_OK, scoreOf, scoreNext } from './odds-core.js?v=13';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
+// フォローバックの上限（2026-12-24 本人「フォローバックの制限を１００に拡張」「このフォローバックは既存フォロー作業の追加枠にいれない」）：X・IG とも1日100人。前は30人
 // フォローバックの上限（2026-12-18 本人「通知、お知らせできてるフォローバックは上限30人にしよ」「フォローバックはフォローとは別のカウントを刷ること」「タスクでは別に表示しない」）：X・IG とも1日30人、フォロー追加10人とは別に数える
 // 最初の点検：IG は60日（2026-12-17 remitech「IGは60日に確定」）、X は30日のまま。フォローバックの上限：X は1日10人、IG はなし（remitech「IGでフォローバックの制限はなし」「フォロー追加カウンターには入らず」）
-export const FIRST = { X: 30, IG: 60 }, FB_LIMIT = { X: 30, IG: 30 }, RECENT_DAYS = 30, NEXT_DAYS = 180;
+export const FIRST = { X: 30, IG: 60 }, FB_LIMIT = { X: 100, IG: 100 }, RECENT_DAYS = 30, NEXT_DAYS = 180;
 export const FIRST_DAYS = FIRST.X, FB_PER_DAY = FB_LIMIT.X;
 // 点検・解除などの作業をするのは HIYOKO と NACHA だけ（2026-12-17 本人「フォロー管理はHIYOKOとNACHAのみ」）。
 // ほかのプロジェクト（REEL・YUYU など）も登録は残す（本人「フォロー管理にはいれておいて。フォロー管理の作業をしないだけ」）→ 画面では「作業対象外」。
@@ -72,8 +74,22 @@ export async function getDoc(p) {
   if (j.status === 401 || j.status === 403) throw Object.assign(new Error('login'), { login: true });
   if (j.status !== 200) throw new Error('read ' + j.status + ' ' + (j.error || ''));
   delete j.status; j.days = []; j.people = j.people || {}; j.people.X = j.people.X || {}; j.people.IG = j.people.IG || {};
+  Object.values(j.people.IG).forEach(ruleOf);
   return j;
 }
+// IG でフォローバックした相手は点数で見る（SCORE_FROM より前からの相手は前の決まりのまま）。最初の採点は SCORE_DAYS 日後
+function ruleOf(e) {
+  if (e.rule || e.from !== 'fb' || !(e.since >= SCORE_FROM)) return e;
+  e.rule = 'score';
+  if (!e.last && e.state === 'watch') e.next = addDays(e.since, SCORE_DAYS);
+  return e;
+}
+export { SCORE_DAYS, GRACE_DAYS, SCORE_OK };
+export const scored = (e) => !!e && e.rule === 'score';
+// 解除候補（点数が足りず、改善を待っている間）
+export const lowWait = (e) => scored(e) && !!e.lowAt && e.state === 'watch' && !e.keep;
+// 点数で見る相手は、解除と決まるまで（最初の採点の前・解除候補の7日・40点以上）は、雰囲気や活動の印だけでは解除の順番に入れない
+export const scoreHold = (e) => scored(e) && e.state === 'watch';
 async function putDoc(p, doc) {
   const r = await C.put(p, doc);
   if (r.status !== 200) throw new Error('save ' + r.status + ' ' + (r.error || ''));
@@ -86,7 +102,7 @@ function newEntry(ch, acct, from, since, v, by) {
   if (isDate(v.lastPost)) e.lastPost = v.lastPost;
   if (v.note) e.note = String(v.note).slice(0, 200);
   marks(e, v);
-  return e;
+  return chOf(ch) === 'IG' ? ruleOf(e) : e;
 }
 // 解除の考え方（2026-12-17 本人「BTCかかわらず、そのアカウントに関連するかしないかにまず分類する。最近（60日）いいねや反応などがあれば、テーマ関係なく、それがうちにいい影響を与えているので、フォローを維持する」）
 // ① 最近 REACT_DAYS 日にこちらへの反応（いいね・返信・リポスト等）がある → テーマに関係なく維持（解除の順番に入れない）
@@ -148,6 +164,7 @@ export function whyOf(r) {
   if (r.kind === 'unf') w.push(tr(`先にフォローしたが${UNF_DAYS}日で返さない`, `먼저 팔로우했지만 ${UNF_DAYS}일 안에 맞팔 안 함`));
   if (topOf(e)) w.push(tr('最優先解除：長くフォローしているが返さない', '최우선 언팔로우: 오래 팔로우했지만 맞팔 안 함'));
   if (r.kind === 'cand' && e?.fy && !e.fy.ok) w.push(tr(`フォローから${UNF_DAYS}日後に、相手のフォローがない`, `팔로우 ${UNF_DAYS}일 후 상대의 팔로우가 없음`));
+  else if (r.kind === 'cand' && scored(e) && e.sc) w.push(tr(`スコア${e.sc.pt}点（${SCORE_OK}点未満）・${GRACE_DAYS}日たっても改善なし`, `점수 ${e.sc.pt}점(${SCORE_OK}점 미만)·${GRACE_DAYS}일이 지나도 개선 없음`));
   else if (r.kind === 'cand' && e.state === 'cand') w.push(tr('非アクティブ（点検で投稿も変動もない）', '비활성(점검에서 게시물도 변동도 없음)'));
   if ((e && botOf(e)) || r.it?.bot) w.push(tr('BOTらしい', 'BOT 같음'));
   if (e && relOf(e) === 'unrel') w.push(exOf(e) ? tr('雰囲気が合わない（交換目的：#followback・F4F など）', '분위기 안 맞음(교환 목적: #followback·F4F 등)') : e.tag === 'btc' ? tr('雰囲気が合わない（BTC関連）', '분위기 안 맞음(BTC 관련)') : tr('雰囲気が合わない', '분위기 안 맞음'));
@@ -217,10 +234,10 @@ export async function botDue(p, ch) {
 }
 
 // 点検の結果を入れる：lastPost＝その人のいちばん新しい投稿の日、posts＝今の投稿数
-export async function check(p, ch, acct, v, by) {
+export async function check(p, ch, acct, v, by, shared) {
   ch = chOf(ch); v = v || {};
   const date = isDate(v.date) ? v.date : kstDay();
-  const doc = await getDoc(p), k = keyOf(acct);
+  const doc = shared || await getDoc(p), k = keyOf(acct);
   const e = doc.people[ch][k] || (doc.people[ch][k] = newEntry(ch, acct, v.from || 'fb', date, {}, by));
   const posts = numOrNull(v.posts), lastPost = isDate(v.lastPost) ? v.lastPost : null;
   const recent = !!lastPost && lastPost >= addDays(date, -RECENT_DAYS);
@@ -229,18 +246,32 @@ export async function check(p, ch, acct, v, by) {
   const react = numOrNull(v.react), reacted = react !== null && react >= REACT_MIN;
   const r30 = react30Of(e, date);
   const res = recent || changed || reacted || r30 ? 'active' : 'dormant';
-  e.hist = (e.hist || []).concat([{ date, posts, lastPost, res, ...(changed ? { from: e.posts } : {}), ...(react !== null ? { react } : {}), by: by || 'ai' }]).slice(-20);
+  if (scored(e)) marks(e, Object.fromEntries(['rel', 'bot', 'ex', 'mutual', 'reacted', 'ana'].filter((n) => v[n] !== undefined).map((n) => [n, v[n]])));
+  const sc = scored(e) ? scoreOf({ date, lastPost, posts, changed, priv: !!v.priv, reacted: reacted || reactedOf(e, date), rel: relOf(e) === 'unrel' ? false : e.rel === true ? true : null, bot: botOf(e), ex: exOf(e), mutual: e.mutual }) : null;
+  e.hist = (e.hist || []).concat([{ date, posts, lastPost, res, ...(sc ? { pt: sc.pt } : {}), ...(changed ? { from: e.posts } : {}), ...(react !== null ? { react } : {}), by: by || 'ai' }]).slice(-20);
   if (posts !== null) e.posts = posts;
   if (lastPost) e.lastPost = lastPost;
   e.last = date; e.res = res;
-  if (res === 'active' || e.keep) { e.state = 'watch'; e.next = addDays(date, NEXT_DAYS); } else { e.state = 'cand'; e.next = null; }
+  let step = '';
+  if (sc) {
+    e.sc = { date, pt: sc.pt, ...sc.parts };
+    step = e.keep ? 'keep' : scoreNext(sc.pt, e.lowAt, date);
+    if (step === 'cut') { e.state = 'cand'; e.next = null; }
+    else {
+      e.state = 'watch';
+      if (step === 'keep') { delete e.lowAt; e.next = addDays(date, NEXT_DAYS); }
+      else { if (step === 'low') e.lowAt = date; e.next = addDays(e.lowAt, GRACE_DAYS); }
+    }
+  } else if (res === 'active' || e.keep) { e.state = 'watch'; e.next = addDays(date, NEXT_DAYS); } else { e.state = 'cand'; e.next = null; }
   if (v.note) e.note = String(v.note).slice(0, 200);
-  await putDoc(p, doc);
-  return { ok: true, acct: e.acct, res, recent, changed, reacted: reacted || r30, next: e.next };
+  if (!shared) await putDoc(p, doc);
+  return { ok: true, acct: e.acct, res, recent, changed, reacted: reacted || r30, next: e.next, ...(sc ? { pt: sc.pt, step, parts: sc.parts } : {}) };
 }
 export async function checks(p, ch, map, by) {
-  const out = [];
-  for (const [a, v] of Object.entries(map || {})) out.push(await check(p, ch, a, v, by));
+  // 1回だけ読み、1回だけ保存する（100人を続けて点検しても、保存の回数が増えない）
+  const out = [], doc = await getDoc(p);
+  for (const [a, v] of Object.entries(map || {})) out.push(await check(p, ch, a, v, by, doc));
+  if (out.length) await putDoc(p, doc);
   return out;
 }
 
@@ -298,7 +329,7 @@ export async function followResult(p, ch, date, acct, back, by) {
   return { ok: true, back: false };
 }
 
-window.followCheck = { add, check, checks, unfollow, mark, markMany, remove, list, followResult, botCheck, botDue, isOwn, UNF_DAYS, FOLLOW_DAYS, FIRST, FB_LIMIT, RECENT_DAYS, NEXT_DAYS, REACT_MIN, REACT_DAYS, WORK, UNF_LIMIT, UNF_LIMITS, unfLimit };
+window.followCheck = { add, check, checks, unfollow, mark, markMany, remove, list, followResult, botCheck, botDue, isOwn, UNF_DAYS, FOLLOW_DAYS, FIRST, FB_LIMIT, RECENT_DAYS, NEXT_DAYS, REACT_MIN, REACT_DAYS, WORK, UNF_LIMIT, UNF_LIMITS, unfLimit, SCORE_DAYS, GRACE_DAYS, SCORE_OK, scoreOf };
 
 // ---- 画面用のまとめ ----
 export async function loadRegs() {
@@ -316,7 +347,7 @@ function followItems(docs) {
     if (it.act === 'follow' || it.act === 'both') out.push({ ...it, p, date: d.date, ch: chOf(r.ch) });
   return out;
 }
-const stateOf = (e, today) => (e.state === 'gone' ? 'gone' : isOwn(e.acct) ? 'watch' : e.state === 'cand' || topOf(e, today) === 'now' ? 'cand' : (nextOf(e, today) || '9') <= today ? 'due' : 'watch');
+const stateOf = (e, today) => (e.state === 'gone' ? 'gone' : isOwn(e.acct) ? 'watch' : e.state === 'cand' || topOf(e, today) === 'now' ? 'cand' : (nextOf(e, today) || '9') <= today ? 'due' : lowWait(e) ? 'low' : 'watch');
 // 先にフォローした相手がいま要る作業：wait7＝7日の確認、unf＝解除する、wait14＝14日の答え合わせ、null＝なし。g はフォロー管理の記録
 const itKind = (it, g, today) => { const s = folStage(it, today); return s === 'day7' ? 'wait7' : s === 'final' ? 'wait14' : s === 'unf' && !goneAfter(g, it.date) ? 'unf' : null; };
 // 画面の状態：作業しないプロジェクトは、解除済みのほかは「作業対象外」
@@ -343,13 +374,13 @@ export async function syncBack(docs, regs) {
 
 export function summarize(docs, regs, p, ch) {
   const today = kstDay();
-  const s = { due: 0, cand: 0, watch: 0, gone: 0, wait7: 0, wait14: 0, unf: 0, fbToday: 0, next: null };
+  const s = { due: 0, cand: 0, low: 0, watch: 0, gone: 0, wait7: 0, wait14: 0, unf: 0, fbToday: 0, next: null };
   const box = regs?.[p]?.people?.[ch] || {};
   for (const e of Object.values(box)) {
     const st = stateOf(e, today); s[st]++;
     if (e.from === 'fb' && e.since === today && e.state !== 'gone') s.fbToday++;
     const nx = nextOf(e, today);
-    if (st === 'watch' && nx && (!s.next || nx < s.next)) s.next = nx;
+    if ((st === 'watch' || st === 'low') && nx && (!s.next || nx < s.next)) s.next = nx;
   }
   for (const it of followItems(docs)) {
     if (it.p !== p || it.ch !== ch) continue;
@@ -364,7 +395,7 @@ let FILTER = 'todo', PFILTER = 'all', OPEN = null;
 export const setFilter = (k) => { FILTER = k; };
 const LB = () => ({
   todo: tr('やること', '할 일'), order: tr('解除の順番', '언팔로우 순서'), cls: tr('雰囲気の分類まだ', '분위기 분류 전'), wait7: tr(`${UNF_DAYS}日確認`, `${UNF_DAYS}일 확인`), wait14: tr(`${FOLLOW_DAYS}日の答え`, `${FOLLOW_DAYS}일 결과`), unf: tr('解除する', '언팔로우할 것'), due: tr('点検の日', '점검일'),
-  cand: tr('非アクティブ（解除する）', '비활성(언팔로우)'), watch: tr('見守り中', '지켜보는 중'), gone: tr('解除済み', '언팔로우함'),
+  low: tr(`解除候補（${GRACE_DAYS}日待つ）`, `언팔로우 후보(${GRACE_DAYS}일 대기)`), cand: tr('非アクティブ（解除する）', '비활성(언팔로우)'), watch: tr('見守り中', '지켜보는 중'), gone: tr('解除済み', '언팔로우함'),
   off: tr('作業対象外', '작업 대상 아님'), all: tr('すべて', '전체'),
 });
 const FROM = () => ({ fb: tr('フォローバック', '맞팔로우'), follow: tr('先にフォロー→返してくれた', '먼저 팔로우→맞팔해 줌'), react: tr('先にフォロー→返さないが反応あり（いいね等）', '먼저 팔로우→맞팔은 없지만 반응 있음(좋아요 등)'), old: tr('以前からフォロー', '이전부터 팔로우') });
@@ -382,16 +413,19 @@ function rows(docs, regs) {
     const k = itKind(it, g, today);
     if (k) out.push({ kind: kindOf(it.p, k), p: it.p, ch: it.ch, k: keyOf(it.acct), it, gone: goneAfter(g, it.date) });
   }
-  const ORDER = { wait7: 0, unf: 1, cand: 2, due: 3, wait14: 4, watch: 5, gone: 6, off: 7 };
+  const ORDER = { wait7: 0, unf: 1, cand: 2, due: 3, wait14: 4, low: 5, watch: 6, gone: 7, off: 8 };
   const bot = (r) => (r.kind === 'cand' && topOf(r.e, today) ? -1 : ['unf', 'cand'].includes(r.kind) && botRow(r) ? 0 : 1);   // 同じ状態の中では BOTかもを先に
   return out.sort((a, b) => ORDER[a.kind] - ORDER[b.kind] || bot(a) - bot(b) || String(a.e?.next || a.it?.date || '').localeCompare(String(b.e?.next || b.it?.date || '')) || a.k.localeCompare(b.k));
 }
 
+// スコアの内訳（活動・反応・雰囲気・減点）
+export const scoreTip = (e) => tr(`活動 ${e.sc.act}／反応 ${e.sc.react}／雰囲気 ${e.sc.vibe}${e.sc.bad ? `／減点 ${e.sc.bad}` : ''}。${SCORE_OK}点以上で続ける`, `활동 ${e.sc.act} / 반응 ${e.sc.react} / 분위기 ${e.sc.vibe}${e.sc.bad ? ` / 감점 ${e.sc.bad}` : ''}. ${SCORE_OK}점 이상이면 유지`);
 function rowHtml(r) {
   const today = kstDay(), L = LB();
   const a = r.e ? r.e.acct : r.it.acct;
   const base = `data-p="${esc(r.p)}" data-ch="${esc(r.ch)}" data-a="${esc(a)}"`;
-  const head = `<a class="ac" href="${esc(profUrl(r.ch, a))}" target="_blank" rel="noopener">${esc(a)}</a><span class="act">${esc(chName(r.p, r.ch))}</span><span class="fcs fcs-${r.kind}">${esc(r.kind === 'cand' && topOf(r.e) ? tr('最優先解除', '최우선 언팔로우') : r.kind === 'cand' && r.e.fy && !r.e.fy.ok ? tr('フォローなし（先に解除）', '팔로우 없음(먼저 언팔로우)') : L[r.kind])}</span>` +
+  const head = `<a class="ac" href="${esc(profUrl(r.ch, a))}" target="_blank" rel="noopener">${esc(a)}</a><span class="act">${esc(chName(r.p, r.ch))}</span><span class="fcs fcs-${r.kind}">${esc(r.kind === 'cand' && topOf(r.e) ? tr('最優先解除', '최우선 언팔로우') : r.kind === 'cand' && r.e.fy && !r.e.fy.ok ? tr('フォローなし（先に解除）', '팔로우 없음(먼저 언팔로우)') : r.kind === 'cand' && scored(r.e) ? tr('改善なし（解除する）', '개선 없음(언팔로우)') : L[r.kind])}</span>` +
+    (r.e?.sc ? `<span class="fcs fcs-${r.e.sc.pt >= SCORE_OK ? 'watch' : 'cand'}" title="${esc(scoreTip(r.e))}">${tr(`スコア ${r.e.sc.pt}`, `점수 ${r.e.sc.pt}`)}</span>` : '') +
     (topOf(r.e) === 'wait' ? `<span class="fcs fcs-cand" title="${tr('長くフォローしているのに返さない相手。予定の日に、いちばん先に解除する', '오래 팔로우했는데 맞팔하지 않는 상대. 예정일에 가장 먼저 언팔로우')}">${tr(`最優先解除 ${md(r.e.top)}`, `최우선 언팔로우 ${md(r.e.top)}`)}</span>` : '') +
     (r.e?.keep ? `<span class="fcs fcs-keep">${tr('解除しない', '언팔로우 안 함')}</span>` : isOwn(a) ? `<span class="fcs fcs-keep" title="${tr('Remitech で運営するアカウント同士は解除しない', 'Remitech 운영 계정끼리는 언팔로우하지 않음')}">${tr('運営アカウント（解除しない）', '운영 계정(언팔로우 안 함)')}</span>` : '') + (r.e?.tag === 'btc' ? `<span class="fcs fcs-btc">${tr('BTC関連', 'BTC 관련')}</span>` : '') + (reactedOf(r.e) ? `<span class="fcs fcs-watch" title="${tr(`最近${REACT_DAYS}日にこちらへの反応（いいね・返信など）がある。テーマに関係なく維持`, `최근 ${REACT_DAYS}일 안에 우리에게 반응(좋아요·답글 등)이 있음. 테마와 관계없이 유지`)}">${tr('反応あり', '반응 있음')}${lastReactOf(r.e) ? ' ' + md(lastReactOf(r.e)) : ''}</span>` : '') + (relOf(r.e) === 'rel' ? `<span class="fcs fcs-watch">${tr('雰囲気が近い', '분위기 비슷')}</span>` : r.e?.rel === false ? `<span class="fcs fcs-btc">${tr('雰囲気が合わない', '분위기 안 맞음')}</span>` : '') + (botRow(r) ? `<span class="fcs fcs-btc" title="${tr(`フォローした日から${UNF_DAYS}日後に相手のフォローがなければ、優先して解除`, `팔로우한 날부터 ${UNF_DAYS}일 후 상대의 팔로우가 없으면 우선 언팔로우`)}">${tr('BOTかも', 'BOT일 수도')}</span>` : '') + (exOf(r.e) ? `<span class="fcs fcs-btc" title="${tr('#followback・F4F・フォロートレイン・like for like など交換目的', '#followback·F4F·팔로우 트레인·like for like 등 교환 목적')}">${tr('交換目的', '교환 목적')}</span>` : '') + (lowOf(r.e) ? `<span class="fcs fcs-btc" title="${tr(`最近${RECENT_DAYS}日の投稿がない・少ない`, `최근 ${RECENT_DAYS}일 게시물이 없거나 적음`)}">${tr('活動少', '활동 적음')}</span>` : '') + (r.e?.mutual === false ? `<span class="fcs">${tr('フォローされていない', '맞팔 아님')}</span>` : '');
   if (r.kind === 'off') {
@@ -422,6 +456,7 @@ function rowHtml(r) {
   if (e.state === 'gone') parts.push(tr(`解除 ${md(e.goneAt || today)}`, `언팔로우 ${md(e.goneAt || today)}`) + (e.goneWhy ? `（${esc(e.goneWhy)}）` : ''));
   else if (topOf(e, today)) parts.push(`<b>${tr(`最優先解除：${md(e.top)} に解除する`, `최우선 언팔로우: ${md(e.top)}에 언팔로우`)}</b>`);
   else if (botWait(e, today)) parts.push(`<b>${tr(`BOTかも：${md(nextOf(e, today))} に相手のフォローがあるか見る（なければ優先して解除）`, `BOT일 수도: ${md(nextOf(e, today))}에 상대의 팔로우가 있는지 확인(없으면 우선 언팔로우)`)}</b>`);
+  else if (lowWait(e)) parts.push(`<b>${tr(`解除候補：${md(e.next)} にもう一度見て、改善がなければ解除`, `언팔로우 후보: ${md(e.next)}에 다시 보고 개선이 없으면 언팔로우`)}</b>`);
   else if (e.next) parts.push(`<b>${tr(`次の点検 ${md(e.next)}`, `다음 점검 ${md(e.next)}`)}</b>`);
   if (e.fy) parts.push(tr(`${md(e.fy.date)} の確認：相手のフォロー${e.fy.ok ? 'あり' : 'なし'}`, `${md(e.fy.date)} 확인: 상대의 팔로우 ${e.fy.ok ? '있음' : '없음'}`));
   if (e.ana) parts.push(tr(`分析 ${md(e.ana.date)}：${esc(e.ana.why)}`, `분석 ${md(e.ana.date)}: ${esc(e.ana.why)}`));
@@ -439,12 +474,15 @@ function rowHtml(r) {
     `<label>${tr('今の投稿数', '현재 게시물 수')}<input type="number" name="posts" min="0" value="${typeof e.posts === 'number' ? e.posts : ''}"></label>` +
     `<label title="${tr(`前の点検（なければ入った日）から今日まで。${REACT_MIN}回以上なら投稿がなくても維持`, `지난 점검(없으면 들어온 날)부터 오늘까지. ${REACT_MIN}회 이상이면 게시물이 없어도 유지`)}">${tr('こちらへの反応（いいね・返信・リポストの数）', '우리에게 준 반응(좋아요·답글·리포스트 수)')}<input type="number" name="react" min="0" placeholder="0"></label>` +
     `<label>${tr('点検した日', '점검한 날')}<input type="date" name="date" value="${today}"></label></div>` +
-    `<p class="foot" style="margin:0">${tr(`最近${RECENT_DAYS}日に投稿がある、または投稿数が前回と違う → ${NEXT_DAYS}日後にまた点検。どちらもない → 非アクティブなので解除する。`, `최근 ${RECENT_DAYS}일 안에 게시물이 있거나 게시물 수가 지난번과 다름 → ${NEXT_DAYS}일 후 다시 점검. 둘 다 없음 → 비활성이므로 언팔로우.`)}</p>` +
+    (scored(e) ? `<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="priv" style="width:18px;height:18px;min-height:0;margin:0;flex:none">${tr('非公開で投稿が見えない', '비공개라 게시물이 안 보임')}</label>` : '') +
+    `<p class="foot" style="margin:0">${scored(e) ? scoreRule() : tr(`最近${RECENT_DAYS}日に投稿がある、または投稿数が前回と違う → ${NEXT_DAYS}日後にまた点検。どちらもない → 非アクティブなので解除する。`, `최근 ${RECENT_DAYS}일 안에 게시물이 있거나 게시물 수가 지난번과 다름 → ${NEXT_DAYS}일 후 다시 점검. 둘 다 없음 → 비활성이므로 언팔로우.`)}</p>` +
     `<div class="acts"><button type="submit" class="logbtn pri">${tr('点検を記録', '점검 기록')}</button><button type="button" class="logbtn" data-fc="close">${tr('閉じる', '닫기')}</button><span class="logmsg" data-msg></span></div></form>` : '';
   if (r.over) parts.unshift(`<b>${tr(`今日の解除は${unfLimit(r.p, r.ch)}人に達した → 明日以降`, `오늘 언팔로우 ${unfLimit(r.p, r.ch)}명 도달 → 내일 이후`)}</b>`);
   return `<li${r.over ? ' class="fcover"' : ''}>${head}<span class="its-acts">${btns}</span><span class="why">${parts.join('・')}</span>${form}</li>`;
 }
 
+// スコアの付け方（点検の欄・運用のきまりに出す）
+export const scoreRule = () => tr(`スコア＝活動（最後の投稿が7日以内40・30日以内30・60日以内15。投稿数が変わった、または非公開で投稿がある場合は30）＋こちらへの反応（最近${REACT_DAYS}日にあれば40）＋雰囲気（近い20・まだ分けていない10・合わない0）−減点（BOTかも30・交換目的30・こちらのフォローを外した20）。${SCORE_OK}点以上 → ${NEXT_DAYS}日後にまた見る。未満 → 解除候補に入れ、${GRACE_DAYS}日後にもう一度見て、まだ未満なら解除する。`, `점수 = 활동(마지막 게시물이 7일 이내 40·30일 이내 30·60일 이내 15. 게시물 수가 바뀌었거나 비공개인데 게시물이 있으면 30) + 우리에게 준 반응(최근 ${REACT_DAYS}일 안에 있으면 40) + 분위기(비슷 20·아직 분류 전 10·안 맞음 0) − 감점(BOT일 수도 30·교환 목적 30·우리 팔로우를 끊음 20). ${SCORE_OK}점 이상 → ${NEXT_DAYS}일 후 다시 확인. 미만 → 언팔로우 후보에 넣고, ${GRACE_DAYS}일 후 다시 보고 여전히 미만이면 언팔로우.`);
 export function renderCheck(el, docs, regs) {
   const all = rows(docs, regs).filter((r) => PFILTER === 'all' || r.p === PFILTER), L = LB();
   const cnt = {}; for (const r of all) cnt[r.kind] = (cnt[r.kind] || 0) + 1;
@@ -456,7 +494,7 @@ export function renderCheck(el, docs, regs) {
   // 2026-12-23 本人「７日後フォロー無けれど優先削除対象」：BOTかもで7日後にフォローがない相手を、返さない・非アクティブよりも先に
   // 2026-12-23 本人「長期的にフォローしていたが、フォローバックなかったものを最優先解除と指定する」：最優先解除をいちばん先に
   const pri = (r) => (topOf(r.e) ? -2 : ['unf', 'cand'].includes(r.kind) ? (botRow(r) ? -1 : 0) : botCut(r.e) ? 1 : relOf(r.e) === 'unrel' ? (lowOf(r.e) ? 2 : r.e.mutual === false ? 3 : 4) : 5);
-  const base = (r) => !['gone', 'wait7', 'wait14', 'off'].includes(r.kind) && (!botWait(r.e) || topOf(r.e)) && !r.e?.keep && !isOwn(r.e?.acct || r.it?.acct);
+  const base = (r) => !['gone', 'wait7', 'wait14', 'off'].includes(r.kind) && ((!botWait(r.e) && !scoreHold(r.e)) || topOf(r.e)) && !r.e?.keep && !isOwn(r.e?.acct || r.it?.acct);
   const inOrder = (r) => base(r) && (['unf', 'cand'].includes(r.kind) || (!reactedOf(r.e) && (topOf(r.e) || botCut(r.e) || lowOf(r.e) || relOf(r.e) === 'unrel')));
   const toCls = (r) => base(r) && !!r.e && r.kind !== 'cand' && relOf(r.e) === null && !reactedOf(r.e);
   cnt.cls = all.filter(toCls).length;
@@ -467,7 +505,7 @@ export function renderCheck(el, docs, regs) {
     : all.filter((r) => r.kind === FILTER);
   const ps = Object.keys(PROJ).filter((p) => regs[p] && (Object.keys(regs[p].people.X).length || Object.keys(regs[p].people.IG).length || all.some((r) => r.p === p)));
   const pf = ps.length > 1 ? `<div class="anaf" role="group" aria-label="${tr('プロジェクト', '프로젝트')}">${[['all', tr('すべて', '전체')], ...ps.map((p) => [p, PROJ[p]])].map(([k, l]) => `<button type="button" data-fcp="${esc(k)}" aria-pressed="${PFILTER === k}">${esc(l)}</button>`).join('')}</div>` : '';
-  const sf = `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}">${['todo', 'order', 'cls', 'wait7', 'unf', 'cand', 'due', 'wait14', 'watch', 'gone', 'off', 'all'].filter((k) => k !== 'off' || cnt.off).map((k) => `<button type="button" data-fcf="${k}" aria-pressed="${FILTER === k}">${esc(L[k])}${cnt[k] ? ' ' + cnt[k] : ''}</button>`).join('')}</div>`;
+  const sf = `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}">${['todo', 'order', 'cls', 'wait7', 'unf', 'cand', 'due', 'wait14', 'low', 'watch', 'gone', 'off', 'all'].filter((k) => k !== 'off' || cnt.off).map((k) => `<button type="button" data-fcf="${k}" aria-pressed="${FILTER === k}">${esc(L[k])}${cnt[k] ? ' ' + cnt[k] : ''}</button>`).join('')}</div>`;
 
   const addBox = `<div class="logbar"><button type="button" class="logbtn pri" data-fc="toggle-add">+ ${tr('フォロー管理に追加', '팔로우 관리에 추가')}</button></div>` +
     `<div class="card" id="fc-addBox" hidden><form class="logf" data-fc-add><div class="row">` +
@@ -540,7 +578,7 @@ export function bindCheck(el, redraw) {
         await add(form.p.value, { ch: form.ch.value, date: form.date.value, from: form.from.value, items: accts.map((acct) => ({ acct })), by: 'owner' });
       } else {
         const { p, ch, a } = form.dataset;
-        await check(p, ch, a, { lastPost: form.lastPost.value, posts: form.posts.value, react: form.react.value, date: form.date.value }, 'owner');
+        await check(p, ch, a, { lastPost: form.lastPost.value, posts: form.posts.value, react: form.react.value, date: form.date.value, priv: !!form.priv?.checked }, 'owner');
         OPEN = null;
       }
       await redraw(true);

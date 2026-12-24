@@ -472,7 +472,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <!-- フォロー点検（2026-12-17 remitech「私がフォローした人は30日以内に最近投稿したかを確認する。投稿があるまたは変動があれば、180日延長」「相手がフォローしなくて私がフォローした場合、7日後フォローしたかを確認する」）。中身は follow-check.js、記録はハブの /posts の fcheck-0000-00 -->
   <section class="likes ana fol" id="follow-check" hidden>
     <h2 data-ko="언팔">解除</h2>
-    <p class="when" data-ko="먼저 팔로우한 상대는 7일 후 맞팔이 없으면 언팔로우(BOT일 수도 있는 상대를 먼저). 맞팔로우한 상대와 맞팔해 준 상대는 IG 60일·X 30일 후 최근 게시물을 본다. 게시물이나 변동이 있으면 180일 연장, 없으면 비활성이므로 언팔로우.">先にフォローした相手は、7日後に返していなければ解除する（BOTかもの相手を先に）。フォローバックした相手と返してくれた相手は、IG は60日後・X は30日後に最近の投稿を見る。投稿か変動があれば180日延長、なければ非アクティブなので解除する。</p>
+    <p class="when" data-ko="먼저 팔로우한 상대는 7일 후 맞팔이 없으면 언팔로우(BOT일 수도 있는 상대를 먼저). Instagram에서 맞팔로우한 상대는 7일 후 점수를 매기고, 40점 미만이면 언팔로우 후보에 넣어 7일 후에도 개선이 없으면 언팔로우(12/24부터). 다른 상대는 IG 60일·X 30일 후 최근 게시물을 본다. 게시물이나 변동이 있으면 180일 연장, 없으면 비활성이므로 언팔로우.">先にフォローした相手は、7日後に返していなければ解除する（BOTかもの相手を先に）。Instagram でフォローバックした相手は、7日後に点数を付け、40点未満なら解除候補に入れて、さらに7日後も改善がなければ解除する（12/24から）。ほかの相手は、IG は60日後・X は30日後に最近の投稿を見る。投稿か変動があれば180日延長、なければ非アクティブなので解除する。</p>
     <div id="folChkBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <!-- フォロー分析 -->
@@ -803,13 +803,13 @@ function showSub() {
   }
   if (lk) drawLikes();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=26').then((m) => m.drawAnalysis(true));
-  if (ll) import('./like-log.js?v=26').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=26').then(() => import('./follow-log.js?v=36')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=26').then(() => import('./follow-log.js?v=36')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=26').then(() => import('./follow-log.js?v=36')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=26').then(() => import('./follow-log.js?v=36')).then((m) => m.drawCheck(true));
-  if (fli) import('./like-log.js?v=26').then(() => import('./follow-log.js?v=36')).then((m) => m.drawList(true));
+  if (an) import('./like-log.js?v=27').then((m) => m.drawAnalysis(true));
+  if (ll) import('./like-log.js?v=27').then((m) => m.drawLog(true));
+  if (fo) import('./like-log.js?v=27').then(() => import('./follow-log.js?v=37')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=27').then(() => import('./follow-log.js?v=37')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=27').then(() => import('./follow-log.js?v=37')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=27').then(() => import('./follow-log.js?v=37')).then((m) => m.drawCheck(true));
+  if (fli) import('./like-log.js?v=27').then(() => import('./follow-log.js?v=37')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
@@ -888,7 +888,7 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=26').catch(() => {});
+import('./like-log.js?v=27').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
 { const ib = document.getElementById('infoBtn'), ip = document.getElementById('infoPop');
   const setI = (on) => { ip.hidden = !on; ib.setAttribute('aria-expanded', on); };
