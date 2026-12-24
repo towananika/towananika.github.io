@@ -828,11 +828,11 @@ function showSub() {
   if (cf) drawConfirm(true);
   if (an) import('./like-log.js?v=29').then((m) => m.drawAnalysis(true));
   if (ll) import('./like-log.js?v=29').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=45')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=45')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=45')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=45')).then((m) => m.drawCheck(true));
-  if (fli) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=45')).then((m) => m.drawList(true));
+  if (fo) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=46')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=46')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=46')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=46')).then((m) => m.drawCheck(true));
+  if (fli) import('./like-log.js?v=29').then(() => import('./follow-log.js?v=46')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
