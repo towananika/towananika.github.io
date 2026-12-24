@@ -88,6 +88,7 @@ const CSS = `
 .inq-sec p{margin:0}
 .inq-txt{overflow-wrap:anywhere}
 .inq-txt>div{min-height:.9em}
+.inq-txt>div.hd{font-weight:700}
 .inq-txt>div.li{padding-left:1.5em;text-indent:-1.5em}
 .inq-memo{padding:8px 12px;border-left:3px solid var(--y);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--y) 10%,transparent);font-size:14px}
 .inq-chat{display:flex;flex-direction:column;gap:10px;max-height:min(62svh,620px);overflow-y:auto;margin:0 -16px;padding:12px 16px;border-block:1px solid var(--line);background:var(--bg)}
@@ -139,8 +140,8 @@ const CSS = `
   .inq-row{padding:12px 13px}
 }`;
 
-// 1行ずつの文（「1.」「・」で始まる行は、折り返しを字下げする）
-const lines = (s) => `<div class="inq-txt">${String(s).split('\n').map((l) => `<div${/^(\d+\.|[・①-⑳-])\s*/.test(l) ? ' class="li"' : ''}>${esc(l)}</div>`).join('')}</div>`;
+// 1行ずつの文（「1.」「・」で始まる行は、折り返しを字下げする。head＝まとめ・メモ：「【」で始まる行を小見出しにする）
+const lines = (s, head) => `<div class="inq-txt">${String(s).split('\n').map((l) => `<div${/^(\d+\.|[・①-⑳-])\s*/.test(l) ? ' class="li"' : head && l.startsWith('【') ? ' class="hd"' : ''}>${esc(l)}</div>`).join('')}</div>`;
 const badge = (st) => `<span class="inq-st ${st}">${esc(tr(...ST[st]))}</span>`;
 
 async function copy(text) {
@@ -215,8 +216,8 @@ function mount(root, S) {
       ${it.person ? `<span>${esc(tr('担当', '담당'))}: ${esc(it.person)}</span>` : ''}${froms.map((f) => `<span>${esc(f)}</span>`).join('')}</div></div>
     ${ed?.k === 'info' ? infoForm() : ''}
     ${ed?.k !== 'info' && (pick(it.points) || (it.memo && pick(it.memo))) ? `<details class="inq-sec inq-sum"${sumOpen ?? !narrow() ? ' open' : ''}><summary>${esc(tr('内容のまとめ', '내용 요약'))}</summary><div class="bd">
-      ${pick(it.points) ? lines(pick(it.points)) : ''}
-      ${it.memo && pick(it.memo) ? `<div class="inq-memo"><b>${esc(tr('メモ', '메모'))}</b>${lines(pick(it.memo))}</div>` : ''}</div></details>` : ''}
+      ${pick(it.points) ? lines(pick(it.points), 1) : ''}
+      ${it.memo && pick(it.memo) ? `<div class="inq-memo"><b>${esc(tr('メモ', '메모'))}</b>${lines(pick(it.memo), 1)}</div>` : ''}</div></details>` : ''}
     <section class="inq-sec"><h4>${esc(tr('やりとり', '대화'))}<span class="n">${esc(tr(`受信 ${it.mails.length}通・返信 ${it.replies.length}通`, `수신 ${it.mails.length}통 · 답장 ${it.replies.length}통`))}</span>${S.write && !ed ? `<button type="button" class="inq-btn sm" data-act="edrep" data-at="">＋ ${esc(tr('前の返信を足す', '이전 답장 추가'))}</button>` : ''}</h4>
       <div class="inq-chat" tabindex="0" role="log" aria-live="off" aria-label="${esc(tr('やりとり', '대화'))}">${chatHtml(it)}</div>
       ${S.shared ? '' : S.write ? `<textarea data-act="draft" aria-label="${esc(tr('返信の下書き', '답장 초안'))}" placeholder="${esc(tr('返信の下書き（送るのはハイワークスから）', '답장 초안 (발송은 하이웍스에서)'))}">${esc(d)}</textarea>
