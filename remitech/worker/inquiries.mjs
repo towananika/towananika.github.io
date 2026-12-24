@@ -28,6 +28,7 @@ export function cleanItem(src) {
   const mails = (Array.isArray(src.mails) ? src.mails : []).filter((m) => m && AT.test(m.at)).slice(-MAX_MAILS).map((m) => ({
     at: m.at, from: line(m.from, 200), subject: two(m.subject, 300, line), body: two(m.body, 20000),
     lang: ["ja", "ko", "en"].includes(m.lang) ? m.lang : "ja", sum: !!m.sum,   // sum＝本文そのものではなく要点だけ
+    hw: /^\d{1,15}$/.test(m.hw) ? String(m.hw) : "",   // ハイワークスのメール番号（件名のリンク用。共有リンクの人には出さない）
   })).sort(byAt);
   const replies = (Array.isArray(src.replies) ? src.replies : []).filter((r) => r && AT.test(r.at)).slice(-MAX_REPLIES)
     .map((r) => ({ at: r.at, by: line(r.by, 40), body: two(r.body, 20000) })).filter((r) => some(r.body)).sort(byAt);
