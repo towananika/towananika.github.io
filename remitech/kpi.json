@@ -1,5 +1,5 @@
 {
-  "note": "各チャンネルのフォロワー・フォロー数。1日1件ずつ足す。数えた日を date に置く。 source が x-analytics の行は、X のアナリティクス書き出し（新しいフォロー−フォロー解除）から逆算した日ごとの数（実際に数えた日の数に合うように差をならしてある）。 source が meta-insights の行（NACHA IG の 2026-11-06〜12-06）は、Meta のインサイト（日ごとの新しいフォロー、週ごとのフォロー解除）から計算した数で、実際に数えた 11/5 と 12/7 の数に合うように差をならしてある。",
+  "note": "各チャンネルのフォロワー・フォロー数。1日1件ずつ足す。数えた日を date に置く。 source が x-analytics の行は、X のアナリティクス書き出し（新しいフォロー−フォロー解除）から逆算した日ごとの数（実際に数えた日の数に合うように差をならしてある）。 source が meta-insights の行（NACHA IG の 2026-05-01〜09-09 と 2026-11-06〜12-06）は、Meta のインサイト（日ごとの新しいフォロー、月または週ごとのフォロー解除）から計算した数で、実際に数えた 9/10・11/5・12/7 の数につながる。",
   "rows": [
     {
       "date": "2025-12-18",
@@ -1117,6 +1117,13 @@
     {
       "date": "2026-05-01",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 2,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-01",
+      "channel": "nacha",
       "platform": "X",
       "followers": 1,
       "source": "x-analytics"
@@ -1127,6 +1134,13 @@
       "platform": "X",
       "followers": 181,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-02",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 3,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-02",
@@ -1145,6 +1159,13 @@
     {
       "date": "2026-05-03",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 3,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-03",
+      "channel": "nacha",
       "platform": "X",
       "followers": 8,
       "source": "x-analytics"
@@ -1155,6 +1176,13 @@
       "platform": "X",
       "followers": 181,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-04",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 3,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-04",
@@ -1173,6 +1201,13 @@
     {
       "date": "2026-05-05",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 3,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-05",
+      "channel": "nacha",
       "platform": "X",
       "followers": 14,
       "source": "x-analytics"
@@ -1183,6 +1218,13 @@
       "platform": "X",
       "followers": 189,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-06",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 3,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-06",
@@ -1201,6 +1243,13 @@
     {
       "date": "2026-05-07",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 2,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-07",
+      "channel": "nacha",
       "platform": "X",
       "followers": 18,
       "source": "x-analytics"
@@ -1211,6 +1260,13 @@
       "platform": "X",
       "followers": 193,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-08",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 2,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-08",
@@ -1229,6 +1285,13 @@
     {
       "date": "2026-05-09",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 2,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-09",
+      "channel": "nacha",
       "platform": "X",
       "followers": 25,
       "source": "x-analytics"
@@ -1239,6 +1302,13 @@
       "platform": "X",
       "followers": 196,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-10",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 3,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-10",
@@ -1257,6 +1327,13 @@
     {
       "date": "2026-05-11",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 3,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-11",
+      "channel": "nacha",
       "platform": "X",
       "followers": 26,
       "source": "x-analytics"
@@ -1267,6 +1344,13 @@
       "platform": "X",
       "followers": 196,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-12",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 3,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-12",
@@ -1285,6 +1369,13 @@
     {
       "date": "2026-05-13",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 3,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-13",
+      "channel": "nacha",
       "platform": "X",
       "followers": 27,
       "source": "x-analytics"
@@ -1295,6 +1386,13 @@
       "platform": "X",
       "followers": 200,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-14",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 4,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-14",
@@ -1313,6 +1411,13 @@
     {
       "date": "2026-05-15",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 4,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-15",
+      "channel": "nacha",
       "platform": "X",
       "followers": 31,
       "source": "x-analytics"
@@ -1327,6 +1432,13 @@
     {
       "date": "2026-05-16",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 4,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-16",
+      "channel": "nacha",
       "platform": "X",
       "followers": 31,
       "source": "x-analytics"
@@ -1337,6 +1449,13 @@
       "platform": "X",
       "followers": 201,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-17",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 3,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-17",
@@ -1355,6 +1474,13 @@
     {
       "date": "2026-05-18",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 3,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-18",
+      "channel": "nacha",
       "platform": "X",
       "followers": 32,
       "source": "x-analytics"
@@ -1369,6 +1495,13 @@
     {
       "date": "2026-05-19",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 3,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-19",
+      "channel": "nacha",
       "platform": "X",
       "followers": 32,
       "source": "x-analytics"
@@ -1383,6 +1516,13 @@
     {
       "date": "2026-05-20",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 6,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-20",
+      "channel": "nacha",
       "platform": "X",
       "followers": 32,
       "source": "x-analytics"
@@ -1393,6 +1533,13 @@
       "platform": "X",
       "followers": 211,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-21",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 14,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-21",
@@ -1411,6 +1558,13 @@
     {
       "date": "2026-05-22",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 22,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-22",
+      "channel": "nacha",
       "platform": "X",
       "followers": 35,
       "source": "x-analytics"
@@ -1421,6 +1575,13 @@
       "platform": "X",
       "followers": 211,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-23",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 23,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-23",
@@ -1439,6 +1600,13 @@
     {
       "date": "2026-05-24",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 23,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-24",
+      "channel": "nacha",
       "platform": "X",
       "followers": 36,
       "source": "x-analytics"
@@ -1453,6 +1621,13 @@
     {
       "date": "2026-05-25",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 24,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-25",
+      "channel": "nacha",
       "platform": "X",
       "followers": 36,
       "source": "x-analytics"
@@ -1463,6 +1638,13 @@
       "platform": "X",
       "followers": 211,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-26",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 29,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-26",
@@ -1481,6 +1663,13 @@
     {
       "date": "2026-05-27",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 40,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-27",
+      "channel": "nacha",
       "platform": "X",
       "followers": 36,
       "source": "x-analytics"
@@ -1495,6 +1684,13 @@
     {
       "date": "2026-05-28",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 42,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-28",
+      "channel": "nacha",
       "platform": "X",
       "followers": 36,
       "source": "x-analytics"
@@ -1505,6 +1701,13 @@
       "platform": "X",
       "followers": 213,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-29",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 45,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-29",
@@ -1523,6 +1726,13 @@
     {
       "date": "2026-05-30",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 45,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-05-30",
+      "channel": "nacha",
       "platform": "X",
       "followers": 36,
       "source": "x-analytics"
@@ -1533,6 +1743,13 @@
       "platform": "X",
       "followers": 214,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-05-31",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 44,
+      "source": "meta-insights"
     },
     {
       "date": "2026-05-31",
@@ -1551,6 +1768,13 @@
     {
       "date": "2026-06-01",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 46,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-06-01",
+      "channel": "nacha",
       "platform": "X",
       "followers": 36,
       "source": "x-analytics"
@@ -1561,6 +1785,13 @@
       "platform": "X",
       "followers": 214,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-02",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 52,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-02",
@@ -1575,6 +1806,13 @@
       "platform": "X",
       "followers": 212,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-03",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 59,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-03",
@@ -1589,6 +1827,13 @@
       "platform": "X",
       "followers": 211,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-04",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 64,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-04",
@@ -1603,6 +1848,13 @@
       "platform": "X",
       "followers": 211,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-05",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 64,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-05",
@@ -1617,6 +1869,13 @@
       "platform": "X",
       "followers": 212,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-06",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 63,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-06",
@@ -1631,6 +1890,13 @@
       "platform": "X",
       "followers": 212,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-07",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 63,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-07",
@@ -1645,6 +1911,13 @@
       "platform": "X",
       "followers": 212,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-08",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 64,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-08",
@@ -1663,6 +1936,13 @@
     {
       "date": "2026-06-09",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 71,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-06-09",
+      "channel": "nacha",
       "platform": "X",
       "followers": 42,
       "source": "x-analytics"
@@ -1673,6 +1953,13 @@
       "platform": "X",
       "followers": 212,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-10",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 76,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-10",
@@ -1691,6 +1978,13 @@
     {
       "date": "2026-06-11",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 77,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-06-11",
+      "channel": "nacha",
       "platform": "X",
       "followers": 42,
       "source": "x-analytics"
@@ -1701,6 +1995,13 @@
       "platform": "X",
       "followers": 214,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-12",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 76,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-12",
@@ -1719,6 +2020,13 @@
     {
       "date": "2026-06-13",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 76,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-06-13",
+      "channel": "nacha",
       "platform": "X",
       "followers": 44,
       "source": "x-analytics"
@@ -1729,6 +2037,13 @@
       "platform": "X",
       "followers": 216,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-14",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 76,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-14",
@@ -1747,6 +2062,13 @@
     {
       "date": "2026-06-15",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 76,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-06-15",
+      "channel": "nacha",
       "platform": "X",
       "followers": 46,
       "source": "x-analytics"
@@ -1757,6 +2079,13 @@
       "platform": "X",
       "followers": 231,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-16",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 78,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-16",
@@ -1775,6 +2104,13 @@
     {
       "date": "2026-06-17",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 77,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-06-17",
+      "channel": "nacha",
       "platform": "X",
       "followers": 49,
       "source": "x-analytics"
@@ -1785,6 +2121,13 @@
       "platform": "X",
       "followers": 240,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-18",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 79,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-18",
@@ -1803,6 +2146,13 @@
     {
       "date": "2026-06-19",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 81,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-06-19",
+      "channel": "nacha",
       "platform": "X",
       "followers": 49,
       "source": "x-analytics"
@@ -1817,6 +2167,13 @@
     {
       "date": "2026-06-20",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 80,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-06-20",
+      "channel": "nacha",
       "platform": "X",
       "followers": 50,
       "source": "x-analytics"
@@ -1827,6 +2184,13 @@
       "platform": "X",
       "followers": 240,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-21",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 81,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-21",
@@ -1845,6 +2209,13 @@
     {
       "date": "2026-06-22",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 83,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-06-22",
+      "channel": "nacha",
       "platform": "X",
       "followers": 51,
       "source": "x-analytics"
@@ -1855,6 +2226,13 @@
       "platform": "X",
       "followers": 240,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-23",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 83,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-23",
@@ -1869,6 +2247,13 @@
       "platform": "X",
       "followers": 239,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-24",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 83,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-24",
@@ -1883,6 +2268,13 @@
       "platform": "X",
       "followers": 240,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-25",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 83,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-25",
@@ -1897,6 +2289,13 @@
       "platform": "X",
       "followers": 241,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-26",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 82,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-26",
@@ -1911,6 +2310,13 @@
       "platform": "X",
       "followers": 244,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-27",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 80,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-27",
@@ -1925,6 +2331,13 @@
       "platform": "X",
       "followers": 244,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-28",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 82,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-28",
@@ -1943,6 +2356,13 @@
     {
       "date": "2026-06-29",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 83,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-06-29",
+      "channel": "nacha",
       "platform": "X",
       "followers": 49,
       "source": "x-analytics"
@@ -1953,6 +2373,13 @@
       "platform": "X",
       "followers": 247,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-06-30",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 84,
+      "source": "meta-insights"
     },
     {
       "date": "2026-06-30",
@@ -1971,6 +2398,13 @@
     {
       "date": "2026-07-01",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 85,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-07-01",
+      "channel": "nacha",
       "platform": "X",
       "followers": 49,
       "source": "x-analytics"
@@ -1985,6 +2419,13 @@
     {
       "date": "2026-07-02",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 86,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-07-02",
+      "channel": "nacha",
       "platform": "X",
       "followers": 49,
       "source": "x-analytics"
@@ -1999,6 +2440,13 @@
     {
       "date": "2026-07-03",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 89,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-07-03",
+      "channel": "nacha",
       "platform": "X",
       "followers": 49,
       "source": "x-analytics"
@@ -2009,6 +2457,13 @@
       "platform": "X",
       "followers": 245,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-04",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 91,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-04",
@@ -2023,6 +2478,13 @@
       "platform": "X",
       "followers": 245,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-05",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 91,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-05",
@@ -2037,6 +2499,13 @@
       "platform": "X",
       "followers": 246,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-06",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 95,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-06",
@@ -2051,6 +2520,13 @@
       "platform": "X",
       "followers": 246,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-07",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 97,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-07",
@@ -2065,6 +2541,13 @@
       "platform": "X",
       "followers": 246,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-08",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 101,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-08",
@@ -2079,6 +2562,13 @@
       "platform": "X",
       "followers": 248,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-09",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 100,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-09",
@@ -2093,6 +2583,13 @@
       "platform": "X",
       "followers": 248,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-10",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 100,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-10",
@@ -2107,6 +2604,13 @@
       "platform": "X",
       "followers": 248,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-11",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 101,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-11",
@@ -2121,6 +2625,13 @@
       "platform": "X",
       "followers": 248,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-12",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 99,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-12",
@@ -2139,6 +2650,13 @@
     {
       "date": "2026-07-13",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 102,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-07-13",
+      "channel": "nacha",
       "platform": "X",
       "followers": 52,
       "source": "x-analytics"
@@ -2153,6 +2671,13 @@
     {
       "date": "2026-07-14",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 103,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-07-14",
+      "channel": "nacha",
       "platform": "X",
       "followers": 52,
       "source": "x-analytics"
@@ -2163,6 +2688,13 @@
       "platform": "X",
       "followers": 251,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-15",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 104,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-15",
@@ -2177,6 +2709,13 @@
       "platform": "X",
       "followers": 251,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-16",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 105,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-16",
@@ -2191,6 +2730,13 @@
       "platform": "X",
       "followers": 251,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-17",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 104,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-17",
@@ -2205,6 +2751,13 @@
       "platform": "X",
       "followers": 251,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-18",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 105,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-18",
@@ -2219,6 +2772,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-19",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 103,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-19",
@@ -2233,6 +2793,13 @@
       "platform": "X",
       "followers": 248,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-20",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 104,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-20",
@@ -2247,6 +2814,13 @@
       "platform": "X",
       "followers": 248,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-21",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 103,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-21",
@@ -2261,6 +2835,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-22",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 103,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-22",
@@ -2275,6 +2856,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-23",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 102,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-23",
@@ -2289,6 +2877,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-24",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 103,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-24",
@@ -2303,6 +2898,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-25",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 103,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-25",
@@ -2317,6 +2919,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-26",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 102,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-26",
@@ -2331,6 +2940,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-27",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 104,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-27",
@@ -2345,6 +2961,13 @@
       "platform": "X",
       "followers": 251,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-28",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 103,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-28",
@@ -2359,6 +2982,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-29",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 106,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-29",
@@ -2373,6 +3003,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-07-30",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 109,
+      "source": "meta-insights"
     },
     {
       "date": "2026-07-30",
@@ -2391,6 +3028,13 @@
     {
       "date": "2026-07-31",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 107,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-07-31",
+      "channel": "nacha",
       "platform": "X",
       "followers": 56,
       "source": "x-analytics"
@@ -2401,6 +3045,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-01",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 108,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-01",
@@ -2419,6 +3070,13 @@
     {
       "date": "2026-08-02",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 108,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-08-02",
+      "channel": "nacha",
       "platform": "X",
       "followers": 56,
       "source": "x-analytics"
@@ -2433,6 +3091,13 @@
     {
       "date": "2026-08-03",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 111,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-08-03",
+      "channel": "nacha",
       "platform": "X",
       "followers": 56,
       "source": "x-analytics"
@@ -2443,6 +3108,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-04",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 115,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-04",
@@ -2457,6 +3129,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-05",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 119,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-05",
@@ -2471,6 +3150,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-06",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 120,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-06",
@@ -2485,6 +3171,13 @@
       "platform": "X",
       "followers": 251,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-07",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 120,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-07",
@@ -2499,6 +3192,13 @@
       "platform": "X",
       "followers": 251,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-08",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 122,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-08",
@@ -2513,6 +3213,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-09",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 123,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-09",
@@ -2527,6 +3234,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-10",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 124,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-10",
@@ -2541,6 +3255,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-11",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 124,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-11",
@@ -2555,6 +3276,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-12",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 125,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-12",
@@ -2569,6 +3297,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-13",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 128,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-13",
@@ -2583,6 +3318,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-14",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 126,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-14",
@@ -2597,6 +3339,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-15",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 129,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-15",
@@ -2611,6 +3360,13 @@
       "platform": "X",
       "followers": 251,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-16",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 129,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-16",
@@ -2629,6 +3385,13 @@
     {
       "date": "2026-08-17",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 129,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-08-17",
+      "channel": "nacha",
       "platform": "X",
       "followers": 56,
       "source": "x-analytics"
@@ -2643,6 +3406,13 @@
     {
       "date": "2026-08-18",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 130,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-08-18",
+      "channel": "nacha",
       "platform": "X",
       "followers": 56,
       "source": "x-analytics"
@@ -2657,6 +3427,13 @@
     {
       "date": "2026-08-19",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 130,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-08-19",
+      "channel": "nacha",
       "platform": "X",
       "followers": 56,
       "source": "x-analytics"
@@ -2667,6 +3444,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-20",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 132,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-20",
@@ -2685,6 +3469,13 @@
     {
       "date": "2026-08-21",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 132,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-08-21",
+      "channel": "nacha",
       "platform": "X",
       "followers": 58,
       "source": "x-analytics"
@@ -2699,6 +3490,13 @@
     {
       "date": "2026-08-22",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 132,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-08-22",
+      "channel": "nacha",
       "platform": "X",
       "followers": 59,
       "source": "x-analytics"
@@ -2713,6 +3511,13 @@
     {
       "date": "2026-08-23",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 130,
+      "source": "meta-insights"
+    },
+    {
+      "date": "2026-08-23",
+      "channel": "nacha",
       "platform": "X",
       "followers": 59,
       "source": "x-analytics"
@@ -2723,6 +3528,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-24",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 134,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-24",
@@ -2737,6 +3549,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-25",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 133,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-25",
@@ -2751,6 +3570,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-26",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 131,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-26",
@@ -2765,6 +3591,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-27",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 133,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-27",
@@ -2779,6 +3612,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-28",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 135,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-28",
@@ -2793,6 +3633,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-29",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 133,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-29",
@@ -2807,6 +3654,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-30",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 131,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-30",
@@ -2821,6 +3675,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-08-31",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 130,
+      "source": "meta-insights"
     },
     {
       "date": "2026-08-31",
@@ -2835,6 +3696,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-01",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 132,
+      "source": "meta-insights"
     },
     {
       "date": "2026-09-01",
@@ -2849,6 +3717,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-02",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 133,
+      "source": "meta-insights"
     },
     {
       "date": "2026-09-02",
@@ -2863,6 +3738,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-03",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 134,
+      "source": "meta-insights"
     },
     {
       "date": "2026-09-03",
@@ -2877,6 +3759,13 @@
       "platform": "X",
       "followers": 250,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-04",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 133,
+      "source": "meta-insights"
     },
     {
       "date": "2026-09-04",
@@ -2891,6 +3780,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-05",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 133,
+      "source": "meta-insights"
     },
     {
       "date": "2026-09-05",
@@ -2905,6 +3801,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-06",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 132,
+      "source": "meta-insights"
     },
     {
       "date": "2026-09-06",
@@ -2919,6 +3822,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-07",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 132,
+      "source": "meta-insights"
     },
     {
       "date": "2026-09-07",
@@ -2933,6 +3843,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-08",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 136,
+      "source": "meta-insights"
     },
     {
       "date": "2026-09-08",
@@ -2947,6 +3864,13 @@
       "platform": "X",
       "followers": 249,
       "source": "x-analytics"
+    },
+    {
+      "date": "2026-09-09",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 138,
+      "source": "meta-insights"
     },
     {
       "date": "2026-09-09",
@@ -5217,16 +6141,16 @@
     {
       "date": "2026-11-06",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 94,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 156,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-06",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 156,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 94,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-07",
@@ -5238,16 +6162,16 @@
     {
       "date": "2026-11-07",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 96,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 157,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-07",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 157,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 96,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-08",
@@ -5259,16 +6183,16 @@
     {
       "date": "2026-11-08",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 98,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 162,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-08",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 162,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 98,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-09",
@@ -5280,16 +6204,16 @@
     {
       "date": "2026-11-09",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 98,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 162,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-09",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 162,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 98,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-10",
@@ -5301,16 +6225,16 @@
     {
       "date": "2026-11-10",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 97,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 163,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-10",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 163,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 97,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-11",
@@ -5322,16 +6246,16 @@
     {
       "date": "2026-11-11",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 99,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 232,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-11",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 232,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 99,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-12",
@@ -5343,29 +6267,22 @@
     {
       "date": "2026-11-12",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 104,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 236,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-12",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 236,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 104,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-13",
       "channel": "hiyoko",
       "platform": "X",
       "followers": 302,
-      "source": "x-analytics"
-    },
-    {
-      "date": "2026-11-13",
-      "channel": "nacha",
-      "platform": "X",
-      "followers": 105,
       "source": "x-analytics"
     },
     {
@@ -5376,6 +6293,13 @@
       "source": "meta-insights"
     },
     {
+      "date": "2026-11-13",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
+    },
+    {
       "date": "2026-11-14",
       "channel": "hiyoko",
       "platform": "X",
@@ -5385,16 +6309,16 @@
     {
       "date": "2026-11-14",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 106,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 261,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-14",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 261,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-15",
@@ -5406,16 +6330,16 @@
     {
       "date": "2026-11-15",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 106,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 300,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-15",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 300,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-16",
@@ -5427,29 +6351,22 @@
     {
       "date": "2026-11-16",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 105,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 315,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-16",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 315,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-17",
       "channel": "hiyoko",
       "platform": "X",
       "followers": 315,
-      "source": "x-analytics"
-    },
-    {
-      "date": "2026-11-17",
-      "channel": "nacha",
-      "platform": "X",
-      "followers": 105,
       "source": "x-analytics"
     },
     {
@@ -5460,6 +6377,13 @@
       "source": "meta-insights"
     },
     {
+      "date": "2026-11-17",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
+    },
+    {
       "date": "2026-11-18",
       "channel": "hiyoko",
       "platform": "X",
@@ -5469,16 +6393,16 @@
     {
       "date": "2026-11-18",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 105,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 320,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-18",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 320,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-19",
@@ -5490,16 +6414,16 @@
     {
       "date": "2026-11-19",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 105,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 321,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-19",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 321,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-20",
@@ -5511,29 +6435,22 @@
     {
       "date": "2026-11-20",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 106,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 352,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-20",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 352,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-21",
       "channel": "hiyoko",
       "platform": "X",
       "followers": 325,
-      "source": "x-analytics"
-    },
-    {
-      "date": "2026-11-21",
-      "channel": "nacha",
-      "platform": "X",
-      "followers": 106,
       "source": "x-analytics"
     },
     {
@@ -5544,6 +6461,13 @@
       "source": "meta-insights"
     },
     {
+      "date": "2026-11-21",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
+    },
+    {
       "date": "2026-11-22",
       "channel": "hiyoko",
       "platform": "X",
@@ -5553,16 +6477,16 @@
     {
       "date": "2026-11-22",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 105,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 368,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-22",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 368,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-23",
@@ -5574,16 +6498,16 @@
     {
       "date": "2026-11-23",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 105,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 365,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-23",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 365,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-24",
@@ -5595,16 +6519,16 @@
     {
       "date": "2026-11-24",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 105,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 365,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-24",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 365,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-25",
@@ -5616,16 +6540,16 @@
     {
       "date": "2026-11-25",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 105,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 370,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-25",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 370,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-26",
@@ -5637,16 +6561,16 @@
     {
       "date": "2026-11-26",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 105,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 371,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-26",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 371,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 105,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-27",
@@ -5658,16 +6582,16 @@
     {
       "date": "2026-11-27",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 107,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 368,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-27",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 368,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 107,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-28",
@@ -5679,16 +6603,16 @@
     {
       "date": "2026-11-28",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 106,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 383,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-28",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 383,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-29",
@@ -5700,16 +6624,16 @@
     {
       "date": "2026-11-29",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 106,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 396,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-29",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 396,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
     },
     {
       "date": "2026-11-30",
@@ -5721,16 +6645,16 @@
     {
       "date": "2026-11-30",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 106,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 394,
+      "source": "meta-insights"
     },
     {
       "date": "2026-11-30",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 394,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 106,
+      "source": "x-analytics"
     },
     {
       "date": "2026-12-01",
@@ -5742,16 +6666,16 @@
     {
       "date": "2026-12-01",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 107,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 397,
+      "source": "meta-insights"
     },
     {
       "date": "2026-12-01",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 397,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 107,
+      "source": "x-analytics"
     },
     {
       "date": "2026-12-02",
@@ -5763,16 +6687,16 @@
     {
       "date": "2026-12-02",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 108,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 394,
+      "source": "meta-insights"
     },
     {
       "date": "2026-12-02",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 394,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 108,
+      "source": "x-analytics"
     },
     {
       "date": "2026-12-03",
@@ -5784,16 +6708,16 @@
     {
       "date": "2026-12-03",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 109,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 393,
+      "source": "meta-insights"
     },
     {
       "date": "2026-12-03",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 393,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 109,
+      "source": "x-analytics"
     },
     {
       "date": "2026-12-04",
@@ -5805,16 +6729,16 @@
     {
       "date": "2026-12-04",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 109,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 391,
+      "source": "meta-insights"
     },
     {
       "date": "2026-12-04",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 391,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 109,
+      "source": "x-analytics"
     },
     {
       "date": "2026-12-05",
@@ -5826,16 +6750,16 @@
     {
       "date": "2026-12-05",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 110,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 390,
+      "source": "meta-insights"
     },
     {
       "date": "2026-12-05",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 390,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 110,
+      "source": "x-analytics"
     },
     {
       "date": "2026-12-06",
@@ -5847,16 +6771,16 @@
     {
       "date": "2026-12-06",
       "channel": "nacha",
-      "platform": "X",
-      "followers": 111,
-      "source": "x-analytics"
+      "platform": "IG",
+      "followers": 389,
+      "source": "meta-insights"
     },
     {
       "date": "2026-12-06",
       "channel": "nacha",
-      "platform": "IG",
-      "followers": 389,
-      "source": "meta-insights"
+      "platform": "X",
+      "followers": 111,
+      "source": "x-analytics"
     },
     {
       "date": "2026-12-07",
