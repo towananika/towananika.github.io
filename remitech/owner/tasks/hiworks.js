@@ -1,8 +1,10 @@
 // タスク → 作業 → ハイワークス `#hiworks`（HIYOKO の問い合わせ。2026-12-24 remitech「タスクの作業で、ハイワークスを追加。スプレッドシートよりもっと見やすくできるならやってみ」
 // 「受け取った内容と返信のところと返信履歴があってみやすくしたい」「言語が混ざっているので、言語選択を追加」「このページでは共有リンクを追加」）
 //
-// - 左に人の一覧（1人・1社＝1件）、右にその人の 受け取った内容／返信／返信履歴。スマホは一覧 → 押すと中身（端末の「戻る」で一覧へ）
+// - 左に人の一覧（1人・1社＝1件）、右にその人の 内容のまとめ／やりとり（吹き出し）と返信を書く欄。スマホは一覧 → 押すと中身（端末の「戻る」で一覧へ）
 // - 中身（お客さんの名前・本文）はリポジトリに書かない。Worker の /board/inquiries から読む（決まりは remitech/worker/inquiries.mjs）
+// - やりとり（2026-12-24 remitech「返信のところはメッセンジャーのようにわかりやすくしよう。相手は左、うちはみぎ」）：届いたメールは左、返信は右の吹き出し。古い順で、いちばん下が新しい。開くと下から見える。
+//   長い文は折りたたみ「全文を見る」。最後の返信より後のメールの前に「ここから返信していません」の線。返信を書く欄は下
 // - 編集（2026-12-24 remitech「スプレッドシートのように内容の編集できるようにすること、状態を変更できることなど、編集可能にしてほしい。ただ、受信のメール内容はできないように」）：
 //   管理者とオーナーが、相手の名前・件名・担当・まとめ・メモ・状態・返信の下書き・返信履歴を直せる。届いたメール（mails）は画面では直せない。いま選んでいる言語の文だけを直す
 // - 日本語／한국어 はこの画面の中のボタンで選ぶ（localStorage 'remitech-inq-lang'）。選んだ言語だけを出し、その言語の文がないときだけもう一方を出す
@@ -21,7 +23,6 @@ const tr = (ja, ko) => (lang === 'ko' ? ko : ja);
 const pick = (v) => (v ? v[lang] || v[lang === 'ko' ? 'ja' : 'ko'] || '' : '');
 const kstNow = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 16);
 const day = (at) => `${+at.slice(5, 7)}/${+at.slice(8, 10)}`;
-const when = (at) => `${day(at)} ${at.slice(11, 16)}`;
 const last = (a) => a[a.length - 1];
 const lastMail = (it) => last(it.mails), lastReply = (it) => last(it.replies);
 // 返信を待っているメールの数＝最後の返信のあとに届いた分（返信がなければ全部）。未返信・確認中のときだけ
@@ -77,23 +78,27 @@ const CSS = `
 .inq-txt>div{min-height:.9em}
 .inq-txt>div.li{padding-left:1.5em;text-indent:-1.5em}
 .inq-memo{padding:8px 12px;border-left:3px solid var(--y);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--y) 10%,transparent);font-size:14px}
-.inq-mails{display:grid;gap:0;margin:0;border-top:1px solid var(--line)}
-.inq-mails details{border-bottom:1px solid var(--line)}
-.inq-mails summary{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:9px 2px;cursor:pointer;list-style:none}
-.inq-mails summary::-webkit-details-marker{display:none}
-.inq-mails summary:hover{background:var(--panel2)}
-.inq-mails .d{font-variant-numeric:tabular-nums;font-size:13.5px;color:var(--muted)}
-.inq-mails .s{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.inq-mails .pv{grid-column:2/-1;color:var(--muted);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.inq-mails details[open] .pv{display:none}.inq-mails details[open] .s{white-space:normal}
-.inq-mails .bd{padding:2px 2px 14px calc(7.2em + 12px)}
+.inq-chat{display:flex;flex-direction:column;gap:10px;max-height:min(62svh,620px);overflow-y:auto;margin:0 -16px;padding:12px 16px;border-block:1px solid var(--line);background:var(--bg)}
+.inq-day{align-self:center;padding:0 12px;border-radius:999px;background:var(--panel2);color:var(--muted);font-size:12.5px;line-height:24px}
+.inq-un{display:flex;align-items:center;gap:10px;color:var(--text);font-size:12.5px;font-weight:700}
+.inq-un::before,.inq-un::after{content:"";flex:1;border-top:2px solid var(--y)}
+.inq-b{display:grid;gap:3px;max-width:min(84%,560px);min-width:0}
+.inq-b.l{align-self:flex-start;grid-template-columns:32px minmax(0,1fr);column-gap:8px}
+.inq-b.r{align-self:flex-end;justify-items:end}
+.inq-b .av{grid-row:1/3;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);border:1px solid var(--line);font-size:14px;font-weight:700}
+.inq-b.l>:not(.av){grid-column:2}
+.inq-b .bub{justify-self:start;max-width:100%;padding:9px 13px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;background:var(--panel)}
+.inq-b.r .bub{justify-self:end;border-color:transparent;border-radius:14px 4px 14px 14px;background:color-mix(in srgb,var(--link) 20%,var(--panel))}
+.inq-b .sj{margin-bottom:2px;font-weight:700;overflow-wrap:anywhere}
+.inq-b .clip{max-height:15.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
+.inq-b .more{margin-top:4px;padding:2px 0;border:0;background:none;color:var(--link);font:700 13.5px var(--f);cursor:pointer}
+.inq-b .t{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+.inq-b.ed{max-width:none;width:min(100%,560px);justify-items:stretch}.inq-b.ed .bub{justify-self:stretch}
+.inq-b .t button{padding:0;border:0;background:none;color:var(--link);font:700 12.5px var(--f);cursor:pointer}
 .inq-tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 6px;line-height:19px;white-space:nowrap}
-.inq-tag.w{border-color:var(--y);color:var(--text);background:color-mix(in srgb,var(--y) 16%,transparent)}
-.inq-sec textarea{width:100%;min-height:140px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;resize:vertical}
+.inq-sec textarea{width:100%;min-height:110px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;resize:vertical}
 .inq-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .inq-msg{font-size:13.5px;color:var(--muted)}.inq-msg:empty{display:none}.inq-msg.ng{color:#B5652B}
-.inq-rep{padding:10px 14px;border-radius:10px;background:color-mix(in srgb,var(--ok) 12%,transparent)}
-.inq-rep .d{font-size:13.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .inq-ed{display:grid;gap:10px}
 .inq-ed label{display:grid;gap:3px;font-size:13px;font-weight:700;color:var(--muted)}
 .inq-ed :is(input,textarea){width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:400 15px/1.7 var(--f)}
@@ -101,7 +106,6 @@ const CSS = `
 .inq-ed .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .inq-hint{font-size:13px;color:var(--muted)}
 .inq-hd .r1{display:flex;align-items:flex-start;gap:10px}.inq-hd .r1 h3{flex:1;min-width:0}
-.inq-rep .d{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.inq-rep .d .g{flex:1}
 .inq-btn.dng{color:#B5652B}
 .inq-empty{color:var(--muted);font-size:14px}
 .inq-share{display:grid;gap:12px;margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
@@ -118,9 +122,7 @@ const CSS = `
   .inq-back{display:inline-flex}
   .inq-top{gap:8px 6px}.inq-top h2{flex:1 0 100%}.inq-top .sp{display:none}.inq-top .inq-btn{min-height:38px;padding:0 9px;font-size:13px}.inq-top .inq-seg button{padding:0 10px;font-size:13px}
   .inq-sec{padding:12px 13px}
-  .inq-mails summary{grid-template-columns:minmax(0,1fr) auto}
-  .inq-mails .d{grid-column:1}.inq-mails .s{grid-column:1/-1;grid-row:2}.inq-mails .pv{grid-column:1/-1}
-  .inq-mails .bd{padding-left:2px}
+  .inq-chat{margin:0 -13px;padding:12px 11px}.inq-b{max-width:90%}.inq-b.l{grid-template-columns:28px minmax(0,1fr);column-gap:6px}.inq-b .av{width:28px;height:28px;font-size:13px}
   .inq-row{padding:12px 13px}
 }`;
 
@@ -137,7 +139,7 @@ async function copy(text) {
 // S = { items, write, owner, shared, shares, send(body), share(body) }
 function mount(root, S) {
   if (!document.getElementById('inq-css')) { const st = document.createElement('style'); st.id = 'inq-css'; st.textContent = CSS; document.head.append(st); }
-  let sel = '', fil = 'all', open = false, shareOpen = false, made = '', note = null, ed = null;
+  let sel = '', fil = 'all', open = false, shareOpen = false, made = '', note = null, ed = null, chatKey = '';
   // ed＝編集中のもの：{ k:'info', id, v:{name,subject,points,memo,person} } か { k:'rep', id, at:もとの日時（新しいものは ''）, v:{at,body} }。2つの言語の文を持つので、言語を変えても消えない
   const drafts = new Map();   // 書きかけの返信（id|言語）。画面を描き直しても消さない
   const dk = () => sel + '|' + lang;
@@ -154,10 +156,28 @@ function mount(root, S) {
       <span class="inq-l3">${esc(tr(`受信 ${it.mails.length}通`, `수신 ${it.mails.length}통`))}${w ? `<span>· ${esc(tr(`返信待ち ${w}通`, `답장 대기 ${w}통`))}</span>` : ''}${lastReply(it) ? `<span>· ${esc(tr('最後の返信', '마지막 답장') + ' ' + day(lastReply(it).at))}</span>` : ''}</span>
     </button></li>`;
   }
-  function mailHtml(it, m, i) {
-    const after = lastReply(it) && m.at > lastReply(it).at && waiting(it);
-    const tag = m.sum ? tr('要点のみ', '요점만') : m.lang !== lang && m.body[lang] ? tr('翻訳', '번역') : '';
-    return `<details${i === 0 ? ' open' : ''}><summary><span class="d">${when(m.at)}</span><span class="s">${esc(pick(m.subject))}</span><span>${after ? `<span class="inq-tag w">${esc(tr('返信のあと', '답장 이후'))}</span> ` : ''}${tag ? `<span class="inq-tag">${esc(tag)}</span>` : ''}</span><span class="pv">${esc(pick(m.body).replace(/\s+/g, ' ').slice(0, 120))}</span></summary><div class="bd">${lines(pick(m.body))}</div></details>`;
+  // やりとり：届いたメール（左）と返信（右）を日付の順に。key は折りたたみを開いたかを覚える鍵
+  const full = new Set();
+  function bubble(key, sj, body) {
+    const long = !full.has(key) && (body.split('\n').length > 12 || body.length > 420);
+    return `<div class="bub">${sj ? `<div class="sj">${esc(sj)}</div>` : ''}${long ? `<div class="clip">${lines(body)}</div><button type="button" class="more" data-full="${esc(key)}">${esc(tr('全文を見る', '전체 보기'))}</button>` : lines(body)}</div>`;
+  }
+  function chatHtml(it) {
+    const all = [...it.mails.map((m) => ({ m, at: m.at })), ...it.replies.map((x) => ({ x, at: x.at }))].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
+    const w = lastReply(it) ? waiting(it) : 0, first = w && it.mails[it.mails.length - w], bare = (t) => t.replace(/^(\s*(re|fwd?)\s*[:：]\s*)+/i, '').trim();
+    let d = '', sj = null;
+    return all.map(({ m, x, at }) => {
+      let h = '';
+      if (m && m === first) h += `<div class="inq-un">${esc(tr(`ここから返信していません（${w}通）`, `여기부터 답장하지 않았습니다 (${w}통)`))}</div>`;
+      if (at.slice(0, 10) !== d) { d = at.slice(0, 10); h += `<div class="inq-day">${esc(tr(`${day(at)}（${'日月火水木金土'[new Date(d + 'T00:00:00Z').getUTCDay()]}）`, `${day(at)} (${'일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()]})`))}</div>`; }
+      if (m) {
+        const t = pick(m.subject), show = bare(t) !== sj ? t : ''; sj = bare(t);
+        const tag = m.sum ? tr('要点のみ', '요점만') : m.lang !== lang && m.body[lang] ? tr('翻訳', '번역') : '';
+        return h + `<div class="inq-b l"><span class="av" aria-hidden="true">${esc([...pick(it.name)][0] || '')}</span>${bubble(it.id + 'm' + at + lang, show, pick(m.body))}<div class="t"><span>${at.slice(11)}</span>${tag ? `<span class="inq-tag">${esc(tag)}</span>` : ''}</div></div>`;
+      }
+      if (ed?.k === 'rep' && ed.at === at) return h + repBox();
+      return h + `<div class="inq-b r">${bubble(it.id + 'r' + at + lang, '', pick(x.body))}<div class="t">${S.write && !ed ? `<button type="button" data-act="edrep" data-at="${esc(at)}">${esc(tr('編集', '편집'))}</button>` : ''}<span>${x.by ? esc(x.by) + ' ' : ''}${at.slice(11)}</span></div></div>`;
+    }).join('') + (ed?.k === 'rep' && !ed.at ? repBox() : '');
   }
   const langName = () => (lang === 'ko' ? '한국어' : '日本語');
   const hint = () => `<span class="inq-hint">${esc(tr(`いま選んでいる言語（${langName()}）の文を直します。`, `현재 선택한 언어(${langName()})의 글을 수정합니다.`))}</span>`;
@@ -168,6 +188,7 @@ function mount(root, S) {
   const edActs = (del) => `<div class="inq-acts"><button type="button" class="inq-btn pri" data-act="edsave">${esc(tr('保存', '저장'))}</button><button type="button" class="inq-btn" data-act="edcancel">${esc(tr('やめる', '취소'))}</button>${del ? `<button type="button" class="inq-btn dng" data-act="edel">${esc(tr('この返信を消す', '이 답장 삭제'))}</button>` : ''}<span class="inq-msg" data-edmsg role="status"></span></div>`;
   const infoForm = () => `<section class="inq-sec inq-ed"><h4>${esc(tr('内容の編集', '내용 편집'))}</h4>${hint()}<div class="two">${field('name', tr('相手', '보낸 사람'))}${field('person', tr('担当', '담당'))}</div>${field('subject', tr('件名', '제목'))}${field('points', tr('内容のまとめ', '내용 요약'), 7)}${field('memo', tr('メモ', '메모'), 3)}<span class="inq-hint">${esc(tr('届いたメールの本文は編集できません。', '받은 메일 본문은 편집할 수 없습니다.'))}</span>${edActs()}</section>`;
   const repForm = () => `<div class="inq-ed">${hint()}<label>${esc(tr('送った日時（韓国時間）', '보낸 일시 (한국 시간)'))}<input type="datetime-local" data-ed="at" value="${esc(ed.v.at)}"></label>${field('body', tr('送った文', '보낸 글'), 6)}${edActs(!!ed.at)}</div>`;
+  const repBox = () => `<div class="inq-b r ed"><div class="bub">${repForm()}</div></div>`;
   function detailHtml(it) {
     if (!it) return `<p class="inq-empty">${esc(tr('左の一覧から選んでください。', '왼쪽 목록에서 선택해 주세요.'))}</p>`;
     const froms = [...new Set(it.mails.map((m) => m.from).filter(Boolean))];
@@ -177,18 +198,15 @@ function mount(root, S) {
       ? `<label>${esc(tr('状態', '상태'))} <select data-act="status">${ORDER.map((k) => `<option value="${k}"${k === it.status ? ' selected' : ''}>${esc(tr(...ST[k]))}</option>`).join('')}</select></label>` : badge(it.status)}
       ${it.person ? `<span>${esc(tr('担当', '담당'))}: ${esc(it.person)}</span>` : ''}${froms.map((f) => `<span>${esc(f)}</span>`).join('')}</div></div>
     ${ed?.k === 'info' ? infoForm() : ''}
-    <section class="inq-sec"><h4>${esc(tr('受け取った内容', '받은 내용'))}<span class="n">${esc(tr(`${it.mails.length}通`, `${it.mails.length}통`))}</span></h4>
-      ${pick(it.points) && ed?.k !== 'info' ? lines(pick(it.points)) : ''}
-      ${it.memo && pick(it.memo) && ed?.k !== 'info' ? `<div class="inq-memo"><b>${esc(tr('メモ', '메모'))}</b>${lines(pick(it.memo))}</div>` : ''}
-      <div class="inq-mails">${[...it.mails].reverse().map((m, i) => mailHtml(it, m, i)).join('')}</div></section>
-    ${S.shared ? '' : `<section class="inq-sec"><h4>${esc(tr('返信', '답장'))}<span class="n">${esc(tr('下書き', '초안'))}</span></h4>
-      ${S.write ? `<textarea data-act="draft" aria-label="${esc(tr('返信の下書き', '답장 초안'))}" placeholder="${esc(tr('ここに返信の下書きを書きます。送るのはハイワークスから。', '여기에 답장 초안을 씁니다. 발송은 하이웍스에서 합니다.'))}">${esc(d)}</textarea>
+    ${ed?.k !== 'info' && (pick(it.points) || (it.memo && pick(it.memo))) ? `<section class="inq-sec"><h4>${esc(tr('内容のまとめ', '내용 요약'))}</h4>
+      ${pick(it.points) ? lines(pick(it.points)) : ''}
+      ${it.memo && pick(it.memo) ? `<div class="inq-memo"><b>${esc(tr('メモ', '메모'))}</b>${lines(pick(it.memo))}</div>` : ''}</section>` : ''}
+    <section class="inq-sec"><h4>${esc(tr('やりとり', '대화'))}<span class="n">${esc(tr(`受信 ${it.mails.length}通・返信 ${it.replies.length}通`, `수신 ${it.mails.length}통 · 답장 ${it.replies.length}통`))}</span>${S.write && !ed ? `<button type="button" class="inq-btn sm" data-act="edrep" data-at="">＋ ${esc(tr('前の返信を足す', '이전 답장 추가'))}</button>` : ''}</h4>
+      <div class="inq-chat" tabindex="0" role="log" aria-live="off" aria-label="${esc(tr('やりとり', '대화'))}">${chatHtml(it)}</div>
+      ${S.shared ? '' : S.write ? `<textarea data-act="draft" aria-label="${esc(tr('返信の下書き', '답장 초안'))}" placeholder="${esc(tr('返信の下書き（送るのはハイワークスから）', '답장 초안 (발송은 하이웍스에서)'))}">${esc(d)}</textarea>
       <div class="inq-acts"><button type="button" class="inq-btn pri" data-act="save">${esc(tr('下書きを保存', '초안 저장'))}</button><button type="button" class="inq-btn" data-act="copy">${esc(tr('コピー', '복사'))}</button><button type="button" class="inq-btn" data-act="sent">${esc(tr('送ったので履歴に入れる', '발송 완료, 이력에 추가'))}</button></div>`
-      : d ? lines(d) : `<p class="inq-empty">${esc(tr('下書きはまだありません。', '아직 초안이 없습니다.'))}</p>`}
-      <span class="inq-msg${note?.ng ? ' ng' : ''}" data-main role="status">${esc(note?.text || '')}</span></section>`}
-    <section class="inq-sec"><h4>${esc(tr('返信履歴', '답장 이력'))}<span class="n">${esc(tr(`${it.replies.length}通`, `${it.replies.length}통`))}</span>${S.write && ed?.k !== 'rep' ? `<button type="button" class="inq-btn sm" data-act="edrep" data-at="">＋ ${esc(tr('追加', '추가'))}</button>` : ''}</h4>
-      ${ed?.k === 'rep' && !ed.at ? `<div class="inq-rep">${repForm()}</div>` : ''}
-      ${it.replies.length ? [...it.replies].reverse().map((r) => (ed?.k === 'rep' && ed.at === r.at ? `<div class="inq-rep">${repForm()}</div>` : `<div class="inq-rep"><div class="d"><span class="g">${when(r.at)}${r.by ? ' · ' + esc(r.by) : ''}</span>${S.write && !ed ? `<button type="button" class="inq-btn sm" data-act="edrep" data-at="${esc(r.at)}">${esc(tr('編集', '편집'))}</button>` : ''}</div>${lines(pick(r.body))}</div>`)).join('') : `<p class="inq-empty">${esc(tr('まだ返信していません。', '아직 답장하지 않았습니다.'))}</p>`}</section>`;
+      : d ? `<div><b>${esc(tr('返信の下書き', '답장 초안'))}</b>${lines(d)}</div>` : ''}
+      ${S.shared ? '' : `<span class="inq-msg${note?.ng ? ' ng' : ''}" data-main role="status">${esc(note?.text || '')}</span>`}</section>`;
   }
   const date = (ms) => { const d = new Date(ms + 9 * 3600e3); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
   function shareHtml() {
@@ -206,6 +224,8 @@ function mount(root, S) {
     const list = fil === 'all' ? all : all.filter((x) => x.status === fil);
     if (!list.some((x) => x.id === sel)) { sel = list[0]?.id || ''; open = false; }
     if (ed && ed.id !== sel) ed = null;
+    // やりとりの見えている場所：同じ人なら保ち、人を変えた・通数が増えた・返信を足すときは、いちばん下（新しいほう）
+    const box = root.querySelector('.inq-chat'), it = cur(), sk = it ? [it.id, open, it.mails.length + it.replies.length, ed?.k === 'rep' && !ed.at].join('|') : '', top = box && sk === chatKey ? box.scrollTop : null;
     root.className = 'inq' + (open ? ' open' : ''); root.lang = lang;
     root.innerHTML = `<div class="inq-top"><h2>${esc(tr('HIYOKO のお問い合わせ', 'HIYOKO 문의'))}</h2><span class="sp"></span>
       <div class="inq-seg" role="group" aria-label="${esc(tr('言語', '언어'))}"><button type="button" data-lang="ja" lang="ja" aria-pressed="${lang === 'ja'}">日本語</button><button type="button" data-lang="ko" lang="ko" aria-pressed="${lang === 'ko'}">한국어</button></div>
@@ -214,6 +234,7 @@ function mount(root, S) {
       ${shareOpen ? shareHtml() : ''}
       ${all.length ? `<div class="inq-fil" role="group" aria-label="${esc(tr('状態でしぼる', '상태로 필터'))}"><button type="button" data-fil="all" aria-pressed="${fil === 'all'}">${esc(tr('すべて', '전체'))}<b>${all.length}</b></button>${ORDER.filter(n).map((k) => `<button type="button" data-fil="${k}" aria-pressed="${fil === k}">${esc(tr(...ST[k]))}<b>${n(k)}</b></button>`).join('')}</div>
       <div class="inq-cols"><ul class="inq-list">${list.map(rowHtml).join('')}</ul><div class="inq-det">${detailHtml(cur())}</div></div>` : `<p class="inq-empty">${esc(tr('問い合わせはまだ入っていません。', '아직 등록된 문의가 없습니다.'))}</p>`}`;
+    chatKey = sk; const nb = root.querySelector('.inq-chat'); if (nb) nb.scrollTop = top ?? nb.scrollHeight;
   }
   const put = (item) => { const i = S.items.findIndex((x) => x.id === item.id); if (i < 0) S.items.push(item); else S.items[i] = item; };
   async function write(body, ok) {
@@ -252,6 +273,7 @@ function mount(root, S) {
   root.onclick = async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.lang) { lang = b.dataset.lang; try { localStorage.setItem(LKEY, lang); } catch {} note = null; draw(); S.onLang?.(lang); return; }
+    if (b.dataset.full) { full.add(b.dataset.full); draw(); return; }
     if (b.dataset.fil) { fil = b.dataset.fil; draw(); return; }
     if (b.dataset.id) {
       sel = b.dataset.id; note = null; open = true; draw();
