@@ -3,7 +3,7 @@
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
 import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=29';
-import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, badChips, topOf, nextOf, lowWait, scoreTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=34';
+import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, badChips, topOf, nextOf, lowWait, scoreTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=35';
 
 // 2026-12-17 本人「フォローリストが長すぎるので、ページ型に」：1ページ PER 人、前へ・番号・次へ
 let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', PG = 0;
