@@ -161,6 +161,15 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .ana th,.ana td{padding:6px 8px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
 .ana thead th{border-top:0;font-size:12px;color:var(--muted);font-weight:400}
 .ana th[scope="row"],.ana thead th:first-child{text-align:left;white-space:normal;font-weight:700}
+.ana .weak{opacity:.55}
+.ana .sure{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;padding:0 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.ana .sure.s-low{border-style:dashed}
+.ana .ef{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;padding:1px 7px;border-radius:999px;background:var(--panel2);white-space:nowrap}
+/* 全体：アカウントごとの効き方（2026-12-24）。スマホは1アカウント1まとまり */
+.ovt th[scope="row"],.ovt td{vertical-align:top}.ovt td>span small{display:block;line-height:1.5}.ovt td>span.rt small{display:inline}
+.ovt .tags{display:flex;gap:4px;justify-content:flex-end;margin-top:3px}
+.ovt .foot{padding:8px 0 6px;border-top:1px solid var(--line)}
+@media (max-width:760px){.ana .ovt thead{display:none}.ana .ovt tr{display:block;padding:8px 0;border-top:1px solid var(--line)}.ana .ovt tbody tr:first-child{border-top:0}.ana .ovt th[scope="row"]{display:block;border:0;font-size:15px;padding:0 0 2px}.ana .ovt td{display:flex;align-items:baseline;gap:6px;border:0;padding:2px 0;text-align:left}.ana .ovt td::before{content:attr(data-l);flex:0 0 8em;color:var(--muted);font-size:12px}.ana .ovt td small{display:inline}.ana .ovt .tags{margin:0;flex-wrap:wrap}}
 .ana .rnd{padding:10px 14px}
 .ana .rnd summary{cursor:pointer;line-height:1.6}
 .ana .rnd .strat{color:var(--link)}.ana .rnd .meta{color:var(--muted);font-size:13px}
@@ -478,7 +487,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <!-- フォロー分析 -->
   <section class="likes ana fol" id="follow-analysis" hidden>
     <h2 data-ko="분석">分析</h2>
-    <p class="when" data-ko="팔로우한 상대의 팔로우 답례율, 판단별 확인(그 판단이 맞았는지), 예상과 실제를 본다.">フォローした相手のフォロー返し率と、判断ごとの答え合わせ（その判断が合っていたか）、予想と実際を見る。フォロー返し率の高い行動を強化してフォロワーを増やす。</p>
+    <p class="when" data-ko="&quot;전체&quot;는 계정을 나란히 놓고 어떤 행동이 팔로워로 이어졌는지 비교한다. 프로젝트를 고르면 판단·태그·방법별 팔로우 답례율을 볼 수 있다.">「全体」はアカウントを並べて、どの行動がフォロワーにつながったかを比べる。プロジェクトを選ぶと、判断・タグ・やり方ごとのフォロー返し率が見られる。</p>
     <div id="folAnaBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <!-- フォロー記録（投稿生成・編集・削除） -->
@@ -805,11 +814,11 @@ function showSub() {
   if (cf) drawConfirm(true);
   if (an) import('./like-log.js?v=28').then((m) => m.drawAnalysis(true));
   if (ll) import('./like-log.js?v=28').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=38')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=38')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=38')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=38')).then((m) => m.drawCheck(true));
-  if (fli) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=38')).then((m) => m.drawList(true));
+  if (fo) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=39')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=39')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=39')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=39')).then((m) => m.drawCheck(true));
+  if (fli) import('./like-log.js?v=28').then(() => import('./follow-log.js?v=39')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
