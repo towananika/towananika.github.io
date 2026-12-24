@@ -6,8 +6,8 @@
 // 使い方：import { renderWho } from '/remitech/owner/owner-nav.js'; ログイン状態が変わるたびに renderWho(user)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = {
-  ja: { board: '予約管理', posts: '投稿管理', followers: 'KPI', tasks: 'タスク', org: '組織図', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
-  ko: { board: '예약 관리', posts: '게시물 관리', followers: 'KPI', tasks: '태스크', org: '조직도', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
+  ja: { board: '予約管理', posts: '投稿管理', followers: 'KPI', tasks: 'タスク', ai: 'AI記録', org: '組織図', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
+  ko: { board: '예약 관리', posts: '게시물 관리', followers: 'KPI', tasks: '태스크', ai: 'AI 기록', org: '조직도', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
 };
 const t = (k) => (L[document.documentElement.lang === 'ko' ? 'ko' : 'ja'])[k];
 // 言語（2026-12-08 remitech「わかりやすく」：全ページで同じ言語に）。設定で選ぶ 'board-lang'（ja／ko）。まだ選んでいなければ端末の言語。
@@ -34,6 +34,7 @@ const NAV = [
   ['/remitech/owner/posts/', 'posts', true],
   ['/remitech/owner/followers/', 'followers'],
   ['/remitech/owner/tasks/', 'tasks', 'staff'],  // 2026-12-08 remitech：旧バージョンのタスク機能をそのまま。2026-12-18 本人「フォローバックなど作業に関しては、関係者以上の権限があればみれるようにする」でオーナーだけ→関係者以上
+  ['/remitech/owner/ai/', 'ai', true],  // 2026-12-24 remitech「AIが何を見て、何を判断し、どのような操作を行ったのかを、人間が確認・監督できる仕組みです」
   ['/remitech/owner/org/', 'org', 'staff'],  // 2026-12-08 remitech「リミテクの組織図を作る。これは関係者のみ」
 ];
 // メニューに出さないページ（ページと権限の確認はそのまま。戻すときはここから外し、入口 remitech/index.html のカードの hidden も外す）

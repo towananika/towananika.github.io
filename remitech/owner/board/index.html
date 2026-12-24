@@ -1270,6 +1270,8 @@ window.boardRowOff = (ch, row, on) => setRowOff(ch, String(row), on !== false);
 window.boardNeed = (ch, date, row, reason) => setNeed({ ch, date, row: String(row) }, reason, true);
 // AI 用（2026-12-18）：仮チェック（黄）を入れる。boardTmp('hiyoko', '2026-12-20', 行の番号, true)。false で外す。丸のメニューの「仮チェック」と同じ（確定はオーナー）
 window.boardTmp = (ch, date, row, on = true) => setTmp({ ch, date, row: String(row) }, on !== false);
+// AIの作業記録（2026-12-24）：予約したら aiLog.add も書く。書き方は /remitech/owner/ai/guide/。書かないと AI記録のページに「記録もれ」と出る
+import('/remitech/owner/ai/ailog.js?v=1').catch(() => {});
 // 「投稿しない」を書く：枠（slots）に skip（予約完了は外す）、理由は memos「skip|枠の鍵」。v が空ならまだに戻す
 async function setSkip(f, v) {
   const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];

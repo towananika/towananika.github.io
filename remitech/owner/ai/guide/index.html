@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>AIの作業記録の見方と決まり · REMITECH</title>
+<meta name="keywords" content="AI,作業記録,操作履歴,判断,理由,結果,確認">
+<link rel="icon" href="/remitech/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/remitech/apple-touch-icon.png">
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.85 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column;overflow-wrap:anywhere;word-break:auto-phrase}
+a{color:var(--link);text-underline-offset:3px}a:focus-visible,button:focus-visible{outline:2px solid var(--link);outline-offset:3px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}main{flex:1}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
+.doc{max-width:760px}h1{margin:0 0 12px;font-size:1.5rem;line-height:1.4}h2{margin:28px 0 8px;font-size:1.15rem}
+.doc ul,.doc ol{margin:0;padding-left:1.4em}.doc li{margin:0 0 6px}.doc p{margin:0 0 10px}
+pre{margin:10px 0;padding:14px 16px;overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);font:13px/1.7 ui-monospace,Menlo,Consolas,monospace;word-break:normal;overflow-wrap:normal}
+code{font-size:.92em;padding:0 4px;border-radius:4px;background:var(--panel2)}pre code{padding:0;background:none}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="/remitech/">REMITECH</a><div class="who" id="who"></div></div></header>
+<main class="wrap"><section class="doc">
+<p class="crumb"><a href="../">← AIの作業記録</a></p>
+<h1>AIの作業記録の見方と決まり</h1>
+<h2>見方</h2>
+<ul>
+<li>1件を押すと、<b>頼まれたこと・見たもの・判断と理由・行った操作・結果と確かめ方</b>が出ます。</li>
+<li><b>確認した</b>か<b>問題あり</b>を押せます。「問題あり」に書いたことは、次に同じ作業をする AI が始める前に読みます。</li>
+<li>AI が確認のあとに記録を直すと「直した・再確認」に戻ります。直す前の中身も残ります。</li>
+<li>予約は、予約管理で緑（確定）にすれば、ここでも確認した扱いになります。</li>
+<li><b>記録もれ</b>は、予約管理やタスクに仮チェックや返信のリンクがあるのに、AI の作業記録がないものです。オーナー以外の人が仮チェックを付けたときにも出ます。</li>
+<li><b>記録なし</b>は、その欄の記録が残っていないという意味です。理由をあとから作って埋めることはしません。</li>
+</ul>
+<h2>この記録で分からないこと</h2>
+<ul>
+<li>中身は AI が自分で書いたものです。正しいかどうかは、付いているリンクの先と、予約管理・タスクの印で確かめてください。</li>
+<li>予約管理やタスクに印が残らない作業（投稿リンク集め、文づくりなど）を AI が書き忘れたときは、「記録もれ」に出ません。</li>
+</ul>
+<h2>AI が守る決まり</h2>
+<ol>
+<li>作業を始める前に <code>aiLog.feedback(プロジェクト, 作業)</code> で、前の「問題あり」と確認のことばを読みます。</li>
+<li>人の代わりにアカウントやサイトで何かをしたら、<b>成功でも失敗でも、途中でやめても</b>、作業のまとまりごとに1件書きます。見ただけで何もしなかった判断も、頼まれた作業なら書きます。</li>
+<li>理由は、そのとき実際に使ったものを書きます。どの決まり・どの数字・何と比べたかまで書き、「適切だと判断した」のような中身のない文にしません。見送ったものは <code>act:'skip'</code> で理由を付けます。</li>
+<li>結果には、どう確かめたかを書きます。確かめていなければ「確かめていない」と書きます。</li>
+<li>書き終えた記録を直すときは <code>aiLog.fix</code> を使います。都合の悪い記録を消したり、新しく作り直して隠したりしません。</li>
+<li>「確認した」「問題あり」は人だけが押します。AI は押しません。</li>
+<li>あとから写すときは <code>src:'back'</code> を付け、残っている記録にあることだけを書きます。分からない欄は書かずに空けます。</li>
+<li>パスワード・ログイン番号・鍵は書きません。お客さんの名前やメールの中身も書かず、管理ページの場所だけを書きます。</li>
+<li>返事には、その記録へのリンク（返り値の <code>url</code>）を付けます。</li>
+</ol>
+<h2>書き方（AI 用）</h2>
+<p>オーナーでログインした AI記録・予約管理・タスクのどれかのページで動かします。欄が足りないと保存されず、足りない欄の名前が返ります。</p>
+<pre><code>await aiLog.add({
+  p: 'hiyoko',          // hiyoko nacha reel yuyu ret site
+  kind: 'book',         // book links reply record like follow unfollow make site other
+  ch: 'X', title: '1/5 の投稿を予約',
+  at: '2026-12-24T09:08:00Z', end: '2026-12-24T09:14:00Z',
+  ask: { by: '頼んだ人', t: '頼まれたことば、または決まりの名前', url: '' },
+  saw: [{ t: '見たページや資料', url: 'https://…' }],
+  picks: [
+    { t: '選んだもの', why: '理由' },
+    { t: '見送ったもの', act: 'skip', why: '理由' }
+  ],
+  ops: [{ t: '行った操作' }, { t: 'うまくいかなかった操作', ok: false }],
+  res: { st: 'ok', t: '結果', check: 'どう確かめたか', url: '' },  // ok part ng
+  open: ['人に決めてほしいこと'],
+  keys: ['hiyoko|2027-01-05|X|17:00'],   // 予約管理の枠。リプライは 'task:2026-12-24|nacha|X|reply'
+  thread: { t: 'スレッドの名前', url: '' }
+})   // → { ok, id, url }</code></pre>
+<ul>
+<li>長い作業は、始めるときに <code>res:{ st:'run' }</code> で書き、終わったら <code>aiLog.fix(id, { ops, res, end })</code> で書き足します。2時間たっても終わりが書かれないと「結果の記録なし」になります。</li>
+<li>リストの欄は、直すときも全部を渡します。</li>
+<li><code>keys</code> は、1回の作業で触れた枠を全部入れます。予約管理の確定とつながり、記録もれにも出なくなります。</li>
+<li>いいね・フォローの相手ごとの理由は、いままで通りタスクの記録（<code>likeLog.add</code> の <code>why</code>）に入れます。ここにも自動で出ます。</li>
+<li>ブラウザが使えず書けなかったときは、返事にそう書き、次に開けたときに <code>src:'back'</code> で入れます。</li>
+</ul>
+</section></main>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
+<script type="module">
+// 説明書は日本語だけ（2026-12-17 remitech「日本語のみ」）
+import { renderWho } from '/remitech/owner/owner-nav.js?v=16';
+document.addEventListener('tri-user', (e) => renderWho(e.detail));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
+</script>
+</body>
+</html>
