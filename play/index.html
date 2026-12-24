@@ -45,19 +45,10 @@ textarea{width:100%;min-height:60px;background:var(--tile);border:1px solid var(
   <p class="lead">人生を生きる。自分を強くする。世界を創る。</p>
 
   <a class="game" href="light/">
-    <h2>ひかりのこ<small>光をまぜると白</small></h2>
-    <p>一生そばにいる光の子を育て、9人の仲間の光とまぜて影をはらう。輪にぴったり合わせて応援しよう。</p>
-    <span class="tag" id="lightTag">あそぶ</span>
-  </a>
-  <a class="game" href="light/core/">
-    <h2>白の試作<small>戦いの核だけ</small></h2>
-    <p>仲間は自分で進んで戦う。たまるコストでスキルカードを押し、どこに使うかをえらぶ。赤・緑・青のスキルをつなぐと「白」。1戦約2分、片手で。遊んだら1タップで評価。</p>
-    <span class="tag">ためす</span>
-  </a>
-  <a class="game" href="light/plan/">
-    <h2>光の子の世界<small>企画書</small></h2>
-    <p>走ること × 東アジアの学生の悩み。3人で光を渡す駅伝の案と、世界・キャラ・3つの国。</p>
-    <span class="tag">企画を読む</span>
+    <img src="light/now/eight.webp" alt="" width="720" height="450" style="display:block;width:100%;height:auto;border-radius:12px;margin:0 0 10px">
+    <h2>光の駅伝<small>走るゲーム・作っているところ</small></h2>
+    <p>8人が町の1500mを走る。レース、決まったこと、作っている物、前の試作を1ページで。</p>
+    <span class="tag">いまを見る</span>
   </a>
   <a class="game" href="universe25/">
     <h2>ユニバース25<small>つづきを動かす</small></h2>
@@ -128,7 +119,6 @@ $('saveRate').onclick=()=>{
   $('memo').value=''; for(const k in cur) delete cur[k]; draw(); $('total').textContent=`記録しました（${p}点）`;
 };
 $('which').onchange=draw;
-try{ const lv=JSON.parse(localStorage.getItem('play-light-v1')); if(lv&&lv.g) $('lightTag').textContent=`つづきから（${lv.g.season}季め・${lv.g.day}日め）`; }catch(e){}
 try{ const sv=JSON.parse(localStorage.getItem('play-life-v1')); if(sv&&sv.cur&&!sv.cur.dead) $('lifeTag').textContent=`つづきから（${sv.cur.age}歳）`; }catch(e){}
 draw();
 })();
