@@ -811,7 +811,7 @@ document.getElementById('lkCodeGo').addEventListener('click', () => {
   const b = waitCode; waitCode = null; if (b && document.body.contains(b)) toggleSlot(b);
 });
 // ログインの確認が済んでから読む（済む前に開いたときは tri-user で読む）
-const drawHw = () => { if (window.TRI_USER) import('./hiworks.js?v=1').then((m) => m.drawInquiries(document.getElementById('hwBody'))); };
+const drawHw = () => { if (window.TRI_USER) import('./hiworks.js?v=2').then((m) => m.drawInquiries(document.getElementById('hwBody'))); };
 document.addEventListener('tri-user', () => { if (location.hash === '#hiworks') drawHw(); });
 function showSub() {
   const h = location.hash;
