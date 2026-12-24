@@ -3,9 +3,9 @@
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, UNF_DAYS, FOLLOW_DAYS, isDue, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, folResults, setKinds, predModel } from './like-log.js?v=27';
+import { PROJ, UNF_DAYS, FOLLOW_DAYS, isDue, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, folResults, setKinds, predModel } from './like-log.js?v=28';
 import { makeJudge, KL, TL, trustWhy, trustBadge } from './judge.js?v=16';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN, scoreRule, SCORE_DAYS, add as fcAdd, botDue, botCheck, isOwn } from './follow-check.js?v=29';
+import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FIRST, RECENT_DAYS, NEXT_DAYS, REACT_MIN, scoreRule, SCORE_DAYS, add as fcAdd, botDue, botCheck, isOwn } from './follow-check.js?v=30';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
 // 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
 import { REASONS, kindOf, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, folStage, needCheck, settled, matchDue, followersComplete, FOLLOWERS_MIN_RATIO } from './odds-core.js?v=13';
@@ -111,7 +111,7 @@ const RL = (r) => tr(r.ja, r.ko);
 const JUDGE = makeJudge({ mode: 'follow', getModel: () => (CACHE ? predModel(CACHE) : null), getTrust: () => (CACHE ? modelOf(CACHE).trust : null) });
 
 // ---- データ読み込み ----
-let CACHE = null, ANA_FILTER = 'all', LOG_FILTER = 'all', LOG_STATE = 'all', LOG_CH = 'all', busy = false;
+let CACHE = null, ANA_FILTER = 'all', LOG_FILTER = 'all', LOG_STATE = 'all', LOG_CH = 'all', LOG_PG = 0, busy = false;
 document.addEventListener('likelog-changed', () => { CACHE = null; });
 document.addEventListener('fcheck-changed', () => { CACHE = null; });
 
@@ -123,7 +123,7 @@ async function loadAll() {
     const l = await C.list(p);
     if (l.status === 401 || l.status === 403) throw Object.assign(new Error('login'), { login: true });
     const names = (l.list || []).map((x) => x.name).filter((n) => /^likes-\d{4}-\d{2}$/.test(n) && months.includes(n.slice(6)));
-    for (const n of names) docs.push([p, await getDoc(p, n.slice(6))]);
+    docs.push(...await Promise.all(names.map(async (n) => [p, await getDoc(p, n.slice(6))])));
   }));
   docs.kpi = kpi; docs.ch = ch;
   docs.regs = await loadRegs();
@@ -399,11 +399,12 @@ export async function drawLog(force) {
   try {
     const docs = await ensureCache(force);
     renderLogSection(el, docs, {
-      mode: 'follow', filter: LOG_FILTER, stateFilter: LOG_STATE, chFilter: LOG_CH, judge: JUDGE, compact: true, note: trustLine(modelOf(docs).trust),
-      onFilter: (f) => { LOG_FILTER = f; if (CACHE) drawLog(false); },
-      onStateFilter: (s) => { LOG_STATE = s; if (CACHE) drawLog(false); },
-      onChFilter: (c) => { LOG_CH = c; if (CACHE) drawLog(false); },
-      onChanged: () => drawLog(true),
+      mode: 'follow', filter: LOG_FILTER, stateFilter: LOG_STATE, chFilter: LOG_CH, page: LOG_PG, judge: JUDGE, compact: true, note: trustLine(modelOf(docs).trust),
+      onFilter: (f) => { LOG_FILTER = f; LOG_PG = 0; if (CACHE) drawLog(false); },
+      onStateFilter: (s) => { LOG_STATE = s; LOG_PG = 0; if (CACHE) drawLog(false); },
+      onChFilter: (c) => { LOG_CH = c; LOG_PG = 0; if (CACHE) drawLog(false); },
+      onPage: async (n) => { LOG_PG = n; await drawLog(false); logBox()?.querySelector('.card.cl')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+      onChanged: (k) => { if (k === 'add') LOG_PG = 0; return drawLog(true); },
     });
   } catch (e) { el.innerHTML = errHtml(e); }
   finally { busy = false; }
@@ -427,7 +428,7 @@ export async function drawList(force) {
   busy = true;
   try {
     const docs = await ensureCache(force);
-    const { renderList, bindList } = await import('./follow-list.js?v=12');
+    const { renderList, bindList } = await import('./follow-list.js?v=13');
     renderList(el, docs.regs);
     bindList(el, () => renderList(el, CACHE.regs));
   } catch (e) { el.innerHTML = errHtml(e); }

@@ -22,7 +22,7 @@
 //   { sns:'fcheck', month:'0000-00', title, days:[], people:{ X:{ <key>:entry }, IG:{…} } }
 //   entry = { acct, from:'fb'|'follow'|'old', keep?, tag?:'btc', mutual?, since, next, state:'watch'|'cand'|'gone', posts?, lastPost?, last?, res?:'active'|'dormant', goneAt?, note?, bot?, fy?:{date,ok,by}（BOTかもの7日後の確認）, hist:[{date,posts,lastPost,res,by}], by, at }
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=27';
+import { PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=28';
 import { folStage, botStage, topStage, plusDays, SCORE_FROM, SCORE_DAYS, GRACE_DAYS, SCORE_OK, scoreOf, scoreNext } from './odds-core.js?v=13';
 
 const C = window.PostsCore;
