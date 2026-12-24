@@ -436,6 +436,17 @@ table.tr .gr { font-weight: 800; color: var(--lamp); }
 .psg-text .preb.on { border-color: var(--sea); background: var(--sea-soft); font-weight: 700; }
 .psg-text .preb:disabled { cursor: default; }
 .psg-text .prer { margin: 10px 0 0; line-height: 1.6; }
+/* 正解が決まっているパズル（2026-12-24）：色・印・言葉の3つで、正解か不正解かを出す。色は「前の講を思い出す」と同じ */
+.psg-text .pret { flex: none; margin-left: auto; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.psg-text .preo.done .preb:not(.ok):not(.ng) { opacity: .55; }
+.psg-text .preb.ok { border: 2px solid var(--ok); background: var(--ok-soft); font-weight: 700; }
+.psg-text .preb.ng { border: 2px solid var(--ng); background: var(--ng-soft); font-weight: 400; }
+.psg-text .preb.ok .pret, .psg-text .prer.ok .prev { color: var(--ok); }
+.psg-text .preb.ng .pret, .psg-text .prer.ng .prev { color: var(--ng); }
+.psg-text .prer.ok, .psg-text .prer.ng { padding: 10px 12px; border-radius: 8px; border-left: 4px solid var(--ok); background: var(--ok-soft); }
+.psg-text .prer.ng { border-left-color: var(--ng); background: var(--ng-soft); }
+.psg-text .prer .prev { margin: 0 0 4px; font-size: 18px; font-weight: 700; }
+.psg-text .prer p:last-child { margin: 0; }
 details.psg { margin: 0 0 12px; }
 details.psg summary { cursor: pointer; color: var(--sea); font-weight: 700; padding: 6px 0; }
 details.psg .psg-text { font-size: 16px; box-shadow: none; border: 1px solid var(--line); }

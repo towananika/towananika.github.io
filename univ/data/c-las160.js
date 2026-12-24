@@ -29,8 +29,8 @@
     { b: 'An argument is valid if true premises would force a true conclusion, and sound if it is valid and its premises are true; Aristotle saw that validity depends on form, not topic.', bj: '議論は、正しい前提が正しい結論をみちびかざるをえないとき妥当で、妥当で前提も正しいとき健全。アリストテレスは、妥当さは話題でなく形で決まると見た。',
       s: ['Aristotle\'s Organon: logic as a tool; form decides.', 'Valid: premises would force the conclusion.', 'Sound = valid + true premises; ask both questions.'], sj: ['アリストテレス『オルガノン』：道具としての論理、形が決める。', '妥当：前提が結論をみちびかざるをえない。', '健全＝妥当＋正しい前提。2つの問いを両方立てる。'],
       k: ['valid', 'sound'], kj: ['妥当', '健全'],
-      pre: ['"All birds can swim. Penguins are birds. So penguins can swim." Is the reasoning valid?', ['Valid', 'Invalid, because the first premise is false', 'Invalid, because penguins are not birds'], 'Valid. The form works; the first premise is false, so it is not sound. Validity and truth are different questions.'],
-      prej: ['「鳥はみな泳げる。ペンギンは鳥だ。だからペンギンは泳げる」。推論は妥当？', ['妥当', '妥当でない、1つ目の前提がまちがいだから', '妥当でない、ペンギンは鳥でないから'], '妥当。形は正しい。1つ目の前提がまちがいなので健全ではない。妥当さと正しさは別の問い。'],
+      pre: ['"All birds can swim. Penguins are birds. So penguins can swim." Is the reasoning valid?', ['Valid', 'Invalid, because the first premise is false', 'Invalid, because penguins are not birds'], 'Valid. The form works; the first premise is false, so it is not sound. Validity and truth are different questions.', 0],
+      prej: ['「鳥はみな泳げる。ペンギンは鳥だ。だからペンギンは泳げる」。推論は妥当？', ['妥当', '妥当でない、1つ目の前提がまちがいだから', '妥当でない、ペンギンは鳥でないから'], '妥当。形は正しい。1つ目の前提がまちがいなので健全ではない。妥当さと正しさは別の問い。', 0],
       tr: 'Find one argument in an ad or post today. Write its premises and conclusion, then ask: does it follow, and are the premises true?', trj: '今日、広告か投稿の議論を1つ見つける。前提と結論を書き、「結論は出てくるか」「前提は正しいか」を問う。' });
 
   // ---- 2. 三段論法 ----
@@ -47,8 +47,8 @@
     { b: 'A syllogism links two groups through a middle term; drawing Euler or Venn circles shows at once whether the conclusion is forced, as in the invalid "all dogs are cats".', bj: '三段論法は、中間の言葉を通して2つのグループをつなぐ。オイラーやベンの円をかくと、「犬はみな猫」のように結論が決まっていないことがすぐわかる。',
       s: ['Syllogism: two premises, one conclusion; all / no / some.', 'Euler 1768 circles; Venn 1880 diagrams.', 'Both inside the middle group ≠ linked to each other.'], sj: ['三段論法：前提2つ、結論1つ。すべて・ない・ある。', 'オイラー1768年の円、ベン1880年の図。', '中間のグループに両方入っていても、おたがいがつながるとはかぎらない。'],
       k: ['syllogisms', 'middle term'], kj: ['三段論法', '中間の言葉'],
-      pre: ['"Successful people wake up early. I wake up early. So I will be successful." Valid?', ['Valid', 'Invalid', 'Valid only on weekdays'], 'Invalid. Draw it: you can be inside "early risers" without being inside "successful people".'],
-      prej: ['「成功した人は早起きだ。私は早起きだ。だから私は成功する」。妥当？', ['妥当', '妥当でない', '平日だけ妥当'], '妥当でない。図にすると、「早起き」の中にいても「成功した人」の中にいないことがありうる。'],
+      pre: ['"Successful people wake up early. I wake up early. So I will be successful." Valid?', ['Valid', 'Invalid', 'Valid only on weekdays'], 'Invalid. Draw it: you can be inside "early risers" without being inside "successful people".', 1],
+      prej: ['「成功した人は早起きだ。私は早起きだ。だから私は成功する」。妥当？', ['妥当', '妥当でない', '平日だけ妥当'], '妥当でない。図にすると、「早起き」の中にいても「成功した人」の中にいないことがありうる。', 1],
       tr: 'Draw circles for one claim you hear this week of the form "X are Y, I am Y, so I am X".', trj: '今週聞いた「XはYだ、私はYだ、だから私はX」という形の主張を1つ、円にかく。' });
 
   // ---- 3. すべての反対 ----
@@ -65,8 +65,8 @@
     { b: 'The denial of "all" is "not all" (at least one exception), not "none"; quantifiers like all, some and none are often ambiguous, so rewrite important ones clearly.', bj: '「すべて」の否定は「すべてではない」（少なくとも1つの例外）で、「1つもない」ではない。すべて・ある・ないのような量化子はあいまいになりやすいので、大事なものははっきり書きかえる。',
       s: ['Not (all) = at least one exception.', 'Not (some) = none; square of opposition.', '"全部食べなかった" is ambiguous; rewrite clearly.'], sj: ['「すべて」でない＝少なくとも1つの例外。', '「ある」でない＝1つもない。対当の方形。', '「全部食べなかった」はあいまい。はっきり書きかえる。'],
       k: ['quantifiers', 'square of opposition'], kj: ['量化子', '対当の方形'],
-      pre: ['A teacher says: "It is not true that all of you finished the homework." What do you know for sure?', ['Nobody finished', 'At least one person did not finish', 'Everyone finished'], 'At least one person did not finish. "Not all" needs only one exception.'],
-      prej: ['先生が「全員が宿題を終えたというのは本当ではない」と言った。確かにわかることは？', ['だれも終えていない', '少なくとも1人は終えていない', '全員終えた'], '少なくとも1人は終えていない。「すべてではない」は、例外が1つあればよい。'],
+      pre: ['A teacher says: "It is not true that all of you finished the homework." What do you know for sure?', ['Nobody finished', 'At least one person did not finish', 'Everyone finished'], 'At least one person did not finish. "Not all" needs only one exception.', 1],
+      prej: ['先生が「全員が宿題を終えたというのは本当ではない」と言った。確かにわかることは？', ['だれも終えていない', '少なくとも1人は終えていない', '全員終えた'], '少なくとも1人は終えていない。「すべてではない」は、例外が1つあればよい。', 1],
       tr: 'Find one sentence with "all" or "every" in a rule or ad. Write its exact denial.', trj: '決まりか広告で、「すべて」「全員」を使った文を1つ見つける。その正確な否定を書く。' });
 
   // ---- 4. もし〜なら ----
@@ -83,8 +83,8 @@
     { b: 'With "if A then B", affirming A (modus ponens) or denying B (modus tollens) is valid; concluding A from B, or not-B from not-A, is a trap.', bj: '「AならB」では、Aを認める（前件肯定）かBを否定する（後件否定）のは妥当。BからAを、AでないからBでないを結論するのはわな。',
       s: ['Valid: modus ponens (A, so B), modus tollens (not B, so not A).', 'Trap: affirming the consequent (B, so A).', 'Trap: denying the antecedent (not A, so not B).'], sj: ['妥当：前件肯定（Aだから B）、後件否定（Bでないから Aでない）。', 'わな：後件肯定の誤り（Bだから A）。', 'わな：前件否定の誤り（Aでないから Bでない）。'],
       k: ['modus tollens', 'affirming the consequent'], kj: ['後件否定', '後件肯定の誤り'],
-      pre: ['"If the store is open, the lights are on." The lights are off. What follows?', ['The store is open', 'The store is closed', 'Nothing follows'], 'The store is closed. That is modus tollens: no B, so no A.'],
-      prej: ['「店が開いていれば、明かりがついている」。明かりが消えている。何が言える？', ['店は開いている', '店は閉まっている', '何も言えない'], '店は閉まっている。これが後件否定。Bがないので、Aもない。'],
+      pre: ['"If the store is open, the lights are on." The lights are off. What follows?', ['The store is open', 'The store is closed', 'Nothing follows'], 'The store is closed. That is modus tollens: no B, so no A.', 1],
+      prej: ['「店が開いていれば、明かりがついている」。明かりが消えている。何が言える？', ['店は開いている', '店は閉まっている', '何も言えない'], '店は閉まっている。これが後件否定。Bがないので、Aもない。', 1],
       tr: 'Find one "if... then" claim in news or ads. Which of the four shapes is the reasoning that follows?', trj: 'ニュースか広告で「もし〜なら」の主張を1つ見つける。それに続く推論は4つの形のどれ？' });
 
   // ---- 5. 4枚のカード ----
@@ -101,8 +101,8 @@
     { b: 'In Wason\'s 1966 card task most people miss the 7 (modus tollens), but in a drinking-age version about three in four succeed; make abstract logic concrete.', bj: 'ウェイソンの1966年のカード課題では、ほとんどの人が 7（後件否定）を見落とす。飲酒の年齢の版では約4人に3人が成功する。抽象的な論理は具体的にする。',
       s: ['Wason 1966: E, K, 4, 7 → turn E and 7; <10% correct.', 'Griggs & Cox 1982: beer and age → ~75% correct.', 'Translate abstract rules into concrete cases.'], sj: ['ウェイソン1966年：E・K・4・7 → E と 7。正解10％未満。', 'グリッグスとコックス1982年：ビールと年齢→約75％正解。', '抽象的な決まりを具体的な場面に置きかえる。'],
       k: ['selection task', 'rule breakers'], kj: ['選択課題', '決まりを破る人'],
-      pre: ['Rule: "If a card shows a vowel, the other side is even." You see E, K, 4, 7. Which must you turn?', ['E and 4', 'E and 7', 'K and 4'], 'E and 7. Only a vowel with an odd number breaks the rule, so check the vowel and the odd number.'],
-      prej: ['決まり：「母音のカードの裏は偶数」。E・K・4・7 が見える。めくるべきは？', ['E と 4', 'E と 7', 'K と 4'], 'E と 7。決まりを破るのは母音と奇数の組み合わせだけ。母音と奇数を確かめる。'],
+      pre: ['Rule: "If a card shows a vowel, the other side is even." You see E, K, 4, 7. Which must you turn?', ['E and 4', 'E and 7', 'K and 4'], 'E and 7. Only a vowel with an odd number breaks the rule, so check the vowel and the odd number.', 1],
+      prej: ['決まり：「母音のカードの裏は偶数」。E・K・4・7 が見える。めくるべきは？', ['E と 4', 'E と 7', 'K と 4'], 'E と 7。決まりを破るのは母音と奇数の組み合わせだけ。母音と奇数を確かめる。', 1],
       tr: 'Take one rule at your school or work ("if X, then must Y"). Which cases would you check to catch a break?', trj: '学校か職場の決まり（「Xなら、Yでなければならない」）を1つ選ぶ。破られていないか確かめるには、どの場合を調べる？' });
 
   // ---- 6. 必要と十分 ----
@@ -119,8 +119,8 @@
     { b: 'A necessary condition must be there (oxygen for fire); a sufficient condition guarantees the result (square for rectangle). Mixing them up is one of the most common reasoning errors.', bj: '必要条件はなくてはならないもの（火の酸素）、十分条件は結果を保証するもの（長方形にとっての正方形）。2つの取りちがえは、もっともよくある推論のまちがいの一つ。',
       s: ['Necessary: no A, no B (oxygen → fire).', 'Sufficient: A guarantees B (square → rectangle).', '"Need", "enough", "all it takes": ask which one.'], sj: ['必要：AなければBなし（酸素→火）。', '十分：AがBを保証（正方形→長方形）。', '「要る」「十分」「〜さえあれば」：どちらかを問う。'],
       k: ['necessary condition', 'sufficient condition'], kj: ['必要条件', '十分条件'],
-      pre: ['A job ad says "A driver\'s license is required." You have one. Will you get the job?', ['Yes, guaranteed', 'Not necessarily; it is necessary, not sufficient', 'No, never'], 'Not necessarily. A required item is necessary; other things also matter.'],
-      prej: ['求人に「運転免許が必要」とある。持っている。仕事を得られる？', ['はい、保証される', 'かならずではない。必要だが十分ではない', 'いいえ、決して'], 'かならずではない。必要なものは必要条件。ほかのことも大事。'],
+      pre: ['A job ad says "A driver\'s license is required." You have one. Will you get the job?', ['Yes, guaranteed', 'Not necessarily; it is necessary, not sufficient', 'No, never'], 'Not necessarily. A required item is necessary; other things also matter.', 1],
+      prej: ['求人に「運転免許が必要」とある。持っている。仕事を得られる？', ['はい、保証される', 'かならずではない。必要だが十分ではない', 'いいえ、決して'], 'かならずではない。必要なものは必要条件。ほかのことも大事。', 1],
       tr: 'Write three things that are necessary for your goal this year, and ask whether any one of them is sufficient.', trj: '今年の目標に必要なことを3つ書き、そのどれかが十分かどうかを問う。' });
 
   // ---- 7. かつ・または ----
@@ -137,8 +137,8 @@
     { b: 'And, or and not are the connectives of logic; everyday "or" can be exclusive (one only) or inclusive (possibly both), and truth tables show exactly when a statement is true.', bj: '「かつ」「または」「でない」は論理の結合子。毎日の「または」には排他的（一方だけ）と包含的（両方でもよい）があり、真理表は文がいつ正しいかを正確に示す。',
       s: ['Connectives: and, or, not.', 'Exclusive or (coffee or tea) vs inclusive or (students or seniors).', 'Truth tables: every combination; the base of computing.'], sj: ['結合子：かつ・または・でない。', '排他的（コーヒーまたは紅茶）と包含的（学生または高齢者）。', '真理表：すべての組み合わせ、コンピュータの土台。'],
       k: ['inclusive or', 'truth table'], kj: ['包含的な「または」', '真理表'],
-      pre: ['A museum gives a discount to "students or people over 65". A 70-year-old student arrives. Discount?', ['Yes', 'No, only one group counts', 'Only half'], 'Yes. This is inclusive or: at least one condition, and both is fine.'],
-      prej: ['博物館が「学生または65歳以上」に割引をする。70歳の学生が来た。割引は？', ['ある', 'ない、一方のグループだけ', '半分だけ'], 'ある。これは包含的な「または」。少なくとも一方の条件で、両方でもよい。'],
+      pre: ['A museum gives a discount to "students or people over 65". A 70-year-old student arrives. Discount?', ['Yes', 'No, only one group counts', 'Only half'], 'Yes. This is inclusive or: at least one condition, and both is fine.', 0],
+      prej: ['博物館が「学生または65歳以上」に割引をする。70歳の学生が来た。割引は？', ['ある', 'ない、一方のグループだけ', '半分だけ'], 'ある。これは包含的な「または」。少なくとも一方の条件で、両方でもよい。', 0],
       tr: 'Collect three "or" sentences from menus, signs or rules. Mark each as inclusive or exclusive.', trj: 'メニュー・看板・決まりから「または」の文を3つ集める。それぞれ包含的か排他的かを書く。' });
 
   // ---- 8. ド・モルガン ----
@@ -155,8 +155,8 @@
     { b: 'De Morgan\'s laws: not (A and B) = not A or not B; not (A or B) = not A and not B. So "no food or drink" bans both.', bj: 'ド・モルガンの法則：（AかつB）でない＝AでないまたはBでない、（AまたはB）でない＝AでないかつBでない。だから「食べ物または飲み物はだめ」は両方を禁じる。',
       s: ['De Morgan 1847.', 'Not (A and B) = not A or not B.', 'Not (A or B) = not A and not B; contracts and code use it.'], sj: ['ド・モルガン1847年。', '（AかつB）でない＝AでないまたはBでない。', '（AまたはB）でない＝AでないかつBでない。契約やプログラムで使う。'],
       k: ['De Morgan\'s laws', 'denial'], kj: ['ド・モルガンの法則', '否定'],
-      pre: ['"It is false that this phone is cheap and light." What must be true?', ['It is expensive and heavy', 'It is not cheap, or not light, or both', 'It is cheap and light'], 'Not cheap, or not light, or both. Denying "and" gives "or".'],
-      prej: ['「このスマホが安くて軽いというのはまちがいだ」。何が正しくなければならない？', ['高くて重い', '安くないか、軽くないか、その両方', '安くて軽い'], '安くないか、軽くないか、その両方。「かつ」を否定すると「または」になる。'],
+      pre: ['"It is false that this phone is cheap and light." What must be true?', ['It is expensive and heavy', 'It is not cheap, or not light, or both', 'It is cheap and light'], 'Not cheap, or not light, or both. Denying "and" gives "or".', 1],
+      prej: ['「このスマホが安くて軽いというのはまちがいだ」。何が正しくなければならない？', ['高くて重い', '安くないか、軽くないか、その両方', '安くて軽い'], '安くないか、軽くないか、その両方。「かつ」を否定すると「または」になる。', 1],
       tr: 'Find one sign or rule with "not... or" or "not... and". Rewrite it using De Morgan\'s laws.', trj: '「〜または〜でない」「〜かつ〜でない」の看板か決まりを1つ見つける。ド・モルガンの法則で書きかえる。' });
 
   // ---- 9. 背理法 ----
@@ -173,8 +173,8 @@
     { b: 'Proof by contradiction assumes the opposite and shows it leads to the impossible; that is how the Greeks proved the square root of 2 is not a fraction.', bj: '背理法は反対を仮定し、それが不可能なことにつながると示す。ギリシャ人はこうして、2の平方根が分数でないことを証明した。',
       s: ['Assume the opposite → contradiction → original is true.', '√2 = a/b in lowest terms → both even → impossible.', 'Detectives use it: if X, we would see Y; no Y, so no X.'], sj: ['反対を仮定→矛盾→もとが正しい。', '√2＝約分できない a/b →両方偶数→不可能。', '探偵も使う：Xなら Yが見えるはず。Yがないので Xもない。'],
       k: ['proof by contradiction', 'square root of 2'], kj: ['背理法', '2の平方根'],
-      pre: ['To prove "there is no largest even number", what is the quickest first step?', ['Check even numbers up to 1,000', 'Assume there is a largest one, then add 2', 'Ask a teacher'], 'Assume there is a largest even number N. Then N + 2 is even and larger: contradiction. So none exists.'],
-      prej: ['「いちばん大きい偶数はない」を証明するのに、いちばん早い最初の一歩は？', ['1000までの偶数を確かめる', 'いちばん大きいものがあると仮定し、2を足す', '先生に聞く'], 'いちばん大きい偶数Nがあると仮定する。するとN＋2は偶数でもっと大きい。矛盾。だからない。'],
+      pre: ['To prove "there is no largest even number", what is the quickest first step?', ['Check even numbers up to 1,000', 'Assume there is a largest one, then add 2', 'Ask a teacher'], 'Assume there is a largest even number N. Then N + 2 is even and larger: contradiction. So none exists.', 1],
+      prej: ['「いちばん大きい偶数はない」を証明するのに、いちばん早い最初の一歩は？', ['1000までの偶数を確かめる', 'いちばん大きいものがあると仮定し、2を足す', '先生に聞く'], 'いちばん大きい偶数Nがあると仮定する。するとN＋2は偶数でもっと大きい。矛盾。だからない。', 1],
       tr: 'Pick one belief you hold strongly. Assume the opposite is true and write what else would have to be true.', trj: '強く信じていることを1つ選ぶ。反対が正しいと仮定し、ほかに何が正しくなければならないかを書く。' });
 
   // ---- 10. パラドックス ----
@@ -191,8 +191,8 @@
     { b: 'Paradoxes like "this sentence is false" and Russell\'s set paradox (1901) start from reasonable assumptions and reach contradictions, showing where logic\'s tools need repair.', bj: '「この文はうそである」やラッセルの集合のパラドックス（1901年）は、もっともらしい前提から矛盾にたどりつき、論理の道具のどこを直すべきかを示す。',
       s: ['Epimenides; liar paradox: "This sentence is false."', 'Russell 1901: the set of sets not containing themselves.', 'Frege 1902: "arithmetic totters"; barber version; repair by limits.'], sj: ['エピメニデス、うそつきのパラドックス：「この文はうそである」。', 'ラッセル1901年：自分をふくまない集合の集合。', 'フレーゲ1902年「算術がぐらつく」。床屋の形。制限で直す。'],
       k: ['liar paradox', 'paradox'], kj: ['うそつきのパラドックス', 'パラドックス'],
-      pre: ['A barber shaves all and only the men who do not shave themselves. Who shaves the barber?', ['The barber', 'Someone else', 'No consistent answer exists'], 'No consistent answer. If he shaves himself, he should not; if he does not, he should. The description is impossible.'],
-      prej: ['床屋は、自分でひげをそらない男全員の、そしてその男たちだけのひげをそる。床屋のひげはだれがそる？', ['床屋自身', 'ほかのだれか', '矛盾のない答えはない'], '矛盾のない答えはない。自分でそるならそるべきでなく、そらないならそるべき。この説明自体がありえない。'],
+      pre: ['A barber shaves all and only the men who do not shave themselves. Who shaves the barber?', ['The barber', 'Someone else', 'No consistent answer exists'], 'No consistent answer. If he shaves himself, he should not; if he does not, he should. The description is impossible.', 2],
+      prej: ['床屋は、自分でひげをそらない男全員の、そしてその男たちだけのひげをそる。床屋のひげはだれがそる？', ['床屋自身', 'ほかのだれか', '矛盾のない答えはない'], '矛盾のない答えはない。自分でそるならそるべきでなく、そらないならそるべき。この説明自体がありえない。', 2],
       tr: 'Write a sentence that refers to itself (for example, "This sentence has five words"). Is it true, false or a paradox?', trj: '自分自身について言う文を書く（たとえば「この文は十文字です」）。正しい？ まちがい？ パラドックス？' });
 
   // ---- 11. ブール ----
@@ -209,8 +209,8 @@
     { b: 'Boole turned logic into algebra with 1 and 0 (1854), and Shannon showed in 1937 that switching circuits follow it; every computer chip runs on Boolean algebra.', bj: 'ブールは1と0で論理を代数に変え（1854年）、シャノンは1937年にスイッチ回路がそれに従うことを示した。どのコンピュータのチップもブール代数で動く。',
       s: ['Boole: self-taught; The Laws of Thought 1854.', 'True = 1, false = 0; "and" = multiplication.', 'Shannon 1937: switches in series = and, in parallel = or.'], sj: ['ブール：独学、『思考の法則』1854年。', '正しい＝1、まちがい＝0、「かつ」＝かけ算。', 'シャノン1937年：直列＝かつ、並列＝または。'],
       k: ['Boolean algebra', 'switching circuits'], kj: ['ブール代数', 'スイッチ回路'],
-      pre: ['A lamp is wired through two switches in a row. When does it light?', ['When either switch is on', 'Only when both switches are on', 'Never'], 'Only when both are on. Switches in a row work like "and", as Shannon showed.'],
-      prej: ['ランプが2つのスイッチを一列につないでいる。いつつく？', ['どちらかのスイッチがオンのとき', '両方のスイッチがオンのときだけ', '決してつかない'], '両方がオンのときだけ。一列のスイッチは、シャノンが示したように「かつ」として働く。'],
+      pre: ['A lamp is wired through two switches in a row. When does it light?', ['When either switch is on', 'Only when both switches are on', 'Never'], 'Only when both are on. Switches in a row work like "and", as Shannon showed.', 1],
+      prej: ['ランプが2つのスイッチを一列につないでいる。いつつく？', ['どちらかのスイッチがオンのとき', '両方のスイッチがオンのときだけ', '決してつかない'], '両方がオンのときだけ。一列のスイッチは、シャノンが示したように「かつ」として働く。', 1],
       tr: 'Write one search query using AND, OR and NOT (for example, cats AND (cute OR funny) NOT dogs). Try it and compare results.', trj: 'AND・OR・NOT を使った検索語を1つ書く（たとえば 猫 AND (かわいい OR おもしろい) NOT 犬）。試して結果をくらべる。' });
 
   // ---- 12. 東アジアとインド ----
@@ -227,8 +227,8 @@
     { b: 'Logic also grew in China (the Mohists, Gongsun Long\'s white horse) and India (Nyaya\'s five steps, Dignaga\'s three), and Buddhist logic reached Korea and Japan through Xuanzang.', bj: '論理は中国（墨家、公孫龍の白馬）とインド（ニヤーヤの5段階、ディグナーガの3段階）でも育ち、仏教の論理は玄奘を通して朝鮮と日本に届いた。',
       s: ['Later Mohists; Gongsun Long: "a white horse is not a horse".', 'Nyaya five steps → Dignaga three steps.', 'Hetuvidya via Xuanzang (7th c.) to Korea and Japan; temple debates.'], sj: ['後期墨家、公孫龍「白馬は馬にあらず」。', 'ニヤーヤの5段階→ディグナーガの3段階。', '因明は玄奘（7世紀）から朝鮮と日本へ。寺の問答。'],
       k: ['hetuvidya', 'white horse'], kj: ['因明', '白馬'],
-      pre: ['"A white horse is not a horse." Which reading makes it sensible?', ['White horses are not animals', '"White horse" does not mean the same as "horse"', 'There are no horses'], 'The meaning reading: the two names are not identical, even though every white horse belongs to the group of horses.'],
-      prej: ['「白馬は馬にあらず」。どう読めば筋が通る？', ['白い馬は動物でない', '「白馬」は「馬」と同じ意味ではない', '馬はいない'], '意味の読み方。白馬はみな馬のグループに入るが、2つの名前は同じではない。'],
+      pre: ['"A white horse is not a horse." Which reading makes it sensible?', ['White horses are not animals', '"White horse" does not mean the same as "horse"', 'There are no horses'], 'The meaning reading: the two names are not identical, even though every white horse belongs to the group of horses.', 1],
+      prej: ['「白馬は馬にあらず」。どう読めば筋が通る？', ['白い馬は動物でない', '「白馬」は「馬」と同じ意味ではない', '馬はいない'], '意味の読み方。白馬はみな馬のグループに入るが、2つの名前は同じではない。', 1],
       tr: 'Find a word pair like "white horse / horse" in your language where "is" can mean "is the same as" or "belongs to". Write both readings.', trj: '自分の言語で「白馬／馬」のように、「〜は〜だ」が「同じだ」とも「〜の一員だ」とも読める言葉の組を見つけ、両方の読み方を書く。' });
 
   // ---- 13. 演繹・帰納・アブダクション ----
@@ -245,8 +245,8 @@
     { b: 'Peirce\'s beans show three kinds of reasoning: deduction (certain), induction (from samples to rules) and abduction (the best explanation, to be tested); good reasoning uses all three.', bj: 'パースの豆は3つの推論を示す。演繹（確か）、帰納（サンプルから決まりへ）、アブダクション（いちばんよい説明、試すもの）。よい推論は3つすべてを使う。',
       s: ['Deduction: rule + case → result (certain).', 'Induction: case + result → rule (likely).', 'Abduction: rule + result → case (best guess, test it).'], sj: ['演繹：決まり＋場合→結果（確か）。', '帰納：場合＋結果→決まり（ありそう）。', 'アブダクション：決まり＋結果→場合（いちばんよい推測、試す）。'],
       k: ['abduction', 'induction'], kj: ['アブダクション', '帰納'],
-      pre: ['Your friend is late, wet and holding a broken umbrella. You think: "It must be raining hard." Which reasoning is that?', ['Deduction', 'Induction', 'Abduction'], 'Abduction: the best explanation of what you see. It is a good guess, so check the window.'],
-      prej: ['友だちが遅れて、ぬれて、こわれたかさを持って来た。「外は大雨にちがいない」と考える。これはどの推論？', ['演繹', '帰納', 'アブダクション'], 'アブダクション。見たものへのいちばんよい説明。よい推測なので、窓を見て確かめる。'],
+      pre: ['Your friend is late, wet and holding a broken umbrella. You think: "It must be raining hard." Which reasoning is that?', ['Deduction', 'Induction', 'Abduction'], 'Abduction: the best explanation of what you see. It is a good guess, so check the window.', 2],
+      prej: ['友だちが遅れて、ぬれて、こわれたかさを持って来た。「外は大雨にちがいない」と考える。これはどの推論？', ['演繹', '帰納', 'アブダクション'], 'アブダクション。見たものへのいちばんよい説明。よい推測なので、窓を見て確かめる。', 2],
       tr: 'Today, catch yourself making one abduction (a best guess about why something happened). How could you test it?', trj: '今日、自分がしたアブダクション（何かが起きた理由のいちばんよい推測）を1つつかまえる。どうやって試せる？' });
 
   // ---- 14. ゲーデル ----
@@ -263,8 +263,8 @@
     { b: 'Gödel showed in 1931 that any consistent system strong enough for arithmetic has true statements it cannot prove; logic is a powerful tool, but it cannot supply premises, values or questions by itself.', bj: 'ゲーデルは1931年、算術を表せる矛盾のない体系には証明できない正しい文があると示した。論理は強力な道具だが、前提・価値・問いをそれだけでは出せない。',
       s: ['Hilbert: prove everything from axioms.', 'Gödel 1931: incompleteness; "this statement cannot be proved".', 'Logic tests reasoning; premises and values come from elsewhere.'], sj: ['ヒルベルト：公理からすべてを証明。', 'ゲーデル1931年：不完全性、「この文は証明できない」。', '論理は推論を試す。前提と価値はほかから来る。'],
       k: ['incompleteness theorems', 'axioms'], kj: ['不完全性定理', '公理'],
-      pre: ['Could a perfect, contradiction-free system of rules prove every true fact about numbers?', ['Yes, with enough rules', 'No, some truths will always be unprovable in it', 'Only for small numbers'], 'No. Gödel showed that any consistent system strong enough for arithmetic leaves some truths unprovable.'],
-      prej: ['完ぺきで矛盾のない決まりの体系は、数についての正しい事実をすべて証明できる？', ['はい、決まりを十分足せば', 'いいえ、その中で証明できない正しいことがかならず残る', '小さい数についてだけ'], 'いいえ。ゲーデルは、算術を表せる矛盾のない体系には、証明できない正しいことが残ると示した。'],
+      pre: ['Could a perfect, contradiction-free system of rules prove every true fact about numbers?', ['Yes, with enough rules', 'No, some truths will always be unprovable in it', 'Only for small numbers'], 'No. Gödel showed that any consistent system strong enough for arithmetic leaves some truths unprovable.', 1],
+      prej: ['完ぺきで矛盾のない決まりの体系は、数についての正しい事実をすべて証明できる？', ['はい、決まりを十分足せば', 'いいえ、その中で証明できない正しいことがかならず残る', '小さい数についてだけ'], 'いいえ。ゲーデルは、算術を表せる矛盾のない体系には、証明できない正しいことが残ると示した。', 1],
       tr: 'Pick one tool from this course (valid/sound, quantifiers, conditionals, De Morgan, abduction). Use it on a real argument this week.', trj: 'この科目の道具（妥当と健全・量化子・条件文・ド・モルガン・アブダクション）を1つ選ぶ。今週、本物の議論に使う。' });
 
   const goals = [

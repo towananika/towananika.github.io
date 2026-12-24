@@ -2559,10 +2559,11 @@
     if (!full || (!b && !sm.length)) return body + more;
     const st = (J && J.st) || u.steps;   // 手順（番号つき）：暮らしの科目など
     /* 科目ごとの形（2026-12-06 ひびき「講座は以前とはことなり、科目ごとに学習者が理解しやすく興味を持てるように構成すべき」）：
-       F.lab = { ph: [英, 日], pre: [英, 日], tr: [英, 日] } 本文・まず考える・ためすの見出し。F.pre / F.prej = [問い, [選択肢], 結果]（点にならない予想・あなたならどうする）。
+       F.lab = { ph: [英, 日], pre: [英, 日], tr: [英, 日] } 本文・まず考える・ためすの見出し。F.pre / F.prej = [問い, [選択肢], 結果, 正解の番号（0から）]（点にならない予想・あなたならどうする）。
+       正解の番号があれば、選んだあとに ✓ 正解・✗ 不正解 を出す（2026-12-24 ひびき「論理パズル、正解なのかわかりづらい」）。正解が1つに決まらない問いには書かない。
        F.tr / F.trj = 今週ためすこと・自分の勉強に使うこと など（まとめの前）。ない科目は今までどおり */
     const L = F.lab || {}, lab = (k, d) => L[k] ? L[k][ja ? 1 : 0] : d, pre = ja ? F.prej : F.pre, tr = ja ? F.trj : F.tr;
-    const preH = pre ? `<section class="prebox"><h3>${esc(lab('pre', t('まず考えよう')))}</h3><p>${esc(pre[0])}</p><div class="preo">${pre[1].map((o, i) => `<button type="button" class="preb" data-i="${i}"><span class="key">${i + 1}</span><span>${esc(o)}</span></button>`).join('')}</div><p class="prer" hidden>${esc(pre[2])}</p></section>` : '';
+    const preH = pre ? `<section class="prebox"><h3>${esc(lab('pre', t('まず考えよう')))}</h3><p>${esc(pre[0])}</p><div class="preo"${pre[3] >= 0 ? ` data-a="${pre[3]}"` : ''}>${pre[1].map((o, i) => `<button type="button" class="preb" data-i="${i}"><span class="key">${i + 1}</span><span>${esc(o)}</span></button>`).join('')}</div><div class="prer" role="status" hidden><p class="prev"></p><p>${esc(pre[2])}</p></div></section>` : '';
     const trH = tr ? `<section class="sumbox trybox"><h3>${esc(lab('tr', t('ためしてみよう')))}</h3><p>${boldK(esc(tr), ks)}</p>${wrHtml(u, F, ja)}</section>` : '';
     return `${preH}${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${esc(lab('ph', t('物語と説明')))}</h3>${body}${more}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${trH}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}${hwHtml(u, F, ja)}`;
   }
@@ -2798,6 +2799,18 @@
   const refsHtml = u => (u.refs || []).length ? `<p class="src refs">📚 ${t('原典：')}${u.refs.map(esc).join(' · ')}</p>` : '';
   const srcHtml = u => rdHtml(u) + refsHtml(u) + srcHtml0(u);
   const srcHtml0 = u => jaU(u.id) && jaU(u.id).src ? `<p class="src">出典：${esc(jaU(u.id).src)}</p>` : jaU(u.id) ? `<p class="src">出典：現来書院のオリジナル（AI を使って作成）。広く教えられている内容をもとに書いています。</p>` : `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? '現来書院のオリジナル（AI を使って作成）。人物と出来事は架空です。' : '現来書院のオリジナル（AI を使って作成）。')}</p>`;
+  /* まず考える（パズルなど）で選んだとき：正解が決まっている問いは、正解・不正解を言葉と印で出す。番号は消さない（説明が「2番」と指すため） */
+  function prePick(b) {
+    const o = b.closest('.preo'), r = b.closest('.prebox').querySelector('.prer'), v = r.querySelector('.prev'), bs = [...o.querySelectorAll('.preb')], a = o.dataset.a ? bs[+o.dataset.a] : null;
+    const tag = (x, c, s) => { x.classList.add(c); x.insertAdjacentHTML('beforeend', `<span class="pret">${s}</span>`); };
+    bs.forEach(x => { x.disabled = true; x.classList.toggle('on', x === b); });
+    if (a) {
+      const ok = a === b; o.classList.add('done'); r.classList.add(ok ? 'ok' : 'ng');
+      tag(a, 'ok', '✓ ' + t('正しい答え')); if (!ok) tag(b, 'ng', '✗ ' + t('あなたの答え'));
+      v.textContent = ok ? '✓ ' + t('正解！') : '✗ ' + t('不正解。正解は {0}番です。', +a.dataset.i + 1);
+    } else v.remove();
+    r.hidden = false;
+  }
   function readScreen() {
     focus(true);
     const u = R.passage;
@@ -2814,7 +2827,7 @@
       </section>`;
     bindGloss(u, document.getElementById('gloss')); bindWr(u); bindHw(u);
     quitGuard(document.getElementById('quit'), home);
-    app.querySelectorAll('.preb').forEach(b => b.onclick = () => { app.querySelectorAll('.preb').forEach(x => { x.disabled = true; x.classList.toggle('on', x === b); }); const r = app.querySelector('.prer'); if (r) r.hidden = false; });   // まず考える：選ぶと結果（点にならない）
+    app.querySelectorAll('.preb').forEach(b => b.onclick = () => prePick(b));   // まず考える：選ぶと結果（点にならない）
     const sa = document.getElementById('sayAll'); if (sa) sa.onclick = () => speak(u.text);
     document.getElementById('toQ').onclick = () => { R.readDone = true; paintName(); showQ(); };
     if (window.TW_NOW) { try { window.TW_NOW.box(twApi(), u, !!jaU(u.id), app.querySelector('.reading .psg-text')); } catch (e) { /* なし */ } }

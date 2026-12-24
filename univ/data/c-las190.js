@@ -29,8 +29,8 @@
     { b: 'Geometry means earth measuring; it began with practical tasks like re-measuring Nile fields, and the Greeks turned it into reasoning about why shapes behave as they do.', bj: '幾何学は「土地をはかる」という意味。ナイルの畑のはかりなおしのような実用から始まり、ギリシャ人がそれを、形がなぜそうふるまうかの推論に変えた。',
       s: ['Geo + metria = earth measuring.', 'Herodotus: Nile floods → re-measure fields for tax.', 'Greeks (Thales ~600 BCE): ask why, not only how.'], sj: ['ジオ＋メトリア＝土地をはかる。', 'ヘロドトス：ナイルの洪水→税のために畑をはかりなおす。', 'ギリシャ人（タレス、前600年ごろ）：どうだけでなく、なぜを問う。'],
       k: ['geometry', 'Herodotus'], kj: ['幾何学', 'ヘロドトス'],
-      pre: ['A flood erased the corners of a square field. You know one side was 40 steps. What is the area?', ['80 square steps', '160 square steps', '1,600 square steps'], '1,600 square steps (40 × 40). Simple area rules like this were the first geometry.'],
-      prej: ['洪水が正方形の畑の角を消した。1辺が40歩だったとわかっている。広さは？', ['80平方歩', '160平方歩', '1600平方歩'], '1600平方歩（40×40）。このようなかんたんな面積の決まりが、最初の幾何学だった。'],
+      pre: ['A flood erased the corners of a square field. You know one side was 40 steps. What is the area?', ['80 square steps', '160 square steps', '1,600 square steps'], '1,600 square steps (40 × 40). Simple area rules like this were the first geometry.', 2],
+      prej: ['洪水が正方形の畑の角を消した。1辺が40歩だったとわかっている。広さは？', ['80平方歩', '160平方歩', '1600平方歩'], '1600平方歩（40×40）。このようなかんたんな面積の決まりが、最初の幾何学だった。', 2],
       tr: 'Measure one room at home with your steps. Draw it on paper to scale and calculate its area.', trj: '家の部屋を1つ、歩幅ではかる。紙に縮尺でかき、広さを計算する。' });
 
   // ---- 2. 地球をはかる ----
@@ -47,8 +47,8 @@
     { b: 'Eratosthenes measured the Earth around 240 BCE from a 7.2-degree shadow and a known distance, using parallel sunlight and equal angles, and came within a few percent.', bj: 'エラトステネスは紀元前240年ごろ、7.2度の影とわかっている距離から地球をはかった。平行な太陽光と等しい角を使い、数％の誤差におさまった。',
       s: ['Syene: no shadow; Alexandria: 7.2° shadow.', '7.2° = 1/50 circle → 5,000 × 50 = 250,000 stadia.', 'Parallel lines, equal angles; close to 40,000 km.'], sj: ['シエネ：影なし。アレクサンドリア：7.2度の影。', '7.2度＝円の1/50 → 5000×50＝25万スタディオン。', '平行線と等しい角。4万キロに近い。'],
       k: ['Eratosthenes', 'parallel'], kj: ['エラトステネス', '平行'],
-      pre: ['Two towns 800 km apart see the noon sun at angles that differ by 7.2 degrees (1/50 of a circle). How big around is the Earth?', ['8,000 km', '40,000 km', '400,000 km'], '40,000 km: 800 × 50. That is Eratosthenes\' method with modern numbers.'],
-      prej: ['800キロはなれた2つの町で、正午の太陽の角度が7.2度（円の1/50）ちがう。地球一周は？', ['8000キロ', '4万キロ', '40万キロ'], '4万キロ：800×50。今の数で使ったエラトステネスの方法。'],
+      pre: ['Two towns 800 km apart see the noon sun at angles that differ by 7.2 degrees (1/50 of a circle). How big around is the Earth?', ['8,000 km', '40,000 km', '400,000 km'], '40,000 km: 800 × 50. That is Eratosthenes\' method with modern numbers.', 1],
+      prej: ['800キロはなれた2つの町で、正午の太陽の角度が7.2度（円の1/50）ちがう。地球一周は？', ['8000キロ', '4万キロ', '40万キロ'], '4万キロ：800×50。今の数で使ったエラトステネスの方法。', 1],
       tr: 'At noon on a sunny day, measure a stick and its shadow. Calculate the sun\'s angle from the two lengths (or draw it to scale).', trj: '晴れた日の正午に、棒とその影の長さをはかる。2つの長さから太陽の角度を計算する（または縮尺でかく）。' });
 
   // ---- 3. 原論 ----
@@ -65,8 +65,8 @@
     { b: 'Euclid\'s Elements (about 300 BCE) proved geometry from five postulates (the axiomatic method), and its 1607 Chinese translation gave East Asia the word 幾何.', bj: 'ユークリッドの『原論』（紀元前300年ごろ）は5つの公準から幾何学を証明し（公理的方法）、1607年の中国語訳が東アジアに「幾何」という言葉を与えた。',
       s: ['Elements: 13 books, 5 postulates, hundreds of proofs.', 'Axiomatic method: clear rules → everything else.', '1607 Ricci & Xu: 幾何原本; kika, gihak.'], sj: ['『原論』：13巻、5つの公準、何百もの証明。', '公理的方法：はっきりした決まり→ほかのすべて。', '1607年リッチと徐光啓：『幾何原本』、きか・기하。'],
       k: ['axiomatic method', 'postulates'], kj: ['公理的方法', '公準'],
-      pre: ['Which is a postulate (a starting rule) in Euclid\'s geometry?', ['A straight line can be drawn between any two points', 'The angles of a triangle add to 180 degrees', 'The area of a circle is πr²'], 'The first. The others are proved from the postulates; a postulate is accepted at the start.'],
-      prej: ['ユークリッドの幾何学で公準（出発点の決まり）はどれ？', ['どの2点のあいだにも直線を引ける', '三角形の角の和は180度', '円の面積はπr²'], '最初のもの。ほかは公準から証明される。公準は最初に受け入れるもの。'],
+      pre: ['Which is a postulate (a starting rule) in Euclid\'s geometry?', ['A straight line can be drawn between any two points', 'The angles of a triangle add to 180 degrees', 'The area of a circle is πr²'], 'The first. The others are proved from the postulates; a postulate is accepted at the start.', 0],
+      prej: ['ユークリッドの幾何学で公準（出発点の決まり）はどれ？', ['どの2点のあいだにも直線を引ける', '三角形の角の和は180度', '円の面積はπr²'], '最初のもの。ほかは公準から証明される。公準は最初に受け入れるもの。', 0],
       tr: 'Write three "starting rules" for a game or club you know. What could you prove from them?', trj: '知っている遊びやクラブの「出発点の決まり」を3つ書く。そこから何が証明できる？' });
 
   // ---- 4. 影で高さ ----
@@ -83,8 +83,8 @@
     { b: 'Similar triangles have the same angles and proportional sides, so a small triangle can measure a pyramid (Thales) or a sea island (Liu Hui, 263) without reaching it.', bj: '相似な三角形は角が同じで辺が比例するので、小さな三角形でピラミッド（タレス）や海の島（劉徽、263年）を、届かずにはかれる。',
       s: ['Similar = same angles → proportional sides.', 'Thales: shadow = height moment.', 'Liu Hui 263: two poles; Everest by triangles; phone cameras.'], sj: ['相似＝同じ角→辺が比例。', 'タレス：影＝背の高さの瞬間。', '劉徽263年：2本の棒。エベレストも三角形で。スマホのカメラも。'],
       k: ['similarity', 'Sea Island'], kj: ['相似', '海島算経'],
-      pre: ['A 1 m stick casts a 2 m shadow. At the same time, a tree casts a 30 m shadow. How tall is the tree?', ['15 m', '30 m', '60 m'], '15 m. Same sun angle, similar triangles: the tree is half its shadow, like the stick.'],
-      prej: ['1メートルの棒に2メートルの影ができる。同じとき、木の影は30メートル。木の高さは？', ['15メートル', '30メートル', '60メートル'], '15メートル。太陽の角度が同じなので相似な三角形。棒と同じく、木は影の半分。'],
+      pre: ['A 1 m stick casts a 2 m shadow. At the same time, a tree casts a 30 m shadow. How tall is the tree?', ['15 m', '30 m', '60 m'], '15 m. Same sun angle, similar triangles: the tree is half its shadow, like the stick.', 0],
+      prej: ['1メートルの棒に2メートルの影ができる。同じとき、木の影は30メートル。木の高さは？', ['15メートル', '30メートル', '60メートル'], '15メートル。太陽の角度が同じなので相似な三角形。棒と同じく、木は影の半分。', 0],
       tr: 'Use a stick and its shadow to measure the height of a building or tree near you. Compare with any known height.', trj: '棒とその影を使って、近くの建物か木の高さをはかる。わかっている高さがあればくらべる。' });
 
   // ---- 5. 円周率 ----
@@ -101,8 +101,8 @@
     { b: 'π is the same ratio for every circle; Archimedes trapped it between polygons, and Zu Chongzhi narrowed it to 3.1415926–3.1415927 around 480, a record for about 900 years.', bj: 'πはどの円でも同じ比。アルキメデスは多角形ではさみ、祖沖之は480年ごろ3.1415926〜3.1415927にしぼり、約900年の記録になった。',
       s: ['π = circumference ÷ diameter.', 'Archimedes: 96-gons → 3.1408–3.1429.', 'Zu Chongzhi ~480: 3.1415926–3.1415927; 355/113.'], sj: ['π＝円周÷直径。', 'アルキメデス：96角形→3.1408〜3.1429。', '祖沖之480年ごろ：3.1415926〜3.1415927、355/113。'],
       k: ['circumference', 'Zu Chongzhi'], kj: ['円周', '祖沖之'],
-      pre: ['A hexagon drawn inside a circle of diameter 1 has a perimeter of exactly 3. What does that tell you about π?', ['π is less than 3', 'π is more than 3', 'π equals 3'], 'π is more than 3: the circle goes around outside the hexagon, so its circumference is longer.'],
-      prej: ['直径1の円の内側にかいた六角形のまわりの長さはちょうど3。πについて何がわかる？', ['πは3より小さい', 'πは3より大きい', 'πは3'], 'πは3より大きい。円は六角形の外側を回るので、円周のほうが長い。'],
+      pre: ['A hexagon drawn inside a circle of diameter 1 has a perimeter of exactly 3. What does that tell you about π?', ['π is less than 3', 'π is more than 3', 'π equals 3'], 'π is more than 3: the circle goes around outside the hexagon, so its circumference is longer.', 1],
+      prej: ['直径1の円の内側にかいた六角形のまわりの長さはちょうど3。πについて何がわかる？', ['πは3より小さい', 'πは3より大きい', 'πは3'], 'πは3より大きい。円は六角形の外側を回るので、円周のほうが長い。', 1],
       tr: 'Wrap a string around a cup or plate and measure the diameter. Divide. How close to 3.14 did you get?', trj: 'コップか皿にひもを巻き、直径もはかる。割り算する。3.14にどれだけ近づいた？' });
 
   // ---- 6. 勾股 ----
@@ -119,8 +119,8 @@
     { b: 'The right-triangle rule (a² + b² = c²) was known in Babylon, China (gougu) and India long before or beside Pythagoras, and builders still use 3-4-5 to make right angles.', bj: '直角三角形の決まり（a²＋b²＝c²）は、ピタゴラスより前やならんで、バビロニア・中国（勾股）・インドで知られ、建築家は今も3・4・5で直角をつくる。',
       s: ['Plimpton 322 (~1800 BCE); Zhoubi Suanjing gougu; Sulba Sutras.', '3-4-5: 9 + 16 = 25 → right angle.', 'Same rule gives straight-line distance on maps.'], sj: ['プリンプトン322（前1800年ごろ）、『周髀算経』の勾股、シュルバ・スートラ。', '3・4・5：9＋16＝25→直角。', '同じ決まりで地図の上のまっすぐな距離が出る。'],
       k: ['gougu', 'right triangles'], kj: ['勾股', '直角'],
-      pre: ['A builder measures 3 m along one wall and 4 m along the other. The diagonal is 5.2 m. Is the corner a right angle?', ['Yes', 'No, it is wider than 90 degrees', 'No, it is narrower than 90 degrees'], 'No, wider than 90 degrees. A perfect right angle gives exactly 5 m; a longer diagonal means the corner is open too far.'],
-      prej: ['大工が一方の壁にそって3メートル、もう一方に4メートルはかった。ななめは5.2メートル。角は直角？', ['はい', 'いいえ、90度より広い', 'いいえ、90度よりせまい'], 'いいえ、90度より広い。ちょうどの直角ならななめは5メートル。長いのは角が開きすぎている。'],
+      pre: ['A builder measures 3 m along one wall and 4 m along the other. The diagonal is 5.2 m. Is the corner a right angle?', ['Yes', 'No, it is wider than 90 degrees', 'No, it is narrower than 90 degrees'], 'No, wider than 90 degrees. A perfect right angle gives exactly 5 m; a longer diagonal means the corner is open too far.', 1],
+      prej: ['大工が一方の壁にそって3メートル、もう一方に4メートルはかった。ななめは5.2メートル。角は直角？', ['はい', 'いいえ、90度より広い', 'いいえ、90度よりせまい'], 'いいえ、90度より広い。ちょうどの直角ならななめは5メートル。長いのは角が開きすぎている。', 1],
       tr: 'Check a corner at home (a table, a door, a book) with the 3-4-5 method using a ruler. Is it a true right angle?', trj: '定規で3・4・5の方法を使い、家の角（机・ドア・本）を確かめる。本当の直角？' });
 
   // ---- 7. タイルとハチの巣 ----
@@ -137,8 +137,8 @@
     { b: 'Only triangles, squares and hexagons tile a plane alone, because their angles fit 360 degrees; the hexagon uses the least wall, as Hales proved in 1999 (the honeycomb conjecture).', bj: 'それだけで平面をしきつめられるのは三角形・正方形・六角形だけ。角が360度に合うから。六角形は壁がいちばん少なくてすむ。ヘイルズが1999年に証明（ハチの巣予想）。',
       s: ['Tiling: angles at a corner must total 360°.', 'Only 3 regular tiles: triangle 6, square 4, hexagon 3.', 'Honeycomb conjecture (Pappus) → proved by Hales 1999.'], sj: ['しきつめ：角に集まる角の和は360度。', '正多角形は3つだけ：三角形6、正方形4、六角形3。', 'ハチの巣予想（パップス）→ヘイルズ1999年に証明。'],
       k: ['tessellation', 'honeycomb conjecture'], kj: ['平面充てん', 'ハチの巣予想'],
-      pre: ['Which regular shape can NOT cover a floor by itself without gaps?', ['Triangle', 'Pentagon', 'Hexagon'], 'Pentagon. Its 108-degree angles never add up to exactly 360.'],
-      prej: ['それだけですきまなく床をおおえない正多角形は？', ['三角形', '五角形', '六角形'], '五角形。108度の角は、ちょうど360度にはならない。'],
+      pre: ['Which regular shape can NOT cover a floor by itself without gaps?', ['Triangle', 'Pentagon', 'Hexagon'], 'Pentagon. Its 108-degree angles never add up to exactly 360.', 1],
+      prej: ['それだけですきまなく床をおおえない正多角形は？', ['三角形', '五角形', '六角形'], '五角形。108度の角は、ちょうど360度にはならない。', 1],
       tr: 'Find three tilings around you (floor, wall, sidewalk). Which shapes are used, and how many meet at each corner?', trj: 'まわりのしきつめを3つ見つける（床・壁・歩道）。どの形が使われ、各角にいくつ集まっている？' });
 
   // ---- 8. 対称性 ----
@@ -155,8 +155,8 @@
     { b: 'Symmetry means a move leaves a shape unchanged; every repeating flat pattern is one of exactly 17 wallpaper groups (Fedorov 1891), seen from the Alhambra to dancheong.', bj: '対称性とは、動かしても形が変わらないこと。くり返す平らな模様はすべて、ちょうど17の壁紙群のどれか（フョードロフ1891年）。アルハンブラから丹青まで見られる。',
       s: ['Reflection, rotation, translation, glide reflection.', '1891: exactly 17 wallpaper groups.', 'Alhambra, dancheong, family crests; crystals and molecules.'], sj: ['線対称・回転対称・平行移動・すべり鏡映。', '1891年：壁紙群はちょうど17。', 'アルハンブラ・丹青・家紋。結晶と分子も。'],
       k: ['symmetry', 'wallpaper groups'], kj: ['対称性', '壁紙群'],
-      pre: ['A family crest has three identical leaves around the center. Turning it by how much makes it look the same?', ['90 degrees', '120 degrees', '45 degrees'], '120 degrees: 360 ÷ 3. Three-fold rotation symmetry.'],
-      prej: ['家紋の中心のまわりに、同じ葉が3枚ある。何度回すと同じに見える？', ['90度', '120度', '45度'], '120度：360÷3。3回の回転対称。'],
+      pre: ['A family crest has three identical leaves around the center. Turning it by how much makes it look the same?', ['90 degrees', '120 degrees', '45 degrees'], '120 degrees: 360 ÷ 3. Three-fold rotation symmetry.', 1],
+      prej: ['家紋の中心のまわりに、同じ葉が3枚ある。何度回すと同じに見える？', ['90度', '120度', '45度'], '120度：360÷3。3回の回転対称。', 1],
       tr: 'Photograph three patterns (fabric, tile, logo). For each, list what moves leave it unchanged.', trj: '模様を3つ写真にとる（布・タイル・ロゴ）。それぞれ、どんな動かし方で変わらないかを書く。' });
 
   // ---- 9. 遠近法 ----
@@ -173,8 +173,8 @@
     { b: 'Brunelleschi (about 1415) and Alberti (1435) made painting a geometric window with vanishing points; East Asian painters like Guo Xi used a moving viewpoint instead.', bj: 'ブルネレスキ（1415年ごろ）とアルベルティ（1435年）は、消失点を使って絵を幾何学の窓にした。郭熙のような東アジアの画家は、かわりに動く視点を使った。',
       s: ['Brunelleschi ~1415: panel, hole and mirror.', 'Alberti 1435: canvas = window; vanishing point.', 'Guo Xi: three distances, moving viewpoint; 3D games today.'], sj: ['ブルネレスキ1415年ごろ：板・穴・鏡。', 'アルベルティ1435年：画面＝窓、消失点。', '郭熙：3つの遠さ、動く視点。今の3Dゲーム。'],
       k: ['vanishing point', 'linear perspective'], kj: ['消失点', '線遠近法'],
-      pre: ['You stand on a straight railway track. In a photo, where do the two rails seem to go?', ['They stay the same distance apart', 'They meet at a point on the horizon', 'They curve apart'], 'They meet at a vanishing point on the horizon, though in reality they stay parallel.'],
-      prej: ['まっすぐな線路の上に立つ。写真で、2本のレールはどこへ向かうように見える？', ['同じはばのまま', '地平線の1点で交わる', '曲がって広がる'], '地平線の消失点で交わる。本当は平行のままなのに。'],
+      pre: ['You stand on a straight railway track. In a photo, where do the two rails seem to go?', ['They stay the same distance apart', 'They meet at a point on the horizon', 'They curve apart'], 'They meet at a vanishing point on the horizon, though in reality they stay parallel.', 1],
+      prej: ['まっすぐな線路の上に立つ。写真で、2本のレールはどこへ向かうように見える？', ['同じはばのまま', '地平線の1点で交わる', '曲がって広がる'], '地平線の消失点で交わる。本当は平行のままなのに。', 1],
       tr: 'Take a photo down a long hallway or road. Draw lines along the edges and find the vanishing point.', trj: '長いろうかか道の奥に向けて写真をとる。ふちにそって線を引き、消失点を見つける。' });
 
   // ---- 10. 座標 ----
@@ -191,8 +191,8 @@
     { b: 'Descartes (1637) named every point with coordinates, joining geometry and algebra (analytic geometry); every screen pixel and map position uses his idea.', bj: 'デカルト（1637年）はどの点も座標で名づけ、幾何学と代数をつないだ（解析幾何学）。画面の画素も地図の位置も、この考えを使う。',
       s: ['Descartes 1637: axes and coordinates (x, y).', 'Line y = 2x + 1; circle x² + y² = 25.', 'Analytic geometry → calculus; pixels, maps, games.'], sj: ['デカルト1637年：軸と座標 (x, y)。', '直線 y＝2x＋1、円 x²＋y²＝25。', '解析幾何学→微分積分。画素・地図・ゲーム。'],
       k: ['coordinates', 'analytic geometry'], kj: ['座標', '解析幾何学'],
-      pre: ['A robot starts at (0, 0), moves to (3, 0), then to (3, 4). How far is it from the start in a straight line?', ['5', '7', '12'], '5: the right-triangle rule on a coordinate grid (3² + 4² = 5²).'],
-      prej: ['ロボットが (0, 0) から (3, 0)、それから (3, 4) へ動いた。出発点からまっすぐの距離は？', ['5', '7', '12'], '5。座標の上の直角三角形の決まり（3²＋4²＝5²）。'],
+      pre: ['A robot starts at (0, 0), moves to (3, 0), then to (3, 4). How far is it from the start in a straight line?', ['5', '7', '12'], '5: the right-triangle rule on a coordinate grid (3² + 4² = 5²).', 0],
+      prej: ['ロボットが (0, 0) から (3, 0)、それから (3, 4) へ動いた。出発点からまっすぐの距離は？', ['5', '7', '12'], '5。座標の上の直角三角形の決まり（3²＋4²＝5²）。', 0],
       tr: 'Draw a coordinate grid of your room. Give the coordinates of your bed, desk and door.', trj: '部屋の座標の方眼をかく。ベッド・机・ドアの座標を書く。' });
 
   // ---- 11. 曲がった空間 ----
@@ -209,8 +209,8 @@
     { b: 'Denying Euclid\'s parallel postulate gives consistent non-Euclidean geometries (Lobachevsky, Bolyai); on a sphere, triangles can have 270 degrees and great circles are the shortest routes.', bj: 'ユークリッドの平行線の公準を否定すると、矛盾のない非ユークリッド幾何学ができる（ロバチェフスキー・ボーヤイ）。球の上では三角形が270度にもなり、大円がいちばん短い道。',
       s: ['Fifth postulate: one parallel through a point.', '1820s–30s: non-Euclidean geometries.', 'Sphere: no parallels; 90+90+90 = 270°; great-circle flights.'], sj: ['第5公準：1点を通る平行線は1本。', '1820〜30年代：非ユークリッド幾何学。', '球：平行線なし。90＋90＋90＝270度。大円を飛ぶ飛行機。'],
       k: ['non-Euclidean', 'great circle'], kj: ['非ユークリッド', '大円'],
-      pre: ['On a globe, draw a triangle from the North Pole to two points on the equator 90 degrees apart. What do its angles add to?', ['180 degrees', '270 degrees', '360 degrees'], '270 degrees: three right angles. On a curved surface, triangles do not follow flat rules.'],
-      prej: ['地球儀で、北極から、赤道上の90度はなれた2点へ三角形をかく。角の和は？', ['180度', '270度', '360度'], '270度：直角が3つ。曲がった面では、三角形は平らな決まりに従わない。'],
+      pre: ['On a globe, draw a triangle from the North Pole to two points on the equator 90 degrees apart. What do its angles add to?', ['180 degrees', '270 degrees', '360 degrees'], '270 degrees: three right angles. On a curved surface, triangles do not follow flat rules.', 1],
+      prej: ['地球儀で、北極から、赤道上の90度はなれた2点へ三角形をかく。角の和は？', ['180度', '270度', '360度'], '270度：直角が3つ。曲がった面では、三角形は平らな決まりに従わない。', 1],
       tr: 'Use a ball and a rubber band or string. Find the shortest path between two marked points. Does it look straight?', trj: 'ボールと輪ゴムかひもを使う。しるしをつけた2点のあいだのいちばん短い道を見つける。まっすぐに見える？' });
 
   // ---- 12. 算額 ----
@@ -227,8 +227,8 @@
     { b: 'In Edo Japan, people of all classes hung geometry problems called sangaku at shrines and temples; about 900 survive, showing geometry as art, puzzle and gratitude.', bj: '江戸時代の日本では、あらゆる身分の人が算額と呼ばれる幾何学の問題を神社や寺にかけた。約900枚が残り、幾何学が芸術・パズル・感謝でもあることを示す。',
       s: ['Wasan: Edo-period native mathematics (Seki Takakazu).', 'Sangaku: problems on tablets at shrines; ~900 survive.', 'Authors from all classes; art, puzzle and thanks.'], sj: ['和算：江戸時代の独自の数学（関孝和）。', '算額：神社の額に問題。約900枚が残る。', 'あらゆる身分の作者。芸術・パズル・感謝。'],
       k: ['sangaku', 'wasan'], kj: ['算額', '和算'],
-      pre: ['Two equal circles fit side by side inside a rectangle, each touching the walls. If each circle has radius 1, how wide is the rectangle?', ['2', '4', '6'], '4: each circle is 2 across, side by side. Many sangaku start with simple fits like this and grow harder.'],
-      prej: ['長方形の中に、同じ大きさの円が2つ横に並び、それぞれ壁に接している。円の半径が1なら、長方形の横はば は？', ['2', '4', '6'], '4。それぞれの円の直径は2で、横に並ぶ。多くの算額は、このようなかんたんな「はまり方」から始まり、むずかしくなる。'],
+      pre: ['Two equal circles fit side by side inside a rectangle, each touching the walls. If each circle has radius 1, how wide is the rectangle?', ['2', '4', '6'], '4: each circle is 2 across, side by side. Many sangaku start with simple fits like this and grow harder.', 1],
+      prej: ['長方形の中に、同じ大きさの円が2つ横に並び、それぞれ壁に接している。円の半径が1なら、長方形の横はば は？', ['2', '4', '6'], '4。それぞれの円の直径は2で、横に並ぶ。多くの算額は、このようなかんたんな「はまり方」から始まり、むずかしくなる。', 1],
       tr: 'Make your own sangaku: draw a figure with circles or triangles that fit together and write one question about it.', trj: '自分の算額をつくる。ぴったり合う円や三角形の図をかき、それについての問いを1つ書く。' });
 
   // ---- 13. 多面体 ----
@@ -245,8 +245,8 @@
     { b: 'There are exactly five Platonic solids, and Euler found corners − edges + faces = 2; soccer balls, geodesic domes and virus shells use these shapes for strength and efficiency.', bj: 'プラトンの立体はちょうど5つで、オイラーは頂点−辺＋面＝2を見つけた。サッカーボール、ジオデシック・ドーム、ウイルスのからは、強さと効率のためにこれらの形を使う。',
       s: ['5 Platonic solids; Euclid proved no others.', 'Euler: V − E + F = 2 (cube 8 − 12 + 6).', 'Soccer ball 1970: 12 pentagons + 20 hexagons; domes; viruses.'], sj: ['プラトンの立体5つ、ユークリッドがほかにないと証明。', 'オイラー：頂点−辺＋面＝2（立方体8−12＋6）。', 'サッカーボール1970年：五角形12＋六角形20。ドーム、ウイルス。'],
       k: ['Platonic solids', 'polyhedron'], kj: ['プラトンの立体', '多面体'],
-      pre: ['A cube has 8 corners and 6 faces. How many edges does it have?', ['10', '12', '14'], '12. Check with Euler\'s rule: 8 − 12 + 6 = 2.'],
-      prej: ['立方体には頂点が8、面が6ある。辺はいくつ？', ['10', '12', '14'], '12。オイラーの決まりで確かめる：8−12＋6＝2。'],
+      pre: ['A cube has 8 corners and 6 faces. How many edges does it have?', ['10', '12', '14'], '12. Check with Euler\'s rule: 8 − 12 + 6 = 2.', 1],
+      prej: ['立方体には頂点が8、面が6ある。辺はいくつ？', ['10', '12', '14'], '12。オイラーの決まりで確かめる：8−12＋6＝2。', 1],
       tr: 'Count corners, edges and faces of a box, a pyramid-shaped object or a die. Does Euler\'s rule hold?', trj: '箱・ピラミッド形の物・さいころの、頂点・辺・面を数える。オイラーの決まりは成り立つ？' });
 
   // ---- 14. 折り紙 ----
@@ -263,8 +263,8 @@
     { b: 'Trisecting any angle is impossible with ruler and compass (Wantzel 1837) but possible by folding (Abe); origami geometry even shapes space hardware like the Miura fold.', bj: 'どんな角も3等分することは定規とコンパスでは不可能（ヴァンツェル1837年）だが、折り紙ならできる（阿部恒）。折り紙の幾何学は、ミウラ折りのように宇宙の機器さえ形づくる。',
       s: ['Trisection: impossible with ruler and compass (1837).', 'Origami can trisect (Abe, around 1980); Huzita\'s axioms.', 'Miura fold: space solar panel 1995; see, reason, discover.'], sj: ['角の3等分：定規とコンパスでは不可能（1837年）。', '折り紙ならできる（阿部、1980年ごろ）。藤田の公理。', 'ミウラ折り：1995年の宇宙の太陽電池。見る・推論する・見つける。'],
       k: ['trisection', 'Miura fold'], kj: ['3等分', 'ミウラ折り'],
-      pre: ['Which tool can split ANY angle into three equal parts exactly?', ['Straightedge and compass', 'Paper folding', 'Neither'], 'Paper folding. Ruler and compass cannot in general (proved 1837), but a single clever fold can.'],
-      prej: ['どんな角も正確に3等分できる道具は？', ['定規とコンパス', '折り紙', 'どちらもできない'], '折り紙。定規とコンパスでは一般にできない（1837年に証明）が、うまい1回の折りでできる。'],
+      pre: ['Which tool can split ANY angle into three equal parts exactly?', ['Straightedge and compass', 'Paper folding', 'Neither'], 'Paper folding. Ruler and compass cannot in general (proved 1837), but a single clever fold can.', 1],
+      prej: ['どんな角も正確に3等分できる道具は？', ['定規とコンパス', '折り紙', 'どちらもできない'], '折り紙。定規とコンパスでは一般にできない（1837年に証明）が、うまい1回の折りでできる。', 1],
       tr: 'Fold a sheet of paper in a Miura-style zigzag (search a simple guide). Open and close it. Why does it move so smoothly?', trj: '紙をミウラ折り風のジグザグに折る（かんたんな手順をさがす）。開いたり閉じたりする。なぜそんなになめらかに動く？' });
 
   const goals = [

@@ -29,8 +29,8 @@
     { b: 'Medieval arithmetic was not bookkeeping but the study of numbers themselves; today it is number theory, a tool for finding structure that holds for every number.', bj: '中世の算術は帳簿づけではなく、数そのものの学問だった。今の数論は、どの数にも成り立つしくみを見つける道具。',
       s: ['Logistike = calculating; arithmetike = the nature of numbers.', 'Nicomachus (~100 CE) → Boethius → 1,000 years of teaching.', 'Number theory: easy to ask, hard to prove.'], sj: ['ロギスティケー＝計算、アリトメティケー＝数の性質。', 'ニコマコス（100年ごろ）→ボエティウス→1000年の教え。', '数論：問うのはかんたん、証明は難しい。'],
       k: ['arithmetic', 'number theory'], kj: ['算術', '数論'],
-      pre: ['Without calculating: is 123,456,789 + 987,654,321 odd or even?', ['Odd', 'Even', 'You must calculate to know'], 'Even. Both numbers end in an odd digit, and odd + odd is always even. You can see a property of a number without computing it.'],
-      prej: ['計算せずに：123,456,789＋987,654,321 は奇数か偶数か？', ['奇数', '偶数', '計算しないとわからない'], '偶数。どちらも一の位が奇数で、奇数＋奇数はいつも偶数。計算しなくても、数の性質は見える。'],
+      pre: ['Without calculating: is 123,456,789 + 987,654,321 odd or even?', ['Odd', 'Even', 'You must calculate to know'], 'Even. Both numbers end in an odd digit, and odd + odd is always even. You can see a property of a number without computing it.', 1],
+      prej: ['計算せずに：123,456,789＋987,654,321 は奇数か偶数か？', ['奇数', '偶数', '計算しないとわからない'], '偶数。どちらも一の位が奇数で、奇数＋奇数はいつも偶数。計算しなくても、数の性質は見える。', 1],
       tr: 'Explain to someone why odd + odd is always even, using a drawing of pairs of dots instead of examples.', trj: '奇数＋奇数がいつも偶数になる理由を、例ではなく点のペアの絵を使って、だれかに説明する。' });
 
   // ---- 2. ゼロ ----
@@ -47,8 +47,8 @@
     { b: 'Placeholders for "nothing" are old, but in 628 CE Brahmagupta made zero a number with rules; place value with ten symbols then spread from India to the world.', bj: '「なにもない」の場所取りは古いが、628年にブラーマグプタがゼロを決まりのある数にした。10個の記号の位取りが、インドから世界へ広がった。',
       s: ['Placeholder (Babylon, Maya, rods) ≠ number.', 'Brahmagupta 628: rules for zero and debts.', 'Fibonacci 1202 → Europe; Florence ban 1299.'], sj: ['場所取り（バビロン・マヤ・算木）≠数。', 'ブラーマグプタ628年：ゼロと負債の決まり。', 'フィボナッチ1202年→ヨーロッパ、1299年フィレンツェで禁止。'],
       k: ['zero', 'place value'], kj: ['ゼロ', '位取り'],
-      pre: ['How many different symbols do you need to write every whole number in our system?', ['9', '10', 'As many as there are numbers'], '10: the digits 1 to 9 plus 0. Place value lets ten symbols write any number.'],
-      prej: ['今の書き方で、すべての整数を書くのに何種類の記号が要る？', ['9', '10', '数と同じだけ'], '10：1〜9と0。位取りのおかげで、10個の記号でどんな数でも書ける。'],
+      pre: ['How many different symbols do you need to write every whole number in our system?', ['9', '10', 'As many as there are numbers'], '10: the digits 1 to 9 plus 0. Place value lets ten symbols write any number.', 1],
+      prej: ['今の書き方で、すべての整数を書くのに何種類の記号が要る？', ['9', '10', '数と同じだけ'], '10：1〜9と0。位取りのおかげで、10個の記号でどんな数でも書ける。', 1],
       tr: 'Write the year 2026 in Roman numerals (MMXXVI) and add 1,999 (MCMXCIX) without converting. Then do it in our digits. Which was easier, and why?', trj: '2026年をローマ数字（MMXXVI）で書き、変換せずに1999（MCMXCIX）を足してみる。次に今の数字で。どちらが楽で、なぜ？' });
 
   // ---- 3. 60と約数 ----
@@ -65,8 +65,8 @@
     { b: 'Base 60 survives in clocks and angles because 60 has 12 divisors; divisors explain how numbers share, and digit sums test for 3 and 9 because 10 = 9 + 1.', bj: '60には約数が12個あるので、60進法は時計と角度に残った。約数は数の分け方を表し、10＝9＋1なので数字の和で3と9の判定ができる。',
       s: ['60: 12 divisors; 10: only 4.', 'Dozen (12) and highly composite numbers.', 'Digit sum test for 3 and 9: 10 = 9 + 1.'], sj: ['60：約数12個、10：4個だけ。', 'ダース（12）と高度合成数。', '3と9の判定は数字の和：10＝9＋1。'],
       k: ['divisor', 'base 60'], kj: ['約数', '60進法'],
-      pre: ['Which number can be shared equally among 2, 3, 4, 5 or 6 people?', ['50', '60', '100'], '60. It has divisors 2, 3, 4, 5 and 6; 50 and 100 cannot be split into 3 or 6 equal whole parts.'],
-      prej: ['2人・3人・4人・5人・6人のどの人数でも等しく分けられるのは？', ['50', '60', '100'], '60。約数に2・3・4・5・6がある。50と100は3や6で等しい整数に分けられない。'],
+      pre: ['Which number can be shared equally among 2, 3, 4, 5 or 6 people?', ['50', '60', '100'], '60. It has divisors 2, 3, 4, 5 and 6; 50 and 100 cannot be split into 3 or 6 equal whole parts.', 1],
+      prej: ['2人・3人・4人・5人・6人のどの人数でも等しく分けられるのは？', ['50', '60', '100'], '60。約数に2・3・4・5・6がある。50と100は3や6で等しい整数に分けられない。', 1],
       tr: 'Pick your phone number or a bus number. Test it for divisibility by 3 and 9 using the digit sum, then check with a calculator.', trj: '電話番号かバスの番号を1つえらぶ。数字の和で3と9で割り切れるか判定し、電卓で確かめる。' });
 
   // ---- 4. 時計の算術 ----
@@ -83,8 +83,8 @@
     { b: 'Modular arithmetic keeps only remainders, so days of the week and the last digits of huge powers can be found by looking at what repeats.', bj: 'モジュラー算術は余りだけを残す。だから曜日や巨大な累乗の一の位が、くり返すところを見るだけでわかる。',
       s: ['Clock: 10 + 5 ≡ 3 (mod 12).', 'Gauss 1801: the sign ≡, congruence.', '100 days = 14 weeks + 2 → Monday + 2 = Wednesday.'], sj: ['時計：10＋5 ≡ 3 (mod 12)。', 'ガウス1801年：記号 ≡、合同。', '100日＝14週＋2 → 月曜＋2＝水曜。'],
       k: ['modular arithmetic', 'remainder'], kj: ['モジュラー算術', '余り'],
-      pre: ['It is 9 p.m. What time will it be 50 hours from now?', ['11 p.m.', '11 a.m.', '9 a.m.'], '11 p.m. 50 = 2 × 24 + 2, so two full days pass and only 2 hours remain.'],
-      prej: ['今は夜9時。50時間後は何時？', ['夜11時', '朝11時', '朝9時'], '夜11時。50＝2×24＋2なので、まる2日が過ぎ、のこりは2時間だけ。'],
+      pre: ['It is 9 p.m. What time will it be 50 hours from now?', ['11 p.m.', '11 a.m.', '9 a.m.'], '11 p.m. 50 = 2 × 24 + 2, so two full days pass and only 2 hours remain.', 0],
+      prej: ['今は夜9時。50時間後は何時？', ['夜11時', '朝11時', '朝9時'], '夜11時。50＝2×24＋2なので、まる2日が過ぎ、のこりは2時間だけ。', 0],
       tr: 'Find the weekday of your next birthday using only remainders (365 days = 52 weeks + 1 day). Then check with a calendar.', trj: '余りだけを使って、次の誕生日の曜日を出す（365日＝52週＋1日）。そのあとカレンダーで確かめる。' });
 
   // ---- 5. チェックディジット ----
@@ -101,8 +101,8 @@
     { b: 'A check digit makes a weighted sum fit a remainder rule (mod 10 for barcodes, mod 11 for old ISBNs), so most mistakes break the rule and are caught.', bj: 'チェックディジットは、重みつきの和を余りの決まり（バーコードは mod 10、古いISBNは mod 11）に合わせる。まちがいの多くは決まりを破るので見つかる。',
       s: ['EAN-13: weights 1, 3; total ≡ 0 (mod 10).', 'ISBN-10: mod 11 (prime) catches all single errors and swaps; X = 10.', 'Luhn (1960) for cards; detects, does not hide.'], sj: ['EAN-13：重み1と3、合計 ≡ 0 (mod 10)。', 'ISBN-10：法11（素数）で1けたのまちがいと入れかわりをすべて、X＝10。', 'カードはルーン（1960年）。見つけるだけで、かくさない。'],
       k: ['check digit', 'barcode'], kj: ['チェックディジット', 'バーコード'],
-      pre: ['A code rule says the digits must add up to a multiple of 10. You see 3 _ 4 1. What is the missing digit?', ['1', '2', '5'], '2: 3 + 2 + 4 + 1 = 10. A check rule lets you recover or catch one bad digit.'],
-      prej: ['ある番号の決まりは「数字の合計が10の倍数」。3 _ 4 1 の空いた数字は？', ['1', '2', '5'], '2：3＋2＋4＋1＝10。チェックの決まりがあれば、1つの数字を見つけたり直したりできる。'],
+      pre: ['A code rule says the digits must add up to a multiple of 10. You see 3 _ 4 1. What is the missing digit?', ['1', '2', '5'], '2: 3 + 2 + 4 + 1 = 10. A check rule lets you recover or catch one bad digit.', 1],
+      prej: ['ある番号の決まりは「数字の合計が10の倍数」。3 _ 4 1 の空いた数字は？', ['1', '2', '5'], '2：3＋2＋4＋1＝10。チェックの決まりがあれば、1つの数字を見つけたり直したりできる。', 1],
       tr: 'Take any product with a 13-digit barcode. Multiply the digits alternately by 1 and 3, add them, and check that the total is a multiple of 10.', trj: '13けたのバーコードがある商品を1つ手にとる。数字に交互に1と3をかけて足し、合計が10の倍数か確かめる。' });
 
   // ---- 6. 素数の分布 ----
@@ -119,8 +119,8 @@
     { b: 'Primes thin out slowly, about one in ln n near n (the prime number theorem, proved 1896), while their individual spacing, like twin primes, is still full of open questions.', bj: '素数はゆっくりうすくなり、nの近くでおよそ ln n 個に1個（素数定理、1896年に証明）。一方、一つひとつの間隔、たとえば双子素数は、まだ未解決の問いだらけ。',
       s: ['25 below 100; 168 below 1,000; 78,498 below a million.', 'Gauss guessed, 1896 proved: about 1 in ln n.', 'Twin primes open; Zhang 2013: gaps < 70 million → 246.'], sj: ['100までに25、1000までに168、100万までに78,498。', 'ガウスが予想、1896年に証明：約 ln n 個に1個。', '双子素数は未解決。張2013年：差7000万未満→246へ。'],
       k: ['prime number theorem', 'twin primes'], kj: ['素数定理', '双子素数'],
-      pre: ['Among the numbers 1 to 100, how many are prime?', ['10', '25', '50'], '25: 2, 3, 5, 7, 11 … 97. One in four, and it gets rarer as numbers grow.'],
-      prej: ['1から100までに、素数はいくつある？', ['10', '25', '50'], '25：2、3、5、7、11…97。4つに1つで、数が大きくなるほどまれになる。'],
+      pre: ['Among the numbers 1 to 100, how many are prime?', ['10', '25', '50'], '25: 2, 3, 5, 7, 11 … 97. One in four, and it gets rarer as numbers grow.', 1],
+      prej: ['1から100までに、素数はいくつある？', ['10', '25', '50'], '25：2、3、5、7、11…97。4つに1つで、数が大きくなるほどまれになる。', 1],
       tr: 'Use the sieve of Eratosthenes: write 1 to 100, cross out multiples of 2, 3, 5 and 7, and count what is left. Find all the twin prime pairs.', trj: 'エラトステネスのふるいを使う。1〜100を書き、2・3・5・7の倍数を消して、のこりを数える。双子素数のペアを全部見つける。' });
 
   // ---- 7. セミ ----
@@ -137,8 +137,8 @@
     { b: 'Periodical cicadas emerge every 13 or 17 years; prime cycles have a large least common multiple with other cycles, which may help them avoid predators, though biologists still debate it.', bj: '周期ゼミは13年か17年ごとに出てくる。素数の周期はほかの周期との最小公倍数が大きく、天敵をさけるのに役立つかもしれない。ただし生物学者はまだ議論している。',
       s: ['13 and 17: prime cycles.', 'LCM: 12-year meets 2, 3, 4, 6; 17 and 6 meet every 102.', '2024: 13 × 17 = 221 → first joint emergence since 1803.'], sj: ['13と17：素数の周期。', '最小公倍数：12年は2・3・4・6と出会う、17と6は102年ごと。', '2024年：13×17＝221 → 1803年以来の同時発生。'],
       k: ['least common multiple', 'cicadas'], kj: ['最小公倍数', 'セミ'],
-      pre: ['A predator peaks every 4 years. Which cicada cycle meets it least often?', ['12 years', '16 years', '17 years'], '17 years: they meet only every 68 years. 12 and 16 are multiples of 4, so they meet every time.'],
-      prej: ['天敵が4年ごとにピークになる。いちばん出会わないセミの周期は？', ['12年', '16年', '17年'], '17年：出会うのは68年に1回だけ。12と16は4の倍数なので、毎回出会う。'],
+      pre: ['A predator peaks every 4 years. Which cicada cycle meets it least often?', ['12 years', '16 years', '17 years'], '17 years: they meet only every 68 years. 12 and 16 are multiples of 4, so they meet every time.', 2],
+      prej: ['天敵が4年ごとにピークになる。いちばん出会わないセミの周期は？', ['12年', '16年', '17年'], '17年：出会うのは68年に1回だけ。12と16は4の倍数なので、毎回出会う。', 2],
       tr: 'Two of your habits repeat every 3 days and every 5 days. When do they fall on the same day? Find the least common multiple and mark it on a calendar.', trj: '3日ごとと5日ごとにくり返す自分の習慣が2つある。同じ日になるのはいつ？ 最小公倍数を出して、カレンダーにしるす。' });
 
   // ---- 8. 互除法 ----
@@ -155,8 +155,8 @@
     { b: 'The Euclidean algorithm finds the greatest common divisor by repeated division with remainder; described around 300 BCE, it is the oldest algorithm still in everyday use.', bj: 'ユークリッドの互除法は、余りのある割り算をくり返して最大公約数を見つける。紀元前300年ごろに書かれ、今も日常で使われるいちばん古いアルゴリズム。',
       s: ['GCD = largest number dividing both.', '1,071 → 462 → 147 → 21 → 0: answer 21.', 'Euclid ~300 BCE; Nine Chapters; Knuth\'s "granddaddy".'], sj: ['最大公約数＝両方を割り切るいちばん大きい数。', '1071→462→147→21→0：答えは21。', 'ユークリッド前300年ごろ、『九章算術』、クヌースの「おじいさん」。'],
       k: ['greatest common divisor', 'Euclidean algorithm'], kj: ['最大公約数', 'ユークリッドの互除法'],
-      pre: ['You have a 12 by 18 tile floor plan and want the largest equal squares that fill it exactly. What side length?', ['3', '6', '9'], '6: it is the largest number dividing both 12 and 18. 18 = 1 × 12 + 6, 12 = 2 × 6 + 0.'],
-      prej: ['12×18の床を、ぴったり埋めるいちばん大きい同じ正方形で敷きたい。1辺は？', ['3', '6', '9'], '6：12と18の両方を割り切るいちばん大きい数。18＝1×12＋6、12＝2×6＋0。'],
+      pre: ['You have a 12 by 18 tile floor plan and want the largest equal squares that fill it exactly. What side length?', ['3', '6', '9'], '6: it is the largest number dividing both 12 and 18. 18 = 1 × 12 + 6, 12 = 2 × 6 + 0.', 1],
+      prej: ['12×18の床を、ぴったり埋めるいちばん大きい同じ正方形で敷きたい。1辺は？', ['3', '6', '9'], '6：12と18の両方を割り切るいちばん大きい数。18＝1×12＋6、12＝2×6＋0。', 1],
       tr: 'Simplify the fraction 391/437 by hand using the Euclidean algorithm. (Hint: the answer is 17/19.)', trj: 'ユークリッドの互除法を使って、分数391/437を手で約分する。（ヒント：答えは17/19。）' });
 
   // ---- 9. 中国剰余定理と干支 ----
@@ -173,8 +173,8 @@
     { b: 'Remainders by several numbers with no common factor fix one answer (the Chinese remainder theorem, from the Sunzi Suanjing to Qin Jiushao), and the 60-year stem-branch cycle is a least common multiple.', bj: '共通の約数のない数で割った余りが答えを1つに決める（中国剰余定理、『孫子算経』から秦九韶へ）。60年の干支は最小公倍数。',
       s: ['Sunzi: remainders 2, 3, 2 → 23.', 'Qin Jiushao 1247: general method; unique within 3 × 5 × 7 = 105.', 'Stems 10 × branches 12 → cycle 60 (LCM); 還暦.'], sj: ['孫子：余り2・3・2→23。', '秦九韶1247年：一般的な方法。3×5×7＝105の中で1つ。', '十干10×十二支12→60で一めぐり（最小公倍数）、還暦。'],
       k: ['Chinese remainder theorem', 'sexagenary cycle'], kj: ['中国剰余定理', '干支'],
-      pre: ['A number leaves remainder 1 when divided by 2, and remainder 1 when divided by 3. What is the smallest such number above 1?', ['5', '7', '9'], '7: it is 1 more than 6, a multiple of both 2 and 3. The remainders fix one answer within 2 × 3 = 6.'],
-      prej: ['2で割っても3で割っても余りが1になる、1より大きい最小の数は？', ['5', '7', '9'], '7：2と3の両方の倍数である6より1大きい。余りによって2×3＝6の中で答えが1つに決まる。'],
+      pre: ['A number leaves remainder 1 when divided by 2, and remainder 1 when divided by 3. What is the smallest such number above 1?', ['5', '7', '9'], '7: it is 1 more than 6, a multiple of both 2 and 3. The remainders fix one answer within 2 × 3 = 6.', 1],
+      prej: ['2で割っても3で割っても余りが1になる、1より大きい最小の数は？', ['5', '7', '9'], '7：2と3の両方の倍数である6より1大きい。余りによって2×3＝6の中で答えが1つに決まる。', 1],
       tr: 'Find your own birth-year stem and branch (for example 乙亥). Count how many years until it comes back, and check that it is 60.', trj: '自分の生まれ年の干支（たとえば乙亥）を調べる。次にもどってくるまで何年かを数え、60だと確かめる。' });
 
   // ---- 10. 完全数とメルセンヌ素数 ----
@@ -191,8 +191,8 @@
     { b: 'Even perfect numbers come exactly from Mersenne primes (Euclid and Euler); volunteers found the largest known prime, with 41 million digits, in 2024, but whether an odd perfect number exists is still unknown.', bj: '偶数の完全数はメルセンヌ素数からちょうど生まれる（ユークリッドとオイラー）。2024年にボランティアが4100万けたの最大の素数を見つけたが、奇数の完全数があるかはまだわからない。',
       s: ['Perfect: 6, 28, 496, 8,128.', 'Euclid recipe + Euler: even perfect ↔ Mersenne prime (2^p − 1).', 'GIMPS since 1996; 2024: 41,024,320 digits; odd perfect? unknown.'], sj: ['完全数：6、28、496、8128。', 'ユークリッドの作り方＋オイラー：偶数の完全数↔メルセンヌ素数（2^p−1）。', 'GIMPS 1996年〜、2024年：41,024,320けた。奇数の完全数は？ 未解決。'],
       k: ['perfect number', 'Mersenne primes'], kj: ['完全数', 'メルセンヌ素数'],
-      pre: ['Add the divisors of 12 other than 12 itself: 1 + 2 + 3 + 4 + 6. Compared with 12, the sum is…', ['Smaller', 'Equal', 'Larger'], 'Larger: 16. 12 is called abundant. Numbers whose sum is exactly equal, like 6 and 28, are perfect and very rare.'],
-      prej: ['12の、12以外の約数を足す：1＋2＋3＋4＋6。12とくらべて和は…', ['小さい', '等しい', '大きい'], '大きい：16。12は過剰数と呼ばれる。和がちょうど等しい6や28は完全数で、とてもまれ。'],
+      pre: ['Add the divisors of 12 other than 12 itself: 1 + 2 + 3 + 4 + 6. Compared with 12, the sum is…', ['Smaller', 'Equal', 'Larger'], 'Larger: 16. 12 is called abundant. Numbers whose sum is exactly equal, like 6 and 28, are perfect and very rare.', 2],
+      prej: ['12の、12以外の約数を足す：1＋2＋3＋4＋6。12とくらべて和は…', ['小さい', '等しい', '大きい'], '大きい：16。12は過剰数と呼ばれる。和がちょうど等しい6や28は完全数で、とてもまれ。', 2],
       tr: 'Check by hand that 496 is perfect: list its divisors (1, 2, 4, 8, 16, 31, 62, 124, 248) and add them.', trj: '496が完全数だと手で確かめる。約数（1、2、4、8、16、31、62、124、248）を書いて足す。' });
 
   // ---- 11. フィボナッチ ----
@@ -209,8 +209,8 @@
     { b: 'Fibonacci numbers (each the sum of the previous two) appear in rabbit puzzles, Indian poetry and many plant spirals via the golden ratio, but careful counting shows nature does not always follow them.', bj: 'フィボナッチ数（前の2つの和）は、ウサギのパズル、インドの詩、そして黄金比を通じて多くの植物のらせんに現れる。でもていねいに数えると、自然がいつも従うわけではない。',
       s: ['1, 1, 2, 3, 5, 8, 13, 21, 34, 55…', 'Earlier in Indian prosody; neighbor ratio → 1.618.', 'Sunflowers often 34/55; 2016 study: 1 in 5 not simple.'], sj: ['1、1、2、3、5、8、13、21、34、55…', 'インドの韻律学が先、となりの比→1.618。', 'ひまわりはよく34/55、2016年の研究：5本に1本は単純でない。'],
       k: ['Fibonacci', 'golden ratio'], kj: ['フィボナッチ', '黄金比'],
-      pre: ['What comes next: 1, 1, 2, 3, 5, 8, 13, …?', ['18', '21', '26'], '21 = 8 + 13. Each number is the sum of the two before it.'],
-      prej: ['次は何：1、1、2、3、5、8、13、…？', ['18', '21', '26'], '21＝8＋13。どの数も、前の2つの和。'],
+      pre: ['What comes next: 1, 1, 2, 3, 5, 8, 13, …?', ['18', '21', '26'], '21 = 8 + 13. Each number is the sum of the two before it.', 1],
+      prej: ['次は何：1、1、2、3、5、8、13、…？', ['18', '21', '26'], '21＝8＋13。どの数も、前の2つの和。', 1],
       tr: 'Find a pine cone, pineapple or flower head and count the spirals in each direction. Are they neighboring Fibonacci numbers? Report honestly either way.', trj: '松ぼっくり・パイナップル・花の頭を見つけ、それぞれの向きのらせんを数える。となり合うフィボナッチ数か？ どちらでも正直に記録する。' });
 
   // ---- 12. フェルマー ----
@@ -227,8 +227,8 @@
     { b: 'Fermat\'s 1637 margin claim stayed a conjecture for 358 years until Wiles, building on the Taniyama–Shimura conjecture from Japan, proved it in 1994–95; checking cases is never a proof.', bj: '1637年のフェルマーの余白の主張は358年間予想のままだったが、日本の谷山・志村予想の上にワイルズが1994〜95年に証明した。場合を確かめることは、決して証明ではない。',
       s: ['xⁿ + yⁿ = zⁿ, n > 2: no solutions.', 'Taniyama (1955) & Shimura → Ribet 1986 → Wiles 1994, with Taylor.', 'Conjecture ≠ theorem; evidence ≠ proof.'], sj: ['xⁿ＋yⁿ＝zⁿ、n＞2：解はない。', '谷山（1955年）と志村→リベット1986年→ワイルズ1994年、テイラーと。', '予想≠定理、証拠≠証明。'],
       k: ['Fermat\'s Last Theorem', 'conjecture'], kj: ['フェルマーの最終定理', '予想'],
-      pre: ['3² + 4² = 5² works. Can you find whole numbers with x³ + y³ = z³?', ['Yes, easily', 'Yes, but they are huge', 'No, there are none'], 'There are none. That is the n = 3 case, proved by Euler; the general case took until 1994.'],
-      prej: ['3²＋4²＝5² は成り立つ。x³＋y³＝z³ になる整数は見つかる？', ['かんたんに見つかる', '見つかるが巨大', 'ない'], 'ない。これはn＝3の場合で、オイラーが証明した。すべてのnは1994年までかかった。'],
+      pre: ['3² + 4² = 5² works. Can you find whole numbers with x³ + y³ = z³?', ['Yes, easily', 'Yes, but they are huge', 'No, there are none'], 'There are none. That is the n = 3 case, proved by Euler; the general case took until 1994.', 2],
+      prej: ['3²＋4²＝5² は成り立つ。x³＋y³＝z³ になる整数は見つかる？', ['かんたんに見つかる', '見つかるが巨大', 'ない'], 'ない。これはn＝3の場合で、オイラーが証明した。すべてのnは1994年までかかった。', 2],
       tr: 'Try to find x³ + y³ = z³ with numbers up to 10 using a calculator. Notice how close some get (9³ + 10³ = 1,729 = 12³ + 1) and still miss.', trj: '電卓で、10までの数で x³＋y³＝z³ をさがしてみる。9³＋10³＝1729＝12³＋1 のように、近づいても外れるのを見る。' });
 
   // ---- 13. 循環小数 ----
@@ -245,8 +245,8 @@
     { b: 'Every fraction gives a stopping or repeating decimal because division has finitely many remainders (the pigeonhole principle); irrational numbers like √2 never repeat.', bj: '分数はすべて終わるかくり返す小数になる。割り算の余りの種類は有限だから（鳩の巣原理）。√2 のような無理数は決してくり返さない。',
       s: ['1/7 = 0.142857…; 142857 × 7 = 999999.', 'Six remainders → repeat within six steps (pigeonhole).', 'Stops only with factors 2 and 5; √2 irrational.'], sj: ['1/7＝0.142857…、142857×7＝999999。', '余りは6通り→6段階以内にくり返す（鳩の巣）。', '終わるのは2と5の因数だけのとき、√2 は無理数。'],
       k: ['repeating', 'irrational'], kj: ['循環小数', '無理数'],
-      pre: ['Which fraction gives a decimal that stops?', ['1/3', '1/6', '1/8'], '1/8 = 0.125. 8 = 2 × 2 × 2 has only the factor 2; 3 and 6 contain the factor 3, so they repeat.'],
-      prej: ['小数が終わる分数はどれ？', ['1/3', '1/6', '1/8'], '1/8＝0.125。8＝2×2×2 は因数2だけ。3と6は因数3をふくむのでくり返す。'],
+      pre: ['Which fraction gives a decimal that stops?', ['1/3', '1/6', '1/8'], '1/8 = 0.125. 8 = 2 × 2 × 2 has only the factor 2; 3 and 6 contain the factor 3, so they repeat.', 2],
+      prej: ['小数が終わる分数はどれ？', ['1/3', '1/6', '1/8'], '1/8＝0.125。8＝2×2×2 は因数2だけ。3と6は因数3をふくむのでくり返す。', 2],
       tr: 'Do the long division for 1/13 by hand. How many digits repeat? Write down the remainders and watch for the first one that returns.', trj: '1/13 の筆算を手でする。何けたがくり返す？ 余りを書きとめ、最初にもどってくる余りを見つける。' });
 
   // ---- 14. 未解決問題 ----
@@ -263,8 +263,8 @@
     { b: 'The Collatz and Goldbach conjectures are easy to state and checked for trillions of numbers, yet unproved: in number theory, examples are evidence and only proof is knowledge.', bj: 'コラッツ予想とゴールドバッハ予想は言うのはかんたんで、何兆もの数で確かめられたが、まだ証明されていない。数論では、例は証拠で、証明だけが知識になる。',
       s: ['Collatz (1937): checked to ~3 × 10²⁰; Tao 2019 "almost all".', 'Goldbach (1742): checked to 4 × 10¹⁸; Chen Jingrun 1966.', 'One counterexample ends it; only proof confirms it.'], sj: ['コラッツ（1937年）：約3×10²⁰まで確認、タオ2019年「ほとんどすべて」。', 'ゴールドバッハ（1742年）：4×10¹⁸まで確認、陳景潤1966年。', '反例1つで終わり、証明だけが確かにする。'],
       k: ['Collatz conjecture', 'Goldbach conjecture'], kj: ['コラッツ予想', 'ゴールドバッハ予想'],
-      pre: ['Starting from 7 with the Collatz rule (even → half, odd → × 3 + 1), do you reach 1?', ['Yes', 'No, it grows forever', 'It loops without reaching 1'], 'Yes: 7, 22, 11, 34, 17, 52, 26, 13, 40, 20, 10, 5, 16, 8, 4, 2, 1. Seventeen numbers, up to 52.'],
-      prej: ['コラッツの決まり（偶数→半分、奇数→×3＋1）で7から始めると、1にたどりつく？', ['たどりつく', 'いいえ、永遠に大きくなる', '1に届かずにぐるぐる回る'], 'たどりつく：7、22、11、34、17、52、26、13、40、20、10、5、16、8、4、2、1。17個、最大52。'],
+      pre: ['Starting from 7 with the Collatz rule (even → half, odd → × 3 + 1), do you reach 1?', ['Yes', 'No, it grows forever', 'It loops without reaching 1'], 'Yes: 7, 22, 11, 34, 17, 52, 26, 13, 40, 20, 10, 5, 16, 8, 4, 2, 1. Seventeen numbers, up to 52.', 0],
+      prej: ['コラッツの決まり（偶数→半分、奇数→×3＋1）で7から始めると、1にたどりつく？', ['たどりつく', 'いいえ、永遠に大きくなる', '1に届かずにぐるぐる回る'], 'たどりつく：7、22、11、34、17、52、26、13、40、20、10、5、16、8、4、2、1。17個、最大52。', 0],
       tr: 'Write every even number from 4 to 30 as a sum of two primes. Which numbers have the most ways? Notice how a pattern you believe is still not a proof.', trj: '4から30までの偶数をすべて、2つの素数の和で書く。書き方がいちばん多い数は？ 信じられるパターンでも、まだ証明ではないことに気づく。' });
 
   const goals = [
