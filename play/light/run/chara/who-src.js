@@ -22,9 +22,9 @@ export const WHO = {
     look: { aL: [0.1, -0.72, 0.6], fL: [-0.42, 0.86, 0.3], aR: [-0.16, -1, 0.05], fR: [0, -0.95, 0.3] },
     name: 'リナ', h: 0.985, head: 0.925, bib: '3',
     lux: { rim: '#8f96ff', rimK: 0.42, wisps: 2, acK: 0.3 },
-    hair: { lux: 1, a: '#33263e', b: '#170d22', tip: '#ff3f3a', tip2: '#ff9a4a', dip: [0.24, 0.4], in: '#ff5a38', in2: '#e02a4a', ac: '#ff4338', acTip: '#ffb04a', hi: '#c9a6cc', hi2: '#ff6a5a', shade: '#7a5a9e', rim: '#4c4a9a' }, eye: { d: '#4a0c1c', m: '#e0281f', l: '#ff8a34', g: '#ffe27a', lux: '#ff5a9a', star: '#ffd25a' },
+    hair: { lux: 1, a: '#33263e', b: '#170d22', tip: '#ff3f3a', tip2: '#ff9a4a', dip: [0.24, 0.4], in: '#ff5a38', in2: '#e02a4a', ac: '#ff4338', acTip: '#ffb04a', hi: '#e6b4c4', hi2: '#ff5a4e', shade: '#7a5a9e', rim: '#4c4a9a' }, eye: { d: '#4a0c1c', m: '#e0281f', l: '#ff8a34', g: '#ffe27a', lux: '#ff5a9a', star: '#ffd25a' },
     face: { ex: 1.04, ey: 1.06, tilt: 0.05, jaw: 0.02, iris: 1.04, brow: -0.07, browT: 1.7 }, skin: { tone: '#fff1e6', blush: 0.4, eyeC: 'rgba(255,70,60,A)' }, mood: { BRW_Angry: 0.18, MTH_Fun: 0.25 },
-    wear: { top: '#f4452c', trim: '#ffd27a', side: '#231c48', zip: 0, pants: '#1f1a3c', pantsTrim: '#ffb648', hem: 0.62, loose: 0.02, tights: '#241f46', sleeves: '#2a2250', cuff: '#ffb648', sleeve: 0.02, endL: 0.46, shoe: ['#ff4a2e', '#fff8f0'], noNeck: 1,
+    wear: { top: '#f4452c', trim: '#ffd27a', side: '#231c48', zip: 0, pants: '#1f1a3c', pantsTrim: '#ffb648', hem: 0.62, loose: 0.02, tights: '#241f46', sleeves: '#2a2250', cuff: '#ffb648', sleeve: 0.02, endL: 0.46, shoe: ['#ff4a2e', '#fff8f0'], noNeck: 1, folds: 1,
       armBands: [[0.33, 0.345, '#ff4a2e'], [0.36, 0.368, '#ffd27a']], bands: [[0.13, 0.4, 0.007, '#fff4e8', 0.008], [0.385, 0.41, 0.012, '#ff4a2e'], [0.41, 0.42, 0.012, '#ffd27a'], [0.12, 0.14, 0.012, '#ff4a2e'], [0.335, 0.35, 0.0165, '#ff4a2e'], [0.32, 0.326, 0.0165, '#231c48']],
       art: (c, front) => { // ほうき星のユニフォーム：えりから すそへ、明るくなる朱と、ななめに走る星の尾
         const g = c.createLinearGradient(0, 80, 0, 430); g.addColorStop(0, '#d8203e'); g.addColorStop(0.55, '#ff4038'); g.addColorStop(1, '#ff6a4a'); c.fillStyle = g; c.beginPath(); c.moveTo(134, 60); c.lineTo(378, 60); c.quadraticCurveTo(366, 300, 382, 440); c.lineTo(130, 440); c.quadraticCurveTo(146, 300, 134, 60); c.fill();
@@ -41,10 +41,10 @@ export const WHO = {
       return [{ bone: 'hips', tex: pleat, cols: 2, list: sk, wind: 0.55 }, { bone: 'upperChest', tex: tail, cols: 1, glow: 0.12, list: [1, -1].map((s) => ({ g: guide({ from: [s * 0.082, 1.262, -0.098], dir: [s * 0.35, -0.7, -0.6], keep: 0.5, len: 0.56 + (s > 0 ? 0.06 : 0), n: 16 }), w: 0.055, t: 0.003, prof: 'ribbon', flat: 1, flex: 1, free: 1 })) }];
     },
     locks: ({ guide }) => [].concat(
-      ring(guide, 15, 52, 308, 74, (k, i) => 0.232 + zig(i, 0.012, -0.012), 0.062, 0.013, (k, i) => ({ tuck: 0.35, sweep: (k - 0.5) * 0.12, off: 0.1, flare: i % 4 === 1 ? 0.55 : 0 })),
+      ring(guide, 13, 56, 304, 74, (k, i) => 0.245 + zig(i, 0.022, -0.02), (k, i) => 0, 0.015, (k, i) => ({ w: i % 2 ? 0.082 : 0.064, prof: 'leaf', tuck: 0.12, sweep: (k - 0.5) * 0.2, off: i % 2 ? 0.17 : 0.12, flare: i % 3 === 1 ? 0.5 : 0.16 })),
       ring(guide, 13, 72, 288, 34, (k, i) => 0.168 + zig(i, 0.014, 0), 0.05, 0.01, { col: 1, off: 0.055, tuck: 0.15 }),
       [[50, 0.235, 0.05], [66, 0.24, 0.05], [84, 0.235, 0.05]].flatMap(([a, l, w], i) => [1, -1].map((s) => L(guide, s * a, 66, l + (s < 0 ? 0.008 : 0), w, 0.013, { off: 0.12, tuck: 0.55 - i * 0.1 }))),
-      [[-46, 0.15, 0.036, -0.1], [-31, 0.132, 0.04, 0.1], [-16, 0.122, 0.042, 0.22], [-1, 0.128, 0.04, 0.2], [14, 0.116, 0.038, 0.3], [30, 0.138, 0.042, 0.12], [46, 0.152, 0.038, 0.1]].map(([a, l, w, s]) => L(guide, a, 66, l + 0.05, w * 1.12, 0.012, { sweep: s, off: 0.13 })),
+      [[-46, 0.15, 0.036, -0.1], [-31, 0.132, 0.04, 0.1], [-16, 0.122, 0.042, 0.22], [-1, 0.128, 0.04, 0.2], [14, 0.116, 0.038, 0.3], [30, 0.138, 0.042, 0.12], [46, 0.152, 0.038, 0.1]].map(([a, l, w, s]) => L(guide, a, 66, l + 0.05, w * 1.3, 0.013, { sweep: s, off: 0.15, prof: 'leaf' })),
       [[70, 0.30, 0.028], [80, 0.27, 0.022]].map(([a, l, w]) => L(guide, a, 58, l, w, 0.011, { off: 0.15, tuck: 0.2 })), [[-72, 0.275, 0.026]].map(([a, l, w]) => L(guide, a, 58, l, w, 0.011, { off: 0.15, tuck: 0.2 })),
       [[120, 0.25], [150, 0.26], [180, 0.265], [210, 0.26], [240, 0.25]].map(([a, l]) => L(guide, a, 50, l, 0.046, 0.011, { off: 0.12, flare: 0.42 })),
       [L(guide, 5, 70, 0.108, 0.02, 0.01, { sweep: -0.3, off: 0.17 }), L(guide, 172, 82, 0.12, 0.016, 0.006, { lift: 0.42, off: 0.14, sweep: 0.5 }), L(guide, 150, 82, 0.085, 0.011, 0.005, { lift: 0.3, off: 0.15, sweep: -0.5 })]),

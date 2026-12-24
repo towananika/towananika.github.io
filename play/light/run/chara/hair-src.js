@@ -19,7 +19,7 @@ export function guide(o) {
   return { P, free: o.from ? 1 : free < 0 ? n - 1 : Math.max(1, free) };
 }
 
-const PROF = { lock: (k) => (0.62 + 0.38 * Math.min(1, k * 3)) * Math.pow(Math.max(0, 1 - Math.pow(k, 2.6)), 0.8), blunt: (k) => (0.62 + 0.38 * Math.min(1, k * 3)) * (k > 0.93 ? Math.max(0, 1 - (k - 0.93) / 0.07 * 0.75) : 1), tail: (k) => (0.45 + 0.55 * Math.min(1, k * 4)) * Math.pow(Math.max(0, 1 - Math.pow(k, 4)), 0.8), tube: () => 1, panel: (k) => 0.78 + 0.5 * k, ribbon: (k) => (0.55 + 0.45 * Math.min(1, k * 2.5)) * (k > 0.97 ? 0.35 : 1) };
+const PROF = { leaf: (k) => (0.5 + 0.5 * Math.min(1, k * 2.4)) * Math.pow(Math.max(0, 1 - Math.pow(k, 1.9)), 0.72), lock: (k) => (0.62 + 0.38 * Math.min(1, k * 3)) * Math.pow(Math.max(0, 1 - Math.pow(k, 2.6)), 0.8), blunt: (k) => (0.62 + 0.38 * Math.min(1, k * 3)) * (k > 0.93 ? Math.max(0, 1 - (k - 0.93) / 0.07 * 0.75) : 1), tail: (k) => (0.45 + 0.55 * Math.min(1, k * 4)) * Math.pow(Math.max(0, 1 - Math.pow(k, 4)), 0.8), tube: () => 1, panel: (k) => 0.78 + 0.5 * k, ribbon: (k) => (0.55 + 0.45 * Math.min(1, k * 2.5)) * (k > 0.97 ? 0.35 : 1) };
 
 // list ＝ [{ g:道すじ, w:はば, t:厚み, prof, col:0か1, off:(i,k)=>[横,外], stiff }]
 // opt.cols＝絵の列の数、opt.cloth＝リボンや すその布（絵は、根もとから先まで1枚ぶん）
@@ -53,14 +53,19 @@ const THREEclamp = (x) => Math.max(0.002, Math.min(0.998, x));
 
 // 髪の絵：上から下へ、根もと→つや→毛先。4列＝外の髪・内がわの色・差し色・少し明るい毛。c.dip＝[はじまり,おわり]（高さ0〜1）で毛先の色に変わる
 export function hairTex(c) {
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 512; const x = cv.getContext('2d'), M = (a, b, k) => '#' + new T.Color(a).lerp(new T.Color(b), k).getHexString(), dip = c.dip, ac = c.ac || c.in || c.hi;
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 1024; const x = cv.getContext('2d'); x.scale(2, 2); const M = (a, b, k) => '#' + new T.Color(a).lerp(new T.Color(b), k).getHexString(), dip = c.dip, ac = c.ac || c.in || c.hi;
   [[c.a, c.b, c.tip || c.a], [c.in || c.a, c.in2 || c.in || c.b, c.in || c.tip || c.a], [ac, M(ac, c.b, 0.45), c.acTip || ac], [M(c.a, c.hi, 0.16), M(c.b, c.hi, 0.08), c.tip || c.a]].forEach(([a, b, t], q) => {
     const X = q * 128, g = x.createLinearGradient(0, 0, 0, 512); g.addColorStop(0, b); g.addColorStop(0.07, a); if (dip && q !== 1) { g.addColorStop(dip[0], a); g.addColorStop((dip[0] + dip[1]) / 2, M(a, t, 0.62)); g.addColorStop(dip[1], t); g.addColorStop(1, c.tip2 || t); } else { g.addColorStop(0.3, a); g.addColorStop(0.62, t); g.addColorStop(1, t); }
     x.save(); x.beginPath(); x.rect(X, 0, 128, 512); x.clip(); x.fillStyle = g; x.fillRect(X, 0, 128, 512);
     if (c.lux) { const e = x.createLinearGradient(X, 0, X + 128, 0); e.addColorStop(0, 'rgba(12,4,30,.5)'); e.addColorStop(0.3, 'rgba(12,4,30,0)'); e.addColorStop(0.62, 'rgba(255,235,230,.10)'); e.addColorStop(1, 'rgba(12,4,30,.42)'); x.fillStyle = e; x.fillRect(X, 0, 128, 512); }
-    for (let i = 0; i < 9; i++) { const u = X + 8 + i * 14 + Math.sin(i * 7.3) * 4; x.globalAlpha = 0.28; x.strokeStyle = b; x.lineWidth = i % 3 ? 1.6 : 3; x.beginPath(); x.moveTo(u, 0); x.lineTo(u, 512); x.stroke(); }
+    for (let i = 0; i < (c.lux ? 5 : 9); i++) { const u = X + 8 + i * (c.lux ? 26 : 14) + Math.sin(i * 7.3) * 4; x.globalAlpha = c.lux ? 0.2 : 0.28; x.strokeStyle = b; x.lineWidth = i % 3 ? 1.6 : 3; x.beginPath(); x.moveTo(u, 0); x.lineTo(u, 512); x.stroke(); }
+    if (c.lux) { // つや：ふさ1つに1つ、上はなめらかで下がぎざぎざの、はっきりした形。頭の上で輪にならぶ
+      const ring = (y0, h, col, al, seed) => { x.globalAlpha = al; x.fillStyle = col; const u = (i) => X + 12 + i * 104 / 8; x.beginPath(); x.moveTo(u(0), y0 + 5); x.quadraticCurveTo(X + 64, y0 - 5, u(8), y0 + 5); for (let i = 8; i >= 0; i--) { const r = Math.sin(i * 5.3 + q * 2.1 + seed) * 0.5 + 0.5; x.lineTo(u(i), y0 + (i % 2 ? h * (0.55 + r * 0.6) : h * 0.22)); } x.fill(); };
+      ring(46, 30, c.hi2 || ac, 0.6, 1); ring(44, 15, c.hi, 0.9, 0); ring(45, 5, '#fff6f4', 0.7, 2);
+    } else {
     // つや：細いすじを、束ごとに長さを変えて。lux は、下に色のついた2本目
-    const shine = (y0, col, k, al) => { x.fillStyle = col; for (let i = 0; i < 26; i++) { const r = Math.sin(i * 12.9 + q) * 0.5 + 0.5, u = X + i * 5 + 1, y = 512 * (y0 + 0.006 * Math.sin(i * 0.9)) + r * 5, h = (5 + r * 13) * k; x.globalAlpha = (0.34 + 0.4 * r) * al; x.beginPath(); x.ellipse(u, y, 1.6 + r * 1.5, h, 0, 0, 7); x.fill(); } }; shine(0.082, c.hi, 1, 1); if (c.lux) { shine(0.112, c.hi2 || ac, 0.9, 0.75); shine(0.086, '#ffffff', 0.45, 0.55); shine(0.215, c.hi2 || ac, 0.8, 0.3); }
+    const shine = (y0, col, k, al) => { x.fillStyle = col; for (let i = 0; i < 26; i++) { const r = Math.sin(i * 12.9 + q) * 0.5 + 0.5, u = X + i * 5 + 1, y = 512 * (y0 + 0.006 * Math.sin(i * 0.9)) + r * 5, h = (5 + r * 13) * k; x.globalAlpha = (0.34 + 0.4 * r) * al; x.beginPath(); x.ellipse(u, y, 1.6 + r * 1.5, h, 0, 0, 7); x.fill(); } }; shine(0.082, c.hi, 1, 1); 
+    }
     x.restore(); });
   const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; return t;
 }

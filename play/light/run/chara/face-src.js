@@ -1,7 +1,7 @@
 // 顔の画風。2026-12-24 ひびき「３Dモデルだと１３かな」＝9つの見本の1（線がはっきりしたポップ）と3（やわらかいウェブ漫画）。
 // 同じ日に、3つの案から「切れ長の目・細いあご」に決まった。
 // 色と形のちがい（1人ずつ）は who-src.js、ここは全員に共通の描き方。体型は変えない。
-export const STYLE = { line: 1.35, ex: 1.18, ey: 1.12, eyMax: 1.34, tilt: 0.09, eyeY: -0.002, iris: 1.04, jaw: 0.06, chin: 0, short: 0, round: 0, browT: 1.1, lash: 1.2, wing: 1.35, warm: 0.35, crisp: 0.5, blush: 0.45, bang: 0.8, lip: 0.8, faceLit: 0.25, toony: 0.85, skinShade: '#f0b0a4', skinLine: '#6e3136', glow: 1 };
+export const STYLE = { smooth: 0.75, hairShade: '#ecaaae', hairDrop: [0.004, -0.011], through: 0.42, line: 1.35, ex: 1.18, ey: 1.12, eyMax: 1.34, tilt: 0.09, eyeY: -0.002, iris: 1.04, jaw: 0.06, chin: 0, short: 0, round: 0, browT: 1.1, lash: 1.2, wing: 1.35, warm: 0.35, crisp: 0.5, blush: 0.45, bang: 0.8, lip: 0.8, faceLit: 0.25, toony: 0.85, skinShade: '#f0b0a4', skinLine: '#6e3136', glow: 1 };
 
 export function irisArt(c, E, S) {
   c.fillStyle = E.d; c.fillRect(0, 0, 1024, 512);
