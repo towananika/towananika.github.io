@@ -30,8 +30,8 @@
     { b: 'A complex system is many parts with simple local rules and no leader; starling flocks (boids 1986, Rome study 2008: about 7 neighbors) show that the pattern lives in the interactions.', bj: '複雑系は、単純な近くのルールに従うリーダーのいない多くの部分。ムクドリの群れ（ボイド1986年、ローマの研究2008年：となり約7羽）は、パターンがやりとりの中にあることを示す。',
       s: ['Boids: separation, alignment, cohesion.', 'Real starlings: ~6–7 nearest neighbors.', 'Local rules, no boss, pattern in interactions.'], sj: ['ボイド：分離・整列・結合。', '本物のムクドリ：近くの約6〜7羽。', '近くのルール、ボスなし、パターンはやりとりに。'],
       k: ['complex system', 'boids'], kj: ['複雑系', 'ボイド'],
-      pre: ['A flock of 5,000 starlings turns at once. How many birds does each bird watch?', ['About 7 nearby birds', 'All 5,000', 'One leader bird'], 'About 7 nearby birds. A turn passes from neighbor to neighbor like a wave.'],
-      prej: ['5,000羽のムクドリの群れが一斉に向きを変える。1羽は何羽を見ている？', ['近くの約7羽', '5,000羽全部', 'リーダー1羽'], '近くの約7羽。向きの変化がとなりからとなりへ波のように伝わる。'],
+      pre: ['A flock of 5,000 starlings turns at once. How many birds does each bird watch?', ['About 7 nearby birds', 'All 5,000', 'One leader bird'], 'About 7 nearby birds. A turn passes from neighbor to neighbor like a wave.', 0],
+      prej: ['5,000羽のムクドリの群れが一斉に向きを変える。1羽は何羽を見ている？', ['近くの約7羽', '5,000羽全部', 'リーダー1羽'], '近くの約7羽。向きの変化がとなりからとなりへ波のように伝わる。', 0],
       tr: 'Next time you are in a crowd (a station, a street), watch for 1 minute. Does anyone lead? Write which simple rules people seem to follow (keep distance, follow the person ahead...).', trj: '次に人混み（駅や通り）にいたら1分見る。だれかが率いている？ 人がしたがっていそうな単純なルール（間をあける、前の人について行く…）を書く。' });
 
   // ---- 2. ライフゲーム ----
@@ -48,8 +48,8 @@
     { b: 'Conway\'s Game of Life (1970) uses three rules on a grid, yet produces gliders, glider guns and even full computation: simple rules can make behavior you can only discover by running it.', bj: 'コンウェイのライフゲーム（1970年）はマス目に3つのルールだけ。なのにグライダー、グライダー銃、どんな計算までも生まれる。単純なルールが、動かさないとわからないふるまいを生む。',
       s: ['Survive with 2–3 neighbors; birth with exactly 3.', 'Glider moves; Gosper\'s gun makes gliders.', 'Cellular automaton: no shortcut, run it.'], sj: ['となり2〜3で生きのこる、ちょうど3で生まれる。', 'グライダーが進み、ゴスパーの銃が撃ち出す。', 'セル・オートマトン：近道なし、動かしてみる。'],
       k: ['Game of Life', 'cellular automaton'], kj: ['ライフゲーム', 'セル・オートマトン'],
-      pre: ['Three live cells in a straight row, alone on the grid. What happens after one step?', ['They become a vertical row of three', 'They all die', 'They spread over the whole grid'], 'They become a vertical row, then horizontal again: a blinker that flips forever.'],
-      prej: ['生きたマス3つが横一列。ほかには何もない。1ステップ後は？', ['たて一列の3つになる', '全部死ぬ', 'マス目全体に広がる'], 'たて一列になり、また横にもどる。ずっとひっくり返る「点滅」。'],
+      pre: ['Three live cells in a straight row, alone on the grid. What happens after one step?', ['They become a vertical row of three', 'They all die', 'They spread over the whole grid'], 'They become a vertical row, then horizontal again: a blinker that flips forever.', 0],
+      prej: ['生きたマス3つが横一列。ほかには何もない。1ステップ後は？', ['たて一列の3つになる', '全部死ぬ', 'マス目全体に広がる'], 'たて一列になり、また横にもどる。ずっとひっくり返る「点滅」。', 0],
       tr: 'On squared paper, draw the glider (the cells at top-middle, middle-right and the whole bottom row of a 3×3 box). Apply the rules by hand for 4 steps. Did it move one cell diagonally?', trj: '方眼紙に3×3の枠を描き、グライダーを置く（上の真ん中・真ん中の右・下の3つ）。手でルールを4ステップ当てはめる。ななめに1マス進んだ？' });
 
   // ---- 3. アリの近道 ----
@@ -66,8 +66,8 @@
     { b: 'Ants find short paths with pheromone: positive feedback amplifies the faster route and evaporation (negative feedback) erases old ones; with equal paths the colony still picks one by chance.', bj: 'アリはフェロモンで近道を見つける。正のフィードバックが速い道を大きくし、蒸発（負のフィードバック）が古い道を消す。同じ長さなら、偶然に1本をえらぶ。',
       s: ['Goss 1989: double bridge, short branch wins.', 'Positive feedback amplifies; evaporation forgets.', 'Equal branches: chance picks one. Dorigo 1992: ant algorithms.'], sj: ['ゴス1989年：2本の橋、短い道が勝つ。', '正のフィードバックが強め、蒸発が忘れさせる。', '同じ長さ：偶然が1本をえらぶ。ドリゴ1992年：アリの計算法。'],
       k: ['pheromone', 'positive feedback'], kj: ['フェロモン', '正のフィードバック'],
-      pre: ['Two equally long bridges lead to the same food. After an hour, how do the ants use them?', ['Almost all use one bridge', 'Exactly half on each', 'They give up'], 'Almost all use one bridge. A small early difference was amplified by feedback.'],
-      prej: ['同じ長さの2本の橋が同じえさへ続く。1時間後、アリの使い方は？', ['ほとんど全員が1本を使う', 'ちょうど半分ずつ', 'あきらめる'], 'ほとんど全員が1本。はじめの小さな差がフィードバックで大きくなった。'],
+      pre: ['Two equally long bridges lead to the same food. After an hour, how do the ants use them?', ['Almost all use one bridge', 'Exactly half on each', 'They give up'], 'Almost all use one bridge. A small early difference was amplified by feedback.', 0],
+      prej: ['同じ長さの2本の橋が同じえさへ続く。1時間後、アリの使い方は？', ['ほとんど全員が1本を使う', 'ちょうど半分ずつ', 'あきらめる'], 'ほとんど全員が1本。はじめの小さな差がフィードバックで大きくなった。', 0],
       tr: 'Find one positive feedback loop in your life (a habit, a skill, a rumor) and one negative feedback loop that limits something. Draw each as a small circle of arrows.', trj: '自分の生活の正のフィードバック（習慣・技能・うわさ）を1つ、何かを抑える負のフィードバックを1つ見つける。それぞれを矢印の小さな輪で描く。' });
 
   // ---- 4. 粘菌と東京の鉄道 ----
@@ -84,8 +84,8 @@
     { b: 'A brainless slime mold solved a maze (2000) and grew a network like the Tokyo-area railways (2010) with one local rule: tubes with more flow thicken, others vanish.', bj: '脳のない粘菌は迷路を解き（2000年）、東京圏の鉄道のようなネットワークを育てた（2010年）。ルールは1つ：流れの多い管が太り、ほかは消える。',
       s: ['Physarum: one cell, no brain.', 'Maze 2000; 36 Kanto cities 2010 ≈ rail network.', 'Flow thickens tubes: feedback shapes networks.'], sj: ['モジホコリ：1つの細胞、脳なし。', '迷路2000年、関東36都市2010年≒鉄道網。', '流れが管を太らせる：フィードバックが網をつくる。'],
       k: ['slime mold', 'network'], kj: ['粘菌', 'ネットワーク'],
-      pre: ['A slime mold grows between oat flakes placed like 36 cities around Tokyo. Compared with the real railways, its network is…', ['Remarkably similar', 'Completely random', 'One straight line'], 'Remarkably similar in length, efficiency and robustness, from one local rule.'],
-      prej: ['東京のまわりの36都市のように置いたオートミールのあいだで粘菌が育つ。実際の鉄道とくらべると、そのネットワークは…', ['驚くほど似ている', 'まったくでたらめ', 'まっすぐ1本'], '長さ・効率・強さで驚くほど似ていた。近くのルール1つから。'],
+      pre: ['A slime mold grows between oat flakes placed like 36 cities around Tokyo. Compared with the real railways, its network is…', ['Remarkably similar', 'Completely random', 'One straight line'], 'Remarkably similar in length, efficiency and robustness, from one local rule.', 0],
+      prej: ['東京のまわりの36都市のように置いたオートミールのあいだで粘菌が育つ。実際の鉄道とくらべると、そのネットワークは…', ['驚くほど似ている', 'まったくでたらめ', 'まっすぐ1本'], '長さ・効率・強さで驚くほど似ていた。近くのルール1つから。', 0],
       tr: 'Look at a footpath worn across a lawn or park (a "desire path"). Who designed it? Explain it with the slime mold rule: which routes got more use, and what happened to them?', trj: '芝生や公園を横切ってできた踏み分け道を見る。だれが設計した？ 粘菌のルールで説明する：どの道がよく使われ、その道はどうなった？' });
 
   // ---- 5. 同期 ----
@@ -102,8 +102,8 @@
     { b: 'Synchronization pulls separate rhythms into step through weak coupling: Huygens\'s clocks (1665), fireflies, clapping audiences, and the swaying Millennium Bridge (2000); Kuramoto (1975) showed a sharp threshold.', bj: '同期は、弱い結びつきを通じてばらばらのリズムをそろえる。ホイヘンスの時計（1665年）、ホタル、拍手、ゆれたミレニアム橋（2000年）。蔵本（1975年）ははっきりした境目を示した。',
       s: ['Huygens 1665: odd sympathy of clocks.', 'Fireflies, pacemaker cells, applause.', 'Millennium Bridge 2000; Kuramoto threshold 1975.'], sj: ['ホイヘンス1665年：時計の奇妙な共感。', 'ホタル・ペースメーカー細胞・拍手。', 'ミレニアム橋2000年、蔵本の境目1975年。'],
       k: ['synchronization', 'coupling'], kj: ['同期', '結びつき'],
-      pre: ['Five metronomes tick out of step on a board resting on two soda cans. A few minutes later…', ['They tick together', 'They stop', 'They stay out of step forever'], 'They tick together. The rolling board couples them, like Huygens\'s beam.'],
-      prej: ['2本の空き缶にのせた板の上で、5つのメトロノームがばらばらに鳴る。数分後…', ['そろって鳴る', '止まる', 'ずっとばらばら'], 'そろって鳴る。ころがる板が結びつけている。ホイヘンスのはりと同じ。'],
+      pre: ['Five metronomes tick out of step on a board resting on two soda cans. A few minutes later…', ['They tick together', 'They stop', 'They stay out of step forever'], 'They tick together. The rolling board couples them, like Huygens\'s beam.', 0],
+      prej: ['2本の空き缶にのせた板の上で、5つのメトロノームがばらばらに鳴る。数分後…', ['そろって鳴る', '止まる', 'ずっとばらばら'], 'そろって鳴る。ころがる板が結びつけている。ホイヘンスのはりと同じ。', 0],
       tr: 'Walk next to a friend for 2 minutes without trying to match. Did your steps fall into step? Count how many steps it took. Then try walking deliberately out of step: how hard is it?', trj: '友だちと、合わせようとせずに2分並んで歩く。歩調はそろった？ 何歩でそろったか数える。次にわざとずらして歩く。どれくらいむずかしい？' });
 
   // ---- 6. バタフライ効果 ----
@@ -120,8 +120,8 @@
     { b: 'Lorenz (1961–63) found chaos: exact rules, yet tiny differences in the start grow until long-range forecasts fail (the butterfly effect); patterns like attractors and climate stay predictable, and ensembles show the limit.', bj: 'ローレンツ（1961〜63年）はカオスを見つけた。正確なルールなのに出発点の小さな差が大きくなり、長い予報ができなくなる（バタフライ効果）。アトラクターや気候のようなパターンは予測でき、アンサンブルが限界を示す。',
       s: ['0.506 vs 0.506127 → different weather.', 'Chaos: deterministic, sensitive to initial conditions.', 'Attractor; ensembles since 1992; ~2 weeks limit.'], sj: ['0.506と0.506127→ちがう天気。', 'カオス：決まったルール、初期値に鋭敏。', 'アトラクター、1992年からアンサンブル、約2週間が限界。'],
       k: ['butterfly effect', 'chaos'], kj: ['バタフライ効果', 'カオス'],
-      pre: ['A weather model follows exact equations with no randomness. Can it, in principle, predict the weather 2 months ahead?', ['No, tiny errors grow too fast', 'Yes, with exact equations', 'Only in summer'], 'No. In a chaotic system even a 0.01% error in today\'s data grows until the forecast is useless.'],
-      prej: ['天気のモデルは、でたらめさのない正確な式に従う。原理的に2か月先の天気を予測できる？', ['できない。小さな誤差が速く大きくなる', 'できる。式が正確なら', '夏だけできる'], 'できない。カオスの系では、今日のデータの0.01％の誤差でも、予報が役に立たなくなるまで大きくなる。'],
+      pre: ['A weather model follows exact equations with no randomness. Can it, in principle, predict the weather 2 months ahead?', ['No, tiny errors grow too fast', 'Yes, with exact equations', 'Only in summer'], 'No. In a chaotic system even a 0.01% error in today\'s data grows until the forecast is useless.', 0],
+      prej: ['天気のモデルは、でたらめさのない正確な式に従う。原理的に2か月先の天気を予測できる？', ['できない。小さな誤差が速く大きくなる', 'できる。式が正確なら', '夏だけできる'], 'できない。カオスの系では、今日のデータの0.01％の誤差でも、予報が役に立たなくなるまで大きくなる。', 0],
       tr: 'Check a weather app\'s forecast for 10 days ahead, then write down what actually happens each day. On which day did the forecast stop being useful?', trj: '天気アプリの10日先までの予報を記録し、毎日実際にどうだったか書く。何日目から予報が役に立たなくなった？' });
 
   // ---- 7. ロジスティック写像 ----
@@ -138,8 +138,8 @@
     { b: 'May\'s logistic map (1976), x → r·x·(1−x), goes from one value to 2-, 4-, 8-cycles to chaos as r rises; Feigenbaum found the doublings shrink by the same ratio, about 4.669, in many systems.', bj: 'メイのロジスティック写像（1976年）x→r·x·(1−x)は、rを上げると1つの値から周期2・4・8を経てカオスになる。ファイゲンバウムは、倍になる間かくが多くの系で同じ比、約4.669で縮むことを見つけた。',
       s: ['r < 3: steady; > 3: 2-cycle; ≈3.57+: chaos.', 'Period doubling; Feigenbaum ratio ≈ 4.669.', 'Same ratio in liquid helium (1980); wild data ≠ complicated causes.'], sj: ['r<3：安定、>3：周期2、約3.57〜：カオス。', '周期倍分岐、ファイゲンバウムの比≒4.669。', '液体ヘリウムでも同じ比（1980年）。あれたデータ≠複雑な原因。'],
       k: ['logistic map', 'period doubling'], kj: ['ロジスティック写像', '周期倍分岐'],
-      pre: ['A fish population follows a simple rule with no randomness. Its numbers jump around wildly from year to year. What does that prove?', ['Nothing about complexity: simple rules can do this', 'There must be many hidden causes', 'Someone made an error in counting'], 'Nothing about complexity. May showed a one-line rule can produce chaos.'],
-      prej: ['ある魚の数は、でたらめさのない単純なルールに従う。数は毎年あれて上下する。それで何が証明される？', ['複雑さについては何も。単純なルールでもこうなる', 'かくれた原因がたくさんあるはず', 'だれかが数えまちがえた'], '複雑さについては何も。メイは1行のルールでカオスが生まれることを示した。'],
+      pre: ['A fish population follows a simple rule with no randomness. Its numbers jump around wildly from year to year. What does that prove?', ['Nothing about complexity: simple rules can do this', 'There must be many hidden causes', 'Someone made an error in counting'], 'Nothing about complexity. May showed a one-line rule can produce chaos.', 0],
+      prej: ['ある魚の数は、でたらめさのない単純なルールに従う。数は毎年あれて上下する。それで何が証明される？', ['複雑さについては何も。単純なルールでもこうなる', 'かくれた原因がたくさんあるはず', 'だれかが数えまちがえた'], '複雑さについては何も。メイは1行のルールでカオスが生まれることを示した。', 0],
       tr: 'With a calculator, start at x = 0.5 and apply x → r × x × (1 − x) ten times, first with r = 2.8, then 3.2, then 3.9. Write each list. Which one settles, which cycles, which never repeats?', trj: '電卓でx＝0.5から始め、x→r×x×（1−x）を10回くり返す。r＝2.8、3.2、3.9で。それぞれの列を書く。落ちつくのは？ くり返すのは？ 決してくり返さないのは？' });
 
   // ---- 8. フラクタル ----
@@ -156,8 +156,8 @@
     { b: 'A coastline has no single length because it is equally rough at every scale (Richardson, Mandelbrot 1967); such fractals, like the Koch snowflake, repeat a ratio and let lungs and rivers fill space efficiently.', bj: '海岸線はどの大きさでも同じようにぎざぎざなので、1つの長さを持たない（リチャードソン、マンデルブロ1967年）。コッホ雪片のようなフラクタルは比をくり返し、肺や川が空間を効率よくうめるのを助ける。',
       s: ['Smaller ruler → longer coastline.', 'Koch 1904: perimeter ×4/3 each step; dimension ≈ 1.26.', 'Lungs (~70 m²), rivers, trees: repeated branching.'], sj: ['小さいものさし→長い海岸線。', 'コッホ1904年：まわり×4/3、次元≒1.26。', '肺（約70 m²）・川・木：くり返す枝分かれ。'],
       k: ['fractal', 'Koch snowflake'], kj: ['フラクタル', 'コッホ雪片'],
-      pre: ['You measure a rocky coastline with a 100 m rope, then again with a 1 m stick. The second total is…', ['Longer', 'The same', 'Shorter'], 'Longer. The stick follows every small bay and rock that the rope skipped.'],
-      prej: ['岩の多い海岸線を100 mのロープではかり、次に1 mの棒ではかる。2回目の合計は…', ['長くなる', '同じ', '短くなる'], '長くなる。ロープが飛ばした小さな湾や岩に、棒はそってはかる。'],
+      pre: ['You measure a rocky coastline with a 100 m rope, then again with a 1 m stick. The second total is…', ['Longer', 'The same', 'Shorter'], 'Longer. The stick follows every small bay and rock that the rope skipped.', 0],
+      prej: ['岩の多い海岸線を100 mのロープではかり、次に1 mの棒ではかる。2回目の合計は…', ['長くなる', '同じ', '短くなる'], '長くなる。ロープが飛ばした小さな湾や岩に、棒はそってはかる。', 0],
       tr: 'Draw a triangle with 9 cm sides. Do two steps of the Koch snowflake by hand. Count the sides and the perimeter after each step (27 cm → 36 cm → 48 cm). Then find one fractal in nature near you and photograph it.', trj: '1辺9 cmの三角形を描く。コッホ雪片を手で2ステップ進める。各ステップの辺の数とまわりの長さを数える（27 cm→36 cm→48 cm）。身近な自然でフラクタルを1つ見つけて写真をとる。' });
 
   // ---- 9. チューリング・パターン ----
@@ -174,8 +174,8 @@
     { b: 'Turing (1952) showed that an activator plus a faster-spreading inhibitor make spots and stripes; Kondo and Asai (1995) saw new stripes appear between old ones in growing angelfish, a living reaction–diffusion pattern.', bj: 'チューリング（1952年）は、活性因子と速く広がる抑制因子が斑点やしまをつくることを示した。近藤ら（1995年）は、育つキンチャクダイの仲間で古いしまのあいだに新しいしまがあらわれるのを見た。生きた反応拡散の模様。',
       s: ['Activator + faster inhibitor → regular spacing.', 'Kondo & Asai 1995: stripes insert and move.', 'Fingers, mouth ridges; spotted body, striped tail.'], sj: ['活性因子＋速い抑制因子→規則的な間かく。', '近藤ら1995年：しまが入り、動く。', '指・口のひだ。斑点の体、しまのしっぽ。'],
       k: ['activator', 'inhibitor', 'reaction–diffusion'], kj: ['活性因子', '抑制因子', '反応拡散'],
-      pre: ['A young striped fish grows to twice its length. What happens to its stripes?', ['New stripes appear between the old ones', 'Each stripe becomes twice as wide', 'The stripes fade away'], 'New stripes appear in between, so the spacing stays the same: a Turing pattern at work.'],
-      prej: ['しまのある若い魚が2倍の長さに育つ。しまはどうなる？', ['古いしまのあいだに新しいしまがあらわれる', '1本1本が2倍の幅になる', 'しまが消える'], 'あいだに新しいしまがあらわれ、間かくは同じまま。チューリング・パターンがはたらいている。'],
+      pre: ['A young striped fish grows to twice its length. What happens to its stripes?', ['New stripes appear between the old ones', 'Each stripe becomes twice as wide', 'The stripes fade away'], 'New stripes appear in between, so the spacing stays the same: a Turing pattern at work.', 0],
+      prej: ['しまのある若い魚が2倍の長さに育つ。しまはどうなる？', ['古いしまのあいだに新しいしまがあらわれる', '1本1本が2倍の幅になる', 'しまが消える'], 'あいだに新しいしまがあらわれ、間かくは同じまま。チューリング・パターンがはたらいている。', 0],
       tr: 'Search for photos of 5 animals with spots on the body (cheetah, genet, jaguar, giraffe, leopard). Check their tails. How many have stripes or rings at the tail tip? Does Murray\'s rule hold?', trj: '体に斑点のある動物5種（チーター・ジェネット・ジャガー・キリン・ヒョウ）の写真をさがす。しっぽを見る。しっぽの先にしまや輪があるのは何種？ マレーのルールは成り立つ？' });
 
   // ---- 10. ジップの法則 ----
@@ -192,8 +192,8 @@
     { b: 'Zipf\'s law: the nth most common word appears about 1/n as often as the first; such power laws are scale-free (same ratio at every scale), but many claimed ones fail careful tests (2009).', bj: 'ジップの法則：n位の語は1位の約n分の1の回数で出てくる。こうしたべき乗則はスケールフリー（どの大きさでも同じ比）だが、主張されたものの多くは慎重な検定に落ちる（2009年）。',
       s: ['the 7%, of 3.6%, and 2.9%: ≈ 1, 1/2, 1/3.', 'Power law, scale-free: rank ×2 → frequency ÷2.', '~100 words ≈ half of text; check claims (2009).'], sj: ['the 7％、of 3.6％、and 2.9％：≒1・1/2・1/3。', 'べき乗則、スケールフリー：順位×2→回数÷2。', '約100語≒文章の半分。主張はたしかめる（2009年）。'],
       k: ["Zipf's law", 'power law', 'scale-free'], kj: ['ジップの法則', 'べき乗則', 'スケールフリー'],
-      pre: ['In a long English book, the most common word appears 6,000 times. About how often does the 10th most common word appear?', ['About 600 times', 'About 5,400 times', 'About 60 times'], 'About 600 times: roughly 1/10 of the first, following Zipf\'s law.'],
-      prej: ['長い英語の本で、いちばん多い語が6,000回出てくる。10位の語はだいたい何回？', ['約600回', '約5,400回', '約60回'], '約600回。1位のおよそ10分の1。ジップの法則どおり。'],
+      pre: ['In a long English book, the most common word appears 6,000 times. About how often does the 10th most common word appear?', ['About 600 times', 'About 5,400 times', 'About 60 times'], 'About 600 times: roughly 1/10 of the first, following Zipf\'s law.', 0],
+      prej: ['長い英語の本で、いちばん多い語が6,000回出てくる。10位の語はだいたい何回？', ['約600回', '約5,400回', '約60回'], '約600回。1位のおよそ10分の1。ジップの法則どおり。', 0],
       tr: 'Take one page of any text in your language. Count how often the 5 most common words appear. Divide the first count by each of the others. Are the results close to 2, 3, 4 and 5?', trj: '自分の言語の文章を1ページ選ぶ。いちばん多い5語の回数を数える。1位の回数をほかの回数でそれぞれ割る。2・3・4・5に近い？' });
 
   // ---- 11. 砂山と地震 ----
@@ -210,8 +210,8 @@
     { b: 'Bak\'s sandpile (1987) organizes itself to the edge of stability and then has avalanches of all sizes from the same process, so the big one cannot be predicted; earthquakes (Gutenberg–Richter 1944) and forest fires behave similarly.', bj: 'バクの砂山（1987年）は自分で安定のふちに組織され、同じ過程からあらゆる大きさのなだれを起こすので、大きな1回は予測できない。地震（グーテンベルク・リヒター1944年）や山火事も似ている。',
       s: ['Sandpile 1987: self-organized criticality.', 'Avalanche sizes: power law; Oslo rice 1996.', 'Quakes ×10 per magnitude step; fire suppression backfires.'], sj: ['砂山1987年：自己組織化臨界。', 'なだれの大きさ：べき乗則、オスロの米1996年。', '地震はマグニチュード1つで×10。火を消しすぎると裏目に。'],
       k: ['self-organized criticality', 'avalanche'], kj: ['自己組織化臨界', 'なだれ'],
-      pre: ['A region has had many small earthquakes this year. What does that tell you about a big one?', ['Little: small and big quakes come from the same process', 'A big one is now impossible', 'A big one will come next week'], 'Little. Small quakes do not release enough stress to prevent a big one, and timing cannot be predicted.'],
-      prej: ['ある地域で今年は小さな地震がたくさんあった。大きな地震について何がわかる？', ['ほとんど何も。小さな地震も大きな地震も同じ過程から', 'もう大きな地震は起きない', '来週大きな地震が来る'], 'ほとんど何も。小さな地震は大きな地震を防ぐほどのひずみを解放しないし、時期は予測できない。'],
+      pre: ['A region has had many small earthquakes this year. What does that tell you about a big one?', ['Little: small and big quakes come from the same process', 'A big one is now impossible', 'A big one will come next week'], 'Little. Small quakes do not release enough stress to prevent a big one, and timing cannot be predicted.', 0],
+      prej: ['ある地域で今年は小さな地震がたくさんあった。大きな地震について何がわかる？', ['ほとんど何も。小さな地震も大きな地震も同じ過程から', 'もう大きな地震は起きない', '来週大きな地震が来る'], 'ほとんど何も。小さな地震は大きな地震を防ぐほどのひずみを解放しないし、時期は予測できない。', 0],
       tr: 'Pour dry rice or sugar slowly, one spoonful at a time, onto a plate to make a pile. Count the slides of each size (tiny, medium, big) over 30 spoonfuls. Which size was most common?', trj: 'かわいた米か砂糖を、1さじずつゆっくり皿に落として山をつくる。30さじのあいだに、くずれの大きさ（小・中・大）ごとの回数を数える。どの大きさがいちばん多かった？' });
 
   // ---- 12. 小さな世界とハブ ----
@@ -228,8 +228,8 @@
     { b: 'A few random shortcuts make a cozy network a small world (Watts and Strogatz 1998); preferential attachment makes hubs (Barabási and Albert 1999), so networks resist random failures but break when hubs fail, as in the 2003 blackout.', bj: '少しのでたらめな近道が身近なネットワークを小さな世界にする（ワッツとストロガッツ1998年）。つながりの多いところへつながる性質がハブを生み（バラバシとアルバート1999年）、ネットワークはでたらめな故障に強く、ハブがこわれると弱い。2003年の停電のように。',
       s: ['Small world: cozy clusters + few shortcuts.', 'Facebook 2016: ~3.6 degrees apart.', 'Hubs: robust to random failure, fragile to hub attack; 2003 blackout.'], sj: ['小さな世界：身近なかたまり＋少しの近道。', 'フェイスブック2016年：約3.6人をはさむ。', 'ハブ：でたらめな故障に強く、ハブ攻撃に弱い。2003年の停電。'],
       k: ['small world', 'hub'], kj: ['小さな世界', 'ハブ'],
-      pre: ['A ring of 1,000 people, each knowing only nearby neighbors. You add just 10 random long-distance friendships. The average number of steps between two people…', ['Drops a lot', 'Hardly changes', 'Goes up'], 'Drops a lot. A few shortcuts are enough to make a small world.'],
-      prej: ['1,000人が輪にならび、それぞれ近くのとなりだけを知っている。でたらめな遠くの友だち関係を10本だけ足す。2人のあいだの平均の段数は…', ['大きく下がる', 'ほとんど変わらない', '上がる'], '大きく下がる。少しの近道で小さな世界になる。'],
+      pre: ['A ring of 1,000 people, each knowing only nearby neighbors. You add just 10 random long-distance friendships. The average number of steps between two people…', ['Drops a lot', 'Hardly changes', 'Goes up'], 'Drops a lot. A few shortcuts are enough to make a small world.', 0],
+      prej: ['1,000人が輪にならび、それぞれ近くのとなりだけを知っている。でたらめな遠くの友だち関係を10本だけ足す。2人のあいだの平均の段数は…', ['大きく下がる', 'ほとんど変わらない', '上がる'], '大きく下がる。少しの近道で小さな世界になる。', 0],
       tr: 'Draw your own network: you in the middle, 10 people you know around you, and lines between those who know each other. Who is your hub? Who is your shortcut to a completely different group?', trj: '自分のネットワークを描く。真ん中に自分、まわりに知っている10人、知りあいどうしを線で結ぶ。あなたのハブはだれ？ まったくちがうグループへの近道になる人はだれ？' });
 
   // ---- 13. 3/4のスケーリング ----
@@ -246,8 +246,8 @@
     { b: 'Kleiber\'s law (1932): energy use rises with mass to the 3/4 power, so an elephant 200,000 times heavier than a mouse uses only ~10,000 times the energy; heart rate and lifespan follow quarter powers too.', bj: 'クライバーの法則（1932年）：エネルギーの使用は体重の3/4乗で上がる。ネズミの20万倍重いゾウが使うエネルギーは約1万倍だけ。心拍数と寿命も4分の1のべきに従う。',
       s: ['Energy ∝ mass^(3/4): ×16 mass → ×8 energy.', 'Heart rate ∝ mass^(−1/4): mouse 600, elephant 30.', 'Lifespan ∝ mass^(1/4); branching networks (1997, debated).'], sj: ['エネルギー∝体重の3/4乗：体重×16→×8。', '心拍∝体重のマイナス1/4乗：ネズミ600、ゾウ30。', '寿命∝体重の1/4乗。枝分かれの網（1997年、議論中）。'],
       k: ["Kleiber's law", 'quarter powers'], kj: ['クライバーの法則', '4分の1のべき'],
-      pre: ['Animal B weighs 16 times as much as animal A. How much faster or slower does B\'s heart beat?', ['About half as fast', '16 times slower', 'The same speed'], 'About half as fast: 16 to the power of −1/4 is 1/2.'],
-      prej: ['動物Bは動物Aの16倍重い。Bの心臓はどれくらい速い？ おそい？', ['約半分の速さ', '16倍おそい', '同じ速さ'], '約半分の速さ。16のマイナス1/4乗は1/2。'],
+      pre: ['Animal B weighs 16 times as much as animal A. How much faster or slower does B\'s heart beat?', ['About half as fast', '16 times slower', 'The same speed'], 'About half as fast: 16 to the power of −1/4 is 1/2.', 0],
+      prej: ['動物Bは動物Aの16倍重い。Bの心臓はどれくらい速い？ おそい？', ['約半分の速さ', '16倍おそい', '同じ速さ'], '約半分の速さ。16のマイナス1/4乗は1/2。', 0],
       tr: 'With a calculator, find 81^(3/4) and 81^(1/4) (answers: 27 and 3). Then: a dog weighs 81 times as much as a hamster. How many times more energy does it use, and how many times slower does its heart beat?', trj: '電卓で81の3/4乗と81の1/4乗を出す（答え：27と3）。では、犬はハムスターの81倍重い。何倍のエネルギーを使い、心臓は何分の1の速さ？' });
 
   // ---- 14. 複雑系とつきあう ----
@@ -264,8 +264,8 @@
     { b: 'Yellowstone\'s wolves (1995) set off a real but messier trophic cascade than the famous story; complex systems answer with side effects and delays, and Meadows (1999) showed goals and feedback are stronger levers than numbers.', bj: 'イエローストーンのオオカミ（1995年）は、有名な話より入り組んだ、しかし本当の栄養カスケードを起こした。複雑系は副作用と遅れでこたえ、メドウズ（1999年）は、目的とフィードバックが数より強いてこだと示した。',
       s: ['31 wolves 1995–96; elk fell, many causes.', 'Trophic cascade: real but patchy; no simple rewind.', 'Meadows: numbers weak, feedback/rules/goals strong; small experiments.'], sj: ['31頭のオオカミ1995〜96年。エルク減少、原因は多い。', '栄養カスケード：本当だがまだら。単純に巻きもどらない。', 'メドウズ：数は弱く、フィードバック・ルール・目的が強い。小さな実験を。'],
       k: ['trophic cascade', 'lever'], kj: ['栄養カスケード', 'てこ'],
-      pre: ['Wolves return to a park after 70 years. Twenty years later, the streamside forests are…', ['Back in some places, not in others', 'Fully back everywhere, as before', 'Exactly the same as before the wolves'], 'Back in some places, not in others. Decades without wolves and beavers had changed the streams themselves.'],
-      prej: ['70年ぶりにオオカミが公園にもどる。20年後、川ぞいの林は…', ['もどった場所も、もどらない場所もある', 'どこでも前のように完全にもどった', 'オオカミの前とまったく同じ'], 'もどった場所も、もどらない場所もある。オオカミとビーバーのいない何十年かが、川そのものを変えていた。'],
+      pre: ['Wolves return to a park after 70 years. Twenty years later, the streamside forests are…', ['Back in some places, not in others', 'Fully back everywhere, as before', 'Exactly the same as before the wolves'], 'Back in some places, not in others. Decades without wolves and beavers had changed the streams themselves.', 0],
+      prej: ['70年ぶりにオオカミが公園にもどる。20年後、川ぞいの林は…', ['もどった場所も、もどらない場所もある', 'どこでも前のように完全にもどった', 'オオカミの前とまったく同じ'], 'もどった場所も、もどらない場所もある。オオカミとビーバーのいない何十年かが、川そのものを変えていた。', 0],
       tr: 'Pick one system you want to change (your sleep, a team, a habit). Write one small, reversible experiment for 2 weeks, the feedback you will watch, and one side effect you might not expect.', trj: '変えたい系を1つ選ぶ（睡眠・チーム・習慣）。2週間の小さく元にもどせる実験を1つ、見ていくフィードバック、思いがけない副作用を1つ書く。' });
 
   const goals = [

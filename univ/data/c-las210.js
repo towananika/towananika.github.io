@@ -29,8 +29,8 @@
     { b: 'Seasons come from the Earth\'s 23.4-degree tilt, not distance: Earth is closest to the Sun in January, and the hemispheres have opposite seasons.', bj: '季節は距離ではなく、地球の23.4度のかたむきから生まれる。地球は1月に太陽にいちばん近く、南北の半球で季節は逆。',
       s: ['Common wrong answer: closer in summer.', 'Real cause: axial tilt, 23.4°: higher Sun, longer days.', 'Proof: opposite seasons north and south.'], sj: ['よくあるまちがい：夏は近いから。', '本当の原因：軸のかたむき23.4度、高い太陽と長い昼。', '証明：南北で季節が逆。'],
       k: ['tilt', 'opposite seasons'], kj: ['かたむき', '季節が逆'],
-      pre: ['When is the Earth closest to the Sun?', ['In July, in summer', 'In January', 'It never changes'], 'In early January, during the northern winter. So distance cannot be what makes summer hot.'],
-      prej: ['地球が太陽にいちばん近いのはいつ？', ['夏の7月', '1月', '変わらない'], '北半球が冬の1月はじめ。だから距離が夏を暑くしているはずはない。'],
+      pre: ['When is the Earth closest to the Sun?', ['In July, in summer', 'In January', 'It never changes'], 'In early January, during the northern winter. So distance cannot be what makes summer hot.', 1],
+      prej: ['地球が太陽にいちばん近いのはいつ？', ['夏の7月', '1月', '変わらない'], '北半球が冬の1月はじめ。だから距離が夏を暑くしているはずはない。', 1],
       tr: 'At noon on a sunny day, measure your shadow. Do it again in a month. Is the Sun higher or lower?', trj: '晴れた日の正午に自分の影の長さをはかる。1か月後にもう一度。太陽は高くなった？ 低くなった？' });
 
   // ---- 2. 月 ----
@@ -47,8 +47,8 @@
     { b: 'Phases come from how much of the Moon\'s sunlit half we see, not the Earth\'s shadow; the Moon\'s pull makes two tidal bulges.', bj: '満ち欠けは、地球の影ではなく、月の日の当たった半分がどれだけ見えるかで決まる。月の引力が潮の2つのふくらみをつくる。',
       s: ['The Sun always lights half the Moon; cycle 29.5 days.', 'Lunar eclipse only at full moon; orbit tilted 5°.', 'Two tidal bulges; Incheon up to about 9 m.'], sj: ['太陽はいつも月の半分を照らす。周期29.5日。', '月食は満月のときだけ。軌道は5度かたむく。', '潮の2つのふくらみ。仁川は約9mにも。'],
       k: ['lunar eclipse', 'two bulges'], kj: ['月食', '2つのふくらみ'],
-      pre: ['Why do we see a half moon?', ['The Earth\'s shadow covers half', 'We see half of the Moon\'s sunlit side', 'Half the Moon is missing'], 'We see half of its sunlit side. The Earth\'s shadow reaches the Moon only in a lunar eclipse.'],
-      prej: ['半月が見えるのはなぜ？', ['地球の影が半分をおおうから', '月の日の当たった側の半分が見えるから', '月の半分がなくなったから'], '日の当たった側の半分が見えるから。地球の影が月に届くのは月食のときだけ。'],
+      pre: ['Why do we see a half moon?', ['The Earth\'s shadow covers half', 'We see half of the Moon\'s sunlit side', 'Half the Moon is missing'], 'We see half of its sunlit side. The Earth\'s shadow reaches the Moon only in a lunar eclipse.', 1],
+      prej: ['半月が見えるのはなぜ？', ['地球の影が半分をおおうから', '月の日の当たった側の半分が見えるから', '月の半分がなくなったから'], '日の当たった側の半分が見えるから。地球の影が月に届くのは月食のときだけ。', 1],
       tr: 'Look at the Moon tonight. Where is the Sun (or where did it set)? The lit side always faces the Sun.', trj: '今夜、月を見る。太陽はどこ（どこにしずんだ）？ 光っている側はいつも太陽のほうを向いている。' });
 
   // ---- 3. 地球が動く証拠 ----
@@ -65,8 +65,8 @@
     { b: 'The ancients rejected a moving Earth because they saw no parallax; the stars were just too far, and Bessel finally measured it in 1838.', bj: '昔の人は視差が見えないので地球が動くことを否定した。星が遠すぎただけで、1838年にベッセルがついにはかった。',
       s: ['Parallax: nearby objects shift when you move.', 'Copernicus 1543; Bessel 1838 (61 Cygni).', 'Foucault 1851: pendulum shows rotation.'], sj: ['視差：自分が動くと近いものがずれる。', 'コペルニクス1543年、ベッセル1838年（はくちょう座61番星）。', 'フーコー1851年：ふりこが自転を示す。'],
       k: ['parallax', 'Foucault'], kj: ['視差', 'フーコー'],
-      pre: ['The Greeks saw no yearly shift in the stars. What did that really mean?', ['The Earth stands still', 'The stars are extremely far away', 'The stars move with us'], 'The stars are extremely far away. The shift exists but was too small to see until 1838.'],
-      prej: ['ギリシャ人には、星の1年のずれが見えなかった。それは本当は何を意味した？', ['地球は止まっている', '星はとてつもなく遠い', '星もいっしょに動く'], '星はとてつもなく遠い。ずれはあるが、1838年まで見えないほど小さかった。'],
+      pre: ['The Greeks saw no yearly shift in the stars. What did that really mean?', ['The Earth stands still', 'The stars are extremely far away', 'The stars move with us'], 'The stars are extremely far away. The shift exists but was too small to see until 1838.', 1],
+      prej: ['ギリシャ人には、星の1年のずれが見えなかった。それは本当は何を意味した？', ['地球は止まっている', '星はとてつもなく遠い', '星もいっしょに動く'], '星はとてつもなく遠い。ずれはあるが、1838年まで見えないほど小さかった。', 1],
       tr: 'Hold up a finger and blink each eye. Then move it farther away. Notice how the jump gets smaller.', trj: '指を立てて、片目ずつまばたきする。次に指を遠ざける。とび方が小さくなるのを確かめる。' });
 
   // ---- 4. 軌道 ----
@@ -83,8 +83,8 @@
     { b: 'Kepler trusted Tycho\'s data over the perfect circle and found elliptical orbits; Newton showed one gravity explains apples and planets.', bj: 'ケプラーは完全な円よりティコのデータを信じ、だ円の軌道を見つけた。ニュートンは、1つの重力がリンゴも惑星も説明すると示した。',
       s: ['Tycho: about 20 years of naked-eye data.', 'Kepler 1609: ellipses, faster near the Sun.', 'Newton 1687: one law of gravity for Earth and sky.'], sj: ['ティコ：肉眼で約20年のデータ。', 'ケプラー1609年：だ円、太陽の近くで速く。', 'ニュートン1687年：地上と天に1つの重力の法則。'],
       k: ['ellipses', 'gravity'], kj: ['だ円', '重力'],
-      pre: ['Your theory misses careful data by a small amount. What should you do first?', ['Trust the theory and ignore it', 'Take the difference seriously', 'Throw away all the data'], 'Take it seriously. Kepler\'s 8-arcminute miss led him to elliptical orbits.'],
-      prej: ['自分の理論が、ていねいなデータから少しだけずれる。まずすべきことは？', ['理論を信じて無視する', 'そのちがいを真剣に受けとめる', 'データをすべて捨てる'], '真剣に受けとめる。ケプラーの8分角のずれが、だ円の軌道にみちびいた。'],
+      pre: ['Your theory misses careful data by a small amount. What should you do first?', ['Trust the theory and ignore it', 'Take the difference seriously', 'Throw away all the data'], 'Take it seriously. Kepler\'s 8-arcminute miss led him to elliptical orbits.', 1],
+      prej: ['自分の理論が、ていねいなデータから少しだけずれる。まずすべきことは？', ['理論を信じて無視する', 'そのちがいを真剣に受けとめる', 'データをすべて捨てる'], '真剣に受けとめる。ケプラーの8分角のずれが、だ円の軌道にみちびいた。', 1],
       tr: 'Tie a loop of string around two pins and draw with a pencil: you have drawn an ellipse with two foci.', trj: '2本のピンに輪にしたひもをかけ、鉛筆で引っぱって描く。2つの焦点をもつだ円が描ける。' });
 
   // ---- 5. 光は過去を運ぶ ----
@@ -101,8 +101,8 @@
     { b: 'Light takes time to travel, so we see the Sun as it was 8 minutes ago and Andromeda as it was 2.5 million years ago: looking far is looking back.', bj: '光が進むには時間がかかる。だから太陽は8分前の、アンドロメダは250万年前の姿を見ている。遠くを見ることは昔を見ること。',
       s: ['Light: about 300,000 km/s; Sun 8 minutes.', 'Light-year ≈ 9.5 trillion km; Proxima 4.2 ly.', 'Andromeda 2.5 million ly; Webb sees 13+ billion years back.'], sj: ['光：秒速約30万km、太陽まで8分。', '1光年＝約9兆5000億km、プロキシマ4.2光年。', 'アンドロメダ250万光年、ウェッブは130億年以上前を見る。'],
       k: ['light-years', 'Andromeda Galaxy'], kj: ['光年', 'アンドロメダ銀河'],
-      pre: ['If the Sun vanished right now, when would we notice?', ['At once', 'About 8 minutes later', 'About a year later'], 'About 8 minutes later. That is how long sunlight takes to reach us.'],
-      prej: ['もし太陽がいま消えたら、わたしたちが気づくのはいつ？', ['すぐに', '約8分後', '約1年後'], '約8分後。それが日光がわたしたちに届くまでの時間。'],
+      pre: ['If the Sun vanished right now, when would we notice?', ['At once', 'About 8 minutes later', 'About a year later'], 'About 8 minutes later. That is how long sunlight takes to reach us.', 1],
+      prej: ['もし太陽がいま消えたら、わたしたちが気づくのはいつ？', ['すぐに', '約8分後', '約1年後'], '約8分後。それが日光がわたしたちに届くまでの時間。', 1],
       tr: 'Find the brightest star you can see tonight. Look up how far it is in light-years, and what year its light left.', trj: '今夜見えるいちばん明るい星を見つける。何光年はなれているか、その光が何年に出発したかを調べる。' });
 
   // ---- 6. スペクトル ----
@@ -119,8 +119,8 @@
     { b: 'Spectral lines are element fingerprints, so we can read stars from afar: Payne found they are mostly hydrogen and helium, and color shows temperature.', bj: 'スペクトルの線は元素の指紋なので、星を遠くから読める。ペインは星がおもに水素とヘリウムだと見つけ、色は温度を示す。',
       s: ['Comte 1835: "we can never know" — wrong within 25 years.', 'Fraunhofer lines; Kirchhoff & Bunsen 1859: element fingerprints.', 'Payne 1925: hydrogen and helium; red = cooler, blue = hotter.'], sj: ['コント1835年「決してわからない」→25年でまちがいに。', 'フラウンホーファー線、キルヒホフとブンゼン1859年：元素の指紋。', 'ペイン1925年：水素とヘリウム。赤＝低温、青＝高温。'],
       k: ['spectrum', 'hydrogen and helium'], kj: ['スペクトル', '水素とヘリウム'],
-      pre: ['Which star is hotter?', ['A red star', 'A blue star', 'Color does not tell'], 'A blue star. Red stars are cooler, around 3,000 degrees; blue stars can be over 10,000.'],
-      prej: ['熱いのはどちらの星？', ['赤い星', '青い星', '色ではわからない'], '青い星。赤い星は約3000度と低め、青い星は1万度をこえることもある。'],
+      pre: ['Which star is hotter?', ['A red star', 'A blue star', 'Color does not tell'], 'A blue star. Red stars are cooler, around 3,000 degrees; blue stars can be over 10,000.', 1],
+      prej: ['熱いのはどちらの星？', ['赤い星', '青い星', '色ではわからない'], '青い星。赤い星は約3000度と低め、青い星は1万度をこえることもある。', 1],
       tr: 'Find Orion this winter. Compare the colors of Betelgeuse (upper left) and Rigel (lower right).', trj: 'この冬、オリオン座をさがす。ベテルギウス（左上）とリゲル（右下）の色をくらべる。' });
 
   // ---- 7. 太陽はなぜ光る ----
@@ -137,8 +137,8 @@
     { b: 'The Sun shines by fusing hydrogen into helium, turning about 4 million tonnes of mass into energy each second, enough for about 10 billion years.', bj: '太陽は水素をヘリウムに融合させて光り、毎秒約400万トンの質量をエネルギーに変える。約100億年分ある。',
       s: ['Kelvin: shrinking Sun, tens of millions of years — too short.', 'Eddington 1920, Bethe 1939: fusion, E = mc².', 'Sun: 4.6 billion years old, halfway; red giant later.'], sj: ['ケルヴィン：ちぢむ太陽、数千万年は短すぎ。', 'エディントン1920年、ベーテ1939年：融合、E＝mc²。', '太陽：46億歳で折り返し。やがて赤色巨星に。'],
       k: ['fusing hydrogen into helium', 'E = mc²'], kj: ['水素をヘリウムに融合', 'E＝mc²'],
-      pre: ['If the Sun were a giant lump of burning coal, how long would it last?', ['A few thousand years', 'A few million years', 'Billions of years'], 'Only a few thousand years. That puzzle led to the discovery of nuclear fusion.'],
-      prej: ['もし太陽が燃える巨大な石炭のかたまりなら、どれくらいもつ？', ['数千年', '数百万年', '何十億年'], 'たった数千年。この謎が核融合の発見につながった。'],
+      pre: ['If the Sun were a giant lump of burning coal, how long would it last?', ['A few thousand years', 'A few million years', 'Billions of years'], 'Only a few thousand years. That puzzle led to the discovery of nuclear fusion.', 0],
+      prej: ['もし太陽が燃える巨大な石炭のかたまりなら、どれくらいもつ？', ['数千年', '数百万年', '何十億年'], 'たった数千年。この謎が核融合の発見につながった。', 0],
       tr: 'Never look at the Sun directly. Instead, use a pinhole in paper to project its image onto the ground.', trj: '太陽を直接見てはいけない。かわりに、紙にあけた小さな穴で、太陽の像を地面にうつしてみる。' });
 
   // ---- 8. 客星 ----
@@ -155,8 +155,8 @@
     { b: 'East Asian court records of guest stars in 1054 and 1604 turned out to be supernovae, and they still help astronomers today.', bj: '1054年と1604年の客星の東アジアの宮廷の記録は超新星だとわかり、いまも天文学者の役に立っている。',
       s: ['1054: Song dynasty guest star → Crab Nebula.', 'Fujiwara no Teika copied it into Meigetsuki.', '1604: Joseon Annals tracked a supernova for months.'], sj: ['1054年：宋の客星→かに星雲。', '藤原定家が『明月記』に書き写した。', '1604年：『朝鮮王朝実録』が何か月も超新星を追った。'],
       k: ['guest star', 'supernova', 'Crab Nebula'], kj: ['客星', '超新星', 'かに星雲'],
-      pre: ['In 1054, a new star appeared bright enough to see in daylight. What was it?', ['A comet', 'An exploding star', 'An airplane'], 'An exploding star, a supernova. Its remains are the Crab Nebula, which is still expanding.'],
-      prej: ['1054年、昼間でも見えるほど明るい新しい星が現れた。それは何？', ['すい星', '爆発する星', '飛行機'], '爆発する星、超新星。その残りがかに星雲で、いまも広がっている。'],
+      pre: ['In 1054, a new star appeared bright enough to see in daylight. What was it?', ['A comet', 'An exploding star', 'An airplane'], 'An exploding star, a supernova. Its remains are the Crab Nebula, which is still expanding.', 1],
+      prej: ['1054年、昼間でも見えるほど明るい新しい星が現れた。それは何？', ['すい星', '爆発する星', '飛行機'], '爆発する星、超新星。その残りがかに星雲で、いまも広がっている。', 1],
       tr: 'For one week, note the Moon\'s shape and time each night. You are keeping a record like the court astronomers.', trj: '1週間、毎晩の月の形と時刻を書きとめる。宮廷の天文官のように記録をつけてみる。' });
 
   // ---- 9. 宇宙は広がる ----
@@ -173,8 +173,8 @@
     { b: 'Leavitt\'s Cepheids measured distance; Hubble showed Andromeda is a separate galaxy and that farther galaxies recede faster: space itself is stretching.', bj: 'リーヴィットのケフェイドが距離をはかった。ハッブルはアンドロメダが別の銀河で、遠い銀河ほど速く遠ざかると示した。空間そのものがのびている。',
       s: ['Leavitt 1912: Cepheid rhythm → distance.', 'Hubble 1924: Andromeda is a galaxy.', 'Lemaître 1927, Hubble 1929: the universe expands.'], sj: ['リーヴィット1912年：ケフェイドのリズム→距離。', 'ハッブル1924年：アンドロメダは銀河。', 'ルメートル1927年・ハッブル1929年：宇宙は膨張する。'],
       k: ['Cepheids', 'stretching', 'galaxy'], kj: ['ケフェイド', 'のびている', '銀河'],
-      pre: ['Distant galaxies are moving away from us. Does that mean we are at the center?', ['Yes', 'No, every galaxy sees the others moving away', 'Galaxies do not move'], 'No. On a stretching balloon, every dot sees all the others moving away. There is no center.'],
-      prej: ['遠くの銀河はわたしたちから遠ざかっている。わたしたちは中心にいる？', ['はい', 'いいえ。どの銀河からも、ほかが遠ざかって見える', '銀河は動かない'], 'いいえ。のびる風船の上では、どの点からも、ほかのすべての点が遠ざかって見える。中心はない。'],
+      pre: ['Distant galaxies are moving away from us. Does that mean we are at the center?', ['Yes', 'No, every galaxy sees the others moving away', 'Galaxies do not move'], 'No. On a stretching balloon, every dot sees all the others moving away. There is no center.', 1],
+      prej: ['遠くの銀河はわたしたちから遠ざかっている。わたしたちは中心にいる？', ['はい', 'いいえ。どの銀河からも、ほかが遠ざかって見える', '銀河は動かない'], 'いいえ。のびる風船の上では、どの点からも、ほかのすべての点が遠ざかって見える。中心はない。', 1],
       tr: 'Draw dots on a balloon, then blow it up. Watch the distances between all the dots grow.', trj: '風船に点を描いてふくらませる。すべての点のあいだの距離がのびるのを見る。' });
 
   // ---- 10. 背景放射 ----
@@ -191,8 +191,8 @@
     { b: 'A noise that survived pigeon cleaning was the afterglow of the early universe, about 2.7 degrees above absolute zero, and it confirmed the Big Bang.', bj: 'ハトのそうじのあとも残った雑音は、初期の宇宙の残光で、絶対零度より約2.7度高く、ビッグバンを確かめた。',
       s: ['Penzias & Wilson 1964: noise from every direction.', 'Light from 380,000 years after the start; about 2.7 K.', 'Nobel 1978; age of the universe about 13.8 billion years.'], sj: ['ペンジアスとウィルソン1964年：あらゆる方向からの雑音。', 'はじまりから38万年後の光、約2.7K。', 'ノーベル賞1978年、宇宙の年齢約138億年。'],
       k: ['cosmic microwave background', 'Big Bang'], kj: ['宇宙マイクロ波背景放射', 'ビッグバン'],
-      pre: ['A strange noise comes from every direction in the sky, day and night. What is the first thing to check?', ['Aliens', 'Your own equipment', 'Nothing; ignore it'], 'Your own equipment, as Penzias and Wilson did. Only when every local cause was ruled out could they claim a cosmic one.'],
-      prej: ['空のあらゆる方向から、昼も夜もふしぎな雑音が来る。まず確かめるべきは？', ['宇宙人', '自分の装置', '何も。無視する'], '自分の装置。ペンジアスとウィルソンのように。身近な原因をすべてのぞいてはじめて、宇宙の原因と言えた。'],
+      pre: ['A strange noise comes from every direction in the sky, day and night. What is the first thing to check?', ['Aliens', 'Your own equipment', 'Nothing; ignore it'], 'Your own equipment, as Penzias and Wilson did. Only when every local cause was ruled out could they claim a cosmic one.', 1],
+      prej: ['空のあらゆる方向から、昼も夜もふしぎな雑音が来る。まず確かめるべきは？', ['宇宙人', '自分の装置', '何も。無視する'], '自分の装置。ペンジアスとウィルソンのように。身近な原因をすべてのぞいてはじめて、宇宙の原因と言えた。', 1],
       tr: 'Next time an experiment or app gives a strange result, list three ordinary causes before any exciting one.', trj: '次に実験やアプリがふしぎな結果を出したら、わくわくする原因の前に、ふつうの原因を3つ書き出す。' });
 
   // ---- 11. 見えない物質 ----
@@ -209,8 +209,8 @@
     { b: 'Galaxies move as if held by invisible dark matter (about 85 percent of matter), and dark energy speeds up expansion: ordinary matter is only about 5 percent.', bj: '銀河は、見えない暗黒物質（物質の約85％）にささえられているように動き、暗黒エネルギーが膨張を速める。ふつうの物質は約5％だけ。',
       s: ['Zwicky 1933: galaxies too fast in the Coma Cluster.', 'Rubin & Ford 1970s: flat rotation → dark matter.', '1998: accelerating expansion → dark energy.'], sj: ['ツビッキー1933年：かみのけ座銀河団の銀河が速すぎる。', 'ルービンとフォード1970年代：回転が落ちない→暗黒物質。', '1998年：膨張が加速→暗黒エネルギー。'],
       k: ['dark matter', 'dark energy'], kj: ['暗黒物質', '暗黒エネルギー'],
-      pre: ['About what share of the universe is ordinary matter, the stuff of stars and people?', ['About 95 percent', 'About 50 percent', 'About 5 percent'], 'About 5 percent. The rest is dark matter and dark energy, which we cannot see directly.'],
-      prej: ['星や人をつくるふつうの物質は、宇宙のおよそどれくらい？', ['約95％', '約50％', '約5％'], '約5％。残りは、直接は見えない暗黒物質と暗黒エネルギー。'],
+      pre: ['About what share of the universe is ordinary matter, the stuff of stars and people?', ['About 95 percent', 'About 50 percent', 'About 5 percent'], 'About 5 percent. The rest is dark matter and dark energy, which we cannot see directly.', 2],
+      prej: ['星や人をつくるふつうの物質は、宇宙のおよそどれくらい？', ['約95％', '約50％', '約5％'], '約5％。残りは、直接は見えない暗黒物質と暗黒エネルギー。', 2],
       tr: 'Write one thing in your field or life that you can only see through its effects, like dark matter.', trj: '暗黒物質のように、その効果でしか見えないものを、自分の分野や暮らしからひとつ書く。' });
 
   // ---- 12. 系外惑星 ----
@@ -227,8 +227,8 @@
     { b: 'Since 1995, astronomers have found over 5,000 planets around other stars by their wobbles, transits and microlensing; most stars probably have planets.', bj: '1995年から、天文学者はゆれ・トランジット・マイクロレンズで、ほかの星のまわりに5000をこえる惑星を見つけた。たいていの星にはおそらく惑星がある。',
       s: ['1995 Mayor & Queloz: 51 Pegasi b by wobble.', 'Transit: Kepler telescope 2009–2018.', 'Microlensing: Korea\'s KMTNet; 5,000+ exoplanets.'], sj: ['1995年マイヨールとケロー：ゆれでペガスス座51番星b。', 'トランジット：ケプラー望遠鏡2009〜2018年。', 'マイクロレンズ：韓国のKMTNet。系外惑星5000以上。'],
       k: ['wobble', 'transit', 'microlensing'], kj: ['ゆれ', 'トランジット', 'マイクロレンズ'],
-      pre: ['About how many planets around other stars have been confirmed?', ['About 10', 'About 500', 'More than 5,000'], 'More than 5,000, almost all found since 1995. Most stars probably have planets.'],
-      prej: ['ほかの星のまわりで確かめられた惑星は、およそいくつ？', ['約10', '約500', '5000以上'], '5000以上。ほとんどが1995年以降に見つかった。たいていの星にはおそらく惑星がある。'],
+      pre: ['About how many planets around other stars have been confirmed?', ['About 10', 'About 500', 'More than 5,000'], 'More than 5,000, almost all found since 1995. Most stars probably have planets.', 2],
+      prej: ['ほかの星のまわりで確かめられた惑星は、およそいくつ？', ['約10', '約500', '5000以上'], '5000以上。ほとんどが1995年以降に見つかった。たいていの星にはおそらく惑星がある。', 2],
       tr: 'Hold a coin in front of a lamp and move it across. Notice how the light dims a little: that is a transit.', trj: '電灯の前で硬貨を横切らせる。光が少し暗くなるのを確かめる。それがトランジット。' });
 
   // ---- 13. 生命はいるか ----
@@ -245,8 +245,8 @@
     { b: 'Fermi asked where everybody is; Drake\'s equation shows what we must learn; icy ocean moons are promising, but there is no evidence of alien life yet.', bj: 'フェルミは「みんなはどこ？」と問い、ドレイクの式は何を学ぶべきかを示す。氷の海をもつ衛星は有望だが、宇宙の生命の証拠はまだない。',
       s: ['Fermi 1950: "Where is everybody?"', 'Drake 1961: a chain of factors, most unknown.', 'Europa and Enceladus: oceans under ice.'], sj: ['フェルミ1950年：「みんなはどこ？」', 'ドレイク1961年：要素の連なり、ほとんどが不明。', 'エウロパとエンケラドゥス：氷の下の海。'],
       k: ['Fermi paradox', 'Drake'], kj: ['フェルミのパラドックス', 'ドレイク'],
-      pre: ['Has any evidence of life beyond Earth been confirmed?', ['Yes, many times', 'Not yet', 'It has been proved impossible'], 'Not yet. Scientists keep looking, especially on icy moons with oceans.'],
-      prej: ['地球の外の生命の証拠は、確かめられた？', ['はい、何度も', 'まだない', 'ありえないと証明された'], 'まだない。科学者はさがし続けている。とくに海をもつ氷の衛星で。'],
+      pre: ['Has any evidence of life beyond Earth been confirmed?', ['Yes, many times', 'Not yet', 'It has been proved impossible'], 'Not yet. Scientists keep looking, especially on icy moons with oceans.', 1],
+      prej: ['地球の外の生命の証拠は、確かめられた？', ['はい、何度も', 'まだない', 'ありえないと証明された'], 'まだない。科学者はさがし続けている。とくに海をもつ氷の衛星で。', 1],
       tr: 'Write your own guess for one factor in the Drake equation, and one fact that would change your mind.', trj: 'ドレイクの式の要素をひとつ選んで自分の推測を書き、考えを変えるような事実をひとつ書く。' });
 
   // ---- 14. 光害 ----

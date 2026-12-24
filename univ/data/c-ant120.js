@@ -35,8 +35,8 @@
     { b: "The Piltdown fake fooled experts for 40 years, while the real Taung Child showed that our story began in Africa and that walking came before big brains.", bj: "にせもののピルトダウンは40年も専門家をだまし、本物のタウング・チャイルドは、物語がアフリカで始まり、歩くことが大きな脳より先だと示した。",
       s: ["Darwin (1871): ancestors probably in Africa.", "Piltdown (1912) was a fake, exposed in 1953.", "Taung Child (1924): small brain, upright walking."], sj: ["ダーウィン1871年：祖先はおそらくアフリカ。", "ピルトダウン1912年はにせもの。1953年に発覚。", "タウング・チャイルド1924年：脳は小さく、立って歩く。"],
       k: ["fossil", "hoax"], kj: ["化石", "ねつ造"],
-      pre: ["Which came first in human evolution?", ["A big brain", "Walking on two legs", "Both at the same time"], "Walking came first, by millions of years. A famous fake once made experts believe the opposite."],
-      prej: ["人類の進化で、先に来たのは？", ["大きな脳", "二本足で歩くこと", "同時"], "歩くことが、何百万年も先だった。有名なにせものが、かつて専門家に逆を信じさせた。"],
+      pre: ["Which came first in human evolution?", ["A big brain", "Walking on two legs", "Both at the same time"], "Walking came first, by millions of years. A famous fake once made experts believe the opposite.",1],
+      prej: ["人類の進化で、先に来たのは？", ["大きな脳", "二本足で歩くこと", "同時"], "歩くことが、何百万年も先だった。有名なにせものが、かつて専門家に逆を信じさせた。",1],
       tr: "Put your fingers at the back of your head, where your neck meets your skull. Notice that your head balances on top of your spine, the sign Dart saw in the Taung Child.", trj: "首と頭のつなぎ目に指をあててみる。頭が背骨の真上でつり合っていることを感じよう。ダートがタウング・チャイルドに見た印だ。" });
 
   L(2, '🚶', 'ルーシーと火山灰の足あと', 'Lucy and the footprints in the ash',
@@ -56,8 +56,8 @@
     { b: "Lucy's bones and the Laetoli footprints show that our ancestors walked upright over three million years ago, long before stone tools or big brains.", bj: "ルーシーの骨とラエトリの足あとは、祖先が300万年以上前に、石器や大きな脳よりずっと先に、立って歩いていたことを示す。",
       s: ["Lucy (1974, Ethiopia): 3.2 million years ago, about 1.1 m, small brain.", "Knee and hips show upright walking.", "Laetoli footprints: about 3.7 million years ago, in volcanic ash."], sj: ["ルーシー1974年エチオピア：320万年前、約1.1m、小さな脳。", "ひざと腰の骨が直立歩行を示す。", "ラエトリの足あと：約370万年前、火山灰の上。"],
       k: ["bipedalism", "Australopithecus"], kj: ["直立二足歩行", "アウストラロピテクス"],
-      pre: ["How tall was Lucy, a famous early ancestor?", ["About 1.1 meters", "About 1.7 meters", "About 2.2 meters"], "About 1.1 meters, with a chimpanzee-sized brain, but she walked upright."],
-      prej: ["有名な祖先ルーシーの身長は？", ["約1.1メートル", "約1.7メートル", "約2.2メートル"], "約1.1メートルで、脳はチンパンジーほど。でも立って歩いていた。"],
+      pre: ["How tall was Lucy, a famous early ancestor?", ["About 1.1 meters", "About 1.7 meters", "About 2.2 meters"], "About 1.1 meters, with a chimpanzee-sized brain, but she walked upright.",0],
+      prej: ["有名な祖先ルーシーの身長は？", ["約1.1メートル", "約1.7メートル", "約2.2メートル"], "約1.1メートルで、脳はチンパンジーほど。でも立って歩いていた。",0],
       tr: "Walk barefoot on a soft surface and look at your footprint: heel first, big toe in line. Compare it with a picture of the Laetoli prints.", trj: "やわらかい所をはだしで歩き、足あとを見る。かかとから、親指は一列。ラエトリの足あとの写真とくらべよう。" });
 
   L(3, '🪨', '最初の石器', 'The first stone tools',
@@ -77,8 +77,8 @@
     { b: "Stone tools are at least 3.3 million years old, older than our genus, and making good flakes takes planning that may have helped shape the human mind.", bj: "石器は少なくとも330万年前からあり、ヒト属より古い。よいかけらを作るには計画が要り、それが人間の心を形づくったのかもしれない。",
       s: ["Oldowan tools: about 2.6 million years old; Homo habilis, \"handy man.\"", "Lomekwi 3 (2015): about 3.3 million years old, before Homo.", "Kanzi made flakes but rarely chose precise angles."], sj: ["オルドワン石器：約260万年前。ホモ・ハビリス＝器用な人。", "ロメクウィ3（2015年）：約330万年前、ヒト属より前。", "カンジはかけらを作れたが、正確な角度はまれ。"],
       k: ["Oldowan", "knapping"], kj: ["オルドワン石器", "打ち欠き"],
-      pre: ["Who made the oldest stone tools we know?", ["Our own species", "An earlier relative, before our genus", "Nobody knows if they are tools"], "The Lomekwi 3 tools, about 3.3 million years old, are older than any known member of our genus Homo."],
-      prej: ["知られているいちばん古い石器を作ったのは？", ["わたしたちの種", "ヒト属より前の親せき", "道具かどうかわからない"], "約330万年前のロメクウィ3の石器は、知られているどのヒト属よりも古い。"],
+      pre: ["Who made the oldest stone tools we know?", ["Our own species", "An earlier relative, before our genus", "Nobody knows if they are tools"], "The Lomekwi 3 tools, about 3.3 million years old, are older than any known member of our genus Homo.",1],
+      prej: ["知られているいちばん古い石器を作ったのは？", ["わたしたちの種", "ヒト属より前の親せき", "道具かどうかわからない"], "約330万年前のロメクウィ3の石器は、知られているどのヒト属よりも古い。",1],
       tr: "Look at your hand as you grip a pen with your thumb and fingertips. This precision grip is what toolmakers use. Try it with your other hand.", trj: "親指と指先でペンをつまむ自分の手を見る。この「精密なにぎり」が、道具作りの手だ。反対の手でもためそう。" });
 
   L(4, '🏃', '走るために生まれた？', 'Born to run?',
@@ -98,8 +98,8 @@
     { b: "Humans are poor sprinters but have sweat, a steady head, springy tendons and big buttock muscles for long running, perhaps from persistence hunting.", bj: "人間は短距離はにがてだが、汗・ぶれない頭・ばねの腱・大きなお尻の筋肉という、長く走るための体をもつ。持久狩猟から来たのかもしれない。",
       s: ["Man versus Horse Marathon: humans won in 2004 and 2007.", "Bramble and Lieberman (2004): built for endurance running.", "Homo erectus, about 2 million years ago; persistence hunting (debated)."], sj: ["人間対馬マラソン：2004年と2007年に人間が勝利。", "ブランブルとリーバーマン2004年：長く走る体。", "約200万年前のホモ・エレクトス。持久狩猟（議論あり）。"],
       k: ["endurance running", "Homo erectus"], kj: ["持久走", "ホモ・エレクトス"],
-      pre: ["Over 35 km of hills, can a human ever beat a horse?", ["Never", "Sometimes", "Always"], "Sometimes. In 2004 and 2007, human runners beat every horse in a race in Wales."],
-      prej: ["丘をこえる35キロで、人間が馬に勝つことはある？", ["一度もない", "ときどきある", "いつも勝つ"], "ときどきある。2004年と2007年、ウェールズのレースで人間がすべての馬に勝った。"],
+      pre: ["Over 35 km of hills, can a human ever beat a horse?", ["Never", "Sometimes", "Always"], "Sometimes. In 2004 and 2007, human runners beat every horse in a race in Wales.",1],
+      prej: ["丘をこえる35キロで、人間が馬に勝つことはある？", ["一度もない", "ときどきある", "いつも勝つ"], "ときどきある。2004年と2007年、ウェールズのレースで人間がすべての馬に勝った。",1],
       tr: "After a short jog, notice where you sweat and how your head stays steady. Touch your Achilles tendon above your heel.", trj: "少しジョギングしたあと、どこに汗をかくか、頭がぶれないかに気づく。かかとの上のアキレス腱にさわってみる。" });
 
   // ---- 2. 脳・子育て・ことば・絵 ----
@@ -120,8 +120,8 @@
     { b: "Human birth is hard because big-brained babies meet a pelvis shaped for walking, and perhaps because mothers reach their energy limit; either way, babies are born helpless.", bj: "人間のお産が大変なのは、脳の大きな赤ちゃんが歩くための骨盤を通るから、そして母親のエネルギーが限界に来るからかもしれない。どちらでも、赤ちゃんは無力に生まれる。",
       s: ["The brain: 2% of weight, about 20% of resting energy.", "Obstetric dilemma (Washburn, 1960): narrow pelvis versus big head.", "Dunsworth (2012): the mother's energy limit sets birth timing."], sj: ["脳は体重の2％、休むときのエネルギーの約20％。", "産科のジレンマ（ウォッシュバーン1960年）：せまい骨盤と大きな頭。", "ダンズワース2012年：母親のエネルギーの限界が出産の時期を決める。"],
       k: ["obstetric dilemma", "energy limit"], kj: ["産科のジレンマ", "エネルギーの限界"],
-      pre: ["What share of your resting energy does your brain use?", ["About 2%", "About 20%", "About 50%"], "About 20%, though it is only about 2% of your body weight."],
-      prej: ["休んでいるとき、脳はエネルギーのどれくらいを使う？", ["約2％", "約20％", "約50％"], "約20％。体重ではたった2％ほどなのに。"],
+      pre: ["What share of your resting energy does your brain use?", ["About 2%", "About 20%", "About 50%"], "About 20%, though it is only about 2% of your body weight.",1],
+      prej: ["休んでいるとき、脳はエネルギーのどれくらいを使う？", ["約2％", "約20％", "約50％"], "約20％。体重ではたった2％ほどなのに。",1],
       tr: "Gently feel the top of a baby's head in a photo or video, or ask a parent about the soft spot. Why would a skull stay soft after birth?", trj: "赤ちゃんの頭のてっぺんの「やわらかい所」について、家族にきくか調べる。生まれたあとも頭の骨がやわらかいのはなぜだろう？" });
 
   L(6, '👵', 'おばあさん仮説', 'The grandmother hypothesis',
@@ -141,8 +141,8 @@
     { b: "Grandmothers who fed their grandchildren may explain why women live long after childbearing; killer whale grandmothers show a similar pattern.", bj: "孫に食べ物を運ぶ祖母が、女性が子を産む年齢のあとも長く生きる理由かもしれない。シャチの祖母にも似た形がある。",
       s: ["Menopause around 50, then decades of life: a puzzle.", "Hawkes (Hadza): grandmothers' tubers helped grandchildren grow.", "Killer whale grandmothers lead groups to salmon."], sj: ["50歳ごろの閉経と、そのあとの何十年：なぞ。", "ホークス（ハッザ）：祖母のイモが孫を育てた。", "シャチの祖母は群れをサケへ導く。"],
       k: ["grandmother hypothesis", "menopause"], kj: ["おばあさん仮説", "閉経"],
-      pre: ["Besides humans, which animal has menopause and a long life afterward?", ["Killer whales", "Dogs", "Elephants"], "Killer whales. Their grandmothers lead the group to food and help grandchildren survive."],
-      prej: ["人間のほかに、閉経とそのあとの長い一生がある動物は？", ["シャチ", "イヌ", "ゾウ"], "シャチ。祖母が群れを食べ物へ導き、孫が生きのびるのを助ける。"],
+      pre: ["Besides humans, which animal has menopause and a long life afterward?", ["Killer whales", "Dogs", "Elephants"], "Killer whales. Their grandmothers lead the group to food and help grandchildren survive.",0],
+      prej: ["人間のほかに、閉経とそのあとの長い一生がある動物は？", ["シャチ", "イヌ", "ゾウ"], "シャチ。祖母が群れを食べ物へ導き、孫が生きのびるのを助ける。",0],
       tr: "Ask an older relative what they did to help raise children in your family. Write down one thing that surprised you.", trj: "家族の年配の人に、家の子育てをどう手伝ったかをきく。おどろいたことを1つ書く。" });
 
   L(7, '🗣️', '「ことばの遺伝子」はあるか', 'Is there a \"language gene\"?',
@@ -162,8 +162,8 @@
     { b: "FOXP2 was called \"the language gene,\" but it is one of many genes, Neanderthals shared our version, and language probably grew gradually.", bj: "FOXP2は「ことばの遺伝子」と呼ばれたが、多くの遺伝子の1つで、ネアンデルタール人も同じ型をもち、ことばはおそらく少しずつ育った。",
       s: ["The KE family: speech difficulties across three generations.", "FOXP2 (2001): one switch-like gene among many.", "Neanderthals shared the human version (2007); the hyoid looks like ours."], sj: ["KE家：3世代にわたる話す困難。", "FOXP2（2001年）：多くの中の、スイッチのような遺伝子1つ。", "ネアンデルタール人も同じ型（2007年）。舌骨も似ている。"],
       k: ["FOXP2", "hyoid bone"], kj: ["FOXP2", "舌骨"],
-      pre: ["Did Neanderthals have the human version of the FOXP2 gene?", ["Yes", "No", "Nobody can know"], "Yes. Ancient DNA showed it in 2007, so the change is older than our species."],
-      prej: ["ネアンデルタール人は、人間と同じ型のFOXP2遺伝子をもっていた？", ["もっていた", "もっていなかった", "だれにもわからない"], "もっていた。2007年に古代のDNAが示した。変化はわたしたちの種より古い。"],
+      pre: ["Did Neanderthals have the human version of the FOXP2 gene?", ["Yes", "No", "Nobody can know"], "Yes. Ancient DNA showed it in 2007, so the change is older than our species.",0],
+      prej: ["ネアンデルタール人は、人間と同じ型のFOXP2遺伝子をもっていた？", ["もっていた", "もっていなかった", "だれにもわからない"], "もっていた。2007年に古代のDNAが示した。変化はわたしたちの種より古い。",0],
       tr: "Say \"ta-ka-pa\" fast ten times. Notice how many tiny mouth and tongue movements speech needs.", trj: "「タカパ」を速く10回言ってみる。話すのに、口と舌のどれだけ細かい動きが要るかに気づこう。" });
 
   L(8, '🖐️', '最古の絵', 'The oldest pictures',
@@ -183,8 +183,8 @@
     { b: "Drawings about 73,000 years old in South Africa and story scenes over 51,000 years old in Indonesia show that making symbols is deeply human.", bj: "南アフリカの約7万3000年前の線と、インドネシアの5万1000年以上前の物語の場面は、記号を作ることが深く人間的だと示す。",
       s: ["Blombos Cave: engraved ochre (about 75,000 years) and the oldest drawing (about 73,000).", "Sulawesi: a pig painting (45,500) and a story scene (51,000).", "Symbols connect to language, stories and cooperation."], sj: ["ブロンボス洞窟：ほられたオーカー（約7万5000年前）と最古のかいた絵（約7万3000年前）。", "スラウェシ：ブタの絵（4万5500年前）と物語の場面（5万1000年前）。", "記号は、ことば・物語・協力とつながる。"],
       k: ["symbol", "ochre"], kj: ["記号", "オーカー"],
-      pre: ["Where is the oldest known story scene painted on a cave wall?", ["France", "Indonesia", "Egypt"], "Indonesia. A scene on Sulawesi is at least 51,000 years old, older than famous caves in Europe."],
-      prej: ["洞窟の壁にかかれた、知られているうちで最古の物語の場面はどこ？", ["フランス", "インドネシア", "エジプト"], "インドネシア。スラウェシ島の場面は少なくとも5万1000年前で、ヨーロッパの有名な洞窟より古い。"],
+      pre: ["Where is the oldest known story scene painted on a cave wall?", ["France", "Indonesia", "Egypt"], "Indonesia. A scene on Sulawesi is at least 51,000 years old, older than famous caves in Europe.",1],
+      prej: ["洞窟の壁にかかれた、知られているうちで最古の物語の場面はどこ？", ["フランス", "インドネシア", "エジプト"], "インドネシア。スラウェシ島の場面は少なくとも5万1000年前で、ヨーロッパの有名な洞窟より古い。",1],
       tr: "Draw a simple symbol that means something only to your family or friends. Show it to someone outside the group: can they read it?", trj: "家族や友だちだけに意味が通じる、かんたんなしるしをかく。そのグループの外の人に見せよう。読める？" });
 
   // ---- 3. アフリカから世界へ・出会い ----
@@ -205,8 +205,8 @@
     { b: "DNA and fossils show that our species began in Africa about 300,000 years ago and spread across the world, so all humans are closely related.", bj: "DNAと化石は、わたしたちの種が約30万年前にアフリカで始まり、世界に広がったことを示す。だから人間はみな近い親せきだ。",
       s: ["Mitochondrial Eve (1987): about 200,000 years ago, in Africa.", "Jebel Irhoud: about 300,000 years old; the main exit 60,000–50,000 years ago.", "Australia by boat 50,000+ years ago; White Sands footprints 21,000–23,000."], sj: ["ミトコンドリア・イブ（1987年）：約20万年前、アフリカ。", "ジェベル・イルード約30万年前。大きな移動は6万〜5万年前。", "5万年以上前に船でオーストラリアへ。ホワイトサンズの足あと2万1000〜2万3000年前。"],
       k: ["mitochondrial DNA", "Out of Africa"], kj: ["ミトコンドリアDNA", "アフリカ起源"],
-      pre: ["About when did our species, Homo sapiens, first appear?", ["About 30,000 years ago", "About 300,000 years ago", "About 3 million years ago"], "About 300,000 years ago, in Africa, based on fossils from Morocco."],
-      prej: ["わたしたちの種ホモ・サピエンスが現れたのは、約何年前？", ["約3万年前", "約30万年前", "約300万年前"], "モロッコの化石から、約30万年前のアフリカ。"],
+      pre: ["About when did our species, Homo sapiens, first appear?", ["About 30,000 years ago", "About 300,000 years ago", "About 3 million years ago"], "About 300,000 years ago, in Africa, based on fossils from Morocco.",1],
+      prej: ["わたしたちの種ホモ・サピエンスが現れたのは、約何年前？", ["約3万年前", "約30万年前", "約300万年前"], "モロッコの化石から、約30万年前のアフリカ。",1],
       tr: "Trace your own line of mothers as far back as your family knows. Then imagine it continuing back about 200,000 years to Africa.", trj: "家族がわかるところまで、母、祖母、曾祖母と母の線をたどる。それが約20万年前のアフリカまで続くと想像しよう。" });
 
   L(10, '🧬', 'わたしの中のネアンデルタール人', 'The Neanderthal in me',
@@ -226,8 +226,8 @@
     { b: "Ancient DNA showed that people with roots outside Africa carry about 2% Neanderthal DNA, so our ancestors met and had children with them.", bj: "古代のDNAは、アフリカの外にルーツがある人が約2％のネアンデルタール人のDNAをもつと示した。祖先は彼らと出会い、子どもをもうけていた。",
       s: ["Neanderthals: about 400,000 to 40,000 years ago; skilled and caring.", "Pääbo: draft genome (2010); about 2% in non-Africans.", "Inherited pieces still matter (COVID-19 risk); Nobel Prize 2022."], sj: ["ネアンデルタール人：約40万〜4万年前。技があり、仲間を世話した。", "ペーボ：全ゲノムの下書き（2010年）。アフリカの外の人に約2％。", "受けついだかけらは今も効く（コロナの危険）。2022年ノーベル賞。"],
       k: ["ancient DNA", "interbreeding"], kj: ["古代DNA", "交雑"],
-      pre: ["Do people today carry Neanderthal DNA?", ["No, they went extinct", "Yes, many people carry about 2%", "Only people in Europe"], "Yes. People with ancestors from outside Africa carry about 2%, in Asia as well as in Europe."],
-      prej: ["今の人は、ネアンデルタール人のDNAをもっている？", ["もっていない。絶滅した", "多くの人が約2％もっている", "ヨーロッパの人だけ"], "もっている。祖先がアフリカの外から来た人は約2％。ヨーロッパだけでなくアジアの人も。"],
+      pre: ["Do people today carry Neanderthal DNA?", ["No, they went extinct", "Yes, many people carry about 2%", "Only people in Europe"], "Yes. People with ancestors from outside Africa carry about 2%, in Asia as well as in Europe.",1],
+      prej: ["今の人は、ネアンデルタール人のDNAをもっている？", ["もっていない。絶滅した", "多くの人が約2％もっている", "ヨーロッパの人だけ"], "もっている。祖先がアフリカの外から来た人は約2％。ヨーロッパだけでなくアジアの人も。",1],
       tr: "If you or a friend has done a DNA test, see whether it mentions Neanderthal DNA. If not, read one news article about Pääbo's Nobel Prize.", trj: "自分か友だちがDNA検査をしたことがあれば、ネアンデルタール人のDNAの話があるか見てみる。なければ、ペーボのノーベル賞の記事を1つ読む。" });
 
   L(11, '🦴', '小指の骨と小さな人', 'A finger bone and the little people',
@@ -247,8 +247,8 @@
     { b: "A finger bone revealed the Denisovans, whose DNA helps Tibetans live at high altitude, and Flores revealed a tiny human: we once shared the Earth with several kinds of humans.", bj: "小指の骨がデニソワ人を明らかにし、そのDNAはチベットの人の高地の暮らしを助ける。フローレス島からは小さな人類も。かつて地球には何種類もの人類がいた。",
       s: ["Denisova Cave: a finger bone (2008), a new group (2010).", "Denisovan EPAS1 helps Tibetans at high altitude (2014).", "Homo floresiensis (2003), Homo luzonensis (2019): several humans at once."], sj: ["デニソワ洞窟：小指の骨（2008年）、新しいグループ（2010年）。", "デニソワ人のEPAS1がチベットの高地の暮らしを助ける（2014年）。", "フローレシエンシス（2003年）、ルゾネンシス（2019年）：同時にいくつもの人類。"],
       k: ["Denisovans", "Homo floresiensis"], kj: ["デニソワ人", "ホモ・フローレシエンシス"],
-      pre: ["About 50,000 years ago, how many kinds of humans were alive?", ["Only one, us", "Two", "Several"], "Several: our species, Neanderthals, Denisovans, and small humans on Flores and Luzon."],
-      prej: ["約5万年前、生きていた人類は何種類？", ["1種類（わたしたち）だけ", "2種類", "いくつも"], "いくつも。わたしたち、ネアンデルタール人、デニソワ人、フローレス島とルソン島の小さな人類。"],
+      pre: ["About 50,000 years ago, how many kinds of humans were alive?", ["Only one, us", "Two", "Several"], "Several: our species, Neanderthals, Denisovans, and small humans on Flores and Luzon.",2],
+      prej: ["約5万年前、生きていた人類は何種類？", ["1種類（わたしたち）だけ", "2種類", "いくつも"], "いくつも。わたしたち、ネアンデルタール人、デニソワ人、フローレス島とルソン島の小さな人類。",2],
       tr: "Climb several flights of stairs and notice your breathing. Imagine living at over 4,000 meters, where each breath has about 40 percent less oxygen.", trj: "階段を何階分か上がって、息に気づく。1回の息の酸素が約40％少ない、標高4000メートル以上で暮らすことを想像しよう。" });
 
   // ---- 4. 今も進化する ----
@@ -269,8 +269,8 @@
     { b: "About a third of adults can digest milk because dairying favored genes that keep lactase working, an example of culture shaping recent human evolution.", bj: "大人の約3分の1が乳を消化できるのは、乳を使う文化がラクターゼを働かせ続ける遺伝子を有利にしたから。文化が最近の進化を形づくった例だ。",
       s: ["Lactase drops after weaning in most mammals.", "About a third of adults keep it; common in northern Europe, rare in East Asia.", "Gene–culture coevolution; famine and disease may have sped it up (2022)."], sj: ["ほとんどのほ乳類で、乳ばなれのあとラクターゼは減る。", "大人の約3分の1は作り続ける。北ヨーロッパに多く、東アジアにまれ。", "遺伝子と文化の共進化。飢饉と病気が速めたかも（2022年）。"],
       k: ["lactase persistence", "gene–culture coevolution"], kj: ["ラクターゼ持続性", "遺伝子と文化の共進化"],
-      pre: ["Is being able to digest milk as an adult the \"normal\" human state?", ["Yes, everyone can", "No, only about a third of adults can", "Only children cannot"], "No. Most mammals, and most adults in the world, lose much of this ability after weaning."],
-      prej: ["大人になっても牛乳を消化できるのは、人間の「ふつう」？", ["ふつう。みんなできる", "ちがう。大人の約3分の1だけ", "子どもだけできない"], "ちがう。ほとんどのほ乳類も、世界の大人の多くも、乳ばなれのあとこの力の多くを失う。"],
+      pre: ["Is being able to digest milk as an adult the \"normal\" human state?", ["Yes, everyone can", "No, only about a third of adults can", "Only children cannot"], "No. Most mammals, and most adults in the world, lose much of this ability after weaning.",1],
+      prej: ["大人になっても牛乳を消化できるのは、人間の「ふつう」？", ["ふつう。みんなできる", "ちがう。大人の約3分の1だけ", "子どもだけできない"], "ちがう。ほとんどのほ乳類も、世界の大人の多くも、乳ばなれのあとこの力の多くを失う。",1],
       tr: "Notice how your body reacts to milk, yogurt or cheese (yogurt and cheese contain less lactose). Ask family members how they react.", trj: "牛乳・ヨーグルト・チーズに体がどう反応するか気づく（ヨーグルトとチーズは乳糖が少ない）。家族にもきいてみよう。" });
 
   L(13, '☀️', '肌の色と太陽', 'Skin color and the sun',
@@ -290,8 +290,8 @@
     { b: "Skin color tracks ultraviolet light, balancing protection of folate against making vitamin D; it changed as people moved and does not divide humans into clear groups.", bj: "肌の色は紫外線に合わせて、葉酸を守ることとビタミンDを作ることのつり合いで決まる。人の移動とともに変わり、人間をはっきりしたグループに分けない。",
       s: ["Jablonski and Chaplin (2000): skin color tracks UV.", "Dark skin protects folate; light skin allows vitamin D.", "Cheddar Man (about 10,000 years ago): probably dark skin, blue eyes."], sj: ["ジャブロンスキーとチャプリン（2000年）：肌の色は紫外線に合う。", "濃い肌は葉酸を守り、うすい肌はビタミンDを作らせる。", "チェダーマン（約1万年前）：おそらく濃い肌、青い目。"],
       k: ["melanin", "vitamin D"], kj: ["メラニン", "ビタミンD"],
-      pre: ["About 10,000 years ago, what was the skin of a man in Britain probably like?", ["Very light", "Dark", "Green"], "Dark, according to DNA from Cheddar Man. Light skin became common in Europe later."],
-      prej: ["約1万年前のイギリスの男性の肌は、おそらくどんな色？", ["とてもうすい", "濃い", "緑"], "チェダーマンのDNAによると、濃い。うすい肌がヨーロッパで広まったのは、もっとあと。"],
+      pre: ["About 10,000 years ago, what was the skin of a man in Britain probably like?", ["Very light", "Dark", "Green"], "Dark, according to DNA from Cheddar Man. Light skin became common in Europe later.",1],
+      prej: ["約1万年前のイギリスの男性の肌は、おそらくどんな色？", ["とてもうすい", "濃い", "緑"], "チェダーマンのDNAによると、濃い。うすい肌がヨーロッパで広まったのは、もっとあと。",1],
       tr: "Compare the skin on the inside of your arm with the back of your hand. The difference shows your skin responding to sunlight right now.", trj: "腕の内側と手の甲の肌の色をくらべる。そのちがいは、今も肌が日ざしに応えているしるしだ。" });
 
   L(14, '🌊', '海の民の脾臓と、スマホの目', 'Divers\' spleens and smartphone eyes',
@@ -311,8 +311,8 @@
     { b: "The Bajau's larger spleens show that evolution continues, but culture now changes faster than genes, creating mismatches like the rapid rise of myopia.", bj: "バジャウの人の大きな脾臓は、進化が続いていることを示す。でも今は文化が遺伝子より速く変わり、近視の急増のようなミスマッチを生む。",
       s: ["Bajau divers: spleens about 50% larger (2018), linked to PDE10A.", "Mismatch diseases: ancient bodies, modern conditions.", "Seoul (2012): about 96% of 19-year-old men near-sighted; mostly environment."], sj: ["バジャウの人：脾臓が約50％大きい（2018年）、PDE10Aと関係。", "ミスマッチ病：古い体と今の条件。", "ソウル（2012年）：19歳男性の約96％が近視。原因の多くは環境。"],
       k: ["natural selection", "mismatch"], kj: ["自然選択", "ミスマッチ"],
-      pre: ["Are humans still evolving?", ["No, evolution stopped long ago", "Yes, slowly", "Only in the future"], "Yes, slowly. The Bajau divers' larger spleens evolved within the last several thousand years."],
-      prej: ["人間は、今も進化している？", ["いいえ。進化はとうに止まった", "はい、ゆっくり", "未来になってから"], "はい、ゆっくり。バジャウの人の大きな脾臓は、ここ数千年で進化した。"],
+      pre: ["Are humans still evolving?", ["No, evolution stopped long ago", "Yes, slowly", "Only in the future"], "Yes, slowly. The Bajau divers' larger spleens evolved within the last several thousand years.",1],
+      prej: ["人間は、今も進化している？", ["いいえ。進化はとうに止まった", "はい、ゆっくり", "未来になってから"], "はい、ゆっくり。バジャウの人の大きな脾臓は、ここ数千年で進化した。",1],
       tr: "Count how many hours you spent outdoors in daylight this week. Plan one small change for next week, and remember the course: your body carries millions of years of history.", trj: "今週、昼の光の中で外にいた時間を数える。来週の小さな変化を1つ計画しよう。体は、何百万年の歴史を運んでいる。" });
 
   const goals = [

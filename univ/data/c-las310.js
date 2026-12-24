@@ -30,8 +30,8 @@
     { b: 'The greenhouse effect was shown by Foote (1856) and Tyndall (1859) and quantified by Arrhenius (1896); the core physics is old and solid, and the hard parts lie around it.', bj: '温室効果はフット（1856年）とティンダル（1859年）が示し、アレニウス（1896年）が数にした。核心の物理は古くて確かで、難しいのはそのまわり。',
       s: ['Foote 1856: CO₂ cylinder hottest.', 'Tyndall 1859: gases absorb infrared; −18 °C vs 15 °C.', 'Arrhenius 1896: 5–6 °C; IPCC today ~3 °C (2.5–4).'], sj: ['フット1856年：CO₂の筒がいちばん熱い。', 'ティンダル1859年：気体が赤外線を吸収。−18度と15度。', 'アレニウス1896年：5〜6度、今のIPCCは約3度（2.5〜4）。'],
       k: ['greenhouse effect', 'infrared'], kj: ['温室効果', '赤外線'],
-      pre: ['When was it first shown that carbon dioxide traps heat?', ['In the 1850s', 'In the 1970s', 'In the 2000s'], 'In the 1850s, by Eunice Foote (1856) and John Tyndall (1859), before cars or power stations were common.'],
-      prej: ['二酸化炭素が熱をためると最初に示されたのはいつ？', ['1850年代', '1970年代', '2000年代'], '1850年代。ユーニス・フット（1856年）とジョン・ティンダル（1859年）。車や発電所が広まる前。'],
+      pre: ['When was it first shown that carbon dioxide traps heat?', ['In the 1850s', 'In the 1970s', 'In the 2000s'], 'In the 1850s, by Eunice Foote (1856) and John Tyndall (1859), before cars or power stations were common.', 0],
+      prej: ['二酸化炭素が熱をためると最初に示されたのはいつ？', ['1850年代', '1970年代', '2000年代'], '1850年代。ユーニス・フット（1856年）とジョン・ティンダル（1859年）。車や発電所が広まる前。', 0],
       tr: 'On a sunny day, compare the temperature inside a closed car with the air outside. Explain the difference with sunlight and infrared.', trj: '晴れた日に、閉めた車のなかと外の温度をくらべる。ちがいを日光と赤外線で説明する。' });
 
   // ---- 2. キーリング曲線 ----
@@ -48,8 +48,8 @@
     { b: 'The Keeling Curve shows CO₂ rising from about 315 ppm (1958) to about 424 ppm (2024), with a yearly zigzag from northern plants breathing; about half of our emissions stay in the air.', bj: 'キーリング曲線は、CO₂が約315 ppm（1958年）から約424 ppm（2024年）へ上がったことと、北の植物の呼吸による毎年のギザギザを示す。出した分の約半分は空気にとどまる。',
       s: ['Mauna Loa since 1958: ~315 → ~424 ppm; pre-industrial ~280.', 'Yearly zigzag ~6 ppm: the planet breathing.', 'About half stays in the air; oceans acidify.'], sj: ['マウナロア1958年〜：約315→約424 ppm、産業前は約280。', '毎年約6 ppmのギザギザ：地球の呼吸。', '約半分が空気にとどまり、海は酸性に近づく。'],
       k: ['Keeling Curve', 'ppm'], kj: ['キーリング曲線', 'ppm'],
-      pre: ['In which month is CO₂ at Mauna Loa usually highest?', ['January', 'May', 'September'], 'Around May, at the end of the northern winter, before plants start growing strongly. It is lowest around September or October.'],
-      prej: ['マウナロアのCO₂がふつういちばん高いのは何月？', ['1月', '5月', '9月'], '5月ごろ。北の冬の終わり、植物が勢いよく育ち始める前。いちばん低いのは9〜10月ごろ。'],
+      pre: ['In which month is CO₂ at Mauna Loa usually highest?', ['January', 'May', 'September'], 'Around May, at the end of the northern winter, before plants start growing strongly. It is lowest around September or October.', 1],
+      prej: ['マウナロアのCO₂がふつういちばん高いのは何月？', ['1月', '5月', '9月'], '5月ごろ。北の冬の終わり、植物が勢いよく育ち始める前。いちばん低いのは9〜10月ごろ。', 1],
       tr: 'Find the latest monthly value of the Keeling Curve on NOAA\'s or Scripps\'s website. How much higher is it than the same month last year?', trj: 'NOAAかスクリップス研究所のサイトで、キーリング曲線の最新の月の値を見る。去年の同じ月よりどれだけ高い？' });
 
   // ---- 3. 氷床コア ----
@@ -66,8 +66,8 @@
     { b: 'Ice cores record 800,000 years of air: CO₂ moved between about 180 and 300 ppm with temperature, triggered by Milankovitch orbital cycles; today\'s 424 ppm is far outside that range.', bj: '氷床コアは80万年の空気を記録している。CO₂はミランコビッチの軌道のサイクルをきっかけに、気温とともに約180〜300 ppmを動いた。今の424 ppmはその範囲をはるかにこえる。',
       s: ['Ice bubbles = ancient air; EPICA Dome C 800,000 years.', '~8 ice age cycles; CO₂ 180 ↔ 280–300 ppm.', 'Milankovitch trigger, CO₂ and ice amplify; 424 ppm now.'], sj: ['氷の泡＝昔の空気、EPICA ドームC 80万年。', '約8回の氷期サイクル、CO₂は180↔280〜300 ppm。', 'ミランコビッチがきっかけ、CO₂と氷が増幅、今は424 ppm。'],
       k: ['ice cores', 'Milankovitch'], kj: ['氷床コア', 'ミランコビッチ'],
-      pre: ['In the last 800,000 years before industry, what was the highest CO₂ level in the ice record, roughly?', ['About 300 ppm', 'About 424 ppm', 'About 1,000 ppm'], 'About 300 ppm. Today\'s level, about 424 ppm, is well above anything in that record.'],
-      prej: ['産業前の80万年で、氷の記録のいちばん高いCO₂濃度はおよそ？', ['約300 ppm', '約424 ppm', '約1000 ppm'], '約300 ppm。今の約424 ppmは、その記録のどれよりもはるかに高い。'],
+      pre: ['In the last 800,000 years before industry, what was the highest CO₂ level in the ice record, roughly?', ['About 300 ppm', 'About 424 ppm', 'About 1,000 ppm'], 'About 300 ppm. Today\'s level, about 424 ppm, is well above anything in that record.', 0],
+      prej: ['産業前の80万年で、氷の記録のいちばん高いCO₂濃度はおよそ？', ['約300 ppm', '約424 ppm', '約1000 ppm'], '約300 ppm。今の約424 ppmは、その記録のどれよりもはるかに高い。', 0],
       tr: 'Draw a simple graph: x-axis from 800,000 years ago to today, y-axis CO₂ from 150 to 450 ppm. Mark the range 180–300 and today\'s 424. How does the shape look?', trj: 'かんたんなグラフをかく。横軸は80万年前から今、縦軸はCO₂ 150〜450 ppm。180〜300の範囲と今の424をしるす。どんな形に見える？' });
 
   // ---- 4. 1.1度と極端 ----
@@ -84,8 +84,8 @@
     { b: 'About 1.1 °C of global warming (2011–2020) is large because it is an average, ice ages differed by only about 6 °C, and a shifted bell curve makes rare heat extremes common.', bj: '約1.1度の温暖化（2011〜2020年）が大きいのは、それが平均で、氷期とのちがいもわずか約6度で、ずれたつりがね曲線がまれな暑さを多くするから。',
       s: ['2011–2020: +1.1 °C; 2024: ~+1.55 °C (one year).', 'Ice age only ~6 °C colder; sea 120 m lower.', 'Shifted bell curve: 1-in-50-year heat ~5× as often.'], sj: ['2011〜2020年：＋1.1度、2024年：約＋1.55度（1年）。', '氷期はわずか約6度寒い、海面は120メートル低い。', 'ずれたつりがね曲線：50年に1回の暑さが約5倍。'],
       k: ['global average', 'extremes'], kj: ['世界平均', '極端'],
-      pre: ['The last ice age, with ice sheets over North America, was colder than pre-industrial times by about…', ['1 °C', '6 °C', '30 °C'], 'About 6 °C on global average. That is why a few degrees of warming is a big change.'],
-      prej: ['北アメリカに氷床があった最後の氷期は、産業前よりおよそ何度寒かった？', ['1度', '6度', '30度'], '世界平均で約6度。だから数度の温暖化は大きな変化なのだ。'],
+      pre: ['The last ice age, with ice sheets over North America, was colder than pre-industrial times by about…', ['1 °C', '6 °C', '30 °C'], 'About 6 °C on global average. That is why a few degrees of warming is a big change.', 1],
+      prej: ['北アメリカに氷床があった最後の氷期は、産業前よりおよそ何度寒かった？', ['1度', '6度', '30度'], '世界平均で約6度。だから数度の温暖化は大きな変化なのだ。', 1],
       tr: 'Find your city\'s number of days above 33 °C (or another local heat line) in the 1990s and in the last 10 years from your national weather agency. Compare.', trj: '自分の国の気象庁で、自分の都市の33度以上（または地元の暑さの線）の日数を、1990年代と最近10年でくらべる。' });
 
   // ---- 5. フィードバック ----
@@ -102,8 +102,8 @@
     { b: 'Doubled CO₂ alone gives about 1.2 °C; feedbacks from water vapor, ice and clouds raise climate sensitivity to about 3 °C (2.5–4), and some systems may have uncertain tipping points.', bj: 'CO₂が2倍だけなら約1.2度。水蒸気・氷・雲のフィードバックが気候感度を約3度（2.5〜4）に上げ、いくつかの系には不確かな転換点があるかもしれない。',
       s: ['No feedback: ~1.2 °C; water vapor +7% per °C.', 'Ice–albedo loop; Arctic sea ice −13%/decade; clouds = biggest uncertainty.', 'Sensitivity 2.5–4 °C (best 3); tipping points: ice sheets, permafrost, Atlantic current.'], sj: ['フィードバックなし：約1.2度、水蒸気は1度で＋7％。', '氷と反射の輪、北極の海氷は10年で−13％、雲が最大の不確かさ。', '感度2.5〜4度（最良3）、転換点：氷床・永久凍土・大西洋の海流。'],
       k: ['feedbacks', 'climate sensitivity'], kj: ['フィードバック', '気候感度'],
-      pre: ['Which surface reflects the most sunlight back to space?', ['Open ocean', 'Fresh snow', 'Forest'], 'Fresh snow, reflecting most of the sunlight. Replace it with dark ocean or land and much more is absorbed.'],
-      prej: ['日光をいちばん多く宇宙へ反射する地面は？', ['ひらけた海', '新雪', '森'], '新雪。日光の大部分を反射する。暗い海や陸に変わると、ずっと多くが吸収される。'],
+      pre: ['Which surface reflects the most sunlight back to space?', ['Open ocean', 'Fresh snow', 'Forest'], 'Fresh snow, reflecting most of the sunlight. Replace it with dark ocean or land and much more is absorbed.', 1],
+      prej: ['日光をいちばん多く宇宙へ反射する地面は？', ['ひらけた海', '新雪', '森'], '新雪。日光の大部分を反射する。暗い海や陸に変わると、ずっと多くが吸収される。', 1],
       tr: 'On a sunny day, put a white sheet of paper and a black one in the sun for 10 minutes, then touch them. Connect the result to the ice feedback.', trj: '晴れた日に、白い紙と黒い紙を10分日なたに置いてからさわる。結果を氷のフィードバックにつなげる。' });
 
   // ---- 6. だれが出したか ----
@@ -120,8 +120,8 @@
     { b: 'Annual (China first), cumulative (US first) and per-person counts (US, Korea high; India low) tell different stories; warming tracks cumulative CO₂, and the 1.5 °C budget was about three years of emissions in 2025.', bj: '年間（中国が1位）、累積（アメリカが1位）、一人あたり（アメリカ・韓国が高く、インドは低い）はちがう物語を語る。温暖化は累積のCO₂に従い、1.5度の予算は2025年に排出の約3年分だった。',
       s: ['Annual: China ~30%; cumulative: US ~¼, China ~15%.', 'Per person: US ~14 t, Korea ~12, China/Japan ~8, India ~2.', 'Carbon budget for 1.5 °C: ~130 Gt (2025) ≈ 3 years.'], sj: ['年間：中国約30％、累積：アメリカ約¼、中国約15％。', '一人あたり：アメリカ約14トン、韓国約12、中国・日本約8、インド約2。', '1.5度の炭素予算：約1300億トン（2025年）≈3年。'],
       k: ['cumulative emissions', 'carbon budget'], kj: ['累積排出量', '炭素予算'],
-      pre: ['Per person, who emits more CO₂ from fossil fuels: an average person in South Korea or in China?', ['China', 'South Korea', 'About the same'], 'South Korea, about 12 tonnes per person a year versus about 8 in China, although China\'s total is far larger.'],
-      prej: ['一人あたりで、化石燃料のCO₂を多く出すのは、韓国の平均的な人と中国の平均的な人のどちら？', ['中国', '韓国', 'ほぼ同じ'], '韓国。一人あたり年約12トン、中国は約8トン。ただし中国の合計はずっと大きい。'],
+      pre: ['Per person, who emits more CO₂ from fossil fuels: an average person in South Korea or in China?', ['China', 'South Korea', 'About the same'], 'South Korea, about 12 tonnes per person a year versus about 8 in China, although China\'s total is far larger.', 1],
+      prej: ['一人あたりで、化石燃料のCO₂を多く出すのは、韓国の平均的な人と中国の平均的な人のどちら？', ['中国', '韓国', 'ほぼ同じ'], '韓国。一人あたり年約12トン、中国は約8トン。ただし中国の合計はずっと大きい。', 1],
       tr: 'Use an online carbon footprint calculator for one month of your life. Compare your number with your country\'s average per person.', trj: 'オンラインの炭素フットプリント計算で、自分の1か月を計算する。自分の国の一人あたり平均とくらべる。' });
 
   // ---- 7. 炭素価格 ----
@@ -138,8 +138,8 @@
     { b: 'Climate damage is an externality; carbon taxes (Sweden 1991) and trading systems (EU 2005, Korea 2015, China 2021) price it, and how high depends on how much we value the future.', bj: '気候の被害は外部性。炭素税（スウェーデン1991年）と排出量取引（EU 2005年、韓国2015年、中国2021年）がそれに値段をつけ、どれくらい高いかは未来をどれだけ大事にするかで決まる。',
       s: ['Externality → make polluters pay (Pigou 1920).', 'Tax (Sweden 1991, >€100/t) or cap-and-trade (EU 2005, Korea 2015, China 2021).', 'Price depends on the discount rate: Nordhaus vs Stern.'], sj: ['外部性→汚す人に払わせる（ピグー1920年）。', '税（スウェーデン1991年、1トン100ユーロ超）か取引（EU 2005年、韓国2015年、中国2021年）。', '値段は割引率しだい：ノードハウス対スターン。'],
       k: ['externality', 'discount rate'], kj: ['外部性', '割引率'],
-      pre: ['A carbon price raises the cost of coal power. What usually happens?', ['People use no electricity', 'Cleaner sources become relatively cheaper and grow', 'Nothing changes'], 'Cleaner sources become relatively cheaper. A price works by changing comparisons, not by banning.'],
-      prej: ['炭素価格で石炭火力の費用が上がる。ふつう何が起こる？', ['人が電気をまったく使わなくなる', 'きれいな電源が相対的に安くなり増える', '何も変わらない'], 'きれいな電源が相対的に安くなる。値段は禁止ではなく、比較を変えることで働く。'],
+      pre: ['A carbon price raises the cost of coal power. What usually happens?', ['People use no electricity', 'Cleaner sources become relatively cheaper and grow', 'Nothing changes'], 'Cleaner sources become relatively cheaper. A price works by changing comparisons, not by banning.', 1],
+      prej: ['炭素価格で石炭火力の費用が上がる。ふつう何が起こる？', ['人が電気をまったく使わなくなる', 'きれいな電源が相対的に安くなり増える', '何も変わらない'], 'きれいな電源が相対的に安くなる。値段は禁止ではなく、比較を変えることで働く。', 1],
       tr: 'Suppose a price of $100 per tonne of CO₂. One liter of gasoline releases about 2.3 kg of CO₂. How much would the price add per liter? Is that large or small for you?', trj: 'CO₂ 1トン100ドルの値段を考える。ガソリン1リットルは約2.3キロのCO₂を出す。1リットルあたりいくら足される？ 自分には大きい？ 小さい？' });
 
   // ---- 8. 協力の難しさ ----
@@ -156,8 +156,8 @@
     { b: 'Climate is a collective action problem with free riders; the Montreal Protocol worked for ozone because few producers had substitutes, while Paris (2015) relies on voluntary national plans that are not yet enough.', bj: '気候はただ乗りのある集合行為問題。モントリオール議定書は、つくる会社が少なく代わりがあったのでオゾンに効いた。パリ協定（2015年）は自主的な国の計画にたより、それはまだ足りない。',
       s: ['Free riders: benefit without paying.', 'Montreal 1987: universal, ozone recovering; Kigali 2016: up to 0.4 °C.', 'Kyoto 1997 (top-down) → Paris 2015 (bottom-up NDCs).'], sj: ['ただ乗り：払わずに恩恵を受ける。', 'モントリオール1987年：全加盟、オゾン回復中。キガリ2016年：最大0.4度。', '京都1997年（上から）→パリ2015年（下から、NDC）。'],
       k: ['free rider', 'Paris Agreement'], kj: ['ただ乗り', 'パリ協定'],
-      pre: ['Which international environmental treaty is ratified by every UN member?', ['The Kyoto Protocol', 'The Montreal Protocol', 'None'], 'The Montreal Protocol on ozone, the first treaty with universal ratification.'],
-      prej: ['国連のすべての加盟国が批准した国際環境条約は？', ['京都議定書', 'モントリオール議定書', 'ひとつもない'], 'オゾンについてのモントリオール議定書。すべての国が批准した最初の条約。'],
+      pre: ['Which international environmental treaty is ratified by every UN member?', ['The Kyoto Protocol', 'The Montreal Protocol', 'None'], 'The Montreal Protocol on ozone, the first treaty with universal ratification.', 1],
+      prej: ['国連のすべての加盟国が批准した国際環境条約は？', ['京都議定書', 'モントリオール議定書', 'ひとつもない'], 'オゾンについてのモントリオール議定書。すべての国が批准した最初の条約。', 1],
       tr: 'Find your country\'s current NDC target on the UNFCCC website or in news. Write the target year and percentage in one line, and one reason it may be hard to reach.', trj: '自分の国の今のNDCの目標を、UNFCCCのサイトかニュースで調べる。目標の年と％を1行で書き、達成が難しいかもしれない理由を1つ書く。' });
 
   // ---- 9. 心理学 ----
@@ -174,8 +174,8 @@
     { b: 'Psychological distance, a finite pool of worry and single action bias keep people from acting; social norms (Opower, about 2%) and green defaults (about tenfold) work better than fear alone.', bj: '心理的距離・かぎられた心配の量・1つの行動のかたよりが行動をはばむ。恐れだけより、社会規範（オーパワー、約2％）と再エネのデフォルト（約10倍）のほうが効く。',
       s: ['Psychological distance: far in time, place, people, certainty.', 'Finite pool of worry; single action bias (Weber).', 'Norms: Opower −2%; defaults: green choice ×10; fear alone backfires.'], sj: ['心理的距離：時間・場所・人・確かさで遠い。', 'かぎられた心配の量、1つの行動のかたより（ウェーバー）。', '規範：オーパワー−2％、デフォルト：再エネ×10、恐れだけは逆効果。'],
       k: ['psychological distance', 'default'], kj: ['心理的距離', 'デフォルト'],
-      pre: ['A website pre-selects green electricity, and customers can easily switch away. What happens to the share choosing green power?', ['It stays the same', 'It rises a lot', 'It falls'], 'It rises a lot: roughly tenfold in a 2015 German experiment. Most people keep the default.'],
-      prej: ['サイトが再エネの電気をはじめから選び、客はかんたんに変えられる。再エネを選ぶ割合は？', ['変わらない', '大きく上がる', '下がる'], '大きく上がる。2015年のドイツの実験ではおよそ10倍。ほとんどの人はデフォルトのままにする。'],
+      pre: ['A website pre-selects green electricity, and customers can easily switch away. What happens to the share choosing green power?', ['It stays the same', 'It rises a lot', 'It falls'], 'It rises a lot: roughly tenfold in a 2015 German experiment. Most people keep the default.', 1],
+      prej: ['サイトが再エネの電気をはじめから選び、客はかんたんに変えられる。再エネを選ぶ割合は？', ['変わらない', '大きく上がる', '下がる'], '大きく上がる。2015年のドイツの実験ではおよそ10倍。ほとんどの人はデフォルトのままにする。', 1],
       tr: 'Pick one energy habit (lights, heating, a commute). Write how far climate feels from it on the four distances, and one change that makes the benefit feel close.', trj: 'エネルギーの習慣を1つえらぶ（明かり・暖房・通勤）。4つの距離で気候がどれだけ遠く感じるか書き、恩恵を近く感じられる変化を1つ書く。' });
 
   // ---- 10. ツバルと気候正義 ----
@@ -192,8 +192,8 @@
     { b: 'Low-lying Tuvalu emits almost nothing but faces the worst harm; polluter pays, beneficiary pays and ability to pay give different answers, and real steps include the 2022 loss and damage fund and the 2023 Falepili treaty.', bj: '低いツバルはほとんど排出しないのに最悪の害に直面する。汚染者負担・受益者負担・支払い能力はちがう答えを出し、実際の一歩には2022年の損失と損害の基金と2023年のファレピリ条約がある。',
       s: ['Tuvalu: ~11,000 people, highest point ~4.6 m; Kofe 2021.', 'Polluter pays / beneficiary pays / ability to pay.', 'Loss and damage fund (2022); Falepili Union (2023): 280 a year.'], sj: ['ツバル：約1万1000人、最高点約4.6メートル、コフェ2021年。', '汚染者負担／受益者負担／支払い能力。', '損失と損害の基金（2022年）、ファレピリ連合（2023年）：年280人。'],
       k: ['climate justice', 'loss and damage'], kj: ['気候正義', '損失と損害'],
-      pre: ['Which principle says countries that got rich from fossil fuels should pay, even if past emitters did not know the harm?', ['Polluter pays', 'Beneficiary pays', 'Ability to pay'], 'Beneficiary pays. It focuses on who gained, not on who knew or who emitted.'],
-      prej: ['過去の排出者が害を知らなかったとしても、化石燃料で豊かになった国が払うべきだと言う原則は？', ['汚染者負担', '受益者負担', '支払い能力'], '受益者負担。だれが知っていたか、だれが出したかではなく、だれが得たかに注目する。'],
+      pre: ['Which principle says countries that got rich from fossil fuels should pay, even if past emitters did not know the harm?', ['Polluter pays', 'Beneficiary pays', 'Ability to pay'], 'Beneficiary pays. It focuses on who gained, not on who knew or who emitted.', 1],
+      prej: ['過去の排出者が害を知らなかったとしても、化石燃料で豊かになった国が払うべきだと言う原則は？', ['汚染者負担', '受益者負担', '支払い能力'], '受益者負担。だれが知っていたか、だれが出したかではなく、だれが得たかに注目する。', 1],
       tr: 'Choose one of the three principles and write how much your own country should contribute under it. Then try another principle. Does the answer change?', trj: '3つの原則から1つえらび、それによると自分の国がどれだけ負担すべきかを書く。次に別の原則でためす。答えは変わる？' });
 
   // ---- 11. 太陽光の学習曲線 ----
@@ -210,8 +210,8 @@
     { b: 'Solar modules got about 99% cheaper since 1976 by following a learning curve (about 20% per doubling), batteries about 90% since 2010, while large one-off projects learn more slowly.', bj: '太陽光モジュールは学習曲線（2倍ごとに約20％）に従って1976年から約99％安くなり、電池は2010年から約90％。大きな一品ものの事業は学ぶのが遅い。',
       s: ['Wright 1936: cost falls with each doubling.', 'Solar −99% since 1976, ~20% per doubling; China >80% of manufacturing.', 'Batteries −90% (2010–2024); one-off plants learn slowly.'], sj: ['ライト1936年：2倍ごとに費用が下がる。', '太陽光は1976年から−99％、2倍ごとに約20％、中国が製造の80％超。', '電池は−90％（2010〜2024年）、一品ものは学ぶのが遅い。'],
       k: ['learning curve', 'Wright\'s law'], kj: ['学習曲線', 'ライトの法則'],
-      pre: ['A product gets 20% cheaper each time total production doubles. Production doubles 3 times. Roughly what share of the original cost remains?', ['About 40%', 'About 50%', 'About 80%'], 'About 50%: 0.8 × 0.8 × 0.8 ≈ 0.51. Repeated doublings add up quickly.'],
-      prej: ['ある製品は、生産の総数が2倍になるたびに20％安くなる。生産が3回2倍になる。もとの費用のおよそ何％がのこる？', ['約40％', '約50％', '約80％'], '約50％：0.8×0.8×0.8≈0.51。くり返しの2倍はすぐに効いてくる。'],
+      pre: ['A product gets 20% cheaper each time total production doubles. Production doubles 3 times. Roughly what share of the original cost remains?', ['About 40%', 'About 50%', 'About 80%'], 'About 50%: 0.8 × 0.8 × 0.8 ≈ 0.51. Repeated doublings add up quickly.', 1],
+      prej: ['ある製品は、生産の総数が2倍になるたびに20％安くなる。生産が3回2倍になる。もとの費用のおよそ何％がのこる？', ['約40％', '約50％', '約80％'], '約50％：0.8×0.8×0.8≈0.51。くり返しの2倍はすぐに効いてくる。', 1],
       tr: 'Find the price of one solar panel of about 400 watts in your country today. Calculate its price per watt and compare with about 100 dollars per watt in 1976.', trj: '今の自分の国で、約400ワットの太陽光パネル1枚の値段を調べる。1ワットあたりの値段を出し、1976年の1ワット約100ドルとくらべる。' });
 
   // ---- 12. 適応 ----
@@ -228,8 +228,8 @@
     { b: 'Adaptation saves lives, as Bangladesh\'s warnings and shelters cut cyclone deaths from hundreds of thousands (1970) to about 26 (2020), but it has limits and must be fair, so it complements mitigation.', bj: '適応は命を救う。バングラデシュの警報と避難所はサイクロンの死者を何十万（1970年）から約26人（2020年）に減らした。でも限界があり公平でなければならないので、緩和を補うもの。',
       s: ['Mitigation = cut emissions; adaptation = prepare.', 'Bangladesh: Bhola 1970 (300,000+) → Amphan 2020 (~26).', 'Room for the River; Seoul banjiha 2022; limits and fairness.'], sj: ['緩和＝排出を減らす、適応＝備える。', 'バングラデシュ：ボーラ1970年（30万以上）→アンファン2020年（約26人）。', '川にゆとりを、ソウルの半地下2022年、限界と公平さ。'],
       k: ['adaptation', 'mitigation'], kj: ['適応', '緩和'],
-      pre: ['Bangladesh\'s cyclone deaths fell from hundreds of thousands to dozens. Was this mainly because storms got weaker?', ['Yes', 'No, preparation improved', 'Nobody knows'], 'No. Warnings, volunteers and shelters made the difference; the storms were still dangerous.'],
-      prej: ['バングラデシュのサイクロンの死者は何十万から数十人に減った。おもに嵐が弱くなったから？', ['はい', 'いいえ、備えがよくなった', 'だれにもわからない'], 'いいえ。警報・ボランティア・避難所がちがいを生んだ。嵐はまだ危険だった。'],
+      pre: ['Bangladesh\'s cyclone deaths fell from hundreds of thousands to dozens. Was this mainly because storms got weaker?', ['Yes', 'No, preparation improved', 'Nobody knows'], 'No. Warnings, volunteers and shelters made the difference; the storms were still dangerous.', 1],
+      prej: ['バングラデシュのサイクロンの死者は何十万から数十人に減った。おもに嵐が弱くなったから？', ['はい', 'いいえ、備えがよくなった', 'だれにもわからない'], 'いいえ。警報・ボランティア・避難所がちがいを生んだ。嵐はまだ危険だった。', 1],
       tr: 'Check your area\'s flood or heat hazard map from your city or national government. Find the nearest shelter and how you would get there.', trj: '市か国の、自分の地域の洪水や暑さのハザードマップを調べる。いちばん近い避難所と、そこへの行き方を見つける。' });
 
   // ---- 13. 伝え方 ----
@@ -246,8 +246,8 @@
     { b: 'Hansen\'s 1988 testimony launched public attention, but false balance in news made consensus look uncertain; visuals like the hockey stick (1998–99) and warming stripes (2018) changed how people see the data.', bj: 'ハンセンの1988年の証言が社会の注目を生んだが、ニュースの偽りのバランスは合意を不確かに見せた。ホッケースティック（1998〜99年）や温暖化ストライプ（2018年）のような見せ方が、データの見え方を変えた。',
       s: ['Hansen 1988: "99 percent"; IPCC founded 1988.', 'Boykoff 2004: about half of articles balanced → false balance.', 'Hockey stick (Mann 1998–99); warming stripes (Hawkins 2018).'], sj: ['ハンセン1988年：「99％」、IPCC設立1988年。', 'ボイコフ2004年：記事の約半分がバランス→偽りのバランス。', 'ホッケースティック（マン1998〜99年）、温暖化ストライプ（ホーキンス2018年）。'],
       k: ['false balance', 'warming stripes'], kj: ['偽りのバランス', '温暖化ストライプ'],
-      pre: ['A TV debate gives one climate scientist and one doubter equal time. What impression does it likely give?', ['That scientists are split about 50–50', 'That the science is settled', 'No impression'], 'That scientists are split about 50–50, which is false. Equal time can create false balance.'],
-      prej: ['テレビの討論が、気候科学者1人と懐疑派1人に同じ時間を与える。どんな印象を与えやすい？', ['科学者が約半々に分かれている', '科学は決着している', '印象はない'], '科学者が約半々に分かれている、という印象。それはまちがい。同じ時間は偽りのバランスを生みうる。'],
+      pre: ['A TV debate gives one climate scientist and one doubter equal time. What impression does it likely give?', ['That scientists are split about 50–50', 'That the science is settled', 'No impression'], 'That scientists are split about 50–50, which is false. Equal time can create false balance.', 0],
+      prej: ['テレビの討論が、気候科学者1人と懐疑派1人に同じ時間を与える。どんな印象を与えやすい？', ['科学者が約半々に分かれている', '科学は決着している', '印象はない'], '科学者が約半々に分かれている、という印象。それはまちがい。同じ時間は偽りのバランスを生みうる。', 0],
       tr: 'Search for the warming stripes of your country (showyourstripes.info). Describe in one sentence what you see, then write one question the picture cannot answer.', trj: '自分の国の温暖化ストライプをさがす（showyourstripes.info）。見えるものを1文で書き、その絵では答えられない問いを1つ書く。' });
 
   // ---- 14. まとめ ----
@@ -264,8 +264,8 @@
     { b: 'The IPCC\'s three working groups show that climate change spans science, impacts and solutions; meeting net-zero goals (China 2060, Japan and Korea 2050) needs every lens at once.', bj: 'IPCCの3つの作業部会は、気候変動が科学・影響・解決にまたがることを示す。ネットゼロの目標（中国2060年、日本と韓国2050年）を達成するには、すべての目が同時に要る。',
       s: ['IPCC 1988; AR6 (2023): WG1 science, WG2 impacts, WG3 mitigation.', 'Ten lenses, each with blind spots.', 'Net zero: China before 2060, Japan & Korea 2050 (all announced 2020).'], sj: ['IPCC 1988年、AR6（2023年）：WG1科学、WG2影響、WG3緩和。', '10の目、どれにも死角。', 'ネットゼロ：中国2060年前、日本と韓国2050年（どれも2020年に発表）。'],
       k: ['IPCC', 'net zero'], kj: ['IPCC', 'ネットゼロ'],
-      pre: ['Which IPCC working group deals with economics, technology and policy for cutting emissions?', ['Working Group I', 'Working Group II', 'Working Group III'], 'Working Group III, on mitigation. Group I covers physical science and Group II impacts and adaptation.'],
-      prej: ['排出を減らす経済・技術・政策を扱うIPCCの作業部会は？', ['第1作業部会', '第2作業部会', '第3作業部会'], '第3作業部会、緩和。第1は物理科学、第2は影響と適応。'],
+      pre: ['Which IPCC working group deals with economics, technology and policy for cutting emissions?', ['Working Group I', 'Working Group II', 'Working Group III'], 'Working Group III, on mitigation. Group I covers physical science and Group II impacts and adaptation.', 2],
+      prej: ['排出を減らす経済・技術・政策を扱うIPCCの作業部会は？', ['第1作業部会', '第2作業部会', '第3作業部会'], '第3作業部会、緩和。第1は物理科学、第2は影響と適応。', 2],
       tr: 'Pick one climate decision near you (a new road, a power plant, a school\'s heating). Write one sentence about it from three different lenses in this course.', trj: '身近な気候の決定を1つえらぶ（新しい道路・発電所・学校の暖房）。この科目の3つのちがう目から、それぞれ1文ずつ書く。' });
 
   const goals = [

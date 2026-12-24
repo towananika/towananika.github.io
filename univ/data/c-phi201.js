@@ -38,8 +38,8 @@
     { b: "A fact alone never gives an 'ought'. Every moral conclusion rides on a value premise, and good thinking makes it visible.", bj: "事実だけから「べき」は出ない。道徳の結論には価値の前提があり、それを見えるようにするのが考えること。",
       s: ["Hume, 1739: authors slide from 'is' to 'ought'.", "The hidden bridge is a value premise.", "Watch for 'natural, everyone, legal, so right'."], sj: ["1739年ヒューム：「である」から「べき」へすべる。", "かくれた橋＝価値の前提。", "「自然・みんな・合法だから正しい」に注意。"],
       k: ['is–ought gap', 'value premise'], kj: ['である・べきの問題', '価値の前提'],
-      pre: ["'Doctors say sugar harms teeth, so you ought to eat less sugar.' Is this argument complete?", ["Yes, the fact is enough", "No, it needs a value such as 'you ought to protect your teeth'", "No, because doctors can be wrong"], "It needs a value premise. The fact becomes advice only when you add something you ought to care about."],
-      prej: ["「医者は砂糖が歯に悪いと言う。だから砂糖を減らすべきだ」。この議論は完全？", ["完全。事実で十分", "不完全。「歯を守るべきだ」のような価値がいる", "不完全。医者はまちがうから"], "価値の前提がいる。事実は、大事にすべきものを足して、はじめて助言になる。"],
+      pre: ["'Doctors say sugar harms teeth, so you ought to eat less sugar.' Is this argument complete?", ["Yes, the fact is enough", "No, it needs a value such as 'you ought to protect your teeth'", "No, because doctors can be wrong"], "It needs a value premise. The fact becomes advice only when you add something you ought to care about.",1],
+      prej: ["「医者は砂糖が歯に悪いと言う。だから砂糖を減らすべきだ」。この議論は完全？", ["完全。事実で十分", "不完全。「歯を守るべきだ」のような価値がいる", "不完全。医者はまちがうから"], "価値の前提がいる。事実は、大事にすべきものを足して、はじめて助言になる。",1],
       tr: "Find one 'should' sentence you heard this week. Write the fact it uses and its hidden value premise.", trj: "今週聞いた「〜べき」の文を1つ見つけ、使われた事実と、かくれた価値の前提を書く。",
       tm: "Sentence: 'You should take that job; it pays more.' Fact: the job pays more. Hidden value: 'You ought to choose whatever pays the most.' I doubt that premise, because time with my family also matters to me.",
       tmj: "文：「給料が高いから、その仕事にすべきだ」。事実：その仕事は給料が高い。かくれた価値：「いちばん給料の高いものを選ぶべきだ」。家族との時間も大事なので、この前提にはうなずけない。" });

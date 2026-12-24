@@ -29,8 +29,8 @@
     { b: 'Creativity means new and useful (the standard definition), and it comes in four sizes, from mini-c personal discovery to Big-C history-making (the Four C model).', bj: '創造性とは、新しく役に立つこと（標準的な定義）。大きさは4つあり、個人の発見のミニcから、歴史をつくるビッグCまで（4つのC）。',
       s: ['Creative = new + useful (or meaningful).', 'Four C: mini-c, little-c, Pro-c, Big-C.', 'Most creativity is everyday; every Big-C started small.'], sj: ['創造的＝新しい＋役に立つ（意味がある）。', '4つのC：ミニc・リトルc・プロc・ビッグC。', '創造性のほとんどは毎日のもの。どのビッグCも小さく始まった。'],
       k: ['standard definition', 'Four C model'], kj: ['標準的な定義', '4つのC'],
-      pre: ['A child discovers alone that mixing blue and yellow makes green. Is that creative?', ['No, everyone knows it', 'Yes, it is mini-c creativity', 'Only if it is sold'], 'Yes: mini-c. It is new to the child and meaningful to her. Creativity research counts personal discovery.'],
-      prej: ['子どもが、青と黄色をまぜると緑になることを自分で見つけた。これは創造的？', ['いいえ、みんな知っている', 'はい、ミニcの創造性', '売れるなら'], 'はい、ミニc。その子にとって新しく、意味がある。創造性の研究は個人の発見も数える。'],
+      pre: ['A child discovers alone that mixing blue and yellow makes green. Is that creative?', ['No, everyone knows it', 'Yes, it is mini-c creativity', 'Only if it is sold'], 'Yes: mini-c. It is new to the child and meaningful to her. Creativity research counts personal discovery.', 1],
+      prej: ['子どもが、青と黄色をまぜると緑になることを自分で見つけた。これは創造的？', ['いいえ、みんな知っている', 'はい、ミニcの創造性', '売れるなら'], 'はい、ミニc。その子にとって新しく、意味がある。創造性の研究は個人の発見も数える。', 1],
       tr: 'Write down one little-c creative thing you did this month, however small.', trj: '今月したリトルcの創造的なことを、どんなに小さくても1つ書く。' });
 
   // ---- 2. 拡散的思考 ----
@@ -47,8 +47,8 @@
     { b: 'Creativity needs divergent thinking, producing many possible answers, measured by tasks like the unusual uses test; original ideas usually come after the obvious ones.', bj: '創造性には、答えの候補をたくさん出す拡散的思考が要る。代替用途テストのような課題ではかり、独創的なアイデアはふつうありきたりの答えのあとに出る。',
       s: ['Guilford 1950: convergent vs divergent thinking.', 'Scores: fluency, flexibility, originality.', 'Keep going past the obvious; ideas get rarer later.'], sj: ['ギルフォード1950年：収束的思考と拡散的思考。', '点：流ちょう性・柔軟性・独創性。', 'ありきたりの先まで続ける。後ほどめずらしくなる。'],
       k: ['divergent thinking', 'unusual uses test'], kj: ['拡散的思考', '代替用途テスト'],
-      pre: ['In a brick-uses test, which answer probably scores highest for originality?', ['Build a wall', 'Use it as a doorstop', 'Grind it into red paint powder'], 'Grind it into paint. Wall and doorstop are common; originality rewards answers few people give.'],
-      prej: ['レンガの使い道テストで、独創性の点がいちばん高そうな答えは？', ['壁をつくる', 'ドアストッパーにする', '砕いて赤い絵の具の粉にする'], '砕いて絵の具に。壁やドアストッパーはよくある答え。独創性は、ほとんどの人が出さない答えに点をつける。'],
+      pre: ['In a brick-uses test, which answer probably scores highest for originality?', ['Build a wall', 'Use it as a doorstop', 'Grind it into red paint powder'], 'Grind it into paint. Wall and doorstop are common; originality rewards answers few people give.', 2],
+      prej: ['レンガの使い道テストで、独創性の点がいちばん高そうな答えは？', ['壁をつくる', 'ドアストッパーにする', '砕いて赤い絵の具の粉にする'], '砕いて絵の具に。壁やドアストッパーはよくある答え。独創性は、ほとんどの人が出さない答えに点をつける。', 2],
       tr: 'Set a 3-minute timer and list uses for a paper clip. Circle the ideas that came after the first ten.', trj: '3分のタイマーで、クリップの使い道を書き出す。最初の10個のあとに出たアイデアに丸をつける。' });
 
   // ---- 3. 機能的固着 ----
@@ -65,8 +65,8 @@
     { b: 'In Duncker\'s candle problem, people miss that the tack box can be a shelf; knowing an object\'s usual job hides its other uses (functional fixedness).', bj: 'ドゥンカーのろうそく問題で、人は画びょうの箱が棚になることを見落とす。物のふつうの役目を知っていると、ほかの使い道がかくれる（機能的固着）。',
       s: ['Duncker 1945: the box becomes a shelf.', 'Tacks outside the box → solved faster.', 'Break it: describe parts, ask "what else?", invite outsiders.'], sj: ['ドゥンカー1945年：箱が棚になる。', '画びょうを箱の外に→速く解ける。', '破るには：部品で説明、「ほかに何に？」、外の人をまねく。'],
       k: ['functional fixedness', 'candle'], kj: ['機能的固着', 'ろうそく'],
-      pre: ['Candle, matches, a box of tacks. How do you fix the candle to the wall without dripping wax?', ['Tack the candle to the wall', 'Melt wax to glue the candle', 'Tack the empty box to the wall as a shelf'], 'The box is a shelf. Most people miss it because they see the box only as a container.'],
-      prej: ['ろうそく、マッチ、画びょうの箱。ろうをたらさずにろうそくを壁にとりつけるには？', ['ろうそくを画びょうで壁にとめる', 'ろうをとかしてろうそくをはりつける', '空の箱を棚として壁にとめる'], '箱が棚。ほとんどの人は、箱を入れ物としてしか見ないので見落とす。'],
+      pre: ['Candle, matches, a box of tacks. How do you fix the candle to the wall without dripping wax?', ['Tack the candle to the wall', 'Melt wax to glue the candle', 'Tack the empty box to the wall as a shelf'], 'The box is a shelf. Most people miss it because they see the box only as a container.', 2],
+      prej: ['ろうそく、マッチ、画びょうの箱。ろうをたらさずにろうそくを壁にとりつけるには？', ['ろうそくを画びょうで壁にとめる', 'ろうをとかしてろうそくをはりつける', '空の箱を棚として壁にとめる'], '箱が棚。ほとんどの人は、箱を入れ物としてしか見ないので見落とす。', 2],
       tr: 'Pick one object on your desk. Describe it only by its parts and materials, then list three new uses.', trj: '机の上の物を1つ選ぶ。部品と材料だけで説明し、新しい使い道を3つ書く。' });
 
   // ---- 4. ひらめき ----
@@ -83,8 +83,8 @@
     { b: 'Insight usually comes after hard preparation and a break (incubation), as Poincaré found on a bus step; research shows breaks with an easy task help most.', bj: 'ひらめきはたいてい、しっかりした準備と休み（あたため）のあとに来る。ポアンカレがバスの階段で知ったように。研究は、かんたんな作業をする休みがいちばん役立つと示す。',
       s: ['Wallas 1926: preparation → incubation → illumination → verification.', 'Poincaré 1908: the idea on the bus step.', 'Breaks help; an easy, mind-wandering task helps most (2012).'], sj: ['ウォーラス1926年：準備→あたため→ひらめき→確かめ。', 'ポアンカレ1908年：バスの階段でアイデア。', '休みは役立つ。心がさまよう、かんたんな作業がいちばん（2012年）。'],
       k: ['incubation', 'illumination'], kj: ['あたため', 'ひらめき'],
-      pre: ['You are stuck on a hard problem after an hour. What helps most, on average?', ['Keep pushing for another hour', 'Take a break with an easy task, then return', 'Give up for good'], 'A break with an easy task. Incubation works best after real preparation.'],
-      prej: ['1時間、むずかしい問題で行きづまった。平均していちばん役立つのは？', ['もう1時間おし続ける', 'かんたんな作業で休み、それから戻る', 'すっかりあきらめる'], 'かんたんな作業で休む。あたためは、本気の準備のあとでいちばん働く。'],
+      pre: ['You are stuck on a hard problem after an hour. What helps most, on average?', ['Keep pushing for another hour', 'Take a break with an easy task, then return', 'Give up for good'], 'A break with an easy task. Incubation works best after real preparation.', 1],
+      prej: ['1時間、むずかしい問題で行きづまった。平均していちばん役立つのは？', ['もう1時間おし続ける', 'かんたんな作業で休み、それから戻る', 'すっかりあきらめる'], 'かんたんな作業で休む。あたためは、本気の準備のあとでいちばん働く。', 1],
       tr: 'Next time you are stuck, write the problem down, take a 15-minute walk or do dishes, then return. Note what changed.', trj: '次に行きづまったら、問題を書き出し、15分歩くか皿洗いをしてから戻る。何が変わったかを書く。' });
 
   // ---- 5. 制約 ----
@@ -101,8 +101,8 @@
     { b: 'Dr. Seuss wrote Green Eggs and Ham with only 50 words; moderate constraints block the easy path and push the mind further (an inverted U).', bj: 'ドクター・スースは50語だけで『緑のたまごとハム』を書いた。ほどほどの制約は楽な道をふさぎ、心をもっと遠くへおし出す（逆U字）。',
       s: ['1960 bet: 50 words → a best-seller.', 'Blank page → familiar path; a rule → search further.', 'Inverted U; haiku 5-7-5, sijo, engineering limits.'], sj: ['1960年の賭け：50語→ベストセラー。', '白い紙→なれた道。決まり→もっと遠くをさがす。', '逆U字。俳句5・7・5、時調、技術の限度。'],
       k: ['constraints', 'inverted U'], kj: ['制約', '逆U字'],
-      pre: ['Two groups write short poems. Group A: any words. Group B: must include "river", "phone" and "salt". Which writes more creative poems on average?', ['Group A, with freedom', 'Group B, with the rule', 'No difference'], 'Group B. A moderate rule pushes people off the most familiar path.'],
-      prej: ['2つのグループが短い詩を書く。Aはどんな言葉でもよい。Bは「川」「スマホ」「塩」を必ず入れる。平均してより創造的な詩を書くのは？', ['自由なA', '決まりのあるB', 'ちがいはない'], 'B。ほどほどの決まりは、いちばんなれた道から人をおし出す。'],
+      pre: ['Two groups write short poems. Group A: any words. Group B: must include "river", "phone" and "salt". Which writes more creative poems on average?', ['Group A, with freedom', 'Group B, with the rule', 'No difference'], 'Group B. A moderate rule pushes people off the most familiar path.', 1],
+      prej: ['2つのグループが短い詩を書く。Aはどんな言葉でもよい。Bは「川」「スマホ」「塩」を必ず入れる。平均してより創造的な詩を書くのは？', ['自由なA', '決まりのあるB', 'ちがいはない'], 'B。ほどほどの決まりは、いちばんなれた道から人をおし出す。', 1],
       tr: 'Write a 3-line message to a friend using no word longer than 5 letters (or 3 kana). What did the limit make you invent?', trj: '友だちへの3行のメッセージを、5文字（かなで3文字）より長い言葉を使わずに書く。制限があなたに何を工夫させた？' });
 
   // ---- 6. やる気 ----
@@ -119,8 +119,8 @@
     { b: 'Rewards speed up simple tasks but can slow creative ones; people are most creative when moved by the work itself (Amabile\'s intrinsic motivation principle).', bj: 'ごほうびはかんたんな課題を速くするが、創造的な課題を遅くすることがある。人は仕事そのものに動かされるとき、いちばん創造的（アマビールの内発的動機づけの原則）。',
       s: ['Glucksberg 1962: money slowed the creative candle task.', 'Amabile 1985: a few minutes on outside reasons → less creative poems.', 'Rewards that recognize or free you can help; rewards as the goal hurt.'], sj: ['グラックスバーグ1962年：お金で創造的なろうそく課題が遅くなった。', 'アマビール1985年：外の理由を数分→詩の創造性が下がる。', '認める・自由を与えるごほうびは助けに、目的になるごほうびはじゃまに。'],
       k: ['intrinsic motivation principle', 'rewards'], kj: ['内発的動機づけの原則', 'ごほうび'],
-      pre: ['A company pays 1,000 won per new idea in a weekly meeting. What is likely?', ['Many more truly creative ideas', 'More ideas, but many safe and shallow', 'Fewer ideas'], 'More ideas, many shallow. Paying per idea rewards quantity of easy ideas; it does not add interest in the problem.'],
-      prej: ['会社が毎週の会議で、新しいアイデア1つに1000ウォン払う。起きそうなことは？', ['本当に創造的なアイデアがずっと増える', 'アイデアは増えるが、無難で浅いものが多い', 'アイデアが減る'], 'アイデアは増えるが浅いものが多い。1つごとの支払いは楽なアイデアの量にごほうびを出すだけで、問題への興味は足さない。'],
+      pre: ['A company pays 1,000 won per new idea in a weekly meeting. What is likely?', ['Many more truly creative ideas', 'More ideas, but many safe and shallow', 'Fewer ideas'], 'More ideas, many shallow. Paying per idea rewards quantity of easy ideas; it does not add interest in the problem.', 1],
+      prej: ['会社が毎週の会議で、新しいアイデア1つに1000ウォン払う。起きそうなことは？', ['本当に創造的なアイデアがずっと増える', 'アイデアは増えるが、無難で浅いものが多い', 'アイデアが減る'], 'アイデアは増えるが浅いものが多い。1つごとの支払いは楽なアイデアの量にごほうびを出すだけで、問題への興味は足さない。', 1],
       tr: 'Write the inner reason you enjoy one thing you make or do. Read it before your next creative task.', trj: 'あなたがつくる物やすることで、楽しめる内からの理由を1つ書く。次の創造的な作業の前に読む。' });
 
   // ---- 7. 量と質 ----
@@ -137,8 +137,8 @@
     { b: 'Great creators do not have a higher hit rate; they make more work, so more hits appear (Simonton\'s equal-odds rule): quantity produces quality.', bj: '偉大なつくり手は成功の率が高いのではない。たくさんつくるので名作も多く出る（サイモントンの等確率の法則）。量が質を生む。',
       s: ['Bach 1,000+ works; Edison 1,093 patents.', 'Equal-odds rule: same hit rate, more output → more hits.', 'Each attempt is feedback; make more to make better.'], sj: ['バッハ1000曲以上、エジソン特許1093件。', '等確率の法則：率は同じ、量が多い→名作も多い。', '1回1回がフィードバック。よくするにはたくさんつくる。'],
       k: ['equal-odds rule', 'quantity'], kj: ['等確率の法則', '量'],
-      pre: ['Class A must make one perfect pot. Class B is graded on how many pots they make. Which class makes the best pots?', ['Class A, focused on quality', 'Class B, making many', 'Both the same'], 'Class B. Each pot was practice and feedback; the quality group mostly planned.'],
-      prej: ['クラスAは完ぺきなつぼを1つつくる。クラスBはつくったつぼの数で評価される。いちばんよいつぼをつくるのは？', ['質に集中したA', 'たくさんつくったB', '同じ'], 'B。つぼ1つ1つが練習とフィードバックになった。質のグループはほとんど計画していた。'],
+      pre: ['Class A must make one perfect pot. Class B is graded on how many pots they make. Which class makes the best pots?', ['Class A, focused on quality', 'Class B, making many', 'Both the same'], 'Class B. Each pot was practice and feedback; the quality group mostly planned.', 1],
+      prej: ['クラスAは完ぺきなつぼを1つつくる。クラスBはつくったつぼの数で評価される。いちばんよいつぼをつくるのは？', ['質に集中したA', 'たくさんつくったB', '同じ'], 'B。つぼ1つ1つが練習とフィードバックになった。質のグループはほとんど計画していた。', 1],
       tr: 'This week, make 10 quick versions of one small thing (a sketch, a title, a sentence). Pick the best and note which try it was.', trj: '今週、小さなもの1つ（絵・題名・文）を、すばやく10通りつくる。いちばんよいものを選び、何回目だったかを書く。' });
 
   // ---- 8. ブレインストーミング ----
@@ -155,8 +155,8 @@
     { b: 'People working alone and then pooling ideas beat brainstorming groups by about two to one (Yale 1958); generate alone, then build together (brainwriting).', bj: 'ひとりずつ考えてアイデアを合わせるほうが、ブレインストーミングのグループに約2対1で勝つ（イェール1958年）。ひとりで出し、いっしょに育てる（ブレインライティング）。',
       s: ['Osborn 1953: brainstorming rules.', 'Yale 1958: nominal groups ≈ 2× ideas.', 'Blocking, fear of judgment, loafing → use brainwriting.'], sj: ['オズボーン1953年：ブレインストーミングの決まり。', 'イェール1958年：名目グループ≈2倍のアイデア。', 'ブロッキング・評価への不安・手抜き→ブレインライティング。'],
       k: ['production blocking', 'brainwriting'], kj: ['発言のブロッキング', 'ブレインライティング'],
-      pre: ['Four people need ideas for a festival. Which way usually gives the most ideas?', ['All four talk together from the start', 'Each writes ideas alone for 10 minutes, then they share', 'The leader decides alone'], 'Write alone first, then share. Pooled individual ideas beat group brainstorming in most studies.'],
-      prej: ['4人で祭りのアイデアが要る。ふつういちばん多くのアイデアが出るのは？', ['最初から4人でいっしょに話す', '各自が10分ひとりで書き、それから共有する', 'リーダーがひとりで決める'], 'まずひとりで書き、それから共有。ほとんどの研究で、ひとりずつのアイデアを合わせるほうがグループのブレストに勝つ。'],
+      pre: ['Four people need ideas for a festival. Which way usually gives the most ideas?', ['All four talk together from the start', 'Each writes ideas alone for 10 minutes, then they share', 'The leader decides alone'], 'Write alone first, then share. Pooled individual ideas beat group brainstorming in most studies.', 1],
+      prej: ['4人で祭りのアイデアが要る。ふつういちばん多くのアイデアが出るのは？', ['最初から4人でいっしょに話す', '各自が10分ひとりで書き、それから共有する', 'リーダーがひとりで決める'], 'まずひとりで書き、それから共有。ほとんどの研究で、ひとりずつのアイデアを合わせるほうがグループのブレストに勝つ。', 1],
       tr: 'In your next group task, ask everyone to write 5 ideas silently for 5 minutes before anyone speaks.', trj: '次のグループの作業で、だれかが話す前に、全員に5分間だまってアイデアを5つ書いてもらう。' });
 
   // ---- 9. 遠い連想 ----
@@ -173,8 +173,8 @@
     { b: 'Velcro came from linking plant burrs to a fastening problem; creativity often combines distant ideas (remote associations), best as a small twist on familiar work.', bj: 'ベルクロは、ひっつき虫を留め具の問題につなげて生まれた。創造性はしばしば遠いアイデアを組み合わせる（遠隔連想）。なじみの仕事に少しひねりを加えるのがいちばん。',
       s: ['de Mestral 1941 burrs → Velcro 1955.', 'Mednick 1962: remote associations; cottage/Swiss/cake → cheese.', '2013: mostly familiar + a small unusual mix = high impact.'], sj: ['ド・メストラル1941年のひっつき虫→ベルクロ1955年。', 'メドニック1962年：遠隔連想。cottage/Swiss/cake→チーズ。', '2013年：ほとんどなじみ＋少しめずらしい組み合わせ＝大きな影響。'],
       k: ['remote associations', 'Velcro'], kj: ['遠隔連想', 'ベルクロ'],
-      pre: ['Find one word that links all three: cottage, Swiss, cake.', ['Bread', 'Cheese', 'House'], 'Cheese: cottage cheese, Swiss cheese, cheesecake. This is Mednick\'s Remote Associates Test.'],
-      prej: ['3つすべてにつながる1語は？ cottage（小屋）・Swiss（スイス）・cake（ケーキ）', ['パン', 'チーズ', '家'], 'チーズ：カッテージチーズ、スイスチーズ、チーズケーキ。これがメドニックの遠隔連想テスト。'],
+      pre: ['Find one word that links all three: cottage, Swiss, cake.', ['Bread', 'Cheese', 'House'], 'Cheese: cottage cheese, Swiss cheese, cheesecake. This is Mednick\'s Remote Associates Test.', 1],
+      prej: ['3つすべてにつながる1語は？ cottage（小屋）・Swiss（スイス）・cake（ケーキ）', ['パン', 'チーズ', '家'], 'チーズ：カッテージチーズ、スイスチーズ、チーズケーキ。これがメドニックの遠隔連想テスト。', 1],
       tr: 'Pick a problem you have and a random object in the room. Write two ways the object\'s design could help solve it.', trj: '自分のかかえる問題と、部屋の中の物を1つ選ぶ。その物のつくりが問題を解く助けになる方法を2つ書く。' });
 
   // ---- 10. 場所 ----
@@ -191,8 +191,8 @@
     { b: 'MIT\'s Building 20 bred inventions because fields mixed and people could reshape it; creative places need chances to meet and spaces to think alone.', bj: 'MITのビルディング20が発明を生んだのは、分野がまざり、人がそれを自由につくりかえられたから。創造的な場所には、出会う機会と、ひとりで考える空間の両方が要る。',
       s: ['Building 20 (1943–1998): cheap, changeable, fields mixed.', 'Saxenian: open Silicon Valley vs closed Route 128.', 'Open-plan offices: talk fell ~70% (2018); need both meeting and quiet.'], sj: ['ビルディング20（1943〜1998年）：安い、変えられる、分野がまざる。', 'サクセニアン：開いたシリコンバレー対閉じたルート128。', 'オープンオフィス：会話が約70％減（2018年）。出会いと静けさの両方を。'],
       k: ['Building 20', 'open-plan'], kj: ['ビルディング20', 'オープンオフィス'],
-      pre: ['A company wants more new ideas. Which change is most likely to help?', ['Remove all walls and desks', 'Shared spaces for chance meetings plus quiet rooms', 'Let each team work on a different floor and never meet'], 'Both kinds of space. Building 20 mixed fields; but open-plan offices without quiet spaces cut real conversations.'],
-      prej: ['会社が新しいアイデアをもっとほしい。いちばん役立ちそうな変更は？', ['かべと机をすべてなくす', '偶然出会える共有の場所と、静かな部屋', 'チームごとに別の階で働き、決して会わない'], '両方の空間。ビルディング20は分野をまぜたが、静かな場所のないオープンオフィスは本当の会話を減らした。'],
+      pre: ['A company wants more new ideas. Which change is most likely to help?', ['Remove all walls and desks', 'Shared spaces for chance meetings plus quiet rooms', 'Let each team work on a different floor and never meet'], 'Both kinds of space. Building 20 mixed fields; but open-plan offices without quiet spaces cut real conversations.', 1],
+      prej: ['会社が新しいアイデアをもっとほしい。いちばん役立ちそうな変更は？', ['かべと机をすべてなくす', '偶然出会える共有の場所と、静かな部屋', 'チームごとに別の階で働き、決して会わない'], '両方の空間。ビルディング20は分野をまぜたが、静かな場所のないオープンオフィスは本当の会話を減らした。', 1],
       tr: 'Where in your week do you meet people outside your usual group? Plan one such meeting this week.', trj: '1週間のうち、いつものグループの外の人とどこで会う？ 今週、そういう出会いを1つ計画する。' });
 
   // ---- 11. 同時発見 ----
@@ -209,8 +209,8 @@
     { b: 'Bell and Gray filed for the telephone on the same day; when knowledge and tools are ready, several people find the next step (multiple discovery, the adjacent possible).', bj: 'ベルとグレイは同じ日に電話の書類を出した。知識と道具がそろうと、何人かが次の一歩を見つける（同時発見・隣接可能性）。',
       s: ['Bell & Gray 1876; Newton & Leibniz; Darwin & Wallace 1858.', 'Ogburn & Thomas 1922: 148 multiple discoveries.', 'Adjacent possible: creativity as a society-wide conversation.'], sj: ['ベルとグレイ1876年、ニュートンとライプニッツ、ダーウィンとウォレス1858年。', 'オグバーンとトマス1922年：同時発見148例。', '隣接可能性：社会全体の会話としての創造性。'],
       k: ['multiple discovery', 'adjacent possible'], kj: ['同時発見', '隣接可能性'],
-      pre: ['If Bell had never been born, would we have the telephone today?', ['No, never', 'Yes, probably around the same time', 'Only 200 years later'], 'Probably yes, around the same time: Gray filed on the same day. When the parts are ready, many people reach for the next step.'],
-      prej: ['もしベルが生まれていなかったら、今、電話はある？', ['いいえ、決してない', 'はい、たぶん同じころに', '200年後に'], 'たぶんある、同じころに。グレイは同じ日に書類を出した。部品がそろうと、多くの人が次の一歩に手をのばす。'],
+      pre: ['If Bell had never been born, would we have the telephone today?', ['No, never', 'Yes, probably around the same time', 'Only 200 years later'], 'Probably yes, around the same time: Gray filed on the same day. When the parts are ready, many people reach for the next step.', 1],
+      prej: ['もしベルが生まれていなかったら、今、電話はある？', ['いいえ、決してない', 'はい、たぶん同じころに', '200年後に'], 'たぶんある、同じころに。グレイは同じ日に書類を出した。部品がそろうと、多くの人が次の一歩に手をのばす。', 1],
       tr: 'Name one invention you use. List three earlier inventions it needed before it could exist.', trj: '使っている発明を1つ挙げる。それが生まれる前に必要だった、もっと前の発明を3つ書く。' });
 
   // ---- 12. 文化 ----
@@ -227,8 +227,8 @@
     { b: 'Ise Shrine is rebuilt every 20 years, and poets prized honkadori; East Asian traditions often see creativity as renewing tradition, while Western views stress breaking with it.', bj: '伊勢神宮は20年ごとに建てなおされ、歌人は本歌取りを大事にした。東アジアの伝統は創造性を伝統を新しくすることと見ることが多く、西洋の見方は伝統と手を切ることを強調する。',
       s: ['Shikinen Sengu: ~1,300 years, 62nd in 2013.', 'Honkadori; copying calligraphy masters.', 'Breaking vs renewing tradition: both create; mastery comes first.'], sj: ['式年遷宮：約1300年、62回目は2013年。', '本歌取り、書道の名人を写す。', '手を切る対新しくする：どちらも創る。まず身につける。'],
       k: ['Shikinen Sengu', 'honkadori'], kj: ['式年遷宮', '本歌取り'],
-      pre: ['A musician plays an old folk song with new rhythm and words. Is that creative?', ['No, the song is old', 'Yes, renewing a tradition is creative', 'Only if the original is forgotten'], 'Yes. Renewing and reinterpreting tradition creates something new and meaningful, like honkadori.'],
-      prej: ['音楽家が古い民謡を新しいリズムと言葉で演奏した。これは創造的？', ['いいえ、歌は古い', 'はい、伝統を新しくするのは創造的', 'もとの歌が忘れられたら'], 'はい。伝統を新しくし読みなおすことは、本歌取りのように、新しく意味のあるものを生む。'],
+      pre: ['A musician plays an old folk song with new rhythm and words. Is that creative?', ['No, the song is old', 'Yes, renewing a tradition is creative', 'Only if the original is forgotten'], 'Yes. Renewing and reinterpreting tradition creates something new and meaningful, like honkadori.', 1],
+      prej: ['音楽家が古い民謡を新しいリズムと言葉で演奏した。これは創造的？', ['いいえ、歌は古い', 'はい、伝統を新しくするのは創造的', 'もとの歌が忘れられたら'], 'はい。伝統を新しくし読みなおすことは、本歌取りのように、新しく意味のあるものを生む。', 1],
       tr: 'Choose one tradition you know (a recipe, song, game). Write one way to renew it while keeping its heart.', trj: '知っている伝統（料理・歌・遊び）を1つ選ぶ。その心を守りながら新しくする方法を1つ書く。' });
 
   // ---- 13. 偏見 ----
@@ -245,8 +245,8 @@
     { b: 'People say they love creativity but, under uncertainty, show a hidden bias against it (Mueller and colleagues, 2012); separate discomfort from usefulness and test small.', bj: '人は創造性が好きだと言うが、不確かなときはかくれた偏見を見せる（ミューラーら2012年）。居心地の悪さと役立ち度を分け、小さくテストする。',
       s: ['2012: implicit bias against creativity under uncertainty.', '1995: teachers liked creative-trait students least.', 'Judge usefulness, not comfort; run a small test.'], sj: ['2012年：不確かなとき、創造性への暗黙の偏見。', '1995年：先生は創造的な特徴の生徒をいちばん好まなかった。', '居心地ではなく役立ち度で判断し、小さくテスト。'],
       k: ['implicit bias against creativity', 'uncertainty'], kj: ['創造性への暗黙の偏見', '不確かさ'],
-      pre: ['Your manager hears a strange new idea from you and frowns. What is the best next step?', ['Drop the idea', 'Propose a small, cheap test to reduce uncertainty', 'Argue until they agree'], 'A small test. The frown may be the bias against uncertainty, not a judgment of usefulness.'],
-      prej: ['上司があなたの奇妙な新しいアイデアを聞いて顔をしかめた。いちばんよい次の一歩は？', ['アイデアをすてる', '不確かさを減らす、小さく安いテストを提案する', '賛成するまで言い合う'], '小さなテスト。しかめ顔は、役立ち度の判断ではなく、不確かさへの偏見かもしれない。'],
+      pre: ['Your manager hears a strange new idea from you and frowns. What is the best next step?', ['Drop the idea', 'Propose a small, cheap test to reduce uncertainty', 'Argue until they agree'], 'A small test. The frown may be the bias against uncertainty, not a judgment of usefulness.', 1],
+      prej: ['上司があなたの奇妙な新しいアイデアを聞いて顔をしかめた。いちばんよい次の一歩は？', ['アイデアをすてる', '不確かさを減らす、小さく安いテストを提案する', '賛成するまで言い合う'], '小さなテスト。しかめ顔は、役立ち度の判断ではなく、不確かさへの偏見かもしれない。', 1],
       tr: 'Recall one idea you rejected quickly. Write what a small test of it would look like.', trj: 'すぐに却下したアイデアを1つ思い出す。その小さなテストがどんなものになるかを書く。' });
 
   // ---- 14. 育てられるか ----
@@ -263,8 +263,8 @@
     { b: 'Creativity can be trained (a 2004 review of 70 studies); AI helps produce options but can make work more similar, so choosing problems and judging meaning stay human.', bj: '創造性は訓練できる（70の研究の2004年のまとめ）。AIは選択肢を出すのを助けるが作品を似させることもある。問題を選び、意味を判断するのは人間の仕事として残る。',
       s: ['Training works: concrete skills + realistic practice (2004).', 'AI: higher average, but best humans win (2023); stories more alike (2024).', 'Use AI for options; you choose the problem and the meaning.'], sj: ['訓練は効く：具体的な技＋現実に近い練習（2004年）。', 'AI：平均は高いが最高は人間（2023年）。物語が似る（2024年）。', '選択肢はAIで。問題と意味はあなたが選ぶ。'],
       k: ['creativity training', 'generative AI'], kj: ['創造性の訓練', '生成AI'],
-      pre: ['You use AI to get 20 ideas for a story. What keeps your story from sounding like everyone else\'s?', ['Use the first AI idea', 'Add your own experience and choose what is meaningful to you', 'Ask the AI to choose for you'], 'Your experience and judgment. AI ideas tend to converge; your choices make the work your own.'],
-      prej: ['物語のアイデアを20個AIからもらう。あなたの物語がみんなと同じに聞こえないようにするのは？', ['AIの最初のアイデアを使う', '自分の経験を加え、自分にとって意味のあるものを選ぶ', 'AIに選んでもらう'], 'あなたの経験と判断。AIのアイデアは似てきやすい。あなたの選択が作品をあなたのものにする。'],
+      pre: ['You use AI to get 20 ideas for a story. What keeps your story from sounding like everyone else\'s?', ['Use the first AI idea', 'Add your own experience and choose what is meaningful to you', 'Ask the AI to choose for you'], 'Your experience and judgment. AI ideas tend to converge; your choices make the work your own.', 1],
+      prej: ['物語のアイデアを20個AIからもらう。あなたの物語がみんなと同じに聞こえないようにするのは？', ['AIの最初のアイデアを使う', '自分の経験を加え、自分にとって意味のあるものを選ぶ', 'AIに選んでもらう'], 'あなたの経験と判断。AIのアイデアは似てきやすい。あなたの選択が作品をあなたのものにする。', 1],
       tr: 'Pick one skill from this course and practice it on a real task this week. Write what changed.', trj: 'この科目の技を1つ選び、今週、本物の課題で練習する。何が変わったかを書く。' });
 
   const goals = [

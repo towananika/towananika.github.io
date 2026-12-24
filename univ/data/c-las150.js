@@ -47,8 +47,8 @@
     { b: 'Writing, novels, comics and phones were each feared as ruining minds; moral panics grow faster than evidence, so ask for the evidence.', bj: '文字・小説・マンガ・電話は、どれも頭をだめにするとおそれられた。モラル・パニックは証拠より速くふくらむので、証拠を求める。',
       s: ['Phaedrus: writing will make us forgetful.', '18th-century reading mania; 1954 comics hearings.', 'Moral panic = fear faster than evidence.'], sj: ['『パイドロス』：文字は人を忘れっぽくする。', '18世紀の読書熱、1954年のマンガの公聴会。', 'モラル・パニック＝証拠より速いおそれ。'],
       k: ['moral panics', 'reading mania'], kj: ['モラル・パニック', '読書熱'],
-      pre: ['Which was once accused of making young people lose touch with real life?', ['Novels', 'Comics', 'Both'], 'Both. Novels in 18th-century Germany and comics in 1950s America. Every new medium gets its turn.'],
-      prej: ['若者を現実から引きはなすと言われたことがあるのは？', ['小説', 'マンガ', '両方'], '両方。18世紀ドイツの小説と、1950年代アメリカのマンガ。どの新しいメディアにも順番が回ってくる。'],
+      pre: ['Which was once accused of making young people lose touch with real life?', ['Novels', 'Comics', 'Both'], 'Both. Novels in 18th-century Germany and comics in 1950s America. Every new medium gets its turn.', 2],
+      prej: ['若者を現実から引きはなすと言われたことがあるのは？', ['小説', 'マンガ', '両方'], '両方。18世紀ドイツの小説と、1950年代アメリカのマンガ。どの新しいメディアにも順番が回ってくる。', 2],
       tr: 'Find one worry about a new technology in today\'s news. Write what evidence it gives, if any.', trj: '今日のニュースから、新しい技術についての心配をひとつ見つける。どんな証拠が示されているか（あれば）を書く。' });
 
   // ---- 3. 火星人来襲 ----
@@ -65,8 +65,8 @@
     { b: 'The 1938 Martian panic was mostly a newspaper legend; research found media effects work through people, in a two-step flow, not like an injection.', bj: '1938年の火星人パニックは、ほとんど新聞の伝説だった。研究は、メディアの効果は注射のようではなく、人を通して2段階で流れると示した。',
       s: ['War of the Worlds 1938: panic greatly exaggerated.', 'Hypodermic needle model: media inject ideas (too simple).', 'Lazarsfeld 1940: two-step flow through opinion leaders.'], sj: ['『宇宙戦争』1938年：パニックは大きく大げさに。', '皮下注射モデル：メディアが考えを注射する（単純すぎ）。', 'ラザースフェルド1940年：オピニオン・リーダーを通す2段階の流れ。'],
       k: ['hypodermic needle model', 'opinion leaders', 'two steps'], kj: ['皮下注射モデル', 'オピニオン・リーダー', '2段階'],
-      pre: ['A 1938 radio drama about Martians. How many listeners fled their homes?', ['Millions', 'Very few; the panic was mostly a newspaper story', 'Exactly half'], 'Very few. Most people were not even listening; newspapers turned it into a legend.'],
-      prej: ['1938年の火星人のラジオドラマ。家から逃げ出した聞き手は何人？', ['何百万人', 'ごくわずか。パニックはほとんど新聞の話だった', 'ちょうど半分'], 'ごくわずか。多くの人はそもそも聞いていなかった。新聞が伝説にした。'],
+      pre: ['A 1938 radio drama about Martians. How many listeners fled their homes?', ['Millions', 'Very few; the panic was mostly a newspaper story', 'Exactly half'], 'Very few. Most people were not even listening; newspapers turned it into a legend.', 1],
+      prej: ['1938年の火星人のラジオドラマ。家から逃げ出した聞き手は何人？', ['何百万人', 'ごくわずか。パニックはほとんど新聞の話だった', 'ちょうど半分'], 'ごくわずか。多くの人はそもそも聞いていなかった。新聞が伝説にした。', 1],
       tr: 'Think of a recent opinion you changed. Did it come straight from media, or through a person you trust?', trj: '最近変わった自分の意見をひとつ思い出す。メディアから直接来た？ それとも信頼する人を通して来た？' });
 
   // ---- 4. 議題設定 ----
@@ -101,8 +101,8 @@
     { b: 'News is a selection: gatekeepers pass about one story in ten, and news values favor the negative, sudden, near and famous.', bj: 'ニュースは選りぬき。門番は記事の約10本に1本を通し、ニュース価値は悪いこと・急なこと・近いこと・有名なことを好む。',
       s: ['White 1950: "Mr. Gates" used about 1 in 10 stories.', 'Galtung & Ruge 1965: news values.', 'Today: editors, rankings and sharers all keep the gate.'], sj: ['ホワイト1950年：「ゲーツさん」は約10本に1本。', 'ガルトゥングとルーゲ1965年：ニュース価値。', 'いま：編集者・順位づけ・シェアする人がみな門番。'],
       k: ['gatekeeper', 'news values'], kj: ['ゲートキーパー', 'ニュース価値'],
-      pre: ['Which is more likely to be today\'s top story?', ['One plane crash', 'Air travel getting safer every year', 'Both equally'], 'The plane crash. It is sudden and negative; steady improvement fits few news values.'],
-      prej: ['今日のトップニュースになりやすいのは？', ['1件の飛行機事故', '空の旅が毎年安全になっていること', 'どちらも同じ'], '飛行機事故。急で悪いことだから。着実な改善はニュース価値にほとんど合わない。'],
+      pre: ['Which is more likely to be today\'s top story?', ['One plane crash', 'Air travel getting safer every year', 'Both equally'], 'The plane crash. It is sudden and negative; steady improvement fits few news values.', 0],
+      prej: ['今日のトップニュースになりやすいのは？', ['1件の飛行機事故', '空の旅が毎年安全になっていること', 'どちらも同じ'], '飛行機事故。急で悪いことだから。着実な改善はニュース価値にほとんど合わない。', 0],
       tr: 'Look at today\'s top story. Name the news values it fits (negative, sudden, near, famous, personal).', trj: '今日のトップニュースを見る。合っているニュース価値に名前をつける（悪い・急・近い・有名・個人）。' });
 
   // ---- 6. 培養理論 ----
@@ -119,8 +119,8 @@
     { b: 'Cultivation: years of the same stories shape our picture of the world, so heavy viewers see a meaner world than real statistics show.', bj: '培養：何年も同じ物語にふれると世界の見え方が形づくられ、多視聴者は本当の統計より意地悪な世界を見る。',
       s: ['Gerbner: counted TV violence from the 1960s.', 'Mean world syndrome: heavy viewers overestimate danger.', 'Effects real but small; ask what your feed cultivates.'], sj: ['ガーブナー：1960年代からテレビの暴力を数えた。', 'ミーン・ワールド症候群：多視聴者は危険を大きく見つもる。', '効果は本物だが小さい。タイムラインが何を育てるか問う。'],
       k: ['cultivation', 'mean world syndrome'], kj: ['培養', 'ミーン・ワールド症候群'],
-      pre: ['In many countries crime fell for years. What did most people tell surveys?', ['That it was falling', 'That it was rising', 'That they did not know'], 'Most said it was rising. A steady diet of crime stories cultivates a meaner picture of the world.'],
-      prej: ['多くの国で犯罪は何年もへっていた。ほとんどの人は調査に何と答えた？', ['へっている', '増えている', 'わからない'], 'ほとんどの人は増えていると答えた。犯罪の話をずっと食べ続けると、より意地悪な世界の像が育つ。'],
+      pre: ['In many countries crime fell for years. What did most people tell surveys?', ['That it was falling', 'That it was rising', 'That they did not know'], 'Most said it was rising. A steady diet of crime stories cultivates a meaner picture of the world.', 1],
+      prej: ['多くの国で犯罪は何年もへっていた。ほとんどの人は調査に何と答えた？', ['へっている', '増えている', 'わからない'], 'ほとんどの人は増えていると答えた。犯罪の話をずっと食べ続けると、より意地悪な世界の像が育つ。', 1],
       tr: 'Scroll your feed for two minutes. Count stories that make the world look dangerous versus safe.', trj: 'タイムラインを2分スクロールする。世界を危なく見せる話と、安全に見せる話の数を数える。' });
 
   // ---- 7. あなたが商品 ----
@@ -137,8 +137,8 @@
     { b: 'The 1833 penny paper sold readers\' attention to advertisers, and the 1835 Moon Hoax shows the pull toward whatever grabs attention; free apps use the same model.', bj: '1833年の1セント新聞は読者の注意を広告主に売った。1835年の月の大うそは、注意を引くものへの引っぱりを示す。無料アプリも同じ型。',
       s: ['The Sun 1833: one cent, paid by ads.', 'Great Moon Hoax 1835: invented moon creatures, soaring sales.', 'Simon 1971: information wealth, attention poverty.'], sj: ['ザ・サン1833年：1セント、広告で支える。', '月の大うそ1835年：でっち上げの月の生きもの、売り上げ急増。', 'サイモン1971年：情報の豊かさ、注意の貧しさ。'],
       k: ['attention economy', 'Great Moon Hoax'], kj: ['注意の経済', '月の大うそ'],
-      pre: ['A newspaper costs one cent, though printing it costs more. How does it survive?', ['Rich owners pay', 'Advertisers pay for readers\' attention', 'It does not survive'], 'Advertisers pay for readers\' attention. In 1833 The Sun invented the model free apps use today.'],
-      prej: ['新聞が1部1セント。印刷代のほうが高い。どうやって続く？', ['お金持ちの持ち主が払う', '広告主が読者の注意にお金を払う', '続かない'], '広告主が読者の注意にお金を払う。1833年のザ・サンは、いまの無料アプリが使う型を発明した。'],
+      pre: ['A newspaper costs one cent, though printing it costs more. How does it survive?', ['Rich owners pay', 'Advertisers pay for readers\' attention', 'It does not survive'], 'Advertisers pay for readers\' attention. In 1833 The Sun invented the model free apps use today.', 1],
+      prej: ['新聞が1部1セント。印刷代のほうが高い。どうやって続く？', ['お金持ちの持ち主が払う', '広告主が読者の注意にお金を払う', '続かない'], '広告主が読者の注意にお金を払う。1833年のザ・サンは、いまの無料アプリが使う型を発明した。', 1],
       tr: 'Pick one free app you use daily. Write who pays for it and what they get.', trj: '毎日使う無料アプリをひとつ選ぶ。だれがお金を払い、その人たちは何を得ているかを書く。' });
 
   // ---- 8. 写真は証拠か ----
@@ -155,8 +155,8 @@
     { b: 'Photos have been edited since Stalin\'s time; deepfakes changed the cost and speed, not the kind, so check who took it, when and where it first appeared.', bj: '写真はスターリンの時代から修正されてきた。ディープフェイクが変えたのは手間と速さで種類ではない。だれが、いつ撮り、最初にどこに出たかを確かめる。',
       s: ['Soviet 1930s–40: Yezhov erased from a photo.', 'National Geographic 1982: a pyramid moved.', 'Deepfakes from about 2017: cheaper, faster fakes.'], sj: ['ソビエト1930〜40年：エジョフが写真から消された。', 'ナショナル ジオグラフィック1982年：ピラミッドを動かした。', 'ディープフェイク2017年ごろ〜：より安く速い偽物。'],
       k: ['deepfakes', 'retouched'], kj: ['ディープフェイク', '修正'],
-      pre: ['When were photos first edited for political reasons?', ['Only after AI, from about 2017', 'At least by the 1930s', 'Never'], 'At least by the 1930s. Stalin\'s government erased people from photos. Deepfakes made it cheaper, not new.'],
-      prej: ['写真が政治の理由で初めて修正されたのはいつ？', ['AIのあと、2017年ごろからだけ', 'おそくとも1930年代', '一度もない'], 'おそくとも1930年代。スターリンの政府は写真から人を消した。ディープフェイクはそれを安くしたが、新しくはない。'],
+      pre: ['When were photos first edited for political reasons?', ['Only after AI, from about 2017', 'At least by the 1930s', 'Never'], 'At least by the 1930s. Stalin\'s government erased people from photos. Deepfakes made it cheaper, not new.', 1],
+      prej: ['写真が政治の理由で初めて修正されたのはいつ？', ['AIのあと、2017年ごろからだけ', 'おそくとも1930年代', '一度もない'], 'おそくとも1930年代。スターリンの政府は写真から人を消した。ディープフェイクはそれを安くしたが、新しくはない。', 1],
       tr: 'Take one striking image from your feed. Try to find where it was first posted.', trj: 'タイムラインから目を引く画像をひとつ選ぶ。最初にどこにのったかをさがしてみる。' });
 
   // ---- 9. うそは速く走る ----
@@ -173,8 +173,8 @@
     { b: 'False news spreads farther and faster than truth, about 70 percent more likely to be shared, because people love novelty; that wow is a reason to check.', bj: 'うそのニュースは真実より遠く速く広がり、約70％共有されやすい。人が新しさを好むから。その「わあ」が確かめる理由。',
       s: ['Vosoughi, Roy & Aral 2018: about 126,000 stories, 2006–2017.', 'False news: about 70% more retweets; truth 6× slower.', 'Bots spread both equally; people drive the difference.'], sj: ['ヴォスギ・ロイ・アラル2018年：約12万6000の話、2006〜2017年。', 'うそ：リツイート約70％多い、真実は6倍おそい。', 'ボットは両方を同じだけ広める。ちがいは人から。'],
       k: ['novel', 'bots'], kj: ['新しく', 'ボット'],
-      pre: ['On Twitter from 2006 to 2017, which spread faster?', ['True news', 'False news', 'They spread equally'], 'False news, by far. It was about 70 percent more likely to be retweeted, mostly because people found it new and surprising.'],
-      prej: ['2006〜2017年のツイッターで、速く広がったのは？', ['本当のニュース', 'うそのニュース', '同じだけ'], 'うそのニュースが圧倒的に。リツイートされやすさは約70％高く、おもに人が新しくおどろくと感じたから。'],
+      pre: ['On Twitter from 2006 to 2017, which spread faster?', ['True news', 'False news', 'They spread equally'], 'False news, by far. It was about 70 percent more likely to be retweeted, mostly because people found it new and surprising.', 1],
+      prej: ['2006〜2017年のツイッターで、速く広がったのは？', ['本当のニュース', 'うそのニュース', '同じだけ'], 'うそのニュースが圧倒的に。リツイートされやすさは約70％高く、おもに人が新しくおどろくと感じたから。', 1],
       tr: 'Next time you feel "I must share this", wait one minute and search for the claim first.', trj: '次に「これは広めなきゃ」と感じたら、1分待って、まずその話を検索する。' });
 
   // ---- 10. 泡の中？ ----
@@ -191,8 +191,8 @@
     { b: 'Filter bubbles are real but weaker than feared: our own clicks narrow our news more than the ranking does, so choose a few good opposing sources on purpose.', bj: 'フィルターバブルは本物だが、おそれられたほど強くない。順位づけより自分のクリックがニュースをせばめる。だから意見のちがうよい情報源をわざと選ぶ。',
       s: ['Pariser 2011: filter bubble; echo chamber.', 'Facebook 2015: own choices narrowed more than ranking.', '2023 feed experiments: little change in attitudes.'], sj: ['パリサー2011年：フィルターバブル、エコーチェンバー。', 'フェイスブック2015年：順位づけより本人の選択がせばめた。', '2023年のフィード実験：態度はほとんど変わらず。'],
       k: ['filter bubble', 'echo chamber'], kj: ['フィルターバブル', 'エコーチェンバー'],
-      pre: ['What narrows the political news people see on Facebook more?', ['The ranking algorithm', 'People\'s own choices of what to click', 'Neither'], 'People\'s own choices, in a 2015 study of about ten million users. The ranking also narrowed it, but less.'],
-      prej: ['フェイスブックで人が見る政治のニュースを、よりせばめるのは？', ['順位づけのアルゴリズム', '何をクリックするかという本人の選択', 'どちらでもない'], '本人の選択。約1000万人の2015年の研究で。順位づけもせばめたが、それより小さかった。'],
+      pre: ['What narrows the political news people see on Facebook more?', ['The ranking algorithm', 'People\'s own choices of what to click', 'Neither'], 'People\'s own choices, in a 2015 study of about ten million users. The ranking also narrowed it, but less.', 1],
+      prej: ['フェイスブックで人が見る政治のニュースを、よりせばめるのは？', ['順位づけのアルゴリズム', '何をクリックするかという本人の選択', 'どちらでもない'], '本人の選択。約1000万人の2015年の研究で。順位づけもせばめたが、それより小さかった。', 1],
       tr: 'Follow one careful source that often disagrees with you. Read one of its pieces this week.', trj: '自分とよく意見のちがう、ていねいな情報源をひとつフォローする。今週その記事をひとつ読む。' });
 
   // ---- 11. 名前のない声 ----
@@ -209,8 +209,8 @@
     { b: 'Online disinhibition makes people harsher; Korea\'s real-name rule did little and was struck down in 2012, and Japanese firestorms are often a few loud voices.', bj: 'オンライン脱抑制で人はきつくなる。韓国の実名制は効果がうすく2012年に違憲とされ、日本の炎上はしばしば少数の大きな声。',
       s: ['Suler 2004: online disinhibition effect.', 'Korea real-name rule 2007 → unconstitutional 2012.', 'Japan: about 0.5% of users ever joined a firestorm.'], sj: ['スーラー2004年：オンライン脱抑制効果。', '韓国の実名制2007年→2012年に違憲。', '日本：炎上に加わったのは利用者の約0.5％。'],
       k: ['online disinhibition effect', 'firestorm'], kj: ['オンライン脱抑制効果', '炎上'],
-      pre: ['About what share of Japanese internet users had ever joined an online firestorm?', ['About half', 'About 10 percent', 'About 0.5 percent'], 'About 0.5 percent. A firestorm looks huge, but it is often a few loud voices.'],
-      prej: ['日本のネット利用者のうち、炎上に加わったことのある人はどのくらい？', ['約半分', '約10％', '約0.5％'], '約0.5％。炎上は大きく見えるが、しばしば少数の大きな声。'],
+      pre: ['About what share of Japanese internet users had ever joined an online firestorm?', ['About half', 'About 10 percent', 'About 0.5 percent'], 'About 0.5 percent. A firestorm looks huge, but it is often a few loud voices.', 2],
+      prej: ['日本のネット利用者のうち、炎上に加わったことのある人はどのくらい？', ['約半分', '約10％', '約0.5％'], '約0.5％。炎上は大きく見えるが、しばしば少数の大きな声。', 2],
       tr: 'Next time a comment section looks furious, count how many different names are actually posting.', trj: '次にコメント欄が怒りでいっぱいに見えたら、実際に書いている名前がいくつあるか数える。' });
 
   // ---- 12. 想像の共同体 ----
@@ -227,8 +227,8 @@
     { b: 'Shared media let strangers imagine one nation, from the morning paper to Kōhaku\'s 81 percent; fragmented media weaken shared stories but build communities across borders.', bj: '朝の新聞から紅白の81％まで、分かち合うメディアが見知らぬ人どうしにひとつの国を想像させた。ばらばらなメディアは共通の物語を弱めるが、国境をこえた共同体をつくる。',
       s: ['Anderson 1983: nations as imagined communities.', 'Hegel: the newspaper as morning prayer.', 'Kōhaku 1963: about 81%; now fragmented media.'], sj: ['アンダーソン1983年：想像の共同体としての国。', 'ヘーゲル：朝の祈りとしての新聞。', '紅白1963年：約81％、いまはばらばらなメディア。'],
       k: ['imagined communities', 'fragmented'], kj: ['想像の共同体', 'ばらばら'],
-      pre: ['In 1963, about what share of Japanese households watching TV saw NHK\'s Kōhaku?', ['About 20 percent', 'About 50 percent', 'About 80 percent'], 'About 81 percent. Families across the country watched the same singers at the same moment.'],
-      prej: ['1963年、NHKの紅白歌合戦の視聴率はどのくらい？', ['約20％', '約50％', '約80％'], '約81％。国じゅうの家族が同じ瞬間に同じ歌手を見た。'],
+      pre: ['In 1963, about what share of Japanese households watching TV saw NHK\'s Kōhaku?', ['About 20 percent', 'About 50 percent', 'About 80 percent'], 'About 81 percent. Families across the country watched the same singers at the same moment.', 2],
+      prej: ['1963年、NHKの紅白歌合戦の視聴率はどのくらい？', ['約20％', '約50％', '約80％'], '約81％。国じゅうの家族が同じ瞬間に同じ歌手を見た。', 2],
       tr: 'Name one show, game or event that you and most people your age all know. Is there one?', trj: '自分と同じ年ごろのほとんどの人が知っている番組・ゲーム・できごとをひとつあげる。ある？' });
 
   // ---- 13. ニュースへの信頼 ----
@@ -245,8 +245,8 @@
     { b: 'Trust in news varies widely: Finland near the top, Korea near the bottom around 2017–2020; division and portal-based reading lower trust, and rumors fill the gap.', bj: 'ニュースへの信頼は大きくちがう。フィンランドは上位、韓国は2017〜2020年ごろ最下位近く。分断とポータル中心の読み方が信頼を下げ、うわさがすきまをうめる。',
       s: ['Reuters Digital News Report: yearly since 2012.', 'Finland high; Korea about 1 in 5 around 2017–2020.', 'Reasons: division, portals, public broadcasters.'], sj: ['ロイター『デジタルニュース・リポート』：2012年から毎年。', 'フィンランドは高く、韓国は2017〜2020年ごろ5人に1人ほど。', '理由：分断・ポータル・公共放送。'],
       k: ['Digital News Report', 'portal sites'], kj: ['デジタルニュース・リポート', 'ポータルサイト'],
-      pre: ['Around 2017 to 2020, about what share of South Koreans said they trust most news?', ['About 1 in 5', 'About half', 'About 4 in 5'], 'About 1 in 5, last or near last among about 40 countries in the Reuters survey.'],
-      prej: ['2017〜2020年ごろ、たいていのニュースを信頼すると答えた韓国の人はどのくらい？', ['5人に1人ほど', '半分ほど', '5人に4人ほど'], '5人に1人ほど。ロイターの調査で約40か国中、最下位かそれに近かった。'],
+      pre: ['Around 2017 to 2020, about what share of South Koreans said they trust most news?', ['About 1 in 5', 'About half', 'About 4 in 5'], 'About 1 in 5, last or near last among about 40 countries in the Reuters survey.', 0],
+      prej: ['2017〜2020年ごろ、たいていのニュースを信頼すると答えた韓国の人はどのくらい？', ['5人に1人ほど', '半分ほど', '5人に4人ほど'], '5人に1人ほど。ロイターの調査で約40か国中、最下位かそれに近かった。', 0],
       tr: 'Think of the last news story you read. Can you name the outlet that wrote it, not just the app?', trj: '最後に読んだニュースを思い出す。アプリではなく、それを書いた発行元の名前を言える？' });
 
   // ---- 14. メディアをどう使うか ----
@@ -263,8 +263,8 @@
     { b: 'People actively use media for their needs; screen time\'s link to teen well-being is tiny, about the size of eating potatoes, so ask what you use media for and design your own diet.', bj: '人は必要のためにメディアを能動的に使う。画面の時間と10代の幸せの結びつきはジャガイモを食べるのと同じくらい小さい。何のために使うかを問い、自分の食事をデザインする。',
       s: ['Katz, Blumler & Gurevitch: uses and gratifications.', 'Orben & Przybylski 2019: at most about 0.4%, like potatoes.', 'Bullying and sleep matter far more; ask what it is for.'], sj: ['カッツ・ブラムラー・グレヴィッチ：利用と満足。', 'オーベンとプシビルスキ2019年：せいぜい約0.4％、ジャガイモ並み。', 'いじめと睡眠のほうがずっと大事。何のためかを問う。'],
       k: ['uses and gratifications', 'well-being'], kj: ['利用と満足', '幸せ'],
-      pre: ['In a 2019 study of over 350,000 teens, which was linked to well-being about as weakly as technology use?', ['Being bullied', 'Eating potatoes', 'Sleep'], 'Eating potatoes. Bullying and sleep mattered far more than screen time.'],
-      prej: ['35万人をこえる10代の2019年の研究で、技術を使うことと同じくらい弱く幸せと結びついていたのは？', ['いじめられること', 'ジャガイモを食べること', '睡眠'], 'ジャガイモを食べること。いじめと睡眠は、画面の時間よりずっと大きく関係していた。'],
+      pre: ['In a 2019 study of over 350,000 teens, which was linked to well-being about as weakly as technology use?', ['Being bullied', 'Eating potatoes', 'Sleep'], 'Eating potatoes. Bullying and sleep mattered far more than screen time.', 1],
+      prej: ['35万人をこえる10代の2019年の研究で、技術を使うことと同じくらい弱く幸せと結びついていたのは？', ['いじめられること', 'ジャガイモを食べること', '睡眠'], 'ジャガイモを食べること。いじめと睡眠は、画面の時間よりずっと大きく関係していた。', 1],
       tr: 'List your three most-used apps. For each, write what need it meets and whether it is working.', trj: 'いちばん使うアプリを3つ書く。それぞれ、どんな必要を満たしていて、うまくいっているかを書く。' });
 
   const goals = [

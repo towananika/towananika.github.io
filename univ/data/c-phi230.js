@@ -38,8 +38,8 @@
     { b: "Aesthetic experience needs more than a beautiful object: it needs time, attention and a frame. Aesthetics began as the study of a kind of perceiving.", bj: "美の経験には、美しいものだけでなく、時間と注意と枠が要る。美学は、ある種の知覚の学問としてはじまった。",
       s: ["2007: a great violinist in the subway; 7 of 1,097 stop.", "Children try to stop; parents pull them on.", "Baumgarten, 1750: aesthetics = perception by the senses."], sj: ["2007年：地下鉄の名バイオリニスト。1097人中7人が止まる。", "子どもは止まろうとし、親が手を引く。", "1750年バウムガルテン：美学＝感覚で知ること。"],
       k: ['aesthetics', 'aesthetic attention'], kj: ['美学', '美的な注意'],
-      pre: ["A world-famous violinist plays in a subway at rush hour. About how many of 1,000 passers-by stop to listen?", ["Almost none", "About 100", "About half", "Most of them"], "In the real experiment, 7 of 1,097 stopped. The lecture asks what this tells us about beauty."],
-      prej: ["世界的なバイオリニストが、ラッシュの地下鉄でひく。通る1000人のうち、立ち止まって聞くのは何人くらい？", ["ほとんどいない", "100人ほど", "半分ほど", "ほとんど全員"], "本当の実験では、1097人中7人だった。この講は、それが美について何を教えるかを問う。"],
+      pre: ["A world-famous violinist plays in a subway at rush hour. About how many of 1,000 passers-by stop to listen?", ["Almost none", "About 100", "About half", "Most of them"], "In the real experiment, 7 of 1,097 stopped. The lecture asks what this tells us about beauty.",0],
+      prej: ["世界的なバイオリニストが、ラッシュの地下鉄でひく。通る1000人のうち、立ち止まって聞くのは何人くらい？", ["ほとんどいない", "100人ほど", "半分ほど", "ほとんど全員"], "本当の実験では、1097人中7人だった。この講は、それが美について何を教えるかを問う。",0],
       tr: "Choose one beautiful thing you pass every day without noticing. Stop for two minutes and attend to it. Write what you noticed that you had missed.", trj: "毎日気づかずに通りすぎている美しいものを1つ選ぶ。2分間止まって注意を向ける。見のがしていたことで、気づいたことを書く。",
       tm: "I pass a row of ginkgo trees on my way to the station. Today I stopped for two minutes. The leaves were not one yellow but many, from green-gold to almost brown, and they made a soft sound when the wind moved them. Nothing about the trees changed; my attention did. It felt like the subway story in reverse.",
       tmj: "駅への道でイチョウの並木の前を通る。今日は2分止まった。葉は1つの黄色ではなく、緑がかった金色からほとんど茶色まで何色もあり、風が動くとやわらかい音がした。木は何も変わっていない。変わったのは自分の注意だ。地下鉄の話の逆のように感じた。" });

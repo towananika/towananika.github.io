@@ -28,8 +28,8 @@
     { b: 'Mendeleev’s periodic table grouped elements with similar properties and predicted missing ones, showing that elements follow a pattern set by their atoms.', bj: 'メンデレーエフの周期表は、似た性質の元素をまとめ、足りない元素を予言した。元素は原子で決まるパターンにしたがうのだ。',
       s: ['1869: elements arranged by weight; properties repeat.', 'Gap below silicon → germanium found in 1886.', 'Today: 118 elements, ordered by atomic number.'], sj: ['1869年：重さの順に並べると、性質がくり返す。', 'ケイ素の下の空欄→1886年にゲルマニウム。', '今：118の元素、原子番号の順。'],
       k: ['elements', 'periodic table', 'atomic number'], kj: ['元素', '周期表', '原子番号'],
-      pre: ['Mendeleev predicted an unknown element’s density as 5.5. When it was found, its density was…', ['About 2', 'About 5.35', 'About 20'], 'About 5.35: germanium, found in 1886, matched his prediction closely.'],
-      prej: ['メンデレーエフは未知の元素の密度を5.5と予言した。見つかった時の密度は？', ['約2', '約5.35', '約20'], '約5.35。1886年に見つかったゲルマニウムは、予言にほぼぴったりだった。'],
+      pre: ['Mendeleev predicted an unknown element’s density as 5.5. When it was found, its density was…', ['About 2', 'About 5.35', 'About 20'], 'About 5.35: germanium, found in 1886, matched his prediction closely.', 1],
+      prej: ['メンデレーエフは未知の元素の密度を5.5と予言した。見つかった時の密度は？', ['約2', '約5.35', '約20'], '約5.35。1886年に見つかったゲルマニウムは、予言にほぼぴったりだった。', 1],
       tr: 'Look at the label of one product at home (salt, a battery, a vitamin). Which elements can you find on it?', trj: '家にある製品のラベル（塩・電池・ビタミン）をひとつ見て、どの元素が書いてあるか見つけてみる。' });
 
   L('las120u2', '🧍', 'あなたの体は何でできている？', 'What is your body made of?',
@@ -45,8 +45,8 @@
     { b: 'About 99% of your body is six elements, led by oxygen, but tiny amounts of others, like iron and iodine, decide health.', bj: '体の約99%は酸素を先頭とする6つの元素。でも鉄やヨウ素のようなほんの少しの元素が、健康を左右する。',
       s: ['By weight: O 65%, C 18%, H 10%, N 3%, Ca and P.', 'By number of atoms, hydrogen is first.', 'Iodized salt (1922, 1924) prevented goiter and brain damage.'], sj: ['重さで：酸素65%・炭素18%・水素10%・窒素3%・カルシウムとリン。', '原子の数なら水素がいちばん。', 'ヨウ素入りの塩（1922年・1924年）が甲状腺腫と脳の障害を防いだ。'],
       k: ['oxygen', 'carbon', 'iodine'], kj: ['酸素', '炭素', 'ヨウ素'],
-      pre: ['Which element makes up the most of your body by weight?', ['Carbon', 'Oxygen', 'Calcium'], 'Oxygen, about 65%, because your body is mostly water.'],
-      prej: ['体の重さでいちばん多い元素は？', ['炭素', '酸素', 'カルシウム'], '酸素で約65%。体の大部分は水だから。'],
+      pre: ['Which element makes up the most of your body by weight?', ['Carbon', 'Oxygen', 'Calcium'], 'Oxygen, about 65%, because your body is mostly water.', 1],
+      prej: ['体の重さでいちばん多い元素は？', ['炭素', '酸素', 'カルシウム'], '酸素で約65%。体の大部分は水だから。', 1],
       tr: 'Check whether the salt in your kitchen is iodized. If not, which foods might give you iodine (hint: seaweed)?', trj: '台所の塩にヨウ素が入っているか確かめる。入っていなければ、どの食べ物からとれそう？（ヒント：海そう）' });
 
   L('las120u3', '🧊', '氷の男と炭素の時計', 'The Iceman and the carbon clock',
@@ -62,8 +62,8 @@
     { b: 'Isotopes are versions of an element with different neutrons; radioactive carbon-14 decays at a steady rate, so it works as a clock for things that once lived.', bj: '同位体は中性子の数がちがう元素の仲間。放射性の炭素14は一定の速さでへるので、かつて生きていたものの時計になる。',
       s: ['Ötzi (found 1991): about 5,300 years old.', 'Carbon-14 half-life: about 5,730 years; works to about 50,000 years.', 'Shroud of Turin (1988): 1260–1390 CE.'], sj: ['エッツィ（1991年発見）：約5,300年前。', '炭素14の半減期：約5,730年、約5万年前まで。', 'トリノの聖骸布（1988年）：1260〜1390年。'],
       k: ['isotopes', 'half-life', 'radiocarbon dating'], kj: ['同位体', '半減期', '放射性炭素年代測定'],
-      pre: ['A body is found in Alpine ice. How old could radiocarbon dating show it to be?', ['Up to about 500 years', 'Up to about 50,000 years', 'Any age at all'], 'Up to about 50,000 years. Ötzi turned out to be about 5,300 years old.'],
-      prej: ['アルプスの氷の中で遺体が見つかった。放射性炭素年代測定で分かるのは何年前まで？', ['約500年前まで', '約5万年前まで', '何年前でも'], '約5万年前まで。エッツィは約5,300年前の人だった。'],
+      pre: ['A body is found in Alpine ice. How old could radiocarbon dating show it to be?', ['Up to about 500 years', 'Up to about 50,000 years', 'Any age at all'], 'Up to about 50,000 years. Ötzi turned out to be about 5,300 years old.', 1],
+      prej: ['アルプスの氷の中で遺体が見つかった。放射性炭素年代測定で分かるのは何年前まで？', ['約500年前まで', '約5万年前まで', '何年前でも'], '約5万年前まで。エッツィは約5,300年前の人だった。', 1],
       tr: 'Find one news story where a date came from a scientific test (a fossil, an artwork, a wine). What method was used?', trj: '科学の検査で年代が分かったニュース（化石・美術品・ワイン）をひとつ見つける。どんな方法だった？' });
 
   // ---- 2. 結合と分子 ----
@@ -80,8 +80,8 @@
     { b: 'Salt is held by ionic bonds between charged ions and sugar by covalent bonds that share electrons, so they melt and conduct very differently.', bj: '塩は電気を持ったイオンのイオン結合、砂糖は電子を共有する共有結合でまとまる。だから、とけ方も電気の通し方も大きくちがう。',
       s: ['Ionic: electrons passed over; covalent: shared.', 'Salt melts at about 801°C; sugar breaks down at about 186°C.', 'Ions in water conduct; nerves use sodium and potassium ions.'], sj: ['イオン結合：電子をわたす、共有結合：分け合う。', '塩は約801℃、砂糖は約186℃で分解しはじめる。', '水の中のイオンは電気を通す。神経はナトリウムとカリウムのイオンを使う。'],
       k: ['ions', 'ionic bond', 'covalent bond'], kj: ['イオン', 'イオン結合', '共有結合'],
-      pre: ['You dissolve salt in one glass of water and sugar in another. Which one carries electricity?', ['Salt water', 'Sugar water', 'Both', 'Neither'], 'Salt water. Its ions separate and move; sugar dissolves as uncharged molecules.'],
-      prej: ['1つのコップの水に塩、もう1つに砂糖をとかす。電気を通すのは？', ['塩水', '砂糖水', '両方', 'どちらも通さない'], '塩水。イオンが分かれて動くから。砂糖は電気のない分子のままとける。'],
+      pre: ['You dissolve salt in one glass of water and sugar in another. Which one carries electricity?', ['Salt water', 'Sugar water', 'Both', 'Neither'], 'Salt water. Its ions separate and move; sugar dissolves as uncharged molecules.', 0],
+      prej: ['1つのコップの水に塩、もう1つに砂糖をとかす。電気を通すのは？', ['塩水', '砂糖水', '両方', 'どちらも通さない'], '塩水。イオンが分かれて動くから。砂糖は電気のない分子のままとける。', 0],
       tr: 'Read the label of a sports drink. Which ions does it list, and why might an athlete need them?', trj: 'スポーツドリンクのラベルを読む。どんなイオンが書いてある？ 選手にはなぜ必要？' });
 
   L('las120u5', '💎', 'ダイヤモンドと鉛筆の芯', 'Diamond and pencil lead',
@@ -97,8 +97,8 @@
     { b: 'Diamond, graphite and graphene are all pure carbon; only the arrangement of the atoms differs, and that structure decides how the material behaves.', bj: 'ダイヤモンド・黒鉛・グラフェンはどれも純粋な炭素。ちがうのは原子の並び方だけで、その構造が物質のふるまいを決める。',
       s: ['Diamond: 3D network, hardest natural material.', 'Graphite: sliding sheets; "pencil lead" from Borrowdale.', 'Graphene (2004): one-atom sheet, Nobel 2010.'], sj: ['ダイヤモンド：立体のあみの目、いちばんかたい。', '黒鉛：すべるシート、ボローデールの「鉛」。', 'グラフェン（2004年）：原子1個の厚さ、2010年ノーベル賞。'],
       k: ['structure', 'graphite', 'graphene'], kj: ['構造', '黒鉛', 'グラフェン'],
-      pre: ['What is the "lead" in a pencil actually made of?', ['Lead metal', 'Carbon', 'Clay only'], 'Carbon, as graphite (usually mixed with clay). There is no lead in a pencil.'],
-      prej: ['鉛筆の「芯」は、本当は何でできている？', ['金属の鉛', '炭素', 'ねん土だけ'], '炭素（黒鉛。ふつうはねん土をまぜる）。鉛筆に鉛は入っていない。'],
+      pre: ['What is the "lead" in a pencil actually made of?', ['Lead metal', 'Carbon', 'Clay only'], 'Carbon, as graphite (usually mixed with clay). There is no lead in a pencil.', 1],
+      prej: ['鉛筆の「芯」は、本当は何でできている？', ['金属の鉛', '炭素', 'ねん土だけ'], '炭素（黒鉛。ふつうはねん土をまぜる）。鉛筆に鉛は入っていない。', 1],
       tr: 'Find two things at home made of the same material but with different structures (for example cotton thread and cotton cloth).', trj: '家の中で、材料は同じなのに構造がちがう2つのものを見つける（たとえば木綿の糸と木綿の布）。' });
 
   L('las120u6', '🧼', '油と水と、せっけん', 'Oil, water and soap',
@@ -114,8 +114,8 @@
     { b: 'Polar water pushes away nonpolar oil, and soap molecules, with a water-loving head and an oil-loving tail, trap oil in micelles so water can carry it off.', bj: '極性のある水は極性のない油をおし出す。水が好きな頭と油が好きなしっぽを持つせっけんの分子は、油をミセルに閉じこめ、水で流せるようにする。',
       s: ['Polar water vs nonpolar oil: like dissolves like.', 'Soap: water-loving head + oil-loving tail → micelles.', 'Soap breaks fatty virus membranes; bile works similarly.'], sj: ['極性のある水と極性のない油：似たものは似たものに。', 'せっけん：水が好きな頭＋油が好きなしっぽ→ミセル。', 'せっけんはウイルスの脂の膜をこわす。胆汁も似た働き。'],
       k: ['polar', 'like dissolves like', 'micelles'], kj: ['極性', '似たものは似たものにとける', 'ミセル'],
-      pre: ['You have oily hands. Which removes the oil best?', ['Hot water alone', 'Cold water alone', 'Water with soap'], 'Water with soap. Soap molecules grab oil with one end and water with the other.'],
-      prej: ['手が油でべたべた。いちばんよく落ちるのは？', ['お湯だけ', '冷たい水だけ', 'せっけんと水'], 'せっけんと水。せっけんの分子は、片方で油を、もう片方で水をつかむ。'],
+      pre: ['You have oily hands. Which removes the oil best?', ['Hot water alone', 'Cold water alone', 'Water with soap'], 'Water with soap. Soap molecules grab oil with one end and water with the other.', 2],
+      prej: ['手が油でべたべた。いちばんよく落ちるのは？', ['お湯だけ', '冷たい水だけ', 'せっけんと水'], 'せっけんと水。せっけんの分子は、片方で油を、もう片方で水をつかむ。', 2],
       tr: 'Read the ingredients of a shampoo or dish soap. Find one word that names the soap-like molecule (often "-sulfate" or "surfactant").', trj: 'シャンプーや食器用洗剤の成分を読む。せっけんのような分子の名前（「〜硫酸」「界面活性剤」など）をひとつ見つける。' });
 
   L('las120u7', '🌿', '鏡うつしの分子', 'Mirror-image molecules',
@@ -131,8 +131,8 @@
     { b: 'Many molecules come in mirror-image forms that the body treats differently, a fact that the thalidomide disaster made impossible to ignore.', bj: '多くの分子には鏡うつしの形があり、体はそれをちがうものとして扱う。サリドマイドの悲劇は、その事実を無視できないものにした。',
       s: ['Chirality: left- and right-handed forms of one molecule.', 'Carvone: spearmint vs caraway.', 'Thalidomide (from 1957): stricter drug testing worldwide.'], sj: ['キラリティー：1つの分子の左手と右手の形。', 'カルボン：スペアミントとキャラウェイ。', 'サリドマイド（1957年〜）：世界で薬の試験がきびしく。'],
       k: ['chirality', 'mirror', 'thalidomide'], kj: ['キラリティー', '鏡うつし', 'サリドマイド'],
-      pre: ['Two molecules are exact mirror images, with the same atoms in the same order. Will they smell the same?', ['Always', 'Not necessarily', 'They have no smell'], 'Not necessarily. One form of carvone smells like mint, the other like caraway.'],
-      prej: ['同じ原子が同じ順につながった、鏡うつしの2つの分子。においは同じ？', ['いつも同じ', '同じとはかぎらない', 'においはない'], '同じとはかぎらない。カルボンの片方はミント、もう片方はキャラウェイのにおい。'],
+      pre: ['Two molecules are exact mirror images, with the same atoms in the same order. Will they smell the same?', ['Always', 'Not necessarily', 'They have no smell'], 'Not necessarily. One form of carvone smells like mint, the other like caraway.', 1],
+      prej: ['同じ原子が同じ順につながった、鏡うつしの2つの分子。においは同じ？', ['いつも同じ', '同じとはかぎらない', 'においはない'], '同じとはかぎらない。カルボンの片方はミント、もう片方はキャラウェイのにおい。', 1],
       tr: 'Look at a medicine box at home. What warnings does it give about pregnancy or children? These come from rules like the ones after thalidomide.', trj: '家の薬の箱を見る。妊娠中や子どもについての注意は何と書いてある？ それはサリドマイドのあとのような決まりから来ている。' });
 
   // ---- 3. 反応とエネルギー ----
@@ -149,8 +149,8 @@
     { b: 'Browning in cooking comes mainly from the Maillard reaction between amino acids and sugars, which needs temperatures well above boiling water.', bj: '料理の焼き色は、おもにアミノ酸と糖のメイラード反応から来る。それには、ふっとうした水よりずっと高い温度がいる。',
       s: ['Maillard (1912): amino acids + sugars → color and aroma.', 'Speeds up at about 140–165°C; water stops at 100°C.', 'Caramelization is sugar alone; cook fries golden, not dark.'], sj: ['メイラード（1912年）：アミノ酸＋糖→色と香り。', '約140〜165℃で速まる。水は100℃まで。', 'カラメル化は砂糖だけ。ポテトはきつね色に。'],
       k: ['chemical reaction', 'Maillard reaction', 'caramelization'], kj: ['化学反応', 'メイラード反応', 'カラメル化'],
-      pre: ['You boil one piece of meat and fry another in a hot pan. Which turns brown?', ['The boiled one', 'The fried one', 'Both equally'], 'The fried one. Browning needs temperatures above about 140°C, and boiling water stays at 100°C.'],
-      prej: ['肉の1切れをゆで、もう1切れを熱いフライパンで焼く。茶色になるのは？', ['ゆでたほう', '焼いたほう', '同じくらい'], '焼いたほう。焼き色には約140℃以上が必要で、ふっとうした水は100℃のまま。'],
+      pre: ['You boil one piece of meat and fry another in a hot pan. Which turns brown?', ['The boiled one', 'The fried one', 'Both equally'], 'The fried one. Browning needs temperatures above about 140°C, and boiling water stays at 100°C.', 1],
+      prej: ['肉の1切れをゆで、もう1切れを熱いフライパンで焼く。茶色になるのは？', ['ゆでたほう', '焼いたほう', '同じくらい'], '焼いたほう。焼き色には約140℃以上が必要で、ふっとうした水は100℃のまま。', 1],
       tr: 'Next time you cook or eat out, find one food that shows browning and one that does not. Can you explain the difference?', trj: '次に料理する時か外で食べる時、焼き色のついた食べ物とついていない食べ物をひとつずつ見つける。ちがいを説明できる？' });
 
   L('las120u9', '🔥', '火と重さ：ラヴォアジエ', 'Fire and weight: Lavoisier',
@@ -166,8 +166,8 @@
     { b: 'By weighing everything in closed containers, Lavoisier showed that burning combines substances with oxygen and that mass is conserved in every reaction.', bj: 'ラヴォアジエは閉じた入れ物ですべてを量り、燃えるとは酸素と結びつくことで、どの反応でも質量は保存されると示した。',
       s: ['Phlogiston theory: burning releases an invisible substance.', 'Lavoisier: careful weighing; burning = combining with oxygen.', 'Conservation of mass; executed in 1794.'], sj: ['フロギストン説：燃えると見えない物質が出る。', 'ラヴォアジエ：ていねいに量る。燃える＝酸素と結びつく。', '質量保存の法則。1794年に処刑。'],
       k: ['conservation of mass', 'oxygen', 'phlogiston'], kj: ['質量保存の法則', '酸素', 'フロギストン'],
-      pre: ['A 10 kg log burns completely. What is the total weight of everything it turns into, including gases?', ['Much less than 10 kg', 'About 10 kg or more', 'Zero'], 'More than 10 kg, in fact: the products include the oxygen that combined with the wood. Nothing is lost.'],
-      prej: ['10キロの丸太が全部燃えた。気体もふくめ、できたもの全部の重さは？', ['10キロよりずっと少ない', '10キロかそれ以上', '0'], '実は10キロより多い。木と結びついた酸素も入るから。何もなくならない。'],
+      pre: ['A 10 kg log burns completely. What is the total weight of everything it turns into, including gases?', ['Much less than 10 kg', 'About 10 kg or more', 'Zero'], 'More than 10 kg, in fact: the products include the oxygen that combined with the wood. Nothing is lost.', 1],
+      prej: ['10キロの丸太が全部燃えた。気体もふくめ、できたもの全部の重さは？', ['10キロよりずっと少ない', '10キロかそれ以上', '0'], '実は10キロより多い。木と結びついた酸素も入るから。何もなくならない。', 1],
       tr: 'Think of a gas stove or a candle. Where do the atoms of the fuel go? Name the two main products.', trj: 'ガスコンロかろうそくを思いうかべる。燃料の原子はどこへ行く？ おもな2つのものを言ってみる。' });
 
   L('las120u10', '🌊', '胃と海の pH', 'pH in your stomach and the ocean',
@@ -183,8 +183,8 @@
     { b: 'pH measures acidity on a logarithmic scale; stomach acid and antacids show neutralization, and a small drop in ocean pH means a big change for shell-building life.', bj: 'pHは酸性を対数のものさしで測る。胃酸と胃薬は中和を示し、海のpHのわずかな低下は、殻を作る生き物には大きな変化だ。',
       s: ['pH 0–14; 7 neutral; each step = 10×.', 'Stomach pH 1.5–3.5; antacid = base that neutralizes.', 'Ocean 8.2 → 8.1 ≈ 30% more hydrogen ions.'], sj: ['pH0〜14、7が中性、1目盛り＝10倍。', '胃はpH1.5〜3.5、胃薬は中和する塩基。', '海は8.2→8.1で、水素イオンが約30%ふえた。'],
       k: ['pH', 'acids', 'neutralizes'], kj: ['pH', '酸', '中和'],
-      pre: ['The ocean’s pH dropped by only 0.1. How big is the change in acidity?', ['Tiny, about 1%', 'About 30%', 'About 10 times'], 'About 30% more hydrogen ions, because the pH scale is logarithmic.'],
-      prej: ['海のpHが0.1だけ下がった。酸性の変化の大きさは？', ['わずか約1%', '約30%', '約10倍'], '水素イオンが約30%ふえた。pHのものさしは対数だから。'],
+      pre: ['The ocean’s pH dropped by only 0.1. How big is the change in acidity?', ['Tiny, about 1%', 'About 30%', 'About 10 times'], 'About 30% more hydrogen ions, because the pH scale is logarithmic.', 1],
+      prej: ['海のpHが0.1だけ下がった。酸性の変化の大きさは？', ['わずか約1%', '約30%', '約10倍'], '水素イオンが約30%ふえた。pHのものさしは対数だから。', 1],
       tr: 'Name three things in your kitchen that are acidic and one that is basic (hint: baking soda).', trj: '台所にある酸性のものを3つと、塩基性のものを1つあげてみる（ヒント：重曹）。' });
 
   L('las120u11', '🔋', '電池はなぜ電気を出すのか', 'How a battery makes electricity',
@@ -200,8 +200,8 @@
     { b: 'A battery splits a redox reaction so electrons must flow through a wire, from Volta’s zinc-copper pile in 1800 to the lithium-ion battery in your phone.', bj: '電池は酸化還元反応を分け、電子が導線を流れるようにする。1800年のボルタの亜鉛と銅の電池から、スマホのリチウムイオン電池まで。',
       s: ['Oxidized = loses electrons; reduced = gains them.', 'Volta 1800: zinc and copper discs, first steady current.', 'Lithium-ion: Sony 1991; Nobel 2019.'], sj: ['酸化＝電子を失う、還元＝電子を得る。', 'ボルタ1800年：亜鉛と銅の円板、はじめての電流。', 'リチウムイオン：ソニー1991年、ノーベル賞2019年。'],
       k: ['redox', 'oxidized', 'lithium-ion'], kj: ['酸化還元', '酸化', 'リチウムイオン'],
-      pre: ['When your phone battery runs down, what has mostly happened inside?', ['The electricity leaked out', 'Lithium ions moved back to one side', 'The battery got lighter'], 'Lithium ions moved back to one side as electrons flowed through the phone. Charging pushes them back.'],
-      prej: ['スマホの電池がへった時、中ではおもに何が起きた？', ['電気がもれ出た', 'リチウムイオンが片側にもどった', '電池が軽くなった'], '電子がスマホを流れるあいだに、リチウムイオンが片側にもどった。充電はそれをおし返す。'],
+      pre: ['When your phone battery runs down, what has mostly happened inside?', ['The electricity leaked out', 'Lithium ions moved back to one side', 'The battery got lighter'], 'Lithium ions moved back to one side as electrons flowed through the phone. Charging pushes them back.', 1],
+      prej: ['スマホの電池がへった時、中ではおもに何が起きた？', ['電気がもれ出た', 'リチウムイオンが片側にもどった', '電池が軽くなった'], '電子がスマホを流れるあいだに、リチウムイオンが片側にもどった。充電はそれをおし返す。', 1],
       tr: 'Find three devices at home with lithium-ion batteries. Why are they all small, light and rechargeable?', trj: '家でリチウムイオン電池を使う機器を3つ見つける。どれも小さく、軽く、充電できるのはなぜ？' });
 
   // ---- 4. 化学と社会 ----
@@ -218,8 +218,8 @@
     { b: 'The Haber–Bosch process turns air nitrogen into fertilizer and feeds about half of humanity, but the same chemistry fed weapons and now costs much energy.', bj: 'ハーバー・ボッシュ法は空気の窒素を肥料に変え、人類の約半分を食べさせる。でも同じ化学は兵器にもつながり、今は多くのエネルギーを使う。',
       s: ['Air is 78% nitrogen, but plants cannot use it directly.', 'Haber 1909, Bosch 1913: ammonia with a catalyst.', 'Feeds about half the world; also explosives, gas, CO₂.'], sj: ['空気の78%は窒素だが、植物はそのままでは使えない。', 'ハーバー1909年・ボッシュ1913年：触媒でアンモニア。', '世界の約半分を食べさせる。爆薬・毒ガス・二酸化炭素も。'],
       k: ['nitrogen', 'catalyst', 'Haber–Bosch process'], kj: ['窒素', '触媒', 'ハーバー・ボッシュ法'],
-      pre: ['About how many people alive today depend on fertilizer made from air nitrogen?', ['About 1 in 20', 'About 1 in 5', 'About 1 in 2'], 'About half. Researchers estimate the Haber–Bosch process supports the food of roughly half the world’s population.'],
-      prej: ['空気の窒素から作った肥料にたよっているのは、今生きている人のおよそ何人に1人？', ['約20人に1人', '約5人に1人', '約2人に1人'], '約2人に1人。研究者は、ハーバー・ボッシュ法が世界の人口の約半分の食べ物を支えていると見積もる。'],
+      pre: ['About how many people alive today depend on fertilizer made from air nitrogen?', ['About 1 in 20', 'About 1 in 5', 'About 1 in 2'], 'About half. Researchers estimate the Haber–Bosch process supports the food of roughly half the world’s population.', 2],
+      prej: ['空気の窒素から作った肥料にたよっているのは、今生きている人のおよそ何人に1人？', ['約20人に1人', '約5人に1人', '約2人に1人'], '約2人に1人。研究者は、ハーバー・ボッシュ法が世界の人口の約半分の食べ物を支えていると見積もる。', 2],
       tr: 'Name one invention that helps people and can also harm them. What rules or choices decide which side wins?', trj: '人を助け、害することもある発明をひとつあげる。どちらの面が勝つかを決めるのは、どんな決まりや選択？' });
 
   L('las120u13', '🥤', 'プラスチックの100年', 'A hundred years of plastic',
@@ -235,8 +235,8 @@
     { b: 'Plastics are long-chain polymers whose stable bonds make them useful and persistent, and only about 9% of plastic waste is recycled.', bj: 'プラスチックは長いくさりの高分子。安定した結びつきが便利さと残りやすさを生み、リサイクルされるのはごみの約9%だけ。',
       s: ['Polymers: chains of small units; Bakelite in 1907.', 'About 400 million tonnes a year; microplastics everywhere.', 'OECD 2022: about 9% recycled; new polymers being designed.'], sj: ['高分子：小さな単位のくさり、1907年のベークライト。', '年に約4億トン、マイクロプラスチックはどこにでも。', 'OECD 2022年：リサイクルは約9%、新しい高分子を設計中。'],
       k: ['polymers', 'microplastics', 'recycled'], kj: ['高分子', 'マイクロプラスチック', 'リサイクル'],
-      pre: ['Of all plastic waste, about how much gets recycled?', ['About 9%', 'About 40%', 'About 75%'], 'About 9%, according to a 2022 OECD estimate. Most is buried, burned or leaks into nature.'],
-      prej: ['プラスチックのごみのうち、リサイクルされるのはおよそどれくらい？', ['約9%', '約40%', '約75%'], '約9%（2022年のOECDの見積もり）。多くはうめられるか、燃やされるか、自然にもれ出る。'],
+      pre: ['Of all plastic waste, about how much gets recycled?', ['About 9%', 'About 40%', 'About 75%'], 'About 9%, according to a 2022 OECD estimate. Most is buried, burned or leaks into nature.', 0],
+      prej: ['プラスチックのごみのうち、リサイクルされるのはおよそどれくらい？', ['約9%', '約40%', '約75%'], '約9%（2022年のOECDの見積もり）。多くはうめられるか、燃やされるか、自然にもれ出る。', 0],
       tr: 'Look at the recycling numbers (1 to 7) on three plastic items at home. Are they the same kind? Could they be recycled together?', trj: '家のプラスチック製品3つの、リサイクルの番号（1〜7）を見る。同じ種類？ いっしょにリサイクルできる？' });
 
   L('las120u14', '☠️', '毒は量しだい', 'The dose makes the poison',
@@ -252,8 +252,8 @@
     { b: 'Toxicity depends on dose, so water can kill and natural toxins can be the deadliest; chemical literacy means asking which substance, how much and how often.', bj: '毒かどうかは量で決まる。水も命をうばい、天然の毒がいちばん強いこともある。化学のリテラシーとは、どの物質を、どれだけ、どれくらいの回数かを問うこと。',
       s: ['Paracelsus: the dose makes the poison.', 'Water and caffeine can kill at high doses; LD50 compares toxicity.', '"Chemical-free" is meaningless; ask which, how much, how often.'], sj: ['パラケルスス：量が毒を決める。', '水もカフェインも大量なら命にかかわる。LD50で毒の強さをくらべる。', '「化学物質ゼロ」は意味がない。何を・どれだけ・どれくらいの回数か。'],
       k: ['dose', 'LD50', 'chemical literacy'], kj: ['量', 'LD50', '化学のリテラシー'],
-      pre: ['Which of these can kill a person at a high enough dose?', ['Only artificial chemicals', 'Only natural poisons', 'Anything, even water'], 'Anything, even water. The dose makes the poison.'],
-      prej: ['十分に多い量なら人の命をうばうのはどれ？', ['人工の化学物質だけ', '天然の毒だけ', '何でも。水でさえ'], '何でも。水でさえ。量が毒を決める。'],
+      pre: ['Which of these can kill a person at a high enough dose?', ['Only artificial chemicals', 'Only natural poisons', 'Anything, even water'], 'Anything, even water. The dose makes the poison.', 2],
+      prej: ['十分に多い量なら人の命をうばうのはどれ？', ['人工の化学物質だけ', '天然の毒だけ', '何でも。水でさえ'], '何でも。水でさえ。量が毒を決める。', 2],
       tr: 'Find one product that claims to be "natural" or "chemical-free". Rewrite the claim as an honest question about dose.', trj: '「天然」や「化学物質ゼロ」をうたう製品をひとつ見つけ、その宣伝を、量についての正直な問いに書き直してみる。' });
 
   const goals = [

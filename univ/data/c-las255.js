@@ -30,8 +30,8 @@
     { b: "Before pensions, old age depended on work, children or charity; industry weakened those supports, and Germany created the first national old-age insurance in 1889.", bj: "年金の前、老後は仕事・子ども・施しだのみだった。産業がその支えを弱め、1889年にドイツがはじめて国の老齢保険を作った。",
       s: ["Old ways: work, family, charity.", "Industry: smaller families, lost wages.", "Germany 1889: first national old-age insurance."], sj: ["昔：仕事・家族・施し。", "産業：小さな家族、失う給料。", "1889年ドイツ：はじめての国の老齢保険。"],
       k: ["pension", "old-age insurance"], kj: ["年金", "老齢保険"],
-      pre: ["A 75-year-old in 1850 could no longer work in the fields. Who was most likely to support him?", ["The national government", "His children and family", "A private insurance company"], "Usually his family. National pensions did not exist yet; the first came in Germany in 1889."],
-      prej: ["1850年、75歳の人が畑で働けなくなった。いちばん支えてくれそうなのは？", ["国", "子どもと家族", "民間の保険会社"], "たいてい家族。国の年金はまだなく、はじめてできたのは1889年のドイツ。"],
+      pre: ["A 75-year-old in 1850 could no longer work in the fields. Who was most likely to support him?", ["The national government", "His children and family", "A private insurance company"], "Usually his family. National pensions did not exist yet; the first came in Germany in 1889.",1],
+      prej: ["1850年、75歳の人が畑で働けなくなった。いちばん支えてくれそうなのは？", ["国", "子どもと家族", "民間の保険会社"], "たいてい家族。国の年金はまだなく、はじめてできたのは1889年のドイツ。",1],
       tr: "Ask an older family member how their parents lived after they stopped working. Write one sentence.", trj: "家族の年上の人に、その人の親が働かなくなってからどう暮らしたか聞いてみる。1文で書く。" });
 
   // ---- 2. 長生きのリスク ----
@@ -48,8 +48,8 @@
     { b: "Nobody knows how long they will live, so savings can run out; pooling money in a life annuity, which a public pension basically is, solves this risk for a group.", bj: "何歳まで生きるかはだれにも分からず、貯金はつきることがある。終身年金（公的年金ももとはこれ）でお金をプールすると、集団でこのリスクを解ける。",
       s: ["Longevity risk = outliving your money.", "Pooling: early deaths fund long lives.", "Annuity puzzle: few buy them by choice."], sj: ["長寿リスク＝お金より長く生きる。", "プール：早く亡くなった人の分が長生きを支える。", "アニュイティ・パズル：自分から買う人は少ない。"],
       k: ["longevity risk", "life annuity", "pooling"], kj: ["長寿リスク", "終身年金", "プール（共同でためる）"],
-      pre: ["You retire with savings. Which is the bigger danger?", ["Dying early with money left", "Living long with no money left", "Both are equally small"], "Living long with nothing left. It is harder to recover from, and it is exactly what annuities and pensions protect against."],
-      prej: ["貯金を持って引退した。大きな危険はどっち？", ["お金を残して早く亡くなる", "長生きしてお金がなくなる", "どちらも同じくらい小さい"], "長生きしてお金がなくなるほう。取りもどしにくく、終身年金や年金が防ぐのはまさにこれ。"],
+      pre: ["You retire with savings. Which is the bigger danger?", ["Dying early with money left", "Living long with no money left", "Both are equally small"], "Living long with nothing left. It is harder to recover from, and it is exactly what annuities and pensions protect against.",1],
+      prej: ["貯金を持って引退した。大きな危険はどっち？", ["お金を残して早く亡くなる", "長生きしてお金がなくなる", "どちらも同じくらい小さい"], "長生きしてお金がなくなるほう。取りもどしにくく、終身年金や年金が防ぐのはまさにこれ。",1],
       tr: "Guess how long you will live. Then add 10 years. Would your plan still work?", trj: "自分が何歳まで生きるか予想する。そこに10年足す。それでも計画はもつ？" });
 
   // ---- 3. 3つの柱 ----
@@ -66,8 +66,8 @@
     { b: "Old-age income rests on several pillars: a basic anti-poverty pension, a public pension, mandatory workplace savings, voluntary savings and family; mixing them spreads risk.", bj: "老後の収入はいくつもの柱に乗る：貧困を防ぐ基礎年金・公的年金・義務の職場の積み立て・自分の貯蓄・家族。組み合わせるとリスクが分かれる。",
       s: ["World Bank: 3 pillars (1994), then 5 (2005).", "0 basic, 1 public, 2 mandatory savings, 3 voluntary, 4 family.", "Many pillars = spread risk."], sj: ["世界銀行：3本の柱（1994）、のちに5本（2005）。", "0基礎・1公的・2義務の積み立て・3自分で・4家族。", "柱が多い＝リスクが分かれる。"],
       k: ["pillar", "basic pension", "occupational pension"], kj: ["柱", "基礎年金", "職場の年金"],
-      pre: ["Country A pays a big public pension and nothing else. Country B pays a smaller one plus required workplace savings. Which is safer if the population ages fast?", ["A", "B", "Exactly the same"], "Usually B. Its income does not depend only on fewer workers paying for more retirees."],
-      prej: ["A国は大きな公的年金だけ。B国は小さめの公的年金と、義務の職場の積み立て。人口の高齢化が速いとき、安全なのは？", ["A", "B", "まったく同じ"], "たいていB。少ない働き手が多い高齢者を支えることだけにたよらないから。"],
+      pre: ["Country A pays a big public pension and nothing else. Country B pays a smaller one plus required workplace savings. Which is safer if the population ages fast?", ["A", "B", "Exactly the same"], "Usually B. Its income does not depend only on fewer workers paying for more retirees.",1],
+      prej: ["A国は大きな公的年金だけ。B国は小さめの公的年金と、義務の職場の積み立て。人口の高齢化が速いとき、安全なのは？", ["A", "B", "まったく同じ"], "たいていB。少ない働き手が多い高齢者を支えることだけにたよらないから。",1],
       tr: "List your own pillars today: public pension, workplace plan, savings, family, home. Which is strongest? Which is missing?", trj: "いまの自分の柱を書き出す：公的年金・職場の制度・貯金・家族・家。いちばん強いのは？ 足りないのは？" });
 
   // ---- 4. 賦課方式と積立方式 ----
@@ -84,8 +84,8 @@
     { b: "Pay-as-you-go uses today's workers' contributions for today's retirees and returns about population plus wage growth; funding invests contributions and returns what markets give.", bj: "賦課方式はいまの働き手の保険料でいまの高齢者を支え、利回りはおよそ人口と賃金の伸び。積立方式は保険料を運用し、利回りは市場しだい。",
       s: ["PAYG: workers pay retirees now.", "Funded: your money is invested.", "PAYG return ≈ population + wage growth."], sj: ["賦課：いまの働き手がいまの高齢者へ。", "積立：自分のお金を運用。", "賦課の利回り≒人口の伸び＋賃金の伸び。"],
       k: ["pay-as-you-go", "funded", "implicit return"], kj: ["賦課方式", "積立方式", "見えない利回り"],
-      pre: ["The first person to get a monthly pension check in a new pay-as-you-go system usually...", ["gets much more than she paid", "gets exactly what she paid", "gets less than she paid"], "Much more. Ida May Fuller paid about 25 dollars and collected nearly 23,000. Starting a pay-as-you-go system is a gift to the first generation."],
-      prej: ["新しい賦課方式で、はじめに毎月の年金を受け取る人は、たいてい……", ["払ったよりずっと多くもらう", "払ったのとちょうど同じだけもらう", "払ったより少なくもらう"], "ずっと多くもらう。アイダ・メイ・フラーは約25ドル払い、2万3000ドル近く受け取った。賦課方式を始めると、最初の世代への贈りものになる。"],
+      pre: ["The first person to get a monthly pension check in a new pay-as-you-go system usually...", ["gets much more than she paid", "gets exactly what she paid", "gets less than she paid"], "Much more. Ida May Fuller paid about 25 dollars and collected nearly 23,000. Starting a pay-as-you-go system is a gift to the first generation.",0],
+      prej: ["新しい賦課方式で、はじめに毎月の年金を受け取る人は、たいてい……", ["払ったよりずっと多くもらう", "払ったのとちょうど同じだけもらう", "払ったより少なくもらう"], "ずっと多くもらう。アイダ・メイ・フラーは約25ドル払い、2万3000ドル近く受け取った。賦課方式を始めると、最初の世代への贈りものになる。",0],
       tr: "Find out whether your country's main public pension is mostly pay-as-you-go, funded or a mix. Write one line.", trj: "自分の国の公的年金が、おもに賦課方式か、積立方式か、その混ぜ合わせかを調べる。1行で書く。" });
 
   // ---- 5. 人口 ----
@@ -102,8 +102,8 @@
     { b: "Longer lives and fewer births raise the number of people over 65 per 100 working-age people, from about 33 today to about 52 by 2050 in the OECD; more people working eases the pressure.", bj: "長生きと少ない出生で、働く年代100人あたりの65歳以上は、OECD でいま約33から2050年に約52へ。働く人が増えれば圧力はやわらぐ。",
       s: ["Record life expectancy: +3 months a year.", "Births: 2.1 needed; Japan ~1.2, Korea ~0.7.", "OECD: 19 (1980) → 33 now → 52 (2050)."], sj: ["いちばん長い寿命：毎年＋3か月。", "出生：2.1要る。日本約1.2、韓国約0.7。", "OECD：19（1980）→いま33→52（2050）。"],
       k: ["old-age dependency ratio", "fertility rate", "life expectancy"], kj: ["老年人口指数", "合計特殊出生率", "平均寿命"],
-      pre: ["Two countries have the same number of old people. Which can pay pensions more easily?", ["The one where more working-age people actually work", "The one with more unemployed adults", "No difference"], "The one with more people working. What matters is workers compared with non-workers, not just the number of old people."],
-      prej: ["2つの国で、高齢者の数は同じ。年金を払いやすいのは？", ["働く年代の人が実際に多く働いている国", "仕事のない大人が多い国", "ちがいはない"], "多く働いている国。大事なのは高齢者の数だけでなく、働く人と働かない人のくらべ。"],
+      pre: ["Two countries have the same number of old people. Which can pay pensions more easily?", ["The one where more working-age people actually work", "The one with more unemployed adults", "No difference"], "The one with more people working. What matters is workers compared with non-workers, not just the number of old people.",0],
+      prej: ["2つの国で、高齢者の数は同じ。年金を払いやすいのは？", ["働く年代の人が実際に多く働いている国", "仕事のない大人が多い国", "ちがいはない"], "多く働いている国。大事なのは高齢者の数だけでなく、働く人と働かない人のくらべ。",0],
       tr: "Look up your country's fertility rate and the share of people over 65. Compare with one other country.", trj: "自分の国の出生率と、65歳以上の割合を調べる。ほかの国1つとくらべる。" });
 
   // ---- 6. 給付建てと拠出建て ----
@@ -120,8 +120,8 @@
     { b: "Defined benefit fixes the pension and leaves the risks with the employer or state; defined contribution fixes only the payment and moves investment and longevity risk to the worker.", bj: "確定給付は年金の額を決め、リスクは雇い主や国に残る。確定拠出は払う額だけを決め、運用と長生きのリスクは働く本人へ移る。",
       s: ["DB: pension fixed by formula.", "DC: contribution fixed; result varies.", "Shift to DC since the 1980s (e.g. 401(k))."], sj: ["確定給付：式で年金が決まる。", "確定拠出：払う額が決まり、結果は変わる。", "1980年代から確定拠出へ（例：401(k)）。"],
       k: ["defined benefit", "defined contribution", "risk shift"], kj: ["確定給付", "確定拠出", "リスクの移しかえ"],
-      pre: ["Markets crash a year before you retire. In which plan is that mainly your problem?", ["Defined benefit", "Defined contribution", "Neither"], "Defined contribution. Your pension is whatever your account holds, so the crash hits you directly."],
-      prej: ["引退の1年前に市場が暴落した。おもに自分の問題になるのはどちらの制度？", ["確定給付", "確定拠出", "どちらでもない"], "確定拠出。年金は口座にある分だけなので、暴落がそのまま自分にひびく。"],
+      pre: ["Markets crash a year before you retire. In which plan is that mainly your problem?", ["Defined benefit", "Defined contribution", "Neither"], "Defined contribution. Your pension is whatever your account holds, so the crash hits you directly.",1],
+      prej: ["引退の1年前に市場が暴落した。おもに自分の問題になるのはどちらの制度？", ["確定給付", "確定拠出", "どちらでもない"], "確定拠出。年金は口座にある分だけなので、暴落がそのまま自分にひびく。",1],
       tr: "Check whether your workplace plan, if you have one, is defined benefit or defined contribution. Who carries the risk?", trj: "職場の年金があれば、確定給付か確定拠出かを確かめる。リスクを負うのはだれ？" });
 
   // ---- 7. 所得代替率 ----
@@ -138,8 +138,8 @@
     { b: "A full-career average earner in the OECD gets a pension of about 63 percent of take-home pay from mandatory schemes, with huge differences between countries and less for broken careers.", bj: "OECD で平均の給料で一生働いた人の年金は、義務の制度から手取りの約63％。国の差は大きく、とぎれのある働き方では少なくなる。",
       s: ["Replacement rate = pension ÷ past pay.", "OECD 2025: ~63% (mandatory), ~69% with voluntary.", "Low earners ~75%, high ~53%; gaps lower it."], sj: ["所得代替率＝年金÷前の給料。", "OECD 2025：約63％（義務）、任意もふくめ約69％。", "低い人約75％・高い人約53％。とぎれで下がる。"],
       k: ["replacement rate", "full career"], kj: ["所得代替率", "一生まるごとの仕事"],
-      pre: ["Your take-home pay is 3,000 a month. With a 63 percent replacement rate, about how much is your pension?", ["About 1,900", "About 3,000", "About 600"], "About 1,900 (3,000 × 0.63). And that assumes a full career with no gaps."],
-      prej: ["手取りが月3000。代替率63％なら、年金はおよそいくら？", ["約1900", "約3000", "約600"], "約1900（3000×0.63）。しかもこれは、とぎれのない一生の仕事が前提。"],
+      pre: ["Your take-home pay is 3,000 a month. With a 63 percent replacement rate, about how much is your pension?", ["About 1,900", "About 3,000", "About 600"], "About 1,900 (3,000 × 0.63). And that assumes a full career with no gaps.",0],
+      prej: ["手取りが月3000。代替率63％なら、年金はおよそいくら？", ["約1900", "約3000", "約600"], "約1900（3000×0.63）。しかもこれは、とぎれのない一生の仕事が前提。",0],
       tr: "Multiply your monthly take-home pay by 0.6 and by 0.7. Could you live on each amount? What would you cut?", trj: "自分の月の手取りに0.6と0.7をかける。それぞれの額で暮らせる？ 何をけずる？" });
 
   // ---- 8. 世界くらべ ----
@@ -156,8 +156,8 @@
     { b: "The 2025 global index ranks the Netherlands, Iceland and Denmark highest; the leaders differ in design but share wide coverage, real advance savings and strong governance.", bj: "2025年の世界の指数ではオランダ・アイスランド・デンマークが上位。形はちがっても、広い加入・前もっての貯え・しっかりした管理が共通。",
       s: ["Index: adequacy, sustainability, integrity (52 systems).", "2025 top: Netherlands, Iceland, Denmark; Singapore first A in Asia.", "Ask which features fit your country."], sj: ["指数：十分さ・持続性・健全さ（52制度）。", "2025上位：オランダ・アイスランド・デンマーク、シンガポールはアジア初のA。", "どの特徴が自分の国に合うかを問う。"],
       k: ["adequacy", "sustainability", "integrity"], kj: ["十分さ", "持続性", "健全さ"],
-      pre: ["Do all the top-ranked pension systems use the same design?", ["Yes, one model wins", "No, they differ but share some features", "Nobody knows"], "No. They mix public pensions, workplace funds and individual accounts in different ways, but share wide coverage, savings and good governance."],
-      prej: ["上位の年金制度は、みな同じ形を使っている？", ["はい、1つの型が勝つ", "いいえ、形はちがうが共通点がある", "だれにも分からない"], "いいえ。公的年金・職場の基金・個人の口座の組み合わせ方はちがうが、広い加入・貯え・よい管理が共通。"],
+      pre: ["Do all the top-ranked pension systems use the same design?", ["Yes, one model wins", "No, they differ but share some features", "Nobody knows"], "No. They mix public pensions, workplace funds and individual accounts in different ways, but share wide coverage, savings and good governance.",1],
+      prej: ["上位の年金制度は、みな同じ形を使っている？", ["はい、1つの型が勝つ", "いいえ、形はちがうが共通点がある", "だれにも分からない"], "いいえ。公的年金・職場の基金・個人の口座の組み合わせ方はちがうが、広い加入・貯え・よい管理が共通。",1],
       tr: "Pick one feature of a top system that your country lacks. Write who would gain and who would pay if it were adopted.", trj: "上位の制度にあって自分の国にない特徴を1つ選ぶ。取り入れたら、だれが得をし、だれが払うかを書く。" });
 
   // ---- 9. 運用 ----
@@ -174,8 +174,8 @@
     { b: "Good pension investing uses a long horizon, wide diversification, low costs and governance kept away from politics; a 1 percent fee can cut savings by about a third over 40 years.", bj: "よい年金の運用は、長い時間軸・広い分散・低い費用・政治から離れた管理。1％の手数料は40年で貯金を約3分の1へらしうる。",
       s: ["Long horizon: don't sell in a crash.", "Diversify across firms, countries, assets.", "Fees: 5% vs 4% over 40 years = ~1/3 less."], sj: ["長い時間軸：暴落で売らない。", "会社・国・資産に分散。", "手数料：40年で5％と4％＝約3分の1少ない。"],
       k: ["diversification", "index fund", "governance"], kj: ["分散", "インデックスファンド", "管理のしかた（ガバナンス）"],
-      pre: ["Two funds earn the same before fees. One charges 0.1 percent a year, the other 1 percent. Over 40 years, how big is the difference?", ["Tiny, under 1 percent", "Large, roughly a third of the savings", "No difference"], "Large. A 1 percent yearly fee can leave roughly a third less after 40 years."],
-      prej: ["手数料の前の利回りが同じ2つの基金。1つは年0.1％、もう1つは年1％の手数料。40年でのちがいは？", ["ほんの少し（1％未満）", "大きい（貯金のおよそ3分の1）", "ちがいはない"], "大きい。毎年1％の手数料で、40年後には約3分の1少なくなりうる。"],
+      pre: ["Two funds earn the same before fees. One charges 0.1 percent a year, the other 1 percent. Over 40 years, how big is the difference?", ["Tiny, under 1 percent", "Large, roughly a third of the savings", "No difference"], "Large. A 1 percent yearly fee can leave roughly a third less after 40 years.",1],
+      prej: ["手数料の前の利回りが同じ2つの基金。1つは年0.1％、もう1つは年1％の手数料。40年でのちがいは？", ["ほんの少し（1％未満）", "大きい（貯金のおよそ3分の1）", "ちがいはない"], "大きい。毎年1％の手数料で、40年後には約3分の1少なくなりうる。",1],
       tr: "Find the yearly fee of one pension or investment product you have, or could have. Calculate what 1 percent costs on 10,000 over 40 years.", trj: "自分が持っている（持てる）年金や投資の商品の年の手数料を調べる。1万を40年あずけたとき、1％がいくらになるか計算する。" });
 
   // ---- 10. 人の心 ----
@@ -192,8 +192,8 @@
     { b: "Present bias, inertia and complex choices make people under-save; automatic enrolment and Save More Tomorrow use those habits to raise saving dramatically.", bj: "現在バイアス・惰性・複雑な選択で、人は貯めなさすぎる。自動加入と「明日はもっと貯めよう」は、そのくせを使って貯蓄を大きく増やす。",
       s: ["Present bias, inertia, choice overload.", "Auto-enrolment: 37% → 86% (Madrian & Shea 2001).", "Save More Tomorrow: 3.5% → 13.6%; UK 2012 → ~88%."], sj: ["現在バイアス・惰性・選択が多すぎる。", "自動加入：37％→86％（マドリアンとシェイ2001）。", "明日はもっと：3.5％→13.6％、イギリス2012→約88％。"],
       k: ["present bias", "default", "automatic enrolment"], kj: ["現在バイアス", "初期設定（デフォルト）", "自動加入"],
-      pre: ["A company changes its pension plan from 'sign up if you want' to 'you're in unless you leave'. What happens to participation?", ["Almost no change", "It rises a lot", "It falls"], "It rises a lot: in one famous case from about 37 to 86 percent. The default is powerful."],
-      prej: ["会社が年金の制度を「入りたければ申しこむ」から「ぬけないかぎり入っている」に変えた。加入率はどうなる？", ["ほとんど変わらない", "大きく上がる", "下がる"], "大きく上がる。有名な例では約37％から86％へ。初期設定には強い力がある。"],
+      pre: ["A company changes its pension plan from 'sign up if you want' to 'you're in unless you leave'. What happens to participation?", ["Almost no change", "It rises a lot", "It falls"], "It rises a lot: in one famous case from about 37 to 86 percent. The default is powerful.",1],
+      prej: ["会社が年金の制度を「入りたければ申しこむ」から「ぬけないかぎり入っている」に変えた。加入率はどうなる？", ["ほとんど変わらない", "大きく上がる", "下がる"], "大きく上がる。有名な例では約37％から86％へ。初期設定には強い力がある。",1],
       tr: "Set one automatic transfer to savings on your payday, even a small one. Decide now to raise it at your next pay rise.", trj: "給料日に、少しでも自動で貯金へ移す設定を1つ作る。次の昇給でその額を上げると、いま決める。" });
 
   // ---- 11. 改革の道具 ----
@@ -210,8 +210,8 @@
     { b: "Pension reform has four levers, contributions, benefits, pension age and the number of workers; linking the age to life expectancy and automatic balancing make change steadier and fairer.", bj: "年金改革のレバーは4つ：保険料・年金の額・始まる年・働く人の数。年を寿命に結ぶことと自動の釣り合いが、変化をおだやかで公平にする。",
       s: ["Levers: pay more, get less, start later, more workers.", "Age linked to life expectancy (Denmark: 70 by 2040).", "Sweden: notional accounts + automatic brake; start early, go slow."], sj: ["レバー：多く払う・少なくもらう・遅く始める・働く人を増やす。", "年を寿命に結ぶ（デンマーク：2040年までに70）。", "スウェーデン：みなしの口座＋自動ブレーキ。早く始めゆっくり。"],
       k: ["pension age", "automatic balancing", "notional account"], kj: ["年金の始まる年", "自動の釣り合い", "みなしの口座"],
-      pre: ["Which reform is most likely to keep public trust?", ["A cut announced suddenly for people retiring next year", "A gradual change announced 20 years ahead", "No change until the money runs out"], "The gradual change announced early. People can plan, and nobody near retirement is surprised."],
-      prej: ["人々の信頼をいちばん保ちやすい改革は？", ["来年引退する人に急に知らせる削減", "20年前に知らせるゆっくりした変化", "お金がつきるまで何も変えない"], "早く知らせるゆっくりした変化。人は計画でき、引退まぢかの人もおどろかない。"],
+      pre: ["Which reform is most likely to keep public trust?", ["A cut announced suddenly for people retiring next year", "A gradual change announced 20 years ahead", "No change until the money runs out"], "The gradual change announced early. People can plan, and nobody near retirement is surprised.",1],
+      prej: ["人々の信頼をいちばん保ちやすい改革は？", ["来年引退する人に急に知らせる削減", "20年前に知らせるゆっくりした変化", "お金がつきるまで何も変えない"], "早く知らせるゆっくりした変化。人は計画でき、引退まぢかの人もおどろかない。",1],
       tr: "Choose one lever you would pull if your country's pension ran short. Write who pays the cost and how you would make it fair.", trj: "自分の国の年金が足りなくなったら、どのレバーを引くか1つ選ぶ。だれが負担し、どう公平にするかを書く。" });
 
   // ---- 12. 老後の貧困 ----
@@ -228,8 +228,8 @@
     { b: "Old-age poverty stays high where systems are young, many worked outside them or family support faded; women get about a quarter less, and a basic pension not tied to contributions is the main remedy.", bj: "制度が若い・制度の外で働いた人が多い・家族の支えが弱まった国では老後の貧困が高い。女性は約4分の1少なく、保険料によらない基礎年金がいちばんの手立て。",
       s: ["Young systems + informal work + fading family = poverty.", "Women: pensions ~1/4 lower (OECD).", "Fix: basic pension (NZ, Bolivia), care credits."], sj: ["若い制度＋非正規の仕事＋弱まる家族＝貧困。", "女性：年金が約4分の1少ない（OECD）。", "手立て：基礎年金（ニュージーランド・ボリビア）、子育ての加算。"],
       k: ["old-age poverty", "social pension", "gender pension gap"], kj: ["老後の貧困", "社会年金", "年金の男女の差"],
-      pre: ["Two people work the same number of years. One takes 8 years off to raise children. What usually happens to her pension?", ["It is the same", "It is lower, unless the system gives care credits", "It is higher"], "Lower, unless the system credits caring years. That is a main reason women's pensions are about a quarter lower."],
-      prej: ["同じ年数働く2人。1人は子育てで8年休む。その人の年金はふつうどうなる？", ["同じ", "少なくなる（子育ての加算がなければ）", "多くなる"], "少なくなる（世話の年を加算する制度がなければ）。女性の年金が約4分の1少ない大きな理由の1つ。"],
+      pre: ["Two people work the same number of years. One takes 8 years off to raise children. What usually happens to her pension?", ["It is the same", "It is lower, unless the system gives care credits", "It is higher"], "Lower, unless the system credits caring years. That is a main reason women's pensions are about a quarter lower.",1],
+      prej: ["同じ年数働く2人。1人は子育てで8年休む。その人の年金はふつうどうなる？", ["同じ", "少なくなる（子育ての加算がなければ）", "多くなる"], "少なくなる（世話の年を加算する制度がなければ）。女性の年金が約4分の1少ない大きな理由の1つ。",1],
       tr: "Find out whether your country gives pension credits for years spent caring for children. Write what you found.", trj: "自分の国に、子育ての年への年金の加算があるか調べる。分かったことを書く。" });
 
   // ---- 13. 働き方の変化 ----
@@ -246,8 +246,8 @@
     { b: "Pension systems built for full-time employees leave gaps for the self-employed, platform and multi-job workers; fixes include treating platform workers as workers, portable accounts and automatic enrolment for everyone.", bj: "正社員を前提にした年金は、自営業・プラットフォーム・かけもちの働き手にすき間を残す。手立ては、働く人としてあつかう・持ち運べる口座・だれでも自動加入。",
       s: ["Old model: one full-time job for life.", "Gaps: self-employed, platform, multi-job.", "Fixes: UK Uber 2021, portability, auto-enrol; Chile 1981 → 2008 → 2025."], sj: ["昔の型：一生1つの正社員の仕事。", "すき間：自営業・プラットフォーム・かけもち。", "手立て：イギリスのウーバー2021・持ち運び・自動加入。チリ1981→2008→2025。"],
       k: ["self-employed", "platform worker", "portability"], kj: ["自営業", "プラットフォームの働き手", "持ち運べること"],
-      pre: ["A freelancer and an employee earn the same for 30 years. In many countries, whose pension is usually smaller?", ["The freelancer's", "The employee's", "Always equal"], "Usually the freelancer's. Self-employed people often pay less or fall outside the main rules."],
-      prej: ["フリーランスと正社員が30年間同じだけかせぐ。多くの国で、年金がふつう小さいのは？", ["フリーランス", "正社員", "いつも同じ"], "たいていフリーランス。自営業の人は払う額が少ないか、主な決まりの外に落ちることが多い。"],
+      pre: ["A freelancer and an employee earn the same for 30 years. In many countries, whose pension is usually smaller?", ["The freelancer's", "The employee's", "Always equal"], "Usually the freelancer's. Self-employed people often pay less or fall outside the main rules.",0],
+      prej: ["フリーランスと正社員が30年間同じだけかせぐ。多くの国で、年金がふつう小さいのは？", ["フリーランス", "正社員", "いつも同じ"], "たいていフリーランス。自営業の人は払う額が少ないか、主な決まりの外に落ちることが多い。",0],
       tr: "Imagine you become a freelancer next year. Write down which pension you would keep paying into, and how.", trj: "来年フリーランスになったと想像する。どの年金に、どうやって払い続けるか書き出す。" });
 
   // ---- 14. 自分の老後を設計する ----
@@ -264,8 +264,8 @@
     { b: "Wherever you live: know your pillars, start early, automate saving, keep costs low, think about when to claim, avoid fraud, and invest in health, skills and relationships too.", bj: "どこに住んでいても：自分の柱を知る・早く始める・自動で貯める・費用を低く・受け取る時期を考える・詐欺を避ける・健康や技術や人間関係にも投資する。",
       s: ["Check your records; start early (25 vs 35 ≈ 2×).", "Automate, diversify, low cost, no panic.", "Waiting to claim pays more (US +8%/yr, Japan up to +84%); beware fraud."], sj: ["記録を確かめ、早く始める（25歳と35歳で約2倍）。", "自動・分散・低い費用・あわてない。", "待つと多くもらえる（アメリカ年8％、日本は最大84％）。詐欺に注意。"],
       k: ["compound growth", "claiming age", "fraud warning signs"], kj: ["複利", "受け取り始める年", "詐欺のサイン"],
-      pre: ["Who ends up with more at 65: someone who saves 100 a month from 25, or someone who saves 150 a month from 35 (same 5 percent return)?", ["The one who starts at 25", "The one who starts at 35", "Exactly the same"], "The one who starts at 25: about 150,000 against about 125,000. Ten extra years of growth beat 50 percent more effort."],
-      prej: ["65歳で多く持っているのは？ 25歳から毎月100貯める人か、35歳から毎月150貯める人か（利回りは同じ5％）。", ["25歳から始める人", "35歳から始める人", "ちょうど同じ"], "25歳から始める人。約15万と約12万5000。10年長く育つほうが、5割多い努力に勝つ。"],
+      pre: ["Who ends up with more at 65: someone who saves 100 a month from 25, or someone who saves 150 a month from 35 (same 5 percent return)?", ["The one who starts at 25", "The one who starts at 35", "Exactly the same"], "The one who starts at 25: about 150,000 against about 125,000. Ten extra years of growth beat 50 percent more effort.",0],
+      prej: ["65歳で多く持っているのは？ 25歳から毎月100貯める人か、35歳から毎月150貯める人か（利回りは同じ5％）。", ["25歳から始める人", "35歳から始める人", "ちょうど同じ"], "25歳から始める人。約15万と約12万5000。10年長く育つほうが、5割多い努力に勝つ。",0],
       tr: "Look up your own public pension record today. Write your expected pension, the age it starts, and one action for this month.", trj: "今日、自分の公的年金の記録を調べる。見こみの年金額・始まる年・今月の行動を1つ書く。" });
 
   const goals = [

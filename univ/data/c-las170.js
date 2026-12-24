@@ -29,8 +29,8 @@
     { b: 'Grammar is the system that turns words into meaning; prescriptive grammar sets standards, descriptive grammar finds real patterns, and both serve precise reading and writing.', bj: '文法は言葉を意味に変えるしくみ。規範文法は基準を決め、記述文法は本当のパターンを見つける。どちらも正確に読み書きすることに役立つ。',
       s: ['Panini ~4th c. BCE: ~4,000 rules; Donatus: Latin schoolbook.', 'Prescriptive (should) vs descriptive (actually).', 'Grammar as a tool for precision.'], sj: ['パーニニ前4世紀ごろ：約4000の規則。ドナトゥス：ラテン語の教科書。', '規範（べき）と記述（実際）。', '正確さの道具としての文法。'],
       k: ['prescriptive', 'descriptive'], kj: ['規範文法', '記述文法'],
-      pre: ['A textbook says "Never start a sentence with but." Many great writers do. What is this rule?', ['A rule of descriptive grammar', 'A prescriptive style rule, not a rule of the language itself', 'A law of logic'], 'A prescriptive style rule. English grammar itself allows it; the rule is about formal style.'],
-      prej: ['教科書に「文を but で始めてはいけない」とある。多くのすぐれた作家はそうしている。この決まりは何？', ['記述文法の決まり', '言語そのものではなく、規範の文体の決まり', '論理の法則'], '規範の文体の決まり。英語の文法そのものは許している。決まりは改まった文体についてのもの。'],
+      pre: ['A textbook says "Never start a sentence with but." Many great writers do. What is this rule?', ['A rule of descriptive grammar', 'A prescriptive style rule, not a rule of the language itself', 'A law of logic'], 'A prescriptive style rule. English grammar itself allows it; the rule is about formal style.', 1],
+      prej: ['教科書に「文を but で始めてはいけない」とある。多くのすぐれた作家はそうしている。この決まりは何？', ['記述文法の決まり', '言語そのものではなく、規範の文体の決まり', '論理の法則'], '規範の文体の決まり。英語の文法そのものは許している。決まりは改まった文体についてのもの。', 1],
       tr: 'Write one grammar rule you were taught. Is it prescriptive or descriptive? Find one real example that breaks it.', trj: '教わった文法の決まりを1つ書く。規範か記述か？ それを破る本物の例を1つ見つける。' });
 
   // ---- 2. 語順 ----
@@ -47,8 +47,8 @@
     { b: 'SOV (Japanese, Korean) and SVO (English, Chinese) are the two most common word orders, and each comes with a package of patterns (Greenberg 1963); in SOV, meaning often waits for the last word.', bj: 'SOV（日本語・韓国語）とSVO（英語・中国語）はもっとも多い2つの語順で、それぞれがパターンのセットをともなう（グリーンバーグ1963年）。SOVでは、意味がしばしば最後の言葉を待つ。',
       s: ['SOV ~45%, SVO ~40% of languages.', 'Greenberg 1963: SOV + postpositions; SVO + prepositions.', 'Hold the sentence until the verb (and negation) arrives.'], sj: ['SOV約45％、SVO約40％。', 'グリーンバーグ1963年：SOV＋後置詞、SVO＋前置詞。', '動詞（と否定）が来るまで文を頭にとどめる。'],
       k: ['word order', 'postpositions'], kj: ['語順', '後置詞'],
-      pre: ['A Japanese sentence begins "Tomorrow I to the meeting...". Can you know yet whether I will go?', ['Yes, clearly', 'No, the verb (go / not go) comes at the end', 'Only if it is spoken'], 'No. In SOV languages the verb, including negation, comes last: "...ikimasu" or "...ikimasen".'],
-      prej: ['日本語の文が「明日私は会議に…」で始まる。私が行くかどうか、もうわかる？', ['はい、はっきり', 'いいえ、動詞（行く・行かない）は最後に来る', '話し言葉ならわかる'], 'いいえ。SOVの言語では、否定もふくめて動詞が最後に来る。「…行きます」か「…行きません」。'],
+      pre: ['A Japanese sentence begins "Tomorrow I to the meeting...". Can you know yet whether I will go?', ['Yes, clearly', 'No, the verb (go / not go) comes at the end', 'Only if it is spoken'], 'No. In SOV languages the verb, including negation, comes last: "...ikimasu" or "...ikimasen".', 1],
+      prej: ['日本語の文が「明日私は会議に…」で始まる。私が行くかどうか、もうわかる？', ['はい、はっきり', 'いいえ、動詞（行く・行かない）は最後に来る', '話し言葉ならわかる'], 'いいえ。SOVの言語では、否定もふくめて動詞が最後に来る。「…行きます」か「…行きません」。', 1],
       tr: 'Take one long English sentence and rewrite it in Japanese or Korean order. What moved the most?', trj: '長い英語の文を1つ選び、日本語か韓国語の順に書きかえる。いちばん大きく動いたのは何？' });
 
   // ---- 3. 品詞 ----
@@ -65,8 +65,8 @@
     { b: 'Chomsky\'s "Colorless green ideas sleep furiously" is grammatical but meaningless, showing that grammar works with parts of speech, which differ across languages.', bj: 'チョムスキーの「色のない緑の考えが猛烈に眠る」は文法的だが意味がない。文法が品詞を使って働き、品詞は言語によってちがうことを示す。',
       s: ['Chomsky 1957: grammatical ≠ meaningful.', 'Parts of speech: Dionysius Thrax\'s eight.', 'JA/KO adjectives change like verbs; Chinese words shift by position.'], sj: ['チョムスキー1957年：文法的≠意味がある。', '品詞：ディオニュシオス・トラクスの8つ。', '日韓の形容詞は動詞のように変わる。中国語は位置で変わる。'],
       k: ['parts of speech', 'Colorless green ideas'], kj: ['品詞', '色のない緑の考え'],
-      pre: ['"The glorp sniggled the blimpy wug." Who did something to whom?', ['The wug did it to the glorp', 'The glorp did it to the wug', 'No one can tell'], 'The glorp did it to the wug. Word order and endings show the roles even with made-up words.'],
-      prej: ['「グロープがブリンピーなワグをスニグルした」。だれがだれに何かをした？', ['ワグがグロープに', 'グロープがワグに', 'だれにもわからない'], 'グロープがワグに。作り言葉でも、語順と助詞・語尾が役目を示す。'],
+      pre: ['"The glorp sniggled the blimpy wug." Who did something to whom?', ['The wug did it to the glorp', 'The glorp did it to the wug', 'No one can tell'], 'The glorp did it to the wug. Word order and endings show the roles even with made-up words.', 1],
+      prej: ['「グロープがブリンピーなワグをスニグルした」。だれがだれに何かをした？', ['ワグがグロープに', 'グロープがワグに', 'だれにもわからない'], 'グロープがワグに。作り言葉でも、語順と助詞・語尾が役目を示す。', 1],
       tr: 'Write one grammatical but meaningless sentence in your language. Label each word\'s part of speech.', trj: '自分の言語で、文法的だが意味のない文を1つ書く。それぞれの言葉の品詞を書く。' });
 
   // ---- 4. 主語の省略 ----
@@ -83,8 +83,8 @@
     { b: 'English needs subjects, even dummy ones like "it"; Japanese, Korean and Chinese are pro-drop and leave the doer to context, so precise readers ask "who?" for every verb.', bj: '英語は it のような形式主語まで主語を必要とする。日本語・韓国語・中国語は代名詞脱落言語で、する人を文脈にまかせるので、正確に読む人は動詞ごとに「だれが？」と問う。',
       s: ['English: dummy subject "it".', 'JA/KO/ZH: pro-drop; Spanish marks person on the verb.', 'Ask "who?" when reading; state the subject when writing.'], sj: ['英語：形式主語 it。', '日韓中：代名詞脱落。スペイン語は動詞に人称。', '読むとき「だれが？」、書くとき主語を書く。'],
       k: ['pro-drop', 'dummy subject'], kj: ['代名詞脱落', '形式主語'],
-      pre: ['A Japanese work email says only "Will check and reply tomorrow." Who will check?', ['Clearly the writer', 'Probably the writer, but the grammar does not say', 'The reader'], 'Probably the writer, but the sentence has no subject. In important messages, the doer should be stated.'],
-      prej: ['日本語の仕事のメールに「明日確認して返信します」とだけある。確認するのはだれ？', ['はっきり書いた人', 'たぶん書いた人だが、文法は言っていない', '読む人'], 'たぶん書いた人だが、文に主語はない。大事な連絡では、する人を書くべき。'],
+      pre: ['A Japanese work email says only "Will check and reply tomorrow." Who will check?', ['Clearly the writer', 'Probably the writer, but the grammar does not say', 'The reader'], 'Probably the writer, but the sentence has no subject. In important messages, the doer should be stated.', 1],
+      prej: ['日本語の仕事のメールに「明日確認して返信します」とだけある。確認するのはだれ？', ['はっきり書いた人', 'たぶん書いた人だが、文法は言っていない', '読む人'], 'たぶん書いた人だが、文に主語はない。大事な連絡では、する人を書くべき。', 1],
       tr: 'Look at your last five messages in your language. Add the missing subjects. Would any reader have guessed wrong?', trj: '自分の言語の最近のメッセージ5つを見る。はぶいた主語を足す。まちがって推測した人はいそう？' });
 
   // ---- 5. 主題 ----
@@ -101,8 +101,8 @@
     { b: '"Zou wa hana ga nagai" shows that Japanese, Korean and Chinese are topic-prominent: the topic says what the sentence is about, and the subject says who does or has something.', bj: '「象は鼻が長い」は、日本語・韓国語・中国語が主題の目立つ言語であることを示す。主題は文が何についてかを言い、主語はだれが何をする・持つかを言う。',
       s: ['Mikami 1960: 象は鼻が長い; topic vs subject.', 'Korean -neun/-ga; Chinese topic-prominent (Li & Thompson 1976).', 'Topic = old/contrast; subject marker = new/focus.'], sj: ['三上1960年：象は鼻が長い。主題と主語。', '韓国語の는・가、中国語も主題が目立つ（リーとトンプソン1976年）。', '主題＝古い・対比、主語のしるし＝新しい・焦点。'],
       k: ['topic', 'topic-prominent'], kj: ['主題', '主題が目立つ'],
-      pre: ['Someone asks "Who broke the cup?" Which answer sounds natural in Japanese?', ['Tanaka-san wa watta', 'Tanaka-san ga watta', 'Both are equally natural'], '"Ga". The question asks for new information (who), so the subject marker ga fits; "wa" would sound like a contrast.'],
-      prej: ['「だれがコップを割ったの？」と聞かれた。日本語で自然な答えは？', ['田中さんは割った', '田中さんが割った', 'どちらも同じくらい自然'], '「が」。問いは新しい情報（だれ）をたずねているので、主語のしるし「が」が合う。「は」だと対比に聞こえる。'],
+      pre: ['Someone asks "Who broke the cup?" Which answer sounds natural in Japanese?', ['Tanaka-san wa watta', 'Tanaka-san ga watta', 'Both are equally natural'], '"Ga". The question asks for new information (who), so the subject marker ga fits; "wa" would sound like a contrast.', 1],
+      prej: ['「だれがコップを割ったの？」と聞かれた。日本語で自然な答えは？', ['田中さんは割った', '田中さんが割った', 'どちらも同じくらい自然'], '「が」。問いは新しい情報（だれ）をたずねているので、主語のしるし「が」が合う。「は」だと対比に聞こえる。', 1],
       tr: 'Write three "X wa Y ga Z" sentences about people or places you know. Then translate one into English naturally.', trj: '知っている人や場所について「XはYがZ」の文を3つ書く。1つを自然な英語に訳す。' });
 
   // ---- 6. あいまいな文 ----
@@ -119,8 +119,8 @@
     { b: 'Structural ambiguity comes from how words group, as in "I saw the man with the telescope" or 黒い目のきれいな女の子; reorder, punctuate or split to remove it.', bj: '構造的なあいまいさは言葉のまとまり方から生まれる。「I saw the man with the telescope」や「黒い目のきれいな女の子」のように。語順を変える・句読点・分けるでとりのぞく。',
       s: ['Same words, different grouping → different meanings.', 'Telescope; 黒い目のきれいな女の子; headlines.', 'Fix: reorder, add a comma, split.'], sj: ['同じ言葉、ちがうまとまり→ちがう意味。', '望遠鏡、黒い目のきれいな女の子、見出し。', '直し方：語順・読点・分ける。'],
       k: ['structural ambiguity', 'telescope'], kj: ['構造的なあいまいさ', '望遠鏡'],
-      pre: ['"Visiting relatives can be boring." How many meanings does it have?', ['One', 'Two', 'None'], 'Two: going to visit relatives can be boring, or relatives who visit can be boring.'],
-      prej: ['「Visiting relatives can be boring」。意味はいくつある？', ['1つ', '2つ', 'ない'], '2つ。親せきを訪ねるのは退屈になりうる、または訪ねてくる親せきは退屈になりうる。'],
+      pre: ['"Visiting relatives can be boring." How many meanings does it have?', ['One', 'Two', 'None'], 'Two: going to visit relatives can be boring, or relatives who visit can be boring.', 1],
+      prej: ['「Visiting relatives can be boring」。意味はいくつある？', ['1つ', '2つ', 'ない'], '2つ。親せきを訪ねるのは退屈になりうる、または訪ねてくる親せきは退屈になりうる。', 1],
       tr: 'Find one ambiguous headline or sentence this week. Draw brackets for both readings and rewrite it clearly.', trj: '今週、あいまいな見出しか文を1つ見つける。両方の読み方をかっこで示し、はっきり書きかえる。' });
 
   // ---- 7. 句読点と分かち書き ----
@@ -137,8 +137,8 @@
     { b: 'Punctuation and spacing show where groups break: a missing comma cost a dairy company 5 million dollars (2017), and Japanese and Korean spacing jokes show the same point.', bj: '句読点とスペースはまとまりの切れ目を示す。欠けた読点で乳業会社は500万ドルを払い（2017年）、日本語と韓国語の切れ目の冗談も同じことを示す。',
       s: ['"Let\'s eat, Grandma!"; Maine overtime law, 2017, $5 million.', 'ここではきものをぬぐ; 아버지가 방에 / 가방에.', 'Classical Chinese: readers added punctuation themselves.'], sj: ['「Let\'s eat, Grandma!」、メイン州の残業代の法律、2017年、500万ドル。', 'ここではきものをぬぐ、아버지가 방에／가방에。', '中国の古典：読む人が自分で句読点をつけた。'],
       k: ['punctuation', 'comma'], kj: ['句読点', '読点'],
-      pre: ['"The teacher said the student is lazy." Add two commas: "The teacher, said the student, is lazy." Who is lazy now?', ['The student', 'The teacher', 'Nobody'], 'The teacher. The commas turn "said the student" into a speaker tag, regrouping the whole sentence.'],
-      prej: ['「先生は学生が怠けていると言った」の英語に、読点を2つ足すと「The teacher, said the student, is lazy」。今怠けているのはだれ？', ['学生', '先生', 'だれも'], '先生。読点が「said the student（と学生が言った）」を話し手の表示にし、文全体のまとまりを変える。'],
+      pre: ['"The teacher said the student is lazy." Add two commas: "The teacher, said the student, is lazy." Who is lazy now?', ['The student', 'The teacher', 'Nobody'], 'The teacher. The commas turn "said the student" into a speaker tag, regrouping the whole sentence.', 1],
+      prej: ['「先生は学生が怠けていると言った」の英語に、読点を2つ足すと「The teacher, said the student, is lazy」。今怠けているのはだれ？', ['学生', '先生', 'だれも'], '先生。読点が「said the student（と学生が言った）」を話し手の表示にし、文全体のまとまりを変える。', 1],
       tr: 'Write one sentence in your language whose meaning changes depending on where you put a comma or space. Show both versions.', trj: '読点やスペースの位置で意味が変わる文を、自分の言語で1つ書く。両方の形を示す。' });
 
   // ---- 8. 時制とアスペクト ----
@@ -155,8 +155,8 @@
     { b: 'Tense places events in time while aspect shows how they unfold; Chinese uses time words and aspect markers (le, guo, zhe), and Japanese ta can mark completion, not only past.', bj: '時制は出来事を時間の中に置き、アスペクトはその展開を示す。中国語は時の言葉とアスペクトのしるし（了・过・着）を使い、日本語の「た」は過去だけでなく完了もしるす。',
       s: ['Tense = when; aspect = how it unfolds.', 'Chinese: no tense endings; 了 / 过 / 着 + time words.', 'Japanese た: past, completion, discovery (あった！).'], sj: ['時制＝いつ、アスペクト＝どう展開するか。', '中国語：時制の語尾なし。了・过・着＋時の言葉。', '日本語の「た」：過去・完了・発見（あった！）。'],
       k: ['aspect', 'tense'], kj: ['アスペクト', '時制'],
-      pre: ['You find your lost key and say "Atta!" (あった！). Is the "ta" about the past?', ['Yes, the key was there in the past', 'No, it marks discovery now', 'It is a mistake'], 'Discovery now. Japanese ta often marks completion or realization, not only past tense.'],
-      prej: ['なくしたかぎを見つけて「あった！」と言う。この「た」は過去のこと？', ['はい、かぎは過去にそこにあった', 'いいえ、今の発見をしるしている', 'まちがい'], '今の発見。日本語の「た」は、過去だけでなく、完了や気づきもしるす。'],
+      pre: ['You find your lost key and say "Atta!" (あった！). Is the "ta" about the past?', ['Yes, the key was there in the past', 'No, it marks discovery now', 'It is a mistake'], 'Discovery now. Japanese ta often marks completion or realization, not only past tense.', 1],
+      prej: ['なくしたかぎを見つけて「あった！」と言う。この「た」は過去のこと？', ['はい、かぎは過去にそこにあった', 'いいえ、今の発見をしるしている', 'まちがい'], '今の発見。日本語の「た」は、過去だけでなく、完了や気づきもしるす。', 1],
       tr: 'Translate "I have been to Seoul" into Chinese, Japanese or Korean. Which word carries the "experience" meaning?', trj: '「I have been to Seoul」を中国語・日本語・韓国語のどれかに訳す。「経験」の意味を運ぶのはどの言葉？' });
 
   // ---- 9. 冠詞と助数詞 ----
@@ -173,8 +173,8 @@
     { b: 'English forces choices of number and definiteness (a/the); East Asian languages force classifiers (本・枚・匹, 个・条, 개・마리); each language makes speakers notice different things.', bj: '英語は数と定かどうか（a・the）の選択を強い、東アジアの言語は助数詞（本・枚・匹、个・条、개・마리）を強いる。それぞれの言語が話す人にちがうことに気づかせる。',
       s: ['English: number + definiteness; use "the" when identifiable.', 'Classifiers: 本 long, 枚 flat, 匹 animals; 个/条; 개/마리/권.', 'Each language marks different features.'], sj: ['英語：数＋定かどうか。特定できるとき the。', '助数詞：本は細長い、枚は平ら、匹は動物。个・条、개・마리・권。', '言語ごとにしるす特徴がちがう。'],
       k: ['classifiers', 'articles'], kj: ['助数詞', '冠詞'],
-      pre: ['"I saw ___ dog yesterday. ___ dog was very big." Which articles fit?', ['the / a', 'a / the', 'the / the'], 'A, then the. First mention is new to the reader; the second time, the reader knows which dog.'],
-      prej: ['「I saw ___ dog yesterday. ___ dog was very big.」に入る冠詞は？', ['the / a', 'a / the', 'the / the'], 'a、それから the。最初は読む人に新しく、2回目は読む人がどの犬かわかる。'],
+      pre: ['"I saw ___ dog yesterday. ___ dog was very big." Which articles fit?', ['the / a', 'a / the', 'the / the'], 'A, then the. First mention is new to the reader; the second time, the reader knows which dog.', 1],
+      prej: ['「I saw ___ dog yesterday. ___ dog was very big.」に入る冠詞は？', ['the / a', 'a / the', 'the / the'], 'a、それから the。最初は読む人に新しく、2回目は読む人がどの犬かわかる。', 1],
       tr: 'List five objects on your desk and the counter each needs in your language. Which one was hardest to decide?', trj: '机の上の物を5つ挙げ、自分の言語でそれぞれに要る助数詞を書く。いちばん決めにくかったのは？' });
 
   // ---- 10. 語の組み立て ----
@@ -191,8 +191,8 @@
     { b: 'Chinese is isolating (one meaning, one word), Japanese and Korean are agglutinative (glued pieces like 食べ・させ・られ・たく・なかっ・た), and Latin is fusional (one ending, many meanings).', bj: '中国語は孤立語（1つの意味に1語）、日本語と韓国語は膠着語（食べ・させ・られ・たく・なかっ・たのように部品をつなぐ）、ラテン語は屈折語（1つの語尾にたくさんの意味）。',
       s: ['Isolating: Chinese 我不想被让吃.', 'Agglutinative: 食べさせられたくなかった; 먹이시었습니다.', 'Fusional: Latin amo (-o = I, singular, present, active).'], sj: ['孤立語：中国語「我不想被让吃」。', '膠着語：食べさせられたくなかった、먹이시었습니다。', '屈折語：ラテン語 amo（-o＝私・単数・現在・能動）。'],
       k: ['agglutinative', 'isolating'], kj: ['膠着語', '孤立語'],
-      pre: ['How many meaning pieces are in 食べさせられたくなかった?', ['2', '6', '12'], 'Six: eat-cause-passive-want-not-past (食べ・させ・られ・たく・なかっ・た).'],
-      prej: ['「食べさせられたくなかった」に、意味の部品はいくつある？', ['2', '6', '12'], '6つ：食べ・させ・られ・たく・なかっ・た（食べる・させる・受け身・したい・ない・過去）。'],
+      pre: ['How many meaning pieces are in 食べさせられたくなかった?', ['2', '6', '12'], 'Six: eat-cause-passive-want-not-past (食べ・させ・られ・たく・なかっ・た).', 1],
+      prej: ['「食べさせられたくなかった」に、意味の部品はいくつある？', ['2', '6', '12'], '6つ：食べ・させ・られ・たく・なかっ・た（食べる・させる・受け身・したい・ない・過去）。', 1],
       tr: 'Take one long verb from your language and split it into pieces. Write the job of each piece.', trj: '自分の言語の長い動詞を1つ選び、部品に分ける。それぞれの部品の役目を書く。' });
 
   // ---- 11. 受け身 ----
@@ -209,8 +209,8 @@
     { b: 'The passive lets speakers hide the doer ("mistakes were made") or focus on a process; Japanese suffering passives like 雨に降られた show the speaker was affected.', bj: '受け身は、する人をかくす（「まちがいがなされた」）ことも、手順に注意を向けることもできる。「雨に降られた」のような日本語の迷惑の受け身は、話す人が影響を受けたことを示す。',
       s: ['Active vs passive; agentless passive hides the doer.', 'Honest uses: science, unknown doer.', 'Suffering passive: 雨に降られた; Chinese 被; ask "by whom?"'], sj: ['能動と受け身。する人のない受け身はする人をかくす。', '正直な使い道：科学、わからないする人。', '迷惑の受け身：雨に降られた。中国語の被。「だれによって？」を問う。'],
       k: ['passive', 'Mistakes were made'], kj: ['受け身', 'まちがいがなされた'],
-      pre: ['A company statement says: "Customer data was accessed without permission." What key information is missing?', ['The date', 'Who accessed it', 'The word "data"'], 'Who accessed it. The agentless passive hides the actor; good readers ask "by whom?"'],
-      prej: ['会社の発表が「顧客のデータが許可なくアクセスされた」と言う。欠けている大事な情報は？', ['日付', 'だれがアクセスしたか', '「データ」という言葉'], 'だれがアクセスしたか。する人のない受け身は行為者をかくす。よい読み手は「だれによって？」と問う。'],
+      pre: ['A company statement says: "Customer data was accessed without permission." What key information is missing?', ['The date', 'Who accessed it', 'The word "data"'], 'Who accessed it. The agentless passive hides the actor; good readers ask "by whom?"', 1],
+      prej: ['会社の発表が「顧客のデータが許可なくアクセスされた」と言う。欠けている大事な情報は？', ['日付', 'だれがアクセスしたか', '「データ」という言葉'], 'だれがアクセスしたか。する人のない受け身は行為者をかくす。よい読み手は「だれによって？」と問う。', 1],
       tr: 'Find two passive sentences in today\'s news. For each, write who the hidden doer probably is.', trj: '今日のニュースから受け身の文を2つ見つける。それぞれ、かくれたする人はたぶんだれかを書く。' });
 
   // ---- 12. 否定と「はい・いいえ」 ----
@@ -227,8 +227,8 @@
     { b: 'English yes/no follows the fact, while Japanese and Korean yes confirms the question\'s assumption; double negatives can be standard (Spanish) or soften a yes (行きたくないわけではない).', bj: '英語の yes・no は事実に従い、日本語と韓国語の「はい」は問いの前提を認める。二重否定は標準のこともあり（スペイン語）、「はい」を和らげることもある（行きたくないわけではない）。',
       s: ['"Aren\'t you going?" EN: No, I\'m not / JA: はい、行きません.', 'Negative concord: Spanish no sé nada.', 'JA/KO double negation softens; answer in full sentences.'], sj: ['「行かないの？」英：No, I\'m not／日：はい、行きません。', '否定呼応：スペイン語 no sé nada。', '日韓の二重否定は和らげる。文で答える。'],
       k: ['negative concord', 'double negatives'], kj: ['否定呼応', '二重否定'],
-      pre: ['Your English-speaking client asks "Didn\'t you receive the file?" You did not. What is the clearest answer?', ['"Yes."', '"No."', '"I did not receive it."'], '"I did not receive it." Yes and no work differently across languages; a full sentence prevents mistakes.'],
-      prej: ['英語を話す取引先が「Didn\'t you receive the file?」と聞いた。受けとっていない。いちばんはっきりした答えは？', ['「Yes.」', '「No.」', '「I did not receive it.」'], '「I did not receive it.」。yes と no は言語でちがう。文で答えるとまちがいを防げる。'],
+      pre: ['Your English-speaking client asks "Didn\'t you receive the file?" You did not. What is the clearest answer?', ['"Yes."', '"No."', '"I did not receive it."'], '"I did not receive it." Yes and no work differently across languages; a full sentence prevents mistakes.', 2],
+      prej: ['英語を話す取引先が「Didn\'t you receive the file?」と聞いた。受けとっていない。いちばんはっきりした答えは？', ['「Yes.」', '「No.」', '「I did not receive it.」'], '「I did not receive it.」。yes と no は言語でちがう。文で答えるとまちがいを防げる。', 2],
       tr: 'Ask a friend a negative question ("Aren\'t you hungry?") in two languages you know. Note how the answers differ.', trj: '知っている2つの言語で、友だちに否定の問い（「おなかすいてないの？」）をする。答え方のちがいを書く。' });
 
   // ---- 13. 文法は変わる ----
@@ -245,8 +245,8 @@
     { b: 'Grammar keeps changing: ra-nuki mireru overtook mirareru in a 2015 survey, and "going to" became "gonna" (grammaticalization); know the standard and the living usage, and choose by audience.', bj: '文法は変わり続ける。2015年の調査で「見れた」が「見られた」をこえ、「going to」は「gonna」になった（文法化）。標準と生きた使い方を知り、相手で選ぶ。',
       s: ['ら抜き: 見れる clarifies "can"; 2015 survey.', 'Grammaticalization: going to → gonna (future).', 'Singular they (2019 word of the year); change ≠ decay.'], sj: ['ら抜き：「見れる」は可能をはっきりさせる。2015年の調査。', '文法化：going to → gonna（未来）。', '単数の they（2019年の言葉）。変化≠堕落。'],
       k: ['grammaticalization', 'ra-nuki'], kj: ['文法化', 'ら抜き'],
-      pre: ['You are writing a formal job application in Japanese. Which form should you use?', ['見れます', '見られます', 'Either is equally safe'], '見られます. Ra-nuki forms are common in speech, but formal documents still follow the standard.'],
-      prej: ['日本語で改まった応募書類を書いている。どちらの形を使うべき？', ['見れます', '見られます', 'どちらも同じくらい安全'], '見られます。ら抜きは話し言葉でよく使われるが、改まった文書は今も標準に従う。'],
+      pre: ['You are writing a formal job application in Japanese. Which form should you use?', ['見れます', '見られます', 'Either is equally safe'], '見られます. Ra-nuki forms are common in speech, but formal documents still follow the standard.', 1],
+      prej: ['日本語で改まった応募書類を書いている。どちらの形を使うべき？', ['見れます', '見られます', 'どちらも同じくらい安全'], '見られます。ら抜きは話し言葉でよく使われるが、改まった文書は今も標準に従う。', 1],
       tr: 'Find one grammar change in your language that older and younger people disagree about. Write one reason it might be spreading.', trj: '自分の言語で、年上と若い人の意見が分かれる文法の変化を1つ見つける。広がっている理由を1つ書く。' });
 
   // ---- 14. 正確に読む ----
@@ -263,8 +263,8 @@
     { b: 'Grammar is a tool for reading exactly what a sentence says: ask who did what, the topic, the grouping, the time, the negation and the certainty, and catch machine translation errors.', bj: '文法は、文が言っていることを正確に読む道具。だれが何を、主題、まとまり、時間、否定、確かさを問い、機械翻訳のまちがいを見つける。',
       s: ['Six questions: who-what-whom, topic, grouping, time, negation, certainty.', 'Certainty words: may, seems, らしい, -ㄹ 것 같다.', 'Catch machine translation errors; precision, not correctness for its own sake.'], sj: ['6つの問い：だれが何を、主題、まとまり、時間、否定、確かさ。', '確かさの言葉：may・seems・らしい・-ㄹ 것 같다。', '機械翻訳のまちがいを見つける。正しさのためでなく正確さのため。'],
       k: ['machine translation', 'certainty'], kj: ['機械翻訳', '確かさ'],
-      pre: ['A news report says the minister "reportedly may resign". How certain is it that the minister will resign?', ['Certain', 'Uncertain, with two layers of doubt', 'Impossible'], 'Uncertain: "reportedly" means second-hand, and "may" means possible. Two certainty words, easy to miss.'],
-      prej: ['ニュースが、大臣は「辞任するかもしれないと伝えられている」と言う。大臣が辞任するのはどれだけ確か？', ['確か', '不確かで、疑いが2重', '不可能'], '不確か。「伝えられている」は又聞き、「かもしれない」は可能性。読みとばしやすい確かさの言葉が2つ。'],
+      pre: ['A news report says the minister "reportedly may resign". How certain is it that the minister will resign?', ['Certain', 'Uncertain, with two layers of doubt', 'Impossible'], 'Uncertain: "reportedly" means second-hand, and "may" means possible. Two certainty words, easy to miss.', 1],
+      prej: ['ニュースが、大臣は「辞任するかもしれないと伝えられている」と言う。大臣が辞任するのはどれだけ確か？', ['確か', '不確かで、疑いが2重', '不可能'], '不確か。「伝えられている」は又聞き、「かもしれない」は可能性。読みとばしやすい確かさの言葉が2つ。', 1],
       tr: 'Put one paragraph of news in your language through a machine translator. Use the six questions to find one error.', trj: '自分の言語のニュースを1段落、機械翻訳にかける。6つの問いを使って、まちがいを1つ見つける。' });
 
   const goals = [

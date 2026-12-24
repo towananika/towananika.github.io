@@ -32,8 +32,8 @@
     { b: 'Children ask many questions at home but few at school (Tizard and Hughes), and exams reward answering given questions; asking your own questions is a skill you can practise again.', bj: '子どもは家ではたくさん、学校ではわずかしか質問しない（ティザードとヒューズ）。試験は与えられた問いに答えることをほめる。自分の問いを立てるのは、もう一度練習できる技。',
       s: ['Rabi\'s mother: "Did you ask a good question today?"', 'Tizard & Hughes: ~26 questions/hour at home, ~2 at school.', 'Start by counting your own questions.'], sj: ['ラビの母：「今日はいい質問をした？」', 'ティザードとヒューズ：家で1時間約26、学校で約2。', 'まず自分の問いを数える。'],
       k: ['question', 'Tizard'], kj: ['質問', 'ティザード'],
-      pre: ['Guess: a 4-year-old talking with her mother at home asks about how many questions per hour?', ['About 2', 'About 26', 'About 200'], 'About 26. At nursery school with a teacher it dropped to about 2.'],
-      prej: ['予想：家で母親と話す4歳の女の子は、1時間に約いくつ質問する？', ['約2', '約26', '約200'], '約26。保育学校で先生と話すときは約2に下がった。'],
+      pre: ['Guess: a 4-year-old talking with her mother at home asks about how many questions per hour?', ['About 2', 'About 26', 'About 200'], 'About 26. At nursery school with a teacher it dropped to about 2.', 1],
+      prej: ['予想：家で母親と話す4歳の女の子は、1時間に約いくつ質問する？', ['約2', '約26', '約200'], '約26。保育学校で先生と話すときは約2に下がった。', 1],
       tr: 'Count your questions for one day. Then write one question about your own studies that no textbook has asked you.', trj: '1日、自分の質問を数える。それから、どの教科書も聞いてこなかった、自分の勉強についての問いを1つ書く。' });
 
   // ---- 2 ----
@@ -52,8 +52,8 @@
     { b: 'Closed questions get quick facts and open questions get reasons and stories; the skill, taught by the Right Question Institute, is converting one into the other on purpose.', bj: '閉じた問いはすばやい事実を、開いた問いは理由と物語を得る。正しい問い研究所が教える技は、一方をもう一方にわざと変えること。',
       s: ['Lawrence parents: "we don\'t know what to ask."', 'Closed = yes/no/one word; open = explanation.', 'Convert on purpose: the form decides the answer.'], sj: ['ローレンスの親：「何を聞けばいいかわからない」。', '閉じた＝はい・いいえ・一言、開いた＝説明。', 'わざと変える。形が答えを決める。'],
       k: ['closed question', 'open question'], kj: ['閉じた問い', '開いた問い'],
-      pre: ['At a doctor\'s visit you ask, "Is this serious?" The doctor says, "Not really." What did your question miss?', ['Nothing; it was perfect', 'What to watch for and what to do next', 'The doctor\'s name'], 'What to watch for and what to do. A closed question got a closed answer; "What signs should make me come back?" would get more.'],
-      prej: ['診察で「これは深刻ですか？」と聞くと、医者は「そうでもないです」と言った。あなたの問いがとり逃したものは？', ['何もない。完ぺきだった', '何に気をつけ、次に何をすればよいか', '医者の名前'], '気をつけることと次にすること。閉じた問いは閉じた答えを得た。「どんな症状が出たらまた来るべきですか？」ならもっと得られた。'],
+      pre: ['At a doctor\'s visit you ask, "Is this serious?" The doctor says, "Not really." What did your question miss?', ['Nothing; it was perfect', 'What to watch for and what to do next', 'The doctor\'s name'], 'What to watch for and what to do. A closed question got a closed answer; "What signs should make me come back?" would get more.', 1],
+      prej: ['診察で「これは深刻ですか？」と聞くと、医者は「そうでもないです」と言った。あなたの問いがとり逃したものは？', ['何もない。完ぺきだった', '何に気をつけ、次に何をすればよいか', '医者の名前'], '気をつけることと次にすること。閉じた問いは閉じた答えを得た。「どんな症状が出たらまた来るべきですか？」ならもっと得られた。', 1],
       tr: 'Before your next meeting, class or appointment, prepare 2 closed and 2 open questions, and ask at least one of each.', trj: '次の会議・授業・予約の前に、閉じた問い2つと開いた問い2つを準備し、それぞれ少なくとも1つ聞く。' });
 
   // ---- 3 ----
@@ -72,8 +72,8 @@
     { b: 'The Question Formulation Technique uses four rules (many questions, no judging or answering, write exactly, turn statements into questions) that remove our habits against questioning.', bj: '問いづくりの技法は4つの決まり（たくさん、判断も答えもしない、そのまま書く、意見は問いに）で、問うことにさからう私たちの習慣をとりのぞく。',
       s: ['Start from a short question focus.', '4 rules protect the flow of questions.', 'Then sort, convert, choose 3 and reflect.'], sj: ['短い問いの焦点から始める。', '4つの決まりが問いの流れを守る。', 'それから分け、変換し、3つ選び、ふり返る。'],
       k: ['question focus', 'four rules'], kj: ['問いの焦点', '4つの決まり'],
-      pre: ['A classmate asks, "Why do we even need exams?" What should you do under the rules?', ['Answer it right away', 'Say it is a silly question', 'Write it down exactly and keep asking'], 'Write it down and keep going. Answering or judging would end the flow.'],
-      prej: ['同級生が「そもそもなぜ試験が要るの？」と問う。決まりのもとで、あなたはどうする？', ['すぐ答える', 'ばかばかしい問いだと言う', 'そのまま書きとめて、問い続ける'], '書きとめて続ける。答えたり判断したりすると流れが止まる。'],
+      pre: ['A classmate asks, "Why do we even need exams?" What should you do under the rules?', ['Answer it right away', 'Say it is a silly question', 'Write it down exactly and keep asking'], 'Write it down and keep going. Answering or judging would end the flow.', 2],
+      prej: ['同級生が「そもそもなぜ試験が要るの？」と問う。決まりのもとで、あなたはどうする？', ['すぐ答える', 'ばかばかしい問いだと言う', 'そのまま書きとめて、問い続ける'], '書きとめて続ける。答えたり判断したりすると流れが止まる。', 2],
       tr: 'Run the 8-minute technique alone or with a friend. Question focus for this week: "Most people in my country work too much."', trj: '1人か友だちと、8分の技法をやる。今週の問いの焦点：「私の国の多くの人は働きすぎている」。' });
 
   // ---- 4 ----
@@ -92,8 +92,8 @@
     { b: 'A good question is answerable, its answer is unknown to you and it matters (a short form of the FINER checklist); narrowing a big question makes it something you can actually answer.', bj: 'よい問いは、答えられ、答えを自分が知らず、大事である（FINERの短い形）。大きな問いをせまくすると、本当に答えられるものになる。',
       s: ['"Is social media bad?" = too big, unclear, no evidence.', 'Three marks: answerable, unknown, matters.', 'Narrow the question; keep the big one as direction.'], sj: ['「SNSは悪い？」＝大きすぎ、不明確、証拠なし。', '3つの印：答えられる・知らない・大事。', '問いをせまく。大きな問いは方向として残す。'],
       k: ['answerable', 'FINER'], kj: ['答えられる', 'FINER'],
-      pre: ['Which question can actually be answered?', ['Is modern life worse?', 'Do people in my office who take a lunch walk report less afternoon tiredness?', 'Why is everything so hard?'], 'The lunch-walk question. You can imagine the evidence: ask, compare, count.'],
-      prej: ['本当に答えられる問いはどれ？', ['現代の生活は悪くなった？', '昼に散歩する同僚は、午後の疲れが少ないと答えるか？', 'なぜ何もかもこんなにむずかしい？'], '昼の散歩の問い。証拠を思いうかべられる：聞く、くらべる、数える。'],
+      pre: ['Which question can actually be answered?', ['Is modern life worse?', 'Do people in my office who take a lunch walk report less afternoon tiredness?', 'Why is everything so hard?'], 'The lunch-walk question. You can imagine the evidence: ask, compare, count.', 1],
+      prej: ['本当に答えられる問いはどれ？', ['現代の生活は悪くなった？', '昼に散歩する同僚は、午後の疲れが少ないと答えるか？', 'なぜ何もかもこんなにむずかしい？'], '昼の散歩の問い。証拠を思いうかべられる：聞く、くらべる、数える。', 1],
       tr: 'Take one big question from your life and narrow it until it passes all three marks. Keep both versions.', trj: '生活の大きな問いを1つ取り、3つの印をすべて満たすまでせまくする。両方の形を残す。' });
 
   // ---- 5 ----
@@ -112,8 +112,8 @@
     { b: 'Questions carry hidden assumptions and frames: "forbid" and "not allow" got answers more than 20 points apart (Rugg 1941), so underline key words and also ask neutral and opposite versions.', bj: '問いはかくれた前提と枠組みを運ぶ。「禁止」と「許さない」で答えが20ポイント以上ちがった（ラッグ1941年）。大事な言葉に線を引き、中立と反対の形も問う。',
       s: ['Rugg 1941: forbid 54% yes vs allow 75% no.', 'Questions assume things: "why so lazy?"', 'Underline → assumptions → neutral + opposite versions.'], sj: ['ラッグ1941年：禁止に「はい」54%、許すに「いいえ」75%。', '問いは決めつけを運ぶ：「なぜなまけ者？」', '線を引く→前提→中立と反対の形。'],
       k: ['assumption', 'opposite version'], kj: ['前提', '反対の形'],
-      pre: ['A survey asks, "How much has the new tax hurt your family?" What is wrong with it?', ['Nothing', 'It assumes the tax hurt your family', 'It is too short'], 'It assumes harm. A fairer version: "How, if at all, has the new tax changed your family\'s budget?"'],
-      prej: ['調査が「新しい税はあなたの家族をどれだけ苦しめましたか？」と聞く。何がまずい？', ['何もない', '税が家族を苦しめたと決めつけている', '短すぎる'], '害を決めつけている。より公平な形：「新しい税は、あなたの家計を変えましたか。変えたならどのように？」'],
+      pre: ['A survey asks, "How much has the new tax hurt your family?" What is wrong with it?', ['Nothing', 'It assumes the tax hurt your family', 'It is too short'], 'It assumes harm. A fairer version: "How, if at all, has the new tax changed your family\'s budget?"', 1],
+      prej: ['調査が「新しい税はあなたの家族をどれだけ苦しめましたか？」と聞く。何がまずい？', ['何もない', '税が家族を苦しめたと決めつけている', '短すぎる'], '害を決めつけている。より公平な形：「新しい税は、あなたの家計を変えましたか。変えたならどのように？」', 1],
       tr: 'Find one loaded question in the news this week. Write its neutral and opposite versions, and try to answer all three.', trj: '今週、ニュースから決めつけのある問いを1つ見つける。中立と反対の形を書き、3つすべてに答えてみる。' });
 
   // ---- 6 ----
@@ -132,8 +132,8 @@
     { b: 'Asking "why?" repeatedly moves from a visible symptom to a cause you can change (Ohno\'s five whys); watch its limits: several causes, and stopping at blaming a person.', bj: '「なぜ？」をくり返すと、目に見える症状から変えられる原因へ近づく（大野のなぜを5回）。限界に注意：原因はいくつもあり、人を責めて止まりやすい。',
       s: ['Ohno: fuse → bearing → pump → shaft → no strainer.', 'First answer = most visible, not deepest.', 'Limits: one chain only; do not stop at blame; five is not magic.'], sj: ['大野：ヒューズ→軸受け→ポンプ→軸→こし器なし。', '最初の答え＝いちばん目に見えるもの。深いものではない。', '限界：鎖は1本だけ。責めて止まらない。5に魔法はない。'],
       k: ['five whys', 'root cause'], kj: ['なぜを5回', '根本原因'],
-      pre: ['You are late to class again. First why: "I left home late." What is a better next why?', ['Why am I such a bad person?', 'Why did I leave home late?', 'Why do classes start so early?'], 'Why did I leave home late? It keeps following the chain toward something you can change.'],
-      prej: ['また授業におくれた。1つ目のなぜ：「家を出るのがおそかった」。よりよい次のなぜは？', ['なぜ私はこんなにだめなのか？', 'なぜ家を出るのがおそかったのか？', 'なぜ授業はこんなに早く始まるのか？'], 'なぜ家を出るのがおそかったのか？ 変えられるものへ向けて鎖をたどり続ける。'],
+      pre: ['You are late to class again. First why: "I left home late." What is a better next why?', ['Why am I such a bad person?', 'Why did I leave home late?', 'Why do classes start so early?'], 'Why did I leave home late? It keeps following the chain toward something you can change.', 1],
+      prej: ['また授業におくれた。1つ目のなぜ：「家を出るのがおそかった」。よりよい次のなぜは？', ['なぜ私はこんなにだめなのか？', 'なぜ家を出るのがおそかったのか？', 'なぜ授業はこんなに早く始まるのか？'], 'なぜ家を出るのがおそかったのか？ 変えられるものへ向けて鎖をたどり続ける。', 1],
       tr: 'Apply five whys to one repeating problem in your life this week. Then change one thing at the deepest cause and see what happens.', trj: '今週、生活の中でくり返す問題1つになぜを5回を使う。いちばん深い原因で1つだけ変え、どうなるか見る。' });
 
   // ---- 7 ----
@@ -152,8 +152,8 @@
     { b: 'A big question becomes workable when you break it into smaller branches that do not overlap and together cover the main possibilities (a question tree), following Pólya\'s advice to find an easier problem.', bj: '大きな問いは、重ならず合わせて主な可能性をおおう小さな枝に分けると取り組めるようになる（問いの木）。もっとやさしい問題を見つけよというポリアの助言のとおり。',
       s: ['Pólya 1945: find an easier problem you can solve.', 'Low birth rate → housing, hours, education costs, sharing.', 'Tree: no big overlaps, cover the main possibilities, start where you can.'], sj: ['ポリア1945年：解けるもっとやさしい問題を見つける。', '少子化→住まい・労働時間・教育費・分担。', '木：大きく重ならず、主な可能性をおおい、できるところから。'],
       k: ['question tree', 'Pólya'], kj: ['問いの木', 'ポリア'],
-      pre: ['Big question: "How can I become healthier?" Which set of branches is best?', ['Sleep? Food? Movement? Stress?', 'Food? Vegetables? Fruit? Rice?', 'Am I lazy? Am I weak? Am I old?'], 'Sleep, food, movement, stress. They cover the main areas without overlapping; the second set is all inside "food", the third blames you.'],
-      prej: ['大きな問い：「どうすればもっと健康になれる？」 いちばんよい枝の組は？', ['睡眠？ 食事？ 運動？ ストレス？', '食事？ 野菜？ 果物？ ごはん？', '私はなまけ者？ 弱い？ 年をとった？'], '睡眠・食事・運動・ストレス。重ならずに主な領域をおおう。2つ目はすべて「食事」の中、3つ目は自分を責めている。'],
+      pre: ['Big question: "How can I become healthier?" Which set of branches is best?', ['Sleep? Food? Movement? Stress?', 'Food? Vegetables? Fruit? Rice?', 'Am I lazy? Am I weak? Am I old?'], 'Sleep, food, movement, stress. They cover the main areas without overlapping; the second set is all inside "food", the third blames you.', 0],
+      prej: ['大きな問い：「どうすればもっと健康になれる？」 いちばんよい枝の組は？', ['睡眠？ 食事？ 運動？ ストレス？', '食事？ 野菜？ 果物？ ごはん？', '私はなまけ者？ 弱い？ 年をとった？'], '睡眠・食事・運動・ストレス。重ならずに主な領域をおおう。2つ目はすべて「食事」の中、3つ目は自分を責めている。', 0],
       tr: 'Draw a question tree for one big question you care about. Answer one small branch this week with real evidence.', trj: '気になる大きな問い1つで問いの木を描く。今週、小さな枝を1つ、本物の証拠で答える。' });
 
   // ---- 8 ----
@@ -172,8 +172,8 @@
     { b: 'Even preschoolers repeat their question when given a non-answer (Frazier, Gelman and Wellman 2009); learn the circle, label, authority and change-of-subject non-answers and ask again more sharply.', bj: '未就学の子でさえ、答えになっていない答えには問いをくり返す（フレイジャー・ゲルマン・ウェルマン2009年）。堂々めぐり・ラベル・権威・話をそらすを知り、よりするどくもう一度問う。',
       s: ['Frazier et al. 2009: children push until they get an explanation.', 'Four non-answers: circle, label, authority, change of subject.', 'Ask again sharply and politely.'], sj: ['フレイジャーたち2009年：子どもは説明を得るまでおす。', '4つの答えになっていない答え：堂々めぐり・ラベル・権威・話をそらす。', 'するどく、ていねいにもう一度問う。'],
       k: ['non-answer', 'follow-up'], kj: ['答えになっていない答え', '続きの問い'],
-      pre: ['"Why is this café so popular?" "Because a lot of people like it." Is that an answer?', ['Yes, a full answer', 'No, it is a circle: popular means many people like it', 'Yes, because it is short'], 'A circle. A real answer would name something: the price, the location, the coffee.'],
-      prej: ['「なぜこのカフェはこんなに人気なの？」「たくさんの人が好きだから」。これは答え？', ['はい、十分な答え', 'いいえ、堂々めぐり：人気とは多くの人が好きということ', 'はい、短いから'], '堂々めぐり。本物の答えなら、何かを名ざす：値段・場所・コーヒー。'],
+      pre: ['"Why is this café so popular?" "Because a lot of people like it." Is that an answer?', ['Yes, a full answer', 'No, it is a circle: popular means many people like it', 'Yes, because it is short'], 'A circle. A real answer would name something: the price, the location, the coffee.', 1],
+      prej: ['「なぜこのカフェはこんなに人気なの？」「たくさんの人が好きだから」。これは答え？', ['はい、十分な答え', 'いいえ、堂々めぐり：人気とは多くの人が好きということ', 'はい、短いから'], '堂々めぐり。本物の答えなら、何かを名ざす：値段・場所・コーヒー。', 1],
       tr: 'This week, catch one non-answer in the news or at work and write the sharper question you would ask.', trj: '今週、ニュースか職場で答えになっていない答えを1つつかまえ、あなたならするどくどう問うかを書く。' });
 
   // ---- 9 ----
@@ -192,8 +192,8 @@
     { b: '"Invert, always invert": asking how to guarantee failure (Munger\'s prescriptions for misery) shows clearly what to avoid and escapes polite, vague answers.', bj: '「逆にせよ、いつも逆にせよ」。どうすれば確実に失敗するかを問うと（マンガーのみじめになる処方せん）、さけるべきものがはっきり見え、お行儀のよいぼんやりした答えから逃れられる。',
       s: ['Jacobi: invert, always invert.', 'Munger 1986: prescriptions for guaranteed misery.', 'Ask how to fail; imagine failure a year later.'], sj: ['ヤコビ：逆にせよ、いつも逆にせよ。', 'マンガー1986年：確実にみじめになる処方せん。', '失敗する方法を問う。1年後の失敗を想像する。'],
       k: ['invert', 'guaranteed misery'], kj: ['逆にする', 'みじめになる処方せん'],
-      pre: ['You want to keep a new study habit. Which question gets the most useful list fastest?', ['How can I stay motivated?', 'How could I make sure I quit within a week?', 'What do successful people do?'], 'How could I quit within a week? You will list real traps: no fixed time, too big a goal, phone nearby.'],
-      prej: ['新しい勉強の習慣を続けたい。いちばん役立つリストがいちばん速く出る問いは？', ['どうすればやる気を保てる？', 'どうすれば1週間以内に確実にやめられる？', '成功した人は何をしている？'], 'どうすれば1週間以内にやめられる？ 本物のわなが並ぶ：決まった時間がない、目標が大きすぎる、スマホが近い。'],
+      pre: ['You want to keep a new study habit. Which question gets the most useful list fastest?', ['How can I stay motivated?', 'How could I make sure I quit within a week?', 'What do successful people do?'], 'How could I quit within a week? You will list real traps: no fixed time, too big a goal, phone nearby.', 1],
+      prej: ['新しい勉強の習慣を続けたい。いちばん役立つリストがいちばん速く出る問いは？', ['どうすればやる気を保てる？', 'どうすれば1週間以内に確実にやめられる？', '成功した人は何をしている？'], 'どうすれば1週間以内にやめられる？ 本物のわなが並ぶ：決まった時間がない、目標が大きすぎる、スマホが近い。', 1],
       tr: 'Invert one goal this week and write 8 ways to fail. Turn the top 3 into rules and follow them for a week.', trj: '今週、目標を1つ逆にして、失敗する方法を8つ書く。上位3つを決まりに変え、1週間守る。' });
 
   // ---- 10 ----
@@ -232,8 +232,8 @@
     { b: 'Students ask far fewer questions in class than in tutoring (Graesser and Person 1994); Mosteller\'s written, anonymous "muddiest point" question lowers the barriers and turns confusion into a precise question.', bj: '学生は個別指導よりも教室でずっと少なく質問する（グレーサーとパーソン1994年）。モステラーの、書いて名前のない「いちばんもやもやした点」の問いは、かべを低くし、混乱を正確な問いに変える。',
       s: ['Classroom: far less than 1 question/hour; tutoring: 20–30.', 'Mosteller 1989: the muddiest point slip.', 'Written + anonymous + everyone = asking becomes normal.'], sj: ['教室：1時間に1つよりずっと少ない、個別指導：20〜30。', 'モステラー1989年：いちばんもやもやした点の紙。', '書く＋名前なし＋全員＝問うのがふつうになる。'],
       k: ['muddiest point', 'anonymous'], kj: ['いちばんもやもやした点', '名前なし'],
-      pre: ['Where do students ask the most questions per hour?', ['In a large lecture hall', 'In one-on-one tutoring', 'During an exam'], 'One-on-one tutoring, by a huge margin. The same students ask far more when the setting is safe and personal.'],
-      prej: ['学生が1時間あたりいちばん多く質問するのはどこ？', ['大きな講義室', '1対1の個別指導', '試験中'], '1対1の個別指導。大差で。同じ学生でも、場面が安全で個人的だとずっと多く問う。'],
+      pre: ['Where do students ask the most questions per hour?', ['In a large lecture hall', 'In one-on-one tutoring', 'During an exam'], 'One-on-one tutoring, by a huge margin. The same students ask far more when the setting is safe and personal.', 1],
+      prej: ['学生が1時間あたりいちばん多く質問するのはどこ？', ['大きな講義室', '1対1の個別指導', '試験中'], '1対1の個別指導。大差で。同じ学生でも、場面が安全で個人的だとずっと多く問う。', 1],
       tr: 'After every lecture of this course this week, write your muddiest point and turn it into a question. Look one of them up.', trj: '今週、この科目の講のあとに毎回、いちばんもやもやした点を書き、問いに変える。そのうち1つを調べる。' });
 
   // ---- 12 ----
@@ -252,8 +252,8 @@
     { b: 'The 1993 "Mozart effect" tested a few minutes of spatial reasoning in 36 students, not babies\' intelligence; a testable question names who, what changes, what is measured and what result counts.', bj: '1993年の「モーツァルト効果」がためしたのは、36人の学生の数分間の空間の推論で、赤ちゃんの知能ではない。確かめられる問いは、だれ・何を変えるか・何をはかるか・どんな結果を答えとするかを名ざす。',
       s: ['Rauscher 1993: 36 students, ~10–15 minutes of effect.', 'Media: "babies smarter"; Pietschnig 2010: little evidence.', 'Testable = who + change + measure + what counts.'], sj: ['ラウシャー1993年：36人、効果は約10〜15分。', 'メディア：「赤ちゃんがかしこく」、ピーチュニッヒ2010年：証拠はほとんどない。', '確かめられる＝だれ＋変える＋はかる＋何を答えとするか。'],
       k: ['testable question', 'Mozart effect'], kj: ['確かめられる問い', 'モーツァルト効果'],
-      pre: ['A headline says "Coffee makes you live longer." What question probably was actually tested?', ['Whether coffee causes long life in everyone', 'Whether people who drank more coffee in one large group died less often over some years', 'Whether coffee is delicious'], 'Usually the second: a link in a specific group over a set time. The headline is bigger than the question.'],
-      prej: ['見出しに「コーヒーで長生きする」とある。実際にためされたのは、たぶんどんな問い？', ['コーヒーがすべての人を長生きさせるか', 'ある大きな集団で、コーヒーを多く飲んだ人が、数年のあいだに亡くなることが少なかったか', 'コーヒーはおいしいか'], 'たいてい2つ目。特定の集団で、決まった期間のつながり。見出しは問いより大きい。'],
+      pre: ['A headline says "Coffee makes you live longer." What question probably was actually tested?', ['Whether coffee causes long life in everyone', 'Whether people who drank more coffee in one large group died less often over some years', 'Whether coffee is delicious'], 'Usually the second: a link in a specific group over a set time. The headline is bigger than the question.', 1],
+      prej: ['見出しに「コーヒーで長生きする」とある。実際にためされたのは、たぶんどんな問い？', ['コーヒーがすべての人を長生きさせるか', 'ある大きな集団で、コーヒーを多く飲んだ人が、数年のあいだに亡くなることが少なかったか', 'コーヒーはおいしいか'], 'たいてい2つ目。特定の集団で、決まった期間のつながり。見出しは問いより大きい。', 1],
       tr: 'Find one surprising health or study claim this week. Rebuild the testable question behind it using the four parts.', trj: '今週、健康や勉強についてのおどろくような主張を1つ見つける。4つの部分で、その裏の確かめられる問いを組み立て直す。' });
 
   // ---- 13 ----
@@ -272,8 +272,8 @@
     { b: 'Students who practised math with a standard AI assistant did better in practice but about 17 percent worse on a test without AI (Bastani and colleagues 2025); ask AI to question you, not to answer for you.', bj: 'ふつうのAI助手で数学を練習した生徒は、練習ではよくできたが、AIなしの試験では約17%悪かった（バスタニたち2025年）。AIには答えではなく、自分への問いを求める。',
       s: ['Bastani 2025: practice +48%, exam −17% with a standard assistant.', 'Hint-giving tutor avoided most of the harm.', 'Ask AI: "Ask me one question at a time."'], sj: ['バスタニ2025年：ふつうの助手で練習＋48%、試験−17%。', 'ヒントを出す家庭教師は害の多くをさけた。', 'AIにたのむ：「問いを1つずつ出して」。'],
       k: ['hints', 'Ask me one question'], kj: ['ヒント', '問いを1つずつ'],
-      pre: ['Students used AI during practice and their practice scores went up a lot. Predict: on a test without AI, they scored...', ['Higher than students without AI', 'About the same', 'Lower than students who never used AI'], 'Lower, by about 17 percent, when the AI simply gave answers. A hint-giving AI avoided most of this.'],
-      prej: ['生徒が練習中にAIを使い、練習の点が大きく上がった。予想：AIなしのテストでは…', ['AIなしの生徒より高い', 'ほぼ同じ', 'AIを使わなかった生徒より低い'], '低い。AIがただ答えをあたえたときは約17%。ヒントを出すAIは、その多くをさけた。'],
+      pre: ['Students used AI during practice and their practice scores went up a lot. Predict: on a test without AI, they scored...', ['Higher than students without AI', 'About the same', 'Lower than students who never used AI'], 'Lower, by about 17 percent, when the AI simply gave answers. A hint-giving AI avoided most of this.', 2],
+      prej: ['生徒が練習中にAIを使い、練習の点が大きく上がった。予想：AIなしのテストでは…', ['AIなしの生徒より高い', 'ほぼ同じ', 'AIを使わなかった生徒より低い'], '低い。AIがただ答えをあたえたときは約17%。ヒントを出すAIは、その多くをさけた。', 2],
       tr: 'Study one topic this week with AI using only the "ask me questions" requests. Write the best question it asked you.', trj: '今週、「問いを出して」のたのみ方だけで、AIと1つの話題を勉強する。AIがした最高の問いを書く。' });
 
   // ---- 14 ----
@@ -292,8 +292,8 @@
     { b: 'Keep about twelve questions you truly care about and test every new idea against them (Feynman\'s advice, as told by Rota): prepared questions turn chance encounters into discoveries.', bj: '本当に気になる問いを12個ほど持ち、新しい考えをすべてそれにためす（ロータが伝えたファインマンの助言）。準備された問いが、偶然の出会いを発見に変える。',
       s: ['Rota 1997: Feynman\'s twelve favourite problems.', 'A prepared question + a new idea = a "genius" moment.', 'Write your 12; review every 3 weeks.'], sj: ['ロータ1997年：ファインマンのお気に入りの12の問題。', '準備された問い＋新しい考え＝「天才」の瞬間。', '自分の12を書き、3週間ごとに見直す。'],
       k: ['twelve questions', 'prepared'], kj: ['12の問い', '準備された問い'],
-      pre: ['Two students attend the same lecture. One has a list of questions; one has none. Who probably learns more?', ['The one with no questions, who has an open mind', 'The one with a list, who hears possible answers', 'Both learn exactly the same'], 'The one with a list. Questions act like hooks that catch what is useful.'],
-      prej: ['2人の学生が同じ講義を聞く。1人は問いのリストを持ち、1人は持たない。たぶんより多く学ぶのは？', ['問いを持たない、心の開いた人', 'リストを持ち、答えの候補として聞く人', '2人はまったく同じだけ学ぶ'], 'リストを持つ人。問いは、役立つものをひっかけるかぎのように働く。'],
+      pre: ['Two students attend the same lecture. One has a list of questions; one has none. Who probably learns more?', ['The one with no questions, who has an open mind', 'The one with a list, who hears possible answers', 'Both learn exactly the same'], 'The one with a list. Questions act like hooks that catch what is useful.', 1],
+      prej: ['2人の学生が同じ講義を聞く。1人は問いのリストを持ち、1人は持たない。たぶんより多く学ぶのは？', ['問いを持たない、心の開いた人', 'リストを持ち、答えの候補として聞く人', '2人はまったく同じだけ学ぶ'], 'リストを持つ人。問いは、役立つものをひっかけるかぎのように働く。', 1],
       tr: 'Write your list of twelve questions today and put it where you will see it. In three weeks, review it.', trj: '今日、12の問いのリストを書き、見える場所に置く。3週間後に見直す。' });
 
   const goals = [

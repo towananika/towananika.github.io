@@ -52,8 +52,8 @@
     { b: 'When worth depends on looking able, people create excuses in advance (self-handicapping, Berglas and Jones 1978); noticing what you are protecting is the first step out.', bj: '価値が「できるように見えること」で決まると、人は前もって言いわけをつくる（セルフ・ハンディキャッピング、バーグラスとジョーンズ1978年）。何を守っているかに気づくのが、ぬけ出す最初の一歩。',
       s: ['Berglas & Jones 1978: uncertain success → choose the "bad" drug.', 'Everyday forms: late nights, last-minute starts, no practice.', 'Covington: effort as a double-edged sword.'], sj: ['バーグラスとジョーンズ1978年：不確かな成功→「悪い」薬を選ぶ。', 'ふだんの形：夜ふかし、ぎりぎりの開始、練習しない。', 'コヴィントン：努力は両刃の剣。'],
       k: ['self-handicapping', 'double-edged sword'], kj: ['セルフ・ハンディキャッピング', '両刃の剣'],
-      pre: ['The night before an important exam, a friend plays games until 3 a.m. and tells everyone. What might they be protecting?', ['Nothing; they just like games', 'Their image as capable, if they do badly', 'Their eyesight'], 'Possibly their image. If they fail, "I did not sleep" sounds better than "I could not do it."'],
-      prej: ['大事な試験の前の晩、友だちが朝3時までゲームをして、みんなに言いふらす。何を守っているのかもしれない？', ['何も。ただゲームが好き', '悪い結果だったときの、できる人という像', '視力'], 'たぶん像。失敗しても「寝てなかった」は「できなかった」よりましに聞こえる。'],
+      pre: ['The night before an important exam, a friend plays games until 3 a.m. and tells everyone. What might they be protecting?', ['Nothing; they just like games', 'Their image as capable, if they do badly', 'Their eyesight'], 'Possibly their image. If they fail, "I did not sleep" sounds better than "I could not do it."', 1],
+      prej: ['大事な試験の前の晩、友だちが朝3時までゲームをして、みんなに言いふらす。何を守っているのかもしれない？', ['何も。ただゲームが好き', '悪い結果だったときの、できる人という像', '視力'], 'たぶん像。失敗しても「寝てなかった」は「できなかった」よりましに聞こえる。', 1],
       tr: 'Before your next test or deadline, write the excuse you are tempted to prepare, and choose to remove it.', trj: '次のテストか締め切りの前に、用意したくなる言いわけを書き、それをとりのぞくと決める。' });
 
   // ---- 3 ----
@@ -72,8 +72,8 @@
     { b: 'Ruminating about failure predicts more depression (Nolen-Hoeksema after the 1989 earthquake); switch from brooding "why me?" questions to reflection "what next?" questions within a fixed worry time.', bj: '失敗について反すうすると、うつが増えることが予測される（1989年の地震のあとのノーレン＝ホークセマ）。決まった心配の時間の中で、くよくよの「なぜ自分が？」から、ふり返りの「次は何を？」へ切りかえる。',
       s: ['1989 earthquake: ruminators had more depression later.', 'Brooding (why me?) vs reflection (what next?).', '15-minute worry time, then something absorbing.'], sj: ['1989年の地震：反すうする人はのちにうつが多かった。', 'くよくよ（なぜ自分が？）とふり返り（次は何を？）。', '15分の心配の時間、それから夢中になれること。'],
       k: ['rumination', 'reflection'], kj: ['反すう', 'ふり返り'],
-      pre: ['After a bad presentation, which question helps you recover faster?', ['Why am I always so bad at this?', 'Which part went worst, and what will I change next time?', 'Why does everyone else find this easy?'], 'The second. It is a reflection question; the others are brooding loops.'],
-      prej: ['ひどい発表のあと、より早く立ち直れる問いは？', ['なぜ私はいつもこんなにへたなの？', 'どこがいちばん悪くて、次は何を変える？', 'なぜほかのみんなには簡単なの？'], '2つ目。ふり返りの問い。ほかはくよくよの輪。'],
+      pre: ['After a bad presentation, which question helps you recover faster?', ['Why am I always so bad at this?', 'Which part went worst, and what will I change next time?', 'Why does everyone else find this easy?'], 'The second. It is a reflection question; the others are brooding loops.', 1],
+      prej: ['ひどい発表のあと、より早く立ち直れる問いは？', ['なぜ私はいつもこんなにへたなの？', 'どこがいちばん悪くて、次は何を変える？', 'なぜほかのみんなには簡単なの？'], '2つ目。ふり返りの問い。ほかはくよくよの輪。', 1],
       tr: 'Use one 15-minute worry time this week on a recent failure, with only the three reflection questions.', trj: '今週、最近の失敗について、3つのふり返りの問いだけで、15分の心配の時間を1回使う。' });
 
   // ---- 4 ----
@@ -92,8 +92,8 @@
     { b: 'Thinking about yourself by name or as "you" (self-distancing, Kross 2014) cools hot feelings and lets you give yourself the advice you would give a friend.', bj: '自分のことを名前や「あなた」で考えると（自己距離化、クロス2014年）、熱い気持ちが冷め、友だちにあげる助言を自分にあげられる。',
       s: ['Kross 2014: name/"you" → less shame, better speeches.', 'Fly on the wall: watch yourself from a distance.', 'Give yourself a friend\'s advice.'], sj: ['クロス2014年：名前・「あなた」→恥が少なく、スピーチがよくなる。', '壁のハエ：遠くから自分を見る。', '友だちへの助言を自分に。'],
       k: ['self-distancing', 'fly on the wall'], kj: ['自己距離化', '壁のハエ'],
-      pre: ['You failed a job interview. Which inner sentence will probably calm you most?', ['"I ruined everything."', '"Why did I fail? I am hopeless."', '"Mina, you were nervous. What would you tell a friend in this spot?"'], 'The third. Using your name and "you" creates distance, like advising a friend.'],
-      prej: ['就職の面接に落ちた。いちばん落ち着けそうな心の中の文は？', ['「全部だめにした」', '「なぜ落ちた？ 私はもうだめだ」', '「ミナ、あなたは緊張していたね。同じ場面の友だちに何て言う？」'], '3つ目。名前と「あなた」が、友だちに助言するような距離をつくる。'],
+      pre: ['You failed a job interview. Which inner sentence will probably calm you most?', ['"I ruined everything."', '"Why did I fail? I am hopeless."', '"Mina, you were nervous. What would you tell a friend in this spot?"'], 'The third. Using your name and "you" creates distance, like advising a friend.', 2],
+      prej: ['就職の面接に落ちた。いちばん落ち着けそうな心の中の文は？', ['「全部だめにした」', '「なぜ落ちた？ 私はもうだめだ」', '「ミナ、あなたは緊張していたね。同じ場面の友だちに何て言う？」'], '3つ目。名前と「あなた」が、友だちに助言するような距離をつくる。', 2],
       tr: 'Next time something goes wrong this week, write three sentences about it using your name instead of "I".', trj: '今週、何かうまくいかなかったら、「私」の代わりに自分の名前を使って3文書く。' });
 
   // ---- 5 ----
@@ -112,8 +112,8 @@
     { b: 'Explaining failure as stable and uncontrollable ("I am stupid") discourages; learning that early struggles are common and temporary raised first-year grades and cut dropouts (Wilson and Linville 1982).', bj: '失敗を安定してコントロールできないもの（「頭が悪い」）と説明すると気持ちがくじける。最初のつまずきはよくあることで一時的だと知ると、1年生の成績が上がり中退が減った（ウィルソンとリンヴィル1982年）。',
       s: ['Weiner: inside/outside, stable/changing, controllable/not.', 'Wilson & Linville 1982: "grades improve" → better grades, fewer dropouts.', 'Find the true, changeable part of the cause.'], sj: ['ワイナー：内か外か、安定か変わるか、コントロールできるか。', 'ウィルソンとリンヴィル1982年：「成績は上がる」→成績向上、中退減。', '原因の、本当で変えられる部分を見つける。'],
       k: ['explanation', 'controllable'], kj: ['説明', 'コントロールできる'],
-      pre: ['You got a low score on your first test in a new subject. Which explanation will most likely help your next test?', ['"I am just not a math person."', '"I studied by rereading; next time I will practise problems."', '"The teacher hates me."'], 'The second: it is internal but changeable and controllable, so it points to action.'],
-      prej: ['新しい科目の最初のテストで低い点をとった。次のテストにいちばん役立ちそうな説明は？', ['「私はそもそも数学向きじゃない」', '「読み返して勉強した。次は問題を解いて練習する」', '「先生は私がきらいだ」'], '2つ目。内側だが変えられコントロールできるので、行動を指さす。'],
+      pre: ['You got a low score on your first test in a new subject. Which explanation will most likely help your next test?', ['"I am just not a math person."', '"I studied by rereading; next time I will practise problems."', '"The teacher hates me."'], 'The second: it is internal but changeable and controllable, so it points to action.', 1],
+      prej: ['新しい科目の最初のテストで低い点をとった。次のテストにいちばん役立ちそうな説明は？', ['「私はそもそも数学向きじゃない」', '「読み返して勉強した。次は問題を解いて練習する」', '「先生は私がきらいだ」'], '2つ目。内側だが変えられコントロールできるので、行動を指さす。', 1],
       tr: 'Rewrite the explanation of one recent failure using the three dimensions, and do the action it points to.', trj: '最近の失敗1つの説明を、3つの点を使って書き直し、それが指さす行動をする。' });
 
   // ---- 6 ----
@@ -132,8 +132,8 @@
     { b: 'Training that invites errors, with the message that errors are useful, beats error-avoidant training on new tasks (Keith and Frese 2008): make practice a place where mistakes cost nothing.', bj: 'まちがいは役立つと伝えてまちがいをまねく訓練は、新しい課題で、まちがいをさける訓練に勝つ（カイトとフレーゼ2008年）。練習を、まちがいが何も失わない場所にする。',
       s: ['Keith & Frese 2008: 24 studies; better transfer to new tasks.', 'Needs active exploring + "errors are useful" framing.', 'Separate practice from testing.'], sj: ['カイトとフレーゼ2008年：24の研究。新しい課題でよりよい。', '自分からさぐること＋「まちがいは役立つ」の枠組みが要る。', '練習とテストを分ける。'],
       k: ['error management training', 'practice'], kj: ['まちがい管理訓練', '練習'],
-      pre: ['You are learning a new spreadsheet program. Which practice probably prepares you best for unexpected problems at work?', ['Following a tutorial exactly, with no errors', 'Trying tasks yourself, making errors and fixing them', 'Watching someone else use it'], 'Trying and fixing errors. You build a map of how it works and practise recovering.'],
-      prej: ['新しい表計算ソフトを学んでいる。仕事での予想外の問題にいちばんそなえられそうな練習は？', ['手引きのとおりに、まちがえずに進める', '自分で課題をためし、まちがえて直す', 'ほかの人が使うのを見る'], 'ためしてまちがいを直す。しくみの地図ができ、立て直す練習になる。'],
+      pre: ['You are learning a new spreadsheet program. Which practice probably prepares you best for unexpected problems at work?', ['Following a tutorial exactly, with no errors', 'Trying tasks yourself, making errors and fixing them', 'Watching someone else use it'], 'Trying and fixing errors. You build a map of how it works and practise recovering.', 1],
+      prej: ['新しい表計算ソフトを学んでいる。仕事での予想外の問題にいちばんそなえられそうな練習は？', ['手引きのとおりに、まちがえずに進める', '自分で課題をためし、まちがえて直す', 'ほかの人が使うのを見る'], 'ためしてまちがいを直す。しくみの地図ができ、立て直す練習になる。', 1],
       tr: 'Choose one skill and do a 20-minute practice where your goal is to make and learn from at least 3 errors.', trj: '技を1つ選び、少なくとも3回まちがえてそこから学ぶことを目標に、20分練習する。' });
 
   // ---- 7 ----
@@ -152,8 +152,8 @@
     { b: 'Struggling with a problem before the lesson (productive failure, Kapur) improves conceptual understanding; a failed first attempt can be preparation that makes the explanation stick.', bj: '授業の前に問題に苦しむと（生産的失敗、カプール）、考えの理解がよくなる。失敗した最初のこころみは、説明を定着させる準備になりうる。',
       s: ['Kapur: invent first, then learn the concept.', 'Sinha & Kapur 2021: 50+ studies, advantage for understanding.', 'Needs reachable problems, time and teaching that uses attempts.'], sj: ['カプール：先に考え出し、それから考えを学ぶ。', 'シンハとカプール2021年：50以上の研究、理解に有利。', '手の届く問題・時間・こころみを使う授業が要る。'],
       k: ['productive failure', 'concept'], kj: ['生産的失敗', '考え'],
-      pre: ['Two groups learn a new idea. A: lesson, then practice. B: try a hard problem first (and mostly fail), then lesson. On a new kind of problem later, who does better?', ['Group A', 'Group B', 'They are always exactly equal'], 'Group B, on average, for conceptual understanding. Failing first prepared them for the lesson.'],
-      prej: ['2つのグループが新しい考えを学ぶ。A：授業→練習。B：先にむずかしい問題に挑戦（ほとんど失敗）→授業。のちに新しい種類の問題でよくできるのは？', ['A', 'B', 'いつもまったく同じ'], '平均してB。考えの理解で。先に失敗したことが授業への準備になった。'],
+      pre: ['Two groups learn a new idea. A: lesson, then practice. B: try a hard problem first (and mostly fail), then lesson. On a new kind of problem later, who does better?', ['Group A', 'Group B', 'They are always exactly equal'], 'Group B, on average, for conceptual understanding. Failing first prepared them for the lesson.', 1],
+      prej: ['2つのグループが新しい考えを学ぶ。A：授業→練習。B：先にむずかしい問題に挑戦（ほとんど失敗）→授業。のちに新しい種類の問題でよくできるのは？', ['A', 'B', 'いつもまったく同じ'], '平均してB。考えの理解で。先に失敗したことが授業への準備になった。', 1],
       tr: 'Use the steps on one chapter of this week\'s study. Keep your failed attempts and compare them with the lesson.', trj: '今週の勉強の1つの章で手順を使う。失敗したこころみをとっておき、授業とくらべる。' });
 
   // ---- 8 ----
@@ -172,8 +172,8 @@
     { b: 'Everyone\'s hidden record of failures is longer than their visible successes (Stefan 2010, Haushofer 2016); writing a CV of failures corrects false comparisons and shows you kept going.', bj: 'だれのかくれた失敗の記録も、見える成功より長い（ステファン2010年、ハウスホーファー2016年）。失敗の履歴書を書くと、まちがったくらべ方が直り、続けてきたことが見える。',
       s: ['Stefan 2010 (Nature): suggest a CV of failures.', 'Haushofer 2016: more attention than all his research.', 'Your inside vs their outside; failure = cost of aiming high.'], sj: ['ステファン2010年（ネイチャー）：失敗の履歴書を提案。', 'ハウスホーファー2016年：研究すべてより注目された。', '自分の内側と他人の外側。失敗＝高くねらう代金。'],
       k: ['CV of failures', 'hidden record'], kj: ['失敗の履歴書', 'かくれた記録'],
-      pre: ['You see a classmate\'s profile full of awards. What is most likely true?', ['They have never failed', 'They also have many failures you cannot see', 'Awards come only from talent'], 'They almost certainly have failures you cannot see. Profiles show only the outside.'],
-      prej: ['賞でいっぱいの同級生のプロフィールを見た。いちばんありそうなのは？', ['一度も失敗したことがない', '見えない失敗もたくさんある', '賞は才能だけから来る'], 'ほぼまちがいなく、見えない失敗がある。プロフィールは外側しか見せない。'],
+      pre: ['You see a classmate\'s profile full of awards. What is most likely true?', ['They have never failed', 'They also have many failures you cannot see', 'Awards come only from talent'], 'They almost certainly have failures you cannot see. Profiles show only the outside.', 1],
+      prej: ['賞でいっぱいの同級生のプロフィールを見た。いちばんありそうなのは？', ['一度も失敗したことがない', '見えない失敗もたくさんある', '賞は才能だけから来る'], 'ほぼまちがいなく、見えない失敗がある。プロフィールは外側しか見せない。', 1],
       tr: 'Write your own CV of failures this week with at least 8 entries and a "what happened after" column.', trj: '今週、少なくとも8つの項目と「そのあと起きたこと」の列のある、自分の失敗の履歴書を書く。' });
 
   // ---- 9 ----
@@ -192,8 +192,8 @@
     { b: 'After failing a test, students given a self-compassion message studied longer than those given a self-esteem boost (Breines and Chen 2012): a warmer voice makes it safe to look at failure honestly.', bj: 'テストに失敗したあと、自分へのやさしさのメッセージを受けた学生は、自尊心を上げる言葉を受けた学生より長く勉強した（ブラインズとチェン2012年）。あたたかい声が、失敗を正直に見ることを安全にする。',
       s: ['Breines & Chen 2012: self-compassion → studied longer.', 'Self-criticism makes failure threatening; "you are smart" misses.', 'Friend\'s voice + common humanity + plain feelings, same standard.'], sj: ['ブラインズとチェン2012年：自分へのやさしさ→長く勉強。', '自分を責めると失敗はおびやかしに、「かしこい」は的はずれ。', '友だちの声＋みんな同じ＋素直な気持ち、基準は同じ。'],
       k: ['self-compassion', 'self-criticism'], kj: ['自分へのやさしさ', '自分を責めること'],
-      pre: ['You failed a test. Which inner message is most likely to make you study more for the retest?', ['"You idiot. You always fail."', '"That was a hard test; many people struggle. What do I need to practise?"', '"You are a genius; it does not matter."'], 'The second: kind, honest and still focused on improving.'],
-      prej: ['テストに失敗した。再テストに向けてもっと勉強させそうな心の中のメッセージは？', ['「ばか。いつも失敗する」', '「むずかしいテストだった。多くの人が苦労する。何を練習すればいい？」', '「あなたは天才。どうでもいい」'], '2つ目。やさしく正直で、しかもよくなることに向いている。'],
+      pre: ['You failed a test. Which inner message is most likely to make you study more for the retest?', ['"You idiot. You always fail."', '"That was a hard test; many people struggle. What do I need to practise?"', '"You are a genius; it does not matter."'], 'The second: kind, honest and still focused on improving.', 1],
+      prej: ['テストに失敗した。再テストに向けてもっと勉強させそうな心の中のメッセージは？', ['「ばか。いつも失敗する」', '「むずかしいテストだった。多くの人が苦労する。何を練習すればいい？」', '「あなたは天才。どうでもいい」'], '2つ目。やさしく正直で、しかもよくなることに向いている。', 1],
       tr: 'This week, when you criticize yourself, stop and rewrite the sentence in a friend\'s voice, keeping the same standard.', trj: '今週、自分を責めたら止まり、同じ基準のまま、その文を友だちの声で書き直す。' });
 
   // ---- 10 ----
@@ -212,8 +212,8 @@
     { b: 'Aviation became very safe partly because pilots can report their own mistakes without punishment (NASA\'s reporting system since 1976): how a group responds to failure decides whether it becomes learning.', bj: '空の旅がとても安全になったのは、パイロットが罰なしに自分のまちがいを報告できるから（1976年からのNASAの報告制度）でもある。グループが失敗にどう反応するかが、それが学びになるかを決める。',
       s: ['ASRS 1976: confidential, run by NASA, protection for prompt reports.', 'Punish → hide → repeat; protect → catch early.', 'Blameless review: what made it likely? Start with "thank you".'], sj: ['航空安全報告制度1976年：秘密、NASAが運営、すぐの報告は守られる。', '罰する→かくす→くり返す。守る→早くつかまる。', '責めないふり返り：何が起こしやすくした？ まず「ありがとう」。'],
       k: ['blameless', 'reporting'], kj: ['責めない', '報告'],
-      pre: ['A team member admits they sent the wrong file to a client. What response makes future mistakes most likely to be reported?', ['"How could you be so careless?"', '"Thank you for telling me quickly. What made this easy to happen?"', 'Say nothing and fix it secretly'], 'The second. Thanks plus a system question makes honest reporting safe.'],
-      prej: ['チームの人が、取引先にまちがったファイルを送ったと認めた。今後のまちがいがいちばん報告されやすくなる反応は？', ['「どうしてそんなに不注意なの？」', '「早く言ってくれてありがとう。何がこれを起こしやすくした？」', '何も言わずこっそり直す'], '2つ目。お礼としくみの問いが、正直な報告を安全にする。'],
+      pre: ['A team member admits they sent the wrong file to a client. What response makes future mistakes most likely to be reported?', ['"How could you be so careless?"', '"Thank you for telling me quickly. What made this easy to happen?"', 'Say nothing and fix it secretly'], 'The second. Thanks plus a system question makes honest reporting safe.', 1],
+      prej: ['チームの人が、取引先にまちがったファイルを送ったと認めた。今後のまちがいがいちばん報告されやすくなる反応は？', ['「どうしてそんなに不注意なの？」', '「早く言ってくれてありがとう。何がこれを起こしやすくした？」', '何も言わずこっそり直す'], '2つ目。お礼としくみの問いが、正直な報告を安全にする。', 1],
       tr: 'This week, respond to one mistake (yours or someone else\'s) with "thank you for telling me" and a system question.', trj: '今週、だれか（自分でも）のまちがい1つに、「話してくれてありがとう」としくみの問いで応える。' });
 
   // ---- 11 ----
@@ -252,8 +252,8 @@
     { b: 'Resilience is the most common response to loss (Bonanno 2004) and comes from ordinary resources such as relationships and hope (Masten\'s "ordinary magic"); reaching out for help is part of it.', bj: '回復力は喪失へのいちばんよくある反応で（ボナーノ2004年）、関係や希望のようなふつうの資源から来る（マステンの「ふつうの魔法」）。助けを求めることもその一部。',
       s: ['Bonanno 2004: resilience is the most common pattern.', 'Masten: "ordinary magic" from ordinary resources.', 'Reach out; low mood >2 weeks or hopeless thoughts → professional help.'], sj: ['ボナーノ2004年：回復力がいちばんよくある形。', 'マステン：ふつうの資源からの「ふつうの魔法」。', '手をのばす。落ちこみ2週間以上や希望のない考え→専門家へ。'],
       k: ['resilience', 'ordinary magic'], kj: ['回復力', 'ふつうの魔法'],
-      pre: ['You fail an important exam. How long will the strong bad feeling probably last?', ['Many months, almost certainly', 'Usually shorter than you predict', 'It never goes away'], 'Usually shorter than you predict. People tend to overestimate how long bad feelings last, and most recover well.'],
-      prej: ['大事な試験に落ちた。強いいやな気持ちは、たぶんどれくらい続く？', ['ほぼまちがいなく何か月も', 'たいてい予想より短い', '決して消えない'], 'たいてい予想より短い。人はいやな気持ちが続く長さを大きく見積もりがちで、ほとんどはうまく立ち直る。'],
+      pre: ['You fail an important exam. How long will the strong bad feeling probably last?', ['Many months, almost certainly', 'Usually shorter than you predict', 'It never goes away'], 'Usually shorter than you predict. People tend to overestimate how long bad feelings last, and most recover well.', 1],
+      prej: ['大事な試験に落ちた。強いいやな気持ちは、たぶんどれくらい続く？', ['ほぼまちがいなく何か月も', 'たいてい予想より短い', '決して消えない'], 'たいてい予想より短い。人はいやな気持ちが続く長さを大きく見積もりがちで、ほとんどはうまく立ち直る。', 1],
       tr: 'Make your resource list this week and save one professional or crisis contact in your phone, even if you do not need it now.', trj: '今週、資源のリストをつくり、今は必要なくても、専門家か相談窓口の連絡先を1つスマホに保存する。' });
 
   // ---- 13 ----
@@ -272,8 +272,8 @@
     { b: 'One night without sleep made the brain\'s alarm center react about 60 percent more strongly to upsetting pictures (Yoo, Walker and colleagues 2007): after failure, protect sleep before you judge or decide.', bj: '一晩寝ないと、脳の警報の中心はいやな写真に約60%強く反応した（ユ、ウォーカーたち2007年）。失敗のあとは、判断したり決めたりする前に眠りを守る。',
       s: ['Sleep loss: amygdala ~60% more reactive, weaker control.', 'Sleep softens the sting of emotional memories.', 'No big decisions at 2 a.m.; sleep is part of recovery.'], sj: ['睡眠不足：扁桃体が約60%強く反応、コントロールは弱く。', '眠りは感情の記憶のとげをやわらげる。', '夜中2時に大きな決定をしない。眠りは立ち直りの一部。'],
       k: ['amygdala', 'sleep'], kj: ['扁桃体', '眠り'],
-      pre: ['You got a harsh rejection email at 11 p.m. What is the best next step?', ['Reply immediately while the feelings are fresh', 'Write one line about it and sleep; decide tomorrow', 'Stay up all night analysing it'], 'Write one line and sleep. The tired brain reacts more strongly and controls less.'],
-      prej: ['夜11時に、きびしい不合格のメールが来た。いちばんよい次の一歩は？', ['気持ちが新しいうちにすぐ返信する', 'それについて1行書いて眠り、明日決める', '一晩中起きて分析する'], '1行書いて眠る。つかれた脳は強く反応し、コントロールが弱い。'],
+      pre: ['You got a harsh rejection email at 11 p.m. What is the best next step?', ['Reply immediately while the feelings are fresh', 'Write one line about it and sleep; decide tomorrow', 'Stay up all night analysing it'], 'Write one line and sleep. The tired brain reacts more strongly and controls less.', 1],
+      prej: ['夜11時に、きびしい不合格のメールが来た。いちばんよい次の一歩は？', ['気持ちが新しいうちにすぐ返信する', 'それについて1行書いて眠り、明日決める', '一晩中起きて分析する'], '1行書いて眠る。つかれた脳は強く反応し、コントロールが弱い。', 1],
       tr: 'Track your sleep for one week and try going to bed 20 minutes earlier. Note whether problems feel smaller.', trj: '1週間眠りを記録し、20分早く寝てみる。問題が小さく感じるかを書く。' });
 
   // ---- 14 ----
@@ -292,8 +292,8 @@
     { b: 'Jia Jiang\'s 100 days of rejection and exposure research agree: facing small rejections and comparing your fearful prediction with reality is what loosens fear, while avoidance keeps it alive.', bj: 'ジア・ジアンの100日の断られ体験と暴露の研究は一致する。小さな断りに向き合い、こわい予想と現実をくらべることがこわさをゆるめ、さけることはこわさを生かし続ける。',
       s: ['Jia Jiang: 100 days of requests; more yeses than expected.', 'Exposure works when reality violates the prediction.', 'Predict → ask → record → compare; avoidance keeps fear.'], sj: ['ジア・ジアン：100日のお願い。予想より多くの「はい」。', '暴露は、現実が予想を裏切るときに効く。', '予想→お願い→記録→くらべる。さけるとこわさが残る。'],
       k: ['exposure', 'prediction'], kj: ['暴露', '予想'],
-      pre: ['You want to ask a busy professor for a short meeting. You predict a 90% chance of a rude no. What is the best way to find out if you are right?', ['Do not ask, to be safe', 'Ask politely and record what happens', 'Ask a friend to guess'], 'Ask and record. Only testing the prediction can change it; avoiding keeps the 90% forever.'],
-      prej: ['いそがしい教授に短い面談をたのみたい。90%の確率で失礼に断られると予想している。予想が正しいか知るいちばんよい方法は？', ['安全のためにたのまない', 'ていねいにたのみ、何が起きるか記録する', '友だちに予想してもらう'], 'たのんで記録する。予想をためすことだけが予想を変える。さけると90%は永遠に残る。'],
+      pre: ['You want to ask a busy professor for a short meeting. You predict a 90% chance of a rude no. What is the best way to find out if you are right?', ['Do not ask, to be safe', 'Ask politely and record what happens', 'Ask a friend to guess'], 'Ask and record. Only testing the prediction can change it; avoiding keeps the 90% forever.', 1],
+      prej: ['いそがしい教授に短い面談をたのみたい。90%の確率で失礼に断られると予想している。予想が正しいか知るいちばんよい方法は？', ['安全のためにたのまない', 'ていねいにたのみ、何が起きるか記録する', '友だちに予想してもらう'], 'たのんで記録する。予想をためすことだけが予想を変える。さけると90%は永遠に残る。', 1],
       tr: 'Do 5 small rejection practices this week with predictions and results. This is your final practice for the course.', trj: '今週、予想と結果つきで、小さな断られる練習を5つする。これがこの科目の最後の練習。' });
 
   const goals = [

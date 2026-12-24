@@ -47,8 +47,8 @@
     { b: 'Since 1967 one second is 9,192,631,770 cycles of cesium-133 radiation, because the Earth\'s spin wobbles; leap seconds kept clocks with the sun but will end by 2035.', bj: '1967年から、1秒はセシウム133の放射の91億9263万1770回。地球の回転がゆれるから。うるう秒で時計を太陽に合わせてきたが、2035年までに終わる。',
       s: ['Old second = 1/86,400 of a day; the Earth wobbles.', '1967: cesium-133 atomic clock definition.', 'Leap seconds 27 times since 1972; to end by 2035.'], sj: ['昔の1秒＝1日の8万6400分の1。地球はゆれる。', '1967年：セシウム133の原子時計の定義。', 'うるう秒は1972年から27回、2035年までに終わる。'],
       k: ['atomic clocks', 'leap seconds'], kj: ['原子時計', 'うるう秒'],
-      pre: ['How many times has an extra second been added to official clocks since 1972?', ['Never', 'About 27 times', 'Every day'], 'About 27 times, as leap seconds, to keep atomic time in line with the Earth\'s slightly uneven spin.'],
-      prej: ['1972年から、公式の時計に1秒が足されたのは何回？', ['一度もない', '約27回', '毎日'], '約27回。うるう秒として、原子の時間を、少し不規則な地球の回転に合わせるため。'],
+      pre: ['How many times has an extra second been added to official clocks since 1972?', ['Never', 'About 27 times', 'Every day'], 'About 27 times, as leap seconds, to keep atomic time in line with the Earth\'s slightly uneven spin.', 1],
+      prej: ['1972年から、公式の時計に1秒が足されたのは何回？', ['一度もない', '約27回', '毎日'], '約27回。うるう秒として、原子の時間を、少し不規則な地球の回転に合わせるため。', 1],
       tr: 'Compare the time on your phone with a wall or watch clock. How far apart are they, and which do you trust?', trj: 'スマホの時刻と、かべの時計か腕時計をくらべる。どれだけずれている？ どちらを信じる？' });
 
   // ---- 3. 時計の前 ----
@@ -65,8 +65,8 @@
     { b: 'Before modern clocks, many societies used temporal hours that grew and shrank with the seasons; Japan\'s wadokei followed them until 1873, and Korea\'s 1434 Jagyeongnu struck the time by water.', bj: '今の時計の前、多くの社会は季節で長さが変わる不定時法を使った。日本の和時計は1873年までそれに合わせ、朝鮮の1434年の自撃漏は水で時を打った。',
       s: ['Temporal hours: daylight ÷ 6; summer hours longer.', 'Wadokei followed them; Japan switched in 1873.', 'Jagyeongnu 1434: self-striking water clock.'], sj: ['不定時法：昼÷6、夏の1ときは長い。', '和時計がそれに合わせた。日本は1873年に切りかえ。', '自撃漏1434年：自動で時を打つ水時計。'],
       k: ['temporal hours', 'Jagyeongnu'], kj: ['不定時法', '自撃漏'],
-      pre: ['In Edo Japan, a daytime "hour" in midsummer lasted about how long in modern time?', ['Exactly 1 hour', 'About 2.5 hours', 'About 10 minutes'], 'About 2.5 hours. Daylight was split into six parts, so long summer days made long hours.'],
-      prej: ['江戸時代の日本で、真夏の昼の1「とき」は今の時間でどれくらい？', ['ちょうど1時間', '約2時間半', '約10分'], '約2時間半。昼を6つに分けたので、長い夏の昼は長い「とき」になった。'],
+      pre: ['In Edo Japan, a daytime "hour" in midsummer lasted about how long in modern time?', ['Exactly 1 hour', 'About 2.5 hours', 'About 10 minutes'], 'About 2.5 hours. Daylight was split into six parts, so long summer days made long hours.', 1],
+      prej: ['江戸時代の日本で、真夏の昼の1「とき」は今の時間でどれくらい？', ['ちょうど1時間', '約2時間半', '約10分'], '約2時間半。昼を6つに分けたので、長い夏の昼は長い「とき」になった。', 1],
       tr: 'Tomorrow, try to guess the time three times without looking. How far off were you, and what clues did you use?', trj: '明日、見ないで時刻を3回当ててみる。どれだけずれた？ どんな手がかりを使った？' });
 
   // ---- 4. 暦 ----
@@ -119,8 +119,8 @@
     { b: 'Fear does not slow perception; it makes richer memories that feel long later (Eagleman 2007). Idle time also feels longer than busy time, as the Houston airport learned.', bj: '恐怖は知覚を遅くしない。豊かな記憶をつくるので、後で長く感じる（イーグルマン2007年）。何もしない時間も、忙しい時間より長く感じる。ヒューストンの空港が学んだように。',
       s: ['Eagleman 2007: 31 m fall felt ~1/3 longer; flashing numbers unread.', 'Slow motion = richer memory, not slower perception.', 'Unoccupied time feels longer (Houston airport; Maister 1985).'], sj: ['イーグルマン2007年：31メートルの落下は約3分の1長く感じた。点滅する数字は読めず。', 'スローモーション＝豊かな記憶、遅い知覚ではない。', '何もしない時間は長く感じる（ヒューストン空港、マイスター1985年）。'],
       k: ['unoccupied time', 'Eagleman'], kj: ['何もしていない時間', 'イーグルマン'],
-      pre: ['An airport cuts baggage waits from 10 to 8 minutes, but complaints stay. What works better?', ['Add more staff again', 'Make passengers walk longer so they are not standing idle', 'Remove the clocks'], 'Make the wait occupied. Walking six minutes and waiting two feels shorter than walking one and standing seven.'],
-      prej: ['空港が手荷物の待ちを10分から8分に縮めたが、不満は残った。もっと効くのは？', ['また職員を増やす', '乗客を長く歩かせ、何もせず立つ時間をなくす', '時計をはずす'], '待ち時間をうめる。6分歩いて2分待つほうが、1分歩いて7分立つより短く感じる。'],
+      pre: ['An airport cuts baggage waits from 10 to 8 minutes, but complaints stay. What works better?', ['Add more staff again', 'Make passengers walk longer so they are not standing idle', 'Remove the clocks'], 'Make the wait occupied. Walking six minutes and waiting two feels shorter than walking one and standing seven.', 1],
+      prej: ['空港が手荷物の待ちを10分から8分に縮めたが、不満は残った。もっと効くのは？', ['また職員を増やす', '乗客を長く歩かせ、何もせず立つ時間をなくす', '時計をはずす'], '待ち時間をうめる。6分歩いて2分待つほうが、1分歩いて7分立つより短く感じる。', 1],
       tr: 'Next time you wait in line, notice how long it feels; then check the real time. Was idle time longer in your mind?', trj: '次に列で待つとき、どれだけ長く感じるかに気づき、それから本当の時間を確かめる。心の中では何もしない時間のほうが長かった？' });
 
   // ---- 7. 年をとると速い ----
@@ -137,8 +137,8 @@
     { b: 'Years feel faster with age mostly because routine leaves fewer distinct memories; novelty makes time feel fuller looking back (the holiday paradox).', bj: '年とともに1年が速く感じるのは、主に日課が別々の記憶を少ししか残さないから。新しさは、ふり返ったときの時間を満ちたものにする（休暇のパラドックス）。',
       s: ['Janet 1877: a year is a smaller share of life.', 'Fewer new memories → shorter in hindsight.', 'Holiday paradox: fast now, long later; add novelty.'], sj: ['ジャネ1877年：1年は人生の小さな割合になる。', '新しい記憶が少ない→ふり返ると短い。', '休暇のパラドックス：今は速く、あとで長い。新しさを足す。'],
       k: ['holiday paradox', 'novelty'], kj: ['休暇のパラドックス', '新しさ'],
-      pre: ['Which month will feel longer when you remember it next year?', ['A month of the same daily routine', 'A month with a trip, a new class and a new friend', 'Both the same'], 'The month with new things. Distinct memories stretch time in hindsight.'],
-      prej: ['来年ふり返ったとき、長く感じるのはどちらの1か月？', ['毎日同じ日課の1か月', '旅行・新しい授業・新しい友だちのある1か月', 'どちらも同じ'], '新しいことのある1か月。別々の記憶が、ふり返ったときの時間をのばす。'],
+      pre: ['Which month will feel longer when you remember it next year?', ['A month of the same daily routine', 'A month with a trip, a new class and a new friend', 'Both the same'], 'The month with new things. Distinct memories stretch time in hindsight.', 1],
+      prej: ['来年ふり返ったとき、長く感じるのはどちらの1か月？', ['毎日同じ日課の1か月', '旅行・新しい授業・新しい友だちのある1か月', 'どちらも同じ'], '新しいことのある1か月。別々の記憶が、ふり返ったときの時間をのばす。', 1],
       tr: 'This week, change one routine: a new route, a new food or a new place. At the end of the week, note what you remember.', trj: '今週、日課を1つ変える。新しい道・新しい食べ物・新しい場所。週の終わりに、何を覚えているかを書く。' });
 
   // ---- 8. 時は金なり ----
@@ -155,8 +155,8 @@
     { b: 'Before factories, work followed tasks; industrial clocks, bells and hourly pay turned time into money (Thompson 1967), and hourly pay still shapes how we value our time.', bj: '工場の前、仕事は中身に従った。工場の時計・鐘・時給が時間をお金に変え（トムスン1967年）、時給は今も時間の価値づけを形づくる。',
       s: ['Franklin 1748: "time is money".', 'Thompson 1967: task-orientation → clock discipline.', 'DeVoe & Pfeffer 2007: hourly pay → time as money, less volunteering.'], sj: ['フランクリン1748年：「時は金なり」。', 'トムスン1967年：仕事志向→時計の規律。', 'デヴォーとフェファー2007年：時給→時間をお金で、ボランティア減。'],
       k: ['task-orientation', 'time is money'], kj: ['仕事志向', '時は金なり'],
-      pre: ['A friend asks for 2 hours of help moving house. Who is more likely to think "that is 2 hours of wages lost"?', ['Someone paid by the hour', 'Someone paid a monthly salary', 'No difference'], 'Someone paid by the hour. Research finds hourly pay makes people price their time more.'],
-      prej: ['友だちが引っこしの手伝いを2時間たのんだ。「2時間分の給料を失う」と考えやすいのは？', ['時給で払われる人', '月給の人', 'ちがいはない'], '時給の人。研究は、時給が人に自分の時間に値段をつけさせやすいことを見つけている。'],
+      pre: ['A friend asks for 2 hours of help moving house. Who is more likely to think "that is 2 hours of wages lost"?', ['Someone paid by the hour', 'Someone paid a monthly salary', 'No difference'], 'Someone paid by the hour. Research finds hourly pay makes people price their time more.', 0],
+      prej: ['友だちが引っこしの手伝いを2時間たのんだ。「2時間分の給料を失う」と考えやすいのは？', ['時給で払われる人', '月給の人', 'ちがいはない'], '時給の人。研究は、時給が人に自分の時間に値段をつけさせやすいことを見つけている。', 0],
       tr: 'Pick one activity this week to measure by the task, not the clock (cook until done, read until the chapter ends). How did it feel?', trj: '今週、時計ではなく中身ではかる活動を1つ選ぶ（できるまで料理、章が終わるまで読む）。どう感じた？' });
 
   // ---- 9. 速い国 ----
@@ -173,8 +173,8 @@
     { b: 'Levine found the fastest pace of life in rich, cold, individualistic places like Switzerland and Japan; cultures also differ in clock time versus event time.', bj: 'レヴィーンは、スイスや日本のような、豊かで寒く個人主義の場所で生活のペースがもっとも速いことを見つけた。文化は、時計の時間と出来事の時間でもちがう。',
       s: ['Levine: 31 countries; walking, post office, clocks.', 'Fastest: Switzerland, Ireland, Germany, Japan.', 'Clock time vs event time: know the local rule.'], sj: ['レヴィーン：31か国。歩く・郵便局・時計。', 'もっとも速い：スイス・アイルランド・ドイツ・日本。', '時計の時間対出来事の時間：その土地の決まりを知る。'],
       k: ['pace of life', 'event time'], kj: ['生活のペース', '出来事の時間'],
-      pre: ['In Levine\'s study of 31 countries, which country had the fastest pace of life overall?', ['Mexico', 'Switzerland', 'Brazil'], 'Switzerland, followed by Ireland, Germany and Japan. Mexico was among the slowest.'],
-      prej: ['レヴィーンの31か国の研究で、全体で生活のペースがいちばん速かった国は？', ['メキシコ', 'スイス', 'ブラジル'], 'スイス。アイルランド、ドイツ、日本が続いた。メキシコはもっとも遅い国に入った。'],
+      pre: ['In Levine\'s study of 31 countries, which country had the fastest pace of life overall?', ['Mexico', 'Switzerland', 'Brazil'], 'Switzerland, followed by Ireland, Germany and Japan. Mexico was among the slowest.', 1],
+      prej: ['レヴィーンの31か国の研究で、全体で生活のペースがいちばん速かった国は？', ['メキシコ', 'スイス', 'ブラジル'], 'スイス。アイルランド、ドイツ、日本が続いた。メキシコはもっとも遅い国に入った。', 1],
       tr: 'Time yourself walking 18 meters on a normal day. Then think: is your home more clock time or event time?', trj: 'ふつうの日に18メートル歩く時間をはかる。それから考える：自分の家は時計の時間と出来事の時間のどちらに近い？' });
 
   // ---- 10. 未来の自分 ----
@@ -191,8 +191,8 @@
     { b: 'The brain treats the future self a bit like a stranger (Hershfield 2009); meeting an aged image of yourself more than doubled retirement saving (2011). Future self-continuity can be built.', bj: '脳は未来の自分を少し他人のように扱う（ハーシュフィールド2009年）。年をとった自分の画像に会うと、老後の貯金が2倍以上になった（2011年）。未来の自分との連続性は育てられる。',
       s: ['2009 scan: future self ≈ another person.', '2011: aged-face images → 2× retirement saving.', 'Future self-continuity: letters, imagining later life.'], sj: ['2009年のスキャン：未来の自分≈他人。', '2011年：年をとった顔の画像→老後の貯金2倍。', '未来の自分との連続性：手紙・後の暮らしの想像。'],
       k: ['future self-continuity', 'future self'], kj: ['未来の自分との連続性', '未来の自分'],
-      pre: ['Group A sees a photo of their current face; Group B sees their own face aged to 70. Who saves more for retirement?', ['Group A', 'Group B', 'No difference'], 'Group B, by more than twice. Meeting your future self makes them feel like you, not a stranger.'],
-      prej: ['Aは今の自分の顔の写真を見る。Bは70歳に年をとった自分の顔を見る。老後のためにより多くためるのは？', ['A', 'B', 'ちがいはない'], 'Bで、2倍以上。未来の自分に会うと、他人でなく自分のように感じる。'],
+      pre: ['Group A sees a photo of their current face; Group B sees their own face aged to 70. Who saves more for retirement?', ['Group A', 'Group B', 'No difference'], 'Group B, by more than twice. Meeting your future self makes them feel like you, not a stranger.', 1],
+      prej: ['Aは今の自分の顔の写真を見る。Bは70歳に年をとった自分の顔を見る。老後のためにより多くためるのは？', ['A', 'B', 'ちがいはない'], 'Bで、2倍以上。未来の自分に会うと、他人でなく自分のように感じる。', 1],
       tr: 'Write a short letter from yourself 20 years from now to you today. What does that person thank you for?', trj: '20年後の自分から今日の自分への短い手紙を書く。その人はあなたに何を感謝している？' });
 
   // ---- 11. 時間の矢 ----
@@ -209,8 +209,8 @@
     { b: 'Time has a direction because entropy tends to increase: disordered states vastly outnumber ordered ones (second law of thermodynamics, Eddington\'s arrow of time).', bj: '時間に向きがあるのは、エントロピーが増える傾向があるから。乱れた状態は整った状態よりはるかに多い（熱力学の第二法則、エディントンの時間の矢）。',
       s: ['Basic laws run both ways; eggs do not unbreak.', 'Clausius 1865 entropy; Boltzmann: disorder is more numerous.', 'Eddington 1927: arrow of time; why did the universe start ordered?'], sj: ['基本の法則は両向き、たまごはもどらない。', 'クラウジウス1865年エントロピー、ボルツマン：乱れのほうが多い。', 'エディントン1927年：時間の矢。宇宙はなぜ整って始まった？'],
       k: ['entropy', 'arrow of time'], kj: ['エントロピー', '時間の矢'],
-      pre: ['Shake a box with 50 red and 50 blue beads, sorted in two layers. After shaking, what do you expect?', ['They sort themselves further', 'They mix, and almost never unmix', 'Nothing changes'], 'They mix. There are vastly more mixed arrangements than sorted ones, which is entropy in action.'],
-      prej: ['赤50個と青50個のビーズを2層に分けた箱をふる。ふったあと、どうなると思う？', ['もっときれいに分かれる', 'まざり、ほとんど決してもとにもどらない', '何も変わらない'], 'まざる。まざった並び方は分かれた並び方よりはるかに多い。これがエントロピーの働き。'],
+      pre: ['Shake a box with 50 red and 50 blue beads, sorted in two layers. After shaking, what do you expect?', ['They sort themselves further', 'They mix, and almost never unmix', 'Nothing changes'], 'They mix. There are vastly more mixed arrangements than sorted ones, which is entropy in action.', 1],
+      prej: ['赤50個と青50個のビーズを2層に分けた箱をふる。ふったあと、どうなると思う？', ['もっときれいに分かれる', 'まざり、ほとんど決してもとにもどらない', '何も変わらない'], 'まざる。まざった並び方は分かれた並び方よりはるかに多い。これがエントロピーの働き。', 1],
       tr: 'Find three one-way processes in your kitchen today (melting, cooling, mixing). Which could you reverse, and at what cost?', trj: '今日、台所で一方向の変化を3つ見つける（とける・冷める・まざる）。どれをもとにもどせる？ そのためにどれだけかかる？' });
 
   // ---- 12. 長い時間 ----
@@ -245,8 +245,8 @@
     { b: 'Aymara speakers place the past in front and the future behind, and East Asian languages mix front, back, up and down for time; our picture of time is partly cultural.', bj: 'アイマラ語を話す人は、過去を前に、未来を後ろに置く。東アジアの言葉は、時間に前・後ろ・上・下をまぜて使う。私たちの時間の姿は、一部が文化でできている。',
       s: ['Aymara (Núñez & Sweetser 2006): past in front, future behind.', 'Japanese saki, Korean ap: both past and future; Mandarin up/down months.', 'Whorf\'s Hopi claim corrected by Malotki 1983.'], sj: ['アイマラ語（ヌニェスとスウィーツァー2006年）：過去は前、未来は後ろ。', '日本語「先」・韓国語「앞」：過去も未来も。中国語は上・下の月。', 'ホピ語についてのウォーフの主張はマロトキ1983年が正した。'],
       k: ['Aymara', 'nayra'], kj: ['アイマラ語', 'ナイラ'],
-      pre: ['In one Andean language, when people talk about tomorrow, which way do they gesture?', ['Forward', 'Backward', 'Upward'], 'Backward. In Aymara the future is unseen, so it lies behind you; the known past lies in front.'],
-      prej: ['アンデスのある言語では、明日について話すとき、どちらに身ぶりをする？', ['前', '後ろ', '上'], '後ろ。アイマラ語では未来は見えないので、背中の後ろにある。知っている過去は前にある。'],
+      pre: ['In one Andean language, when people talk about tomorrow, which way do they gesture?', ['Forward', 'Backward', 'Upward'], 'Backward. In Aymara the future is unseen, so it lies behind you; the known past lies in front.', 1],
+      prej: ['アンデスのある言語では、明日について話すとき、どちらに身ぶりをする？', ['前', '後ろ', '上'], '後ろ。アイマラ語では未来は見えないので、背中の後ろにある。知っている過去は前にある。', 1],
       tr: 'List five time expressions in your own language that use space (front, back, up, down). Which way does your future lie?', trj: '自分の言語で、空間（前・後ろ・上・下）を使う時間の表現を5つ書く。あなたの未来はどちらの方向にある？' });
 
   // ---- 14. 4000週間 ----
@@ -263,8 +263,8 @@
     { b: 'A life is about 4,000 weeks; Seneca said we make life short by wasting it, and giving time to others makes us feel we have more (Mogilner 2012).', bj: '人生は約4000週間。セネカは、むだにすることで人生を短くしていると言い、ほかの人に時間をあげると時間が多くあると感じる（モギルナー2012年）。',
       s: ['80 years ≈ 4,000 weeks (Burkeman 2021).', 'Seneca ~49: life is long if used well.', 'Mogilner 2012: giving time → more time affluence.'], sj: ['80年≈4000週間（バークマン2021年）。', 'セネカ49年ごろ：うまく使えば人生は長い。', 'モギルナー2012年：時間をあげる→時間が豊かに感じる。'],
       k: ['time poverty', '4,000 weeks'], kj: ['時間の貧困', '4000週間'],
-      pre: ['You feel short of time. Which of these is most likely to make you feel you have MORE time?', ['Spending 30 minutes helping someone', 'Scrolling for 30 minutes', 'Doing nothing for 30 minutes'], 'Helping someone. In the 2012 study, giving time made people feel more capable and time-rich.'],
-      prej: ['時間が足りないと感じている。時間がもっとあると感じさせそうなのは？', ['30分だれかを助ける', '30分スマホを見続ける', '30分何もしない'], 'だれかを助ける。2012年の研究では、時間をあげると、人は自分をより有能で時間が豊かだと感じた。'],
+      pre: ['You feel short of time. Which of these is most likely to make you feel you have MORE time?', ['Spending 30 minutes helping someone', 'Scrolling for 30 minutes', 'Doing nothing for 30 minutes'], 'Helping someone. In the 2012 study, giving time made people feel more capable and time-rich.', 0],
+      prej: ['時間が足りないと感じている。時間がもっとあると感じさせそうなのは？', ['30分だれかを助ける', '30分スマホを見続ける', '30分何もしない'], 'だれかを助ける。2012年の研究では、時間をあげると、人は自分をより有能で時間が豊かだと感じた。', 0],
       tr: 'Read your one-line definition of time from Lecture 1. Rewrite it now, and add one thing you will do with your next week.', trj: '第1講で書いた時間の1行の定義を読む。今の言葉で書きなおし、次の1週間ですることを1つ足す。' });
 
   const goals = [

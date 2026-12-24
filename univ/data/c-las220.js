@@ -29,8 +29,8 @@
     { b: 'Shannon defined the bit as one balanced yes-or-no answer; information is reduced uncertainty, so 20 good questions can find one thing in a million.', bj: 'シャノンはビットを、つり合ったはい・いいえの答え1つと定めた。情報とは不確かさがへること。だから20のよい質問で100万から1つを当てられる。',
       s: ['Each balanced question halves the possibilities.', 'Shannon 1948: bit, information theory.', 'Information = reduced uncertainty; 8 bits = 1 byte.'], sj: ['つり合った質問は、候補を半分にする。', 'シャノン1948年：ビット、情報理論。', '情報＝不確かさがへること。8ビット＝1バイト。'],
       k: ['bit', 'information theory', 'uncertainty'], kj: ['ビット', '情報理論', '不確かさ'],
-      pre: ['A friend thinks of a number from 1 to 1,000. With yes-or-no questions, how many do you need at most?', ['About 10', 'About 100', 'About 500'], 'About 10. Ask "is it above 500?" and keep halving: 2 to the 10th power is 1,024.'],
-      prej: ['友だちが1から1000の数を思いうかべる。はい・いいえの質問で、多くても何問いる？', ['約10問', '約100問', '約500問'], '約10問。「500より大きい？」と聞いて半分にし続ける。2の10乗は1024。'],
+      pre: ['A friend thinks of a number from 1 to 1,000. With yes-or-no questions, how many do you need at most?', ['About 10', 'About 100', 'About 500'], 'About 10. Ask "is it above 500?" and keep halving: 2 to the 10th power is 1,024.', 0],
+      prej: ['友だちが1から1000の数を思いうかべる。はい・いいえの質問で、多くても何問いる？', ['約10問', '約100問', '約500問'], '約10問。「500より大きい？」と聞いて半分にし続ける。2の10乗は1024。', 0],
       tr: 'Play Twenty Questions with someone. Count how many of your questions split the options roughly in half.', trj: 'だれかと「20の質問」をする。自分の質問のうち、候補をほぼ半分に分けたものを数える。' });
 
   // ---- 2. 0と1 ----
@@ -47,8 +47,8 @@
     { b: 'Computers store everything as 0s and 1s; agreements such as Unicode and RGB turn those patterns into letters, colors and sounds.', bj: 'コンピューターはすべてを0と1でしまう。ユニコードやRGBのような取り決めが、その並びを文字・色・音に変える。',
       s: ['Binary: each place is worth double; 1101 = 13.', 'ASCII 1963 (128 codes) → Unicode (over 150,000, all Hangul).', 'Pixels: RGB 0–255 → about 16.7 million colors.'], sj: ['2進法：位ごとに2倍。1101＝13。', 'ASCII1963年（128）→ユニコード（15万超、ハングル全部）。', '画素：RGB 0〜255→約1670万色。'],
       k: ['binary', 'Unicode', 'pixels'], kj: ['2進法', 'ユニコード', '画素'],
-      pre: ['How would a computer write the number 5 in binary?', ['101', '5', '11111'], '101: one 4, no 2, one 1. Each place in binary is worth twice the one to its right.'],
-      prej: ['コンピューターは、数の5を2進法でどう書く？', ['101', '5', '11111'], '101：4が1つ、2が0、1が1つ。2進法では、ひとつ左の位は2倍の値打ち。'],
+      pre: ['How would a computer write the number 5 in binary?', ['101', '5', '11111'], '101: one 4, no 2, one 1. Each place in binary is worth twice the one to its right.', 0],
+      prej: ['コンピューターは、数の5を2進法でどう書く？', ['101', '5', '11111'], '101：4が1つ、2が0、1が1つ。2進法では、ひとつ左の位は2倍の値打ち。', 0],
       tr: 'Write your age in binary. Hint: find the largest power of 2 that fits, then keep subtracting.', trj: '自分の年齢を2進法で書く。ヒント：入るいちばん大きな2のべき乗を見つけ、引き続ける。' });
 
   // ---- 3. 圧縮 ----
@@ -65,8 +65,8 @@
     { b: 'Compression gives short codes to common things, from Morse\'s E to Huffman codes; lossy formats like JPEG also drop details we barely notice.', bj: '圧縮は、モールスのEからハフマン符号まで、よく出るものに短い符号を与える。JPEGのような非可逆の形式は、気づきにくい細部も捨てる。',
       s: ['Morse & Vail: E = one dot (counted printer\'s type).', 'Huffman 1952: the best such code; lossless.', 'JPEG 1992, MP3: lossy, drop what we miss.'], sj: ['モールスとヴェイル：E＝点1つ（活字を数えた）。', 'ハフマン1952年：いちばんよい符号、可逆。', 'JPEG1992年・MP3：非可逆、気づかない所を捨てる。'],
       k: ['compression', 'lossless', 'lossy'], kj: ['圧縮', '可逆圧縮', '非可逆圧縮'],
-      pre: ['You design a code for text messages. Which letter should get the shortest code?', ['Z', 'The most common letter', 'The first letter of the alphabet'], 'The most common letter. Short codes for common things make the whole message shorter.'],
-      prej: ['メッセージ用の符号をつくる。いちばん短い符号を与えるべき文字は？', ['Z', 'いちばんよく使う文字', 'アルファベットの最初の文字'], 'いちばんよく使う文字。よく出るものに短い符号を与えると、全体が短くなる。'],
+      pre: ['You design a code for text messages. Which letter should get the shortest code?', ['Z', 'The most common letter', 'The first letter of the alphabet'], 'The most common letter. Short codes for common things make the whole message shorter.', 1],
+      prej: ['メッセージ用の符号をつくる。いちばん短い符号を与えるべき文字は？', ['Z', 'いちばんよく使う文字', 'アルファベットの最初の文字'], 'いちばんよく使う文字。よく出るものに短い符号を与えると、全体が短くなる。', 1],
       tr: 'Count which letter or character appears most in one paragraph you wrote. That one deserves the shortest code.', trj: '自分が書いた1段落で、いちばん多く出る文字を数える。それがいちばん短い符号にふさわしい。' });
 
   // ---- 4. 誤り訂正 ----
@@ -83,8 +83,8 @@
     { b: 'Error-correcting codes add a little clever redundancy so a computer can find and fix flipped bits: Hamming 1950, QR codes and Voyager\'s photos.', bj: '誤り訂正符号は、うまい余分を少し足して、ひっくり返ったビットを見つけて直せるようにする。ハミング1950年、QRコード、ボイジャーの写真。',
       s: ['Hamming: "why can\'t it correct the error?"', 'Hamming codes 1950: check bits point to the error.', 'QR code 1994 (Denso Wave): readable with about 30% damage.'], sj: ['ハミング：「なぜまちがいを直せないのか？」', 'ハミング符号1950年：検査ビットがまちがいをさす。', 'QRコード1994年（デンソーウェーブ）：約30％こわれても読める。'],
       k: ['error-correcting codes', 'check bits', 'redundancy'], kj: ['誤り訂正符号', '検査用のビット', '余分'],
-      pre: ['About what share of a QR code can be damaged at its strongest setting and still be read?', ['About 3 percent', 'About 30 percent', 'About 80 percent'], 'About 30 percent. Error-correcting codes rebuild the missing parts.'],
-      prej: ['いちばん強い設定のQRコードは、およそどれだけこわれても読める？', ['約3％', '約30％', '約80％'], '約30％。誤り訂正符号が足りない部分を組み立て直す。'],
+      pre: ['About what share of a QR code can be damaged at its strongest setting and still be read?', ['About 3 percent', 'About 30 percent', 'About 80 percent'], 'About 30 percent. Error-correcting codes rebuild the missing parts.', 1],
+      prej: ['いちばん強い設定のQRコードは、およそどれだけこわれても読める？', ['約3％', '約30％', '約80％'], '約30％。誤り訂正符号が足りない部分を組み立て直す。', 1],
       tr: 'Cover a small corner of a QR code with your finger and scan it. Then cover more. When does it fail?', trj: 'QRコードのすみを指で少しかくして読みとる。次にもっとかくす。どこで読めなくなる？' });
 
   // ---- 5. アルゴリズム ----
@@ -101,8 +101,8 @@
     { b: 'An algorithm is an exact recipe; checking a million names one by one takes up to a million steps, but binary search on a sorted list needs only about 20.', bj: 'アルゴリズムは正確なレシピ。100万人を1人ずつ確かめると最大100万回だが、並んだリストの二分探索なら約20回。',
       s: ['Algorithm = finite, exact steps.', 'Linear search grows with n; binary search with log n.', 'Binary search needs sorted data.'], sj: ['アルゴリズム＝有限で正確な手順。', '順にさがすとnで、二分探索はlog nで増える。', '二分探索には並んだデータが要る。'],
       k: ['algorithm', 'binary search', 'logarithm'], kj: ['アルゴリズム', '二分探索', '対数'],
-      pre: ['A sorted list has a billion names. With the halving method, how many checks do you need?', ['About 30', 'About 30,000', 'About 500 million'], 'About 30. Each check halves the list, and 2 to the 30th power is about a billion.'],
-      prej: ['並んだリストに10億人の名前がある。半分にする方法で、何回確かめればよい？', ['約30回', '約3万回', '約5億回'], '約30回。1回ごとにリストが半分になり、2の30乗は約10億。'],
+      pre: ['A sorted list has a billion names. With the halving method, how many checks do you need?', ['About 30', 'About 30,000', 'About 500 million'], 'About 30. Each check halves the list, and 2 to the 30th power is about a billion.', 0],
+      prej: ['並んだリストに10億人の名前がある。半分にする方法で、何回確かめればよい？', ['約30回', '約3万回', '約5億回'], '約30回。1回ごとにリストが半分になり、2の30乗は約10億。', 0],
       tr: 'Think of a number from 1 to 100 and have someone find it by halving. Count the steps; it should be 7 or fewer.', trj: '1から100の数を思いうかべ、だれかに半分にする方法で当ててもらう。回数を数える。7回以内のはず。' });
 
   // ---- 6. 並べかえ ----
@@ -119,8 +119,8 @@
     { b: 'Bubble sort needs about n×n steps, merge sort about n×log n: for a million items, a trillion versus 20 million. A better idea beats a faster machine.', bj: 'バブルソートは約n×n、マージソートは約n×log n。100万個なら1兆回対2000万回。よりよい考えは速い機械に勝つ。',
       s: ['Obama at Google 2007: "bubble sort would be the wrong way".', 'Bubble sort: about n² comparisons.', 'Merge sort: divide and conquer, about n log n.'], sj: ['オバマ、グーグル2007年：「バブルソートはまちがい」。', 'バブルソート：約n²回の比較。', 'マージソート：分割統治、約n log n。'],
       k: ['bubble sort', 'merge sort', 'divide and conquer'], kj: ['バブルソート', 'マージソート', '分割統治'],
-      pre: ['Sorting a million items by swapping neighbors takes about how many comparisons?', ['About a million', 'About a trillion', 'About a hundred'], 'About a trillion (a million times a million). Merge sort needs only about 20 million.'],
-      prej: ['となりどうしを入れかえる方法で100万個を並べると、比較はおよそ何回？', ['約100万回', '約1兆回', '約100回'], '約1兆回（100万×100万）。マージソートなら約2000万回。'],
+      pre: ['Sorting a million items by swapping neighbors takes about how many comparisons?', ['About a million', 'About a trillion', 'About a hundred'], 'About a trillion (a million times a million). Merge sort needs only about 20 million.', 1],
+      prej: ['となりどうしを入れかえる方法で100万個を並べると、比較はおよそ何回？', ['約100万回', '約1兆回', '約100回'], '約1兆回（100万×100万）。マージソートなら約2000万回。', 1],
       tr: 'Shuffle 8 cards. Sort them by merge sort: split into pairs, sort each pair, merge into fours, then eight.', trj: 'カードを8枚まぜる。マージソートで並べる：2枚ずつにわけて並べ、4枚に合わせ、8枚に合わせる。' });
 
   // ---- 7. 最短経路 ----
@@ -137,8 +137,8 @@
     { b: 'Dijkstra\'s café-made algorithm always finalizes the closest unfinished place, and its descendants route cars, internet data and flights.', bj: 'ダイクストラがカフェで考えたアルゴリズムは、確定していないいちばん近い場所をいつも確定させる。その子孫が車・ネットのデータ・飛行機の道を決める。',
       s: ['Dijkstra 1956: 20 minutes on a café terrace.', 'Always finalize the closest unvisited place.', 'Used in navigation (with A*), internet routing, social networks.'], sj: ['ダイクストラ1956年：カフェのテラスで20分。', 'まだのうちいちばん近い場所を確定する。', 'ナビ（A*と）・ネットの道順・SNSで使われる。'],
       k: ['Dijkstra\'s algorithm', 'network'], kj: ['ダイクストラ法', '網'],
-      pre: ['How long did it take Dijkstra to design his famous shortest-path method?', ['About twenty minutes', 'About two years', 'About twenty years'], 'About twenty minutes, at a café, without paper. Simple ideas can last for decades.'],
-      prej: ['ダイクストラが有名な最短経路の方法を考えるのに、どれくらいかかった？', ['約20分', '約2年', '約20年'], '約20分。カフェで紙なしで。かんたんな考えは何十年も残る。'],
+      pre: ['How long did it take Dijkstra to design his famous shortest-path method?', ['About twenty minutes', 'About two years', 'About twenty years'], 'About twenty minutes, at a café, without paper. Simple ideas can last for decades.', 0],
+      prej: ['ダイクストラが有名な最短経路の方法を考えるのに、どれくらいかかった？', ['約20分', '約2年', '約20年'], '約20分。カフェで紙なしで。かんたんな考えは何十年も残る。', 0],
       tr: 'Draw five places near you as points with walking minutes on the lines. Find the shortest route by Dijkstra\'s rule.', trj: '近所の5か所を点にして、線に歩く分数を書く。ダイクストラの決まりで最短の道を見つける。' });
 
   // ---- 8. むずかしい問題 ----
@@ -155,8 +155,8 @@
     { b: 'Some problems explode combinatorially: whether quick-to-check means quick-to-solve (P vs NP) is a million-dollar open question, so practice uses good-enough heuristics.', bj: '組み合わせが爆発する問題がある。すぐ確かめられる＝すぐ解けるか（P対NP）は100万ドルの未解決問題。だから実際は十分よい経験則を使う。',
       s: ['Traveling salesperson: 20 cities ≈ 60 quadrillion routes.', 'P (fast to solve) vs NP (fast to check), 1971.', 'Clay prize 2000: $1 million; heuristics in practice.'], sj: ['巡回セールスマン：20の町で約6京通り。', 'P（すぐ解ける）とNP（すぐ確かめられる）、1971年。', 'クレイの賞2000年：100万ドル。実際は経験則。'],
       k: ['traveling salesperson problem', 'combinatorial explosion', 'heuristics'], kj: ['巡回セールスマン問題', '組み合わせ爆発', 'ヒューリスティクス'],
-      pre: ['A salesperson visits 20 cities. About how many different round trips are there?', ['About 400', 'About 20,000', 'About 60 quadrillion'], 'About 60 quadrillion. The number of routes explodes, so perfect answers become impossible to check.'],
-      prej: ['セールスマンが20の町を回る。ちがう1周の道順はおよそいくつ？', ['約400', '約2万', '約6京'], '約6京。道順の数は爆発するので、完ぺきな答えは確かめられなくなる。'],
+      pre: ['A salesperson visits 20 cities. About how many different round trips are there?', ['About 400', 'About 20,000', 'About 60 quadrillion'], 'About 60 quadrillion. The number of routes explodes, so perfect answers become impossible to check.', 2],
+      prej: ['セールスマンが20の町を回る。ちがう1周の道順はおよそいくつ？', ['約400', '約2万', '約6京'], '約6京。道順の数は爆発するので、完ぺきな答えは確かめられなくなる。', 2],
       tr: 'Plan a route through 5 errands. Use the rule "always go to the nearest next stop". Is it good enough?', trj: '用事5つの道順を立てる。「いつもいちばん近い次の場所へ」という決まりで。十分よい？' });
 
   // ---- 9. 計算できないもの ----
@@ -173,8 +173,8 @@
     { b: 'Turing proved in 1936 that no program can always tell whether any program halts: some clear questions are beyond every computer.', bj: 'チューリングは1936年、どんなプログラムが止まるかをいつも見ぬけるプログラムはないと証明した。はっきりした問いでも、どのコンピューターにも答えられないものがある。',
       s: ['Halting problem: will it ever stop?', 'Turing 1936: the troublemaker breaks any perfect checker.', 'Turing machine; tools must sometimes say "I don\'t know".'], sj: ['停止問題：いつか止まるか？', 'チューリング1936年：いたずらプログラムが完ぺきな検査係をこわす。', 'チューリング機械。道具はときに「わからない」と言う。'],
       k: ['halting problem', 'Turing machine'], kj: ['停止問題', 'チューリング機械'],
-      pre: ['Can a future super-fast computer always tell whether any program will freeze forever?', ['Yes, with enough speed', 'No, it is impossible in principle', 'Only for short programs'], 'No. Turing proved in 1936 that no perfect checker can exist, however fast the machine.'],
-      prej: ['未来の超高速コンピューターなら、どんなプログラムが永遠に固まるかを、いつも見ぬける？', ['はい、速ければ', 'いいえ、原理的に無理', '短いプログラムだけ'], 'いいえ。チューリングは1936年、機械がどれほど速くても、完ぺきな検査係はありえないと証明した。'],
+      pre: ['Can a future super-fast computer always tell whether any program will freeze forever?', ['Yes, with enough speed', 'No, it is impossible in principle', 'Only for short programs'], 'No. Turing proved in 1936 that no perfect checker can exist, however fast the machine.', 1],
+      prej: ['未来の超高速コンピューターなら、どんなプログラムが永遠に固まるかを、いつも見ぬける？', ['はい、速ければ', 'いいえ、原理的に無理', '短いプログラムだけ'], 'いいえ。チューリングは1936年、機械がどれほど速くても、完ぺきな検査係はありえないと証明した。', 1],
       tr: 'Read the sentence "This sentence is false." Is it true or false? Notice the same kind of loop as the troublemaker.', trj: '「この文はうそである」という文を読む。本当？ うそ？ いたずらプログラムと同じ種類のループに気づく。' });
 
   // ---- 10. バグ ----
@@ -191,8 +191,8 @@
     { b: 'Bugs are mistaken assumptions: Ariane 5 exploded because reused code squeezed a too-large number into 16 bits, and its backup ran the same code.', bj: 'バグはまちがった思いこみ。アリアン5は、使い回したプログラムが大きすぎる数を16ビットにつめこみ、予備も同じプログラムだったので爆発した。',
       s: ['1947: a real moth in Harvard Mark II.', 'Ariane 5, 1996: 64-bit → 16-bit overflow at 37 seconds.', 'Test real conditions; question reused code; diverse backups.'], sj: ['1947年：ハーバード・マークIIの本物の蛾。', 'アリアン5、1996年：64→16ビットのあふれ、37秒。', '本物の条件でためす、使い回しを疑う、ちがう予備。'],
       k: ['bug', 'Ariane 5', '16-bit'], kj: ['バグ', 'アリアン5', '16ビット'],
-      pre: ['A rocket\'s backup computer runs exactly the same software as the main one. Is that safe?', ['Yes, two are always safer', 'No, the same bug can hit both', 'It does not matter'], 'No. Ariane 5\'s backup ran the same code and failed the same way, 37 seconds after launch.'],
-      prej: ['ロケットの予備のコンピューターが、主のものとまったく同じソフトを動かす。安全？', ['はい、2つならいつも安全', 'いいえ、同じバグが両方に起きうる', '関係ない'], 'いいえ。アリアン5の予備は同じプログラムで、打ち上げ37秒後に同じように失敗した。'],
+      pre: ['A rocket\'s backup computer runs exactly the same software as the main one. Is that safe?', ['Yes, two are always safer', 'No, the same bug can hit both', 'It does not matter'], 'No. Ariane 5\'s backup ran the same code and failed the same way, 37 seconds after launch.', 1],
+      prej: ['ロケットの予備のコンピューターが、主のものとまったく同じソフトを動かす。安全？', ['はい、2つならいつも安全', 'いいえ、同じバグが両方に起きうる', '関係ない'], 'いいえ。アリアン5の予備は同じプログラムで、打ち上げ37秒後に同じように失敗した。', 1],
       tr: 'Think of a "backup" in your life (a second alarm, a copy of a file). Is it truly different from the first, or could both fail together?', trj: '自分の暮らしの「予備」をひとつ思いうかべる（2つ目の目覚まし、ファイルのコピー）。本当にちがうもの？ 両方いっしょにだめになりうる？' });
 
   // ---- 11. インターネット ----
@@ -209,8 +209,8 @@
     { b: 'The internet cuts data into addressed packets that find their own routes; ARPANET\'s first message in 1969 was "LO", and Korea\'s SDN joined the idea in 1982.', bj: 'インターネットはデータを宛先つきのパケットに切り、それぞれが道を見つける。1969年のARPANETの最初のメッセージは「LO」、韓国のSDNは1982年に加わった。',
       s: ['Circuit switching vs packet switching (Baran, Davies, 1960s).', 'ARPANET 1969: "LO"; TCP/IP from 1 January 1983.', 'Korea SDN 1982: Seoul–Gumi, Chon Kilnam.'], sj: ['回線交換とパケット交換（バラン、デイヴィス、1960年代）。', 'ARPANET1969年：「LO」、1983年1月1日からTCP/IP。', '韓国SDN1982年：ソウル〜亀尾、チョン・ギルナム。'],
       k: ['packet switching', 'TCP/IP', 'ARPANET'], kj: ['パケット交換', 'TCP/IP', 'ARPANET'],
-      pre: ['When you watch a video online, how does it travel?', ['Along one reserved cable from start to end', 'As thousands of small packets taking different paths', 'By satellite only'], 'As thousands of packets, each finding its own path, rebuilt in order by your device.'],
-      prej: ['ネットで動画を見るとき、動画はどう運ばれる？', ['はじめから終わりまで1本の決まった線で', 'ちがう道を通る何千もの小さなパケットとして', '人工衛星だけで'], '何千ものパケットとして。それぞれが自分の道を見つけ、端末が順に組み立て直す。'],
+      pre: ['When you watch a video online, how does it travel?', ['Along one reserved cable from start to end', 'As thousands of small packets taking different paths', 'By satellite only'], 'As thousands of packets, each finding its own path, rebuilt in order by your device.', 1],
+      prej: ['ネットで動画を見るとき、動画はどう運ばれる？', ['はじめから終わりまで1本の決まった線で', 'ちがう道を通る何千もの小さなパケットとして', '人工衛星だけで'], '何千ものパケットとして。それぞれが自分の道を見つけ、端末が順に組み立て直す。', 1],
       tr: 'Tear a short note into 5 numbered pieces, mix them and hand them to a friend. Can they rebuild it? That is packet switching.', trj: '短いメモを番号つきの5切れにやぶり、まぜて友だちにわたす。組み立て直せる？ それがパケット交換。' });
 
   // ---- 12. パスワード ----
@@ -227,8 +227,8 @@
     { b: 'Sites store salted hashes, attackers guess billions per second, so length beats clever symbols: use long unique passwords, a manager and two-step verification.', bj: 'サイトはソルトつきのハッシュをしまい、攻撃する人は1秒に何十億も推測する。だから記号の工夫より長さ。長くちがうパスワード、管理アプリ、2段階認証。',
       s: ['Hash = one-way function; salt makes each different.', 'NIST 2017: length, leaked-list checks, no forced changes.', 'Password manager + two-step verification.'], sj: ['ハッシュ＝一方通行の関数、ソルトで一人ひとりちがう。', 'NIST2017年：長さ、流出一覧の確認、変更の強制なし。', 'パスワード管理アプリ＋2段階認証。'],
       k: ['hash', 'salt', 'two-step verification'], kj: ['ハッシュ', 'ソルト', '2段階認証'],
-      pre: ['Which password is harder for a computer to guess?', ['P@ssw0rd!', 'blue river coffee morning', 'They are the same'], 'The four-word phrase. It is much longer, and "P@ssw0rd!" is on every attacker\'s list of common tricks.'],
-      prej: ['コンピューターが当てにくいパスワードは？', ['P@ssw0rd!', 'blue river coffee morning', '同じ'], '4語のほう。ずっと長く、「P@ssw0rd!」は攻撃する人のよくある手の一覧にある。'],
+      pre: ['Which password is harder for a computer to guess?', ['P@ssw0rd!', 'blue river coffee morning', 'They are the same'], 'The four-word phrase. It is much longer, and "P@ssw0rd!" is on every attacker\'s list of common tricks.', 1],
+      prej: ['コンピューターが当てにくいパスワードは？', ['P@ssw0rd!', 'blue river coffee morning', '同じ'], '4語のほう。ずっと長く、「P@ssw0rd!」は攻撃する人のよくある手の一覧にある。', 1],
       tr: 'Check one important account today: is two-step verification on? If not, turn it on.', trj: '今日、大事なアカウントをひとつ確かめる。2段階認証は入っている？ 入っていなければ入れる。' });
 
   // ---- 13. 公開鍵 ----
@@ -245,8 +245,8 @@
     { b: 'Diffie and Hellman showed in 1976 how strangers can agree on a secret in public, like mixing paint that cannot be unmixed; the browser padlock relies on it.', bj: 'ディフィーとヘルマンは1976年、もとにもどせない絵の具まぜのように、見知らぬ人どうしが公の場で秘密を決める方法を示した。ブラウザの鍵のマークはそれにたよる。',
       s: ['Old problem: sharing the key first.', 'Diffie & Hellman 1976: public key agreement (paint mixing).', 'GCHQ found it earlier, secret until 1997; browser padlock.'], sj: ['昔の問題：先に鍵を分け合うこと。', 'ディフィーとヘルマン1976年：公開の鍵の取り決め（絵の具まぜ）。', 'GCHQは先に見つけ1997年まで秘密。ブラウザの鍵マーク。'],
       k: ['secret key', 'eavesdropper', 'padlock'], kj: ['秘密の鍵', '盗み聞きする人', '鍵のマーク'],
-      pre: ['You and a stranger must agree on a secret while everyone hears you. Is it possible?', ['No, never', 'Yes, with the right math', 'Only by whispering'], 'Yes. Since 1976, public-key methods let strangers agree on secrets in public, like mixing paint that cannot be unmixed.'],
-      prej: ['みんなが聞いているなかで、見知らぬ人と秘密を決めなければならない。できる？', ['いいえ、決して', 'はい、正しい数学があれば', 'ささやけば'], 'はい。1976年から、公開鍵の方法で、見知らぬ人どうしが公の場で秘密を決められる。もとにもどせない絵の具まぜのように。'],
+      pre: ['You and a stranger must agree on a secret while everyone hears you. Is it possible?', ['No, never', 'Yes, with the right math', 'Only by whispering'], 'Yes. Since 1976, public-key methods let strangers agree on secrets in public, like mixing paint that cannot be unmixed.', 1],
+      prej: ['みんなが聞いているなかで、見知らぬ人と秘密を決めなければならない。できる？', ['いいえ、決して', 'はい、正しい数学があれば', 'ささやけば'], 'はい。1976年から、公開鍵の方法で、見知らぬ人どうしが公の場で秘密を決められる。もとにもどせない絵の具まぜのように。', 1],
       tr: 'Click the padlock next to a website address in your browser. Read who issued its certificate.', trj: 'ブラウザで、サイトのアドレスの横の鍵のマークを押す。証明書をだれが発行したか読む。' });
 
   // ---- 14. デジタルの未来 ----
@@ -263,8 +263,8 @@
     { b: 'Chips doubled for decades, but the BBC\'s 1986 digital Domesday became nearly unreadable while the 1086 book survives: digital memory needs open formats, copies and checks.', bj: 'チップは何十年も倍になり続けたが、BBCの1986年のデジタル版はほとんど読めなくなり、1086年の本は残った。デジタルの記憶には、公開の形式・写し・確認が要る。',
       s: ['Moore\'s law: transistors double about every 2 years.', 'BBC Domesday 1986: unreadable by the early 2000s.', 'Cerf 2015: "digital dark age"; open formats, copies, checks.'], sj: ['ムーアの法則：約2年でトランジスタが倍。', 'BBCドゥームズデイ1986年：2000年代はじめに読めず。', 'サーフ2015年：「デジタルの暗黒時代」。公開形式・写し・確認。'],
       k: ['Moore\'s law', 'digital dark age'], kj: ['ムーアの法則', 'デジタルの暗黒時代'],
-      pre: ['Which was easier to read in the early 2000s?', ['A book written in 1086', 'A digital project made in 1986', 'Both the same'], 'The book from 1086. The 1986 laser discs needed rare machines and almost became unreadable.'],
-      prej: ['2000年代のはじめに読みやすかったのは？', ['1086年に書かれた本', '1986年につくられたデジタルの企画', 'どちらも同じ'], '1086年の本。1986年のレーザーディスクはめずらしい機械が要り、ほとんど読めなくなった。'],
+      pre: ['Which was easier to read in the early 2000s?', ['A book written in 1086', 'A digital project made in 1986', 'Both the same'], 'The book from 1086. The 1986 laser discs needed rare machines and almost became unreadable.', 0],
+      prej: ['2000年代のはじめに読みやすかったのは？', ['1086年に書かれた本', '1986年につくられたデジタルの企画', 'どちらも同じ'], '1086年の本。1986年のレーザーディスクはめずらしい機械が要り、ほとんど読めなくなった。', 0],
       tr: 'Pick your most important photos or files. Make sure a copy exists in a second place today.', trj: 'いちばん大事な写真やファイルを選ぶ。今日、2か所目に写しがあるかを確かめる。' });
 
   const goals = [
