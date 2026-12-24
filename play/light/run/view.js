@@ -1,4 +1,4 @@
-// 12人のレースを画面にする係：走りの計算（pack.js）→ 姿勢（stride.js・fig2.js）→ 町と体（race.js）。カメラもここ。
+// 8人のレースを画面にする係：走りの計算（pack.js）→ 姿勢（stride.js・fig2.js）→ 町と体（race.js）。カメラもここ。
 // カメラの決まり：ゆらさない・かたむけない。いつも走る子と同じ速さで動き、切りかえは約6秒に1回。腰より下からは写さない（本人 2026-12-24「カメラの動きがちょっとめまいするかも」）
 (function (root) {
   'use strict';
@@ -27,14 +27,14 @@
 
   function create(st) {
     const F = root.LightJoints, S = root.LightStride, C = root.LightCourse; let L = 420, R = null, o = null, M = [], t = 0, fs = 0, shot = null, shotT = 0, lamps = [], camS = null, merge = 0, winT = 0, calm = false, cuts = [], steps = null;
-    const V = { get me() { return fs; }, get shot() { return shot && shot.n; }, onStep: null, onCut: null, slow: 1, set onBreath(f) { V0.onBreath = f; },
+    const V = { get me() { return fs; }, get shot() { return shot && shot.n; }, recut() { shot = null; }, onStep: null, onCut: null, slow: 1, set onBreath(f) { V0.onBreath = f; },
       // 走る前。race = { o:pack, course, low }
-      load(race) { R = race; o = race.o; L = R.course.L; t = 0; shot = null; camS = null; merge = 0; winT = 0; V.slow = 1; lamps = Array.from({ length: st.lamps }, () => ({ team: -1, k: 0 })); if (!race.keep) st.course(race.course, C, race.low); if (!st.man.length) st.runners(o.A.map((a) => a.id)); M = o.A.map((a, i) => { const r = S.create(GAIT[a.id], st.man[i].h); S.stand(r, 0); S.pose(r, {}); return { r, i, a, w: root.LightWeight && root.LightWeight.create(), go: false, pl: { L: { dx: 0, dz: 0 }, R: { dx: 0, dz: 0 } }, x0: 0, J: null, J0: null, rest: 0, yaw: 0, bk: hash(i), bn: 4, bj: 1, bd: 0.4, b: 0, ef: 0, run: 0, mouth: 0, hard: 0, bl: 1 + hash(i + 5) * 3, wf: 0, ws: 0, al: 0, see: 0, bend: 0, face: { smile: 0.15, sad: 0 }, back: 0 }; }); fs = 0; },
+      load(race) { R = race; o = race.o; L = R.course.L; t = 0; shot = null; camS = null; merge = 0; winT = 0; V.slow = 1; lamps = Array.from({ length: Math.ceil((L + 84) / 13) + 64 }, () => ({ team: -1, k: 0 })); if (!race.keep) st.course(race.course, C, race.low); if (!st.man.length) st.runners(o.A.map((a) => a.id)); M = o.A.map((a, i) => { const r = S.create(GAIT[a.id], st.man[i].h); S.stand(r, 0); S.pose(r, {}); return { r, i, a, w: root.LightWeight && root.LightWeight.create(), go: false, pl: { L: { dx: 0, dz: 0 }, R: { dx: 0, dz: 0 } }, x0: 0, J: null, J0: null, rest: 0, yaw: 0, bk: hash(i), bn: 4, bj: 1, bd: 0.4, b: 0, ef: 0, run: 0, mouth: 0, hard: 0, bl: 1 + hash(i + 5) * 3, wf: 0, ws: 0, al: 0, see: 0, bend: 0, face: { smile: 0.15, sad: 0 }, back: 0 }; }); fs = 0; },
       get men() { return M; }, set calm(v) { calm = v; }, cut(n) { pick(n); }, setCut(f) { V.auto = f; },
       // set＝0 位置について 〜 1 用意、dt＝レースの時間
       step(dt, set) { t += dt; const crs = R.course; let lead = -99, tail = 1e9, mid = 0;
         for (const m of M) { const a = m.a, r = m.r; if (!m.go && (a.v > 0 || a.x > 0)) { S.go(r); m.go = true; m.x0 = r.px || 0; } if (!m.go) S.stand(r, set); else if (!m.rest) { const n = 1 + Math.floor(dt / 0.012); for (let i = 0; i < n; i++) { S.step(r, { v: a.v, a: a.a, slope: crs.slope(clamp(a.x + m.x0, 0, L)), bend: m.bend, tired: clamp(a.pain * 0.9 - a.will * 0.5, 0, 1) }, dt / n); if (r.hit && V.onStep) V.onStep(m, r.hit); if (r.hit && st.quality().refl) m.splash = r.hit; } }
-          const s = a.x + (m.go ? m.x0 : 0), x = a.lat; if (a.x > lead) lead = a.x; if (a.x < tail) tail = a.x; mid += a.x / 12; m.s = s;
+          const s = a.x + (m.go ? m.x0 : 0), x = a.lat; if (a.x > lead) lead = a.x; if (a.x < tail) tail = a.x; mid += a.x / M.length; m.s = s;
           const u = a.x / L, tired = clamp(a.pain * 0.9 - a.will * 0.5, 0, 1), hd = crs.head(s) + clamp((a.lv || 0) / Math.max(3, a.v), -0.16, 0.16); { // 曲がり：足もとを中心に、体全体が内がわへ傾く。角度＝atan(速さ²÷(半径×重力))。少し手前から、なめらかに変わる（本人 2026-12-24「カーブで走るとき、遠心力がおかしな」＝前の版は、外がわへ傾いていた）
             const c = crs.curv(s + a.v * 0.25), al = m.rest ? 0 : clamp(a.v * a.v * c / Math.max(0.35, 1 - c * x), -5.6, 5.6); m.al += (al - m.al) * Math.min(1, dt * 4.5); m.r.al = m.al; const see = m.rest ? 0 : clamp((crs.head(s + a.v * 0.8) - crs.head(s)) * 0.7, -0.5, 0.5); m.see += (see - m.see) * Math.min(1, dt * 4); }
           const gu = 1 + 0.28 * Math.sin(t * 1.7 + s * 0.05) + 0.16 * Math.sin(t * 4.1 + m.i), sh = Math.sqrt(1 - (a.slip || 0)), wk = Math.min(1, dt * 5); m.wf += ((a.v + crs.headwind(s) * gu) * sh - m.wf) * wk; m.ws += (crs.sidewind(s) * gu * (0.4 + 0.6 * sh) - m.ws) * wk; m.r.wf = m.wf; m.r.ws = m.ws; // 体にあたる風（前から・横から）。前の子の後ろでは弱い
@@ -63,7 +63,7 @@
     const TAU = Math.PI * 2, winTeam = () => (o.order[0].fin ? o.order[0].team : -1), P = (n) => M[n].s == null ? 0 : M[n].s, best = () => M.filter((m) => m.i < 4).sort((a, b) => a.a.rk - b.a.rk)[0];
     // ---- カメラ。s＝だれの前後か、x＝横、y＝高さ。戻り値 { C:[s,x,y], T:[s,x,y], fh:横に見える角度 }
     const zoom = (h, d) => h * clamp(4.4 / Math.max(2, d), 0.42, 1.6); // 近いレーンの子は広く、遠いレーンの子は大きく：画面の中の大きさをそろえる
-    const E = (s) => R.course.half(s) + 0.38, side = (s) => R.course.camSide(clamp(s, 0, L - 1)), br = (s) => { let n = 0; for (let q = -7; q <= 21; q += 2) n += ss(1 - Math.abs(q - 7) / 15) * (s + q >= 0 && s + q < L && R.course.kindAt(s + q) === 'bridge' ? 1 : 0); return Math.min(1, n / 7.5); }, O = (s) => R.course.half(s) + mix(2.5, 0.78, br(s)), // 橋では、らんかんの内がわへゆっくり寄る
+    const E = (s) => R.course.half(s) + 0.38, side = (s) => R.course.camSide(clamp(s, 0, L - 1)), br = (s) => { let n = 0; for (let q = -7; q <= 21; q += 2) n += ss(1 - Math.abs(q - 7) / 15) * (s + q >= 0 && s + q < L && ['bridge', 'tunnel'].includes(R.course.kindAt(s + q)) ? 1 : 0); return Math.min(1, n / 7.5); }, O = (s) => R.course.half(s) + mix(2.5, 0.78, br(s)), // 橋とトンネルでは、内がわへゆっくり寄る
       SH = {
       title: (k, a) => ({ C: [5.1, 0.9 + Math.sin(a * 0.12) * 0.5, 1.5], T: [0, 1.15 + Math.sin(a * 0.12) * 0.25, st.cam.aspect < 0.8 ? -0.35 : 0.7], fh: st.cam.aspect < 0.8 ? 40 : 52, low: 1 }),
       set: (k, a) => ({ C: [4.6 - a * 0.10, -3.3 + a * 0.62, 1.32], T: [-0.2, -2.2 + a * 0.62, 0.86], fh: 40 }),
@@ -78,12 +78,16 @@
       wide: (k, a, f, m, g) => ({ C: [f - 11, g * 3.2, 6.8], T: [f + 6, 0, 0.8], fh: 48 }),
       water: (k, a, f, m, g) => ({ C: [f + 7 - a * 0.8, g * 13.5, 2.7], T: [f + 0.5, 0, 1.7], fh: 50 }),
       close: (k, a, f, m, g) => ({ C: [f + 2.2, g * O(f + 2.2), 1.2], T: [f + 0.02, m.a.lat, 1.0], fh: zoom(st.cam.aspect < 0.8 ? 21 : 32, O(f) - g * m.a.lat) }),
+      duel: (k, a, f, m, g) => ({ C: [f + 0.5, g * (O(f) + 0.3), 1.14], T: [f + 0.1, m.a.lat * 0.6, 0.92], fh: st.cam.aspect < 0.8 ? 32 : 46 }),
       last: (k, a, f, m, g) => ({ C: [f + 5.6, g * E(f) * 0.6 + m.a.lat * 0.3, 1.36], T: [f - 0.5, m.a.lat * 0.75, 0.94], fh: 27 }),
-      goal: (k, a, f) => ({ C: [L + 6.4, -3.4, 1.36], T: [Math.min(f, L + 2.6), 0.1, 1.0], fh: 37, hard: 1 }),
+      // 折り返し：曲がりの外に置いたまま、向きだけゆっくり追う。来る子・回る子・帰る子が、1枚の中ですれちがう
+      turn: () => { const c = R.course, m = midOf(V.lead), d = c.dirs[c.iOf(m)], P0 = c.at(m, 0, 0, []), h = c.head(m), W = (x, y, z) => [P0[0] + Math.sin(h) * z + Math.cos(h) * x, P0[1] + y, P0[2] + Math.cos(h) * z - Math.sin(h) * x]; const p = M[o.order[Math.min(1, o.order.length - 1)].k].at || P0, z = (p[0] - P0[0]) * Math.sin(h) + (p[2] - P0[2]) * Math.cos(h); return { fix: [W(-d * 4.9, 1.6, 0), W(d * 5.2, st.cam.aspect < 0.8 ? 1.0 : 0.8, clamp(z * 0.8, -4, 4))], fh: 56, top: 48 }; },
+      goal: (k, a, f, m) => ({ C: [L + 7.8, -3.4, 1.36], T: [f < L - 6 ? f : L + 1 - Math.max(0, L + 8 - f) ** 2 / 28, m.a.lat, 1.0], fh: 37, hard: 1 }),
       win: (k, a, f, m) => ({ C: [m.s + 4.6, m.a.lat * 0.5 - 1.5 - Math.min(a, 5) * 0.1, 1.42], T: [m.s, m.a.lat, 1.12], fh: 40 }),
       team: (k, a, f) => ({ C: [f + 6.8, -0.4, 1.7], T: [f - 1, 0, 1.72 + 0.3 * merge], fh: 56 })
     };
-    const TRACK = { side: 1, close: 1, quarter: 1, chase: 1 }, HOLD = { go: 3, side: 6.4, quarter: 4.6, close: 5, chase: 4, front: 2.3, water: 2.6, wide: 2.3 }; // いっしょに走りながら横から見る絵を主に、正面と遠くは短く（測ると、流れる量が約8倍ちがう。本人「スピード感がわかりづらい」）
+    const midOf = (s) => { let b = -1e9; R.course.parts.forEach((k, i) => { const m = (i + 0.5) * C.PART; if (k === 'uturn' && Math.abs(m - s) < Math.abs(b - s)) b = m; }); return b; };
+    const TRACK = { duel: 1, side: 1, close: 1, quarter: 1, chase: 1 }, HOLD = { duel: 6, go: 3, side: 6.4, quarter: 4.6, close: 5, chase: 4, turn: 99, front: 2.3, water: 2.6, wide: 2.3 }; // いっしょに走りながら横から見る絵を主に、正面と遠くは短く（測ると、流れる量が約8倍ちがう。本人「スピード感がわかりづらい」）
     const NEAR = { last: 0.78, wide: 0.85 };
     function pick(n, who, g) {
       const hi = false;
@@ -91,13 +95,15 @@
     // だれを、どこから見るか：場所と順位で決める
     function auto() { const lead = V.lead, b = best(), d = shotT, n = shot && shot.n; if (o.t <= 0) { if (!shot) pick('set'); return; } if (o.t < 3.1) { if (n !== 'go') pick('go', null, -1); return; }
       if (o.n) { const top = M[o.order[0].k]; if (n === 'goal') { if (d > (V.goalHold || 1.9) && top.a.v < 4) pick('win', top); return; } if (n === 'win' && V.merge) pick('team', top); return; }
-      if (lead > L - 10) { if (n !== 'goal') pick('goal'); return; } if (lead > L - 120) { if (n !== 'close' || !shot.end) { if (lead > L - 60 || (n !== 'side' && n !== 'quarter') || d > HOLD[n]) { pick(lead > L - 60 ? 'close' : 'side', M[o.order[0].k]); shot.end = lead > L - 60; } } return; } // 最後の直線は、先頭の子を真横から長く
-      const s = lead, kd = R.course.kindAt(clamp(s, 0, L - 1)), u = s % C.PART; if (n && n !== 'go' && d < HOLD[n]) return; const run = cuts.filter((q) => TRACK[q]).length, other = M[o.order[Math.min(11, 2 + (run * 5) % 9)].k], who = run % 3 === 2 ? other : b, last = cuts[cuts.length - 1];
-      if (kd === 'bridge' && u > 12 && u < 60 && last !== 'water' && !cuts.includes('water')) return void pick('water', null, side(s)); if (kd === 'hill' && u < 50 && !cuts.includes('wide')) return void pick('wide', b);
-      if (TRACK[last] && run % 4 === 3 && last !== 'front' && cuts.filter((q) => q === 'front').length * 4 < run) return void pick('front', b); pick(['side', 'quarter', 'close', 'chase'][run % 4], who); }
-    function camera(dt) { (V.auto || auto)(); if (!shot) return; shotT += dt; const m = shot.n === 'front' || shot.n === 'last' ? M[o.order[0].k] : shot.who || best(), f0 = shot.n === 'go' ? V.mid : shot.n === 'last' || shot.n === 'goal' || shot.n === 'front' ? V.lead : shot.n === 'team' ? L + 9 : shot.n === 'side' || shot.n === 'close' || shot.n === 'chase' || shot.n === 'win' ? m.s : mix(V.lead, V.mid, 0.45);
+      if (lead > L - 10) { if (n !== 'goal') pick('goal'); return; } if (lead > L - 120) { const g = lead - P(o.order[1].k), want = g < 2.4 ? 'duel' : 'quarter'; if ((n !== 'duel' && n !== 'quarter') || !shot.end || (n !== want && d > 3.2)) { if (n !== 'quarter' || n !== want || shot.who !== M[o.order[0].k]) pick(want, M[o.order[0].k]); shot.end = 1; } return; } // 最後の直線：ならんでいれば真横から2人を、はなれていれば、ななめ前から後ろの子もいっしょに
+      const s = lead, kd = R.course.kindAt(clamp(s, 0, L - 1)), u = s % C.PART, um = midOf(s); if (Math.abs(s - um) < 40) { const from = s > um - 17, to = V.mid > um + 12; if (from && !to) { if (n !== 'turn') pick('turn'); return; } if (n === 'turn') return void pick('side', b); } else if (n === 'turn') return void pick('side', b);
+      if (kd === 'tunnel' && u > 78 && n !== 'chase') return void pick('chase', b); if (n === 'chase' && kd === 'tunnel' && u > 78) return; // 出口は後ろから：先に空がひらく
+      if (n && n !== 'go' && d < HOLD[n]) return; const run = cuts.filter((q) => TRACK[q]).length, other = M[o.order[Math.min(M.length - 1, 1 + (run * 5) % 7)].k], who = run % 3 === 2 ? other : b, last = cuts[cuts.length - 1];
+      if (kd === 'bridge' && u > 12 && u < 60 && last !== 'water' && !cuts.includes('water')) return void pick('water', null, side(s)); if (kd === 'hill' && u < 50 && um < s - 60 && !cuts.includes('wide')) return void pick('wide', b);
+      if (TRACK[last] && run % 4 === 3 && last !== 'front' && Math.abs(s - um) > 60 && cuts.filter((q) => q === 'front').length * 4 < run) return void pick('front', b); pick(['side', 'quarter', 'close', 'chase'][run % 4], who); }
+    function camera(dt) { (V.auto || auto)(); if (!shot) return; shotT += dt; const m = shot.n === 'front' || shot.n === 'last' || shot.n === 'goal' ? M[o.order[0].k] : shot.who || best(), f0 = shot.n === 'go' ? V.mid : shot.n === 'last' || shot.n === 'goal' || shot.n === 'front' ? V.lead : shot.n === 'team' ? L + 9 : shot.n === 'duel' ? V.lead - Math.min(V.lead - P(o.order[1].k), 2.6) / 2 : shot.n === 'quarter' ? (shot.end ? V.lead : m.s) : shot.n === 'side' || shot.n === 'close' || shot.n === 'chase' || shot.n === 'win' ? m.s : mix(V.lead, V.mid, 0.45);
       if (!camS) camS = { f: f0, lat: m.a.lat, x: null }; const v = dt ? (V.mid - (camS.m == null ? V.mid : camS.m)) : 0; camS.m = V.mid; camS.f += v; camS.f += (f0 - camS.f) * Math.min(1, dt * 1.6); camS.lat += (m.a.lat - camS.lat) * Math.min(1, dt * 1.4);
-      const c = shot.f(0, shotT, camS.f, { s: camS.f, a: { lat: camS.lat } }, shot.g), crs = R.course; if (st.cam.aspect < 0.8 && NEAR[shot.n]) c.C[0] = camS.f + (c.C[0] - camS.f) * NEAR[shot.n]; // たての画面では、近くから
+      const c = shot.f(0, shotT, camS.f, { s: camS.f, a: { lat: camS.lat } }, shot.g), crs = R.course; if (c.fix) { const cam = st.cam, A = c.fix[0], B = c.fix[1]; cam.position.set(...A); cam.up.set(0, 1, 0); if (!camS || !camS.B) camS = { B }; else for (let i = 0; i < 3; i++) camS.B[i] += (B[i] - camS.B[i]) * Math.min(1, dt * 1.1); cam.lookAt(...camS.B); const vf = 2 * Math.atan(Math.tan(c.fh * Math.PI / 360) / Math.max(0.42, cam.aspect)) * 180 / Math.PI; cam.fov = cam.aspect > 1 ? clamp(vf * 1.18, 20, 46) : Math.min(vf, c.top); return; } if (st.cam.aspect < 0.8 && NEAR[shot.n]) c.C[0] = camS.f + (c.C[0] - camS.f) * NEAR[shot.n]; // たての画面では、近くから
       if (camS.x == null) camS.x = c.C[1]; else camS.x += (c.C[1] - camS.x) * Math.min(1, dt * 1.8); c.C[1] = camS.x; // 道のはばが変わっても、横へはゆっくり
       const A = crs.at(c.C[0], c.C[1], c.C[2], []), B = crs.at(c.T[0], c.T[1], c.T[2] + (st.cam.aspect < 0.8 && !c.low ? 0.22 : 0), []), cam = st.cam; if (camS.C && !c.hard) { const k = Math.min(1, dt * 9); for (let i = 0; i < 3; i++) { A[i] = mix(camS.C[i] + (A[i] - camS.pA[i]) , A[i], k); } } camS.pA = crs.at(c.C[0], c.C[1], c.C[2], []); camS.C = A.slice();
       cam.position.set(A[0], A[1], A[2]); cam.up.set(0, 1, 0); cam.lookAt(B[0], B[1], B[2]); const D = Math.PI / 180; if (TRACK[shot.n]) c.fh *= 1 + 0.16 * ss((V.lead - L + 125) / 22); const vf = 2 * Math.atan(Math.tan(c.fh * D / 2) / Math.max(0.42, cam.aspect)) / D; cam.fov = cam.aspect > 1 ? clamp(vf * 1.18, 20, 46) : Math.min(vf, 62); }
