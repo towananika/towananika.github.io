@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="光の子の世界：リナ・ハル・ユナの声の聞きくらべ。無料で公開してよいキャラ向けAI音声（AivisSpeech・VOICEVOX）の30の声から、キャラごとに合う3つをえらんだ。">
-<meta name="claude:search" content="Voice comparison page for Hikari no Ko characters Rina (fighter), Haru (warrior), Yuna (knight): 30 Japanese anime-style AI voices from AivisSpeech (ACML 1.0 / CC0 models from AivisHub) and VOICEVOX (per-character terms, credit required), measured pitch, intonation range, breathiness and ASR clarity, 3 picks per character with 3 realistic lines each, licence and credit per voice; user can pick and save a voice. Replaced an earlier Kokoro version.">
+<meta name="description" content="光の駅伝：リナ・ユナ・ココ・ソラの、ふだんの会話の声の聞きくらべ。説明文から作った新しいAI音声（Qwen3-TTS）を1人2つ。前の版（AivisSpeech・VOICEVOX・Kokoro）も残してある。">
+<meta name="claude:search" content="Version 4 (2026-12-24): everyday conversational Japanese voices for Rina, Yuna, Koko, Sora (university students) made with Qwen3-TTS, voice A/B per character plus a four-person dialogue. Older versions folded below: Voice comparison page for Hikari no Ko characters Rina (fighter), Haru (warrior), Yuna (knight): 30 Japanese anime-style AI voices from AivisSpeech (ACML 1.0 / CC0 models from AivisHub) and VOICEVOX (per-character terms, credit required), measured pitch, intonation range, breathiness and ASR clarity, 3 picks per character with 3 realistic lines each, licence and credit per voice; user can pick and save a voice. Replaced an earlier Kokoro version.">
 <meta name="theme-color" content="#0d0f1f">
 <meta name="robots" content="noindex">
-<title>キャラの声・聞きくらべ | 光の子の世界</title>
+<title>キャラの声・聞きくらべ | 光の駅伝</title>
 <!-- 2026-12-20 本人「キャラの声作るのもできる？」「基本日本語で先に」「音声色々作って、キャラに似合う合わせに配置」。
      第1版は Kokoro（本人「声の作り方はちょっと違うな。無料で使える他のバージョンのがあれば良いかも」でやめた）。
-     第2版はキャラ向けの AivisSpeech と VOICEVOX。作り方はページ下と play/CLAUDE.md。 -->
+     第2版はキャラ向けの AivisSpeech と VOICEVOX。作り方はページ下と play/CLAUDE.md。
+     第4版（2026-12-24）はふだんの会話の声。本人「キャラだけど、現実に地がづきたい。性格も声も」。前の版はたたんで残す。 -->
 <style>
 :root{--bg:#0d0f1f;--panel:#181b33;--tile:#222645;--line:#353a66;--ink:#f4f5ff;--sub:#a9afd6;--acc:#ffd36b;
   --r:#ff6a5c;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
@@ -54,13 +55,56 @@ details.old>summary h2{margin:10px 0;font-size:18px}
 details.old>summary h2::after{content:" ＋";color:var(--sub)}
 details.old[open]>summary h2::after{content:" －"}
 .kc{margin:10px 0}.kc h3{margin:6px 0;font-size:16px}
+.asklink{display:block;border:1px solid var(--acc);border-radius:14px;padding:12px 16px;text-decoration:none;color:var(--ink);background:var(--tile)}
+.asklink b{display:block;font-size:19px;color:var(--acc)}
+.talk{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px 16px 14px;margin:16px 0}
+.talk h2{margin-top:12px}
+.script{list-style:none;padding:0;margin:8px 0 0}
+.script li{display:grid;grid-template-columns:4em 1fr;gap:4px 10px;padding:4px 8px;border-radius:8px}
+.script li b{color:var(--sub);font-weight:400}
+.script li.now{background:var(--tile)}
+.script li.now b{color:var(--acc)}
+.char.v4{border-top-color:var(--line)}
+.char.v4 img{height:110px;border-radius:12px;object-fit:cover}
+@media (max-width:520px){.char.v4 img{height:72px}}
+.picked{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:0 0 20px}
+.picked p{margin:0}.picked .pick{margin:0}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="top"><a href="../plan/#voice">← 企画書（キャラの声）</a><a href="../">ひかりのこ で遊ぶ →</a></div>
 <h1>キャラの声・聞きくらべ</h1>
-<p class="lead">いまのおすすめは第3版：自然な話し方8割・アニメらしさ2割で、研究で魅力が確かめられた声の型に合わせた声です。</p>
+<p class="lead">リナ・ユナ・ココ・ソラを、となりの友だちに話すときの、ふだんの声で作りました。▶ で音が出ます。</p>
+
+<a class="asklink" href="ask/"><b>4人に聞く</b><span>「どんな悩みがある？　どんな願いがある？」に、3Dの4人が1人ずつ声で答えます</span></a>
+
+<section class="talk">
+<h2 id="v4">4人の会話</h2>
+<p class="small">負けたレースの帰り道、コンビニの前。声は4人とも「声A」です。</p>
+<div class="line"><button type="button" class="play" id="talkbtn" aria-label="4人の会話を再生">▶</button><span id="talksec"></span></div>
+<ol id="talk" class="script"></ol>
+</section>
+
+<h2>1人ずつ、2つの声をくらべる</h2>
+<p class="small">同じセリフを、声Aと声Bで話します。どちらも、だれかの声をまねたものではなく、説明の文から作った新しい声です。</p>
+<div id="v4chars"></div>
+<div class="picked"><p id="pickedtext"></p><button type="button" class="pick" id="copy">えらんだ声をコピー</button><span id="copied" class="small" role="status"></span></div>
+
+<details class="old"><summary><h2>作り方と、測った数字</h2></summary>
+<p class="small">本人「キャラだけど、現実に地がづきたい。性格も声も」（2026-12-24）。「地に足がついた、本当にいそうな人にする」と読んで作った。</p>
+<ul class="small">
+<li><b>しくみ</b>：Qwen3-TTS 1.7B（Apache 2.0、商用・公開可）。「21歳の大学生が、となりの友だちに話すふだんの声」という文から1人12〜18個の声を作り、測ってから2つにしぼった。そのあと、しぼった声をもとにして、全部のセリフを同じ声で話させた。</li>
+<li><b>高さ</b>：前の第3版は「少しアニメ寄り」の約280〜295Hzに合わせていた。今回は、会話の高さに近い声をえらんだ（できた声は186〜243Hz）。目安にしたのは、会話中の女性29人の平均217Hz（英語とヘブライ語、<a href="https://voicehz.org/ja/guides/average-voice-hz">Matalon 2026 の紹介</a>）と、日本の実写ドラマの女性2人の237Hz・261Hz（<a href="https://languagedlife.ucla.edu/tag/east-asian-media">UCLA の記事</a>）。日本の大学生の会話だけを測った数字は、見つけられなかった。</li>
+<li><b>確かめていないこと</b>：「本当にいそうに聞こえるか」は、機械では測れない。耳で聞いて決めるところ。</li>
+<li>声Aと声Bの説明は、測った高さと速さから書いた。話し方とセリフは案。AIの声なので、公開するときはAIの声だと書く。</li>
+</ul>
+<div class="scroll"><table><thead><tr><th>声</th><th>高さ</th><th>動く幅</th><th>速さ</th><th>聞きとり</th></tr></thead><tbody id="v4table"></tbody></table></div>
+<p class="small">高さは真ん中の値、動く幅は下から10%と90%の高さ、速さは黙っている間をのぞいた1秒あたりのかなの数、聞きとりは機械（faster-whisper small）が書きとった文字と合った割合。</p>
+</details>
+
+<details class="old" id="before"><summary><h2>前の版（第1〜3版）</h2></summary>
+<p class="lead">第3版（2026-12-20）：自然な話し方8割・アニメらしさ2割で、研究で魅力が確かめられた声の型に合わせた声です。</p>
 <p class="note">ここの声は<b>AI音声のたたき台</b>です。第3版は、声の説明文から新しい声を作る Qwen3-TTS（Apache 2.0）、第2版はキャラ向けの AivisSpeech と VOICEVOX で作りました。どれも無料で使えて公開してよく、実在の声優・有名人に<b>似せて</b>作った声ではありません。本番は人の声優にお願いする予定です（<a href="../plan/#voice">企画書</a>）。▶ で音が出ます。</p>
 
 <p class="small" style="text-align:center">このページの中：<a href="#v3">第3版（現実8・キャラ2）</a>・<a href="#design">説明文から新しい声（試作）</a>・<a href="#systems">ほかの声のしくみ（くらべ）</a>・<a href="#kokoro">前の版</a></p>
@@ -145,8 +189,15 @@ details.old[open]>summary h2::after{content:" －"}
 <li>セリフは現実の人らしく（口ぐせ・決めゼリフなし）。AI の声だと書いて出す。</li>
 </ul>
 
+</details>
+
 <h2 id="ail">AIL</h2>
-<pre>ail@0.4 doc:play/light/voice asof:2026-12-20 v2
+<pre>ail@0.4 doc:play/light/voice asof:2026-12-24 v4
+claim: v4 = everyday conversational voices (user「キャラだけど、現実に地がづきたい。性格も声も」) for rina/yuna/koko/sora, A/B each | src: user 2026-12-24 | conf: high
+claim: v4 make = Qwen3-TTS VoiceDesign 12〜18 cands/char → pick by F0+VTL+ASR → Base clone (ICL) for all lines; measured F0 186〜243Hz, rate 6.7〜8.8 kana/s, ASR 95〜100% | src: parselmouth + faster-whisper small 2026-12-24 | conf: high
+claim: naturalness by ear = not verified; user picks A/B; not in game yet | src: this page | conf: high
+claim: ask/ = 3D(vrm.js)+voice, mouth from env in data.js, first tap unlocks sound on phones | src: ask/index.html | conf: high
+ail@0.4 older:2026-12-20 v2
 claim: v1 Kokoro rejected (user: 作り方ちょっと違う) → v2 = AivisSpeech(17, ACML1.0/CC0) + VOICEVOX(13, credit req) = 30 young female voices | src: AivisHub API, VOICEVOX speaker_info policy | conf: high
 claim: picks rina=四国めたん/みちのくあいり/さつき haru=春日部つむぎ/猫使ビィ/わかな yuna=zonoko/小夜/凛音エル, no overlap | src: score on f0/range/breath/ASR vs voice design | conf: med
 claim: clarity all picks ≥92% (kana match, faster-whisper small) | src: measured 2026-12-20 | conf: high
@@ -155,6 +206,7 @@ claim: qwen prototype 3x3 designed voices, clarity 95-99% | src: measured 2026-1
 claim: v3 (user: 現実8キャラ2 + verified attractiveness) = Qwen3 VoiceDesign, target F0 ~280-295Hz (Tanaka 2022 peak 280-290 JP), breathy-soft (Xu 2013), smooth/high HNR (Bruckert 2010); picks rina 279 haru 295 yuna 286 Hz, clarity >=97% | src: parselmouth+whisper 2026-12-20 | conf: med
 claim: AI voice = draft only; production = human VA; recheck each voice's terms before release | src: plan #voice | conf: high</pre>
 </div>
+<script src="audio/v4/data.js"></script>
 <script>
 const VOICES=[{"id": "n01", "eng": "AivisSpeech", "name": "zonoko", "style": "ノーマル", "lic": "AivisSpeech・CC0（自由）", "cr": "なし（CC0）", "f0": 290, "rng": 84, "br": 20, "cl": 100}, {"id": "n02", "eng": "AivisSpeech", "name": "かりん", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 318, "rng": 176, "br": 40, "cl": 100}, {"id": "n03", "eng": "AivisSpeech", "name": "さつき", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 311, "rng": 177, "br": 43, "cl": 100}, {"id": "n04", "eng": "AivisSpeech", "name": "すみれ", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 400, "rng": 188, "br": 43, "cl": 100}, {"id": "n05", "eng": "AivisSpeech", "name": "ほのか", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 258, "rng": 122, "br": 44, "cl": 100}, {"id": "n06", "eng": "AivisSpeech", "name": "まい", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "任意", "f0": 269, "rng": 126, "br": 40, "cl": 97}, {"id": "n07", "eng": "AivisSpeech", "name": "まお", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "AivisSpeech: まお", "f0": 407, "rng": 196, "br": 76, "cl": 88}, {"id": "n08", "eng": "AivisSpeech", "name": "まお", "style": "おちつき", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "AivisSpeech: まお", "f0": 423, "rng": 221, "br": 72, "cl": 100}, {"id": "n09", "eng": "AivisSpeech", "name": "みちのくあいり", "style": "標準", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声：上戸恵里（作者の表記）", "f0": 322, "rng": 193, "br": 83, "cl": 100}, {"id": "n10", "eng": "AivisSpeech", "name": "もえ", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 338, "rng": 246, "br": 52, "cl": 100}, {"id": "n11", "eng": "AivisSpeech", "name": "るな", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "任意", "f0": 408, "rng": 377, "br": 80, "cl": 100}, {"id": "n12", "eng": "AivisSpeech", "name": "れな", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 392, "rng": 266, "br": 56, "cl": 100}, {"id": "n13", "eng": "AivisSpeech", "name": "わかな", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "声は(x.com/dopoiro)のAI（作者のお願い）", "f0": 322, "rng": 153, "br": 38, "cl": 100}, {"id": "n14", "eng": "AivisSpeech", "name": "コハク", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "AivisSpeech: コハク", "f0": 400, "rng": 145, "br": 59, "cl": 95}, {"id": "n15", "eng": "AivisSpeech", "name": "凛音エル", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "任意", "f0": 285, "rng": 143, "br": 42, "cl": 100}, {"id": "n16", "eng": "AivisSpeech", "name": "桜音", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "任意", "f0": 450, "rng": 254, "br": 61, "cl": 100}, {"id": "n17", "eng": "AivisSpeech", "name": "花音", "style": "ノーマル", "lic": "AivisSpeech・ACML 1.0（商用可・クレジット任意）", "cr": "任意", "f0": 368, "rng": 238, "br": 78, "cl": 100}, {"id": "n18", "eng": "VOICEVOX", "name": "四国めたん", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:四国めたん", "f0": 297, "rng": 168, "br": 65, "cl": 100}, {"id": "n19", "eng": "VOICEVOX", "name": "春日部つむぎ", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:春日部つむぎ", "f0": 334, "rng": 163, "br": 62, "cl": 100}, {"id": "n20", "eng": "VOICEVOX", "name": "雨晴はう", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:雨晴はう", "f0": 361, "rng": 126, "br": 41, "cl": 100}, {"id": "n21", "eng": "VOICEVOX", "name": "波音リツ", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:波音リツ", "f0": 225, "rng": 119, "br": 35, "cl": 100}, {"id": "n22", "eng": "VOICEVOX", "name": "冥鳴ひまり", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:冥鳴ひまり", "f0": 246, "rng": 87, "br": 14, "cl": 89}, {"id": "n23", "eng": "VOICEVOX", "name": "九州そら", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:九州そら", "f0": 254, "rng": 140, "br": 30, "cl": 89}, {"id": "n24", "eng": "VOICEVOX", "name": "小夜/SAYO", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:小夜/SAYO", "f0": 285, "rng": 95, "br": 31, "cl": 100}, {"id": "n25", "eng": "VOICEVOX", "name": "猫使ビィ", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:猫使ビィ", "f0": 364, "rng": 145, "br": 34, "cl": 100}, {"id": "n26", "eng": "VOICEVOX", "name": "中部つるぎ", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:中部つるぎ", "f0": 194, "rng": 106, "br": 45, "cl": 89}, {"id": "n27", "eng": "VOICEVOX", "name": "東北きりたん", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:東北きりたん", "f0": 227, "rng": 106, "br": 36, "cl": 100}, {"id": "n28", "eng": "VOICEVOX", "name": "夜語トバリ", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:夜語トバリ", "f0": 208, "rng": 124, "br": 16, "cl": 100}, {"id": "n29", "eng": "VOICEVOX", "name": "暁記ミタマ", "style": "ノーマル", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:暁記ミタマ", "f0": 190, "rng": 61, "br": 9, "cl": 89}, {"id": "n30", "eng": "VOICEVOX", "name": "里石ユカ", "style": "つぼみ", "lic": "VOICEVOX（キャラごとの規約・クレジット必須）", "cr": "VOICEVOX:里石ユカ（つぼみ）", "f0": 213, "rng": 49, "br": 33, "cl": 100}];
 const CHARS={"rina": {"speed": [1.1, 1.1, 0.95], "lines": ["え、もう始まってる？ ごめん、走ってきた。", "さっきのは言いすぎた。……ごめん。", "大丈夫。ロープはわたしが持ってるから、手をのばして。"], "voices": [{"id": "n18", "cl": 99}, {"id": "n09", "cl": 96}, {"id": "n03", "cl": 98}]}, "haru": {"speed": [0.9, 0.88, 0.92], "lines": ["うん……いいと思う。みんながそれでいいなら。", "あのね。ほんとは、ちょっとだけ怖かった。", "待って。わたしも、言いたいことがある。"], "voices": [{"id": "n19", "cl": 97}, {"id": "n25", "cl": 97}, {"id": "n13", "cl": 96}]}, "yuna": {"speed": [0.95, 0.95, 0.92], "lines": ["おはようございます。今日の集合は、川の北側でしたよね。", "家のことは、わたしが自分で話します。みんなは悪くないから。", "お父さま。わたしは、この計画には反対です。"], "voices": [{"id": "n01", "cl": 99}, {"id": "n24", "cl": 99}, {"id": "n15", "cl": 99}]}};
@@ -248,6 +300,46 @@ const V3={"rina": {"desc": "17歳の女の子。同年代の平均より少し�
     for(const x of d.cand){const q=el('div','line');q.append(pbtn(`audio/v3/${c}-${x.k}.mp3`,inf.name+' 第3版候補'+x.k));
       q.append(el('span','small',`候補${x.k}（そのまま）：${x.f0}Hz［${tag(x.f0)}］・なめらかさ ${x.hnr}dB・速さ ${x.rate}拍/秒`));b.append(q)}
     box.append(card)}})();
+</script>
+<script>
+/* 第4版：ふだんの会話の声（2026-12-24）。データは audio/v4/data.js */
+(function(){
+  const D=window.VOICE4,KEY='play-light-voice4-v1',$=id=>document.getElementById(id);
+  const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  let sel={};try{sel=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+  const btn=(src,label)=>{const b=mk('button','play','▶');b.type='button';b.setAttribute('aria-label',label+'を再生');b.addEventListener('click',()=>play(b,src));return b};
+  // 会話
+  const tb=$('talkbtn'),src='audio/v4/talk.mp3',ol=$('talk');
+  $('talksec').textContent='会話を通して聞く（'+Math.round(D.talk.sec)+'秒）';
+  const li=D.talk.lines.map(l=>{const e=mk('li');e.append(mk('b',null,D.chars[l.w].name),mk('span',null,l.t));ol.append(e);return e});
+  tb.addEventListener('click',()=>play(tb,src));
+  const mark=()=>{const on=curBtn===tb,t=audio.currentTime;li.forEach((e,i)=>e.classList.toggle('now',on&&t>=D.talk.lines[i].a&&t<D.talk.lines[i].b))};
+  audio.addEventListener('timeupdate',mark);audio.addEventListener('pause',mark);audio.addEventListener('ended',mark);
+  // 1人ずつ
+  const show=[];
+  for(const [w,c] of Object.entries(D.chars)){
+    const card=mk('section','char v4');const img=mk('img');img.src='audio/v4/'+w+'.jpg';img.alt=c.name;img.width=240;img.height=240;card.append(img);
+    const b=mk('div');card.append(b);b.append(mk('h3',null,c.name),mk('p','small',c.talk));
+    let v=sel[w]||'a';
+    const tabs=mk('div','tabs'),why=mk('p','why'),lines=mk('div'),pick=mk('button','pick');pick.type='button';b.append(tabs,why,lines,pick);
+    const tab={};for(const k of ['a','b']){const t=tab[k]=mk('button',null,'声'+k.toUpperCase());t.type='button';t.addEventListener('click',()=>{v=k;stop();audio.pause();draw()});tabs.append(t)}
+    function draw(){
+      for(const k in tab)tab[k].setAttribute('aria-pressed',k===v);
+      why.textContent=c.v[v].d;lines.textContent='';
+      c.lines.forEach((t,j)=>{const r=mk('div','line');r.append(btn('audio/v4/'+w+'-'+v+'-'+(j+1)+'.mp3',c.name+' 声'+v.toUpperCase()+' セリフ'+(j+1)),mk('span',null,t));lines.append(r)});
+      const on=sel[w]===v;pick.className='pick'+(on?' done':'');pick.textContent=on?'✓ この声にした':'この声にする';
+    }
+    pick.addEventListener('click',()=>{if(sel[w]===v)delete sel[w];else sel[w]=v;try{localStorage.setItem(KEY,JSON.stringify(sel))}catch(e){}draw();sum()});
+    draw();$('v4chars').append(card);
+    for(const k of ['a','b']){const m=c.v[k],tr=mk('tr');[c.name+' 声'+k.toUpperCase(),m.f0+'Hz',m.lo+'〜'+m.hi+'Hz',m.rate,m.cl+'%'].forEach(x=>tr.append(mk('td',null,x)));$('v4table').append(tr)}
+  }
+  const text=()=>Object.entries(D.chars).map(([w,c])=>c.name+(sel[w]?sel[w].toUpperCase():'まだ')).join('・');
+  function sum(){$('pickedtext').textContent='えらんだ声：'+text();$('copied').textContent=''}
+  sum();
+  $('copy').addEventListener('click',async()=>{const t='声：'+text();let ok=false;
+    try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=mk('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
+    $('copied').textContent=ok?'コピーしました':'コピーできませんでした。上の文字を長押ししてください'});
+})();
 </script>
 </body>
 </html>

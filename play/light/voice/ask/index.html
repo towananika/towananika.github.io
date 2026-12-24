@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="光の駅伝：リナ・ユナ・ココ・ソラに、悩みと願いを聞く。押すと1人ずつ、声で答える。">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f1230">
+<title>4人に聞く | 光の駅伝</title>
+<!-- 2026-12-24 本人「キャラたちに聞く。君たちはゲームで走るようになっている。どんな悩みがある？どんな願いがある？」
+     「没入できるように君たちの声が聞こえると良いね。これは、ウェブでできるだろうか」。
+     セリフは案（Claude）。声は ../audio/v4/（作り方は ../index.html の「作り方と、測った数字」）。3Dは ../../run/chara/vrm.js。
+     口の動きは、音の大きさを0.05秒ごとに書いた data.js の env から。スマホは最初の1回を押すまで音が出ないので、始めのボタンで鳴らす。 -->
+<style>
+:root{--ink:#f3f4ff;--sub:#b3b8dc;--c:#ff6a44;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0f1230;color:var(--ink);font:400 17px/1.9 var(--f);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+#st{position:fixed;inset:0}
+#st canvas,#st img{position:absolute;inset:0;width:100%;height:100%}
+#st img{object-fit:contain;object-position:50% 30%;max-width:420px;max-height:60%;margin:auto;border-radius:24px}
+.top{position:fixed;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 14px 0;font-size:13px;color:var(--sub);z-index:3}
+.top a{color:var(--sub)}
+.ab{display:flex;gap:4px;align-items:center}
+.ab button{border:1px solid #ffffff33;background:#0f123099;border-radius:99px;padding:4px 12px;min-height:34px;font-size:13px}
+.ab button[aria-pressed=true]{background:var(--ink);color:#14183c}
+.low{position:fixed;inset:auto 0 0;z-index:2;padding:90px 18px max(16px,env(safe-area-inset-bottom));background:linear-gradient(#0f123000,#0f1230d9 42%,#0f1230)}
+.in{max-width:640px;margin:0 auto}
+#nm{margin:0;font-size:14px;color:var(--c)}
+#say{margin:0 0 14px;min-height:5.7em;font-size:clamp(18px,4.9vw,22px);text-wrap:pretty}
+#who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#who button{border:1px solid #ffffff2e;background:#1b2050cc;border-radius:14px;min-height:50px;padding:6px 4px;position:relative}
+#who button.done{color:var(--sub)}
+#who button.done::after{content:"✓";font-size:12px;margin-left:4px}
+#who button[aria-pressed=true]{border-color:var(--b);box-shadow:inset 0 0 0 1px var(--b);color:var(--ink)}
+#who button.next{animation:nx 1.8s ease-in-out infinite}
+@keyframes nx{50%{background:#39408c}}
+#gate{position:fixed;inset:0;z-index:4;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;text-align:center;background:#0f1230b8}
+#gate p{margin:0;font-size:clamp(16px,4.5vw,24px);line-height:2;text-wrap:balance}
+#gate button{border:0;border-radius:99px;background:#f3f4ff;color:#14183c;font-weight:700;padding:12px 34px;min-height:52px}
+#gate small{color:var(--sub);font-size:13px}
+#gate[hidden]{display:none}
+.ai{font-size:12px;color:var(--sub);margin:10px 0 0;line-height:1.5}
+@media(prefers-reduced-motion:reduce){#who button.next{animation:none;background:#39408c}}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="cv" role="img" aria-label="話している子"></canvas><img id="im" alt="" hidden></div>
+<div class="top"><a href="../">← 声をえらぶ</a><div class="ab" role="group" aria-label="この子の声"><span>声</span><button type="button" data-v="a">A</button><button type="button" data-v="b">B</button></div></div>
+<div class="low"><div class="in">
+  <p id="nm"></p><p id="say" aria-live="polite"></p>
+  <div id="who"></div>
+  <p class="ai">声はAIで作った新しい声です。セリフは案です。</p>
+</div></div>
+<div id="gate"><p>君たちは、ゲームで走るようになっている。<br>どんな悩みがある？<br>どんな願いがある？</p><button type="button" id="go">4人に聞く</button><small id="ld" role="status">音が出ます</small></div>
+<script src="../audio/v4/data.js"></script>
+<script src="../../run/run.js"></script><script src="../../run/fig.js"></script><script src="../../run/fig2.js"></script>
+<script type="module">
+const $=i=>document.getElementById(i),D=window.VOICE4,R=window.LightRun,F=window.LightFig2,CALM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const W3={rina:'rina',yuna:'yuna',koko:'coco',sora:'sora'},COL={rina:'#ff8a68',yuna:'#ec86a8',koko:'#6fdcbc',sora:'#9cc4ee'},ORDER=['rina','yuna','koko','sora'];
+// 表情の案：答えの番号 → 文ごとの [笑い, 目線, 頭の横, 頭の下]
+const ACT=[[[0,.5,.1,.06],[0,-.5,-.05,.1],[0,.45,.08,.08],[.1,-.35,-.06,.12],[.15,0,.02,0]],[[0,0,0,0],[-.2,.3,.03,.08],[.12,-.3,-.05,.08]],[[.45,0,.06,-.02],[.2,.4,-.04,.05],[.4,0,.05,0],[.25,-.4,-.05,.09]],[[.1,-.35,-.06,.05],[.15,.35,.05,.04],[.35,0,-.05,0]],[[.05,0,.03,.02]]];
+const KEY='play-light-voice4-v1';let sel={};try{sel=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const V={};for(const w of ORDER)V[w]=sel[w]==='b'?'b':'a';
+const audio=new Audio();audio.preload='auto';
+let cur=0,playing=false,mouth=0,heard=new Set(),K=null,ch=null,chW='',ended=false,timer=0;
+const who=()=>D.ask[cur].w,clip=()=>D.ask[cur][V[who()]],src=()=>'../audio/v4/ask-'+(cur+1)+'-'+V[who()]+'.mp3';
+for(const w of ORDER){const b=document.createElement('button');b.type='button';b.textContent=D.chars[w].name;b.style.setProperty('--b',COL[w]);b.onclick=()=>speak(ORDER.indexOf(w));$('who').append(b)}
+function ui(){
+  const w=who();document.documentElement.style.setProperty('--c',COL[w]);$('nm').textContent=D.chars[w].name;
+  const next=ORDER.findIndex((_,i)=>!heard.has(i));
+  [...$('who').children].forEach((b,i)=>{b.setAttribute('aria-pressed',ORDER[i]===w);b.classList.toggle('done',heard.has(i));b.classList.toggle('next',!playing&&i===next)});
+  document.querySelectorAll('.ab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===V[w]));
+}
+async function show(w){if(!K||chW===w)return;chW=w;const c=await K.get(W3[w]);if(chW===w){ch=c;fade=0}}
+function speak(i){
+  clearTimeout(timer);cur=i;ended=false;$('say').textContent='';
+  audio.src=src();playing=true;const p=audio.play();if(p)p.catch(()=>{playing=false;$('say').textContent='音を出せませんでした。もう一度、名前を押してください。';ui()});
+  show(who());if(!K){$('im').src='../audio/v4/'+who()+'.jpg'}ui();
+}
+audio.addEventListener('ended',()=>{
+  playing=false;heard.add(cur);ended=true;ui();
+  if(cur<4&&!heard.has(4)&&ORDER.every((_,i)=>heard.has(i)))timer=setTimeout(()=>speak(4),2200); // 4人が答えたら、リナが聞きかえす
+});
+audio.addEventListener('error',()=>{if(audio.src){playing=false;ui()}});
+document.querySelector('.ab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;V[who()]=b.dataset.v;if($('gate').hidden)speak(cur);else ui()});
+$('go').onclick=()=>{$('gate').hidden=true;speak(0)};
+// いま話している文と、口
+let part=0;
+function track(dt){
+  const c=clip(),t=audio.currentTime;let m=0;
+  if(playing){const k=c.lines.findLastIndex(l=>t>=l.a-.12);if(k>=0){part=k;const s=D.ask[cur].t.slice(0,k+1).join('');if($('say').textContent!==s)$('say').textContent=s}
+    const i=Math.floor(t/.05);m=(+c.env[i]||0)/9}
+  mouth+=(m-mouth)*Math.min(1,dt*22);
+}
+// ---- 3D
+const cv=$('cv'),cx=cv.getContext('2d');let W=0,H=0,dpr=1,cap=2,slow=0,t=0,last=0,fade=1,s={sm:0,gz:0,hx:0,hy:0};
+const fit=()=>{W=innerWidth;H=innerHeight;dpr=Math.min(cap,devicePixelRatio||1);cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)};
+const LAMP=[[.12,.2,.05],[.3,.13,.03],[.86,.17,.055],[.7,.3,.03],[.95,.4,.04],[.05,.42,.03],[.55,.09,.022]];
+function room(){
+  const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#141840');g.addColorStop(.6,'#38386f');g.addColorStop(1,'#1a1d47');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  const q=Math.min(W,H);for(const [x,y,r] of LAMP){const X=x*W,Y=y*H,r2=r*q*1.6,a=cx.createRadialGradient(X,Y,r2*.2,X,Y,r2);a.addColorStop(0,'#ffd89a50');a.addColorStop(.75,'#ffc67838');a.addColorStop(1,'#ffc67800');cx.fillStyle=a;cx.beginPath();cx.arc(X,Y,r2,0,7);cx.fill()}
+}
+function frame(dt){
+  t+=dt;track(dt);room();if(!ch)return;
+  const w=ch.w,a=(ACT[cur][part]||ACT[cur][0]),e=1-Math.exp(-dt*3.2),on=playing?1:.5;
+  s.sm+=(a[0]-s.sm)*e;s.gz+=(a[1]*on-s.gz)*e;s.hx+=(a[2]*on-s.hx)*e;s.hy+=(a[3]*on-s.hy)*e;
+  const k=CALM?.3:1,br=Math.sin(t*1.6),bl=(t%4.3)<.13||((t+1.7)%7.1)<.12,st=w.stand,q=Object.assign({},R.POSE.wait,st.q);
+  q.ch=[q.ch[0],q.ch[1],q.ch[2]+br*.008*k];q.hd=[q.hd[0]+s.hx+Math.sin(t*.6)*.02*k,q.hd[1],q.hd[2]-s.hy-br*.006*k-mouth*.02*k];
+  const J=F.joints({q,yaw:0,lo:null,bank:q.roll||0},[0,0,0]);
+  ch.set(J,{dt:Math.max(dt,.001),t,run:0,key:'a',br:br*.5*k,open:st.open,gaze:s.gz,gazeY:-s.hy,face:Object.assign({},st.face,{eye:bl?0:1,smile:Math.min(.7,s.sm+(st.face&&st.face.smile||0)*.4),mouth:mouth*.75})});
+  const h=w.h,tall=H/W>1.15,low=$('who').getBoundingClientRect().height?.12:0,o={w:W,h:H,dpr,fov:tall?18.8:16.5,C:[.42,1.38*h,2.75],T:[0,(1.36-low)*h,0]};
+  fade=Math.min(1,fade+dt*2.6);cx.globalAlpha=fade;cx.drawImage(K.render(ch,o),0,0,W,H);cx.globalAlpha=1;
+}
+let held=false;
+function loop(n){const dt=Math.min(.05,Math.max(0,(n-last)/1000));if(!held&&!document.hidden){if(last&&n-last>36){if(++slow>40&&cap>.9){cap*=.8;slow=0;fit()}}else slow=Math.max(0,slow-1);cx.setTransform(dpr,0,0,dpr,0,0);frame(dt)}last=n;requestAnimationFrame(loop)}
+addEventListener('resize',fit);fit();ui();$('nm').textContent='';requestAnimationFrame(loop);
+try{
+  const m=await import('../../run/chara/vrm.js');K=await m.cast('../../run/chara/body.vrm',k=>{$('ld').textContent='4人を呼んでいます '+Math.round(k*100)+'%（音が出ます）'});
+  $('ld').textContent='音が出ます';$('im').hidden=true;await show(who());
+  for(const w of ORDER){await K.get(W3[w]);await new Promise(r=>setTimeout(r,60))}
+  window.__ask={get ready(){return !!ch},hold(v){held=v},speak,audio,frame(d){cx.setTransform(dpr,0,0,dpr,0,0);frame(d)},get mouth(){return mouth},heard,done:1};
+}catch(e){console.error(e);K=null;$('ld').textContent='音が出ます';$('im').hidden=false;$('im').src='../audio/v4/'+who()+'.jpg';window.__ask={done:1,flat:1,speak,audio,heard}}
+</script>
+</body>
+</html>
