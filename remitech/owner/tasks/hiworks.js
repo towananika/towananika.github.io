@@ -5,8 +5,10 @@
 // - 中身（お客さんの名前・本文）はリポジトリに書かない。Worker の /board/inquiries から読む（決まりは remitech/worker/inquiries.mjs）
 // - やりとり（2026-12-24 remitech「返信のところはメッセンジャーのようにわかりやすくしよう。相手は左、うちはみぎ」）：届いたメールは左、返信は右の吹き出し。古い順で、いちばん下が新しい。開くと下から見える。
 //   長い文は折りたたみ「全文を見る」。最後の返信より後のメールの前に「ここから返信していません」の線。返信を書く欄は下
+// - 一覧（2026-12-24 remitech「おすすめで」）：返信を待たせている日数を出し、長く待っている人が上。2行目は件名でなく「用件」（item.subject。1通ごとの件名は mails にある）
+//   スマホで人を開いたら、すぐやりとり：上の段は「一覧へ・言語・ハイワークス」だけにし、内容のまとめは閉じておく（押すと開く。PCは開いたまま）
 // - 編集（2026-12-24 remitech「スプレッドシートのように内容の編集できるようにすること、状態を変更できることなど、編集可能にしてほしい。ただ、受信のメール内容はできないように」）：
-//   管理者とオーナーが、相手の名前・件名・担当・まとめ・メモ・状態・返信の下書き・返信履歴を直せる。届いたメール（mails）は画面では直せない。いま選んでいる言語の文だけを直す
+//   管理者とオーナーが、相手の名前・用件・担当・まとめ・メモ・状態・返信の下書き・返信履歴を直せる。届いたメール（mails）は画面では直せない。いま選んでいる言語の文だけを直す
 // - 日本語／한국어 はこの画面の中のボタンで選ぶ（localStorage 'remitech-inq-lang'）。選んだ言語だけを出し、その言語の文がないときだけもう一方を出す
 // - 見るだけの共有ページ /remitech/share/ も mountShared を使う。owner-nav.js は読まない（共有の人にメニューを出さないため）
 // - AI がメールを足すとき：await inqTool.list() → item を直す → await inqTool.save(item)。inqTool.reply(id, at, by, {ja,ko})
@@ -27,9 +29,12 @@ const last = (a) => a[a.length - 1];
 const lastMail = (it) => last(it.mails), lastReply = (it) => last(it.replies);
 // 返信を待っているメールの数＝最後の返信のあとに届いた分（返信がなければ全部）。未返信・確認中のときだけ
 const waiting = (it) => (!['new', 'doing'].includes(it.status) ? 0 : it.mails.filter((m) => !lastReply(it) || m.at > lastReply(it).at).length);
+// いちばん長く待たせているメールの日時（返信待ちがなければ ''）と、きょう（韓国時間）までの日数
+const since = (it) => { const w = waiting(it); return w ? it.mails[it.mails.length - w].at : ''; };
+const waitDays = (it) => Math.round((Date.parse(kstNow().slice(0, 10)) - Date.parse(since(it).slice(0, 10))) / 864e5);
 
 const CSS = `
-.inq{--y:#C9A227;font-size:15px;line-height:1.75}
+.inq{--y:#C9A227;scroll-margin-top:8px;font-size:15px;line-height:1.75}
 .inq :lang(ja){word-break:auto-phrase}.inq :lang(ko){word-break:keep-all}
 .inq h2{margin:0;font-size:1.25rem}
 .inq-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px}
@@ -56,7 +61,8 @@ const CSS = `
 .inq-l1{display:flex;align-items:center;gap:8px;min-width:0}
 .inq-l1 .nm{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inq-l1 .dt{flex:none;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
-.inq-l2{color:var(--muted);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inq-l2{font-size:14px;line-height:1.6;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.inq-w{color:var(--text);font-weight:700}
 .inq-l3{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
 .inq-st{flex:none;padding:0 9px;border:1px solid transparent;border-radius:999px;font-size:12.5px;font-weight:700;line-height:22px;white-space:nowrap}
 .inq-st.new{background:var(--y);color:#231f1a}
@@ -69,7 +75,13 @@ const CSS = `
 .inq-hd h3{margin:0;font-size:1.3rem;line-height:1.4;overflow-wrap:anywhere}
 .inq-meta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;color:var(--muted);font-size:13.5px}
 .inq-meta select{min-height:32px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);font:700 14px var(--f)}
-.inq-back{display:none;justify-self:start}
+.inq-back.inq-btn{display:none}
+.inq-sum.inq-sec{gap:0}
+.inq-sum>summary{display:flex;align-items:center;gap:8px;font-size:1.02rem;font-weight:700;cursor:pointer;list-style:none}
+.inq-sum>summary::-webkit-details-marker{display:none}
+.inq-sum>summary::after{content:"";width:7px;height:7px;margin:0 4px 0 auto;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.inq-sum[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.inq-sum>.bd{display:grid;gap:10px;margin-top:10px}
 .inq-sec{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:14px 16px;display:grid;gap:10px;min-width:0}
 .inq-sec>h4{margin:0;font-size:1.02rem;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .inq-sec>h4 .n{color:var(--muted);font-size:13px;font-weight:400}
@@ -119,10 +131,11 @@ const CSS = `
 @media (max-width:760px){
   .inq-cols{grid-template-columns:minmax(0,1fr)}
   .inq.open .inq-list,.inq.open .inq-fil{display:none}.inq:not(.open) .inq-det{display:none}
-  .inq-back{display:inline-flex}
   .inq-top{gap:8px 6px}.inq-top h2{flex:1 0 100%}.inq-top .sp{display:none}.inq-top .inq-btn{min-height:38px;padding:0 9px;font-size:13px}.inq-top .inq-seg button{padding:0 10px;font-size:13px}
-  .inq-sec{padding:12px 13px}
-  .inq-chat{margin:0 -13px;padding:12px 11px}.inq-b{max-width:90%}.inq-b.l{grid-template-columns:28px minmax(0,1fr);column-gap:6px}.inq-b .av{width:28px;height:28px;font-size:13px}
+  .inq.open .inq-top :is(h2,[data-act=share]){display:none}.inq.open .inq-back.inq-btn{display:inline-flex}.inq.open .inq-top{margin-bottom:10px}
+  .inq-det{gap:10px}.inq-hd{gap:4px}.inq-hd h3{font-size:1.15rem}
+  .inq-sec{padding:12px 13px}.inq-sum{padding:9px 13px}
+  .inq-chat{max-height:52svh;margin:0 -13px;padding:12px 11px}.inq-b{max-width:90%}.inq-b.l{grid-template-columns:28px minmax(0,1fr);column-gap:6px}.inq-b .av{width:28px;height:28px;font-size:13px}
   .inq-row{padding:12px 13px}
 }`;
 
@@ -139,21 +152,25 @@ async function copy(text) {
 // S = { items, write, owner, shared, shares, send(body), share(body) }
 function mount(root, S) {
   if (!document.getElementById('inq-css')) { const st = document.createElement('style'); st.id = 'inq-css'; st.textContent = CSS; document.head.append(st); }
-  let sel = '', fil = 'all', open = false, shareOpen = false, made = '', note = null, ed = null, chatKey = '';
+  let sel = '', fil = 'all', open = false, shareOpen = false, made = '', note = null, ed = null, chatKey = '', sumOpen = null;   // sumOpen＝内容のまとめを開いているか（null＝決めていない：PCは開く、スマホは閉じる）
   // ed＝編集中のもの：{ k:'info', id, v:{name,subject,points,memo,person} } か { k:'rep', id, at:もとの日時（新しいものは ''）, v:{at,body} }。2つの言語の文を持つので、言語を変えても消えない
   const drafts = new Map();   // 書きかけの返信（id|言語）。画面を描き直しても消さない
   const dk = () => sel + '|' + lang;
   const narrow = () => matchMedia('(max-width:760px)').matches;
-  const sorted = () => [...S.items].sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || ((lastMail(b)?.at || '') < (lastMail(a)?.at || '') ? -1 : 1));
+  const sorted = () => [...S.items].sort((a, b) => {
+    const x = since(a), y = since(b);
+    if (x || y) return !x ? 1 : !y ? -1 : x < y ? -1 : 1;   // 返信待ちが先。長く待っている人ほど上
+    return ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || ((lastMail(b)?.at || '') < (lastMail(a)?.at || '') ? -1 : 1);
+  });
   const cur = () => S.items.find((x) => x.id === sel);
   const say = (text, ng) => { note = { text, ng }; const el = root.querySelector('.inq-msg[data-main]'); if (el) { el.textContent = text; el.classList.toggle('ng', !!ng); } };
 
   function rowHtml(it) {
-    const m = lastMail(it), w = waiting(it);
+    const m = lastMail(it), w = waiting(it), n = w && waitDays(it);
     return `<li><button type="button" class="inq-row" data-id="${esc(it.id)}"${it.id === sel ? ' aria-current="true"' : ''}>
       <span class="inq-l1">${badge(it.status)}<span class="nm">${esc(pick(it.name))}</span><span class="dt">${m ? day(m.at) : ''}</span></span>
       <span class="inq-l2">${esc(pick(it.subject))}</span>
-      <span class="inq-l3">${esc(tr(`受信 ${it.mails.length}通`, `수신 ${it.mails.length}통`))}${w ? `<span>· ${esc(tr(`返信待ち ${w}通`, `답장 대기 ${w}통`))}</span>` : ''}${lastReply(it) ? `<span>· ${esc(tr('最後の返信', '마지막 답장') + ' ' + day(lastReply(it).at))}</span>` : ''}</span>
+      <span class="inq-l3">${w ? `<span class="inq-w">${esc(n > 0 ? tr(`返信待ち ${n}日`, `답장 대기 ${n}일`) : tr('きょう届いた', '오늘 도착'))}</span><span>·</span>` : ''}<span>${esc(tr(`受信 ${it.mails.length}通`, `수신 ${it.mails.length}통`))}</span>${lastReply(it) ? `<span>· ${esc(tr('最後の返信', '마지막 답장') + ' ' + day(lastReply(it).at))}</span>` : ''}</span>
     </button></li>`;
   }
   // やりとり：届いたメール（左）と返信（右）を日付の順に。key は折りたたみを開いたかを覚える鍵
@@ -186,21 +203,20 @@ function mount(root, S) {
     return `<label>${esc(label)}${rows ? `<textarea data-ed="${k}" rows="${rows}" placeholder="${esc(other)}">${esc(val)}</textarea>` : `<input data-ed="${k}" value="${esc(val)}" placeholder="${esc(other)}">`}</label>`;
   };
   const edActs = (del) => `<div class="inq-acts"><button type="button" class="inq-btn pri" data-act="edsave">${esc(tr('保存', '저장'))}</button><button type="button" class="inq-btn" data-act="edcancel">${esc(tr('やめる', '취소'))}</button>${del ? `<button type="button" class="inq-btn dng" data-act="edel">${esc(tr('この返信を消す', '이 답장 삭제'))}</button>` : ''}<span class="inq-msg" data-edmsg role="status"></span></div>`;
-  const infoForm = () => `<section class="inq-sec inq-ed"><h4>${esc(tr('内容の編集', '내용 편집'))}</h4>${hint()}<div class="two">${field('name', tr('相手', '보낸 사람'))}${field('person', tr('担当', '담당'))}</div>${field('subject', tr('件名', '제목'))}${field('points', tr('内容のまとめ', '내용 요약'), 7)}${field('memo', tr('メモ', '메모'), 3)}<span class="inq-hint">${esc(tr('届いたメールの本文は編集できません。', '받은 메일 본문은 편집할 수 없습니다.'))}</span>${edActs()}</section>`;
+  const infoForm = () => `<section class="inq-sec inq-ed"><h4>${esc(tr('内容の編集', '내용 편집'))}</h4>${hint()}<div class="two">${field('name', tr('相手', '보낸 사람'))}${field('person', tr('担当', '담당'))}</div>${field('subject', tr('用件（一覧に出る短い文）', '용건 (목록에 나오는 짧은 글)'))}${field('points', tr('内容のまとめ', '내용 요약'), 7)}${field('memo', tr('メモ', '메모'), 3)}<span class="inq-hint">${esc(tr('届いたメールの本文は編集できません。', '받은 메일 본문은 편집할 수 없습니다.'))}</span>${edActs()}</section>`;
   const repForm = () => `<div class="inq-ed">${hint()}<label>${esc(tr('送った日時（韓国時間）', '보낸 일시 (한국 시간)'))}<input type="datetime-local" data-ed="at" value="${esc(ed.v.at)}"></label>${field('body', tr('送った文', '보낸 글'), 6)}${edActs(!!ed.at)}</div>`;
   const repBox = () => `<div class="inq-b r ed"><div class="bub">${repForm()}</div></div>`;
   function detailHtml(it) {
     if (!it) return `<p class="inq-empty">${esc(tr('左の一覧から選んでください。', '왼쪽 목록에서 선택해 주세요.'))}</p>`;
     const froms = [...new Set(it.mails.map((m) => m.from).filter(Boolean))];
     const d = drafts.has(dk()) ? drafts.get(dk()) : it.draft?.[lang] || '';
-    return `<button type="button" class="inq-btn sm inq-back" data-act="back">← ${esc(tr('一覧へ', '목록으로'))}</button>
-    <div class="inq-hd"><div class="r1"><h3>${esc(pick(it.name))}</h3>${S.write && ed?.k !== 'info' ? `<button type="button" class="inq-btn sm" data-act="edinfo">${esc(tr('編集', '편집'))}</button>` : ''}</div><div class="inq-meta">${S.write
+    return `<div class="inq-hd"><div class="r1"><h3>${esc(pick(it.name))}</h3>${S.write && ed?.k !== 'info' ? `<button type="button" class="inq-btn sm" data-act="edinfo">${esc(tr('編集', '편집'))}</button>` : ''}</div><div class="inq-meta">${S.write
       ? `<label>${esc(tr('状態', '상태'))} <select data-act="status">${ORDER.map((k) => `<option value="${k}"${k === it.status ? ' selected' : ''}>${esc(tr(...ST[k]))}</option>`).join('')}</select></label>` : badge(it.status)}
       ${it.person ? `<span>${esc(tr('担当', '담당'))}: ${esc(it.person)}</span>` : ''}${froms.map((f) => `<span>${esc(f)}</span>`).join('')}</div></div>
     ${ed?.k === 'info' ? infoForm() : ''}
-    ${ed?.k !== 'info' && (pick(it.points) || (it.memo && pick(it.memo))) ? `<section class="inq-sec"><h4>${esc(tr('内容のまとめ', '내용 요약'))}</h4>
+    ${ed?.k !== 'info' && (pick(it.points) || (it.memo && pick(it.memo))) ? `<details class="inq-sec inq-sum"${sumOpen ?? !narrow() ? ' open' : ''}><summary>${esc(tr('内容のまとめ', '내용 요약'))}</summary><div class="bd">
       ${pick(it.points) ? lines(pick(it.points)) : ''}
-      ${it.memo && pick(it.memo) ? `<div class="inq-memo"><b>${esc(tr('メモ', '메모'))}</b>${lines(pick(it.memo))}</div>` : ''}</section>` : ''}
+      ${it.memo && pick(it.memo) ? `<div class="inq-memo"><b>${esc(tr('メモ', '메모'))}</b>${lines(pick(it.memo))}</div>` : ''}</div></details>` : ''}
     <section class="inq-sec"><h4>${esc(tr('やりとり', '대화'))}<span class="n">${esc(tr(`受信 ${it.mails.length}通・返信 ${it.replies.length}通`, `수신 ${it.mails.length}통 · 답장 ${it.replies.length}통`))}</span>${S.write && !ed ? `<button type="button" class="inq-btn sm" data-act="edrep" data-at="">＋ ${esc(tr('前の返信を足す', '이전 답장 추가'))}</button>` : ''}</h4>
       <div class="inq-chat" tabindex="0" role="log" aria-live="off" aria-label="${esc(tr('やりとり', '대화'))}">${chatHtml(it)}</div>
       ${S.shared ? '' : S.write ? `<textarea data-act="draft" aria-label="${esc(tr('返信の下書き', '답장 초안'))}" placeholder="${esc(tr('返信の下書き（送るのはハイワークスから）', '답장 초안 (발송은 하이웍스에서)'))}">${esc(d)}</textarea>
@@ -227,7 +243,7 @@ function mount(root, S) {
     // やりとりの見えている場所：同じ人なら保ち、人を変えた・通数が増えた・返信を足すときは、いちばん下（新しいほう）
     const box = root.querySelector('.inq-chat'), it = cur(), sk = it ? [it.id, open, it.mails.length + it.replies.length, ed?.k === 'rep' && !ed.at].join('|') : '', top = box && sk === chatKey ? box.scrollTop : null;
     root.className = 'inq' + (open ? ' open' : ''); root.lang = lang;
-    root.innerHTML = `<div class="inq-top"><h2>${esc(tr('HIYOKO のお問い合わせ', 'HIYOKO 문의'))}</h2><span class="sp"></span>
+    root.innerHTML = `<div class="inq-top"><button type="button" class="inq-btn inq-back" data-act="back">← ${esc(tr('一覧へ', '목록으로'))}</button><h2>${esc(tr('HIYOKO のお問い合わせ', 'HIYOKO 문의'))}</h2><span class="sp"></span>
       <div class="inq-seg" role="group" aria-label="${esc(tr('言語', '언어'))}"><button type="button" data-lang="ja" lang="ja" aria-pressed="${lang === 'ja'}">日本語</button><button type="button" data-lang="ko" lang="ko" aria-pressed="${lang === 'ko'}">한국어</button></div>
       ${S.shared ? '' : `<a class="inq-btn" href="https://mails.office.hiworks.com/list/all?page=1" target="_blank" rel="noopener">${esc(tr('ハイワークス', '하이웍스'))} ↗</a>`}
       ${S.owner ? `<button type="button" class="inq-btn" data-act="share" aria-expanded="${shareOpen}">${esc(tr('共有リンク', '공유 링크'))}</button>` : ''}</div>
@@ -265,6 +281,7 @@ function mount(root, S) {
   const draftNow = (it) => { const v = { ja: it.draft?.ja || '', ko: it.draft?.ko || '' }; for (const l of ['ja', 'ko']) if (drafts.has(it.id + '|' + l)) v[l] = drafts.get(it.id + '|' + l); return v; };
   const forget = (id) => { drafts.delete(id + '|ja'); drafts.delete(id + '|ko'); };
 
+  root.addEventListener('click', (e) => { const d = e.target.closest('.inq-sum>summary')?.parentElement; if (d) sumOpen = !d.open; });
   root.oninput = (e) => {
     if (e.target.dataset.act === 'draft') drafts.set(dk(), e.target.value);
     const k = e.target.dataset.ed; if (k && ed) { if (typeof ed.v[k] === 'string') ed.v[k] = e.target.value; else ed.v[k][lang] = e.target.value; }
@@ -276,7 +293,7 @@ function mount(root, S) {
     if (b.dataset.full) { full.add(b.dataset.full); draw(); return; }
     if (b.dataset.fil) { fil = b.dataset.fil; draw(); return; }
     if (b.dataset.id) {
-      sel = b.dataset.id; note = null; open = true; draw();
+      sel = b.dataset.id; note = null; open = true; sumOpen = null; draw();
       if (narrow()) { history.pushState({ inq: sel }, ''); root.scrollIntoView(); }
       return;
     }
