@@ -162,30 +162,31 @@ h1{font-size:36px;line-height:1.2;margin:0 0 10px;letter-spacing:.05em}
     const T = o.tired; return { eye: Math.min(bk, mix(1, 0.55, T)), smile: T > 0.4 ? (h > 0.5 ? 0 : -0.5) : h > 0.5 ? 0.6 : 0.1, mouth: T > 0.35 ? 0.55 + 0.25 * Math.sin(t * 5.2) : 0.28 + 0.12 * Math.sin(t * 5.2), brow: mix(-0.5, 1, T) * 1, blush: 0.5 + T * 0.5, sweat: clamp(T * 1.4 + B.u() * 0.3, 0, 1), t, wind: Math.sin(t * 10) };
   }
 
-  // ---- カメラ割り：[区間の中の位置, しるし]。いつも近く。引きの絵は使わない
-  const CUT = [[[0, 'start'], [0.12, 'front'], [0.27, 'side'], [0.4, 'face'], [0.72, 'chase'], [0.86, 'hand']], [[0, 'hand2'], [0.09, 'chase'], [0.26, 'side2'], [0.4, 'face2'], [0.72, 'pair'], [0.86, 'hand']], [[0, 'hand2'], [0.09, 'face0'], [0.2, 'chase'], [0.33, 'side'], [0.42, 'face'], [0.65, 'pair'], [0.78, 'chase2'], [0.93, 'goal']]];
-  function camera(dt) {
-    const l = B.leg(B.me), u = B.u(), c = CUT[l]; let i = 0; while (i < c.length - 1 && c[i + 1][0] <= u) i++; let n = c[i][1], a = c[i][0], b = i < c.length - 1 ? c[i + 1][0] : 1, k = (u - a) / (b - a);
+  // ---- カメラ割り：[区間の中の位置, しるし]。いつも近く。引きの絵は使わない。
+  // 2026-12-24 本人「カメラの動きがちょっとめまいするかも」→ 足音のゆれ・かたむきなし、切りかえは1区間3回まで、カットの中の動きは小さく、変わり目はふわっと重ねる
+  const CUT = [[[0, 'start'], [0.15, 'front'], [0.5, 'face'], [0.86, 'hand']], [[0, 'hand2'], [0.15, 'chase'], [0.55, 'pair'], [0.86, 'hand']], [[0, 'hand2'], [0.15, 'face'], [0.45, 'chase'], [0.9, 'goal']]], cutC = document.createElement('canvas'), cutX = cutC.getContext('2d');
+  function camera(dt) { V.cut = Math.max(0, (V.cut || 0) - dt / 0.35);
+    const l = B.leg(B.me), u = B.u(), c = CUT[l]; let i = 0; while (i < c.length - 1 && c[i + 1][0] <= u) i++; let n = c[i][1], a = c[i][0], b = i < c.length - 1 ? c[i + 1][0] : 1, k = 0.5 + ((u - a) / (b - a) - 0.5) * 0.45;
     if (B.meT) { n = 'end'; k = ss((B.t - B.meT) / 5); } if (mode === 'top') { n = 'title'; k = 0; } if (mode === 'res') { n = 'walk'; k = 0; }
-    const z = B.me, x = 0.72, w = clamp(W / H, 0.45, 1.5), pt = w < 0.8 ? 1 : 0, bob = CALM ? 0 : 1, t = V.t, sh = [Math.sin(t * 1.7) * 0.012 + Math.sin(t * 10.47) * 0.006, Math.sin(t * 2.3) * 0.01 + Math.sin(t * 20.94) * 0.009 * bob, 0]; let C, T, f = 1.05, foc = 3, cy = 0.52;
+    const z = B.me, x = 0.72, w = clamp(W / H, 0.45, 1.5), pt = w < 0.8 ? 1 : 0, t = V.t; let C, T, f = 1.05, foc = 3, cy = 0.52;
     const off = (dx, dy, dz) => [x + dx, dy, z + dz];
-    const zr = V.ours ? V.ours.z : z, fz = B.foe > z && B.foe < z + 4.5 ? B.foe : z;
+    const zr = V.ours ? V.ours.z : z;
     if (n === 'title') { const d = pt ? 4.3 : 3.6; const sx = w > 1 ? -0.85 : 0; C = [0.46 + sx + Math.sin(t * 0.2) * 0.14, 1.34, d]; T = [0.46 + sx, sx ? 1.02 : 1.16, 0]; f = pt ? 1.12 : 1.1; foc = d; cy = pt ? 0.25 : sx ? 0.5 : 0.3; }
     else if (n === 'walk') { const sx = w > 1 ? -0.85 : 0; C = [0.62 + sx + Math.sin(t * 0.17) * 0.2, 1.3, V.walk + 4.4]; T = [0.46 + sx, sx ? 1.02 : 1.12, V.walk]; f = pt ? 1.1 : 1; foc = 4.4; cy = pt ? 0.25 : sx ? 0.5 : 0.32; }
     else if (n === 'start') { C = [mix(1.5, 1.0, k), 1.35, z + mix(1.7, 2.7, k)]; T = [mix(0.42, 0.58, k), 1.18, z]; foc = 2; }
-    else if (n === 'front') { C = [mix(1.0, -0.1, k), 1.35, z + mix(3.3, 2.6, k)]; T = [0.6, 1.0, z]; f = pt ? 0.98 : 1; }
-    else if (n === 'pair') { C = [mix(0.5, 0.1, k), 1.4, fz + mix(5.6, 5.0, k)]; T = [0.02, 1.02, (z + fz) / 2]; f = pt ? 1.08 : 1.1; foc = 5; }
+    else if (n === 'front') { C = [mix(0.75, 0.2, k), 1.38, z + 3.7]; T = [pt ? 0.34 : 0.3, 1.0, z]; f = pt ? 0.98 : 1; }
+    else if (n === 'pair') { C = [mix(0.45, 0.15, k), 1.42, z + 5.2]; T = [0.02, 1.02, z]; f = pt ? 1.08 : 1.1; foc = 5; }
     else if (n === 'side') { C = [3.3 - k * 0.5, 1.2, z + mix(1.4, 0.3, k)]; T = [0.4, 0.98, z + 0.22]; f = pt ? 0.94 : 1; }
     else if (n === 'side2') { C = [3.4, 1.15, z + mix(-0.4, 1.3, k)]; T = [0.4, 1.02, z + 0.2]; f = pt ? 0.94 : 1; }
-    else if (n === 'face' || n === 'face2' || n === 'face0') { const s = n === 'face2' ? -1 : 1, d = mix(1.3, 1.0, ss(k)); C = off(s * mix(0.62, 0.32, k), 1.44, d); T = off(s * -0.02, 1.37, 0); foc = d; f = pt ? 1.36 : 1.15; cy = 0.47; }
+    else if (n === 'face' || n === 'face2' || n === 'face0') { const s = n === 'face2' ? -1 : 1, d = mix(1.42, 1.26, k); C = off(s * mix(0.58, 0.42, k), 1.44, d); T = off(s * -0.02, 1.37, 0); foc = d; f = pt ? 1.36 : 1.15; cy = 0.47; }
     else if (n === 'chase' || n === 'chase2') { const h = n === 'chase2'; C = off(mix(0.55, h ? 0.1 : 0.35, k), h ? 1.62 : 1.55, mix(-2.1, h ? -2.8 : -2.4, k)); T = [mix(0.3, 0.05, k), 1.12, z + 4]; f = 0.92; foc = 2.2; cy = h ? 0.55 : 0.52; }
     else if (n === 'hand') { const st = (l + 1) * P.leg; C = [1.6, 1.42, st + mix(3.7, 3.3, k)]; T = [0.76, 1.08, mix(Math.max(zr, st - 8), st + 0.9, 0.5)]; foc = 2.8; f = 1.02; }
     else if (n === 'hand2') { const st = l * P.leg; C = [mix(1.6, 1.15, ss(k)), 1.42, Math.max(st + 3.3, zr + 2.4)]; T = [0.76, 1.1, mix(st + 0.45, zr, ss(k * 3))]; foc = 2.6; f = 1.02; }
     else if (n === 'goal') { C = [0.3, 1.45, TOTAL + mix(5.4, 4.6, k)]; T = [0, 1.12, mix(Math.min(z, TOTAL), TOTAL, 0.6)]; foc = 6; f = pt ? 1.08 : 1.1; }
     else { const zz = zr; C = [x + mix(1.0, 0.7, k), mix(1.4, 1.42, k), zz + mix(2.6, 1.6, k)]; T = [x, mix(1.12, 1.26, k), zz]; foc = 1.8; f = 1; cy = mix(0.5, 0.36, k); }
-    if (n !== V.shotK) { V.shotK = n; V.cm = null; } const e = V.cm ? 1 - Math.pow(0.0008, dt) : 1; // カットの中だけ、なめらかに
+    if (n !== V.shotK) { if (V.shotK && mode === 'run' && cv.width) { if (cutC.width !== cv.width || cutC.height !== cv.height) { cutC.width = cv.width; cutC.height = cv.height; } cutX.drawImage(cv, 0, 0); V.cut = 1; } V.shotK = n; V.cm = null; } const e = V.cm ? 1 - Math.pow(0.0008, dt) : 1; // カットの中だけ、なめらかに
     if (!V.cm) V.cm = { C: C.slice(), T: T.slice(), z, f, foc, cy }; else { const dz = z - V.cm.z, mv = !['hand', 'goal'].includes(n) ? dz : 0; V.cm.C[2] += mv; V.cm.T[2] += mv; V.cm.z = z; for (let j = 0; j < 3; j++) { V.cm.C[j] += (C[j] - V.cm.C[j]) * e; V.cm.T[j] += (T[j] - V.cm.T[j]) * e; } V.cm.f += (f - V.cm.f) * e; V.cm.foc += (foc - V.cm.foc) * e; V.cm.cy += (cy - V.cm.cy) * e; }
-    V.focus = V.cm.foc; V.cy = V.cm.cy; look(Q.add(V.cm.C, sh, n.startsWith('face') ? 0.7 : 1), V.cm.T, V.cm.f, Math.sin(t * 0.8) * 0.006);
+    V.focus = V.cm.foc; V.cy = V.cm.cy; look(V.cm.C, V.cm.T, V.cm.f);
   }
 
   // ---- 絵
@@ -233,6 +234,7 @@ h1{font-size:36px;line-height:1.2;margin:0 0 10px;letter-spacing:.05em}
     // 苦しい所は、まわりが暗くなる
     const q = V.quiet, vg = ctx.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.32, W / 2, H * 0.45, Math.max(W, H) * 0.72); vg.addColorStop(0, 'rgba(6,7,24,0)'); vg.addColorStop(1, `rgba(6,7,24,${0.42 + q * 0.42})`); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     // 声
+    if (V.cut > 0) { ctx.globalAlpha = ss(V.cut); ctx.drawImage(cutC, 0, 0, W, H); ctx.globalAlpha = 1; } // 変わり目は、前の絵と重ねる
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const F0 = getComputedStyle(document.body).fontFamily;
     for (const p of V.pops) { const k = p.t / p.T, s = p.s * (k < 0.1 ? 0.7 + k * 3 : 1); ctx.globalAlpha = k > 0.6 ? (1 - k) / 0.4 : 1; ctx.font = `800 ${s}px ${F0}`; ctx.lineJoin = 'round'; ctx.lineWidth = s * 0.2; ctx.strokeStyle = '#0a0d22cc'; const y = p.y - k * p.up; ctx.strokeText(p.txt, p.x, y); ctx.fillStyle = p.c; ctx.fillText(p.txt, p.x, y); } ctx.globalAlpha = 1;
   }
@@ -361,7 +363,7 @@ h1{font-size:36px;line-height:1.2;margin:0 0 10px;letter-spacing:.05em}
     try { if (new URLSearchParams(location.search).has('2d')) throw 0; await add('fig2.js'); const m = await import('./chara/vrm.js'), k = await m.cast('chara/sample.vrm', (q) => wait(`3人を準備しています ${Math.round(q * 80)}%`)); let n = 0; for (const id of ORDER.concat(FOE)) { CH[id] = await k.get(id); wait(`3人を準備しています ${80 + ++n * 3}%`); await new Promise((r) => setTimeout(r, 0)); if (n === 3) { F3 = window.LightFig2; K = k; V.cm = null; k.gl.domElement.addEventListener('webglcontextlost', () => { K = null; F3 = F; }); } } } catch (e) { K = null; F3 = F; if (e) console.info('3Dを使わずに走ります', e && e.message); }
     go.disabled = false; wait('走る');
   })();
-  window.__run = { get B() { return B; }, get V() { return V; }, get out() { return out; }, beatNow, get mode() { return mode; }, hold(v) { held = v; }, tick, draw, ready, get K() { return K; }, get S() { return S; }, start, title, fit }; // 試し用
+  window.__run = { get B() { return B; }, get V() { return V; }, get out() { return out; }, beatNow, get mode() { return mode; }, get cam() { return cam; }, hold(v) { held = v; }, tick, draw, ready, get K() { return K; }, get S() { return S; }, start, title, fit }; // 試し用
 })();
 </script>
 </body>
