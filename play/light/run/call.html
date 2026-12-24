@@ -27,6 +27,8 @@ li.w button{background:#2c2440;margin-left:22px;width:calc(100% - 22px)}
 li button[aria-current=true]{border-color:var(--acc)}
 .bar{height:4px;border-radius:4px;background:#ffffff24;margin:14px 0 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);transform-origin:0 0;transform:scaleX(0)}
 h2{font-size:17px;margin:26px 0 8px}
+#cap{min-height:3.4em;margin:14px 0 0;color:var(--ink);font-size:18px}#cap.w{color:#d9c2ff}
+summary{cursor:pointer;padding:12px 4px;font-weight:700;border-top:1px solid #ffffff24}details[open]{padding-bottom:12px}
 ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 small{display:block;font-size:13px;line-height:1.7;color:var(--sub);margin-top:26px}
 </style>
@@ -34,9 +36,11 @@ small{display:block;font-size:13px;line-height:1.7;color:var(--sub);margin-top:2
 <body><div class="wrap">
 <a href="./">← 光の駅伝</a>
 <h1>実況と解説</h1>
-<p>道ばたの2人が話します。女の人は、駅前の店の人。起きたことを言います。男の人は、店の常連。なぜそうなったかを、短く返します。</p>
+<p>道ばたの2人が話します。女の人は、駅前の店の人。起きたことを言います。男の人は、店の常連。なぜそうなったか、このあとどうなりそうかを返します。トキ・メイ・カノ・ニコは、仮の名前です。</p>
 <button class="go" id="go" disabled>読みこみ中…</button>
 <div class="bar" aria-hidden="true"><i id="pos"></i></div>
+<p id="cap" aria-live="off"></p>
+<h2>せりふを1つずつ聞く</h2>
 <div id="all"></div>
 <small>声：Qwen3-TTS（Apache-2.0）で、説明の文から作った声です。実在の人の声は使っていません。ピアノの音：Salamander Grand Piano（Alexander Holm、<a href="https://creativecommons.org/licenses/by/3.0/deed.ja">CC BY 3.0</a>）。</small>
 </div>
@@ -44,22 +48,22 @@ small{display:block;font-size:13px;line-height:1.7;color:var(--sub);margin-top:2
 <script>
 (() => {
   'use strict';
-  const $ = (id) => document.getElementById(id), C = LightCourse, K = LightPack, WAIT = 4, SKIP = 1.5, MUS = { uturn: 'curve', tunnel: 'bridge' }; // SKIP＝時間をとばす間（秒）。ゲームと同じ長さ
-  const H = [['スタート', 'start', 'open'], ['はじめの先頭・先頭が変わった', 'lead front', 'lead late follow tired strong'], ['上がってきた', 'up', 'save good'], ['風よけ', 'wind', 'wind'], ['場所', 'at', 'uturn tunnel town river bridge hill down curve'], ['時間をとばして、また見えた時', 'skip', 'climb fall'], ['残り400m', 'left', 'left'], ['しずかな区間', '', 'keep used near team spread'], ['最後の直線', 'top chase hold close', ''], ['1着', 'goal', ''], ['勝った夜', 'win', 'won'], ['負けた夜', 'lose', 'lost']];
+  const $ = (id) => document.getElementById(id), C = LightCourse, K = LightPack, WAIT = 5.4, SKIP = 1.5, MUS = { uturn: 'curve', tunnel: 'bridge' }; // SKIP＝時間をとばす間（秒）。ゲームと同じ長さ
+  const H = [['スタート', 'pre start', 'open'], ['先頭', 'lead front stay', 'lead late follow tired strong'], ['順番と差', 'next sec gap roll n me rk', ''], ['上がってきた', 'up', 'save good told'], ['風よけ', 'draft', 'wind draft'], ['場所', 'at air', 'uturn tunnel town river bridge hill down curve'], ['時間をとばして、また見えた時', 'skip', 'climb fall'], ['残り400m', 'left ask', 'left yes no'], ['しずかな区間', '', 'keep used near spread breath'], ['最後の200m', 'two last m100 m50 p1 p2 pass gain run chase hold go still close cheer', ''], ['1着', 'goal', ''], ['勝った子のこと', 'won', 'won'], ['そのあと', 'pl lose end after', 'lost after']];
   let T = null, ac = null, one = null, R = null, raf = 0;
   const on = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); };
   const of = (hs, p) => hs ? hs.split(' ').flatMap((h) => Object.keys(T).filter((k) => k.startsWith(p + h + '-'))) : [];
-  function list() { $('all').replaceChildren(...H.flatMap(([n, a, b]) => { const e = document.createElement('h2'), u = document.createElement('ul'); e.textContent = n; for (const k of [...of(a, ''), ...of(b, 'w-')]) { const li = document.createElement('li'), t = document.createElement('button'); if (k.startsWith('w-')) li.className = 'w'; t.textContent = T[k][2]; t.dataset.k = k; li.append(t); u.append(li); } return [e, u]; })); }
+  function list() { $('all').replaceChildren(...H.flatMap(([n, a, b]) => { const e = document.createElement('details'), q = document.createElement('summary'), u = document.createElement('ul'); q.textContent = n; e.append(q, u); for (const k of [...of(a, ''), ...of(b, 'w-')]) { const li = document.createElement('li'), t = document.createElement('button'); if (k.startsWith('w-')) li.className = 'w'; t.textContent = T[k][2]; t.dataset.k = k; li.append(t); u.append(li); } return [e]; })); }
   $('all').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; stop(); on(); if (one) one.stop(0.1); one = LightCall.create(ac); one.say(b.dataset.k); });
-  function stop() { cancelAnimationFrame(raf); if (!R) return; R.call.stop(0.3); R.mus.stop(0.8); R = null; $('pos').style.transform = ''; $('go').textContent = 'もう1レース、聞く'; }
+  function stop() { cancelAnimationFrame(raf); if (!R) return; R.call.stop(0.3); R.mus.stop(0.8); R = null; $('pos').style.transform = ''; $('cap').textContent = ''; $('go').textContent = 'もう1レース、聞く'; }
   function frame() {
-    raf = requestAnimationFrame(frame); const r = R, now = ac.currentTime, o = r.o; if (now < r.go) return;
+    raf = requestAnimationFrame(frame); const r = R, now = ac.currentTime, o = r.o; if (now < r.go) return r.call.step(o, r.c);
     let n = 0; while (r.t + 1 / 60 < now - r.go && n++ < 30) { r.t += 1 / 60; o.step(1 / 60); const w = r.c.show, x = o.order[0].x; if (w[r.part + 1] && !o.n && x >= w[r.part][1]) { const to = w[++r.part][0]; while (o.order[0].x < to) o.step(1 / 30); o.skip = { t: o.t, from: x, to: o.order[0].x }; r.go += SKIP; break; } r.call.step(o, r.c); }
     const x = o.order[0].x, kind = r.c.kindAt(Math.min(x, r.c.L - 1)), p = x > r.c.L - 120 ? 'final' : MUS[kind] || kind; if (!o.n && p !== r.p) { r.p = p; r.mus.place(p); } if (o.n && !r.g) { r.g = 1; r.mus.goal(); }
-    $('pos').style.transform = `scaleX(${Math.min(1, x / r.c.L)})`; const k = r.call.now; document.querySelectorAll('#all button').forEach((b) => b.setAttribute('aria-current', b.dataset.k === k)); if (o.end && !r.call.busy && r.call.said.some((q) => /^(win|lose)/.test(q))) stop();
+    $('pos').style.transform = `scaleX(${Math.min(1, x / r.c.L)})`; const k = r.call.now; if (k !== r.k) { r.k = k; $('cap').textContent = k ? T[k][2] : ''; $('cap').className = k && k.startsWith('w-') ? 'w' : ''; } document.querySelectorAll('#all button').forEach((b) => b.setAttribute('aria-current', b.dataset.k === k)); if (o.end && !r.call.busy && r.call.done) stop();
   }
   $('go').addEventListener('click', () => {
-    if (R) return stop(); on(); if (one) one.stop(0.1); const s = Date.now() % 99991 + 7, c = C.make(s), run = K.WHO.slice(0, 4).map((w, i) => ({ s: K.roll(K.rng(s + i)), plan: w[1] })).concat(K.rivals(s * 13 + 5));
+    if (R) return stop(); on(); if (one) one.stop(0.1); const s = Date.now() % 99991 + 7, c = C.make(s), run = K.field ? K.field(s * 13 + 5) : K.WHO.slice(0, 4).map((w, i) => ({ s: K.roll(K.rng(s + i)), plan: w[1] })).concat(K.rivals(s * 13 + 5));
     const call = LightCall.create(ac), mus = LightBgm.create(ac, call.under), go = ac.currentTime + WAIT; mus.master.gain.value = 0.42; mus.start(ac.currentTime + 0.1); setTimeout(() => { if (R && R.mus === mus) mus.go(go); }, (WAIT - 0.4) * 1000); R = { o: K.create(s + 9, run, c), c, call, mus, go, t: 0, p: '', part: 0 }; $('go').textContent = '止める'; frame();
   });
   Promise.all([LightCall.load(), LightBgm.load()]).then(([t]) => { T = t; list(); $('go').disabled = false; $('go').textContent = '1レース分を、音だけで聞く'; }, () => { $('go').textContent = '読みこめませんでした。ページを開きなおしてください'; });
