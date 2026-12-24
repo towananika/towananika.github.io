@@ -35,8 +35,8 @@
     { b: "Many people share false news not because of bias but because they never stop to think; a few seconds of slow thinking is a real online skill.", bj: "うそのニュースを広めるのは、かたよりより「立ち止まらない」から。数秒のゆっくりした考えが、ネットでの本物の技術。",
       s: ["Bat and ball: the quick answer 10 cents is wrong; it is 5 cents.", "System 1 fast and easy; System 2 slow and careful.", "Pennycook and Rand 2019: reflective people spot fake headlines better: \"lazy, not biased\"."], sj: ["バットとボール：すぐの答え10セントはまちがい、5セント。", "システム1は速く楽、システム2はおそくていねい。", "2019年：立ち止まる人ほどにせの見出しを見抜く。「なまけ」が原因。"],
       k: ["System 1 and System 2", "cognitive reflection"], kj: ["システム1とシステム2", "認知反射"],
-      pre: ["A bat and a ball cost $1.10. The bat costs $1 more. How much is the ball?", ["10 cents", "5 cents", "1 dollar"], "5 cents. If the ball were 10 cents, the bat would be $1.10 and the total $1.20."],
-      prej: ["バットとボールで1ドル10セント。バットは1ドル高い。ボールは？", ["10セント", "5セント", "1ドル"], "5セント。ボールが10セントなら、バットは1ドル10セントで、合計1ドル20セントになる。"],
+      pre: ["A bat and a ball cost $1.10. The bat costs $1 more. How much is the ball?", ["10 cents", "5 cents", "1 dollar"], "5 cents. If the ball were 10 cents, the bat would be $1.10 and the total $1.20.",1],
+      prej: ["バットとボールで1ドル10セント。バットは1ドル高い。ボールは？", ["10セント", "5セント", "1ドル"], "5セント。ボールが10セントなら、バットは1ドル10セントで、合計1ドル20セントになる。",1],
       tr: "Before you share anything today, count to five and ask: is this true? Note how many shares you skipped.", trj: "今日、何かをシェアする前に5つ数え、「これは本当？」と聞く。やめたシェアの数を書く。" });
 
   L(2, '🗨️', 'シェアの前のひと言', 'One question before you share',
@@ -56,8 +56,8 @@
     { b: "Asking people to judge the accuracy of just one headline shifted their attention to truth and improved what they shared, online and in the lab.", bj: "見出しを1つ正確さで評価してもらうだけで、注意が真実にもどり、シェアするものがよくなった。実験でも、現実のネットでも。",
       s: ["2021: one accuracy question improved sharing of true vs false headlines.", "Twitter test: 5,000+ users then shared more trustworthy sources.", "Most people care about truth; attention is the problem."], sj: ["2021年：正確さの質問1つで、本当とうそのシェアの差がよくなった。", "ツイッター：5000人以上が、より信頼できる情報源をシェア。", "多くの人は真実を大事にする。問題は注意。"],
       k: ["accuracy prompt", "misinformation"], kj: ["正確さのうながし", "誤情報"],
-      pre: ["Why do you think most people share false news?", ["They want to fool others", "They do not stop to think about truth", "They cannot read well"], "Mostly the second: attention is elsewhere, so a short accuracy question helps."],
-      prej: ["多くの人がうそのニュースをシェアするのはなぜだと思う？", ["人をだましたいから", "本当かどうか立ち止まって考えないから", "うまく読めないから"], "おもに2つめ。注意がよそにあるので、短い正確さの質問が効く。"],
+      pre: ["Why do you think most people share false news?", ["They want to fool others", "They do not stop to think about truth", "They cannot read well"], "Mostly the second: attention is elsewhere, so a short accuracy question helps.",1],
+      prej: ["多くの人がうそのニュースをシェアするのはなぜだと思う？", ["人をだましたいから", "本当かどうか立ち止まって考えないから", "うまく読めないから"], "おもに2つめ。注意がよそにあるので、短い正確さの質問が効く。",1],
       tr: "Write \"Is this accurate?\" on a sticky note near your screen for a week. Count the shares it stopped.", trj: "1週間、画面の近くに「これは正確？」と書いた付せんをはる。止めたシェアを数える。" });
 
   L(3, '🔁', 'くり返しは本当らしく聞こえる', 'Repeat it and it sounds true',
@@ -77,8 +77,8 @@
     { b: "Repetition makes claims feel true, even false ones we know are wrong, so when correcting, lead with the fact and repeat the myth as little as possible.", bj: "くり返しは、知っていてもうその主張を本当らしく感じさせる。正すときは事実を先に、うそはなるべくくり返さない。",
       s: ["Hasher 1977: repeated statements rated more true, true or false.", "Fluency: easy to process feels true.", "Fazio 2015, Pennycook 2018: works against knowledge and after one exposure."], sj: ["ハッシャー1977年：くり返した文は、本当でもうそでも本当らしく。", "流暢さ：処理しやすいと本当に感じる。", "2015年・2018年：知識があっても、一度見ただけでも効く。"],
       k: ["illusory truth effect", "fluency"], kj: ["真実性の錯覚効果", "流暢さ"],
-      pre: ["You know a claim is false. Can seeing it three times still make it feel more true?", ["No, knowledge protects me", "Yes, a little", "Only if I am tired"], "Yes. Studies found repetition raises belief even against what people already know."],
-      prej: ["うそだと知っている主張。3回見ると、それでも本当らしく感じる？", ["いいえ、知識が守る", "はい、少し", "疲れているときだけ"], "はい。くり返しは、知っていることに反しても信じやすくする。"],
+      pre: ["You know a claim is false. Can seeing it three times still make it feel more true?", ["No, knowledge protects me", "Yes, a little", "Only if I am tired"], "Yes. Studies found repetition raises belief even against what people already know.",1],
+      prej: ["うそだと知っている主張。3回見ると、それでも本当らしく感じる？", ["いいえ、知識が守る", "はい、少し", "疲れているときだけ"], "はい。くり返しは、知っていることに反しても信じやすくする。",1],
       tr: "Find one rumor you have seen many times. Look up the facts and write the correction, fact first.", trj: "何度も見たうわさを1つ選ぶ。事実を調べ、事実を先にして正す文を書く。" });
 
   L(4, '🔍', '検索すると自分が賢く思える', 'Searching makes you feel smarter',
@@ -98,8 +98,8 @@
     { b: "Searching the internet makes people feel they know more, even about unrelated topics, so test your knowledge by explaining it without the browser.", bj: "ネットで調べると、関係のない話題まで知っている気がする。ブラウザなしで説明できるかで、自分の知識を確かめよう。",
       s: ["Yale 2015: searchers rated their knowledge of unrelated topics higher.", "Even useless search results gave the feeling.", "Explain it out loud, step by step, to check."], sj: ["イェール2015年：調べた人は関係のない話題の知識も高く評価。", "役に立たない結果でも、その感じが出た。", "声に出して一歩ずつ説明して確かめる。"],
       k: ["transactive memory", "illusion of knowledge"], kj: ["交換記憶", "知識の錯覚"],
-      pre: ["After searching online about zippers, how well could you explain why cloudy nights are warmer?", ["Better than before", "The same as before", "Worse than before"], "Truly the same, but searchers felt they could explain it better."],
-      prej: ["ネットでファスナーについて調べたあと、「くもりの夜はなぜ暖かいか」をどれくらい説明できる？", ["前よりうまく", "前と同じ", "前より下手"], "本当は同じ。でも調べた人は、前よりうまく説明できる気がした。"],
+      pre: ["After searching online about zippers, how well could you explain why cloudy nights are warmer?", ["Better than before", "The same as before", "Worse than before"], "Truly the same, but searchers felt they could explain it better.",1],
+      prej: ["ネットでファスナーについて調べたあと、「くもりの夜はなぜ暖かいか」をどれくらい説明できる？", ["前よりうまく", "前と同じ", "前より下手"], "本当は同じ。でも調べた人は、前よりうまく説明できる気がした。",1],
       tr: "Pick something you looked up this week. Without the browser, explain it in five steps. Mark where you got stuck.", trj: "今週調べたことを1つ選ぶ。ブラウザなしで5つの手順で説明し、つまったところに印をつける。" });
 
   // ---- 2. スマホ・カメラ・地図と記憶 ----
@@ -120,8 +120,8 @@
     { b: "Memory has different systems, and when we expect the internet to keep information, the brain remembers where it is rather than what it is.", bj: "記憶にはいくつものしくみがある。ネットが情報を保存すると思うと、脳は中身より、ありかを覚える。",
       s: ["H.M. 1953: lost new fact memories but could still learn skills.", "Facts and skills use different memory systems.", "Sparrow 2011: expecting saving, people remembered where, not what."], sj: ["H.M.（1953年）：新しい事実は覚えられないが、技は学べた。", "事実と技は、ちがう記憶のしくみ。", "スパロウ2011年：保存されると思うと、中身よりありかを覚える。"],
       k: ["H.M.", "Google effect"], kj: ["H.M.", "グーグル効果"],
-      pre: ["If you know a computer will save a fact for you, do you remember the fact…", ["Better", "Less well", "The same"], "Less well, but you remember where it is saved."],
-      prej: ["コンピューターが事実を保存してくれるとわかっていると、その事実は？", ["よく覚える", "あまり覚えない", "同じ"], "あまり覚えない。でも、どこに保存したかは覚えている。"],
+      pre: ["If you know a computer will save a fact for you, do you remember the fact…", ["Better", "Less well", "The same"], "Less well, but you remember where it is saved.",1],
+      prej: ["コンピューターが事実を保存してくれるとわかっていると、その事実は？", ["よく覚える", "あまり覚えない", "同じ"], "あまり覚えない。でも、どこに保存したかは覚えている。",1],
       tr: "List five facts you need without a phone (exam, job, safety). Check whether they are really in your head.", trj: "スマホなしで必要な事実を5つ書き出す（試験・仕事・安全）。本当に頭の中にあるか確かめる。" });
 
   L(6, '📷', '写真に撮った作品は覚えていない', 'Photos that make you forget',
@@ -141,8 +141,8 @@
     { b: "Photographing objects made students remember them less, unless they zoomed in and looked carefully, because attention, not the camera, builds memory.", bj: "作品を写真に撮ると、学生はそれをあまり覚えていなかった。ズームしてよく見たときは別。記憶を作るのはカメラではなく注意。",
       s: ["Henkel 2014 museum tour: photographed objects remembered less.", "Handing memory to a device lowers our own effort.", "Zooming in on details kept memory; look first, then shoot."], sj: ["ヘンケル2014年の美術館：撮った作品ほど覚えていない。", "記憶を機械にまかせると、自分の努力が減る。", "ズームで細部を見ると記憶は保たれる。見てから撮る。"],
       k: ["photo-taking impairment effect", "cognitive offloading"], kj: ["写真撮影による記憶低下", "認知のおまかせ"],
-      pre: ["At a museum, which will you remember better tomorrow?", ["The paintings I photographed", "The paintings I only looked at", "No difference"], "The ones you only looked at, unless you zoomed in and studied a detail."],
-      prej: ["美術館で、明日よく覚えているのはどちら？", ["写真を撮った絵", "ただ見た絵", "差はない"], "ただ見た絵。ズームして細かいところを見た場合は別。"],
+      pre: ["At a museum, which will you remember better tomorrow?", ["The paintings I photographed", "The paintings I only looked at", "No difference"], "The ones you only looked at, unless you zoomed in and studied a detail.",1],
+      prej: ["美術館で、明日よく覚えているのはどちら？", ["写真を撮った絵", "ただ見た絵", "差はない"], "ただ見た絵。ズームして細かいところを見た場合は別。",1],
       tr: "Next time you want a photo, look for ten seconds first and name three details. Then take it.", trj: "次に写真を撮りたくなったら、まず10秒見て、細かいところを3つ言ってから撮る。" });
 
   L(7, '🗺️', 'カーナビと、道を覚える力', 'GPS and the brain that learns the way',
@@ -162,8 +162,8 @@
     { b: "Following turn-by-turn GPS skips the work of building a cognitive map, and drivers who relied on it more showed weaker and declining spatial memory.", bj: "一歩ずつのカーナビにしたがうと、認知地図を作る作業をとばす。よく頼った運転者ほど、空間の記憶が弱く、落ちていった。",
       s: ["Cognitive map: your own mental picture of a place.", "Dahmani and Bohbot 2020: more GPS, worse spatial memory; steeper decline after 3 years.", "Small study; try first, check with GPS."], sj: ["認知地図：場所についての自分の頭の中の絵。", "ダマニとボボ2020年：カーナビが多いほど空間の記憶が弱く、3年でさらに落ちた。", "小さな研究。まず自分で、カーナビは確認に。"],
       k: ["cognitive map", "spatial memory"], kj: ["認知地図", "空間の記憶"],
-      pre: ["Do you think heavy GPS use changes your sense of direction?", ["It makes it stronger", "It makes it weaker", "No effect"], "In one study, heavy GPS users had weaker spatial memory, and it declined over three years."],
-      prej: ["カーナビをよく使うと、方向感覚は変わると思う？", ["強くなる", "弱くなる", "影響なし"], "ある研究では、よく使う人ほど空間の記憶が弱く、3年でさらに落ちていた。"],
+      pre: ["Do you think heavy GPS use changes your sense of direction?", ["It makes it stronger", "It makes it weaker", "No effect"], "In one study, heavy GPS users had weaker spatial memory, and it declined over three years.",1],
+      prej: ["カーナビをよく使うと、方向感覚は変わると思う？", ["強くなる", "弱くなる", "影響なし"], "ある研究では、よく使う人ほど空間の記憶が弱く、3年でさらに落ちていた。",1],
       tr: "Walk to a nearby place without a map today. Afterwards, draw the route from memory.", trj: "今日、地図を見ずに近くの場所まで歩く。あとで、その道順を思い出して絵にかく。" });
 
   // ---- 3. 機械の中に心を見る ----
@@ -184,8 +184,8 @@
     { b: "People confided in ELIZA, a simple 1966 pattern-matching program, because humans are built to find minds; stronger chatbots make this ELIZA effect stronger.", bj: "1966年のかんたんなプログラムELIZAに人は心を開いた。人は心を見つけるようにできているから。強いチャットボットほど、このELIZA効果も強い。",
       s: ["ELIZA 1966: key words turned back into questions, no understanding.", "Even Weizenbaum's secretary wanted to talk to it alone.", "ELIZA effect: seeing a mind in pattern-matching; ask how it really works."], sj: ["ELIZA（1966年）：キーワードを質問で返すだけ、理解なし。", "作者の秘書さえ2人きりで話したがった。", "ELIZA効果：パターン合わせに心を見る。しくみを問う。"],
       k: ["ELIZA effect", "anthropomorphism"], kj: ["ELIZA効果", "擬人化"],
-      pre: ["Could a 1966 program that only repeats your words as questions make people open up?", ["No, people would notice", "Yes, many people", "Only children"], "Yes: many people did, even someone who knew how simple it was."],
-      prej: ["ことばを質問にして返すだけの1966年のプログラムに、人は心を開いた？", ["いいえ、気づくはず", "はい、多くの人が", "子どもだけ"], "はい。かんたんだと知っていた人でさえ、そうなった。"],
+      pre: ["Could a 1966 program that only repeats your words as questions make people open up?", ["No, people would notice", "Yes, many people", "Only children"], "Yes: many people did, even someone who knew how simple it was.",1],
+      prej: ["ことばを質問にして返すだけの1966年のプログラムに、人は心を開いた？", ["いいえ、気づくはず", "はい、多くの人が", "子どもだけ"], "はい。かんたんだと知っていた人でさえ、そうなった。",1],
       tr: "Ask a chatbot a question you know the answer to. Note one place where it sounded sure but was wrong or vague.", trj: "答えを知っている質問をチャットボットにしてみる。自信ありげなのにまちがい・あいまいだったところを1つ書く。" });
 
   L(9, '🦕', '恐竜ロボットをこわせますか', 'Could you hurt a robot dinosaur?',
@@ -205,8 +205,8 @@
     { b: "Adults who played with robot dinosaurs for an hour refused to hurt them, showing that movement, sound and a name make us treat machines as beings.", bj: "恐竜ロボットと1時間遊んだ大人は、それを傷つけるのをこばんだ。動き・声・名前があると、人は機械を生き物のようにあつかう。",
       s: ["Darling 2013: groups named and played with Pleo robots.", "Asked to destroy them, everyone refused; one man finally did, in silence.", "How we treat lifelike machines may shape us."], sj: ["ダーリング2013年：プレオに名前をつけて遊んだ。", "こわすよう言われると全員がこばみ、最後に1人が打って静まりかえった。", "生き物のような機械へのあつかいが、わたしたちを形づくるかも。"],
       k: ["social robot", "empathy for machines"], kj: ["ソーシャルロボット", "機械への共感"],
-      pre: ["After an hour of play, would most adults hit a robot dinosaur with a hammer if asked?", ["Yes, it is only a machine", "No, most would refuse", "Half and half"], "Most refused, even though they knew it felt nothing."],
-      prej: ["1時間遊んだあと、頼まれたら多くの大人は恐竜ロボットをハンマーでたたく？", ["はい、ただの機械だから", "いいえ、多くがことわる", "半分半分"], "多くがことわった。何も感じないと知っていたのに。"],
+      pre: ["After an hour of play, would most adults hit a robot dinosaur with a hammer if asked?", ["Yes, it is only a machine", "No, most would refuse", "Half and half"], "Most refused, even though they knew it felt nothing.",1],
+      prej: ["1時間遊んだあと、頼まれたら多くの大人は恐竜ロボットをハンマーでたたく？", ["はい、ただの機械だから", "いいえ、多くがことわる", "半分半分"], "多くがことわった。何も感じないと知っていたのに。",1],
       tr: "Notice one device you talk to or name (a car, a speaker, a vacuum). Write how you treat it and why.", trj: "話しかけたり名前をつけたりしている機械（車・スピーカー・そうじ機）を1つ見つけ、どうあつかっているか、なぜかを書く。" });
 
   L(10, '💬', 'AI の返事はやさしい？', 'Are AI replies kinder?',
@@ -226,8 +226,8 @@
     { b: "AI replies can sound more caring than busy humans, but people feel less heard once they know a reply came from AI, because being cared for by a person matters.", bj: "AIの返事は、いそがしい人間よりやさしく聞こえることがある。でもAIからだと知ると、わかってもらえた感じは下がる。人に気にかけてもらうことが大事だから。",
       s: ["Ayers 2023: chatbot health answers preferred about 4 in 5 times, rated more empathetic.", "Caring-sounding words are not the same as caring.", "Yin 2024: the AI label lowered feeling heard."], sj: ["エアーズ2023年：チャットボットの答えが5回に4回好まれ、共感も高評価。", "やさしく聞こえることばと、気にかけることは別。", "イン2024年：AIと知ると「わかってもらえた感」が下がる。"],
       k: ["empathy", "AI label"], kj: ["共感", "AIという表示"],
-      pre: ["Health experts compared doctors' forum answers with a chatbot's. Which did they prefer?", ["The doctors'", "The chatbot's", "About equal"], "The chatbot's, about four times out of five, partly because it sounded more caring."],
-      prej: ["医療の専門家が、掲示板の医師の答えとチャットボットの答えをくらべた。好まれたのは？", ["医師", "チャットボット", "ほぼ同じ"], "チャットボット。5回に4回ほど。やさしく聞こえたことも理由の1つ。"],
+      pre: ["Health experts compared doctors' forum answers with a chatbot's. Which did they prefer?", ["The doctors'", "The chatbot's", "About equal"], "The chatbot's, about four times out of five, partly because it sounded more caring.",1],
+      prej: ["医療の専門家が、掲示板の医師の答えとチャットボットの答えをくらべた。好まれたのは？", ["医師", "チャットボット", "ほぼ同じ"], "チャットボット。5回に4回ほど。やさしく聞こえたことも理由の1つ。",1],
       tr: "Think of one message this week that you want a person, not AI, to write. Write it yourself.", trj: "今週、AIではなく自分で書きたいメッセージを1つ考え、自分の手で書いてみる。" });
 
   // ---- 4. 画面の中のわたし ----
@@ -248,8 +248,8 @@
     { b: "Social media is a large, permanent front stage, so comparing our back stage with others' edited front stage makes us feel worse.", bj: "SNSは大きく消えない表舞台。自分の舞台裏を、ほかの人の編集ずみの表舞台とくらべると、気分が悪くなる。",
       s: ["O'Neill 2015: rewrote captions to show the staging, then quit.", "Goffman 1959: front stage and back stage.", "Passive comparison hurts most; talk more, watch less."], sj: ["オニール2015年：演出を説明文で明かし、やめた。", "ゴッフマン1959年：表舞台と舞台裏。", "ただながめてくらべるのがいちばんつらい。話す・ながめない。"],
       k: ["self-presentation", "social comparison"], kj: ["自己呈示", "社会的比較"],
-      pre: ["How many tries do you think one \"perfect\" influencer photo can take?", ["1–5", "About 20", "100 or more"], "Sometimes 100 or more, as one influencer revealed. Feeds are edited."],
-      prej: ["「完ぺきな」インフルエンサーの写真1枚に、何回撮ることがあると思う？", ["1〜5回", "20回くらい", "100回以上"], "100回以上のことも。ある人が明かした。流れは編集ずみ。"],
+      pre: ["How many tries do you think one \"perfect\" influencer photo can take?", ["1–5", "About 20", "100 or more"], "Sometimes 100 or more, as one influencer revealed. Feeds are edited.",2],
+      prej: ["「完ぺきな」インフルエンサーの写真1枚に、何回撮ることがあると思う？", ["1〜5回", "20回くらい", "100回以上"], "100回以上のことも。ある人が明かした。流れは編集ずみ。",2],
       tr: "Scroll for five minutes, then rate your mood 1–5. Then message a friend for five minutes and rate again.", trj: "5分ながめて気分を1〜5で書く。次に5分友だちとやりとりして、もう一度書く。" });
 
   L(12, '❤️', 'いいねが多い写真', 'The photo with more likes',
@@ -269,8 +269,8 @@
     { b: "Teens liked photos more when they already had many (random) likes, and likes on their own photos lit up the brain's reward system.", bj: "10代は、（でたらめにつけた）いいねがすでに多い写真ほど、いいねを押した。自分の写真へのいいねは、脳のほうびのしくみを光らせた。",
       s: ["UCLA 2016: 32 teens; random like counts steered their own likes.", "Own photos with many likes: nucleus accumbens (reward) more active.", "Unpredictable rewards keep us checking; notice when the number drives you."], sj: ["UCLA2016年：32人、でたらめないいね数が自分のいいねを動かした。", "自分の写真に多いいいね：側坐核（ほうび）が活発に。", "予測できないほうびは確かめさせる。数に動かされていないか気づく。"],
       k: ["social reward", "conformity"], kj: ["社会的なほうび", "同調"],
-      pre: ["The same photo is shown with 3 likes or with 300 likes. Are you more likely to like it with 300?", ["Yes", "No", "Only if it is a friend's"], "Most teens in the study were: like counts steer our own likes."],
-      prej: ["同じ写真に、いいねが3つの場合と300の場合。300のほうがいいねを押しやすい？", ["はい", "いいえ", "友だちの写真のときだけ"], "研究の10代の多くはそうだった。いいねの数が自分のいいねを動かす。"],
+      pre: ["The same photo is shown with 3 likes or with 300 likes. Are you more likely to like it with 300?", ["Yes", "No", "Only if it is a friend's"], "Most teens in the study were: like counts steer our own likes.",0],
+      prej: ["同じ写真に、いいねが3つの場合と300の場合。300のほうがいいねを押しやすい？", ["はい", "いいえ", "友だちの写真のときだけ"], "研究の10代の多くはそうだった。いいねの数が自分のいいねを動かす。",0],
       tr: "For one day, hide or ignore like counts (many apps allow this). Write whether posting felt different.", trj: "1日だけ、いいねの数をかくすか見ないようにする（多くのアプリでできる）。投稿の感じが変わったか書く。" });
 
   L(13, '🧍', '背の高いアバター', 'The taller avatar',
@@ -290,8 +290,8 @@
     { b: "People given taller or more attractive avatars acted more confidently, showing that our digital appearance can shape how we behave.", bj: "背の高い、魅力的なアバターをあたえられた人は、自信のあるふるまいをした。デジタルの見た目が、ふるまいを形づくる。",
       s: ["Yee and Bailenson 2007: attractive avatars walked closer and shared more.", "Taller avatars made more unfair offers in a money game.", "Proteus effect: we act to match our avatar, sometimes after the game too."], sj: ["イーとベイレンソン2007年：魅力的なアバターは近づき、多く話した。", "背の高いアバターは、お金のゲームで不公平な提案。", "プロテウス効果：アバターに合わせてふるまう。ゲームのあとも少し。"],
       k: ["avatar", "Proteus effect"], kj: ["アバター", "プロテウス効果"],
-      pre: ["In a money game, who makes more unfair offers?", ["People with taller avatars", "People with shorter avatars", "No difference"], "People with taller avatars kept more for themselves."],
-      prej: ["お金のゲームで、不公平な提案をしやすいのは？", ["背の高いアバターの人", "背の低いアバターの人", "差はない"], "背の高いアバターの人のほうが、自分の取り分を多くした。"],
+      pre: ["In a money game, who makes more unfair offers?", ["People with taller avatars", "People with shorter avatars", "No difference"], "People with taller avatars kept more for themselves.",0],
+      prej: ["お金のゲームで、不公平な提案をしやすいのは？", ["背の高いアバターの人", "背の低いアバターの人", "差はない"], "背の高いアバターの人のほうが、自分の取り分を多くした。",0],
       tr: "Look at your profile picture or game avatar. Write one way it might be nudging how you act.", trj: "自分のプロフィール写真かゲームのアバターを見る。それが自分のふるまいをどう押しているか1つ書く。" });
 
   L(14, '📴', '4週間 SNS をやめたら', 'Four weeks without Facebook',
@@ -311,8 +311,8 @@
     { b: "In a real experiment, four weeks off Facebook gave people about an hour a day and slightly higher well-being: social media is neither poison nor harmless.", bj: "本当の実験で、4週間フェイスブックをやめると、1日約1時間がうまれ、幸福感が少し上がった。SNSは毒でも無害でもない。",
       s: ["Allcott and others 2018: about 2,700 users, half paid to deactivate for 4 weeks.", "About 1 hour a day freed; small well-being gains; slightly less news knowledge.", "Many used it less afterwards; try your own short break."], sj: ["オールコットたち2018年：約2700人、半分がお金をもらい4週間停止。", "1日約1時間、幸福感が少し上がり、ニュースの知識は少し減った。", "多くはその後使用が減った。自分でも短い休みを。"],
       k: ["randomized experiment", "deactivation"], kj: ["ランダム化実験", "アカウント停止"],
-      pre: ["After four weeks off Facebook, what happened to people's well-being?", ["It fell", "It rose a little", "It rose a lot"], "It rose a little, and they gained about an hour a day."],
-      prej: ["4週間フェイスブックをやめたあと、幸福感はどうなった？", ["下がった", "少し上がった", "大きく上がった"], "少し上がった。1日約1時間もうまれた。"],
+      pre: ["After four weeks off Facebook, what happened to people's well-being?", ["It fell", "It rose a little", "It rose a lot"], "It rose a little, and they gained about an hour a day.",1],
+      prej: ["4週間フェイスブックをやめたあと、幸福感はどうなった？", ["下がった", "少し上がった", "大きく上がった"], "少し上がった。1日約1時間もうまれた。",1],
       tr: "Choose one app and take a 3-day break. Each evening, write your mood (1–5) and what you did with the time.", trj: "アプリを1つ選んで3日休む。毎晩、気分（1〜5）と、その時間に何をしたかを書く。" });
 
   const goals = [

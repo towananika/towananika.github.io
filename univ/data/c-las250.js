@@ -29,8 +29,8 @@
     { b: 'Companies exist because using the market has transaction costs (Coase, 1937); shares and limited liability let strangers pool money for big, risky projects.', bj: '会社があるのは、市場を使うには取引費用がかかるから（コース1937年）。株と有限責任が、見知らぬ人どうしに大きく危ない事業のお金を集めさせた。',
       s: ['Coase 1937: transaction costs explain the firm.', 'Lower transaction costs → more outsourcing.', 'Dutch East India Company 1602: tradable shares; limited liability.'], sj: ['コース1937年：取引費用が企業を説明する。', '取引費用が下がる→外注が増える。', 'オランダ東インド会社1602年：売買できる株、有限責任。'],
       k: ['transaction costs', 'limited liability'], kj: ['取引費用', '有限責任'],
-      pre: ['You need a website once a year. Should you hire a full-time designer or buy the work outside?', ['Hire full-time', 'Buy it outside', 'Never make a website'], 'Buy it outside. When a task is rare and easy to contract, the market is cheaper. Frequent, hard-to-describe work belongs inside.'],
-      prej: ['年に1回だけウェブサイトが要る。正社員のデザイナーをやとう？ 外に頼む？', ['正社員でやとう', '外に頼む', 'サイトはつくらない'], '外に頼む。めったになく、契約しやすい仕事は市場のほうが安い。よくあって説明しにくい仕事は中に置く。'],
+      pre: ['You need a website once a year. Should you hire a full-time designer or buy the work outside?', ['Hire full-time', 'Buy it outside', 'Never make a website'], 'Buy it outside. When a task is rare and easy to contract, the market is cheaper. Frequent, hard-to-describe work belongs inside.', 1],
+      prej: ['年に1回だけウェブサイトが要る。正社員のデザイナーをやとう？ 外に頼む？', ['正社員でやとう', '外に頼む', 'サイトはつくらない'], '外に頼む。めったになく、契約しやすい仕事は市場のほうが安い。よくあって説明しにくい仕事は中に置く。', 1],
       tr: 'List three tasks your school or workplace does inside and three it buys from outside. Why the difference?', trj: '学校や職場が中でしている仕事を3つ、外から買っている仕事を3つ書く。なぜちがう？' });
 
   // ---- 2. 日給5ドル ----
@@ -47,8 +47,8 @@
     { b: 'Ford doubled pay in 1914 mainly to cut 370 percent turnover; an efficiency wage can pay for itself, but Ford\'s also came with checks on workers\' private lives.', bj: 'フォードは1914年、おもに370％の離職をへらすために給料を2倍にした。効率賃金は元がとれることがあるが、フォードのものは私生活の調査もともなった。',
       s: ['1913: assembly line; turnover about 370%.', 'January 1914: $5 a day, 8-hour day; turnover fell, profits rose.', 'Efficiency wage; Sociological Department home visits.'], sj: ['1913年：組み立てライン、離職率約370％。', '1914年1月：日給5ドル・8時間、離職へり利益増。', '効率賃金。社会学部の家庭訪問。'],
       k: ['turnover', 'efficiency wage'], kj: ['離職', '効率賃金'],
-      pre: ['Your shop loses most new staff within months. Which costs you more in the long run?', ['Paying a bit more to keep them', 'Constantly hiring and training new people', 'They cost the same'], 'Often constantly hiring and training. Ford found that doubling pay paid for itself by cutting turnover.'],
-      prej: ['あなたの店では、新人の多くが数か月でやめる。長い目で高くつくのは？', ['少し多く払って残ってもらう', 'いつも新しい人をやとい訓練する', '同じ'], 'しばしば、いつもやとい訓練するほう。フォードは、給料を2倍にしても離職がへって元がとれると気づいた。'],
+      pre: ['Your shop loses most new staff within months. Which costs you more in the long run?', ['Paying a bit more to keep them', 'Constantly hiring and training new people', 'They cost the same'], 'Often constantly hiring and training. Ford found that doubling pay paid for itself by cutting turnover.', 1],
+      prej: ['あなたの店では、新人の多くが数か月でやめる。長い目で高くつくのは？', ['少し多く払って残ってもらう', 'いつも新しい人をやとい訓練する', '同じ'], 'しばしば、いつもやとい訓練するほう。フォードは、給料を2倍にしても離職がへって元がとれると気づいた。', 1],
       tr: 'Ask someone who changed jobs what made them leave. Was it pay, the work, or the people?', trj: '仕事を変えた人に、やめた理由をたずねる。給料？ 仕事の中身？ 人？' });
 
   // ---- 3. 戦略 ----
@@ -65,8 +65,8 @@
     { b: 'Strategy is choosing a unique set of activities and what not to do (Porter, 1996); Southwest\'s one plane type, short routes and fast turnarounds fit together and were hard to copy.', bj: '戦略とは、独自の活動の組み合わせと、しないことを選ぶこと（ポーター1996年）。サウスウエストの1機種・短い路線・速い折り返しはかみ合い、まねしにくかった。',
       s: ['Porter 1996: efficiency is not strategy.', 'Strategy = unique activities + trade-offs.', 'Southwest: one plane type, direct routes, no meals, quick turns.'], sj: ['ポーター1996年：効率は戦略ではない。', '戦略＝独自の活動＋トレードオフ。', 'サウスウエスト：1機種・直行便・機内食なし・速い折り返し。'],
       k: ['trade-offs', 'strategy'], kj: ['トレードオフ', '戦略'],
-      pre: ['A new café wants to be the cheapest, the fanciest and the fastest. Is that a strategy?', ['Yes, a strong one', 'No, it has not chosen what not to do', 'Only if it is big'], 'No. Without trade-offs, it is a wish list. Strategy means choosing what not to do.'],
-      prej: ['新しいカフェが、いちばん安く、いちばん豪華で、いちばん速くなりたい。それは戦略？', ['はい、強い戦略', 'いいえ、しないことを選んでいない', '大きければ'], 'いいえ。トレードオフがなければ、ほしいものリスト。戦略とは、しないことを選ぶこと。'],
+      pre: ['A new café wants to be the cheapest, the fanciest and the fastest. Is that a strategy?', ['Yes, a strong one', 'No, it has not chosen what not to do', 'Only if it is big'], 'No. Without trade-offs, it is a wish list. Strategy means choosing what not to do.', 1],
+      prej: ['新しいカフェが、いちばん安く、いちばん豪華で、いちばん速くなりたい。それは戦略？', ['はい、強い戦略', 'いいえ、しないことを選んでいない', '大きければ'], 'いいえ。トレードオフがなければ、ほしいものリスト。戦略とは、しないことを選ぶこと。', 1],
       tr: 'For this semester, write one good activity you will choose not to do so that your main goal gets more time.', trj: '今学期、いちばんの目標に時間を回すため、あえてしないよいことをひとつ書く。' });
 
   // ---- 4. イノベーションのジレンマ ----
@@ -83,8 +83,8 @@
     { b: 'Kodak invented the digital camera in 1975 but went bankrupt in 2012; Christensen\'s dilemma: serving your best customers can blind you to cheap, improving disruptors.', bj: 'コダックは1975年にデジタルカメラを発明したが、2012年に破産した。クリステンセンのジレンマ：いちばんよい顧客に応えると、安くて伸びる破壊者が見えなくなる。',
       s: ['Sasson 1975: first digital camera at Kodak.', 'Film profits slowed change; bankruptcy 2012.', 'Christensen 1997: disruptive innovation starts worse and cheaper.'], sj: ['サッソン1975年：コダックで最初のデジタルカメラ。', 'フィルムの利益が変化をおくらせ、2012年に破産。', 'クリステンセン1997年：破壊的イノベーションは悪く安く始まる。'],
       k: ['disruptive innovations', 'The Innovator\'s Dilemma'], kj: ['破壊的イノベーション', 'イノベーションのジレンマ'],
-      pre: ['Who built the first digital camera?', ['A small startup', 'Kodak, the film company', 'A government lab'], 'Kodak, in 1975. It was not ignorance; its film profits made change slow.'],
-      prej: ['最初のデジタルカメラをつくったのは？', ['小さなスタートアップ', 'フィルムの会社コダック', '政府の研究所'], 'コダック、1975年。知らなかったのではなく、フィルムの利益が変化をおそくした。'],
+      pre: ['Who built the first digital camera?', ['A small startup', 'Kodak, the film company', 'A government lab'], 'Kodak, in 1975. It was not ignorance; its film profits made change slow.', 1],
+      prej: ['最初のデジタルカメラをつくったのは？', ['小さなスタートアップ', 'フィルムの会社コダック', '政府の研究所'], 'コダック、1975年。知らなかったのではなく、フィルムの利益が変化をおそくした。', 1],
       tr: 'Think of a cheap, "not good enough" tool you use (an app, a free service). Could it replace something expensive someday?', trj: '自分が使う安くて「いまいち」の道具（アプリ、無料サービス）を思いうかべる。いつか高いものにとってかわる？' });
 
   // ---- 5. 品質 ----
@@ -101,8 +101,8 @@
     { b: 'Quality is built into the process and culture: Deming taught Japan in 1950, Toyota let any worker stop the line, and Samsung burned 150,000 phones in 1995 to change its culture.', bj: '品質は工程と文化につくりこむもの。デミングは1950年に日本で教え、トヨタはだれでもラインを止められるようにし、サムスンは1995年に15万台の電話を燃やして文化を変えた。',
       s: ['Deming 1950 lectures; Deming Prize 1951.', 'Toyota: any worker can stop the line.', 'Samsung: Frankfurt 1993; Gumi 1995 bonfire of about 150,000 devices.'], sj: ['デミング1950年の講義、デミング賞1951年。', 'トヨタ：だれでもラインを止められる。', 'サムスン：フランクフルト1993年、亀尾1995年に約15万台を焼却。'],
       k: ['Deming', 'quality', 'variation'], kj: ['デミング', '品質', 'ばらつき'],
-      pre: ['Where should quality mainly be ensured?', ['By inspecting products at the very end', 'Inside every step of the process', 'By customers returning bad products'], 'Inside every step of the process. That was Deming\'s lesson, which Japanese firms took to heart.'],
-      prej: ['品質はおもにどこで守るべき？', ['いちばん最後に製品を検査して', '工程のすべての段階の中で', 'お客さんが悪い製品を返すことで'], '工程のすべての段階の中で。日本の会社が心にきざんだデミングの教え。'],
+      pre: ['Where should quality mainly be ensured?', ['By inspecting products at the very end', 'Inside every step of the process', 'By customers returning bad products'], 'Inside every step of the process. That was Deming\'s lesson, which Japanese firms took to heart.', 1],
+      prej: ['品質はおもにどこで守るべき？', ['いちばん最後に製品を検査して', '工程のすべての段階の中で', 'お客さんが悪い製品を返すことで'], '工程のすべての段階の中で。日本の会社が心にきざんだデミングの教え。', 1],
       tr: 'In your study or work, find one step where mistakes usually start. How could you catch them there instead of at the end?', trj: '自分の勉強や仕事で、まちがいがたいてい始まる段階をひとつ見つける。最後ではなく、そこでどうつかまえられる？' });
 
   // ---- 6. 心理的安全性 ----
@@ -119,8 +119,8 @@
     { b: 'Teams where people feel safe to admit mistakes and disagree learn faster; Edmondson found it in hospitals and Google found it was the top factor in its teams.', bj: 'まちがいを認め反対しても安全だと感じるチームは、早く学ぶ。エドモンドソンは病院でそれを見つけ、グーグルは自社のチームでいちばんの要素だと知った。',
       s: ['Edmondson: better teams reported more errors.', 'Psychological safety = safe to ask, admit, disagree.', 'Google Project Aristotle (from 2012): top factor.'], sj: ['エドモンドソン：よいチームほど報告が多い。', '心理的安全性＝聞く・認める・反対するのが安全。', 'グーグルのプロジェクト・アリストテレス（2012年〜）：いちばんの要素。'],
       k: ['psychological safety', 'Project Aristotle'], kj: ['心理的安全性', 'プロジェクト・アリストテレス'],
-      pre: ['Team A reports 2 mistakes a month, Team B reports 10. Which team is probably better?', ['Team A', 'Team B could be, if it feels safe to report', 'Impossible to say anything'], 'Team B could be. In Edmondson\'s study, the best teams reported more errors because they felt safe to talk.'],
-      prej: ['Aチームは月に2件、Bチームは10件のまちがいを報告する。たぶんよいのは？', ['Aチーム', '報告が安全だと感じているなら、Bチームかも', '何も言えない'], 'Bチームかもしれない。エドモンドソンの研究では、話して安全だと感じるいちばんよいチームほど、報告が多かった。'],
+      pre: ['Team A reports 2 mistakes a month, Team B reports 10. Which team is probably better?', ['Team A', 'Team B could be, if it feels safe to report', 'Impossible to say anything'], 'Team B could be. In Edmondson\'s study, the best teams reported more errors because they felt safe to talk.', 1],
+      prej: ['Aチームは月に2件、Bチームは10件のまちがいを報告する。たぶんよいのは？', ['Aチーム', '報告が安全だと感じているなら、Bチームかも', '何も言えない'], 'Bチームかもしれない。エドモンドソンの研究では、話して安全だと感じるいちばんよいチームほど、報告が多かった。', 1],
       tr: 'In your next group meeting, be the first to say one thing you got wrong or do not understand. Notice what happens.', trj: '次のグループの集まりで、自分がまちがえたこと、わからないことを最初に1つ言う。何が起きるか見る。' });
 
   // ---- 7. やる気 ----
@@ -137,8 +137,8 @@
     { b: 'Fixing pay and conditions removes dissatisfaction but does not create motivation; achievement, recognition and meaningful work do (Herzberg, 1959).', bj: '給料や環境を直すと不満は消えるが、やる気は生まれない。やる気を生むのは、達成・認められること・意味のある仕事（ハーズバーグ1959年）。',
       s: ['Herzberg 1959: two different groups of factors.', 'Hygiene: pay, policy, conditions; motivators: achievement, recognition, growth.', 'Gallup: low engagement worldwide; Japan around 5–6%.'], sj: ['ハーズバーグ1959年：2つの別の要因のグループ。', '衛生：給料・方針・環境、動機づけ：達成・承認・成長。', 'ギャラップ：世界的に熱意が低い、日本は約5〜6％。'],
       k: ['hygiene factors', 'motivators', 'engaged'], kj: ['衛生要因', '動機づけ要因', '熱意'],
-      pre: ['A worker gets a raise but still finds the job boring. What will most likely help?', ['Another raise', 'More meaningful tasks and recognition', 'Stricter supervision'], 'More meaningful tasks and recognition. Pay removes dissatisfaction; it rarely creates enthusiasm.'],
-      prej: ['働く人が昇給したが、仕事はまだ退屈だ。いちばん効きそうなのは？', ['さらに昇給', 'もっと意味のある仕事と認められること', 'もっときびしい監督'], 'もっと意味のある仕事と認められること。給料は不満を消すが、熱意はめったに生まない。'],
+      pre: ['A worker gets a raise but still finds the job boring. What will most likely help?', ['Another raise', 'More meaningful tasks and recognition', 'Stricter supervision'], 'More meaningful tasks and recognition. Pay removes dissatisfaction; it rarely creates enthusiasm.', 1],
+      prej: ['働く人が昇給したが、仕事はまだ退屈だ。いちばん効きそうなのは？', ['さらに昇給', 'もっと意味のある仕事と認められること', 'もっときびしい監督'], 'もっと意味のある仕事と認められること。給料は不満を消すが、熱意はめったに生まない。', 1],
       tr: 'Write one moment in your study or work when you felt proud. Which motivator was it: achievement, recognition, growth or the work itself?', trj: '勉強や仕事で誇らしく感じた瞬間をひとつ書く。どの動機づけ要因？ 達成・承認・成長・仕事そのもの？' });
 
   // ---- 8. 文化 ----
@@ -155,8 +155,8 @@
     { b: 'Hofstede\'s IBM surveys showed national differences such as power distance; Korean Air improved safety by training juniors to speak up, but cultural categories are questions, not stereotypes.', bj: 'ホフステードのIBMの調査は、権力格差のような国のちがいを示した。大韓航空は若手が意見を言う訓練で安全をよくしたが、文化の分類は固定観念ではなく問い。',
       s: ['Hofstede: about 116,000 IBM surveys, 50+ countries; book 1980.', 'Power distance; individualism vs collectivism.', 'Korean Air reforms after the late 1990s; Gladwell; use as questions.'], sj: ['ホフステード：IBMの約11万6000の調査、50か国以上、1980年の本。', '権力格差、個人主義と集団主義。', '1990年代末のあとの大韓航空の改革、グラッドウェル、問いとして使う。'],
       k: ['power distance', 'collectivism'], kj: ['権力格差', '集団主義'],
-      pre: ['A junior pilot notices the captain making an error. In which team culture is she most likely to speak up?', ['Where bosses are never questioned', 'Where juniors are trained and expected to speak up', 'It makes no difference'], 'Where juniors are trained and expected to speak up. Korean Air\'s reforms built exactly that.'],
-      prej: ['若手のパイロットが、機長のまちがいに気づく。いちばん声を上げやすいのは、どんなチームの文化？', ['上の人に決して異を唱えない文化', '若手が声を上げるよう訓練され、期待される文化', 'ちがいはない'], '若手が声を上げるよう訓練され、期待される文化。大韓航空の改革はまさにそれをつくった。'],
+      pre: ['A junior pilot notices the captain making an error. In which team culture is she most likely to speak up?', ['Where bosses are never questioned', 'Where juniors are trained and expected to speak up', 'It makes no difference'], 'Where juniors are trained and expected to speak up. Korean Air\'s reforms built exactly that.', 1],
+      prej: ['若手のパイロットが、機長のまちがいに気づく。いちばん声を上げやすいのは、どんなチームの文化？', ['上の人に決して異を唱えない文化', '若手が声を上げるよう訓練され、期待される文化', 'ちがいはない'], '若手が声を上げるよう訓練され、期待される文化。大韓航空の改革はまさにそれをつくった。', 1],
       tr: 'Think of a group you belong to. How do people disagree with the leader there: openly, privately or not at all?', trj: '自分が入っている集まりを思いうかべる。そこでは、リーダーにどう反対する？ 公に？ こっそり？ しない？' });
 
   // ---- 9. マーケティング ----
@@ -173,8 +173,8 @@
     { b: 'New Coke won blind taste tests but customers revolted in 1985, because they were buying tradition and identity, not one sip; ask what job a product does in people\'s lives.', bj: 'ニュー・コークは目かくしの味テストで勝ったが、1985年に客は反乱した。ひと口の味ではなく伝統と自分らしさを買っていたから。製品が暮らしの中でどんな役目をしているかを問う。',
       s: ['Blind tests with about 200,000 people favored the new formula.', 'April 1985 launch; Classic back after 79 days.', 'Four Ps (McCarthy 1960); measure what people really buy.'], sj: ['約20万人の目かくしテストで新しい処方が好まれた。', '1985年4月発売、79日後にクラシックが復活。', '4P（マッカーシー1960年）。人が本当に買うものをはかる。'],
       k: ['four Ps', 'New Coke'], kj: ['4P', 'ニュー・コーク'],
-      pre: ['A company\'s new recipe wins blind taste tests. Is it safe to replace the old one?', ['Yes, the data is clear', 'Not necessarily; customers may buy more than taste', 'Only if it is cheaper'], 'Not necessarily. New Coke won taste tests in 1985 and still caused a revolt.'],
-      prej: ['会社の新しいレシピが目かくしの味テストで勝った。古いものと置きかえて大丈夫？', ['はい、データははっきりしている', 'かならずしもそうではない。客は味以上のものを買っているかもしれない', '安ければ'], 'かならずしもそうではない。ニュー・コークは1985年に味テストで勝ち、それでも反乱を起こした。'],
+      pre: ['A company\'s new recipe wins blind taste tests. Is it safe to replace the old one?', ['Yes, the data is clear', 'Not necessarily; customers may buy more than taste', 'Only if it is cheaper'], 'Not necessarily. New Coke won taste tests in 1985 and still caused a revolt.', 1],
+      prej: ['会社の新しいレシピが目かくしの味テストで勝った。古いものと置きかえて大丈夫？', ['はい、データははっきりしている', 'かならずしもそうではない。客は味以上のものを買っているかもしれない', '安ければ'], 'かならずしもそうではない。ニュー・コークは1985年に味テストで勝ち、それでも反乱を起こした。', 1],
       tr: 'Pick a product you are loyal to. Write what you are really buying besides its function.', trj: '自分がいつも選ぶ製品をひとつ選ぶ。機能のほかに、本当は何を買っているかを書く。' });
 
   // ---- 10. お金 ----
@@ -191,8 +191,8 @@
     { b: 'Profit is on paper, cash is in the bank: a firm paying costs long before customers pay can fail while profitable, so managers watch cash flow and the break-even point.', bj: '利益は帳簿の上、現金は銀行の中。客が払うよりずっと前に費用を払う会社は、黒字でもつぶれうる。だから管理する人は現金の流れと損益分岐点を見る。',
       s: ['Profit ≠ cash; 90-day payment terms can drain cash.', 'Three statements: income, balance sheet, cash flow.', 'Break-even point; "cash is reality".'], sj: ['利益≠現金。90日後払いが現金をからすことも。', '3つの表：損益・貸借・キャッシュフロー。', '損益分岐点、「現金は現実」。'],
       k: ['cash flow statement', 'break-even point'], kj: ['キャッシュフロー計算書', '損益分岐点'],
-      pre: ['A shop\'s accounts show a big profit this quarter, but its bank account is nearly empty. Is that possible?', ['No, profit means cash', 'Yes, if customers have not paid yet', 'Only if the accounts are fake'], 'Yes. Profit is recorded when the sale is made; cash arrives when customers pay.'],
-      prej: ['店の帳簿では今期は大きな利益だが、銀行口座はほとんど空っぽ。ありうる？', ['いいえ、利益は現金だから', 'はい、客がまだ払っていなければ', '帳簿がうそのときだけ'], 'はい。利益は売れたときに記録され、現金は客が払ったときに入る。'],
+      pre: ['A shop\'s accounts show a big profit this quarter, but its bank account is nearly empty. Is that possible?', ['No, profit means cash', 'Yes, if customers have not paid yet', 'Only if the accounts are fake'], 'Yes. Profit is recorded when the sale is made; cash arrives when customers pay.', 1],
+      prej: ['店の帳簿では今期は大きな利益だが、銀行口座はほとんど空っぽ。ありうる？', ['いいえ、利益は現金だから', 'はい、客がまだ払っていなければ', '帳簿がうそのときだけ'], 'はい。利益は売れたときに記録され、現金は客が払ったときに入る。', 1],
       tr: 'For one month, write your money in and out by date. When is your cash lowest, even if the month ends positive?', trj: '1か月、自分のお金の出入りを日付ごとに書く。月末はプラスでも、現金がいちばん少ないのはいつ？' });
 
   // ---- 11. 起業 ----
@@ -209,8 +209,8 @@
     { b: 'Many startups fail by building what nobody wants; the lean startup tests the key guess cheaply first, as Dropbox did with a demo video that grew its waiting list to about 75,000.', bj: '多くのスタートアップは、だれもほしがらないものをつくって失敗する。リーン・スタートアップは大事な推測を先に安くためす。ドロップボックスは見本の動画で順番待ちを約7万5000人にした。',
       s: ['Ries 2011: build–measure–learn; pivot.', 'Minimum viable product tests the key guess.', 'Dropbox video: about 5,000 → 75,000 overnight.'], sj: ['リース2011年：つくる・はかる・学ぶ、ピボット。', 'MVPはいちばん大事な推測をためす。', 'ドロップボックスの動画：一晩で約5000→7万5000人。'],
       k: ['minimum viable product', 'pivot', 'lean startup'], kj: ['実用最小限の製品', 'ピボット', 'リーン・スタートアップ'],
-      pre: ['You have an idea for a study app. What should you do first?', ['Spend a year building every feature', 'Show a simple mock-up to 20 students and see if they want it', 'Rent an office'], 'Show a simple version to real users first. Test the key guess cheaply before building everything.'],
-      prej: ['勉強アプリの考えがある。まず何をすべき？', ['1年かけてすべての機能をつくる', 'かんたんな見本を学生20人に見せ、ほしいか確かめる', 'オフィスを借りる'], 'まず本物の使い手にかんたんな版を見せる。すべてをつくる前に、大事な推測を安くためす。'],
+      pre: ['You have an idea for a study app. What should you do first?', ['Spend a year building every feature', 'Show a simple mock-up to 20 students and see if they want it', 'Rent an office'], 'Show a simple version to real users first. Test the key guess cheaply before building everything.', 1],
+      prej: ['勉強アプリの考えがある。まず何をすべき？', ['1年かけてすべての機能をつくる', 'かんたんな見本を学生20人に見せ、ほしいか確かめる', 'オフィスを借りる'], 'まず本物の使い手にかんたんな版を見せる。すべてをつくる前に、大事な推測を安くためす。', 1],
       tr: 'Pick one idea you have (a club, a product, a service). Write the cheapest test you could run this week.', trj: '自分の考えをひとつ選ぶ（サークル・製品・サービス）。今週できる、いちばん安いためし方を書く。' });
 
   // ---- 12. 供給網 ----
@@ -227,8 +227,8 @@
     { b: 'Steady diaper use produced wild order swings up the chain (the bullwhip effect); sharing real sales data cures it, and Zara built its strategy on fast information and small batches.', bj: '一定の紙おむつの使用が、供給網を上るほど大きくゆれる注文を生んだ（ブルウィップ効果）。本当の売り上げデータの共有が治し、ザラは速い情報と小さなまとまりで戦略を築いた。',
       s: ['P&G Pampers: steady use, swinging orders.', 'Lee, Padmanabhan & Whang 1997: bullwhip effect.', 'Cure: share data; Zara: weeks, small batches.'], sj: ['P&Gのパンパース：一定の使用、ゆれる注文。', 'リー・パドマナバン・ワン1997年：ブルウィップ効果。', '治し方：データの共有。ザラ：数週間、小さなまとまり。'],
       k: ['bullwhip effect', 'supply chain'], kj: ['ブルウィップ効果', '供給網'],
-      pre: ['Store sales of diapers are steady. What happens to orders far up the supply chain?', ['They are steady too', 'They swing much more', 'They stop'], 'They swing much more. Each step adds safety stock and overreacts: the bullwhip effect.'],
-      prej: ['店の紙おむつの売り上げは一定だ。供給網のずっと上流の注文はどうなる？', ['同じく一定', 'ずっと大きくゆれる', '止まる'], 'ずっと大きくゆれる。どの段も安全のための在庫を足し、反応しすぎる。ブルウィップ効果。'],
+      pre: ['Store sales of diapers are steady. What happens to orders far up the supply chain?', ['They are steady too', 'They swing much more', 'They stop'], 'They swing much more. Each step adds safety stock and overreacts: the bullwhip effect.', 1],
+      prej: ['店の紙おむつの売り上げは一定だ。供給網のずっと上流の注文はどうなる？', ['同じく一定', 'ずっと大きくゆれる', '止まる'], 'ずっと大きくゆれる。どの段も安全のための在庫を足し、反応しすぎる。ブルウィップ効果。', 1],
       tr: 'Remember a time you bought extra because you feared a shortage (masks, toilet paper). How did that make the shortage worse?', trj: '品切れがこわくて多めに買ったときを思い出す（マスク・トイレットペーパー）。それが品切れをどう悪くした？' });
 
   // ---- 13. 責任 ----
@@ -245,8 +245,8 @@
     { b: 'Friedman said business should increase profits within the rules; the stakeholder view says consider everyone affected; J&J\'s 1982 Tylenol recall shows responsibility can build lasting trust.', bj: 'フリードマンは、会社はルールの中で利益を増やすべきだと言い、ステークホルダーの見方は影響を受ける全員を考えよと言う。J&Jの1982年のタイレノール回収は、責任が長く続く信頼をつくると示す。',
       s: ['Friedman 1970: increase profits within the rules.', 'Stakeholder view; Business Roundtable 2019.', 'Tylenol 1982: 31 million bottles recalled; trust recovered.'], sj: ['フリードマン1970年：ルールの中で利益を増やす。', 'ステークホルダーの見方、ビジネス・ラウンドテーブル2019年。', 'タイレノール1982年：3100万本回収、信頼回復。'],
       k: ['stakeholder', 'recalled'], kj: ['ステークホルダー', '回収'],
-      pre: ['Someone poisons your product on store shelves. You are not at fault. What should you do?', ['Stay quiet to protect sales', 'Recall everything and warn the public', 'Lower the price'], 'Recall and warn. Johnson & Johnson did this in 1982 and its trust and market share recovered.'],
-      prej: ['だれかが、店にならんだあなたの製品に毒を入れた。あなたに責任はない。どうする？', ['売り上げを守るためにだまる', 'すべて回収し、人々に警告する', '値段を下げる'], '回収して警告する。ジョンソン・エンド・ジョンソンは1982年にそうし、信頼と割合はもどった。'],
+      pre: ['Someone poisons your product on store shelves. You are not at fault. What should you do?', ['Stay quiet to protect sales', 'Recall everything and warn the public', 'Lower the price'], 'Recall and warn. Johnson & Johnson did this in 1982 and its trust and market share recovered.', 1],
+      prej: ['だれかが、店にならんだあなたの製品に毒を入れた。あなたに責任はない。どうする？', ['売り上げを守るためにだまる', 'すべて回収し、人々に警告する', '値段を下げる'], '回収して警告する。ジョンソン・エンド・ジョンソンは1982年にそうし、信頼と割合はもどった。', 1],
       tr: 'Think of a company you trust. Write one action it took that earned that trust.', trj: '自分が信頼する会社を思いうかべる。その信頼を勝ちとった行動をひとつ書く。' });
 
   // ---- 14. 長く続く会社 ----
@@ -263,8 +263,8 @@
     { b: 'Japan has about 33,000 companies over 100 years old, and Kongō Gumi lasted 1,400 years; long-lived firms protect a core skill, keep strong finances and change everything else.', bj: '日本には100年以上の会社が約3万3000社あり、金剛組は1400年続いた。長生きの会社は芯の技術を守り、財務を強く保ち、ほかはすべて変える。',
       s: ['Japan: about 33,000 firms over 100 years (2020).', 'Kongō Gumi 578 (Baekje carpenters) → 2006.', 'Nintendo 1889 hanafuda; Doosan 1896; protect the core, change the rest.'], sj: ['日本：100年以上の会社約3万3000社（2020年）。', '金剛組578年（百済の大工）→2006年。', '任天堂1889年の花札、斗山1896年。芯を守り、ほかは変える。'],
       k: ['shinise', 'Kongō Gumi'], kj: ['老舗', '金剛組'],
-      pre: ['Nintendo is over 130 years old. What did it first make?', ['Video games', 'Playing cards', 'Cars'], 'Hanafuda playing cards, from 1889. Long-lived firms keep a core (play) and change the product.'],
-      prej: ['任天堂は130年以上続いている。最初につくったのは？', ['テレビゲーム', '花札', '自動車'], '1889年からの花札。長生きの会社は芯（遊び）を守り、製品を変える。'],
+      pre: ['Nintendo is over 130 years old. What did it first make?', ['Video games', 'Playing cards', 'Cars'], 'Hanafuda playing cards, from 1889. Long-lived firms keep a core (play) and change the product.', 1],
+      prej: ['任天堂は130年以上続いている。最初につくったのは？', ['テレビゲーム', '花札', '自動車'], '1889年からの花札。長生きの会社は芯（遊び）を守り、製品を変える。', 1],
       tr: 'Write the "core" of your own career or study in one line, and one thing you are willing to change around it.', trj: '自分のキャリアや勉強の「芯」を1行で書き、そのまわりで変えてもよいものをひとつ書く。' });
 
   const goals = [

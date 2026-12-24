@@ -28,8 +28,8 @@
     { b: 'A Fermi estimate breaks an unknown number into parts you can guess, and is usually in the right range because errors cancel.', bj: 'フェルミ推定は、分からない数を見当のつく部分に分ける。ずれが打ち消し合うので、たいてい正しい範囲に入る。',
       s: ['Fermi 1945: paper scraps gave 10,000 tons (real: 21,000).', 'Seoul piano tuners: about 200, from four simple guesses.', 'Say your assumptions out loud.'], sj: ['フェルミ1945年：紙切れで1万トン（本当は2万1,000）。', 'ソウルの調律師：4つの見当から約200人。', '前提を声に出して言う。'],
       k: ['Fermi estimate', 'assumptions', 'factor'], kj: ['フェルミ推定', '前提', '2倍'],
-      pre: ['Without searching, how many piano tuners work in Seoul?', ['About 20', 'About 200', 'About 20,000'], 'A quick Fermi estimate gives about 200. The exact number is unknown, but 20 or 20,000 would be very hard to defend.'],
-      prej: ['調べずに答えて。ソウルにピアノ調律師は何人？', ['約20人', '約200人', '約2万人'], 'さっとフェルミ推定すると約200人。正確な数は分からないけれど、20人や2万人は、理由をつけるのがとてもむずかしい。'],
+      pre: ['Without searching, how many piano tuners work in Seoul?', ['About 20', 'About 200', 'About 20,000'], 'A quick Fermi estimate gives about 200. The exact number is unknown, but 20 or 20,000 would be very hard to defend.', 1],
+      prej: ['調べずに答えて。ソウルにピアノ調律師は何人？', ['約20人', '約200人', '約2万人'], 'さっとフェルミ推定すると約200人。正確な数は分からないけれど、20人や2万人は、理由をつけるのがとてもむずかしい。', 1],
       tr: 'Estimate how many cups of coffee are sold in your city each day. Write your four guesses before you calculate.', trj: '自分の町で1日に売れるコーヒーの数を見積もる。計算の前に、4つの見当を書き出してみる。' });
 
   L('lsb2', '🐘', '巨人はなぜいないのか', 'Why there are no giants',
@@ -45,8 +45,8 @@
     { b: 'When size grows, area grows as the square and weight as the cube, so the same shape cannot work at every scale.', bj: '大きさがふえると、面積は2乗、重さは3乗でふえる。だから同じ形が、どの大きさでも働くわけではない。',
       s: ['Square-cube law: double size = 4× area, 8× weight.', 'Giants’ bones would snap; elephants need thick legs.', 'Mice survive falls; babies lose heat faster.'], sj: ['二乗三乗の法則：2倍の大きさ＝面積4倍・重さ8倍。', '巨人の骨は折れる。ゾウには太い脚がいる。', 'ネズミは落ちても平気、赤ちゃんは早く冷える。'],
       k: ['square-cube law', 'cross-section', 'volume'], kj: ['二乗三乗の法則', '切り口', '体積'],
-      pre: ['A cat and a horse fall the same distance. Which is more likely to be badly hurt?', ['The cat', 'The horse', 'The same'], 'The horse. Weight grows faster than surface area, so large animals hit the ground much harder for their size.'],
-      prej: ['ネコとウマが同じ高さから落ちた。ひどくけがをしやすいのは？', ['ネコ', 'ウマ', '同じ'], 'ウマ。重さは表面の面積より速くふえるので、大きな動物ほど、体のわりに強く地面にぶつかる。'],
+      pre: ['A cat and a horse fall the same distance. Which is more likely to be badly hurt?', ['The cat', 'The horse', 'The same'], 'The horse. Weight grows faster than surface area, so large animals hit the ground much harder for their size.', 1],
+      prej: ['ネコとウマが同じ高さから落ちた。ひどくけがをしやすいのは？', ['ネコ', 'ウマ', '同じ'], 'ウマ。重さは表面の面積より速くふえるので、大きな動物ほど、体のわりに強く地面にぶつかる。', 1],
       tr: 'Find one thing that changes when it is made bigger or smaller (a cake in the oven, a phone screen). Which grows faster, area or volume?', trj: '大きくしたり小さくしたりすると変わるもの（オーブンのケーキ、スマホの画面）をひとつ見つける。面積と体積、どちらが速くふえる？' });
 
   L('lsb3', '➕', '1から100まで、一瞬で足す', 'Adding 1 to 100 in a moment',
@@ -62,8 +62,8 @@
     { b: 'Mathematicians look for a structure that removes the work, like pairing numbers so that 1 to 100 becomes 50 × 101.', bj: '数学者は、作業を消す構造をさがす。数を組にすれば、1から100は50×101になる。',
       s: ['Pairs: 1 + 100, 2 + 99… each 101; 50 pairs.', 'Rule: n × (n + 1) ÷ 2; handshakes: n × (n − 1) ÷ 2.', 'Stop and look for a pattern first.'], sj: ['組：1＋100、2＋99…どれも101で50組。', '決まり：n×(n＋1)÷2、あく手：n×(n−1)÷2。', 'まず止まってパターンをさがす。'],
       k: ['pattern', 'triangle numbers', 'pairs'], kj: ['パターン', '三角数', '組'],
-      pre: ['Add 1 + 2 + 3 + … + 100 in your head. How would you start?', ['Add from the beginning', 'Pair the ends', 'Give up'], 'Pairing the ends turns it into 50 pairs of 101, which is 5,050.'],
-      prej: ['1＋2＋3＋…＋100 を頭の中で足す。どう始める？', ['はじめから足す', 'はしどうしを組にする', 'あきらめる'], 'はしどうしを組にすると101の組が50になり、5,050。'],
+      pre: ['Add 1 + 2 + 3 + … + 100 in your head. How would you start?', ['Add from the beginning', 'Pair the ends', 'Give up'], 'Pairing the ends turns it into 50 pairs of 101, which is 5,050.', 1],
+      prej: ['1＋2＋3＋…＋100 を頭の中で足す。どう始める？', ['はじめから足す', 'はしどうしを組にする', 'あきらめる'], 'はしどうしを組にすると101の組が50になり、5,050。', 1],
       tr: 'In your class or team, how many pairs of people are there? Use the handshake rule.', trj: '自分のクラスやチームに、2人の組は何組ある？ あく手の決まりで計算してみる。' });
 
   // ---- 2. 倍々の伸びと対数 ----
@@ -80,8 +80,8 @@
     { b: 'Exponential growth multiplies by the same factor each step, so it looks small for a long time and then becomes huge, which our linear intuition misses.', bj: '指数関数的な伸びは毎回同じ倍率でふえるので、長く小さく見えてから急に巨大になる。直線的な直感はそれを見のがす。',
       s: ['Paper: 42 folds would pass the Moon.', 'Chessboard rice: about 900 years of today’s harvest.', 'Lily pond: half covered on day 29.'], sj: ['紙：42回で月をこえる。', 'チェス盤の米：今の収穫の約900年分。', 'スイレンの池：29日目に半分。'],
       k: ['exponential growth', 'linear', 'doubling'], kj: ['指数関数的な伸び', '直線的', '2倍'],
-      pre: ['If you could fold a sheet of paper 42 times, how thick would it be?', ['About a meter', 'Taller than a mountain', 'Past the Moon'], 'Past the Moon: about 440,000 km. Each fold doubles the thickness.'],
-      prej: ['紙を42回折れたら、厚さは？', ['約1メートル', '山より高い', '月をこえる'], '月をこえる。約44万キロ。1回折るごとに厚さは2倍になる。'],
+      pre: ['If you could fold a sheet of paper 42 times, how thick would it be?', ['About a meter', 'Taller than a mountain', 'Past the Moon'], 'Past the Moon: about 440,000 km. Each fold doubles the thickness.', 2],
+      prej: ['紙を42回折れたら、厚さは？', ['約1メートル', '山より高い', '月をこえる'], '月をこえる。約44万キロ。1回折るごとに厚さは2倍になる。', 2],
       tr: 'Find one thing in your life that grows by a percentage (savings, followers, skills). How long would it take to double?', trj: '割合でふえる身近なもの（貯金・フォロワー・技能）をひとつ見つけ、2倍になるのにどれくらいかかるか考えてみる。' });
 
   L('lsb5', '📈', '地震と音のものさし', 'The scales of earthquakes and sound',
@@ -97,8 +97,8 @@
     { b: 'Logarithmic scales multiply at each step, so a magnitude 9 earthquake has about 1,000 times the energy of a magnitude 7.', bj: '対数のものさしは1目盛りごとにかけ算。だからマグニチュード9の地震は、7の約1,000倍のエネルギー。',
       s: ['Magnitude: +1 ≈ 32× energy, +2 ≈ 1,000×.', 'Decibels: +10 = 10× sound energy.', 'Our senses work roughly on log scales (Weber–Fechner).'], sj: ['マグニチュード：＋1で約32倍、＋2で約1,000倍。', 'デシベル：＋10で音のエネルギー10倍。', '感覚はおよそ対数で働く（ウェーバー・フェヒナー）。'],
       k: ['logarithmic scale', 'magnitude', 'decibel'], kj: ['対数のものさし', 'マグニチュード', 'デシベル'],
-      pre: ['How much more energy is in a magnitude 9 earthquake than a magnitude 7?', ['About 30% more', 'About 30 times', 'About 1,000 times'], 'About 1,000 times. Each step of 1 is about 32 times more energy.'],
-      prej: ['マグニチュード9の地震は、7よりエネルギーがどれだけ大きい？', ['約3割大きい', '約30倍', '約1,000倍'], '約1,000倍。1目盛りで約32倍になる。'],
+      pre: ['How much more energy is in a magnitude 9 earthquake than a magnitude 7?', ['About 30% more', 'About 30 times', 'About 1,000 times'], 'About 1,000 times. Each step of 1 is about 32 times more energy.', 2],
+      prej: ['マグニチュード9の地震は、7よりエネルギーがどれだけ大きい？', ['約3割大きい', '約30倍', '約1,000倍'], '約1,000倍。1目盛りで約32倍になる。', 2],
       tr: 'Look up one log scale you meet in life (screen brightness, star magnitude, pH). What does one step mean?', trj: '暮らしで出会う対数のものさし（画面の明るさ・星の等級・pH）をひとつ調べ、1目盛りの意味を言ってみる。' });
 
   L('lsb6', '1️⃣', '最初の数字は1が多い', 'Most first digits are 1',
@@ -114,8 +114,8 @@
     { b: 'In many real-world data sets about 30% of numbers start with 1, because quantities grow by percentages, and this helps auditors spot suspicious data.', bj: '本物のデータの多くでは約30%の数が1で始まる。量は割合でふえるからで、監査の人があやしいデータを見つけるのに役立つ。',
       s: ['First digit 1 ≈ 30%, 9 ≈ 5%.', 'Newcomb 1881 (worn log tables), Benford 1938.', 'A warning sign for invented numbers, not proof.'], sj: ['最初の数字1は約30%、9は約5%。', 'ニューカム1881年（すり切れた対数表）、ベンフォード1938年。', 'でっちあげの数への注意の合図で、証拠ではない。'],
       k: ['Benford’s law', 'first digit', 'auditors'], kj: ['ベンフォードの法則', '最初の数字', '監査の人'],
-      pre: ['In a list of world city populations, how often does the first digit 1 appear?', ['About 11%, like every digit', 'About 30%', 'About 60%'], 'About 30%. Real-world numbers that grow by percentages start with 1 far more often than with 9.'],
-      prej: ['世界の都市の人口の一覧で、最初の数字が1なのはどれくらい？', ['約11%（どの数字も同じ）', '約30%', '約60%'], '約30%。割合でふえる本物の数は、9よりずっと多く1で始まる。'],
+      pre: ['In a list of world city populations, how often does the first digit 1 appear?', ['About 11%, like every digit', 'About 30%', 'About 60%'], 'About 30%. Real-world numbers that grow by percentages start with 1 far more often than with 9.', 1],
+      prej: ['世界の都市の人口の一覧で、最初の数字が1なのはどれくらい？', ['約11%（どの数字も同じ）', '約30%', '約60%'], '約30%。割合でふえる本物の数は、9よりずっと多く1で始まる。', 1],
       tr: 'Take 30 prices or numbers from a receipt, a news article or your bank app. Count the first digits. Does Benford’s law show?', trj: 'レシート・ニュース・銀行アプリから数を30個とり、最初の数字を数えてみる。ベンフォードの法則は見える？' });
 
   // ---- 3. 確率と期待値 ----
@@ -132,8 +132,8 @@
     { b: 'In the three-door problem switching wins two times in three, because the host’s informed choice moves the 2 in 3 chance onto the remaining door.', bj: '3つの扉の問題では、変えると3回に2回勝つ。知っている司会の選び方が、3分の2を残りの扉に集めるから。',
       s: ['First pick: 1 in 3; the others together: 2 in 3.', 'Vos Savant 1990: about 10,000 letters said she was wrong.', 'How information is revealed changes probability.'], sj: ['最初の選び：3分の1、ほかの2つ合わせて3分の2。', 'ボス・サバント1990年：約1万通が「まちがい」と言った。', 'どう明かされたかで確率が変わる。'],
       k: ['probability', 'information', 'switch'], kj: ['確率', '情報', '変える'],
-      pre: ['You picked door 1; the host opened door 3 to show a goat. Switch to door 2?', ['Switch', 'Stay', 'It does not matter'], 'Switch. It wins two times out of three. Many people with PhDs got this wrong in 1990.'],
-      prej: ['扉1を選んだ。司会が扉3を開けてヤギを見せた。扉2に変える？', ['変える', '変えない', 'どちらでも同じ'], '変える。3回に2回勝つ。1990年には博士号を持つ多くの人もまちがえた。'],
+      pre: ['You picked door 1; the host opened door 3 to show a goat. Switch to door 2?', ['Switch', 'Stay', 'It does not matter'], 'Switch. It wins two times out of three. Many people with PhDs got this wrong in 1990.', 0],
+      prej: ['扉1を選んだ。司会が扉3を開けてヤギを見せた。扉2に変える？', ['変える', '変えない', 'どちらでも同じ'], '変える。3回に2回勝つ。1990年には博士号を持つ多くの人もまちがえた。', 0],
       tr: 'Play the game 20 times with a friend using three cups and a coin. Count how often switching wins.', trj: 'コップ3つとコイン1枚で、友だちと20回やってみる。変えると何回勝つか数える。' });
 
   L('lsb8', '🎟️', '宝くじの期待値', 'The expected value of a lottery ticket',
@@ -149,8 +149,8 @@
     { b: 'Expected value is the long-run average of a choice; a lottery ticket returns about half its price, while insurance loses on average but protects against ruin.', bj: '期待値は選択をくり返した時の平均。宝くじは値段の約半分しか返らず、保険は平均では損でも破滅から守る。',
       s: ['Expected value = Σ result × probability.', 'Lotto 6/45: 1 in 8,145,060; about 50% paid back.', 'Risk matters too: insurance vs ruin.'], sj: ['期待値＝結果×確率の合計。', 'ロト6/45：814万5,060分の1、約50%が返る。', 'リスクも大事：保険と破滅。'],
       k: ['expected value', 'probability', 'risk'], kj: ['期待値', '確率', 'リスク'],
-      pre: ['You buy one 1,000-won lottery ticket. On average, what do you get back?', ['About 1,000 won', 'About 500 won', 'About 100 won'], 'About 500 won: roughly half of ticket sales are paid back as prizes.'],
-      prej: ['1,000ウォンの宝くじを1枚買う。平均すると、いくら返ってくる？', ['約1,000ウォン', '約500ウォン', '約100ウォン'], '約500ウォン。くじの売上のおよそ半分が賞金として返る。'],
+      pre: ['You buy one 1,000-won lottery ticket. On average, what do you get back?', ['About 1,000 won', 'About 500 won', 'About 100 won'], 'About 500 won: roughly half of ticket sales are paid back as prizes.', 1],
+      prej: ['1,000ウォンの宝くじを1枚買う。平均すると、いくら返ってくる？', ['約1,000ウォン', '約500ウォン', '約100ウォン'], '約500ウォン。くじの売上のおよそ半分が賞金として返る。', 1],
       tr: 'Pick one repeated choice in your life (a snack, a subscription, a study habit). Estimate its expected value per year.', trj: 'くり返す身近な選択（おやつ・定額サービス・勉強の習慣）をひとつ選び、1年あたりの期待値を見積もる。' });
 
   L('lsb9', '🔀', 'ランダムはむらがある', 'Randomness is clumpy',
@@ -166,8 +166,8 @@
     { b: 'True randomness is clumpy, so people see patterns and causes where there is only chance, as Spotify’s shuffle and London’s V-1 bombs showed.', bj: '本当のランダムにはむらがある。だから人は、偶然しかないところにパターンや原因を見る。スポティファイのシャッフルとロンドンのV-1爆弾がそれを示した。',
       s: ['Spotify 2014: made shuffle less random to feel random.', 'Clarke 1946: 576 squares; V-1 hits fit chance.', 'Ask if chance alone could make the cluster.'], sj: ['スポティファイ2014年：ランダムに感じるよう、ランダムさをへらした。', 'クラーク1946年：576マス、V-1は偶然と合った。', 'かたまりは偶然だけで起きるかを問う。'],
       k: ['randomness', 'clusters', 'chance'], kj: ['ランダム', 'かたまり', '偶然'],
-      pre: ['Toss a fair coin 20 times. How likely is a run of at least four heads or four tails in a row?', ['Very rare', 'About even', 'Very likely'], 'Very likely: about three times in four. Real randomness has runs that look like patterns.'],
-      prej: ['かたよりのないコインを20回投げる。同じ面が4回以上続く確率は？', ['とてもまれ', '五分五分くらい', 'とても起きやすい'], 'とても起きやすい。約4回に3回。本当のランダムには、パターンに見える続きがある。'],
+      pre: ['Toss a fair coin 20 times. How likely is a run of at least four heads or four tails in a row?', ['Very rare', 'About even', 'Very likely'], 'Very likely: about three times in four. Real randomness has runs that look like patterns.', 2],
+      prej: ['かたよりのないコインを20回投げる。同じ面が4回以上続く確率は？', ['とてもまれ', '五分五分くらい', 'とても起きやすい'], 'とても起きやすい。約4回に3回。本当のランダムには、パターンに見える続きがある。', 2],
       tr: 'Write a list of 20 "random" H and T. Then toss a coin 20 times. Which list has longer runs?', trj: '「ランダム」な表と裏を20個、自分で書く。次にコインを20回投げる。続きが長いのはどちら？' });
 
   // ---- 4. 証明・構造・無限 ----
@@ -184,8 +184,8 @@
     { b: 'A proof shows a statement is true in every case, which checking examples cannot do: Euler’s formula gives primes 40 times and then fails.', bj: '証明は、すべての場合に正しいことを示す。例を確かめるだけではできない。オイラーの式は40回素数を出してから失敗する。',
       s: ['Proof: logical steps, every case.', 'n² + n + 41: prime for 0–39, fails at 40.', 'Pythagoras: proved once, true forever.'], sj: ['証明：論理の手順で、すべての場合。', 'n²＋n＋41：0〜39は素数、40で失敗。', '三平方の定理：一度証明すれば、ずっと正しい。'],
       k: ['proof', 'prime', 'theorem'], kj: ['証明', '素数', '定理'],
-      pre: ['A formula gives a prime number for n = 0, 1, 2 … 39. Will it give a prime for n = 40?', ['Yes, surely', 'Probably', 'Can’t know without a proof'], 'You can’t know without a proof. In fact it fails: at n = 40 it gives 41 × 41.'],
-      prej: ['ある式が、n＝0, 1, 2…39 で素数を出した。n＝40 でも素数？', ['きっとそう', 'たぶんそう', '証明なしには分からない'], '証明なしには分からない。実際、n＝40 では 41×41 になって失敗する。'],
+      pre: ['A formula gives a prime number for n = 0, 1, 2 … 39. Will it give a prime for n = 40?', ['Yes, surely', 'Probably', 'Can’t know without a proof'], 'You can’t know without a proof. In fact it fails: at n = 40 it gives 41 × 41.', 2],
+      prej: ['ある式が、n＝0, 1, 2…39 で素数を出した。n＝40 でも素数？', ['きっとそう', 'たぶんそう', '証明なしには分からない'], '証明なしには分からない。実際、n＝40 では 41×41 になって失敗する。', 2],
       tr: 'Find one "rule" you believe from experience (e.g. "the bus is always late on Mondays"). How many cases have you checked? Could it fail?', trj: '経験から信じている「決まり」（例：「月曜はいつもバスがおくれる」）をひとつ見つける。何回確かめた？ はずれることはある？' });
 
   L('lsb11', '🔐', '素数は終わらない', 'The primes never end',
@@ -201,8 +201,8 @@
     { b: 'Euclid proved by contradiction that primes never end, and the difficulty of splitting big numbers into primes later became the basis of online security.', bj: 'ユークリッドは背理法で素数が終わらないことを証明した。大きな数を素数に分けるむずかしさは、のちにネットの安全の土台になった。',
       s: ['Primes: divisible only by 1 and themselves.', 'Euclid: multiply all, add 1, contradiction.', 'RSA 1977: easy to multiply, hard to undo.'], sj: ['素数：1と自分でしか割り切れない。', 'ユークリッド：全部かけて1足すと矛盾。', 'RSA 1977年：かけるのはやさしく、もどすのはむずかしい。'],
       k: ['prime number', 'proof by contradiction', 'RSA'], kj: ['素数', '背理法', 'RSA'],
-      pre: ['Primes get rarer as numbers grow. Do they eventually stop?', ['Yes, at some huge number', 'No, never', 'Nobody knows'], 'No, never. Euclid proved it about 2,300 years ago with a short argument.'],
-      prej: ['数が大きくなると素数はまれになる。いつか終わる？', ['ある巨大な数で終わる', '終わらない', 'だれにも分からない'], '終わらない。約2,300年前、ユークリッドが短い議論で証明した。'],
+      pre: ['Primes get rarer as numbers grow. Do they eventually stop?', ['Yes, at some huge number', 'No, never', 'Nobody knows'], 'No, never. Euclid proved it about 2,300 years ago with a short argument.', 1],
+      prej: ['数が大きくなると素数はまれになる。いつか終わる？', ['ある巨大な数で終わる', '終わらない', 'だれにも分からない'], '終わらない。約2,300年前、ユークリッドが短い議論で証明した。', 1],
       tr: 'Use proof by contradiction on an everyday claim: "There is a largest number." Assume it is true. What goes wrong?', trj: '身近な主張「いちばん大きな数がある」に背理法を使ってみる。正しいと仮定すると、何がおかしくなる？' });
 
   L('lsb12', '🌉', 'ケーニヒスベルクの7つの橋', 'The seven bridges of Königsberg',
@@ -218,8 +218,8 @@
     { b: 'Euler solved the bridge puzzle by turning land into points and bridges into lines, and that graph idea now runs route planners and networks.', bj: 'オイラーは陸を点に、橋を線にして橋のパズルを解いた。そのグラフの考えは、今は乗りかえ案内やネットワークを動かしている。',
       s: ['1736: no walk crosses all seven bridges once.', 'Middle stops need an even number of bridges.', 'Keep the structure, drop the details.'], sj: ['1736年：7つの橋を1回ずつわたる散歩はない。', 'とちゅうの陸には偶数の橋がいる。', '構造を残し、細かいところを捨てる。'],
       k: ['graph', 'even number', 'structure'], kj: ['グラフ', '偶数', '構造'],
-      pre: ['Seven bridges link four land areas, each with an odd number of bridges. Can you cross each bridge exactly once?', ['Yes, with the right route', 'No, impossible', 'Only by boat'], 'No. A walk can have at most two land areas with an odd number of bridges: the start and the end.'],
-      prej: ['7つの橋が4つの陸をつなぎ、どの陸にも奇数の橋がある。どの橋もちょうど1回ずつわたれる？', ['道順しだいでわたれる', '不可能', '舟を使えばわたれる'], '不可能。奇数の橋でよい陸は多くて2つ、出発点と終点だけ。'],
+      pre: ['Seven bridges link four land areas, each with an odd number of bridges. Can you cross each bridge exactly once?', ['Yes, with the right route', 'No, impossible', 'Only by boat'], 'No. A walk can have at most two land areas with an odd number of bridges: the start and the end.', 1],
+      prej: ['7つの橋が4つの陸をつなぎ、どの陸にも奇数の橋がある。どの橋もちょうど1回ずつわたれる？', ['道順しだいでわたれる', '不可能', '舟を使えばわたれる'], '不可能。奇数の橋でよい陸は多くて2つ、出発点と終点だけ。', 1],
       tr: 'Draw your daily route (home, station, school or work, shop) as a graph of points and lines. What details did you drop?', trj: '毎日の道（家・駅・学校や職場・店）を、点と線のグラフにかいてみる。どんな細かいところを捨てた？' });
 
   L('lsb13', '🏨', '満室のホテルに、もう1人', 'One more guest at a full hotel',
@@ -235,8 +235,8 @@
     { b: 'Infinity breaks ordinary rules, so a full infinite hotel can still take new guests, and Cantor showed that some infinities are bigger than others.', bj: '無限はふつうの決まりをこわす。だから満室の無限ホテルにも新しい客が泊まれ、カントールは、もっと大きな無限があることを示した。',
       s: ['One guest: move n → n + 1.', 'Infinitely many guests: move n → 2n.', 'Cantor 1891: the number line is a bigger infinity.'], sj: ['客1人：n→n＋1へ移る。', '無限の客：n→2nへ移る。', 'カントール1891年：数直線はもっと大きな無限。'],
       k: ['infinity', 'diagonal argument', 'Hilbert'], kj: ['無限', '対角線論法', 'ヒルベルト'],
-      pre: ['A hotel with infinitely many rooms is completely full. A new guest arrives. Can the manager give them a room?', ['No, it is full', 'Yes, by moving everyone one room up', 'Only if someone leaves'], 'Yes. Everyone moves from room n to n + 1, and room 1 becomes free.'],
-      prej: ['部屋が無限にあるホテルが満室。新しい客が来た。支配人は部屋を用意できる？', ['できない。満室', 'できる。全員に1つ上の部屋へ移ってもらう', 'だれかが出ていけば'], 'できる。全員がn号室からn＋1号室へ移れば、1号室が空く。'],
+      pre: ['A hotel with infinitely many rooms is completely full. A new guest arrives. Can the manager give them a room?', ['No, it is full', 'Yes, by moving everyone one room up', 'Only if someone leaves'], 'Yes. Everyone moves from room n to n + 1, and room 1 becomes free.', 1],
+      prej: ['部屋が無限にあるホテルが満室。新しい客が来た。支配人は部屋を用意できる？', ['できない。満室', 'できる。全員に1つ上の部屋へ移ってもらう', 'だれかが出ていけば'], 'できる。全員がn号室からn＋1号室へ移れば、1号室が空く。', 1],
       tr: 'Are there more even numbers than whole numbers? Try pairing them (1 with 2, 2 with 4…). What do you conclude?', trj: '偶数は、自然数より少ない？ 組にしてみる（1と2、2と4…）。どんな結論になる？' });
 
   L('lsb14', '🛰️', '数学はなぜ世界に効くのか', 'Why does mathematics work so well?',
@@ -252,8 +252,8 @@
     { b: 'Mathematics invented for its own sake keeps turning out to describe the world, from imaginary numbers in power grids to curved geometry in GPS.', bj: 'それ自体のために作られた数学が、世界を言い表すと分かり続ける。電力網の虚数から、GPSの曲がった幾何学まで。',
       s: ['Wigner 1960: the "unreasonable effectiveness" of math.', 'Imaginary numbers → electricity; curved geometry → GPS.', 'Useless number theory → online security.'], sj: ['ウィグナー1960年：数学の「不合理なほどの有効性」。', '虚数→電気、曲がった幾何学→GPS。', '役に立たない整数論→ネットの安全。'],
       k: ['effectiveness', 'imaginary', 'GPS'], kj: ['有効性', '虚数', 'GPS'],
-      pre: ['Without any correction, how far would GPS positions drift in one day?', ['A few centimeters', 'A few meters', 'Several kilometers'], 'Several kilometers. Relativity makes satellite clocks run fast, and the math that explains it was invented long before GPS.'],
-      prej: ['何も直さなければ、GPSの位置は1日でどれくらいずれる？', ['数センチ', '数メートル', '何キロも'], '何キロも。相対性理論で衛星の時計は速く進み、それを説明する数学はGPSよりずっと前に作られた。'],
+      pre: ['Without any correction, how far would GPS positions drift in one day?', ['A few centimeters', 'A few meters', 'Several kilometers'], 'Several kilometers. Relativity makes satellite clocks run fast, and the math that explains it was invented long before GPS.', 2],
+      prej: ['何も直さなければ、GPSの位置は1日でどれくらいずれる？', ['数センチ', '数メートル', '何キロも'], '何キロも。相対性理論で衛星の時計は速く進み、それを説明する数学はGPSよりずっと前に作られた。', 2],
       tr: 'Which idea from this course will you use first: estimating, ratios, doubling, expected value or proof? Write one situation.', trj: 'この科目の考え（見積もる・比・倍々・期待値・証明）のうち、どれを最初に使う？ 場面をひとつ書いてみる。' });
 
   const goals = [

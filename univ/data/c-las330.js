@@ -30,8 +30,8 @@
     { b: 'Risk means known probabilities and uncertainty means unknown ones (Knight, 1921); people dislike ambiguity (Ellsberg, 1961), and good decisions start by asking which you face.', bj: 'リスクは確率がわかっていること、不確実性はわからないこと（ナイト、1921年）。人は曖昧さをきらい（エルズバーグ、1961年）、よい決定はどちらに直面しているかを問うことから始まる。',
       s: ['Knight 1921: risk (known odds) vs uncertainty (unknown).', 'Ellsberg 1961: ambiguity aversion.', 'Real decisions mix both; name which one first.'], sj: ['ナイト1921年：リスク（確率がわかる）対不確実性（わからない）。', 'エルズバーグ1961年：曖昧さ回避。', '現実は両方がまざる。まずどちらかを名指す。'],
       k: ['uncertainty', 'ambiguity aversion'], kj: ['不確実性', '曖昧さ回避'],
-      pre: ['You bet on red. Urn A: 50 red, 50 black. Urn B: 100 balls, unknown mix. Which do most people pick?', ['Urn A', 'Urn B', 'Half and half'], 'Urn A, and most people also pick urn A when betting on black. They avoid unknown odds: ambiguity aversion.'],
-      prej: ['赤に賭ける。つぼA：赤50・黒50。つぼB：100個、割合は不明。ほとんどの人はどちら？', ['つぼA', 'つぼB', '半々'], 'つぼA。黒に賭けるときもほとんどがつぼAをえらぶ。わからない確率をさける、曖昧さ回避。'],
+      pre: ['You bet on red. Urn A: 50 red, 50 black. Urn B: 100 balls, unknown mix. Which do most people pick?', ['Urn A', 'Urn B', 'Half and half'], 'Urn A, and most people also pick urn A when betting on black. They avoid unknown odds: ambiguity aversion.', 0],
+      prej: ['赤に賭ける。つぼA：赤50・黒50。つぼB：100個、割合は不明。ほとんどの人はどちら？', ['つぼA', 'つぼB', '半々'], 'つぼA。黒に賭けるときもほとんどがつぼAをえらぶ。わからない確率をさける、曖昧さ回避。', 0],
       tr: 'List three decisions you face this month. For each, write whether it is mostly risk (known odds) or uncertainty (unknown odds).', trj: '今月の決定を3つ書く。それぞれ、おもにリスク（確率がわかる）か不確実性（わからない）かを書く。' });
 
   // ---- 2. 中断した賭け ----
@@ -48,8 +48,8 @@
     { b: 'Pascal and Fermat (1654) solved the interrupted game by counting equally likely futures, giving 3 to 1, not 2 to 1; probability was born from looking forward, not back.', bj: 'パスカルとフェルマー（1654年）は、同じくらいありうる未来を数えて中断した勝負を解き、2対1ではなく3対1とした。確率は後ろではなく前を見ることから生まれた。',
       s: ['Pacioli 1494: split by past points (wrong).', 'Pascal–Fermat 1654: list futures AA, AB, BA, BB → 3:1.', 'Look forward at outcomes and chances.'], sj: ['パチョーリ1494年：過去の点数で分ける（まちがい）。', 'パスカルとフェルマー1654年：未来AA・AB・BA・BBを数える→3:1。', '前向きに結果と見込みを見る。'],
       k: ['problem of points', 'probability'], kj: ['分配問題', '確率'],
-      pre: ['First to 3 wins. The game stops at 2 to 1. How should 100 coins be split fairly?', ['67 and 33', '75 and 25', '50 and 50'], '75 and 25. Of the four equally likely ways to finish, the leader wins three.'],
-      prej: ['先に3勝した方が勝ち。2対1で止まった。100枚の硬貨をどう公平に分ける？', ['67と33', '75と25', '50と50'], '75と25。同じくらいありうる4つの終わり方のうち、リードしている方が3つで勝つ。'],
+      pre: ['First to 3 wins. The game stops at 2 to 1. How should 100 coins be split fairly?', ['67 and 33', '75 and 25', '50 and 50'], '75 and 25. Of the four equally likely ways to finish, the leader wins three.', 1],
+      prej: ['先に3勝した方が勝ち。2対1で止まった。100枚の硬貨をどう公平に分ける？', ['67と33', '75と25', '50と50'], '75と25。同じくらいありうる4つの終わり方のうち、リードしている方が3つで勝つ。', 1],
       tr: 'Play rock-paper-scissors to 3 wins with someone, stop at 2 to 1, and list the possible futures. Do you agree the split should be 3 to 1?', trj: 'だれかと3勝先取のじゃんけんをして2対1で止め、ありうる未来を書き出す。3対1で分けるべきだと思う？' });
 
   // ---- 3. 生命表と頼母子講 ----
@@ -66,8 +66,8 @@
     { b: 'Pooling turns rare large losses into small certain payments, from Korea\'s gye and Japan\'s tanomoshi-ko to Halley\'s 1693 life table; it fails when everyone is hit at once.', bj: '出しあうことは、まれな大きな損失を小さく確かな支払いに変える。韓国の契や日本の頼母子講から、ハレーの1693年の生命表まで。みんなが同時に打撃を受けると失敗する。',
       s: ['One family: unpredictable; 1,000 families: predictable.', 'Gye (Korea), tanomoshi-ko / mujin (Japan); Halley 1693; Equitable 1762.', 'Fails with shared shocks; needs honesty.'], sj: ['一家族：予測できない、千家族：予測できる。', '契（韓国）、頼母子講・無尽（日本）、ハレー1693年、エクイタブル1762年。', '同時の打撃で失敗、正直さが要る。'],
       k: ['risk pooling', 'life table'], kj: ['出しあう', '生命表'],
-      pre: ['Which is easier to predict: whether one particular house burns this year, or how many of 10,000 houses burn?', ['One house', 'The number out of 10,000', 'Both are equally hard'], 'The number out of 10,000. Large groups make totals predictable even when individuals are not.'],
-      prej: ['予測しやすいのは、ある1軒が今年燃えるかどうか、それとも1万軒のうち何軒燃えるか？', ['ある1軒', '1万軒のうちの数', 'どちらも同じくらい難しい'], '1万軒のうちの数。一人ひとりは予測できなくても、大きな集団なら合計は予測できる。'],
+      pre: ['Which is easier to predict: whether one particular house burns this year, or how many of 10,000 houses burn?', ['One house', 'The number out of 10,000', 'Both are equally hard'], 'The number out of 10,000. Large groups make totals predictable even when individuals are not.', 1],
+      prej: ['予測しやすいのは、ある1軒が今年燃えるかどうか、それとも1万軒のうち何軒燃えるか？', ['ある1軒', '1万軒のうちの数', 'どちらも同じくらい難しい'], '1万軒のうちの数。一人ひとりは予測できなくても、大きな集団なら合計は予測できる。', 1],
       tr: 'Ask an older relative if they ever took part in a gye, tanomoshi-ko or similar group. How did it work, and what happened if someone did not pay?', trj: '年上の親戚に、契や頼母子講のような会に入っていたか聞く。どう働き、払わない人がいたらどうなった？' });
 
   // ---- 4. マイクロモート ----
@@ -84,8 +84,8 @@
     { b: 'A micromort is a one-in-a-million chance of death; it puts driving (about 1 per 400 km), motorcycling (1 per 10 km), skydiving (about 8–10) and surgery on one scale so you can spend risk wisely.', bj: 'マイクロモートは100万分の1の死の確率。車（約400キロで1）、オートバイ（10キロで1）、スカイダイビング（約8〜10）、手術を1つの目もりにのせ、危険を賢く使えるようにする。',
       s: ['Micromort = 1 in a million (Ronald Howard).', 'Daily background ~1; car ~1 per 400 km; motorbike ~1 per 10 km.', 'Skydive ~8–10, marathon ~7, anesthesia ~5–10, birth 100+.'], sj: ['マイクロモート＝100万分の1（ロナルド・ハワード）。', '日々のもとの危険約1、車は約400キロで1、オートバイは約10キロで1。', 'スカイダイビング約8〜10、マラソン約7、麻酔約5〜10、出産100以上。'],
       k: ['micromort', 'one-in-a-million'], kj: ['マイクロモート', '100万分の1'],
-      pre: ['Roughly, which is riskier: one skydiving jump, or driving 1,000 km by car?', ['The jump', 'The drive', 'About the same'], 'The jump, about 8–10 micromorts, versus about 2–3 for 1,000 km of driving (UK averages).'],
-      prej: ['およそ、どちらが危険？ スカイダイビング1回か、車で1000キロか。', ['スカイダイビング', '車', 'ほぼ同じ'], 'スカイダイビング。約8〜10マイクロモート。車で1000キロは約2〜3（イギリスの平均）。'],
+      pre: ['Roughly, which is riskier: one skydiving jump, or driving 1,000 km by car?', ['The jump', 'The drive', 'About the same'], 'The jump, about 8–10 micromorts, versus about 2–3 for 1,000 km of driving (UK averages).', 0],
+      prej: ['およそ、どちらが危険？ スカイダイビング1回か、車で1000キロか。', ['スカイダイビング', '車', 'ほぼ同じ'], 'スカイダイビング。約8〜10マイクロモート。車で1000キロは約2〜3（イギリスの平均）。', 0],
       tr: 'Estimate your micromorts for one ordinary week (commute, sports, travel). Which single activity contributes most? Does that match what you fear most?', trj: 'ふつうの1週間（通勤・スポーツ・旅行）のマイクロモートを見積もる。いちばん多いのはどの活動？ いちばんこわいものと合っている？' });
 
   // ---- 5. 恐ろしいリスク ----
@@ -102,8 +102,8 @@
     { b: 'People fear dreaded and unknown risks more than familiar chosen ones (Slovic, 1987); after 9/11, fear of flying led to about 1,500 extra road deaths (Gigerenzer), because avoiding one risk means taking another.', bj: '人はなじみのある自分でえらぶ危険より、恐ろしく未知の危険をおそれる（スロヴィック、1987年）。9.11のあと、飛行機への恐れが約1500人の道路の死者を増やした（ギーゲレンツァー）。1つの危険をさけることは別の危険をとることだから。',
       s: ['Slovic 1987: dread + unknown → feel bigger.', 'Familiar chosen risks (driving) feel smaller.', 'After 9/11: ~1,500 extra road deaths; ask "instead of what?"'], sj: ['スロヴィック1987年：恐ろしさ＋未知さ→大きく感じる。', 'なじみの自分でえらぶ危険（運転）は小さく感じる。', '9.11のあと：道路の死者約1500人増、「代わりに何を？」と問う。'],
       k: ['dread', 'unknown'], kj: ['恐ろしさ', '未知さ'],
-      pre: ['After 9/11, many Americans drove instead of flying. In the next year, what happened to road deaths?', ['They fell', 'They rose by about 1,500', 'No change'], 'They rose by about 1,500, according to Gigerenzer. Fear of a rare risk led to a more common one.'],
-      prej: ['9.11のあと、多くのアメリカ人が飛行機ではなく車で移動した。次の1年、道路の死者はどうなった？', ['減った', '約1500人増えた', '変わらない'], 'ギーゲレンツァーによると約1500人増えた。まれな危険への恐れが、よりよくある危険につながった。'],
+      pre: ['After 9/11, many Americans drove instead of flying. In the next year, what happened to road deaths?', ['They fell', 'They rose by about 1,500', 'No change'], 'They rose by about 1,500, according to Gigerenzer. Fear of a rare risk led to a more common one.', 1],
+      prej: ['9.11のあと、多くのアメリカ人が飛行機ではなく車で移動した。次の1年、道路の死者はどうなった？', ['減った', '約1500人増えた', '変わらない'], 'ギーゲレンツァーによると約1500人増えた。まれな危険への恐れが、よりよくある危険につながった。', 1],
       tr: 'Name one thing you fear more than the data suggests, and one you fear less. For each, write what you do instead and whether it is safer.', trj: 'データより強くおそれているものを1つ、弱くおそれているものを1つ挙げる。それぞれ、代わりに何をしていて、それがより安全かを書く。' });
 
   // ---- 6. 降水確率と較正 ----
@@ -120,8 +120,8 @@
     { b: '"30% chance of rain" means rain on about 3 in 10 such days; always ask "30% of what?", and judge forecasters by calibration over many forecasts, as weather forecasters do well.', bj: '「降水確率30％」は、そのような日の10日に約3日雨という意味。いつも「何の30％？」と問い、予報士は多くの予報での較正で判断する。天気予報士はそれがうまい。',
       s: ['JMA since 1980: chance of ≥1 mm in an area and period.', 'Gigerenzer 2005: cities interpret 30% differently; ask "of what?"', 'Calibration over many forecasts; Brier score (1950).'], sj: ['気象庁1980年〜：地域と時間に1ミリ以上の確率。', 'ギーゲレンツァー2005年：都市ごとに30％の読み方がちがう。「何の？」と問う。', '多くの予報での較正、ブライアー・スコア（1950年）。'],
       k: ['calibration', 'reference class'], kj: ['較正', '参照クラス'],
-      pre: ['A forecaster said "30% rain" and it rained. Was the forecast wrong?', ['Yes', 'No, not from one day', 'Only if it rained heavily'], 'No. A 30% forecast should be followed by rain on about 3 in 10 such days. You judge it over many days.'],
-      prej: ['予報士が「降水確率30％」と言い、雨がふった。予報はまちがいだった？', ['はい', 'いいえ、1日では判断できない', '強くふったときだけ'], 'いいえ。30％の予報なら、そのような日の10日に約3日は雨になるはず。多くの日で判断する。'],
+      pre: ['A forecaster said "30% rain" and it rained. Was the forecast wrong?', ['Yes', 'No, not from one day', 'Only if it rained heavily'], 'No. A 30% forecast should be followed by rain on about 3 in 10 such days. You judge it over many days.', 1],
+      prej: ['予報士が「降水確率30％」と言い、雨がふった。予報はまちがいだった？', ['はい', 'いいえ、1日では判断できない', '強くふったときだけ'], 'いいえ。30％の予報なら、そのような日の10日に約3日は雨になるはず。多くの日で判断する。', 1],
       tr: 'For one week, write five predictions a day with percentages (for example, "the bus will be late: 40%"). At the end, check how often your 70%+ predictions came true.', trj: '1週間、1日5つの予測を％つきで書く（たとえば「バスが遅れる：40％」）。最後に、70％以上の予測がどれだけ当たったか確かめる。' });
 
   // ---- 7. スイスチーズ・モデル ----
@@ -138,8 +138,8 @@
     { b: 'Accidents happen when holes in many defensive layers line up (Reason, 1990); the Sewol disaster (2014) shows latent conditions and response failures combining, and aviation shows how added layers make systems safe.', bj: '事故は、多くの守りの層の穴が一列にそろうと起きる（リーズン、1990年）。セウォル号の惨事（2014年）は潜在的な条件と対応の失敗が重なったことを示し、航空は層を加えることで系が安全になることを示す。',
       s: ['Reason 1990: defenses = slices with holes.', 'Active failures vs latent conditions; don\'t blame only the last person.', 'Sewol 2014 (304 died): many layers failed; aviation: add layers.'], sj: ['リーズン1990年：守り＝穴のある切れはし。', '能動的な失敗と潜在的な条件、最後の人だけを責めない。', 'セウォル号2014年（304人死亡）：多くの層が失敗。航空：層を加える。'],
       k: ['Swiss cheese', 'latent conditions'], kj: ['スイスチーズ', '潜在的な条件'],
-      pre: ['A nurse gives the wrong medicine. Investigators find similar-looking labels, a tired night shift and no double-check rule. What is the best fix?', ['Fire the nurse', 'Fix the labels, staffing and add a check', 'Do nothing; it was bad luck'], 'Fix the latent conditions: labels, staffing and an added check layer. Otherwise the next nurse will fall into the same trap.'],
-      prej: ['看護師がまちがった薬を与えた。調べると、似た見た目のラベル、疲れた夜勤、二重確認の決まりがなかった。いちばんよい直し方は？', ['看護師を解雇する', 'ラベル・人の配置を直し、確認を加える', '何もしない。運が悪かった'], '潜在的な条件を直す。ラベル、人の配置、確認の層を加える。そうしないと、次の看護師が同じわなにはまる。'],
+      pre: ['A nurse gives the wrong medicine. Investigators find similar-looking labels, a tired night shift and no double-check rule. What is the best fix?', ['Fire the nurse', 'Fix the labels, staffing and add a check', 'Do nothing; it was bad luck'], 'Fix the latent conditions: labels, staffing and an added check layer. Otherwise the next nurse will fall into the same trap.', 1],
+      prej: ['看護師がまちがった薬を与えた。調べると、似た見た目のラベル、疲れた夜勤、二重確認の決まりがなかった。いちばんよい直し方は？', ['看護師を解雇する', 'ラベル・人の配置を直し、確認を加える', '何もしない。運が悪かった'], '潜在的な条件を直す。ラベル、人の配置、確認の層を加える。そうしないと、次の看護師が同じわなにはまる。', 1],
       tr: 'Think of a mistake you made recently (late, lost item, wrong answer). Draw three slices of cheese and name the holes that lined up. Which slice can you strengthen?', trj: '最近のまちがい（遅刻・なくし物・まちがった答え）を1つ思いうかべる。チーズの切れはしを3枚かき、そろった穴に名前をつける。どの切れはしを強くできる？' });
 
   // ---- 8. 想定外と女川 ----
@@ -174,8 +174,8 @@
     { b: 'Many risks have fat tails, with extremes far more common than bell curves predict (Mandelbrot 1963, Black Monday 1987, LTCM 1998), so ask how bad it could get and keep buffers.', bj: '多くの危険はファットテールを持ち、極端はつりがね曲線の予測よりずっとよく起きる（マンデルブロ1963年、ブラックマンデー1987年、LTCM 1998年）。だから最悪でどこまで悪くなるかを問い、余裕を持つ。',
       s: ['Normal (heights) vs fat tails (prices, quakes, pandemics).', 'Black Monday 1987: −22.6% in a day; LTCM 1998: ~$4.6B lost.', 'Ask "how bad could it get?"; build buffers.'], sj: ['正規（身長）対ファットテール（値段・地震・パンデミック）。', 'ブラックマンデー1987年：1日で−22.6％、LTCM 1998年：約46億ドルの損失。', '「最悪でどこまで？」と問い、余裕をつくる。'],
       k: ['fat tails', 'normal distribution'], kj: ['ファットテール', '正規分布'],
-      pre: ['Which is more likely to follow a bell curve with few extremes: adult heights or daily stock market changes?', ['Adult heights', 'Stock market changes', 'Both equally'], 'Adult heights. Stock markets have fat tails: big crashes happen much more often than a bell curve says.'],
-      prej: ['極端が少ないつりがね曲線に従いやすいのは、大人の身長と株式市場の毎日の変化のどちら？', ['大人の身長', '株式市場の変化', 'どちらも同じ'], '大人の身長。株式市場はファットテールで、大暴落はつりがね曲線が言うよりずっとよく起きる。'],
+      pre: ['Which is more likely to follow a bell curve with few extremes: adult heights or daily stock market changes?', ['Adult heights', 'Stock market changes', 'Both equally'], 'Adult heights. Stock markets have fat tails: big crashes happen much more often than a bell curve says.', 0],
+      prej: ['極端が少ないつりがね曲線に従いやすいのは、大人の身長と株式市場の毎日の変化のどちら？', ['大人の身長', '株式市場の変化', 'どちらも同じ'], '大人の身長。株式市場はファットテールで、大暴落はつりがね曲線が言うよりずっとよく起きる。', 0],
       tr: 'For your monthly budget, write the "usual" month and the "worst realistic" month. How many months of buffer would you need to survive the worst?', trj: '毎月の家計で、「ふつうの月」と「現実的な最悪の月」を書く。最悪を生きのびるには、何か月分の余裕が要る？' });
 
   // ---- 10. 分散と相関 ----
@@ -192,8 +192,8 @@
     { b: 'Diversification lowers risk only if things do not fail together (Markowitz 1952); correlations jumped in 2008, and concentrated supply chains (Thailand 2011, Renesas) show why real diversity matters.', bj: '分散が危険を下げるのは、いっしょに失敗しないときだけ（マーコウィッツ1952年）。2008年には相関がはね上がり、集中したサプライチェーン（タイ2011年、ルネサス）は本物の多様さが大事な理由を示す。',
       s: ['Markowitz 1952: low correlation → steadier total.', '2008: correlations rose; diversification failed when needed.', 'Thailand floods 2011, Renesas 2011/2021: ask "will they fall together?"'], sj: ['マーコウィッツ1952年：相関が低い→合計が安定。', '2008年：相関が上がり、必要なときに分散が失敗。', 'タイの洪水2011年、ルネサス2011/2021年：「いっしょに落ちない？」と問う。'],
       k: ['diversification', 'correlation'], kj: ['分散', '相関'],
-      pre: ['You own an umbrella shop and an ice cream shop. Why might that combined income be steadier than either shop alone?', ['They have the same customers', 'Rainy and sunny days help different shops', 'It is not steadier'], 'Rainy and sunny days help different shops: their sales have negative correlation, so together they are steadier.'],
-      prej: ['かさの店とアイスクリームの店を持っている。合わせた収入が、どちらか1つより安定しうるのはなぜ？', ['同じ客だから', '雨の日と晴れの日で、ちがう店がもうかるから', '安定しない'], '雨の日と晴れの日で、ちがう店がもうかる。売上が負の相関なので、合わせると安定する。'],
+      pre: ['You own an umbrella shop and an ice cream shop. Why might that combined income be steadier than either shop alone?', ['They have the same customers', 'Rainy and sunny days help different shops', 'It is not steadier'], 'Rainy and sunny days help different shops: their sales have negative correlation, so together they are steadier.', 1],
+      prej: ['かさの店とアイスクリームの店を持っている。合わせた収入が、どちらか1つより安定しうるのはなぜ？', ['同じ客だから', '雨の日と晴れの日で、ちがう店がもうかるから', '安定しない'], '雨の日と晴れの日で、ちがう店がもうかる。売上が負の相関なので、合わせると安定する。', 1],
       tr: 'List your sources of support: income, savings, skills, people. Which ones would fail together in a single bad event (job loss, illness)? Which are truly independent?', trj: '自分を支えるもの（収入・貯金・技能・人）を書き出す。1つの悪いできごと（失業・病気）でいっしょに失敗するのはどれ？ 本当に独立しているのはどれ？' });
 
   // ---- 11. 統計的生命価値とトレードオフ ----
@@ -210,8 +210,8 @@
     { b: 'Governments compare safety spending with a value of a statistical life (about $13 million in the US, 2024), and every risk reduction can raise other risks, as Fukushima\'s evacuation and Germany\'s coal show.', bj: '政府は統計的生命価値（アメリカで2024年に約1300万ドル）で安全への支出をくらべる。どの危険の減少もほかの危険を上げうることを、福島の避難とドイツの石炭が示す。',
       s: ['VSL: many small risk reductions add up; US DOT ~$13M (2024).', 'Refusing to compare hides choices.', 'Risk–risk trade-offs: Fukushima evacuation deaths 2,000+; Germany coal ~1,100/yr.'], sj: ['統計的生命価値：小さな危険の減少の合計、アメリカ運輸省約1300万ドル（2024年）。', 'くらべるのを拒むと選択がかくれる。', 'トレードオフ：福島の関連死2000人以上、ドイツの石炭で年約1100人。'],
       k: ['value of a statistical life', 'trade-off'], kj: ['統計的生命価値', 'トレードオフ'],
-      pre: ['A safety barrier costs $2 million and is expected to prevent one death. If your government uses a value of a statistical life of $13 million, should it build the barrier?', ['Yes', 'No', 'Only if a famous person uses the road'], 'Yes: it costs much less than the value used. If it cost $50 million, that money might save more lives elsewhere.'],
-      prej: ['安全のガードレールは200万ドルかかり、1人の死を防ぐと予想される。政府が統計的生命価値1300万ドルを使うなら、つくるべき？', ['はい', 'いいえ', '有名人がその道を使うときだけ'], 'はい。使う価値よりずっと安い。5000万ドルかかるなら、そのお金はほかでより多くの命を救えるかもしれない。'],
+      pre: ['A safety barrier costs $2 million and is expected to prevent one death. If your government uses a value of a statistical life of $13 million, should it build the barrier?', ['Yes', 'No', 'Only if a famous person uses the road'], 'Yes: it costs much less than the value used. If it cost $50 million, that money might save more lives elsewhere.', 0],
+      prej: ['安全のガードレールは200万ドルかかり、1人の死を防ぐと予想される。政府が統計的生命価値1300万ドルを使うなら、つくるべき？', ['はい', 'いいえ', '有名人がその道を使うときだけ'], 'はい。使う価値よりずっと安い。5000万ドルかかるなら、そのお金はほかでより多くの命を救えるかもしれない。', 0],
       tr: 'Pick one safety rule you follow (helmet, seat belt, avoiding a food). Write what it costs you, what risk it reduces and whether it raises any other risk.', trj: '自分が守る安全の決まり（ヘルメット・シートベルト・ある食べ物をさける）を1つえらぶ。その費用、減らす危険、ほかの危険を上げていないかを書く。' });
 
   // ---- 12. ベイズの捜索 ----
@@ -228,8 +228,8 @@
     { b: 'Bayes\'s rule (1763) updates a prior with evidence into a posterior; Bayesian maps found the Scorpion (1968) and Air France 447 (2011) by also counting the chance earlier searches missed.', bj: 'ベイズの規則（1763年）は、事前確率を証拠で事後確率に更新する。ベイズの地図は、以前の捜索が見のがした見込みも数えることで、スコーピオン（1968年）とエールフランス447便（2011年）を見つけた。',
       s: ['Prior → evidence → posterior → new prior.', 'Scorpion 1968: experts\' bets → probability map.', 'AF447: 2 years of failure → Bayesian map 2011 → found in ~1 week.'], sj: ['事前確率→証拠→事後確率→新しい事前確率。', 'スコーピオン1968年：専門家の賭け→確率の地図。', 'AF447：2年の失敗→2011年ベイズの地図→約1週間で発見。'],
       k: ['prior', 'Bayes'], kj: ['事前確率', 'ベイズ'],
-      pre: ['You lose your keys. You are 70% sure they are in your bag. You search the bag quickly and don\'t find them. Now what?', ['They are definitely not in the bag', 'The bag is now less likely, but not ruled out', 'Nothing changes'], 'Less likely, not ruled out. A quick search can miss things, so update by how thorough the search was.'],
-      prej: ['かぎをなくした。カバンのなかだと70％確信している。カバンをざっとさがしたが見つからない。では？', ['カバンには絶対にない', 'カバンの見込みは下がったが、のぞかれてはいない', '何も変わらない'], '見込みは下がったが、のぞかれてはいない。ざっとさがすと見のがしうるので、さがし方のていねいさで更新する。'],
+      pre: ['You lose your keys. You are 70% sure they are in your bag. You search the bag quickly and don\'t find them. Now what?', ['They are definitely not in the bag', 'The bag is now less likely, but not ruled out', 'Nothing changes'], 'Less likely, not ruled out. A quick search can miss things, so update by how thorough the search was.', 1],
+      prej: ['かぎをなくした。カバンのなかだと70％確信している。カバンをざっとさがしたが見つからない。では？', ['カバンには絶対にない', 'カバンの見込みは下がったが、のぞかれてはいない', '何も変わらない'], '見込みは下がったが、のぞかれてはいない。ざっとさがすと見のがしうるので、さがし方のていねいさで更新する。', 1],
       tr: 'Next time you lose something, write three places with your percentages, search the top one, then honestly update the numbers before searching again.', trj: '次に物をなくしたら、3つの場所と％を書き、いちばん高い所をさがし、もう一度さがす前に正直に数を更新する。' });
 
   // ---- 13. シナリオ ----
@@ -246,8 +246,8 @@
     { b: 'Under deep uncertainty, build several scenarios (Shell, Pierre Wack, 1970s), choose robust options that work across them, take no-regret actions and keep options open.', bj: '深い不確実性のもとでは、いくつかのシナリオをつくり（シェル、ピエール・ワック、1970年代）、それらにわたって働く頑健な選択肢をえらび、後悔しない行動をとり、選択肢を開いておく。',
       s: ['Scenarios ≠ forecasts: several plausible futures.', 'Shell (Wack) → ready for 1973 oil crisis.', 'Robust decisions (RAND), no-regret actions, keep options open.'], sj: ['シナリオ≠予報：いくつかのありそうな未来。', 'シェル（ワック）→1973年の石油危機に準備。', '頑健な意思決定（ランド）、後悔しない行動、選択肢を開く。'],
       k: ['scenario planning', 'robust'], kj: ['シナリオ・プランニング', '頑健'],
-      pre: ['You cannot predict whether AI will replace, change or barely affect your future job. Which plan is most robust?', ['Bet everything on one prediction', 'Build skills useful in all three cases', 'Wait and do nothing'], 'Build skills useful in all three cases, such as clear writing, judgment and working with people. That is a robust, no-regret choice.'],
-      prej: ['AIが将来の仕事を置きかえるか、変えるか、ほとんど影響しないか予測できない。いちばん頑健な計画は？', ['1つの予測にすべて賭ける', '3つの場合すべてで役に立つ技能をつける', '待って何もしない'], '3つの場合すべてで役に立つ技能をつける。はっきり書く力、判断、人と働く力など。頑健で後悔しない選択。'],
+      pre: ['You cannot predict whether AI will replace, change or barely affect your future job. Which plan is most robust?', ['Bet everything on one prediction', 'Build skills useful in all three cases', 'Wait and do nothing'], 'Build skills useful in all three cases, such as clear writing, judgment and working with people. That is a robust, no-regret choice.', 1],
+      prej: ['AIが将来の仕事を置きかえるか、変えるか、ほとんど影響しないか予測できない。いちばん頑健な計画は？', ['1つの予測にすべて賭ける', '3つの場合すべてで役に立つ技能をつける', '待って何もしない'], '3つの場合すべてで役に立つ技能をつける。はっきり書く力、判断、人と働く力など。頑健で後悔しない選択。', 1],
       tr: 'Write three short scenarios for your life five years from now (good, difficult, surprising). Find one action that helps in all three, and do the first step this week.', trj: '5年後の自分の3つの短いシナリオ（よい・苦しい・意外）を書く。3つすべてに役立つ行動を1つ見つけ、今週その最初の一歩をする。' });
 
   // ---- 14. 破滅をさける ----
@@ -264,8 +264,8 @@
     { b: 'Even good bets can ruin you if you stake too much; Kelly (1956) showed how to size risks, and the master rule for all the tools in this course is to avoid ruin and stay in the game.', bj: 'よい賭けでも、賭けすぎれば破滅しうる。ケリー（1956年）は危険の大きさの決め方を示し、この科目のすべての道具をまとめる決まりは、破滅をさけて勝負にとどまること。',
       s: ['60% coin: all-in → near-certain ruin.', 'Kelly 1956: bet 20%; overbetting shrinks long-run growth.', 'Ruin ends the game; first, stay in it.'], sj: ['60％のコイン：全部賭け→ほぼ確実に破滅。', 'ケリー1956年：20％賭ける、賭けすぎは長い目の成長を減らす。', '破滅は勝負を終わらせる。まず、とどまる。'],
       k: ['ruin', 'Kelly'], kj: ['破滅', 'ケリー'],
-      pre: ['A coin lands heads 60% of the time; heads doubles your bet, tails loses it. You have $100 and will play 100 times. What is the best strategy?', ['Bet all $100 every time', 'Bet a fixed share, about 20%, each time', 'Never bet'], 'Bet about 20% each time. Betting everything almost surely ends in ruin, even though each bet is favorable.'],
-      prej: ['60％で表が出るコイン。表なら賭け金が2倍、裏なら失う。100ドル持っていて100回遊ぶ。いちばんよいやり方は？', ['毎回100ドル全部賭ける', '毎回決まった割合、約20％を賭ける', '決して賭けない'], '毎回約20％を賭ける。どの賭けも有利なのに、全部賭けるとほぼ確実に破滅で終わる。'],
+      pre: ['A coin lands heads 60% of the time; heads doubles your bet, tails loses it. You have $100 and will play 100 times. What is the best strategy?', ['Bet all $100 every time', 'Bet a fixed share, about 20%, each time', 'Never bet'], 'Bet about 20% each time. Betting everything almost surely ends in ruin, even though each bet is favorable.', 1],
+      prej: ['60％で表が出るコイン。表なら賭け金が2倍、裏なら失う。100ドル持っていて100回遊ぶ。いちばんよいやり方は？', ['毎回100ドル全部賭ける', '毎回決まった割合、約20％を賭ける', '決して賭けない'], '毎回約20％を賭ける。どの賭けも有利なのに、全部賭けるとほぼ確実に破滅で終わる。', 1],
       tr: 'Name one area of your life where a single loss could be ruinous (health, money, reputation, a relationship). Write one action that lowers that chance, and do it.', trj: '人生で、1回の損失が破滅になりうる分野を1つ挙げる（健康・お金・信用・関係）。その見込みを下げる行動を1つ書き、実行する。' });
 
   const goals = [

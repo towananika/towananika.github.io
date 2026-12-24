@@ -56,8 +56,8 @@
     { b: "Victor, who grew up alone in a forest, never learned to speak well; the most human abilities grow through early life with other people.", bj: "森でひとりで育ったヴィクトールは、ことばを十分には話せるようにならなかった。いちばん人間らしい力は、幼いころからの人との暮らしの中で育つ。",
       s: ["1800: the Wild Boy of Aveyron walked out of the forest.", "Itard worked with him about five years: some words to read, few to speak.", "We become fully human among other humans."], sj: ["1800年、アヴェロンの野生児が森から出てきた。", "イタールと約5年：読める単語は増えたが、話せる語はわずか。", "人間は、人間の中で人間になる。"],
       k: ["feral child", "socialization"], kj: ["野生児", "社会化"],
-      pre: ["A child grows up with no people around. Will the child invent a language?", ["Yes, language is built in", "Probably not", "Only if the child is clever"], "Cases like Victor's suggest that language needs years of life with others, especially early in life."],
-      prej: ["だれもいない所で育った子は、自分でことばを作れる？", ["作れる。ことばは生まれつき", "たぶん作れない", "かしこい子なら作れる"], "ヴィクトールのような例は、ことばには、幼いころからの人との年月が要ることを示している。"],
+      pre: ["A child grows up with no people around. Will the child invent a language?", ["Yes, language is built in", "Probably not", "Only if the child is clever"], "Cases like Victor's suggest that language needs years of life with others, especially early in life.",1],
+      prej: ["だれもいない所で育った子は、自分でことばを作れる？", ["作れる。ことばは生まれつき", "たぶん作れない", "かしこい子なら作れる"], "ヴィクトールのような例は、ことばには、幼いころからの人との年月が要ることを示している。",1],
       tr: "List three abilities you have that you could not have learned alone. Who helped you with each?", trj: "ひとりでは身につかなかった自分の力を3つ書く。それぞれ、だれが助けてくれた？" });
 
   L(3, '🍼', '未完成で生まれる', 'Born unfinished',
@@ -77,8 +77,8 @@
     { b: "Humans are born about a year \"early\" and without fixed instincts; this weakness makes us open to the world, and culture finishes what nature left unfinished.", bj: "人間は約1年「早く」、決まった本能なしで生まれる。この弱さが世界に開かれた心を生み、文化が、自然がやり残した仕上げをする。",
       s: ["Portmann: physiological premature birth, about a year early.", "Gehlen: a deficient being, and so open to the world.", "Culture, a second nature, finishes us."], sj: ["ポルトマン：生理的早産（約1年早い）。", "ゲーレン：欠陥生物、だから世界に開かれている。", "文化＝第二の自然が、人間を仕上げる。"],
       k: ["physiological premature birth", "deficient being"], kj: ["生理的早産", "欠陥生物"],
-      pre: ["Which animal is born most helpless for its size?", ["A horse", "A human", "A whale"], "A foal walks within hours; a human baby needs about a year. Portmann said we are born about a year early."],
-      prej: ["体の大きさのわりに、いちばん無力に生まれる動物は？", ["馬", "人間", "クジラ"], "子馬は数時間で歩くが、人間は1年ほどかかる。ポルトマンは、人間は約1年早く生まれると考えた。"],
+      pre: ["Which animal is born most helpless for its size?", ["A horse", "A human", "A whale"], "A foal walks within hours; a human baby needs about a year. Portmann said we are born about a year early.",1],
+      prej: ["体の大きさのわりに、いちばん無力に生まれる動物は？", ["馬", "人間", "クジラ"], "子馬は数時間で歩くが、人間は1年ほどかかる。ポルトマンは、人間は約1年早く生まれると考えた。",1],
       tr: "Pick one thing you use every day (glasses, a coat, a phone). What natural weakness does it make up for?", trj: "毎日使うものを1つ選ぶ（めがね・コート・スマホなど）。それは、どんな自然の弱さをおぎなっている？" });
 
   L(4, '🦎', '自分を形づくる', 'Shaping yourself',
@@ -141,8 +141,8 @@
     { b: "Rousseau claimed humans are born good; a famous baby study seemed to agree, but a large replication found no clear effect, so the question stays open.", bj: "ルソーは人は生まれつきよいと言った。有名な赤ちゃんの研究は賛成するように見えたが、大きな追試ではっきりした効果は出ず、問いはまだ開いている。",
       s: ["Rousseau, Émile (1762): born good, corrupted by society.", "Hamlin and colleagues (2007): most babies reached for the helper.", "2025: 37 labs, over 1,000 babies, no clear preference."], sj: ["ルソー『エミール』1762年：生まれつきよく、社会がだめにする。", "ハムリンら2007年：多くの赤ちゃんが助ける役を選んだ。", "2025年、37の研究室・千人超：はっきりした好みなし。"],
       k: ["human nature", "replication"], kj: ["人間の本性", "追試"],
-      pre: ["Before they can talk, do babies prefer people who help?", ["Yes, clearly", "No", "Scientists are still unsure"], "One 2007 study said yes; a 2025 study by 37 labs found no clear preference. The question is open."],
-      prej: ["話せるようになる前の赤ちゃんは、助ける人を好む？", ["はっきり好む", "好まない", "科学者にもまだわからない"], "2007年の研究は「好む」、37の研究室による2025年の追試は「はっきりしない」。問いは開いている。"],
+      pre: ["Before they can talk, do babies prefer people who help?", ["Yes, clearly", "No", "Scientists are still unsure"], "One 2007 study said yes; a 2025 study by 37 labs found no clear preference. The question is open.",2],
+      prej: ["話せるようになる前の赤ちゃんは、助ける人を好む？", ["はっきり好む", "好まない", "科学者にもまだわからない"], "2007年の研究は「好む」、37の研究室による2025年の追試は「はっきりしない」。問いは開いている。",2],
       tr: "Find one claim about \"human nature\" in the news or on social media. Write what kind of test could check it.", trj: "ニュースやSNSで「人間の本性」についての主張を1つ探す。それを確かめるには、どんなテストが要るか書く。" });
 
   L(7, '🐒', '道具を使うチンパンジー', 'Chimpanzees with tools',
@@ -162,8 +162,8 @@
     { b: "Descartes saw animals as machines, Darwin saw a difference of degree, and Goodall's tool-using chimpanzees forced scientists to redefine what makes us human.", bj: "デカルトは動物を機械と見て、ダーウィンは程度のちがいと見た。グドールの道具を使うチンパンジーは、人間らしさの定義を見直させた。",
       s: ["Descartes (1637): animals as machines.", "Darwin (1871): a difference of degree, not kind.", "Goodall (1960): termite fishing; Leakey: \"redefine man.\""], sj: ["デカルト1637年：動物は機械。", "ダーウィン1871年：種類でなく程度のちがい。", "グドール1960年：シロアリ釣り。リーキー「人間を定義しなおす」。"],
       k: ["degree and kind", "tool use"], kj: ["程度と種類", "道具の使用"],
-      pre: ["Which ability belongs only to humans?", ["Using tools", "Feeling pain", "No single one; it is a combination"], "Chimpanzees, crows and octopuses use tools. Human uniqueness looks more like degree and combination."],
-      prej: ["人間だけがもつ力は？", ["道具を使う", "痛みを感じる", "1つではなく、組み合わせ"], "チンパンジーもカラスもタコも道具を使う。人間らしさは、程度と組み合わせに見える。"],
+      pre: ["Which ability belongs only to humans?", ["Using tools", "Feeling pain", "No single one; it is a combination"], "Chimpanzees, crows and octopuses use tools. Human uniqueness looks more like degree and combination.",2],
+      prej: ["人間だけがもつ力は？", ["道具を使う", "痛みを感じる", "1つではなく、組み合わせ"], "チンパンジーもカラスもタコも道具を使う。人間らしさは、程度と組み合わせに見える。",2],
       tr: "Choose one ability you think is uniquely human. Look up one animal that shows a little of it.", trj: "人間だけのものだと思う力を1つ選ぶ。それを少しでも見せる動物を1つ調べる。" });
 
   // ---- 3. 死・自由・状況 ----

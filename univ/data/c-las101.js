@@ -29,8 +29,8 @@
     { b: 'Universities split knowledge into departments so specialists could go deeper, but real problems cross those walls, which is why liberal studies exists.', bj: '大学は専門家が深く進めるように知識を学科に分けた。でも本物の問題はその壁をこえる。だから教養学がある。',
       s: ['Medieval start: seven liberal arts, then theology, law or medicine.', 'Berlin 1810: teaching plus research led to specialist departments.', 'Liberal studies climbs over the walls on purpose.'], sj: ['中世：まず7つの自由学芸、そのあと神学・法学・医学。', 'ベルリン1810年：教育＋研究で専門の学科へ。', '教養学は壁をわざと乗りこえる。'],
       k: ['seven liberal arts', 'natural philosophy', 'specialists'], kj: ['自由学芸', '自然哲学', '専門家'],
-      pre: ['Isaac Newton wrote about gravity and light. What did he call his own subject?', ['Physics', 'Natural philosophy', 'Mathematics'], 'He called it natural philosophy. The word "physicist" only became common in the 1800s, when fields split apart.'],
-      prej: ['ニュートンは重力と光について書きました。自分の学問を何と呼んだ？', ['物理学', '自然哲学', '数学'], '自然哲学と呼んだ。「物理学者」ということばが広まったのは、分野が分かれた1800年代から。'],
+      pre: ['Isaac Newton wrote about gravity and light. What did he call his own subject?', ['Physics', 'Natural philosophy', 'Mathematics'], 'He called it natural philosophy. The word "physicist" only became common in the 1800s, when fields split apart.', 1],
+      prej: ['ニュートンは重力と光について書きました。自分の学問を何と呼んだ？', ['物理学', '自然哲学', '数学'], '自然哲学と呼んだ。「物理学者」ということばが広まったのは、分野が分かれた1800年代から。', 1],
       tr: 'Pick one problem in the news. Which three university departments would need to talk to each other to solve it?', trj: 'ニュースの問題をひとつ選ぶ。それを解くには、大学のどの3つの学科が話し合う必要がある？' });
 
   L('lsa2', '☕', '1杯のコーヒーを4つの目で', 'One cup of coffee, four lenses',
@@ -46,8 +46,8 @@
     { b: 'Natural sciences, social sciences, humanities and engineering each ask a different kind of question, so one object looks different through each.', bj: '自然科学・社会科学・人文学・工学は、それぞれちがう種類の問いを立てる。だから1つのものも、目によってちがって見える。',
       s: ['Natural sciences: how nature works (caffeine).', 'Social sciences: why people act (prices, cafés).', 'Humanities: what things mean; engineering: how to build.'], sj: ['自然科学：自然のしくみ（カフェイン）。', '社会科学：人の行動の理由（値段・カフェ）。', '人文学：意味、工学：作り方。'],
       k: ['natural sciences', 'social sciences', 'humanities', 'engineering'], kj: ['自然科学', '社会科学', '人文学', '工学'],
-      pre: ['You want to know why coffee prices doubled last year. Whom do you ask first?', ['A chemist', 'An economist', 'A historian'], 'An economist first: prices are about supply, demand and markets. But a climate scientist might explain the bad harvest behind it.'],
-      prej: ['去年、コーヒーの値段が2倍になった理由を知りたい。まずだれに聞く？', ['化学者', '経済学者', '歴史家'], 'まず経済学者。値段は供給・需要・市場の話だから。でもその裏の不作は、気候の研究者が説明するかもしれない。'],
+      pre: ['You want to know why coffee prices doubled last year. Whom do you ask first?', ['A chemist', 'An economist', 'A historian'], 'An economist first: prices are about supply, demand and markets. But a climate scientist might explain the bad harvest behind it.', 1],
+      prej: ['去年、コーヒーの値段が2倍になった理由を知りたい。まずだれに聞く？', ['化学者', '経済学者', '歴史家'], 'まず経済学者。値段は供給・需要・市場の話だから。でもその裏の不作は、気候の研究者が説明するかもしれない。', 1],
       tr: 'Choose one thing on your desk. Write one question about it for each of the four families.', trj: '机の上のものをひとつ選び、4つのなかまそれぞれの問いを1つずつ書いてみる。' });
 
   // ---- 2. 証拠と方法 ----
@@ -64,8 +64,8 @@
     { b: 'Experiments that assign people by lottery are the strongest test of cause, and they even overturned "obvious" ideas, but many big questions cannot be tested this way.', bj: 'くじで人を分ける実験は、原因をためすいちばん強い方法で、「当たり前」の考えもくつがえした。でも、この方法でためせない大きな問いも多い。',
       s: ['Random assignment makes groups alike, on average.', 'Kenya: textbooks did not raise average scores; deworming cut absence.', 'Nobel 2019; but wars, religions and parents cannot be assigned.'], sj: ['くじで分けると、グループは平均してそっくり。', 'ケニア：教科書で平均は上がらず、虫下しで欠席がへった。', '2019年ノーベル賞。でも戦争・宗教・親は割りつけられない。'],
       k: ['random assignment', 'experiment', 'evidence'], kj: ['無作為割りつけ', '実験', '証拠'],
-      pre: ['A charity gives free textbooks to poor schools. Will average test scores rise?', ['Yes, clearly', 'No change on average', 'Scores will fall'], 'In a randomized study in Kenya, averages did not rise. Only the strongest students gained.'],
-      prej: ['団体がまずしい学校に無料の教科書を配る。平均の点は上がる？', ['はっきり上がる', '平均は変わらない', '下がる'], 'ケニアのくじで分けた研究では、平均は上がらなかった。伸びたのは、いちばんできる生徒だけだった。'],
+      pre: ['A charity gives free textbooks to poor schools. Will average test scores rise?', ['Yes, clearly', 'No change on average', 'Scores will fall'], 'In a randomized study in Kenya, averages did not rise. Only the strongest students gained.', 1],
+      prej: ['団体がまずしい学校に無料の教科書を配る。平均の点は上がる？', ['はっきり上がる', '平均は変わらない', '下がる'], 'ケニアのくじで分けた研究では、平均は上がらなかった。伸びたのは、いちばんできる生徒だけだった。', 1],
       tr: 'Think of one habit you believe helps you study. How could you test it fairly on yourself for two weeks?', trj: '勉強に効くと信じている習慣をひとつ考える。2週間、自分で公平にためすには、どうすればいい？' });
 
   L('lsa4', '📜', '古い日記を読む気象学者', 'Climate scientists who read old diaries',
@@ -115,8 +115,8 @@
     { b: 'A model keeps what matters and drops the rest, so it is always a little wrong; the skill is to know what it dropped and whether that matters for your question.', bj: 'モデルは大事なところを残してほかを捨てるので、いつも少しまちがっている。大切なのは、何を捨てたかと、それが自分の問いに関係するかを知ること。',
       s: ['Box: all models are wrong, some are useful.', 'Beck’s 1933 map: straight lines, even spacing, wrong distances.', 'Ask what the model kept and dropped.'], sj: ['ボックス：すべてのモデルはまちがい、役立つものもある。', 'ベックの1933年の地図：直線、同じ間かく、まちがった距離。', 'モデルが何を残し何を捨てたかを問う。'],
       k: ['model', 'simplified', 'Harry Beck'], kj: ['モデル', '単純にした', 'ハリー・ベック'],
-      pre: ['On a subway map, two stations look five stops apart. How far is the walk?', ['At least an hour', 'It depends; the map does not say', 'Exactly five times one stop'], 'The map does not show distance at all. Some "far" stations in London are less than ten minutes apart on foot.'],
-      prej: ['路線図では、2つの駅が5駅はなれて見える。歩くとどれくらい？', ['少なくとも1時間', '場合による。地図には書いていない', 'ちょうど1駅の5倍'], '路線図は距離をまったく見せない。ロンドンでは「遠い」駅が歩いて10分もかからないこともある。'],
+      pre: ['On a subway map, two stations look five stops apart. How far is the walk?', ['At least an hour', 'It depends; the map does not say', 'Exactly five times one stop'], 'The map does not show distance at all. Some "far" stations in London are less than ten minutes apart on foot.', 1],
+      prej: ['路線図では、2つの駅が5駅はなれて見える。歩くとどれくらい？', ['少なくとも1時間', '場合による。地図には書いていない', 'ちょうど1駅の5倍'], '路線図は距離をまったく見せない。ロンドンでは「遠い」駅が歩いて10分もかからないこともある。', 1],
       tr: 'Think of a "model" you use every day, like a weather icon or a budget app. What does it drop?', trj: '毎日使う「モデル」（天気のマーク、家計アプリなど）をひとつ考える。それは何を捨てている？' });
 
   L('lsa7', '📓', '数える研究と、聞く研究', 'Counting and listening',
@@ -132,8 +132,8 @@
     { b: 'Quantitative research counts to show how common things are, qualitative research listens to show what they mean, and the strongest studies mix both.', bj: '量的研究は数えて、どれくらいよくあるかを示す。質的研究は聞いて、意味を示す。いちばん強い研究は両方をまぜる。',
       s: ['Quantitative: surveys, statistics, how common.', 'Qualitative: interviews, diaries, meaning and process.', 'Mass-Observation (1937) and mixed methods.'], sj: ['量的：調査・統計・どれくらいよくあるか。', '質的：インタビュー・日記・意味と過程。', 'マス・オブザベーション（1937年）と混合研究法。'],
       k: ['quantitative research', 'qualitative research', 'mixed methods'], kj: ['量的研究', '質的研究', '混合研究法'],
-      pre: ['You want to know why people in your city feel lonely. Where do you start?', ['A survey of 1,000 people', 'Long talks with 10 people', 'Both'], 'Both. The survey tells you how many; the talks tell you why. Researchers call this mixed methods.'],
-      prej: ['自分の町の人が孤独を感じる理由を知りたい。どこから始める？', ['1,000人の調査', '10人との長い話', '両方'], '両方。調査は何人かを教え、話は理由を教える。研究者はこれを混合研究法と呼ぶ。'],
+      pre: ['You want to know why people in your city feel lonely. Where do you start?', ['A survey of 1,000 people', 'Long talks with 10 people', 'Both'], 'Both. The survey tells you how many; the talks tell you why. Researchers call this mixed methods.', 2],
+      prej: ['自分の町の人が孤独を感じる理由を知りたい。どこから始める？', ['1,000人の調査', '10人との長い話', '両方'], '両方。調査は何人かを教え、話は理由を教える。研究者はこれを混合研究法と呼ぶ。', 2],
       tr: 'For one week, keep a short diary of one habit (sleep, phone, money). Then count something in it. What does each view show?', trj: '1週間、ひとつの習慣（眠り・スマホ・お金）の短い日記をつけ、その中の何かを数えてみる。それぞれの見方から何が分かる？' });
 
   // ---- 3. 1つの問いを、いくつもの目で ----
@@ -150,8 +150,8 @@
     { b: 'The fall of Rome has 210 proposed causes because each field sees different causes; historians now combine politics, money, climate and disease and judge their weight.', bj: 'ローマの滅亡に210の原因が出されたのは、分野ごとに見える原因がちがうから。いま歴史家は、政治・お金・気候・病気を合わせ、その重さを判断する。',
       s: ['Demandt (1984): 210 explanations.', 'Civil wars, debased coins, borders, climate and plague.', 'The hard part is weighing and connecting causes.'], sj: ['デマント（1984年）：210の説明。', '内戦・銀のへった硬貨・国境・気候・疫病。', 'むずかしいのは原因の重さとつながりの判断。'],
       k: ['causes', 'denarius', 'pandemics'], kj: ['原因', 'デナリウス', '大流行'],
-      pre: ['What was the main reason the Western Roman Empire fell?', ['Bad emperors and civil wars', 'Climate and disease', 'Several causes together'], 'Most historians today say several causes together. The debate is about which weighed most.'],
-      prej: ['西ローマ帝国が滅びたいちばんの理由は？', ['悪い皇帝と内戦', '気候と病気', 'いくつもの原因がいっしょに'], '今の多くの歴史家は「いくつもの原因がいっしょに」と言う。議論は、どれがいちばん重かったか。'],
+      pre: ['What was the main reason the Western Roman Empire fell?', ['Bad emperors and civil wars', 'Climate and disease', 'Several causes together'], 'Most historians today say several causes together. The debate is about which weighed most.', 2],
+      prej: ['西ローマ帝国が滅びたいちばんの理由は？', ['悪い皇帝と内戦', '気候と病気', 'いくつもの原因がいっしょに'], '今の多くの歴史家は「いくつもの原因がいっしょに」と言う。議論は、どれがいちばん重かったか。', 2],
       tr: 'Pick a recent event (a company’s collapse, a team’s loss). List causes from three different fields and rank them.', trj: '最近の出来事（会社の倒産、チームの負け）をひとつ選び、3つの分野から原因をあげて順位をつけてみる。' });
 
   L('lsa9', '🏞️', '清渓川を、いくつもの目で', 'Cheonggyecheon through many lenses',
@@ -167,8 +167,8 @@
     { b: 'The Cheonggyecheon restoration looks like a success or a failure depending on the field asking, so judging big projects needs many lenses at once.', bj: '清渓川の復元は、どの分野が問うかで成功にも失敗にも見える。だから大きな計画の評価には、いくつもの目が同時に必要。',
       s: ['Highway removed 2003; 5.8 km stream opened 2005.', 'Cooler air, traffic adapted, prices rose.', 'Pumped water, moved vendors, rebuilt bridges.'], sj: ['2003年に高速道路をこわし、2005年に5.8キロの川。', 'すずしい空気、交通は慣れた、値段は上がった。', 'ポンプの水、移された露天商、作り直した橋。'],
       k: ['Cheonggyecheon', 'elevated highway', 'street vendors'], kj: ['清渓川', '高架の高速道路', '露天商'],
-      pre: ['Seoul replaced a downtown highway with a stream. What happened to traffic?', ['Huge jams for years', 'It adapted; some drivers switched to transit', 'Traffic disappeared'], 'Traffic did not collapse. Some drivers changed routes or took buses and the subway.'],
-      prej: ['ソウルは都心の高速道路を川に変えた。交通はどうなった？', ['何年も大渋滞', '慣れた。公共交通に変えた運転者も', '車が消えた'], '交通はくずれなかった。道を変えたり、バスや地下鉄に乗ったりした運転者もいた。'],
+      pre: ['Seoul replaced a downtown highway with a stream. What happened to traffic?', ['Huge jams for years', 'It adapted; some drivers switched to transit', 'Traffic disappeared'], 'Traffic did not collapse. Some drivers changed routes or took buses and the subway.', 1],
+      prej: ['ソウルは都心の高速道路を川に変えた。交通はどうなった？', ['何年も大渋滞', '慣れた。公共交通に変えた運転者も', '車が消えた'], '交通はくずれなかった。道を変えたり、バスや地下鉄に乗ったりした運転者もいた。', 1],
       tr: 'Think of one big change in your town. Who gained and who lost? Name at least three groups.', trj: '自分の町の大きな変化をひとつ考える。得をしたのはだれ？ 損をしたのはだれ？ 少なくとも3つのグループをあげてみる。' });
 
   L('lsa10', '🎵', '人はなぜ音楽が好きなのか', 'Why do people love music?',
@@ -184,8 +184,8 @@
     { b: 'Anthropology, neuroscience, psychology and history each answer a different "why" about music, from why all humans have it to why we like a song.', bj: '人類学・神経科学・心理学・歴史は、音楽について、それぞれちがう「なぜ」に答える。なぜ人間みなにあるのかから、なぜその曲が好きなのかまで。',
       s: ['Music in all 315 societies studied; lullabies recognized across cultures.', 'Dopamine at the peak, and while waiting for it.', 'Familiarity and the phonograph changed how we love songs.'], sj: ['調べた315の社会すべてに音楽。子守歌は文化をこえて分かる。', '盛り上がりと、それを待つ間にドーパミン。', 'なじみと蓄音機が、歌の好き方を変えた。'],
       k: ['dopamine', 'lullaby', 'familiarity'], kj: ['ドーパミン', '子守歌', 'なじみ'],
-      pre: ['People hear a lullaby in a language they do not know. Can they tell it is a lullaby?', ['Rarely', 'Often', 'Never'], 'Often. In a study across 60 countries, listeners could often tell lullabies and dance songs apart.'],
-      prej: ['知らないことばの子守歌を聞く。子守歌だと分かる？', ['めったに分からない', 'よく分かる', 'まったく分からない'], 'よく分かる。60か国の研究で、聞き手は子守歌とおどりの歌をよく見分けられた。'],
+      pre: ['People hear a lullaby in a language they do not know. Can they tell it is a lullaby?', ['Rarely', 'Often', 'Never'], 'Often. In a study across 60 countries, listeners could often tell lullabies and dance songs apart.', 1],
+      prej: ['知らないことばの子守歌を聞く。子守歌だと分かる？', ['めったに分からない', 'よく分かる', 'まったく分からない'], 'よく分かる。60か国の研究で、聞き手は子守歌とおどりの歌をよく見分けられた。', 1],
       tr: 'Pick your favorite song. Write one "why" answer from biology, one from psychology and one from history.', trj: 'いちばん好きな曲を選び、生物学・心理学・歴史から「なぜ」の答えを1つずつ書いてみる。' });
 
   // ---- 4. つなぐときの注意 ----
@@ -219,8 +219,8 @@
     { b: 'Borrowing between fields can mislead: biology was misused to defend inequality, and neuroscience words can make weak explanations look strong.', bj: '分野のあいだの借り物は人をまどわせることがある。生物学は不平等を守るのに悪用され、神経科学のことばは弱い説明を強く見せる。',
       s: ['Social Darwinism and eugenics misused biology.', 'Japan’s 1948–1996 law ruled unconstitutional in 2024.', 'Weisberg 2008: neuroscience words seduce non-experts.'], sj: ['社会ダーウィニズムと優生学は生物学を悪用した。', '日本の1948〜1996年の法律は2024年に違憲。', 'ワイズバーグ2008年：神経科学のことばは専門家でない人をひきつける。'],
       k: ['social Darwinism', 'eugenics', 'prestige'], kj: ['社会ダーウィニズム', '優生学', '権威'],
-      pre: ['An explanation of a memory finding adds "brain scans show the frontal lobe is involved". Does that make it more convincing to you?', ['Yes', 'No', 'Only if the scans are relevant'], 'Only if relevant is the right answer. In the study, irrelevant brain words still persuaded many non-experts.'],
-      prej: ['記憶の発見の説明に「脳の画像で前頭葉が関わると分かる」とある。説得力が増す？', ['増す', '増さない', '画像が関係あるなら'], '正しいのは「関係あるなら」。研究では、関係のない脳のことばでも、多くの専門家でない人が納得した。'],
+      pre: ['An explanation of a memory finding adds "brain scans show the frontal lobe is involved". Does that make it more convincing to you?', ['Yes', 'No', 'Only if the scans are relevant'], 'Only if relevant is the right answer. In the study, irrelevant brain words still persuaded many non-experts.', 2],
+      prej: ['記憶の発見の説明に「脳の画像で前頭葉が関わると分かる」とある。説得力が増す？', ['増す', '増さない', '画像が関係あるなら'], '正しいのは「関係あるなら」。研究では、関係のない脳のことばでも、多くの専門家でない人が納得した。', 2],
       tr: 'Find one ad or post that uses science words to sell something. What evidence would you need to believe it?', trj: '科学のことばで何かを売る広告や投稿をひとつ見つける。信じるには、どんな証拠が必要？' });
 
   L('lsa13', '🏆', '分野をこえたノーベル賞', 'Nobel Prizes that crossed borders',
@@ -236,8 +236,8 @@
     { b: 'Big discoveries often happen at borders, as Kahneman and AlphaFold show, but the winners were also deep in at least one field.', bj: '大きな発見は境目で起きることが多い。カーネマンやアルファフォールドがその例。でも受賞者は、少なくとも1つの分野でも深かった。',
       s: ['2002: a psychologist wins economics.', '2024: AI researchers win chemistry; neural networks win physics.', 'Outsiders bring tools and questions; depth still matters.'], sj: ['2002年：心理学者が経済学賞。', '2024年：AIの研究者が化学賞、ニューラルネットが物理学賞。', '外の人は道具と問いを運ぶ。それでも深さは大事。'],
       k: ['behavioral economics', 'AlphaFold', 'border'], kj: ['行動経済学', 'アルファフォールド', '境目'],
-      pre: ['Who won the 2024 Nobel Prize in chemistry, at least in part?', ['Chemists only', 'AI researchers', 'Doctors'], 'AI researchers: Hassabis and Jumper of Google DeepMind, together with the protein designer David Baker.'],
-      prej: ['2024年のノーベル化学賞を（少なくとも一部）受けたのは？', ['化学者だけ', 'AIの研究者', '医者'], 'AIの研究者。グーグル・ディープマインドのハサビスとジャンパーが、たんぱく質を設計するデイヴィッド・ベイカーとともに。'],
+      pre: ['Who won the 2024 Nobel Prize in chemistry, at least in part?', ['Chemists only', 'AI researchers', 'Doctors'], 'AI researchers: Hassabis and Jumper of Google DeepMind, together with the protein designer David Baker.', 1],
+      prej: ['2024年のノーベル化学賞を（少なくとも一部）受けたのは？', ['化学者だけ', 'AIの研究者', '医者'], 'AIの研究者。グーグル・ディープマインドのハサビスとジャンパーが、たんぱく質を設計するデイヴィッド・ベイカーとともに。', 1],
       tr: 'What is one tool from a field you know well that could help a different field? Write one sentence.', trj: 'よく知っている分野の道具で、別の分野の役に立ちそうなものは？ 1文で書いてみる。' });
 
   L('lsa14', '🔤', 'T字型の学び方', 'Learning in a T shape',
@@ -253,8 +253,8 @@
     { b: 'A T-shaped learner combines depth in one field with breadth across others, and any question can be studied in four steps: question, fields, evidence, synthesis.', bj: 'T字型の学び手は、1つの分野の深さと、ほかの分野の広さを合わせる。どんな問いも4つの手順で学べる：問い・分野・証拠・まとめ。',
       s: ['Vertical bar: depth; horizontal bar: breadth.', 'Four steps: question, fields, evidence, put together.', 'Show conflicts; they are often the best part.'], sj: ['たての棒：深さ、横の棒：広さ。', '4つの手順：問い・分野・証拠・合わせる。', 'ぶつかるところを見せる。そこがいちばんおもしろい。'],
       k: ['letter T', 'depth', 'breadth'], kj: ['アルファベットの T', '深さ', '広さ'],
-      pre: ['A company is hiring for a new team. Whom should it prefer?', ['A deep specialist', 'A person who knows a little about everything', 'A person deep in one field who can talk with others'], 'The T-shaped person: deep in one field, but able to work with experts from others.'],
-      prej: ['会社が新しいチームの人を採用する。だれを選ぶべき？', ['深い専門家', '何でも少しずつ知っている人', '1つの分野に深く、ほかの人とも話せる人'], 'T字型の人。1つの分野に深く、ほかの分野の専門家ともいっしょに働ける人。'],
+      pre: ['A company is hiring for a new team. Whom should it prefer?', ['A deep specialist', 'A person who knows a little about everything', 'A person deep in one field who can talk with others'], 'The T-shaped person: deep in one field, but able to work with experts from others.', 2],
+      prej: ['会社が新しいチームの人を採用する。だれを選ぶべき？', ['深い専門家', '何でも少しずつ知っている人', '1つの分野に深く、ほかの人とも話せる人'], 'T字型の人。1つの分野に深く、ほかの分野の専門家ともいっしょに働ける人。', 2],
       tr: 'Use the four steps on one question you care about. Write the question, three fields, and what each would measure.', trj: '気になる問いをひとつ選び、4つの手順を使ってみる。問い、3つの分野、それぞれが何を測るかを書く。' });
 
   const goals = [

@@ -35,8 +35,8 @@
     { b: "Loneliness is the painful gap between the relationships we want and those we have, different from being alone, and serious enough that the UK and Japan created ministers for it.", bj: "孤独は、ほしいつながりと、いまあるつながりのすき間。ひとりでいることとはちがい、イギリスと日本が大臣を置くほど大きな問題。",
       s: ["UK 2018, Japan 2021: ministers for loneliness.", "Loneliness = gap between wanted and actual ties; isolation = number of ties.", "Governments fund groups, train staff and measure it."], sj: ["イギリス2018年・日本2021年：孤独担当大臣。", "孤独＝ほしいと実際のすき間、孤立＝つながりの数。", "政府はグループ支援・職員育成・測定をする。"],
       k: ["loneliness", "social isolation"], kj: ["孤独", "社会的孤立"],
-      pre: ["Can a person who lives with a big family feel lonely?", ["No", "Yes", "Only at night"], "Yes. Loneliness is about how your ties feel, not how many people are around."],
-      prej: ["大家族と暮らしている人が、孤独を感じることはある？", ["ない", "ある", "夜だけ"], "ある。孤独はまわりの人数ではなく、つながりをどう感じるか。"],
+      pre: ["Can a person who lives with a big family feel lonely?", ["No", "Yes", "Only at night"], "Yes. Loneliness is about how your ties feel, not how many people are around.",1],
+      prej: ["大家族と暮らしている人が、孤独を感じることはある？", ["ない", "ある", "夜だけ"], "ある。孤独はまわりの人数ではなく、つながりをどう感じるか。",1],
       tr: "Rate your own loneliness this week from 1 to 5, and separately count how many people you talked to properly.", trj: "今週の自分の孤独を1〜5で、それとは別に、ちゃんと話した人数を数えて書く。" });
 
   L(2, '🚬', '孤独は1日15本のたばこ？', 'Is loneliness like smoking 15 cigarettes a day?',
@@ -56,8 +56,8 @@
     { b: "Across 148 studies, people with stronger relationships had about 50% higher odds of survival, an effect similar to quitting smoking.", bj: "148の研究を合わせると、つながりの強い人は生きのびる確率が約50％高かった。たばこをやめるのと同じくらいの効果。",
       s: ["Holt-Lunstad 2010: 148 studies, 300,000+ people, about 7.5 years.", "Stronger ties: about 50% higher odds of survival.", "\"15 cigarettes\" is a simplification, but connection belongs with sleep, food and exercise."], sj: ["ホルト＝ランスタッド2010年：148研究・30万人以上・約7年半。", "強いつながり：生存の確率が約50％高い。", "「15本」は単純化。でもつながりは睡眠・食事・運動と同じ列。"],
       k: ["meta-analysis", "social connection"], kj: ["メタ分析", "社会的つながり"],
-      pre: ["Which do you think matters more for living longer: strong relationships or not being overweight?", ["Strong relationships", "Not being overweight", "Both the same"], "In the 2010 analysis, relationships showed a larger effect than obesity."],
-      prej: ["長生きにとって大事なのは、強いつながりと、太りすぎないこと、どちらだと思う？", ["強いつながり", "太りすぎないこと", "同じ"], "2010年の分析では、つながりのほうが肥満より大きな効果だった。"],
+      pre: ["Which do you think matters more for living longer: strong relationships or not being overweight?", ["Strong relationships", "Not being overweight", "Both the same"], "In the 2010 analysis, relationships showed a larger effect than obesity.",0],
+      prej: ["長生きにとって大事なのは、強いつながりと、太りすぎないこと、どちらだと思う？", ["強いつながり", "太りすぎないこと", "同じ"], "2010年の分析では、つながりのほうが肥満より大きな効果だった。",0],
       tr: "Put one social plan in your calendar this week, the same way you would schedule exercise.", trj: "運動の予定を入れるのと同じように、今週の人と会う予定を1つ、カレンダーに入れる。" });
 
   L(3, '🍽️', 'さびしさは空腹のような合図', 'Loneliness is a signal, like hunger',
@@ -77,8 +77,8 @@
     { b: "Loneliness is a signal, like hunger, that pushes us to reconnect, but it also makes the mind watch for rejection, which can trap people in more loneliness.", bj: "孤独は空腹のような合図で、つながりへ押しもどす。でも心を拒否への警戒にかたむけ、さらなる孤独のわなにもなる。",
       s: ["Cacioppo: loneliness signals weak social ties, like hunger signals low food.", "Lonely minds spot social threats faster and expect rejection.", "Changing negative expectations helped more than just more meetings."], sj: ["カシオッポ：孤独は、空腹のようにつながりの不足を知らせる合図。", "孤独な心は脅威に速く気づき、拒否を予想する。", "会う機会をふやすより、悪い予想を変えるほうが効いた。"],
       k: ["evolutionary signal", "social threat"], kj: ["進化の合図", "社会的脅威"],
-      pre: ["Which helped lonely people more in studies?", ["More chances to meet people", "Changing negative expectations about others", "Spending more time alone"], "Changing negative expectations helped more than just more meetings."],
-      prej: ["研究で、孤独な人をより助けたのは？", ["人と会う機会をふやす", "人への悪い予想を変える", "もっとひとりで過ごす"], "人への悪い予想を変えるほうが、会う機会をふやすだけより効果があった。"],
+      pre: ["Which helped lonely people more in studies?", ["More chances to meet people", "Changing negative expectations about others", "Spending more time alone"], "Changing negative expectations helped more than just more meetings.",1],
+      prej: ["研究で、孤独な人をより助けたのは？", ["人と会う機会をふやす", "人への悪い予想を変える", "もっとひとりで過ごす"], "人への悪い予想を変えるほうが、会う機会をふやすだけより効果があった。",1],
       tr: "Think of one person you assume dislikes you. Write the evidence for and against. Then say hello to them.", trj: "自分をきらっていると思う人を1人思いうかべ、そう思う証拠と、そうでない証拠を書く。それからあいさつしてみる。" });
 
   L(4, '📊', 'いちばんさびしい年代は？', 'Which age group is loneliest?',
@@ -98,8 +98,8 @@
     { b: "In a survey of 55,000 people, young adults aged 16–24 reported loneliness most often (about 40%), more than people over 75 (about 27%).", bj: "5万5000人の調査で、孤独をいちばんよく感じていたのは16〜24歳（約40％）で、75歳以上（約27％）より多かった。",
       s: ["BBC Loneliness Experiment 2018: about 55,000 people.", "16–24: about 40% often lonely; over 75: about 27%.", "Life changes explain much; joining groups and accepting the feeling help."], sj: ["BBC孤独の実験2018年：約5万5000人。", "16〜24歳 約40％、75歳以上 約27％。", "人生の変化が大きい。グループに入る・受け入れるが助けに。"],
       k: ["life transitions", "survey bias"], kj: ["人生の移り変わり", "調査のかたより"],
-      pre: ["Who reported feeling lonely often more: people aged 16–24 or over 75?", ["16–24", "Over 75", "The same"], "16–24: about 40% compared with about 27% over 75."],
-      prej: ["孤独をよく感じると答えたのが多いのは、16〜24歳と75歳以上、どちら？", ["16〜24歳", "75歳以上", "同じ"], "16〜24歳。約40％で、75歳以上は約27％。"],
+      pre: ["Who reported feeling lonely often more: people aged 16–24 or over 75?", ["16–24", "Over 75", "The same"], "16–24: about 40% compared with about 27% over 75.",0],
+      prej: ["孤独をよく感じると答えたのが多いのは、16〜24歳と75歳以上、どちら？", ["16〜24歳", "75歳以上", "同じ"], "16〜24歳。約40％で、75歳以上は約27％。",0],
       tr: "Find one group, class or club linked to an interest of yours, and check when it next meets.", trj: "自分の興味につながるグループ・講座・サークルを1つ見つけ、次はいつ集まるか調べる。" });
 
   // ---- 2. つながりはどう生まれるか ----
@@ -120,8 +120,8 @@
     { b: "We can keep about 150 meaningful relationships in layers of about 5, 15, 50 and 150, and online friends lists do not enlarge the close inner layers.", bj: "人が保てる意味のあるつながりは約150で、約5・15・50・150の層になっている。ネットの友だちリストは、内側の近い層を大きくしない。",
       s: ["Dunbar: neocortex size predicts about 150 meaningful ties.", "Layers: about 5, 15, 50, 150.", "2016: about 150 Facebook friends, but about 4 to count on in a crisis."], sj: ["ダンバー：新皮質の大きさから、意味のあるつながりは約150。", "層：約5・15・50・150。", "2016年：フェイスブックの友だち約150人、頼れるのは約4人。"],
       k: ["Dunbar's number", "inner circle"], kj: ["ダンバー数", "いちばん内側の円"],
-      pre: ["Out of about 150 Facebook friends, how many could the average person count on in a crisis?", ["About 4", "About 40", "About 100"], "About 4. Online lists grow, but the closest circle stays small."],
-      prej: ["フェイスブックの友だち約150人のうち、ピンチのとき頼れるのは平均何人？", ["約4人", "約40人", "約100人"], "約4人。リストはのびても、いちばん近い円は小さいまま。"],
+      pre: ["Out of about 150 Facebook friends, how many could the average person count on in a crisis?", ["About 4", "About 40", "About 100"], "About 4. Online lists grow, but the closest circle stays small.",0],
+      prej: ["フェイスブックの友だち約150人のうち、ピンチのとき頼れるのは平均何人？", ["約4人", "約40人", "約100人"], "約4人。リストはのびても、いちばん近い円は小さいまま。",0],
       tr: "Write down your inner five. Next to each name, write when you last spent real time together.", trj: "自分のいちばん内側の5人を書き、それぞれの横に、最後にちゃんといっしょに過ごした日を書く。" });
 
   L(6, '⏳', '友だちになるには何時間？', 'How many hours make a friend?',
@@ -141,8 +141,8 @@
     { b: "Friendship takes time: about 50 hours for a casual friend, 90 for a friend and over 200 for a close friend, especially time chosen for talk and fun.", bj: "友情には時間がいる。軽い友だちに約50時間、友だちに約90時間、親しい友だちに200時間以上。とくに話して楽しむ時間。",
       s: ["Hall 2018: newcomers and first-year students.", "About 50 / 90 / 200+ hours for casual / friend / close friend.", "Fun and talk build friendship faster than working side by side."], sj: ["ホール2018年：引っこした人と大学1年生。", "軽い友だち約50・友だち約90・親友200時間以上。", "話して楽しむ時間は、となりで働く時間より速く友情を育てる。"],
       k: ["friendship hours", "repeated contact"], kj: ["友情の時間", "くり返しの接触"],
-      pre: ["How many hours together does it take to make a close friend?", ["About 20", "About 80", "Over 200"], "Over 200 hours on average, about four hours a week for a year."],
-      prej: ["親しい友だちになるには、何時間いっしょにいる必要がある？", ["約20時間", "約80時間", "200時間以上"], "平均200時間以上。1年なら週に約4時間。"],
+      pre: ["How many hours together does it take to make a close friend?", ["About 20", "About 80", "Over 200"], "Over 200 hours on average, about four hours a week for a year.",2],
+      prej: ["親しい友だちになるには、何時間いっしょにいる必要がある？", ["約20時間", "約80時間", "200時間以上"], "平均200時間以上。1年なら週に約4時間。",2],
       tr: "Pick one person you would like to be closer to. Plan one hour this week doing something fun together.", trj: "もっと親しくなりたい人を1人選び、今週いっしょに楽しいことをする1時間を計画する。" });
 
   L(7, '🚪', 'となりの部屋の友だち', 'The friend next door',
@@ -162,8 +162,8 @@
     { b: "In student housing, people mostly befriended those whose paths crossed theirs most, next-door neighbors and people near stairs, so place yourself where the same people pass.", bj: "学生住宅では、道がいちばんよく交わる人、となりの人や階段の近くの人と友だちになった。同じ人が通る場所に自分を置こう。",
       s: ["Westgate 1950: about 41% next door, 22% two doors, 10% at the far end.", "Functional distance: how often paths cross.", "Mere exposure: the familiar becomes likeable."], sj: ["ウェストゲート1950年：となり約41％、2つとなり22％、はし10％。", "機能的距離：道が交わる回数。", "単純接触効果：見なれると好ましくなる。"],
       k: ["proximity", "mere exposure effect"], kj: ["近接性", "単純接触効果"],
-      pre: ["In a student housing complex, who do you think became friends most?", ["People with the same hobbies", "Next-door neighbors", "People from the same hometown"], "Next-door neighbors: about 41% named them, much more than people further down the hall."],
-      prej: ["学生住宅で、いちばん友だちになったのはだれだと思う？", ["同じ趣味の人", "となりの人", "同じ出身地の人"], "となりの人。約41％があげ、ろうかの先の人よりずっと多かった。"],
+      pre: ["In a student housing complex, who do you think became friends most?", ["People with the same hobbies", "Next-door neighbors", "People from the same hometown"], "Next-door neighbors: about 41% named them, much more than people further down the hall.",1],
+      prej: ["学生住宅で、いちばん友だちになったのはだれだと思う？", ["同じ趣味の人", "となりの人", "同じ出身地の人"], "となりの人。約41％があげ、ろうかの先の人よりずっと多かった。",1],
       tr: "Find one place you pass every day where the same people are. Greet someone there three days in a row.", trj: "毎日通る、同じ人がいる場所を1つ見つける。3日続けて、そこでだれかにあいさつする。" });
 
   // ---- 3. 「わたしたち」と「あの人たち」 ----
@@ -184,8 +184,8 @@
     { b: "At Robbers Cave, competition for prizes quickly turned two groups of boys into enemies, and only shared goals that needed both groups brought them together.", bj: "泥棒洞窟では、賞品の競争が2つの少年のグループをすぐに敵にした。両方が必要な共通の目標だけが、仲を取りもどした。",
       s: ["Sherif 1954: 22 boys, Rattlers and Eagles.", "Win-lose contests bred hostility; mere contact did not help.", "Superordinate goals (water, stuck truck) reunited them."], sj: ["シェリフ1954年：22人、ラトラーズとイーグルス。", "勝ち負けの競争で敵意、いっしょにいるだけでは直らない。", "上位目標（水・トラック）で仲直り。"],
       k: ["intergroup conflict", "superordinate goal"], kj: ["集団間の対立", "上位目標"],
-      pre: ["Two hostile groups at a camp: which helps most?", ["Sharing meals", "Watching movies together", "Fixing a problem that needs both groups"], "Fixing a shared problem. Meals and movies alone turned into food fights."],
-      prej: ["キャンプで対立する2つのグループ。いちばん効くのは？", ["食事をいっしょにする", "映画をいっしょに見る", "両方が必要な問題を解決する"], "共通の問題を解決すること。食事や映画だけでは、食べ物の投げ合いになった。"],
+      pre: ["Two hostile groups at a camp: which helps most?", ["Sharing meals", "Watching movies together", "Fixing a problem that needs both groups"], "Fixing a shared problem. Meals and movies alone turned into food fights.",2],
+      prej: ["キャンプで対立する2つのグループ。いちばん効くのは？", ["食事をいっしょにする", "映画をいっしょに見る", "両方が必要な問題を解決する"], "共通の問題を解決すること。食事や映画だけでは、食べ物の投げ合いになった。",2],
       tr: "Think of two groups you belong to that compete. Write one goal they could only reach together.", trj: "自分のまわりで競い合っている2つのグループを考え、いっしょでないと達成できない目標を1つ書く。" });
 
   L(9, '🎨', 'クレーとカンディンスキーの少年たち', 'The Klee and Kandinsky boys',
@@ -205,8 +205,8 @@
     { b: "Boys assigned to groups at random, with no contact or gain, still favored their own group and even sacrificed gains to beat the other group.", bj: "でたらめに分けられ、会うことも得もない少年たちでも、自分のグループをひいきし、相手に勝つために得まで捨てた。",
       s: ["Tajfel 1970–71: random \"Klee\" and \"Kandinsky\" groups.", "Boys favored their group and maximized the difference.", "Social identity: our groups are part of who we are."], sj: ["タジフェル1970〜71年：でたらめな「クレー」「カンディンスキー」組。", "自分の組をひいきし、差を大きくした。", "社会的アイデンティティ：グループは自分の一部。"],
       k: ["minimal group paradigm", "social identity", "in-group favoritism"], kj: ["最小条件集団", "社会的アイデンティティ", "内集団ひいき"],
-      pre: ["Groups are made at random and members never meet. Will people still favor their own group?", ["No, there is no reason", "Yes", "Only if there is a prize"], "Yes. Even meaningless, random groups produced favoritism."],
-      prej: ["でたらめに作られ、仲間に会うこともないグループ。それでも人は自分のグループをひいきする？", ["しない、理由がない", "する", "賞品があるときだけ"], "する。意味のない、でたらめなグループでもひいきが生まれた。"],
+      pre: ["Groups are made at random and members never meet. Will people still favor their own group?", ["No, there is no reason", "Yes", "Only if there is a prize"], "Yes. Even meaningless, random groups produced favoritism.",1],
+      prej: ["でたらめに作られ、仲間に会うこともないグループ。それでも人は自分のグループをひいきする？", ["しない、理由がない", "する", "賞品があるときだけ"], "する。意味のない、でたらめなグループでもひいきが生まれた。",1],
       tr: "Notice one time this week when a label (school, team, country) shaped your first judgment of someone.", trj: "今週、ラベル（学校・チーム・国）が、人への最初の判断を決めた場面に1つ気づいて書く。" });
 
   L(10, '🧩', 'ジグソー教室', 'The jigsaw classroom',
@@ -226,8 +226,8 @@
     { b: "Splitting lessons into pieces that each student must teach their mixed group turned competing classmates into teammates and reduced prejudice.", bj: "授業を部分に分け、一人ひとりがまざったグループに教えるようにすると、競い合う生徒がチームメイトになり、偏見が減った。",
       s: ["Austin 1971: newly desegregated, competitive classrooms.", "Jigsaw: each student masters one piece and teaches it.", "Weeks later: more liking across groups, more self-esteem, same or better scores."], sj: ["オースティン1971年：分離がなくなったばかりの、競争の教室。", "ジグソー：一人ひとりが1部分を学んで教える。", "数週間後：グループをこえて好意・自信が高まり、成績も同じ以上。"],
       k: ["jigsaw classroom", "cooperative learning"], kj: ["ジグソー教室", "協同学習"],
-      pre: ["Which classroom setup reduces prejudice more?", ["Ranking students by speed", "Mixed groups where each holds a needed piece", "Students working completely alone"], "Mixed groups where each student's piece is needed: the jigsaw method."],
-      prej: ["偏見をより減らす教室のやり方は？", ["速さで順位をつける", "一人ひとりが必要な部分を持つまざったグループ", "完全に1人で学ぶ"], "一人ひとりの部分が必要な、まざったグループ。ジグソーの方法。"],
+      pre: ["Which classroom setup reduces prejudice more?", ["Ranking students by speed", "Mixed groups where each holds a needed piece", "Students working completely alone"], "Mixed groups where each student's piece is needed: the jigsaw method.",1],
+      prej: ["偏見をより減らす教室のやり方は？", ["速さで順位をつける", "一人ひとりが必要な部分を持つまざったグループ", "完全に1人で学ぶ"], "一人ひとりの部分が必要な、まざったグループ。ジグソーの方法。",1],
       tr: "Next time you study with others, split the material so each person teaches one part.", trj: "次にだれかと勉強するとき、内容を分けて、一人ひとりが1つの部分を教えるようにする。" });
 
   // ---- 4. つながりを作り、守る ----
@@ -248,8 +248,8 @@
     { b: "People expect to need about twice as many requests as they really do, because they forget how hard it is to say no and how good helping feels.", bj: "人は、実際の約2倍の人に頼む必要があると思いこむ。ことわる気まずさと、助ける気持ちよさを忘れているから。",
       s: ["Flynn and Bohns 2008: predicted about 20 asks for 5 yeses; needed about 10.", "Walking to the gym: expected about 7 asks, needed about 2.", "Small, clear requests often start connections."], sj: ["フリンとボーンズ2008年：5人に約20人と予想、実際は約10人。", "ジムへの案内：約7人と予想、実際は約2人。", "小さくはっきりしたお願いは、つながりの始まり。"],
       k: ["underestimating compliance", "asking for help"], kj: ["引き受けの過小評価", "助けを頼む"],
-      pre: ["You ask strangers on campus to walk you to a building. How many asks until one says yes?", ["About 2", "About 7", "About 20"], "About 2, though people expected about 7."],
-      prej: ["キャンパスで知らない人に建物まで案内を頼む。1人が引き受けるまでに何人？", ["約2人", "約7人", "約20人"], "約2人。人は約7人と予想していた。"],
+      pre: ["You ask strangers on campus to walk you to a building. How many asks until one says yes?", ["About 2", "About 7", "About 20"], "About 2, though people expected about 7.",0],
+      prej: ["キャンパスで知らない人に建物まで案内を頼む。1人が引き受けるまでに何人？", ["約2人", "約7人", "約20人"], "約2人。人は約7人と予想していた。",0],
       tr: "This week, ask someone for one small, specific favor you have been putting off.", trj: "今週、先のばしにしていた小さな具体的なお願いを、だれかに1つしてみる。" });
 
   L(12, '📨', 'ひさしぶりの連絡は、思ったよりうれしい', 'Reaching out is more welcome than you think',
@@ -269,8 +269,8 @@
     { b: "People who received a surprise check-in valued it far more than senders predicted, because what mattered was being thought of, not the message itself.", bj: "思いがけない連絡を受け取った人は、送った人の予想よりずっと喜んだ。大事なのはメッセージそのものより、思い出してもらえたこと。",
       s: ["Liu and others 2022: 13 experiments, about 5,900 people.", "Receivers' appreciation beat senders' predictions, most for surprises.", "Friendships fade from silence; a short message can restart one."], sj: ["リウたち2022年：13の実験・約5900人。", "受け取る人の喜びは予想以上、思いがけないときほど。", "友情はだまっているうちにうすれる。短い連絡で再開できる。"],
       k: ["reaching out", "appreciation gap"], kj: ["連絡をとる", "うれしさのギャップ"],
-      pre: ["You send a short \"thinking of you\" text to an old friend. How will they feel compared with your guess?", ["Less pleased than I think", "About as pleased", "More pleased than I think"], "More pleased: receivers valued contact much more than senders expected."],
-      prej: ["昔の友だちに「思い出してたよ」と短く送る。相手の気持ちは、自分の予想とくらべて？", ["予想より喜ばない", "だいたい同じ", "予想より喜ぶ"], "予想より喜ぶ。受け取る人は、送る人の予想よりずっと喜んでいた。"],
+      pre: ["You send a short \"thinking of you\" text to an old friend. How will they feel compared with your guess?", ["Less pleased than I think", "About as pleased", "More pleased than I think"], "More pleased: receivers valued contact much more than senders expected.",2],
+      prej: ["昔の友だちに「思い出してたよ」と短く送る。相手の気持ちは、自分の予想とくらべて？", ["予想より喜ばない", "だいたい同じ", "予想より喜ぶ"], "予想より喜ぶ。受け取る人は、送る人の予想よりずっと喜んでいた。",2],
       tr: "Send one short check-in message today to someone you have not talked to in a long time.", trj: "今日、長く話していない人に、短い「元気？」のメッセージを1つ送る。" });
 
   L(13, '💭', '好かれ度のギャップ', 'The liking gap',
@@ -290,8 +290,8 @@
     { b: "After conversations, people consistently think they were liked less than they really were, which can stop friendships before they start.", bj: "会話のあと、人はいつも、実際より好かれていないと思いこむ。そのせいで、友情が始まる前に止まることがある。",
       s: ["Boothby and others 2018: 5-minute chats between strangers.", "People underestimated how much partners liked them; months-long among housemates.", "We replay our awkward moments and miss others' warmth."], sj: ["ブースビーたち2018年：知らない人どうしの5分の会話。", "相手からの好意を低く見つもる。同居の学生では数か月続く。", "自分の気まずさを思い返し、相手の温かさを見のがす。"],
       k: ["liking gap", "self-focus"], kj: ["好かれ度のギャップ", "自分への注目"],
-      pre: ["After a five-minute chat with a stranger, how much did they like you compared with your guess?", ["Less", "The same", "More"], "More: people consistently underestimate how much they are liked."],
-      prej: ["知らない人と5分話したあと、相手はあなたを、予想とくらべてどれくらい好き？", ["予想より少ない", "同じ", "予想より多い"], "予想より多い。人はいつも、好かれている度合いを低く見つもる。"],
+      pre: ["After a five-minute chat with a stranger, how much did they like you compared with your guess?", ["Less", "The same", "More"], "More: people consistently underestimate how much they are liked.",2],
+      prej: ["知らない人と5分話したあと、相手はあなたを、予想とくらべてどれくらい好き？", ["予想より少ない", "同じ", "予想より多い"], "予想より多い。人はいつも、好かれている度合いを低く見つもる。",2],
       tr: "After your next new conversation, write one warm signal the other person showed that you almost missed.", trj: "次にはじめての人と話したあと、相手が見せた温かい合図で、見のがしかけたものを1つ書く。" });
 
   L(14, '🌿', 'ひとりの15分', 'Fifteen minutes alone',
@@ -311,8 +311,8 @@
     { b: "Many people find being alone with their thoughts hard, but chosen solitude is not loneliness: 15 minutes alone without devices calms us, and balance with connection is healthiest.", bj: "考えとふたりきりでいるのは多くの人にとってむずかしい。でも選んだひとりの時間は孤独ではない。機械なしの15分は心を落ち着け、つながりとのバランスがいちばん健やか。",
       s: ["Wilson 2014: many preferred a mild shock to 6–15 minutes alone thinking.", "Solitude (chosen being alone) is not loneliness (a painful gap).", "Nguyen 2018: 15 minutes alone calmed strong feelings; choice made it meaningful."], sj: ["ウィルソン2014年：6〜15分ひとりで考えるより、軽いショックを選ぶ人が多かった。", "ひとりの時間（選べる）と孤独（つらいすき間）は別。", "グエン2018年：15分のひとりで強い気持ちが下がり、選ぶと意味も感じた。"],
       k: ["solitude", "chosen time alone"], kj: ["ひとりの時間", "選んだひとり"],
-      pre: ["Would people rather sit alone with their thoughts for 15 minutes or give themselves a mild shock?", ["Almost everyone sits quietly", "Many choose the shock", "Everyone chooses the shock"], "Many chose the shock, about two thirds of men and a quarter of women."],
-      prej: ["15分ひとりで考えて座るのと、自分に軽いショックをあたえるのと、人はどちらを選ぶ？", ["ほぼ全員が静かに座る", "多くがショックを選ぶ", "全員がショックを選ぶ"], "多くがショックを選んだ。男性の約3分の2、女性の約4分の1。"],
+      pre: ["Would people rather sit alone with their thoughts for 15 minutes or give themselves a mild shock?", ["Almost everyone sits quietly", "Many choose the shock", "Everyone chooses the shock"], "Many chose the shock, about two thirds of men and a quarter of women.",1],
+      prej: ["15分ひとりで考えて座るのと、自分に軽いショックをあたえるのと、人はどちらを選ぶ？", ["ほぼ全員が静かに座る", "多くがショックを選ぶ", "全員がショックを選ぶ"], "多くがショックを選んだ。男性の約3分の2、女性の約4分の1。",1],
       tr: "Spend 15 minutes alone today without any device. Afterwards, write how calm you feel (1–5).", trj: "今日、機械を何も持たずに15分ひとりで過ごす。そのあと、落ち着き具合を1〜5で書く。" });
 
   const goals = [

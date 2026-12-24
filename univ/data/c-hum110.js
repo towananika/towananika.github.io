@@ -77,8 +77,8 @@
     { b: "For tasks that need thought, the brain switches rather than doing two things at once, and heavy multitaskers were worse, not better, at ignoring distractions.", bj: "考える作業では、脳は同時にではなく切りかえている。よくマルチタスクをする人は、気をそらすものを無視するのが、うまいどころか下手だった。",
       s: ["Stanford 2009: heavy multitaskers were more distracted and slower to switch.", "Each switch costs a little time and accuracy.", "Cause is unclear, but one task at a time is usually faster."], sj: ["2009年スタンフォード：よくする人ほど気が散り、切りかえもおそい。", "切りかえるたびに時間と正確さを少し失う。", "原因は不明。でも1つずつが結局速い。"],
       k: ["multitasking", "task switching"], kj: ["マルチタスク", "作業の切りかえ"],
-      pre: ["Who do you think is better at ignoring distractions?", ["People who multitask a lot", "People who rarely multitask", "No difference"], "In the 2009 study, people who rarely multitasked did better."],
-      prej: ["気をそらすものを無視するのがうまいのは、どちらだと思う？", ["よくマルチタスクをする人", "あまりしない人", "差はない"], "2009年の研究では、あまりしない人のほうがよくできた。"],
+      pre: ["Who do you think is better at ignoring distractions?", ["People who multitask a lot", "People who rarely multitask", "No difference"], "In the 2009 study, people who rarely multitasked did better.",1],
+      prej: ["気をそらすものを無視するのがうまいのは、どちらだと思う？", ["よくマルチタスクをする人", "あまりしない人", "差はない"], "2009年の研究では、あまりしない人のほうがよくできた。",1],
       tr: "Time one small task done with chat open, and a similar one with chat closed. Compare the minutes.", trj: "チャットを開いたままの小さな作業と、閉じた似た作業の時間をはかって、くらべてみる。" });
 
   L(4, '🐟', '金魚より短い集中力？', 'Shorter than a goldfish?',
@@ -98,8 +98,8 @@
     { b: "The goldfish claim had no real study behind it; what research does show is that attention drops in long, dull tasks and recovers with short breaks.", bj: "金魚の話には本当の研究がなかった。研究が示すのは、長く単調な作業で注意が落ち、短い休けいで回復すること。",
       s: ["\"8 seconds, shorter than a goldfish\" (2015): no real source.", "Attention depends on task, interest, tiredness and surroundings.", "Mackworth 1948: misses rise after about 30 minutes of watching."], sj: ["「金魚より短い8秒」（2015年）：本当の出どころなし。", "注意は作業・興味・疲れ・まわりで変わる。", "マックワース1948年：30分ほどで見落としがふえる。"],
       k: ["attention span", "vigilance decrement"], kj: ["集中力の長さ", "ヴィジランスの低下"],
-      pre: ["\"Our attention span is now shorter than a goldfish's.\" What do you think?", ["True", "False", "Not sure"], "There was no real study behind it. Always look for the source of a surprising number."],
-      prej: ["「人の集中は、いまや金魚より短い」。どう思う？", ["本当", "うそ", "わからない"], "裏に本当の研究はなかった。おどろく数字を見たら、出どころを探そう。"],
+      pre: ["\"Our attention span is now shorter than a goldfish's.\" What do you think?", ["True", "False", "Not sure"], "There was no real study behind it. Always look for the source of a surprising number.",1],
+      prej: ["「人の集中は、いまや金魚より短い」。どう思う？", ["本当", "うそ", "わからない"], "裏に本当の研究はなかった。おどろく数字を見たら、出どころを探そう。",1],
       tr: "Next time you study a dull subject, stop every 25–30 minutes for a 3-minute break. Note whether you miss less.", trj: "次に退屈な科目を勉強するとき、25〜30分ごとに3分休む。見落としが減ったか書いておく。" });
 
   // ---- 2. 睡眠は何をしているか ----
@@ -141,8 +141,8 @@
     { b: "Sleep is part of studying: during deep sleep the brain replays the day and moves new memories into lasting knowledge.", bj: "ねむりは勉強の一部。深いねむりのあいだ、脳はその日をくり返し、新しい記憶を長く残る知識へ移す。",
       s: ["1924: after 8 hours, sleep kept about half the syllables; waking, about a tenth.", "Consolidation: memories move from the hippocampus into long-term knowledge.", "All-nighters cut the time that fixes learning."], sj: ["1924年：8時間後、ねむると約半分、起きていると約1割。", "固定：記憶が海馬から長く残る知識へ移る。", "徹夜は、学びを固める時間をけずる。"],
       k: ["memory consolidation", "hippocampus"], kj: ["記憶の固定", "海馬"],
-      pre: ["You learn 20 new words at 10 p.m. Which helps you remember more tomorrow?", ["Sleeping right after", "Staying up and reviewing until 3 a.m.", "No difference"], "Sleeping soon after learning usually wins: sleep helps fix new memories."],
-      prej: ["夜10時に新しい単語を20個覚えた。明日よく覚えているのは？", ["すぐにねむる", "夜中の3時まで起きて復習する", "差はない"], "たいてい、すぐにねむるほうが勝つ。ねむりが新しい記憶を固める。"],
+      pre: ["You learn 20 new words at 10 p.m. Which helps you remember more tomorrow?", ["Sleeping right after", "Staying up and reviewing until 3 a.m.", "No difference"], "Sleeping soon after learning usually wins: sleep helps fix new memories.",0],
+      prej: ["夜10時に新しい単語を20個覚えた。明日よく覚えているのは？", ["すぐにねむる", "夜中の3時まで起きて復習する", "差はない"], "たいてい、すぐにねむるほうが勝つ。ねむりが新しい記憶を固める。",0],
       tr: "Learn 10 new words before bed tonight. Test yourself tomorrow morning and write your score.", trj: "今夜ねる前に新しい単語を10個覚える。明日の朝、自分でテストして点を書く。" });
 
   L(7, '⏰', '6時間睡眠の2週間', 'Two weeks of six-hour nights',
@@ -162,8 +162,8 @@
     { b: "Two weeks of six-hour nights cut attention as much as one or two nights without sleep, while people felt only a little sleepy.", bj: "6時間睡眠を2週間続けると、注意は1〜2晩の徹夜と同じくらい落ちる。それなのに本人は「少し眠いだけ」と感じる。",
       s: ["2003: 48 adults slept 8, 6 or 4 hours for two weeks.", "6-hour group slowly fell to the level of 1–2 nights awake.", "Feelings adjusted; performance did not. Most adults need 7–9 hours."], sj: ["2003年：48人が8・6・4時間で2週間。", "6時間組は少しずつ、1〜2晩の徹夜の水準まで落ちた。", "気持ちは慣れ、成績は慣れない。大人の多くは7〜9時間。"],
       k: ["chronic sleep restriction", "self-assessment"], kj: ["慢性的な睡眠不足", "自己評価"],
-      pre: ["After two weeks of sleeping six hours a night, what happens to attention?", ["It gets used to it and returns to normal", "It slowly keeps getting worse", "It gets better"], "It keeps getting worse, even though people feel only a little sleepy."],
-      prej: ["毎晩6時間ねむる生活を2週間続けると、注意はどうなる？", ["慣れてもとにもどる", "少しずつ悪くなり続ける", "よくなる"], "悪くなり続ける。本人は少し眠いだけと感じているのに。"],
+      pre: ["After two weeks of sleeping six hours a night, what happens to attention?", ["It gets used to it and returns to normal", "It slowly keeps getting worse", "It gets better"], "It keeps getting worse, even though people feel only a little sleepy.",1],
+      prej: ["毎晩6時間ねむる生活を2週間続けると、注意はどうなる？", ["慣れてもとにもどる", "少しずつ悪くなり続ける", "よくなる"], "悪くなり続ける。本人は少し眠いだけと感じているのに。",1],
       tr: "For the next seven nights, write down your bedtime and wake time. Count your average hours.", trj: "これから7晩、ねた時間と起きた時間を書く。平均で何時間ねているか計算する。" });
 
   L(8, '🗓️', '月曜の朝の時差ぼけ', 'Jet lag on Monday morning',
@@ -205,8 +205,8 @@
     { b: "The 10,000-step goal came from a 1965 Japanese step counter; research shows big gains well before that number, especially when you start from very little.", bj: "1万歩は1965年の日本の歩数計から来た。研究では、その数よりずっと手前から大きな効果があり、とくに少ししか動かない人ほど差が大きい。",
       s: ["Manpo-kei (\"10,000-step meter\"), 1965.", "2019: 4,400 vs 2,700 steps, about 40% lower death rate; leveled near 7,500.", "Moving from little to a bit more brings the biggest gain."], sj: ["万歩計（1965年）。", "2019年：4400歩は2700歩より死亡が約4割少ない。約7500歩で横ばい。", "少しから少し多くへ、が最大の効果。"],
       k: ["manpo-kei", "dose-response"], kj: ["万歩計", "量と効果の関係"],
-      pre: ["Where do you think the 10,000-step goal came from?", ["A big health study", "A Japanese step counter's name", "The World Health Organization"], "From the name of a 1965 Japanese step counter, not from a study."],
-      prej: ["1万歩という目標は、どこから来たと思う？", ["大きな健康の研究", "日本の歩数計の名前", "世界保健機関"], "1965年の日本の歩数計の名前から。研究からではない。"],
+      pre: ["Where do you think the 10,000-step goal came from?", ["A big health study", "A Japanese step counter's name", "The World Health Organization"], "From the name of a 1965 Japanese step counter, not from a study.",1],
+      prej: ["1万歩という目標は、どこから来たと思う？", ["大きな健康の研究", "日本の歩数計の名前", "世界保健機関"], "1965年の日本の歩数計の名前から。研究からではない。",1],
       tr: "Check your average daily steps for the past week. Add 1,000 a day this week and note how you sleep.", trj: "この1週間の1日平均の歩数を見る。今週は1日1000歩ふやし、ねむりがどうだったか書く。" });
 
   L(10, '🚶', '20分歩いたあとのテスト', 'The test after a 20-minute walk',
@@ -226,8 +226,8 @@
     { b: "A 20-minute moderate walk sharpened children's attention right after, and a year of regular walking grew the hippocampus in older adults.", bj: "ほどよい20分の散歩は、すぐあとの子どもの注意をするどくし、1年続けた散歩は高齢の大人の海馬を大きくした。",
       s: ["Hillman 2009: 20-minute walk vs rest; better accuracy and reading after walking.", "Erickson 2011: walking 3 times a week for a year; hippocampus about +2%.", "Short walks help today; regular walks help over years."], sj: ["ヒルマン2009年：20分歩くと、休むより正確さと読解がよい。", "エリクソン2011年：週3回を1年、海馬が約2％大きく。", "短い散歩は今日を、続ける散歩は何年も助ける。"],
       k: ["aerobic exercise", "hippocampus"], kj: ["有酸素運動", "海馬"],
-      pre: ["Before a test, which helps attention more?", ["Resting quietly for 20 minutes", "Walking for 20 minutes", "No difference"], "In the 2009 study, walking helped attention more than resting."],
-      prej: ["テストの前、注意をより助けるのは？", ["20分静かに休む", "20分歩く", "差はない"], "2009年の研究では、休むより歩くほうが注意を助けた。"],
+      pre: ["Before a test, which helps attention more?", ["Resting quietly for 20 minutes", "Walking for 20 minutes", "No difference"], "In the 2009 study, walking helped attention more than resting.",1],
+      prej: ["テストの前、注意をより助けるのは？", ["20分静かに休む", "20分歩く", "差はない"], "2009年の研究では、休むより歩くほうが注意を助けた。",1],
       tr: "Before your next study session, walk briskly for 10–20 minutes. Note how focused the first half hour felt.", trj: "次に勉強する前に、10〜20分きびきびと歩く。はじめの30分の集中がどうだったか書く。" });
 
   L(11, '💡', 'ねる前の電子書籍', 'Reading a screen before bed',
@@ -247,8 +247,8 @@
     { b: "Bright, blue-rich screen light in the evening tells the body clock it is still day, delaying melatonin and sleep, so dim lights and screens before bed.", bj: "夜の明るく青っぽい画面の光は、体の時計に「まだ昼」と伝え、メラトニンとねむりをおくらせる。ねる前は明かりと画面を落とす。",
       s: ["Chang 2014: 12 adults, e-reader vs printed book, 5 evenings each.", "Screen: about 10 minutes slower to sleep, less melatonin, sleepier morning.", "Shorter use has smaller effects; calm content matters too."], sj: ["チャン2014年：12人、電子書籍と紙の本を5晩ずつ。", "画面：ねつくのが約10分おそく、メラトニン減、朝が眠い。", "短い使用なら効果は小さい。中身の静かさも大事。"],
       k: ["melatonin", "blue light"], kj: ["メラトニン", "青い光"],
-      pre: ["Reading on a tablet vs a paper book before bed: which helps you fall asleep sooner?", ["Tablet", "Paper book", "No difference"], "The paper book: tablet readers took about 10 minutes longer to fall asleep."],
-      prej: ["ねる前に読むのは、タブレットと紙の本、どちらが早くねむれる？", ["タブレット", "紙の本", "差はない"], "紙の本。タブレットで読んだ人は、ねつくのに約10分長くかかった。"],
+      pre: ["Reading on a tablet vs a paper book before bed: which helps you fall asleep sooner?", ["Tablet", "Paper book", "No difference"], "The paper book: tablet readers took about 10 minutes longer to fall asleep.",1],
+      prej: ["ねる前に読むのは、タブレットと紙の本、どちらが早くねむれる？", ["タブレット", "紙の本", "差はない"], "紙の本。タブレットで読んだ人は、ねつくのに約10分長くかかった。",1],
       tr: "Tonight, put screens away 30 minutes before bed and read paper or listen to calm audio. Note when you fell asleep.", trj: "今夜は、ねる30分前に画面をしまい、紙の本か静かな音声にする。何時にねむれたか書く。" });
 
   // ---- 4. 自分と社会で、注意と睡眠を整える ----
@@ -269,8 +269,8 @@
     { b: "When Seattle started high school an hour later, teenagers slept about 34 minutes more and grades rose, showing that rules shape how a whole city sleeps.", bj: "シアトルが高校の始業を1時間おそくすると、10代のねむりは約34分ふえ、成績も上がった。決まりが町全体のねむりを形づくる。",
       s: ["2016 Seattle: 7:50 → 8:45; about 34 minutes more sleep.", "Biology grades up about 4.5%; fewer late arrivals at one school.", "Teen body clocks run late; pediatricians advise 8:30 or later."], sj: ["2016年シアトル：7時50分→8時45分、ねむり約34分増。", "生物の成績約4.5％増、遅刻も減った。", "10代の時計はおそい。小児科医は8時30分以降をすすめる。"],
       k: ["school start time", "teen sleep"], kj: ["始業時刻", "10代のねむり"],
-      pre: ["If school starts an hour later, what do teenagers mostly do?", ["Go to bed an hour later, no gain", "Sleep more", "Sleep less"], "They slept more: about 34 minutes extra per school night in Seattle."],
-      prej: ["始業が1時間おそくなると、10代はおもにどうなる？", ["1時間おそくねて、何も変わらない", "ねむりがふえる", "ねむりが減る"], "ふえた。シアトルでは学校のある夜に約34分。"],
+      pre: ["If school starts an hour later, what do teenagers mostly do?", ["Go to bed an hour later, no gain", "Sleep more", "Sleep less"], "They slept more: about 34 minutes extra per school night in Seattle.",1],
+      prej: ["始業が1時間おそくなると、10代はおもにどうなる？", ["1時間おそくねて、何も変わらない", "ねむりがふえる", "ねむりが減る"], "ふえた。シアトルでは学校のある夜に約34分。",1],
       tr: "Find out what time your school or office starts and when you must wake. Is your sleep window 8 hours?", trj: "自分の学校や会社の始まる時刻と、起きなければならない時刻を調べる。ねむれる時間は8時間ある？" });
 
   L(13, '☕', '26分の昼寝とコーヒーの時刻', 'A 26-minute nap and the timing of coffee',
@@ -290,8 +290,8 @@
     { b: "Short early-afternoon naps of 10–30 minutes restore alertness, and caffeine lasts so long that coffee even six hours before bed can cut sleep.", bj: "昼すぎの早い時間の10〜30分の昼寝は目をさまさせる。カフェインは長く残り、ねる6時間前のコーヒーでもねむりが減る。",
       s: ["NASA pilots: about 26-minute naps, reaction tests about a third better.", "Caffeine blocks adenosine; half remains after about 5 hours.", "Drake 2013: caffeine 6 hours before bed cut about 1 hour of sleep."], sj: ["NASAのパイロット：約26分の昼寝で反応が約3分の1よく。", "カフェインはアデノシンをブロック。約5時間で半分残る。", "ドレイク2013年：ねる6時間前で約1時間減。"],
       k: ["nap", "caffeine", "adenosine"], kj: ["昼寝", "カフェイン", "アデノシン"],
-      pre: ["You drink coffee at 4 p.m. and go to bed at 11 p.m. How much caffeine is still in your body?", ["None", "Less than half", "About half or a bit less"], "Often close to half: in an average adult, half remains after about five hours."],
-      prej: ["夕方4時にコーヒーを飲み、夜11時にねる。体にカフェインはどれくらい残っている？", ["ない", "半分よりずっと少ない", "半分か、それより少し少ない"], "半分近く残っていることが多い。平均的な大人では約5時間で半分。"],
+      pre: ["You drink coffee at 4 p.m. and go to bed at 11 p.m. How much caffeine is still in your body?", ["None", "Less than half", "About half or a bit less"], "Often close to half: in an average adult, half remains after about five hours.",2],
+      prej: ["夕方4時にコーヒーを飲み、夜11時にねる。体にカフェインはどれくらい残っている？", ["ない", "半分よりずっと少ない", "半分か、それより少し少ない"], "半分近く残っていることが多い。平均的な大人では約5時間で半分。",2],
       tr: "For one week, have your last caffeine before 2 p.m. Compare your sleep with the week before.", trj: "1週間、カフェインは午後2時までにする。前の週とねむりをくらべる。" });
 
   L(14, '⌚', '睡眠アプリの落とし穴', 'When sleep trackers backfire',
@@ -311,8 +311,8 @@
     { b: "Sleep trackers show rough patterns but guess sleep stages poorly, and chasing perfect scores (orthosomnia) can itself harm sleep.", bj: "睡眠の記録機は大まかなパターンは見せるが、ねむりの段階の推測は苦手。完ぺきな点数を追うこと（オルソソムニア）自体が、ねむりをそこなう。",
       s: ["Baron 2017: patients worried by low scores slept worse: orthosomnia.", "Wrist devices: OK at sleep vs wake, weak at deep vs light.", "Use weeks, daytime feeling and one-change experiments; see a doctor for lasting problems."], sj: ["バロン2017年：低い点数を心配してねむりが悪化＝オルソソムニア。", "手首の機械：ねむりと目ざめは得意、深い・浅いは苦手。", "何週間・昼の調子・1つずつの実験で。長引けば医師へ。"],
       k: ["orthosomnia", "sleep tracker"], kj: ["オルソソムニア", "睡眠トラッカー"],
-      pre: ["How accurate do you think a wrist tracker is at measuring deep sleep?", ["Very accurate", "Roughly right", "Not very accurate"], "Not very: wrist devices tell sleep from wake fairly well but guess deep sleep poorly."],
-      prej: ["手首の記録機は、深いねむりをどれくらい正確にはかれると思う？", ["とても正確", "だいたい合っている", "あまり正確ではない"], "あまり正確ではない。ねむりと目ざめは見分けられても、深いねむりの推測は苦手。"],
+      pre: ["How accurate do you think a wrist tracker is at measuring deep sleep?", ["Very accurate", "Roughly right", "Not very accurate"], "Not very: wrist devices tell sleep from wake fairly well but guess deep sleep poorly.",2],
+      prej: ["手首の記録機は、深いねむりをどれくらい正確にはかれると思う？", ["とても正確", "だいたい合っている", "あまり正確ではない"], "あまり正確ではない。ねむりと目ざめは見分けられても、深いねむりの推測は苦手。",2],
       tr: "Pick one change from this course. Try it for one week and record your sleep times and daytime energy (1–5).", trj: "この科目から1つ変えることを選び、1週間ためす。ねた時刻と昼の元気さ（1〜5）を記録する。" });
 
   const goals = [

@@ -32,8 +32,8 @@
     { b: 'Classroom silence is mostly made by the situation, not by a lack of ideas (King), and forcing talk at the moment of thinking can even hurt thinking (Kim). Good discussion needs a design.', bj: '教室の沈黙はおもに場がつくるもので、考えがないからではない（キング）。考えている最中に話させると、考えがじゃまされることさえある（キム）。よい議論には設計がいる。',
       s: ['King: over a fifth of class time, nobody spoke.', 'Causes: fear, habit, status, teacher talk.', 'Kim: thinking aloud hurt some students\' reasoning.', 'Fix the design, not the person.'], sj: ['キング：授業の5分の1以上、だれも話さない。', '原因：こわさ・習慣・立場・先生の話しすぎ。', 'キム：声に出して考えると推理が落ちる人もいる。', '人ではなく設計を直す。'],
       k: ['classroom silence', 'design of discussion'], kj: ['教室の沈黙', '議論の設計'],
-      pre: ['A teacher asks the class a question. Nobody answers for ten seconds. What is the most likely reason?', ['The students have no ideas', 'The situation makes speaking feel risky or unclear', 'The question was too easy'], 'Research points mainly to the situation: fear of mistakes, the habit of waiting to be called on, and no time to think.'],
-      prej: ['先生がクラスに質問する。10秒だれも答えない。いちばんありそうな理由は？', ['学生に考えがない', '場のせいで、話すのがこわいか、どうしてよいかわからない', '質問がかんたんすぎた'], '研究がおもに指すのは場：まちがいへのこわさ、当てられるのを待つ習慣、考える時間がないこと。'],
+      pre: ['A teacher asks the class a question. Nobody answers for ten seconds. What is the most likely reason?', ['The students have no ideas', 'The situation makes speaking feel risky or unclear', 'The question was too easy'], 'Research points mainly to the situation: fear of mistakes, the habit of waiting to be called on, and no time to think.', 1],
+      prej: ['先生がクラスに質問する。10秒だれも答えない。いちばんありそうな理由は？', ['学生に考えがない', '場のせいで、話すのがこわいか、どうしてよいかわからない', '質問がかんたんすぎた'], '研究がおもに指すのは場：まちがいへのこわさ、当てられるのを待つ習慣、考える時間がないこと。', 1],
       tr: 'In one class or meeting this week, count how many different people speak. Just observe and write down one possible cause of the silence.', trj: '今週、授業か会議を1つ選び、何人のちがう人が話したかを数える。観察するだけで、沈黙の原因を1つ書く。' });
 
   // ---- 2 ----
@@ -52,8 +52,8 @@
     { b: 'Wait at least three seconds and let people write before they speak (Rowe\'s wait time, Lyman\'s think-pair-share). The order think → pair → share turns silence into thinking time.', bj: '少なくとも3秒待ち、話す前に書いてもらう（ロウの待ち時間、ライマンのシンク・ペア・シェア）。考える→2人→全体の順番が、沈黙を考える時間に変える。',
       s: ['Teachers wait about 1 second; 3+ seconds changes a lot.', 'Think → pair → share lowers the risk at each step.', 'Writing first helps people who think before speaking.'], sj: ['先生は約1秒待つ。3秒以上で大きく変わる。', '考える→2人→全体で、各段階のこわさが下がる。', '先に書くと、話す前に考える人が助かる。'],
       k: ['wait time', 'think-pair-share'], kj: ['待ち時間', 'シンク・ペア・シェア'],
-      pre: ['How long does a typical teacher wait after a question before speaking again?', ['About 1 second', 'About 5 seconds', 'About 15 seconds'], 'About one second. Rowe found that stretching it to three seconds or more changed how many students answered.'],
-      prej: ['ふつうの先生は質問のあと、また話し始めるまで何秒待つ？', ['およそ1秒', 'およそ5秒', 'およそ15秒'], 'およそ1秒。ロウは、3秒以上にのばすと答える学生の数が変わることを見つけた。'],
+      pre: ['How long does a typical teacher wait after a question before speaking again?', ['About 1 second', 'About 5 seconds', 'About 15 seconds'], 'About one second. Rowe found that stretching it to three seconds or more changed how many students answered.', 0],
+      prej: ['ふつうの先生は質問のあと、また話し始めるまで何秒待つ？', ['およそ1秒', 'およそ5秒', 'およそ15秒'], 'およそ1秒。ロウは、3秒以上にのばすと答える学生の数が変わることを見つけた。', 0],
       tr: 'Next time you ask a group something this week, wait a full 3 seconds in silence, or ask everyone to write one line first. Note what changes.', trj: '今週、グループに何かを聞くとき、だまって3秒まるごと待つか、全員に先に1行書いてもらう。何が変わったかメモする。' });
 
   // ---- 3 ----
@@ -72,8 +72,8 @@
     { b: 'Conversation everywhere runs on gaps of about a fifth of a second (Stivers et al.), so turns go to fast speakers and pauses are read as "no". Make turns explicit so slower thinkers get heard.', bj: '会話はどこでも5分の1秒ほどの間で進む（スティヴァースら）。だから順番は速い人に回り、間は「いいえ」と読まれる。順番を目に見える形にして、ゆっくり考える人の声も聞こえるようにする。',
       s: ['Ten languages: avoid overlap and silence, about 0.2 s gap.', 'Japanese fastest, Danish slowest, all close.', 'Long pause → often a "no".', 'Use rounds, a talking object, new voices first.'], sj: ['10言語：重なりも沈黙もさけ、間は約0.2秒。', '日本語がいちばん速く、デンマーク語が遅い。でも差は小さい。', '長い間→「いいえ」のことが多い。', '順に回す・話す人が持つもの・新しい声から。'],
       k: ['turn-taking', 'explicit turns'], kj: ['順番交代', '目に見える順番'],
-      pre: ['In everyday conversation, how long is the usual gap before someone answers a yes-or-no question?', ['About a fifth of a second', 'About two seconds', 'About five seconds'], 'About a fifth of a second, in all ten languages studied. That is why a slower thinker can lose the turn so easily.'],
-      prej: ['ふだんの会話で、「はい・いいえ」の質問に答えるまでの間はふつうどれくらい？', ['5分の1秒ほど', '2秒ほど', '5秒ほど'], '調べた10言語すべてで5分の1秒ほど。だからゆっくり考える人はすぐに順番を取りのがす。'],
+      pre: ['In everyday conversation, how long is the usual gap before someone answers a yes-or-no question?', ['About a fifth of a second', 'About two seconds', 'About five seconds'], 'About a fifth of a second, in all ten languages studied. That is why a slower thinker can lose the turn so easily.', 0],
+      prej: ['ふだんの会話で、「はい・いいえ」の質問に答えるまでの間はふつうどれくらい？', ['5分の1秒ほど', '2秒ほど', '5秒ほど'], '調べた10言語すべてで5分の1秒ほど。だからゆっくり考える人はすぐに順番を取りのがす。', 0],
       tr: 'Lead one small talk this week (even with friends choosing a restaurant) as a round: everyone speaks once in order before anyone speaks twice.', trj: '今週、小さな話し合いを1つ（友だちとの店選びでもよい）順番制で進める：だれかが2回話す前に、全員が順に1回ずつ話す。' });
 
   // ---- 4 ----
@@ -92,8 +92,8 @@
     { b: 'Listening is an action: hear the whole meaning, respond to feeling, paraphrase (Rogers and Farson). People who are listened to well become less defensive and less extreme (Itzchakov and Kluger).', bj: '聞くことは行動。全体の意味を聞き、気持ちに応え、言い直す（ロジャーズとファーソン）。よく聞いてもらった人は、身がまえが減り、意見の極端さが減る（イツチャコフとクルーガー）。',
       s: ['Three habits: total meaning, feeling, paraphrase.', 'Good listening → less anxiety and defensiveness.', 'Views become more complex and less extreme.', 'Listening changes minds by not pushing.'], sj: ['3つの習慣：全体の意味・気持ち・言い直し。', 'よく聞く→不安と身がまえが減る。', '意見はより複雑に、極端でなくなる。', '聞くことは、おさないことで考えを変える。'],
       k: ['active listening', 'paraphrase'], kj: ['積極的傾聴', '言い直し'],
-      pre: ['If someone listens to you very well while you explain a strong opinion, what tends to happen to your opinion?', ['It becomes more extreme', 'It becomes more complex and less extreme', 'It does not change at all'], 'In experiments, good listening made speakers less defensive, and their views became more complex and less extreme.'],
-      prej: ['強い意見を話しているとき、とてもよく聞いてもらうと、あなたの意見はどうなりやすい？', ['より極端になる', 'より複雑に、極端でなくなる', 'まったく変わらない'], '実験では、よく聞いてもらうと話し手の身がまえが減り、意見はより複雑に、極端でなくなった。'],
+      pre: ['If someone listens to you very well while you explain a strong opinion, what tends to happen to your opinion?', ['It becomes more extreme', 'It becomes more complex and less extreme', 'It does not change at all'], 'In experiments, good listening made speakers less defensive, and their views became more complex and less extreme.', 1],
+      prej: ['強い意見を話しているとき、とてもよく聞いてもらうと、あなたの意見はどうなりやすい？', ['より極端になる', 'より複雑に、極端でなくなる', 'まったく変わらない'], '実験では、よく聞いてもらうと話し手の身がまえが減り、意見はより複雑に、極端でなくなった。', 1],
       tr: 'In one conversation this week, give no opinion for the first 3 minutes. Reflect one feeling and paraphrase once. Write what the other person did next.', trj: '今週、会話を1つ選び、最初の3分は意見を言わない。気持ちを1回返し、1回言い直す。相手がそのあとどうしたかを書く。' });
 
   // ---- 5 ----
@@ -112,8 +112,8 @@
     { b: 'Besides winning and compromising, there is integration: find what each side needs under its demand and design a solution that gives both (Follett, 1925).', bj: '勝つことと妥協のほかに、統合がある。要求の下にある必要を見つけ、両方に与える解決を設計する（フォレット、1925年）。',
       s: ['Domination, compromise, integration.', 'Window: open the next room\'s window.', 'Ask what the demand gives you.', 'Conflict is material for invention.'], sj: ['支配・妥協・統合。', '窓：隣の部屋の窓を開ける。', '要求で何が手に入るかを問う。', '対立は発明の材料。'],
       k: ['integration', 'need under the demand'], kj: ['統合', '要求の下の必要'],
-      pre: ['One person wants the window open, another wants it shut. What do you suggest first?', ['Take turns every 30 minutes', 'Ask why each wants it that way', 'The person who came first decides'], 'Asking why comes first. Follett\'s answer, opening a window in the empty next room, was only visible after the needs (fresh air, no draft) were clear.'],
-      prej: ['1人は窓を開けたい、もう1人は閉めたい。まず何を提案する？', ['30分ごとに交代', 'それぞれがなぜそうしたいのかを聞く', '先に来た人が決める'], 'まず「なぜ」を聞く。フォレットの答え（だれもいない隣の部屋の窓を開ける）は、必要（新しい空気・すきま風なし）がはっきりしてから見えた。'],
+      pre: ['One person wants the window open, another wants it shut. What do you suggest first?', ['Take turns every 30 minutes', 'Ask why each wants it that way', 'The person who came first decides'], 'Asking why comes first. Follett\'s answer, opening a window in the empty next room, was only visible after the needs (fresh air, no draft) were clear.', 1],
+      prej: ['1人は窓を開けたい、もう1人は閉めたい。まず何を提案する？', ['30分ごとに交代', 'それぞれがなぜそうしたいのかを聞く', '先に来た人が決める'], 'まず「なぜ」を聞く。フォレットの答え（だれもいない隣の部屋の窓を開ける）は、必要（新しい空気・すきま風なし）がはっきりしてから見えた。', 1],
       tr: 'Find one small disagreement this week (at home, with friends, at work). Write each side\'s need under the demand and one integrated option, even if you do not use it.', trj: '今週、小さな意見のちがいを1つ見つける（家・友だち・職場）。それぞれの要求の下の必要と、統合の案を1つ書く。使わなくてもよい。' });
 
   // ---- 6 ----
@@ -132,8 +132,8 @@
     { b: 'Asking people to explain how a policy works, step by step, lowers their sense of understanding and moderates their views; asking for reasons does not (Fernbach et al., 2013).', bj: '政策がどう働くかを1段ずつ説明してもらうと、わかっている感じが下がり、意見がおだやかになる。理由を聞いてもそうならない（ファーンバックら、2013年）。',
       s: ['Explain the mechanism → understanding rating falls.', 'Positions become more moderate.', 'Listing reasons does not help.', 'Ask "how exactly would that work?"'], sj: ['しくみを説明→理解の点数が下がる。', '立場がおだやかになる。', '理由をあげても効かない。', '「具体的にどう働くの？」と聞く。'],
       k: ['illusion of understanding', 'mechanism explanation'], kj: ['理解の錯覚', 'しくみの説明'],
-      pre: ['You want a friend with an extreme view to become more open. Which question works better?', ['"Why do you believe that?"', '"How exactly would that work, step by step?"', '"Don\'t you know you are wrong?"'], 'The step-by-step question. Explaining mechanisms moderated views in experiments; listing reasons did not.'],
-      prej: ['極端な意見の友だちに、もっと開いた考えになってほしい。どの質問がよく効く？', ['「なぜそう信じるの？」', '「それは具体的に、1段ずつどう働くの？」', '「まちがってるってわからないの？」'], '1段ずつの質問。実験では、しくみの説明は意見をおだやかにし、理由をあげることはそうしなかった。'],
+      pre: ['You want a friend with an extreme view to become more open. Which question works better?', ['"Why do you believe that?"', '"How exactly would that work, step by step?"', '"Don\'t you know you are wrong?"'], 'The step-by-step question. Explaining mechanisms moderated views in experiments; listing reasons did not.', 1],
+      prej: ['極端な意見の友だちに、もっと開いた考えになってほしい。どの質問がよく効く？', ['「なぜそう信じるの？」', '「それは具体的に、1段ずつどう働くの？」', '「まちがってるってわからないの？」'], '1段ずつの質問。実験では、しくみの説明は意見をおだやかにし、理由をあげることはそうしなかった。', 1],
       tr: 'Take one of your own strong opinions and write a 5-step "how it would work" chain. Rate your understanding before and after.', trj: '自分の強い意見を1つ選び、「どう働くか」を5段の流れで書く。前とあとで理解の点数をつける。' });
 
   // ---- 7 ----
@@ -152,8 +152,8 @@
     { b: 'People argue in their own values and fail to persuade; arguments reframed in the listener\'s values work better (Feinberg and Willer, 2015). Reframe honestly, never falsely.', bj: '人は自分の価値で議論して説得に失敗する。聞き手の価値で言い直した議論のほうがよく効く（ファインバーグとウィラー、2015年）。言い直しは正直に、うそはつかない。',
       s: ['People weigh values differently.', 'We argue in our own values by default.', 'Reframing in the listener\'s values persuades more.', 'It must be honest.'], sj: ['人は価値の重みのつけ方がちがう。', 'ふつうは自分の価値で議論する。', '聞き手の価値で言い直すと、より説得できる。', '正直でなければならない。'],
       k: ['moral reframing', 'values'], kj: ['道徳的リフレーミング', '価値'],
-      pre: ['You want to convince a friend who values tradition to try a new idea. What do you lead with?', ['Why the new idea is exciting to you', 'How the idea honestly protects something they value', 'Data showing they are wrong'], 'Lead with an honest link to their values. Feinberg and Willer found reframed arguments persuade more than arguments in the speaker\'s own values.'],
-      prej: ['伝統を大切にする友だちに、新しい考えをためしてほしい。何から話す？', ['その考えが自分にとってどれほどわくわくするか', 'その考えが相手の大切なものをどう正直に守るか', '相手がまちがっているというデータ'], '相手の価値との正直なつながりから。ファインバーグとウィラーは、言い直した議論は話し手自身の価値の議論より説得力があると見つけた。'],
+      pre: ['You want to convince a friend who values tradition to try a new idea. What do you lead with?', ['Why the new idea is exciting to you', 'How the idea honestly protects something they value', 'Data showing they are wrong'], 'Lead with an honest link to their values. Feinberg and Willer found reframed arguments persuade more than arguments in the speaker\'s own values.', 1],
+      prej: ['伝統を大切にする友だちに、新しい考えをためしてほしい。何から話す？', ['その考えが自分にとってどれほどわくわくするか', 'その考えが相手の大切なものをどう正直に守るか', '相手がまちがっているというデータ'], '相手の価値との正直なつながりから。ファインバーグとウィラーは、言い直した議論は話し手自身の価値の議論より説得力があると見つけた。', 1],
       tr: 'Write one opinion of yours twice this week: once in your own values, once reframed in the values of someone who disagrees. Share the second version with one person.', trj: '今週、自分の意見を1つ、2通りに書く：自分の価値で1回、意見のちがう人の価値で言い直して1回。2つ目を1人に見せる。' });
 
   // ---- 8 ----
@@ -172,8 +172,8 @@
     { b: 'Receptiveness is shown in words: acknowledge, hedge, find agreement, phrase positively. Receptive writers are trusted more and attacked less, without giving up their view (Yeomans, Minson et al., 2020).', bj: '受容性は言葉で見せる：認める・ぼかす・合意を見つける・肯定で言う。受けとめる言葉の人は、意見をゆずらなくても、より信頼され、攻撃されにくい（ヨーマンズ、ミンソンら、2020年）。',
       s: ['Acknowledge, hedge, agree, positive form.', 'Seen as better teammates, more trustworthy.', 'Wikipedia: fewer personal attacks.', 'Not agreement: keep your view.'], sj: ['認める・ぼかす・合意・肯定の形。', '仲間として望ましく、信頼される。', 'ウィキペディア：個人攻撃が減る。', '賛成ではない：意見はそのまま。'],
       k: ['conversational receptiveness', 'hedging'], kj: ['会話の受容性', 'ぼかし'],
-      pre: ['Which opening makes a strong disagreement easier to hear?', ['"You are wrong because..."', '"I understand you think X. I see it a bit differently..."', '"Obviously..."'], 'The second. Acknowledgment plus a hedge is the core of receptive language, and it does not require changing your view.'],
-      prej: ['強い反対を聞き入れやすくする始め方はどれ？', ['「あなたはまちがっている、なぜなら…」', '「Xとお考えなのはわかります。私は少しちがって見ていて…」', '「どう考えても…」'], '2つ目。認める言葉とぼかしが、受けとめる言葉の芯。自分の意見を変える必要はない。'],
+      pre: ['Which opening makes a strong disagreement easier to hear?', ['"You are wrong because..."', '"I understand you think X. I see it a bit differently..."', '"Obviously..."'], 'The second. Acknowledgment plus a hedge is the core of receptive language, and it does not require changing your view.', 1],
+      prej: ['強い反対を聞き入れやすくする始め方はどれ？', ['「あなたはまちがっている、なぜなら…」', '「Xとお考えなのはわかります。私は少しちがって見ていて…」', '「どう考えても…」'], '2つ目。認める言葉とぼかしが、受けとめる言葉の芯。自分の意見を変える必要はない。', 1],
       tr: 'Rewrite one message this week (a chat, a comment, an email) where you disagree, using the 4 features. Send the rewritten version if it fits.', trj: '今週、反対している内容のメッセージ（チャット・コメント・メール）を1つ、4つの特徴で書き直す。合いそうなら書き直した方を送る。' });
 
   // ---- 9 ----
@@ -212,8 +212,8 @@
     { b: 'Korea\'s Shin Kori committee (2017, 471 citizens, 59.5 percent to resume) and Ireland\'s Citizens\' Assembly (2016 to 2018, 99 citizens) show that randomly chosen, informed citizens can settle divisive questions in a way many accept as fair.', bj: '韓国の新古里の委員会（2017年、市民471人、59.5%が再開）とアイルランドの市民議会（2016〜2018年、市民99人）は、くじで選ばれ学んだ市民が、割れた問いに多くの人が公平と受け入れる答えを出せることを示す。',
       s: ['Shin Kori 2017: 471 citizens, 59.5% resume.', 'Majority also wanted less nuclear long term.', 'Ireland 2016–18: 99 citizens, then a referendum.', 'Fairness comes from studying before deciding.'], sj: ['新古里2017：市民471人、59.5%が再開。', '過半数は長期的に原子力を減らすことも望んだ。', 'アイルランド2016〜18：市民99人、そして国民投票。', '公平さは、決める前に学ぶことから。'],
       k: ['public deliberation', 'citizens\' assembly'], kj: ['公論化', '市民議会'],
-      pre: ['Korea let about 500 random citizens study whether to finish two reactors. What do you guess they chose?', ['Stop construction', 'Resume construction', 'They could not decide'], 'They chose to resume (59.5 percent), while a majority also wanted to reduce nuclear dependence over time. Deliberation often gives answers that are more nuanced than either camp.'],
-      prej: ['韓国は、くじで選んだ約500人の市民に、原子炉2基を完成させるかを学んでもらった。何を選んだと思う？', ['建設の中止', '建設の再開', '決められなかった'], '再開を選んだ（59.5%）。同時に、過半数は長い目で原子力依存を減らすことも望んだ。熟議は、どちらの陣営よりもきめ細かい答えを出すことが多い。'],
+      pre: ['Korea let about 500 random citizens study whether to finish two reactors. What do you guess they chose?', ['Stop construction', 'Resume construction', 'They could not decide'], 'They chose to resume (59.5 percent), while a majority also wanted to reduce nuclear dependence over time. Deliberation often gives answers that are more nuanced than either camp.', 1],
+      prej: ['韓国は、くじで選んだ約500人の市民に、原子炉2基を完成させるかを学んでもらった。何を選んだと思う？', ['建設の中止', '建設の再開', '決められなかった'], '再開を選んだ（59.5%）。同時に、過半数は長い目で原子力依存を減らすことも望んだ。熟議は、どちらの陣営よりもきめ細かい答えを出すことが多い。', 1],
       tr: 'Design, on one page, a citizens\' panel for one divisive issue in your country (size, length, materials, what happens to the result).', trj: '自分の国の割れている問題を1つ選び、市民パネルを1ページで設計する（人数・期間・資料・結果のあつかい）。' });
 
   // ---- 11 ----
@@ -232,8 +232,8 @@
     { b: 'Real disagreement, even when wrong, makes groups think more broadly; a pretend devil\'s advocate works much less well and can backfire (Nemeth). Harmony can include inviting real dissent.', bj: '本物の反対は、まちがっていてもグループをより広く考えさせる。ふりの「わざと反対する役」はずっと効きにくく、逆効果にもなる（ネメス）。調和の中に本物の反対を招くことはできる。',
       s: ['Dissent widens thinking, even if wrong.', 'Authentic dissent > devil\'s advocate.', 'Pretend criticism → defending the first idea.', 'Ask "who sees this differently?" and thank them.'], sj: ['反対は、まちがっていても考えを広げる。', '本物の反対 ＞ わざと反対する役。', 'ふりの批判→最初の考えを守る。', '「ちがうふうに見る人は？」と聞き、お礼を言う。'],
       k: ['minority dissent', 'devil\'s advocate'], kj: ['少数派の反対', 'わざと反対する役'],
-      pre: ['Which helps a group think better?', ['Someone assigned to pretend to disagree', 'Someone who truly disagrees', 'Nobody disagreeing'], 'Someone who truly disagrees. Nemeth found authentic dissent produced more original ideas than a role-played devil\'s advocate.'],
-      prej: ['グループがよりよく考えるのに役立つのは？', ['反対のふりをするよう決められた人', '本当に反対している人', 'だれも反対しないこと'], '本当に反対している人。ネメスは、本物の反対が、役としての反対よりもオリジナルな考えを生むことを見つけた。'],
+      pre: ['Which helps a group think better?', ['Someone assigned to pretend to disagree', 'Someone who truly disagrees', 'Nobody disagreeing'], 'Someone who truly disagrees. Nemeth found authentic dissent produced more original ideas than a role-played devil\'s advocate.', 1],
+      prej: ['グループがよりよく考えるのに役立つのは？', ['反対のふりをするよう決められた人', '本当に反対している人', 'だれも反対しないこと'], '本当に反対している人。ネメスは、本物の反対が、役としての反対よりもオリジナルな考えを生むことを見つけた。', 1],
       tr: 'This week, before one group decision, ask "who sees this differently?", wait 5 seconds, and thank the first dissenter. Note what changed.', trj: '今週、グループで何かを決める前に「ちがうふうに見ている人は？」と聞き、5秒待ち、最初に反対した人にお礼を言う。何が変わったかメモする。' });
 
   // ---- 12 ----
@@ -252,8 +252,8 @@
     { b: 'Groups talk mostly about what everyone already knows and drop facts only one person holds, so they miss the best answer (Stasser and Titus, 1985). Collect unique facts first, before opinions.', bj: 'グループはみんながすでに知っていることばかり話し、1人しか持たない事実を落とすので、いちばんよい答えを見のがす（ステイサーとタイタス、1985年）。意見の前に、独自の事実を先に集める。',
       s: ['Shared facts get discussed; unique facts get lost.', 'Hidden profile: best option invisible to each member.', 'Fix: list unique facts first, show all, take time.', 'Leaders should ask about unshared facts.'], sj: ['共有の事実は話され、独自の事実は消える。', '隠れたプロフィール：いちばんよい選択肢が一人ひとりには見えない。', '対策：独自の事実を先に書く・全部見せる・時間をとる。', 'リーダーは共有されていない事実を聞く。'],
       k: ['hidden profile', 'unshared information'], kj: ['隠れたプロフィール', '共有されていない情報'],
-      pre: ['Four friends each know different things about two apartments. What usually happens in their discussion?', ['They share all their unique facts', 'They mostly talk about what all of them already know', 'They refuse to decide'], 'They mostly talk about shared facts. Stasser and Titus showed unique facts are often dropped, so groups miss the best option.'],
-      prej: ['4人の友だちが、2つの部屋について、それぞれちがうことを知っている。話し合いでふつう何が起きる？', ['独自の事実をすべて出し合う', 'みんながすでに知っていることばかり話す', '決めるのをことわる'], 'おもに共有の事実を話す。ステイサーとタイタスは、独自の事実がよく落とされ、いちばんよい選択肢が見のがされることを示した。'],
+      pre: ['Four friends each know different things about two apartments. What usually happens in their discussion?', ['They share all their unique facts', 'They mostly talk about what all of them already know', 'They refuse to decide'], 'They mostly talk about shared facts. Stasser and Titus showed unique facts are often dropped, so groups miss the best option.', 1],
+      prej: ['4人の友だちが、2つの部屋について、それぞれちがうことを知っている。話し合いでふつう何が起きる？', ['独自の事実をすべて出し合う', 'みんながすでに知っていることばかり話す', '決めるのをことわる'], 'おもに共有の事実を話す。ステイサーとタイタスは、独自の事実がよく落とされ、いちばんよい選択肢が見のがされることを示した。', 1],
       tr: 'Use "facts only you know, before opinions" in one group decision this week, even a small one like choosing a place to eat.', trj: '今週、グループで何かを決めるとき1回、「意見の前に、自分しか知らない事実」を使う。店選びのような小さなことでもよい。' });
 
   // ---- 13 ----
@@ -272,8 +272,8 @@
     { b: 'Contact between groups reduces prejudice, especially with equal status, a common goal, cooperation and institutional support (Allport; Pettigrew and Tropp, 515 studies). Even a friend\'s friend helps.', bj: 'グループ間の接触は偏見を減らす。とくに対等な立場・共通の目標・協力・制度の支えがあるとき（オルポート、ペティグルーとトロップの515研究）。友だちの友だちでさえ効く。',
       s: ['Allport\'s 4: equal status, common goal, cooperation, support.', '515 studies: contact reduces prejudice.', 'Effect spreads to the whole group.', 'Extended contact also works.'], sj: ['オルポートの4つ：対等・共通の目標・協力・支え。', '515研究：接触は偏見を減らす。', '効果はグループ全体へ広がる。', '間接の接触も効く。'],
       k: ['contact hypothesis', 'extended contact'], kj: ['接触仮説', '間接の接触'],
-      pre: ['Which meeting is most likely to reduce prejudice between two groups?', ['A debate where each side tries to win', 'A team project with equal roles and a shared goal', 'Passing each other on the street'], 'The team project. Allport\'s conditions (equal status, common goal, cooperation, support) make contact most effective.'],
-      prej: ['2つのグループのあいだの偏見をいちばん減らしそうな出会いは？', ['それぞれが勝とうとする討論', '役割が対等で共通の目標があるチームの課題', '道ですれちがう'], 'チームの課題。オルポートの条件（対等・共通の目標・協力・支え）が接触をいちばん効くものにする。'],
+      pre: ['Which meeting is most likely to reduce prejudice between two groups?', ['A debate where each side tries to win', 'A team project with equal roles and a shared goal', 'Passing each other on the street'], 'The team project. Allport\'s conditions (equal status, common goal, cooperation, support) make contact most effective.', 1],
+      prej: ['2つのグループのあいだの偏見をいちばん減らしそうな出会いは？', ['それぞれが勝とうとする討論', '役割が対等で共通の目標があるチームの課題', '道ですれちがう'], 'チームの課題。オルポートの条件（対等・共通の目標・協力・支え）が接触をいちばん効くものにする。', 1],
       tr: 'This week, have one real conversation with someone from a group you know little about, ideally while doing something together. Write one thing that surprised you.', trj: '今週、よく知らないグループの人と1回、本当の会話をする。できれば何かをいっしょにしながら。おどろいたことを1つ書く。' });
 
   // ---- 14 ----
