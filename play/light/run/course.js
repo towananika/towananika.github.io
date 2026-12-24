@@ -1,32 +1,50 @@
-// 道：5種類の場所から4つを、毎回ちがう順でならべる。1つ105m、ぜんぶで420m。画面なし・node でも動く
-// 2026-12-24 本人「１，２やろう」（作戦を選ぶ・道が毎回変わって少しだけ先に見える）、12人が一度に走る
+// 道：1500m。125mの場所を12こ、コースごとの見せ場（折り返し・トンネルなど）に合わせてならべる。画面なし・node でも動く
+// 2026-12-24 本人「１５００にしよ」「このゲームの特徴なら、カーブ、高低など非定型トラックであること」→ カーブのきつさ・上りと下り・道はばも、場所ごとに毎回変わる
+// 2026-12-24 本人「１，２やろう」（作戦を選ぶ・道が毎回変わって少しだけ先に見える）。8人が一度に走る（「８人に変更」）
 (function (root) {
   'use strict';
-  const PART = 105, N = 4, L = PART * N, HALF = 4.6, S0 = -110, S1 = L + 190, DS = 1, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ss = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+  const PART = 125, HALF = 4.6, S0 = -110, DS = 0.5, TURN = 4.6, // TURN＝折り返しの、まん中の線の半径（m）
+    clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ss = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
   const rng = (seed) => { let s = (seed * 48271) % 2147483647 || 1; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 5; i++) r(); return r; };
-  // n＝名前、w＝走れる道のはば（まん中から）、turn＝曲がる角度、up＝のぼる高さ
+  // n＝名前、w＝走れる道のはば（まん中から）、turn＝曲がる角度、up＝高さの変わり方。w・turn・up は、場所ごとに少しずつ変わる
   const KIND = {
-    town: { n: '駅前', hint: '広くて、まっすぐ。速さがそのまま出る', w: 4.2, turn: 0.10, up: 0 },
-    river: { n: '川ぞい', hint: '先頭の子だけが、風を受ける', w: 3.6, turn: 0.5, up: 0 },
-    bridge: { n: '橋', hint: 'せまくて、うしろからは抜きにくい', w: 1.75, turn: 0, up: 0 },
-    hill: { n: '坂', hint: '力が残っている子が、のぼれる', w: 3.4, turn: 0.28, up: 6.2 },
-    curve: { n: '急カーブ', hint: 'うしろの子は外を回るので、遠くなる', w: 3.6, turn: 1.45, up: 0 }
+    town: { n: '駅前', hint: '広くて、まっすぐ。速さがそのまま出る', w: 4.2 },
+    river: { n: '川ぞい', hint: '先頭の子だけが、風を受ける', w: 3.6, head: 3.2 },
+    bridge: { n: '橋', hint: 'せまくて、うしろからは抜きにくい', w: 2.1, side: 4.2 },
+    hill: { n: '坂', hint: '上りは力の残っている子、下りは思いきって走る子', w: 3.4 },
+    curve: { n: '急カーブ', hint: 'うしろの子は外を回るので、遠くなる', w: 3.6 },
+    uturn: { n: '折り返し', hint: 'コーンを回って、来た道をもどる。いちど止まりそうになり、もう一度上げる', w: 3 },
+    tunnel: { n: 'トンネル', hint: '風がない。ぬけた先で、空がひらく', w: 3.3 }
   }, KK = Object.keys(KIND);
-  // seed → 場所のならび。となりどうしは別の場所、同じ場所は2回まで。橋からは始めない（ならんだ12人が、けたにかくれるため）
-  function pick(seed) { const r = rng(seed), out = []; while (out.length < N) { const k = KK[Math.floor(r() * KK.length)]; if (k !== (out.length ? out[out.length - 1] : 'bridge') && out.filter((q) => q === k).length < 2) out.push(k); } const a = Math.floor(r() * N), b = (a + 1 + Math.floor(r() * (N - 1))) % N; return { parts: out, seen: [a, b].sort((x, y) => x - y), dir: r() < 0.5 ? 1 : -1 }; }
-  function make(seed, parts) {
-    const p = pick(seed); if (parts) p.parts = parts; const n = Math.round((S1 - S0) / DS) + 1, X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n), H = new Float64Array(n), K = new Float64Array(n), W = new Float64Array(n); let d = p.dir;
-    const dirs = p.parts.map((k) => { const q = d; if (KIND[k].turn) d = -d; return q; }); // 曲がる向きは、交互に
-    const iOf = (s) => clamp(Math.floor(s / PART), 0, N - 1), curv = (s) => { if (s < 0 || s >= L) return 0; const i = iOf(s), k = KIND[p.parts[i]], u = s / PART - i, tight = k.turn > 1, a = tight ? 0.2 : 0.06, b = tight ? 0.8 : 0.94, e = tight ? 0.12 : 0.18; return dirs[i] * k.turn / (PART * (b - a - e)) * ss((u - a) / e) * ss((b - u) / e); };
-    const slope = (s) => { if (s < 0 || s >= L) return 0; const i = iOf(s), k = KIND[p.parts[i]], u = s / PART - i; return k.up / (PART * 0.8) * ss(u / 0.2) * ss((1 - u) / 0.2); };
+  // コースごとの見せ場（本人 2026-12-24「Uターンなど、トラックをダイナミックにする」「いいね。コースごとに」）。t＝1つ目の折り返しの向き（右1・左-1）。毎回、左右・高さ・風・まん中の並びが少しずつ変わる
+  // alt＝毎回変わる場所と、その出やすさ。show＝画面に出す区間（m）。ほかは時間をとばす
+  // 折り返しの前後はまっすぐ → はなれるように曲がる。行きと帰りは、道1つぶんをはさんですれちがう
+  const COURSE = {
+    station: { n: '駅前の折り返し', parts(r, t) { const z = (a, b) => a + (b - a) * r(), f1 = r() < 0.5 ? 1 : -1, f2 = r() < 0.5 ? 1 : -1, a1 = z(1.05, 1.3), a2 = z(1.05, 1.3); return [
+      ['town', 0, 0, -t], r() < 0.6 ? ['river', t * z(0.3, 0.5), 0, -t] : ['town', t * z(0.2, 0.4), z(-1.5, 1.5), -t], ['town', 0, z(-1, 1), -t], ['uturn', t * Math.PI, 0, -t], ['curve', -t * a1, 0, -t],
+      ['hill', t * z(-0.2, 0.2), f1 * z(6, 9), -t], ['tunnel', t * z(-0.15, 0.15), 0, t], ['hill', 0, f2 * z(6, 9), t], ['uturn', -t * Math.PI, 0, t], ['curve', t * a2, 0, t],
+      r() < 0.6 ? ['bridge', 0, 0, t] : ['river', -t * z(0.25, 0.45), 0, t], ['town', 0, z(0.5, 2.5), t]]; }, alt: { 1: { river: 0.6, town: 0.4 }, 5: { hill: 0.5, down: 0.5 }, 7: { hill: 0.5, down: 0.5 }, 10: { bridge: 0.6, river: 0.4 } }, show: [[-9, 100], [410, 470], [824, 874], [1026, 9999]] }
+  };
+  // seed → 道。折り返し・トンネルはいつも見える。まん中の4か所のうち2つは、走るまで分からない
+  function pick(seed, id) {
+    const r = rng(seed), c = COURSE[id || 'station'], t = r() < 0.5 ? 1 : -1, seg = c.parts(r, t).map(([k, turn, up, cam]) => ({ k, turn, up, cam, w: KIND[k].w * (k === 'bridge' ? 0.95 + 0.25 * r() : k === 'uturn' ? 1 : 0.86 + 0.28 * r()) })), hide = Object.keys(c.alt).map(Number); while (hide.length > 2) hide.splice(Math.floor(r() * hide.length), 1);
+    return { id: id || 'station', name: c.n, parts: seg.map((q) => q.k), seg, show: c.show, shown: c.show.reduce((q, [a, b]) => q + Math.min(b, PART * seg.length) - a, 0), alt: c.alt, seen: seg.map((q, i) => i).filter((i) => !hide.includes(i)), wind: 0.75 + r() * 0.5, blow: r() < 0.5 ? 1 : -1 };
+  }
+  function make(seed, id) {
+    const p = pick(seed, id); p.sub = p.seg.map((q) => q.k === 'hill' && q.up < 0 ? 'down' : q.k); const N = p.parts.length, L = PART * N, S1 = L + 190, n = Math.round((S1 - S0) / DS) + 1, X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n), H = new Float64Array(n), K = new Float64Array(n), W = new Float64Array(n);
+    const dirs = p.seg.map((q) => q.turn < 0 ? -1 : 1), iOf = (s) => clamp(Math.floor(s / PART), 0, N - 1), curv = (s) => { if (s < 0 || s >= L) return 0; const i = iOf(s), q = p.seg[i], u = s / PART - i; if (q.k === 'uturn') { const l = Math.PI * TURN / PART, e = 5 / PART; return q.turn / (PART * l) * ss((u - 0.5 + l / 2 + e / 2) / e) * ss((0.5 + l / 2 + e / 2 - u) / e); } const tight = q.k === 'curve', a = tight ? 0.2 : 0.06, b = tight ? 0.8 : 0.94, e = tight ? 0.12 : 0.18; return q.turn / (PART * (b - a - e)) * ss((u - a) / e) * ss((b - u) / e); };
+    const slope = (s) => { if (s < 0 || s >= L) return 0; const i = iOf(s), q = p.seg[i], u = s / PART - i; return q.up / (PART * 0.8) * ss(u / 0.2) * ss((1 - u) / 0.2); };
     let x = 0, y = 0, z = 0, h = 0; const at0 = Math.round(-S0 / DS); for (let i = at0; i < n; i++) { const s = S0 + i * DS; X[i] = x; Y[i] = y; Z[i] = z; H[i] = h; K[i] = curv(s); h += (curv(s) + curv(s + DS)) / 2 * DS; x += Math.sin(h - curv(s) * DS / 2) * DS; z += Math.cos(h - curv(s) * DS / 2) * DS; y += slope(s + DS / 2) * DS; } for (let i = 0; i < at0; i++) Z[i] = S0 + i * DS;
-    for (let i = 0; i < n; i++) { const s = S0 + i * DS, w = (q) => q < 0 || q >= L ? 4.2 : KIND[p.parts[iOf(q)]].w; let a = 0, c = 0; for (let q = -9; q <= 9; q += 3) { a += w(s + q); c++; } W[i] = a / c; } // はばは、なめらかに変わる
-    const O = { X, Y, Z, H, K, W }, get = (A, s) => { const f = clamp((s - S0) / DS, 0, n - 1.001), i = Math.floor(f); return A[i] + (A[i + 1] - A[i]) * (f - i); };
-    const wet = p.parts.indexOf('river'), base = wet < 0 ? (seed % 2 ? 1 : -1) : -dirs[wet]; // カメラを置く側。川ぞいは水の側（うしろに家が流れる）、ほかは同じ側のまま＝走る向きが画面で入れかわらない
-    return Object.assign(p, { camSide: (s) => p.parts[iOf(s)] === 'river' ? -dirs[iOf(s)] : base, N, headwind: () => 0, sidewind: () => 0, seed, L, PART, S0, S1, dirs, iOf, kindAt: (s) => p.parts[iOf(s)], half: (s) => get(W, s), curv: (s) => get(K, s), slope, head: (s) => get(H, s), y: (s) => get(Y, s),
+    for (let i = 0; i < n; i++) { const s = S0 + i * DS, w = (q) => q < 0 || q >= L ? 4.2 : p.seg[iOf(q)].w; let a = 0, c = 0; for (let q = -9; q <= 9; q += 3) { a += w(s + q); c++; } W[i] = a / c; } // はばは、なめらかに変わる
+    // 風（m/秒）。川ぞいは向かい風、橋は横風、急な坂の上は少し。町の中は、家がよけてくれる。強さは夜ごとに少しちがう
+    const HW = new Float64Array(n), SW = new Float64Array(n); for (let i = 0; i < n; i++) { const s = S0 + i * DS; let a = 0, b = 0; for (let q = -12; q <= 12; q += 4) { const k = s + q < 0 || s + q >= L ? {} : KIND[p.parts[iOf(s + q)]]; a += (k.head || 0) / 7; b += (k.side || 0) / 7; } HW[i] = a * p.wind; SW[i] = b * p.wind * p.blow; }
+    const get = (A, s) => { const f = clamp((s - S0) / DS, 0, n - 1.001), i = Math.floor(f); return A[i] + (A[i + 1] - A[i]) * (f - i); };
+    // ほかの区間の道まで、どれだけ空いているか（折り返しの行きと帰りの間に、家や木を建てないため）
+    const near = (x, z, s) => { let d = 1e9; for (let q = -84; q < L + 60; q += 4) { if (Math.abs(q - s) < 9) continue; const a = get(X, q) - x, b = get(Z, q) - z, e = a * a + b * b; if (e < d && (Math.abs(q - s) > 60 || e < 0.45 * (q - s) * (q - s))) d = e; } return Math.sqrt(d); };
+    return Object.assign(p, { camSide: (s) => p.seg[iOf(s)].cam, near, TURN, seed, N, L, PART, S0, S1, dirs, iOf, kindAt: (s) => p.parts[iOf(s)], half: (s) => get(W, s), curv: (s) => get(K, s), headwind: (s) => get(HW, s), sidewind: (s) => get(SW, s), slope, head: (s) => get(H, s), y: (s) => get(Y, s),
       // 道の上の場所（s＝進んだ長さ、x＝右へ、h＝高さ）→ 世界の場所
       at: (s, x, h, out) => { const a = get(H, s); out = out || [0, 0, 0]; out[0] = get(X, s) + Math.cos(a) * (x || 0); out[1] = get(Y, s) + (h || 0); out[2] = get(Z, s) - Math.sin(a) * (x || 0); return out; } });
   }
-  root.LightCourse = { PART, N, L, HALF, KIND, KK, pick, make, rng };
+  root.LightCourse = { PART, HALF, TURN, KIND, KK, COURSE, pick, make, rng };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.LightCourse;
 })(typeof window !== 'undefined' ? window : globalThis);

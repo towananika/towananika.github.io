@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="光の駅伝：夜の町を、12人が一度に走る。4人の作戦を選んだら、あとは見守るだけ。いちばん先に着いた子のチームが勝ち。1分の試作。">
+<meta name="description" content="光の駅伝：夜の町の1500mを、8人が一度に走る。4人の作戦を選んだら、あとは見守るだけ。いちばん先に着いた子のチームが勝ち。2分の試作。">
 <meta name="theme-color" content="#0a0d22">
 <title>光の駅伝（試作） | ひかりのこ | あそび場</title>
-<!-- 2026-12-24 ひびき「12人にしよ」「競争のためにチームは４人を提案する」「１，２やろう」（作戦を選ぶ・道が毎回変わる）「試合は試合である。」（1着の子のチームが勝ち）「走るときチャットのようなことは不要」「さくっとうごくように」。
-     しくみ：course.js（道）→ pack.js（走りの計算。試しは node play/tools/run-pack12-sim.js）→ stride.js・fig2.js（姿勢）→ view.js（カメラ・顔）→ race.js（絵。もとは chara/*-src.js）。曲 bgm.js。
+<!-- 2026-12-24 ひびき「８人に変更」「１５００にしよ」「このゲームの特徴なら、カーブ、高低など非定型トラックであること」「Uターンなど、トラックをダイナミックにする」「競争のためにチームは４人を提案する」「１，２やろう」（作戦を選ぶ・道が毎回変わる）「試合は試合である。」（1着の子のチームが勝ち）「走るときチャットのようなことは不要」「さくっとうごくように」。
+     しくみ：course.js（道）→ pack.js（走りの計算。試しは node play/tools/run-pack-sim.js）→ stride.js・fig2.js（姿勢）→ view.js（カメラ・顔）→ race.js（絵。もとは chara/*-src.js）。曲 bgm.js。
      記録は localStorage play-light-run-v1（{ v, runs, near, body, sound, st4:4人のステータス, plan:作戦, q:絵の重さ }）。 -->
 <style>
-:root{--bg:#0a0d22;--panel:#161c3d;--tile:#222a55;--ink:#f6f5ff;--sub:#b0b7dc;--acc:#ffd98a;--acc-ink:#2b1d00;--A:#ffb03a;--B:#60b8ff;--C:#7ff2ae;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+:root{--bg:#0a0d22;--panel:#161c3d;--tile:#222a55;--ink:#f6f5ff;--sub:#b0b7dc;--acc:#ffd98a;--acc-ink:#2b1d00;--A:#ffb03a;--B:#60b8ff;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:400 15px/1.6 var(--f)}
@@ -26,10 +26,13 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
 .btn{display:block;width:100%;background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:16px;padding:14px;font-size:17px}
 .btn:disabled{opacity:.55}
 .sub{background:#2b3468;color:#fff;font-weight:700;border-radius:12px;padding:9px 12px;font-size:13px}
-.road{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 12px;padding:0;list-style:none}
-.road li{background:#1b2148;border-radius:11px;padding:7px 4px 6px;text-align:center;font-size:13px;font-weight:700;line-height:1.3;color:#8d95c4;min-width:0}
+#map{display:block;width:100%;height:auto;margin:0 0 8px;background:#141a3ae0;border-radius:14px}
+.ln{fill:none;stroke:#ffd98a;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ln.hid{stroke:#a9b1e0;stroke-width:3;stroke-dasharray:.1 6}.hl{fill:#ffd98a22;stroke:none}.gr{stroke:#ffffff1f;stroke-width:1}
+#skip{position:fixed;inset:0;display:grid;place-items:center;opacity:0;pointer-events:none;transition:opacity .25s}#skip.on{opacity:1}#skip svg{width:min(86vw,520px);height:auto}
+.road{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:0 0 12px;padding:0;list-style:none}
+.road li{background:#1b2148;border-radius:10px;padding:6px 1px 5px;text-align:center;font-size:11px;white-space:nowrap;font-weight:700;line-height:1.3;color:#8d95c4;min-width:0}
 .road li.on{background:#3a3560;color:#ffe9bd;box-shadow:inset 0 0 0 1.5px #ffd98a88}
-.road svg{display:block;width:30px;height:20px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.road svg{display:block;width:26px;height:17px;margin:0 auto 1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .g{margin:0 0 9px;background:#141a3ae0;border-radius:14px;padding:9px 10px 10px}
 .gh{display:flex;align-items:baseline;gap:9px;margin:0 0 7px}.gh b{font-size:15.5px}.gh span{font-size:12px;color:#cfd4f2}.gh span+span{margin-left:auto}
 .s5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 8px;font-size:11px;color:var(--sub)}
@@ -46,7 +49,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
 .bar{position:relative;height:3px;border-radius:3px;background:#ffffff40;max-width:520px;margin:0 auto}
 .bar i{position:absolute;top:50%;width:2px;height:11px;margin:-5.5px 0 0 -1px;background:#ffffff80}
 .bar b{position:absolute;left:0;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--c);will-change:transform}
-.bar .t0{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #fff;z-index:2}.bar .t1{transform-origin:50% 50%}.bar .t2{border-radius:50% 50% 0 0}
+.bar .t0{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid #fff;z-index:2}.bar .t1{transform-origin:50% 50%}
 .rk{display:flex;justify-content:center;gap:7px;margin:14px auto 0;max-width:520px;font-size:12.5px}
 .rk span{background:#0a0d2270;border-radius:20px;padding:2px 11px;white-space:nowrap}.rk b{font-size:16px;font-variant-numeric:tabular-nums;color:var(--A);margin-left:4px}
 #quit{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);background:#0a0d2277;border-radius:12px;padding:10px 14px;font-size:13px}
@@ -63,13 +66,14 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
 </style>
 </head>
 <body>
-<canvas id="cv" aria-label="夜の町を走る12人"></canvas>
-<div id="fade"></div>
+<canvas id="cv" aria-label="夜の町を走る8人"></canvas>
+<div id="fade"></div><div id="skip" aria-hidden="true"></div>
 <div class="hud" id="hud" hidden><div class="bar" id="bar"></div><div class="rk" id="rk"></div></div>
 <button id="quit" hidden>やめる</button>
 <section class="over" id="sTop"><div class="top"><span><a href="../">← ひかりのこ</a>　<a href="cast/">6人と影</a></span><button class="snd"></button></div><div class="in">
   <h1>光の駅伝</h1>
-  <p class="hint">12人が一度に走ります。4人の作戦を選んだら、あとは見ているだけ。いちばん先に着いた子のチームが勝ち。</p>
+  <p class="hint">夜の町の1500m。8人が一度に走ります。4人の作戦を選んだら、あとは見ているだけ。いちばん先に着いた子のチームが勝ち。</p>
+  <svg id="map" viewBox="0 0 360 190" role="img"></svg>
   <ol class="road" id="road" aria-label="今夜の道"></ol>
   <div id="girls"></div>
   <p class="row"><button class="sub" id="dice">ステータスをランダムで変える</button><button class="sub" id="fit">おすすめの作戦</button></p>
@@ -78,7 +82,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
 <section class="over" id="sRes" hidden><div class="top"><a href="../">← ひかりのこ</a><button class="snd"></button></div><div class="in">
   <h2 class="rh" id="rT"></h2><p class="rp" id="rP"></p><ul class="pd" id="rL"></ul><div class="why" id="rN"></div>
   <button class="btn" id="again">次の夜へ</button>
-  <div class="q"><p>12人の競争は、本気に見えた？</p><div class="opt" id="qN"><button data-v="1">見えなかった</button><button data-v="2">少し</button><button data-v="3">見えた</button></div></div>
+  <div class="q"><p>8人の競争は、本気に見えた？</p><div class="opt" id="qN"><button data-v="1">見えなかった</button><button data-v="2">少し</button><button data-v="3">見えた</button></div></div>
   <div class="q"><p>町の景色はきれいだった？</p><div class="opt" id="qB"><button data-v="1">もっと直して</button><button data-v="2">まあまあ</button><button data-v="3">きれい</button></div></div>
   <p class="thx" id="thx" role="status"></p></div></section>
 <script src="joints.js"></script><script src="course.js"></script><script src="pack.js"></script><script src="stride.js"></script>
@@ -86,8 +90,8 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
 <script>
 (function () {
   'use strict';
-  const C = window.LightCourse, K = window.LightPack, $ = (i) => document.getElementById(i), KEY = 'play-light-run-v1', clamp = (x, a, b) => Math.max(a, Math.min(b, x)), DT = 1 / 60;
-  const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, NAME = { coco: 'ココ', sora: 'ソラ', yuna: 'ユナ', rina: 'リナ', haru: 'ハル', mio: 'ミオ', toki: '7番の子', mata: '8番の子', tou: '9番の子', mori: '10番の子', biri: '11番の子', kagami: '12番の子' }, TEAM = ['あなたのチーム', '青いチーム', '緑のチーム'];
+  const C = window.LightCourse, K = window.LightPack, $ = (i) => document.getElementById(i), KEY = 'play-light-run-v1', clamp = (x, a, b) => Math.max(a, Math.min(b, x)), DT = 1 / 60, MUS = { uturn: 'curve', tunnel: 'bridge' }; // 曲の部品の名まえに合わせる
+  const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, NAME = { coco: 'ココ', sora: 'ソラ', yuna: 'ユナ', rina: 'リナ', haru: 'ハル', mio: 'ミオ', toki: '時間のない子', mata: 'やり直している子', biri: '下から1番の子', kagami: '「わかるよ」の子' }, TEAM = ['あなたのチーム', '青いチーム'];
   let S = { v: 1, runs: [], near: 0, body: 0, sound: true, st4: null, plan: null, q: 0 }; try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1) S = Object.assign(S, x); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, BASE = [{ sp: 58, st: 60, gu: 62, wi: 66, he: 74 }, { sp: 62, st: 66, gu: 54, wi: 60, he: 58 }, { sp: 64, st: 56, gu: 58, wi: 74, he: 52 }, { sp: 68, st: 58, gu: 70, wi: 48, he: 66 }], good = (a) => Array.isArray(a) && a.length === 4 && a.every((s) => s && Object.keys(K.STAT).every((k) => s[k] >= 1 && s[k] <= 100));
   if (!good(S.st4)) S.st4 = BASE; if (!Array.isArray(S.plan) || S.plan.length !== 4 || S.plan.some((p) => !K.PLAN[p])) S.plan = K.WHO.slice(0, 4).map((w) => w[1]);
@@ -103,15 +107,19 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
   const lab = () => document.querySelectorAll('.snd').forEach((b) => { b.textContent = S.sound ? '音あり' : '音なし'; }); document.querySelectorAll('.snd').forEach((b) => b.addEventListener('click', () => { S.sound = !S.sound; save(); lab(); if (!S.sound && ac) ac.suspend(); })); lab();
 
   // ---- 出場前：今夜の道と、4人の作戦
-  const ICON = { town: '<path d="M3 18V8h7v10M10 18V3h9v15M19 18v-7h8v7M13 7h3M13 11h3M6 12h1"/>', river: '<path d="M2 7c4-4 7 4 12 0s8 4 14 0M2 14c4-4 7 4 12 0s8 4 14 0"/>', bridge: '<path d="M2 14h26M4 14C9 1 21 1 26 14M10 6v8M15 4v10M20 6v8"/>', hill: '<path d="M2 18C12 18 16 5 28 4M22 3l6 1-3 5"/>', curve: '<path d="M4 18c0-9 4-13 19-13M18 1l6 4-6 5"/>', no: '<path d="M11 7a4 4 0 1 1 5 4c-1 .4-1 1-1 2M15 17v.1"/>' };
-  let race = null, seed = 0, L = 420; const run4 = () => S.st4.map((s, i) => ({ s, plan: S.plan[i] })), seen = () => race.course.seen.map((i) => race.course.parts[i]);
+  const ICON = { town: '<path d="M3 18V8h7v10M10 18V3h9v15M19 18v-7h8v7M13 7h3M13 11h3M6 12h1"/>', river: '<path d="M2 7c4-4 7 4 12 0s8 4 14 0M2 14c4-4 7 4 12 0s8 4 14 0"/>', bridge: '<path d="M2 14h26M4 14C9 1 21 1 26 14M10 6v8M15 4v10M20 6v8"/>', hill: '<path d="M2 18C12 18 16 5 28 4M22 3l6 1-3 5"/>', curve: '<path d="M4 18c0-9 4-13 19-13M18 1l6 4-6 5"/>', uturn: '<path d="M7 19V9a7 7 0 0 1 14 0v8M17 13l4 5 4-5"/>', tunnel: '<path d="M3 18V11a12 10 0 0 1 24 0v7M11 18v-5a4 4 0 0 1 8 0v5"/>', down: '<path d="M2 3C12 3 16 16 28 17M23 19l5-2-2-5"/>', no: '<path d="M11 7a4 4 0 1 1 5 4c-1 .4-1 1-1 2M15 17v.1"/>' };
+  let race = null, seed = 0, L = 420; const run4 = () => S.st4.map((s, i) => ({ s, plan: S.plan[i] })), NM = (c, i) => c.sub[i] === 'hill' ? '上り坂' : c.sub[i] === 'down' ? '下り坂' : C.KIND[c.parts[i]].n;
+  // 道の絵：上は空から見た形、下は高さの線。まだ暗い所は点線で、高さも分からない。at を渡すと、そこに2チームの先頭を置く
+  function roadMap(c, at) { const pt = [], hy = []; let y = 0, x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; const ROT = c.head(c.L * 0.5); for (let s = 0; s <= c.L; s += 5) { const q = Math.min(s, c.L), i = c.iOf(s); let off = 0; c.parts.forEach((k, j) => { if (k === 'uturn') off -= c.dirs[j] * 15 * clamp(1.6 - Math.abs(q - (j + 0.5) * C.PART) / 75, 0, 1); }); const p = c.at(q, off, 0, []) /* 行きと帰りの道は近いので、絵では少しはなして描く */, on = c.seen.includes(i) || !!at; pt.push([-p[0], -p[2], i, on]); if (s && on) y += c.y(s) - c.y(s - 5); hy.push(y); } let best = null; for (let a = 0; a < 18; a++) { const k = a * Math.PI / 18, q = pt.map((p) => [p[0] * Math.cos(k) - p[1] * Math.sin(k), p[0] * Math.sin(k) + p[1] * Math.cos(k)]), X = q.map((p) => p[0]), Y = q.map((p) => p[1]), w = Math.max(...X) - Math.min(...X), h = Math.max(...Y) - Math.min(...Y), z = Math.min(328 / w, 112 / h); if (!best || z > best.z) best = { z, q, cx: (Math.max(...X) + Math.min(...X)) / 2, cy: (Math.max(...Y) + Math.min(...Y)) / 2 }; }
+    const P = best.q.map((p) => [180 + (p[0] - best.cx) * best.z, 68 + (p[1] - best.cy) * best.z]), m0 = Math.min(...hy), m1 = Math.max(...hy), H = hy.map((h, j) => [16 + j / (hy.length - 1) * 328, 174 - (h - m0) / Math.max(9, m1 - m0) * 30]); let out = '<path class="gr" d="M16 178H344"/>'; for (const [A, area] of [[P, 0], [H, 1]]) for (let i = 0; i < c.N; i++) { const a = i * 25, l = A.slice(a, a + 26), on = pt[a + 1][3], d = 'M' + l.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L'); if (area && on) out += `<path class="hl" d="${d}V178H${l[0][0].toFixed(1)}Z"/>`; out += `<path class="ln${on ? '' : ' hid'}" d="${d}"/>`; } const e = P[P.length - 1]; out += `<circle cx="${P[0][0].toFixed(1)}" cy="${P[0][1].toFixed(1)}" r="4" fill="#fff"/><path d="M${e[0].toFixed(1)} ${(e[1] + 2).toFixed(1)}v-15l10 4-10 4" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`; if (at) out += [1, 0].map((k) => `<circle r="${k ? 5 : 6}" fill="var(--${k ? 'B' : 'A'})" stroke="#fff" stroke-width="2"/>`).join(''); return { svg: out, P }; }
   function draw() {
-    $('road').innerHTML = race.course.parts.map((k, i) => { const on = race.course.seen.includes(i); return `<li class="${on ? 'on' : ''}"><svg viewBox="0 0 30 20" aria-hidden="true">${ICON[on ? k : 'no']}</svg>${on ? C.KIND[k].n : 'まだ暗い'}</li>`; }).join('');
+    const c = race.course; $('map').innerHTML = roadMap(c).svg; $('map').setAttribute('aria-label', `${c.name}。${c.L}m。空から見た道の形と、高さの線`);
+    $('road').innerHTML = c.parts.map((k, i) => { const on = c.seen.includes(i); return `<li class="${on ? 'on' : ''}"><svg viewBox="0 0 30 20" aria-hidden="true">${ICON[on ? c.sub[i] : 'no']}</svg>${on ? NM(c, i) : 'まだ暗い'}</li>`; }).join('');
     $('girls').innerHTML = K.WHO.slice(0, 4).map((w, i) => { const s = S.st4[i]; return `<div class="g"><p class="gh"><b>${NAME[w[0]]}</b><span>◎${C.KIND[w[3]].n}</span><span style="margin:0">△${C.KIND[w[4]].n}</span></p><div class="s5">${Object.keys(K.STAT).map((k) => `<div style="--w:${s[k]}%"><span>${K.STAT[k]}<i>${s[k]}</i></span></div>`).join('')}</div><div class="pl" role="group" aria-label="${NAME[w[0]]}の作戦">${K.PK.map((p) => `<button data-i="${i}" data-p="${p}" aria-pressed="${S.plan[i] === p}">${K.PLAN[p]}<small>${p === w[1] ? '◎ 得意' : p === w[2] ? '△ 苦手' : 'ふつう'}</small></button>`).join('')}</div></div>`; }).join('');
   }
   $('girls').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; S.plan[+b.dataset.i] = b.dataset.p; save(); b.parentNode.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
   $('dice').addEventListener('click', () => { const r = K.rng(Date.now() % 1e6 + 3); S.st4 = S.st4.map(() => K.roll(r)); save(); draw(); });
-  $('fit').addEventListener('click', () => { S.plan = S.plan.map((_, i) => K.suit(i, seen())); save(); draw(); });
+  $('fit').addEventListener('click', () => { S.plan = S.plan.map((_, i) => K.suit(i, race.course)); save(); draw(); });
 
   // ---- 走らせる
   let st = null, V = null, mode = 'load', raf = 0, last = 0, acc = 0, clock = 0, goAt = 0, sigN = 0, partN = -1, endT = 0, rkT = 0, slow = 1; const dots = [];
@@ -119,24 +127,33 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
   function setPack() { race.run = run4().concat(race.foe); race.o = K.create(seed + 9, race.run, race.course); }
   const LV = [{ d: 2, bloom: 1, refl: 1, aa: 4 }, { d: 1.6, bloom: 1, refl: 1, aa: 2 }, { d: 1.35, bloom: 1, refl: 0, aa: 2 }, { d: 1.1, bloom: 0, refl: 0, aa: 0 }, { d: 0.8, bloom: 0, refl: 0, aa: 0 }]; let lv = clamp(S.q | 0, 0, 4), ema = 0, seenF = 0; // 重い端末では、1段ずつ軽くする
   function fit() { if (!st) return; const q = LV[lv]; st.size(innerWidth, innerHeight, Math.min(q.d, devicePixelRatio || 1, Math.sqrt(3.2e6 / (innerWidth * innerHeight))), { bloom: !!q.bloom, refl: !!q.refl, aa: q.aa }); }
-  const calmCut = () => { const s = V.lead, n = V.shot, o = race.o; if (o.t <= 0) { if (n !== 'set') V.cut('set'); } else if (o.n) { if (n !== 'goal' && n !== 'team') V.cut('goal'); else if (V.merge && n !== 'team') V.cut('team'); } else if (s > L - 13) { if (n !== 'goal') V.cut('goal'); } else if (s > L * 0.5) { if (n !== 'chase') V.cut('chase'); } else if (n !== 'front') V.cut('front'); };
-  function toTop(fresh) { mode = 'top'; if (fresh) { newRace(); setPack(); V.load({ o: race.o, course: race.course, low: lv > 2 }); } V.sig = 0; V.merge = false; V.white = 0; V.setCut(() => { if (V.shot !== 'title') V.cut('title'); }); draw(); $('sTop').hidden = false; $('sRes').hidden = true; $('hud').hidden = $('quit').hidden = true; $('sTop').scrollTop = 0; $('fade').style.opacity = 0; }
-  function start() { audioOn(); setPack(); V.load({ o: race.o, course: race.course, keep: true }); V.setCut(CALM ? calmCut : null); V.cut('set'); mode = 'run'; clock = 0; acc = 0; goAt = 5.4 + Math.random() * 0.5; sigN = 0; partN = -1; endT = 0; slow = 1; V.sig = 0; $('sTop').hidden = true; $('hud').hidden = $('quit').hidden = false; soundStart(); hud(true);
-    if (!dots.length) for (let i = 0; i < 12; i++) { const b = document.createElement('b'); b.className = 't' + (i >> 2); b.style.setProperty('--c', ['var(--A)', 'var(--B)', 'var(--C)'][i >> 2]); $('bar').append(b); dots.push(b); } }
+  const calmCut = () => { const s = V.lead, n = V.shot, o = race.o; if (o.t <= 0) { if (n !== 'set') V.cut('set'); } else if (o.n) { if (n !== 'goal' && n !== 'team') V.cut('goal'); else if (V.merge && n !== 'team') V.cut('team'); } else if (s > L - 13) { if (n !== 'goal') V.cut('goal'); } else if (race.course.kindAt(clamp(s, 0, L - 1)) === 'uturn' && Math.abs(s % C.PART - C.PART / 2) < 40) { if (n !== 'turn') V.cut('turn'); } else if (s > L * 0.5) { if (n !== 'chase') V.cut('chase'); } else if (n !== 'front') V.cut('front'); };
+  function toTop(fresh) { mode = 'top'; sk = null; $('skip').classList.remove('on'); $('fade').style.transitionDuration = ''; if (fresh) { newRace(); setPack(); V.load({ o: race.o, course: race.course, low: lv > 2 }); } V.sig = 0; V.merge = false; V.white = 0; V.setCut(() => { if (V.shot !== 'title') V.cut('title'); }); draw(); $('sTop').hidden = false; $('sRes').hidden = true; $('hud').hidden = $('quit').hidden = true; $('sTop').scrollTop = 0; $('fade').style.opacity = 0; }
+  function start() { audioOn(); setPack(); V.load({ o: race.o, course: race.course, keep: true }); V.setCut(CALM ? calmCut : null); V.cut('set'); mode = 'run'; clock = 0; acc = 0; goAt = 5.4 + Math.random() * 0.5; sigN = 0; partN = -1; endT = 0; slow = 1; show = 0; sk = null; V.sig = 0; $('sTop').hidden = true; $('hud').hidden = $('quit').hidden = false; soundStart(); hud(true);
+    if (!dots.length) for (let i = 0; i < K.N; i++) { const b = document.createElement('b'); b.className = 't' + (i >> 2); b.style.setProperty('--c', ['var(--A)', 'var(--B)'][i >> 2]); $('bar').append(b); dots.push(b); } }
   const RK = []; function hud(first) { if (first && !RK.length) K.WHO.slice(0, 4).forEach((w) => { const s = document.createElement('span'), b = document.createElement('b'); s.textContent = NAME[w[0]]; s.append(b); $('rk').append(s); RK.push(b); }); const w = $('bar').clientWidth; race.o.A.forEach((a, i) => { if (dots[i]) dots[i].style.transform = `translateX(${(Math.min(1, a.x / L) * w).toFixed(1)}px)`; if (i < 4 && RK[i]) { const v = race.o.t > 1.5 ? String(a.place || a.rk) : '–'; if (RK[i].textContent !== v) RK[i].textContent = v; } }); }
   function tick(dt) { // 1/60秒ずつ
     clock += dt; const o = race.o, k = clamp((clock - 2.6) / 0.9, 0, 1); if (clock < goAt) { const n = clock > 3.9 ? 3 : clock > 2.7 ? 2 : clock > 1.5 ? 1 : 0; if (n !== sigN) { sigN = n; V.sig = n; tone(520, 0.18, 'sine', 0.16); } if (n === 2 && V.shot === 'set' && !CALM) V.cut('setSide'); V.step(dt, k); return; }
     if (sigN < 4) { sigN = 4; V.sig = 4; tone(1040, 0.5, 'sine', 0.2); puff(0.5, 0.16, 2400, 500, 0.7); if (mus) mus.go(ac.currentTime); }
-    o.step(dt); const pt = V.lead > L - 62 ? 9 : race.course.iOf(clamp(V.lead || 0, 0, L - 1)); if (pt !== partN && !o.n) { partN = pt; if (mus) mus.place(pt === 9 ? 'final' : race.course.parts[pt]); }
+    o.step(dt); const pt = V.lead > L - 120 ? 99 : race.course.iOf(clamp(V.lead || 0, 0, L - 1)); if (pt !== partN && !o.n) { partN = pt; if (mus) mus.place(pt === 99 ? 'final' : MUS[race.course.parts[pt]] || race.course.parts[pt]); }
     if (o.n && !endT) { endT = clock; if (mus) mus.goal(); tone(784, 0.7, 'triangle', 0.14); tone(1175, 0.9, 'triangle', 0.12, 0.12); } if (endT) { const e = clock - endT; slow = e < 0.55 ? 0.35 : 1; const T = o.order[0].team, done = o.A.filter((a) => a.team === T).every((a) => a.fin && a.v < 0.5); if (done && !V.merge && e > 4.2) V.merge = true; if (V.merge && !V.mT) V.mT = clock; if (V.mT && clock - V.mT > 3.6 && o.end) result(); }
     V.step(dt, 1); }
+  // 時間をとばす：見せ場のあいだは、暗くして道の絵の上を2チームの先頭が進む（計算は全部する）。とび終わったら、1秒ぶんふつうに動かしてから見せる
+  let show = 0, sk = null; const SPD = 1 / 30;
+  function skipTo(to) { const m = roadMap(race.course, 1); $('skip').innerHTML = `<svg viewBox="0 0 360 190">${m.svg}</svg>`; $('skip').classList.add('on'); $('fade').style.transitionDuration = '.3s'; $('fade').style.opacity = 1; sk = { to, from: race.o.order[0].x, w: 0, ph: 0, P: m.P, c: $('skip').querySelectorAll('circle[stroke]'), n: 0, r: Math.max(20, (to - race.o.order[0].x) / 6.2 / SPD / 62) }; skipDots(); }
+  function skipDots() { [1, 0].forEach((k, j) => { const x = Math.max(...race.o.A.filter((a) => a.team === k).map((a) => a.x)), f = clamp(x / 5, 0, sk.P.length - 1.001), i = Math.floor(f), a = sk.P[i], b = sk.P[i + 1]; sk.c[j].setAttribute('cx', a[0] + (b[0] - a[0]) * (f - i)); sk.c[j].setAttribute('cy', a[1] + (b[1] - a[1]) * (f - i)); }); }
+  function skipping(real) { sk.w += real; const o = race.o; if (sk.ph === 0) { if (sk.w > 0.32) sk.ph = 1; return true; } // 暗くなるまでは、走り続ける
+    if (sk.ph === 1) { sk.n += real * 60 * sk.r; while (sk.n >= 1 && o.order[0].x < sk.to - 7) { sk.n--; o.step(SPD); } skipDots(); hud(); if (o.order[0].x >= sk.to - 7) { sk.ph = 2; sk.k = 0; V.recut(); } return false; }
+    for (let i = 0; i < 6; i++) { o.step(DT); V.step(DT, 1); } if (++sk.k > 11) { $('skip').classList.remove('on'); $('fade').style.opacity = 0; $('fade').style.transitionDuration = ''; o.skip = { t: o.t, from: sk.from, to: o.order[0].x }; sk = null; } return false; }
   V = null;
   const step = (m, foot) => { if (!ac || !S.sound || !bed) return; const d = Math.hypot(m.at[0] - st.cam.position.x, m.at[2] - st.cam.position.z); if (d > 9) return; const k = Math.pow(1 - d / 9, 1.6) * (m.i < 4 ? 1 : 0.7); puff(0.13 * k, 0.07, 420, 150, 0.9); puff(0.05 * k, 0.05, 3200, 1400, 0.7); };
   // 息の音：カメラに近い子だけ。吸う音は短く高く、吐く音は低く。息の間隔と強さは view.js の breath
   const breath = (m, inn) => { if (!ac || !S.sound || !bed || !m.go) return; const d = Math.hypot(m.at[0] - st.cam.position.x, m.at[2] - st.cam.position.z); if (d > 5.5 || m.hard < 0.25) return; const k = Math.pow(1 - d / 5.5, 1.3) * m.hard * (m.i < 4 ? 1 : 0.6); if (inn) puff(0.035 * k, 0.30, 1700, 2500, 1.1); else puff(0.06 * k, 0.36, 1300, 620, 0.9); };
   function frame(now) { raf = requestAnimationFrame(frame); const real = Math.min(0.1, (now - last) / 1000); last = now; if (!V || document.hidden || mode === 'load') return;
     seenF++; if (real < 0.09) ema += (real * 1000 - ema) * 0.05; if (seenF > 90 && ema > 25 && lv < 4) { lv++; S.q = lv; save(); fit(); seenF = 0; ema = 16; }
-    if (mode === 'run') { acc += real * slow; let n = 0; while (acc >= DT && n++ < 6 && mode === 'run') { acc -= DT; tick(DT); } if (n > 6) acc = 0; if (call && mode === 'run') call.step(race.o, race.course); if (mode === 'run' && now - rkT > 120) { rkT = now; hud(); } if (bed) { const a = race.o.order[0], t = ac.currentTime, m0 = race.o.A.reduce((p, q) => { const f = (a) => { const m = V.men[a.k]; return Math.hypot(m.at[0] - st.cam.position.x, m.at[2] - st.cam.position.z); }; return f(q) < f(p) ? q : p; }), v = Math.hypot(V.men[m0.k].wf, V.men[m0.k].ws); bed.wind.g.gain.setTargetAtTime(0.085 * Math.pow(clamp(v / 8, 0, 1.6), 2), t, 0.3); bed.wind.f.frequency.setTargetAtTime(260 + v * 75, t, 0.3); bed.crowd.g.gain.setTargetAtTime(race.o.t <= 0 ? 0.012 : endT ? 0.10 : a.x > L - 60 ? 0.07 : ['town', 'curve'].includes(race.course.kindAt(clamp(a.x, 0, L - 1))) ? 0.035 : 0.016, t, 0.5); } } else V.step(real, 0);
+    if (mode === 'run' && !sk) { const w = race.course.show; while (show + 1 < w.length && !race.o.n && V.lead >= w[show][1]) { show++; skipTo(w[show][0]); } }
+    if (mode === 'run' && sk && !skipping(real)) { V.draw(real); return; }
+    if (mode === 'run') { acc += real * slow; let n = 0; while (acc >= DT && n++ < 6 && mode === 'run') { acc -= DT; tick(DT); } if (n > 6) acc = 0; if (call && mode === 'run' && !sk) call.step(race.o, race.course); if (mode === 'run' && now - rkT > 120) { rkT = now; hud(); } if (bed) { const a = race.o.order[0], t = ac.currentTime, m0 = race.o.A.reduce((p, q) => { const f = (a) => { const m = V.men[a.k]; return Math.hypot(m.at[0] - st.cam.position.x, m.at[2] - st.cam.position.z); }; return f(q) < f(p) ? q : p; }), v = Math.hypot(V.men[m0.k].wf, V.men[m0.k].ws); bed.wind.g.gain.setTargetAtTime(0.085 * Math.pow(clamp(v / 8, 0, 1.6), 2), t, 0.3); bed.wind.f.frequency.setTargetAtTime(260 + v * 75, t, 0.3); bed.crowd.g.gain.setTargetAtTime(race.o.t <= 0 ? 0.012 : endT ? 0.10 : a.x > L - 60 ? 0.07 : ['town', 'curve', 'uturn'].includes(race.course.kindAt(clamp(a.x, 0, L - 1))) ? 0.035 : 0.016, t, 0.5); } } else V.step(real, 0);
     V.draw(real); }
   // ---- 結果：だれが先に着いたか、4人の順位、1つだけのヒント
   const HOME = [['coco', 'おかし、1つ多く買ってあるんだ。4人で分けよ'], ['yuna', '帰り道の休けいは、15分とってある'], ['rina', '負けても、おなかはすくんだね'], ['sora', '月、まだいるね'], ['coco', '近道、知ってるよ。……たぶん']], GLAD = [['rina', '……前に、だれもいなかった。ほんとに？'], ['coco', '見てたよ、ぜんぶ見てた'], ['yuna', '予定より、うれしい'], ['sora', '足音、4つとも聞こえてた']];
