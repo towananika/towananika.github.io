@@ -1,19 +1,19 @@
-/* 光の駅伝のレースの曲「ピアノと弦×速いビート」（♩=174、2026-12-24 本人が5曲からえらんだ）。
-   場所ごとの部品が bgm.mp3 に1本でならんでいて、次の小節の頭で部品を切りかえる。コースの順番が毎回ちがっても曲がつながる。
+/* 光の駅伝のレースの曲「ショパン×電子音」（♩=92、ドラムは184。2026-12-24 本人「クラシックを現代で昔の天才たちが作ったらって感じで」→4曲からえらんだ。旋律は新しく書いたもの）。
+   場所ごとの部品が bgm-chopin.mp3 に1本でならんでいて、次の半小節の頭で部品を切りかえる。コースの順番が毎回ちがっても曲がつながる。
      LightBgm.load()                 先に読んでおく（指でさわる前でもよい）。Promise
-     const m = LightBgm.create(ac, out)   m.ready が true なら鳴らせる。false の間に start しても鳴らない（前の曲を使う）
+     const m = LightBgm.create(ac, out)   読みこみ中（m.ready が false）に start・go・place しても、読めた時にその場面から鳴りだす
      m.start(t)    構え（位置について）。長引いたら、静かにくり返す
      m.go(t)       合図。t ちょうどに走り出しの一打が鳴る
-     m.place(k)    'town' 'river' 'bridge' 'curve' 'hill' 'final'。次の小節の頭（最大1.4秒後）で変わる。go のすぐあとは走り出しの4小節が終わってから
-     m.goal()      1着。次の拍（最大0.35秒後）でゴールの曲へ。鳴り終わったら止まる
+     m.place(k)    'town' 'river' 'bridge' 'curve' 'hill' 'final'。次の半小節の頭（最大1.4秒後）で変わる。go のすぐあとは走り出しの2小節（5.2秒）が終わってから
+     m.goal()      1着。次の半拍（最大0.4秒後）でゴールの曲へ。鳴り終わったら止まる
      m.stop(秒)    だんだん消して終わる
      m.master.gain で大きさを変える。作り方と試し：play/CLAUDE.md、聞くページ：bgm.html */
 (function (root) {
   'use strict';
-  const BAR = 240 / 174, BEAT = BAR / 4, HEAD = 0.45, LEAD = 0.05, TAIL = 2.6;   // HEAD＝目じるしの音から曲の頭まで
-  const SEC = { intro: [0, 4], town: [6, 16], river: [24, 8], bridge: [34, 8], curve: [44, 8], hill: [54, 8], final: [64, 18], goal: [84, 5] };
-  const LOOP = { intro: 2, final: 2 };   // くり返すときに戻る小節（構え・直線は頭の盛り上げをとばす）
-  const URL_ = (document.currentScript && document.currentScript.src || 'bgm.js').replace(/bgm\.js.*$/, 'bgm.mp3');
+  const BAR = 240 / 92, BEAT = BAR / 4, HEAD = 0.45, LEAD = 0.05, TAIL = 2.5;   // HEAD＝目じるしの音から曲の頭まで
+  const SEC = { intro: [0, 2], town: [3, 6], river: [10, 6], bridge: [17, 6], curve: [24, 6], hill: [31, 6], final: [38, 9], goal: [48, 3] };
+  const LOOP = { final: 1 };   // くり返すときに戻る小節（直線は頭の盛り上げをとばす）
+  const URL_ = (document.currentScript && document.currentScript.src || 'bgm.js').replace(/bgm\.js.*$/, 'bgm-chopin.mp3');
   let buf = null, zero = 0, wait = null;
 
   function load() {
@@ -25,7 +25,7 @@
 
   function create(ac, out) {
     const master = ac.createGain(); master.gain.value = 0.5; master.connect(out || ac.destination);
-    let on = [], cur = null, base = 0, hold = 0, timer = 0, dead = false;   // base＝小節をかぞえる始まり、hold＝これより前には場所を変えない
+    let on = [], cur = null, base = 0, hold = 0, timer = 0, dead = false, late = null;   // base＝小節をかぞえる始まり、hold＝これより前には場所を変えない
     // 部品 k の from 小節目から、時刻 t に小節の頭が来るように鳴らす
     function play(k, t, from) {
       const [b, n] = SEC[k], s = ac.createBufferSource(), g = ac.createGain(), at = Math.max(t - LEAD, ac.currentTime), late = at - (t - LEAD);
@@ -44,12 +44,14 @@
     function to(k, t, f, from) { cut(t, f); cur = play(k, t, from || 0); }
     function tick() { if (cur && cur.k !== 'goal' && ac.currentTime > cur.end - 1.2) cur = play(cur.k, cur.end, LOOP[cur.k] || 0); }
     const next = (u) => { const t = ac.currentTime + 0.08, n = Math.ceil((t - base) / u - 1e-6); return base + n * u; };
+    // 読みこみが間に合わなかった時：いまの場面を覚えておき、読めたらそこから鳴らす
+    function wish(k) { if (dead) return; if (!late) { late = {}; load().then(() => { const w = late.k; late = null; if (dead || w === 'goal') return; if (w === 'intro') return M.start(); base = ac.currentTime + 0.1; hold = 0; to(w, base, 0.2); timer = setInterval(tick, 200); }, () => {}); } if (late.k !== 'goal') late.k = k; }
     const M = {
       master, get ready() { return !!buf; }, get now() { return cur && cur.k; },
-      start(t) { if (!buf || dead) return false; base = t || ac.currentTime + 0.1; hold = 0; to('intro', base, 0.2); clearInterval(timer); timer = setInterval(tick, 200); return true; },
-      go(t) { if (!buf || dead) return false; base = Math.max(t || 0, ac.currentTime + 0.02); hold = base + 4 * BAR; to('town', base, 0.25); if (!timer) timer = setInterval(tick, 200); return true; },
-      place(k) { if (!cur || dead || !SEC[k] || cur.k === 'goal') return 0; if (cur.k === k) return cur.t; const t = Math.max(next(BAR), hold); to(k, t, 0.5); return t; },
-      goal() { if (!cur || dead || cur.k === 'goal') return 0; const t = next(BEAT); to('goal', t, 0.3); return t; },
+      start(t) { if (!buf) wish('intro'); if (!buf || dead) return false; base = t || ac.currentTime + 0.1; hold = 0; to('intro', base, 0.2); clearInterval(timer); timer = setInterval(tick, 200); return true; },
+      go(t) { if (!buf) wish('town'); if (!buf || dead) return false; base = Math.max(t || 0, ac.currentTime + 0.02); hold = base + 2 * BAR; to('town', base, 0.25); if (!timer) timer = setInterval(tick, 200); return true; },
+      place(k) { if (!buf && SEC[k]) wish(k); if (!cur || dead || !SEC[k] || cur.k === 'goal') return 0; if (cur.k === k) return cur.t; const t = Math.max(next(BAR / 2), hold); to(k, t, 0.5); return t; },
+      goal() { if (!buf) wish('goal'); if (!cur || dead || cur.k === 'goal') return 0; const t = next(BEAT / 2); to('goal', t, 0.3); return t; },
       stop(f) { if (dead) return; dead = true; clearInterval(timer); f = f || 1.2; const t = ac.currentTime; master.gain.setTargetAtTime(0, t, f / 4); on.forEach((v) => { try { v.s.stop(t + f * 1.3); } catch (e) {} }); setTimeout(() => master.disconnect(), f * 1300 + 300); },
     };
     if (!buf) load().catch(() => {});
