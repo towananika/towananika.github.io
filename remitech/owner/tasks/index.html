@@ -439,6 +439,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <!-- いいね作業のやり方（旧バージョンの説明タブ GUIDE_TXT の「いいね作業」と chores.json から。2026-12-09） -->
   <section class="likes" id="likes" hidden>
     <h2 data-ko="오늘의 좋아요 돌기">今日のいいね回り</h2>
+    <!-- 今の状態（2026-12-24 remitech「良いね作業中止」「良いね作業に関するすべての内容を関連ウェブにのせて」）。再開したらこのカードと説明書の #scope を直す -->
+    <div class="card" id="likePause"><p data-ko="&lt;b&gt;지금은 중지 중&lt;/b&gt;(2026-12-24부터). X와 Instagram의 좋아요는 규약 때문에 AI에게 맡길 수 없고, 누르는 것은 사람이다."><b>いまは中止中</b>（2026-12-24 から）。X と Instagram のいいねは規約により AI に任せられず、押すのは人。</p><p class="src"><a href="guide/#scope" data-ko="맡길 수 있는 범위(규약 원문)·방법·결과 →">任せられる範囲（規約の原文）・やり方・結果 →</a></p></div>
     <p class="when" data-ko="시간: 09:00・13:00・17:00 하루 3번">時間：09:00・13:00・17:00 の3回</p>
     <div class="card"><p data-ko="각 시간에 아래 횟수만큼 좋아요를 누른다. 끝나면 그 시간의 버튼을 눌러 완료로 한다(「대시보드」와 같은 기록).">それぞれの時間に、下の回数ぶん いいね を押す。終わったら、その時間のボタンを押して済みにする（「ダッシュボード」と同じ記録）。</p></div>
     <div class="card"><ul class="acc" id="likeAcc"><li data-ko="불러오는 중…">読みこみ中…</li></ul></div>
@@ -834,11 +836,11 @@ function showSub() {
   if (cf) drawConfirm(true);
   if (an) import('./like-log.js?v=30').then((m) => m.drawAnalysis(true));
   if (ll) import('./like-log.js?v=30').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=30').then(() => import('./follow-log.js?v=47')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=30').then(() => import('./follow-log.js?v=47')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=30').then(() => import('./follow-log.js?v=47')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=30').then(() => import('./follow-log.js?v=47')).then((m) => m.drawCheck(true));
-  if (fli) import('./like-log.js?v=30').then(() => import('./follow-log.js?v=47')).then((m) => m.drawList(true));
+  if (fo) import('./like-log.js?v=30').then(() => import('./follow-log.js?v=48')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=30').then(() => import('./follow-log.js?v=48')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=30').then(() => import('./follow-log.js?v=48')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=30').then(() => import('./follow-log.js?v=48')).then((m) => m.drawCheck(true));
+  if (fli) import('./like-log.js?v=30').then(() => import('./follow-log.js?v=48')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
