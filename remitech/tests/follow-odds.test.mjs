@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LIFT, folStage, dayResult, settled, botStage, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { LIFT, scoreOf, scoreNext, SCORE_OK, folStage, dayResult, settled, botStage, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -200,4 +200,24 @@ test('相手の種類：個人・ビジネスだけを残し、ほかの値は�
   assert.equal(cleanJudge({ kd: 'person' }).kd, 'person'); assert.equal(cleanJudge({ kd: 'biz' }).kd, 'biz');
   for (const kd of ['', 'x', null, undefined]) assert.equal('kd' in cleanJudge({ kd }), false);
   assert.equal(kindOf({ kd: 'biz' }), 'biz'); assert.equal(kindOf({}), ''); assert.equal(kindOf(null), '');
+});
+
+test('IG フォローバックのスコア：活動・反応・雰囲気を足し、BOTかも・交換目的・フォロー外しを引く', () => {
+  const d = { date: '2026-12-31', rel: null };
+  const pt = (o) => scoreOf({ ...d, ...o }).pt;
+  assert.equal(pt({ lastPost: '2026-12-30' }), 50);
+  assert.equal(pt({ lastPost: '2026-12-05' }), 40);
+  assert.equal(pt({ lastPost: '2026-11-10' }), 25);
+  assert.equal(pt({ posts: 0 }), 10);
+  assert.equal(pt({ posts: 0, reacted: true }), 50);                    // 投稿しない人でも、こちらに反応があれば続ける
+  assert.equal(pt({ priv: true, posts: 12 }), 40); assert.equal(pt({ priv: true, posts: 0 }), 10);
+  assert.equal(pt({ lastPost: '2026-12-30', bot: true }), 20); assert.equal(pt({ lastPost: '2026-12-05', rel: false }), 30);
+  assert.equal(pt({ lastPost: '2026-12-05', mutual: false }), 20); assert.equal(pt({ posts: 0, bot: true, ex: true }), 0);
+  assert.equal(pt({ lastPost: '2026-12-30', reacted: true, rel: true }), 100);
+});
+
+test('解除候補：40点未満で入り、7日たっても改善がなければ解除、改善すれば続ける', () => {
+  assert.equal(scoreNext(SCORE_OK, null, '2026-12-31'), 'keep'); assert.equal(scoreNext(SCORE_OK - 1, null, '2026-12-31'), 'low');
+  assert.equal(scoreNext(10, '2026-12-31', '2027-01-06'), 'wait'); assert.equal(scoreNext(10, '2026-12-31', '2027-01-07'), 'cut');
+  assert.equal(scoreNext(50, '2026-12-31', '2027-01-07'), 'keep');
 });

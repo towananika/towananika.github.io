@@ -258,6 +258,23 @@ export function botStage(e, today = today0()) {
   if (e.last || !e.since) return null;
   return e.since <= plusDays(today, -UNF_DAYS) ? 'due' : 'wait';
 }
+// IG でフォローバックした相手のスコア（2026-12-24 本人「全員基本フォローバックする。時間をおいて、彼らの活動を確認し、運営するアカウントにいい影響になるかをスコアリング。
+// 活動がないとか、悪い影響になるアカウントは解除候補にいれ、７日間、改善が見当たらないとき、解除とする」）。SCORE_FROM からの相手に使う
+//   フォローバック → SCORE_DAYS 日後に採点 → SCORE_OK 点以上は続ける（180日後にまた採点）／未満は解除候補 → GRACE_DAYS 日後にもう一度採点 → まだ未満なら解除
+export const SCORE_FROM = '2026-12-24', SCORE_DAYS = 7, GRACE_DAYS = 7, SCORE_OK = 40;
+// v：{ date 採点の日, lastPost いちばん新しい投稿の日, posts 投稿数, changed 投稿数が前回と違う, priv 非公開で投稿が見えない, reacted 最近60日にこちらへ反応, rel 雰囲気（true/false/null）, bot, ex 交換目的, mutual こちらをフォローしているか }
+export function scoreOf(v) {
+  const ago = (n) => !!v.lastPost && v.lastPost >= plusDays(v.date, -n);
+  const act = Math.max(ago(7) ? 40 : ago(30) ? 30 : ago(60) ? 15 : 0, v.changed ? 30 : 0, v.priv && !v.lastPost && v.posts > 0 ? 30 : 0);
+  const parts = { act, react: v.reacted ? 40 : 0, vibe: v.rel === true ? 20 : v.rel === false ? 0 : 10, bad: (v.bot ? -30 : 0) + (v.ex ? -30 : 0) + (v.mutual === false ? -20 : 0) };
+  return { pt: Math.max(0, Math.min(100, parts.act + parts.react + parts.vibe + parts.bad)), parts };
+}
+// 採点の結果で次にどうするか：'keep' 続ける／'low' 解除候補に入れる（ここから GRACE_DAYS 日）／'wait' 解除候補のまま（まだ日が来ていない）／'cut' 改善なし→解除
+export function scoreNext(pt, lowAt, date) {
+  if (pt >= SCORE_OK) return 'keep';
+  if (!lowAt) return 'low';
+  return date < plusDays(lowAt, GRACE_DAYS) ? 'wait' : 'cut';
+}
 // 確認の日が来た相手（list）を、そのアカウントのフォロワー一覧（followers）と、こちらへの反応があった相手（reacted）に照らす
 // back: true＝フォロワーにいる、'react'＝いないが反応あり、false＝どちらもない
 const kOf = (a) => String(a || '').trim().replace(/^@/, '').toLowerCase();
