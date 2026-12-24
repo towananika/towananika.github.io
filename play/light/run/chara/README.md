@@ -8,6 +8,7 @@
 ## 6人（`../cast/`）
 同じ体（`sample.vrm`）を6回使い回し、ちがう所は計算で作る。だから、人がふえても読む量はほとんどふえない。
 - `who-src.js`：だれがどんな見た目か（髪のふさ・目の色・顔・服・目印・立ち姿 `stand`・影 `shade`）。**ふつうはここだけ直す。**
+- `face-src.js`：顔の画風（`STYLE`＝全員に共通の線の太さ・目の大きさ・まつげ・影）と、目・まつげ・肌の絵。1人ずつの顔のちがいは `who-src.js` の `face`。
 - `cast-src.js`：体から作り分けるしくみ／`hair-src.js`：髪のふさと、ゆれ／`rig-src.js`：走りの関節どおりに体を曲げる
 - 走る場面（`../index.html`）では `stage(list, o)` で何人かを同じカメラで1枚に重ね、`ch.sash(色)` でたすきをかける。
 - `town-src.js`：町（駅前・コンビニ・川・橋・花の坂・大学）。形も絵も計算で描く。`town(P)` で作り、`place(カメラ, 今の様子)` で1枚描く。看板は色と絵だけで、文字や実在の名前は書かない。
@@ -25,6 +26,7 @@ claim: 絵 = 3D(VRM)に決定 | src: user 2026-12-23 カード「VTuberと同じ
 claim: 6人 = sample.vrm 1つ + 計算の髪/目/服/影; 直すのは who-src.js | src: このフォルダ | conf: high
 claim: sample.vrm license = 再配布・改変・商用OK, クレジット不要 | src: ファイル内 meta (VRMC_vrm) | conf: high
 num: sample.vrm = 2.9MB; vrm.js = 約1.06MB(圧縮 約282KB) | src: 実測 | conf: high
+claim: 目標の顔 = 「切れ長の目・細いあご」(画風1+3の中間) | src: user 2026-12-24 カード | conf: high
 claim: 町も3D (town-src.js), 画像の追加読みこみ0; 重い端末は粗く→映りこみをやめる(cap<1.7) | src: user 2026-12-24「マップはゲーム風ですこしクオリティを上げたい」 | conf: high
 claim: 本物のスマホでの重さは未確認 | conf: high
 ```

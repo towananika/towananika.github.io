@@ -1,6 +1,6 @@
 // 6人の見た目。目印は1人に1つだけ、その子の悩みから生まれたもの。色・髪・ふだんの服は企画書（light/plan/）の #six・#three に合わせる
 import * as T from 'three';
-const L = (guide, az, el, len, w, t, o) => Object.assign({ g: guide(Object.assign({ az, el, len }, o)), w, t }, o && { prof: o.prof, col: o.col, stiff: o.stiff, free: o.free });
+const L = (guide, az, el, len, w, t, o) => Object.assign({ at: { az, el, len, o }, g: guide(Object.assign({ az, el, len }, o)), w, t }, o && { prof: o.prof, col: o.col, stiff: o.stiff, free: o.free });
 const ring = (guide, n, a0, a1, el, len, w, t, o) => Array.from({ length: n }, (_, i) => { const k = n > 1 ? i / (n - 1) : 0.5, az = a0 + (a1 - a0) * k, q = typeof o === 'function' ? o(k, i, az) : o || {}; return L(guide, az + (q.daz || 0), q.el || el, (typeof len === 'function' ? len(k, i) : len), q.w || w, t, q); });
 const zig = (i, a, b) => (i % 3 === 0 ? a : i % 3 === 1 ? b : 0);
 const tubeAt = (pts, r, seg) => new T.TubeGeometry(new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p))), seg || 40, r, 8, false);
@@ -9,6 +9,9 @@ const put = (m, p, r, s) => { m.position.set(...p); if (r) m.rotation.set(...r);
 const slab = (w, h, d, b) => { const g = new T.ExtrudeGeometry(flat(w, h, b), { depth: d, bevelEnabled: true, bevelSize: d * 0.4, bevelThickness: d * 0.4, bevelSegments: 2, curveSegments: 6 }); g.translate(0, 0, -d / 2); return g; };
 const group = (...m) => { const g = new T.Group(); g.add(...m.flat()); return g; };
 
+// 前髪を細く：太い1ふさを、主な1ふさと、長さのちがう細い毛2本に分ける
+export const fine = (list, guide) => list.flatMap((l, i) => { const A = l.at; if (!A || Math.abs(A.az) > 56 || A.len > 0.24 || (A.o && (A.o.from || A.o.curl)) || l.w < 0.025) return [l]; const q = Math.sin(i * 37.7) * 0.5 + 0.5, deg = l.w * 330, flat = l.prof === 'blunt', mk = (d, k, w, off) => Object.assign({}, l, { g: guide(Object.assign({ az: A.az + d, el: A.el, n: 15 }, A.o, { len: A.len * k, off: ((A.o && A.o.off) || 0.05) + off })), w: l.w * w, t: l.t * (w < 0.6 ? 0.75 : 1) }); return [mk(0, 1, 0.92, 0), mk(deg * (0.34 + q * 0.12), flat ? 0.99 : 0.9 - q * 0.1, 0.42, 0.014), mk(-deg * (0.44 - q * 0.12), flat ? 0.965 + q * 0.03 : 0.84 + q * 0.13, 0.36, 0.01)]; });
+
 export const WHO = {
   rina: {
     say: '言ったら、笑われるから', worry: '夢を「無理」と言われてきた。笑いながら、止まれない', mark: '手首のバンド。何度も書き直した「夢の紙」を折って、巻いている', shadow: '半歩おくれて、口をおさえている',
@@ -16,7 +19,7 @@ export const WHO = {
     look: { aL: [0.1, -0.72, 0.6], fL: [-0.42, 0.86, 0.3], aR: [-0.16, -1, 0.05], fR: [0, -0.95, 0.3] },
     name: 'リナ', h: 0.985, head: 0.925, bib: '3',
     hair: { a: '#33283c', b: '#1b1224', tip: '#3d2c42', in: '#ff5a38', in2: '#c93426', hi: '#8f7f9c' }, eye: { d: '#4a1016', m: '#c8371f', l: '#ff9a4c', g: '#ffe0a0' },
-    face: { ex: 1.06, ey: 1.08, tilt: 0.05, jaw: 0.05, iris: 1.04, brow: -0.06, browT: 1.7 }, skin: { tone: '#fff1e6', blush: 0.34 }, mood: { BRW_Angry: 0.18, MTH_Fun: 0.25 },
+    face: { ex: 1.04, ey: 1.06, tilt: 0.05, jaw: 0.02, iris: 1.04, brow: -0.07, browT: 1.7 }, skin: { tone: '#fff1e6', blush: 0.34 }, mood: { BRW_Angry: 0.18, MTH_Fun: 0.25 },
     wear: { top: '#f4512f', trim: '#fff4e8', side: '#8f1f2c', zip: 0, pants: '#2a2c48', pantsTrim: '#f4512f', hem: 0.62, loose: 0.02, tights: '#26223a', sleeves: '#a83a3c', cuff: '#7c262e', sleeve: 0.02, endL: 0.46, shoe: ['#f4512f', '#fff8f0'] },
     locks: ({ guide }) => [].concat(
       ring(guide, 15, 52, 308, 74, (k, i) => 0.232 + zig(i, 0.012, -0.012), 0.062, 0.013, (k, i) => ({ tuck: 0.35, sweep: (k - 0.5) * 0.12, off: 0.1, flare: i % 4 === 1 ? 0.55 : 0 })),
@@ -38,7 +41,7 @@ export const WHO = {
     stand: { q: { hd: [0.12, 1, 0.1], aR: [-0.18, -0.72, 0.6], fR: [0.3, 0.95, 0.12], aL: [0.16, -1, 0.02], fL: [-0.02, -0.95, 0.3], tL: [0.09, -1, 0.05], sL: [0.0, -1, -0.08], tR: [-0.09, -1, 0.03], sR: [0.02, -1, -0.05] }, face: { smile: -0.15, mouth: 0 }, gaze: 0.6 }, shade: { q: { hd: [-0.28, 1, 0.1], sp: [-0.14, 1, 0.1], ch: [-0.2, 1, 0.08], aR: [-0.2, -1, 0.1], fR: [0, -1, 0.2], aL: [0.2, -1, 0.1], fL: [0, -1, 0.2] }, yaw: -0.9, s: 1.06 },
     name: 'ハル', h: 1.07, head: 0.885, bib: '2',
     hair: { a: '#a06a44', b: '#6a3c2a', tip: '#bd8252', in: '#8a5636', hi: '#e8b984' }, eye: { d: '#1c3324', m: '#4c8458', l: '#a8d08a', g: '#ecf7b8' },
-    face: { ex: 1.0, ey: 0.97, tilt: -0.14, jaw: -0.02, iris: 1.02, brow: 0.12, browT: 1.5, browY: 0.0015, cheek: 0.03 }, skin: { tone: '#ffeedd', blush: 0.42, freckle: 1 }, mood: { BRW_Sorrow: 0.45, MTH_Small: 0.3 },
+    face: { ex: 1.0, ey: 1.0, tilt: -0.2, jaw: -0.05, short: 0.05, round: 0.16, iris: 1.03, brow: 0.08, browT: 1.2, browY: 0.0015, cheek: 0.03 }, skin: { tone: '#ffeedd', blush: 0.42, freckle: 1 }, mood: { BRW_Sorrow: 0.45, MTH_Small: 0.3 },
     wear: { top: '#c2283e', trim: '#f6e6cf', side: '#5e1230', pants: '#6e5847', pantsTrim: '#4e3c34', hem: 0.16, loose: 0.03, sleeves: '#f3e6d0', cuff: '#e2ceb0', sleeve: 0.012, shoe: ['#f1e4d0', '#fffaf0'], shoeR: ['#f4512f', '#fff8f0'] },
     locks: ({ guide }) => { const out = [].concat(
       ring(guide, 13, 60, 300, 76, (k, i) => 0.2 + zig(i, 0.01, -0.006), 0.064, 0.014, (k) => ({ tuck: 0.7, sweep: 0.34 - k * 0.2, off: 0.1, stiff: 0.4 })),
@@ -56,7 +59,7 @@ export const WHO = {
     stand: { q: { sp: [0, 1, -0.02], ch: [0, 1, -0.05], hd: [0, 1, -0.02], aL: [0.12, -0.92, 0.2], fL: [-0.72, 0.1, 0.62], aR: [-0.18, -0.6, 0.62], fR: [0.06, 1, 0.18], tL: [0.05, -1, 0.03], sL: [0.0, -1, -0.04], tR: [-0.05, -1, 0.03], sR: [0.0, -1, -0.04] }, face: { smile: 0.25, mouth: 0 } }, shade: { q: { hd: [0, 0.78, 0.5], sp: [0, 1, 0.08], ch: [0, 1, 0.1], aL: [0.55, -0.8, -0.05], fL: [-0.8, -0.3, 0.45], aR: [-0.55, -0.8, -0.05], fR: [0.8, -0.3, 0.45] }, s: 1.1 },
     name: 'ユナ', h: 1.03, head: 0.9, bib: '1',
     hair: { a: '#2b2436', b: '#15101e', tip: '#2f2740', in: '#1f1a2a', hi: '#7d7898' }, eye: { d: '#2c0f2a', m: '#7a2f5c', l: '#d88aa8', g: '#ffd6dc' },
-    face: { ex: 1.02, ey: 0.95, tilt: 0.13, jaw: 0.1, chin: 0.002, iris: 0.98, brow: -0.02, browT: 1.1 }, skin: { tone: '#fff3ec', blush: 0.2, mole: [664, 770] }, mood: { MTH_Fun: 0.3, EYE_Fun: 0.08 },
+    face: { ex: 1.02, ey: 0.92, tilt: 0.12, jaw: 0.09, chin: 0.003, iris: 0.98, brow: -0.02, browT: 1.1 }, skin: { tone: '#fff3ec', blush: 0.2, mole: [664, 770] }, mood: { MTH_Fun: 0.3, EYE_Fun: 0.08 },
     wear: { top: '#7a1f3f', trim: '#e9e4ee', side: '#4c1230', yoke: '#8f2a4c', pants: '#1f2036', pantsTrim: '#7a1f3f', hem: 0.56, loose: 0.016, tights: '#201c30', sleeves: '#f8f5fa', cuff: '#7a1f3f', sleeve: 0.005, shoe: ['#7a1f3f', '#faf6fa'] },
     locks: ({ guide }) => [].concat(
       ring(guide, 13, 66, 294, 74, (k, i) => 0.47 + zig(i, 0.012, -0.01), 0.06, 0.013, { off: 0.09, tuck: 0.03, prof: 'blunt' }), ring(guide, 11, 96, 264, 36, 0.39, 0.056, 0.012, { off: 0.055, prof: 'blunt', col: 1 }),
@@ -74,7 +77,7 @@ export const WHO = {
     look: { aL: [0.22, -1, 0], fL: [0.02, -1, 0.15], aR: [-0.22, -1, 0], fR: [-0.02, -1, 0.15] },
     name: 'ミオ', h: 1.01, head: 0.9, bib: '4',
     hair: { a: '#26302f', b: '#121a1c', tip: '#2f4038', in: '#5d8a4e', in2: '#38562f', hi: '#6f8a80' }, eye: { d: '#1d2418', m: '#5b6b38', l: '#b9bf72', g: '#eef0b4', ps: 0.86 },
-    face: { ex: 1.02, ey: 0.86, tilt: 0.09, jaw: 0.08, iris: 0.97, brow: -0.03, browT: 1.25, browY: -0.002 }, skin: { tone: '#f9e6da', blush: 0.14 }, mood: { MTH_Small: 0.35, MTH_Down: 0.15 },
+    face: { ex: 1.04, ey: 0.82, tilt: 0.1, jaw: 0.1, chin: 0.001, iris: 0.95, brow: -0.05, browT: 1.25, browY: -0.002 }, skin: { tone: '#f9e6da', blush: 0.14 }, mood: { MTH_Small: 0.35, MTH_Down: 0.15 },
     wear: { top: '#66713f', trim: '#e6dfc4', side: '#3e4828', zip: 1, plain: 0, pants: '#5d616e', pantsTrim: '#40434e', hem: 0.15, loose: 0.024, sleeves: '#66713f', cuff: '#3e4828', sleeve: 0.026, shoe: ['#6a4c38', '#d8c8a8'] }, 
     locks: ({ guide }) => { const out = [].concat(
       ring(guide, 13, 58, 302, 74, 0.205, 0.062, 0.013, (k) => ({ tuck: 0.8, off: 0.085, sweep: (0.5 - k) * 1.1, stiff: 0.5 })), ring(guide, 7, 110, 250, 30, 0.12, 0.06, 0.011, (k) => ({ tuck: 0.6, off: 0.05, sweep: (0.5 - k) * 1.4, stiff: 0.5 })),
@@ -91,7 +94,7 @@ export const WHO = {
     stand: { q: { hd: [-0.13, 1, 0.0], sp: [0.05, 1, 0.02], aR: [-0.8, -0.1, 0.3], fR: [-0.1, 1, 0.16], aL: [0.3, -0.85, 0.2], fL: [-0.35, -0.55, 0.75], tL: [0.12, -1, 0.02], sL: [0.02, -1, -0.03], tR: [-0.06, -1, 0.05], sR: [-0.05, -1, -0.12] }, face: { smile: 0.9, mouth: 0.6 }, open: 1 }, shade: { q: { hd: [0, 0.8, 0.45], aL: [0.12, -1, 0.05], fL: [0, -1, 0.15], aR: [-0.12, -1, 0.05], fR: [0, -1, 0.15] }, s: 1, away: 1 },
     name: 'ココ', h: 0.935, head: 0.955, bib: '6',
     hair: { a: '#c98f5e', b: '#8a5338', tip: '#dfae78', in: '#b67a4c', hi: '#f6d9a6' }, eye: { d: '#123a36', m: '#2f9c86', l: '#9ff0d0', g: '#f0fff0', ps: 0.92 },
-    face: { ex: 1.09, ey: 1.12, tilt: -0.03, jaw: -0.03, cheek: 0.05, iris: 1.08, brow: 0.05, browT: 1.3, browY: 0.003 }, skin: { tone: '#fff0e4', blush: 0.5 }, mood: { MTH_Joy: 0.32, EYE_Fun: 0.1 },
+    face: { ex: 1.03, ey: 1.14, tilt: -0.07, jaw: -0.07, cheek: 0.045, short: 0.08, round: 0.14, iris: 1.08, brow: 0.05, browT: 1.3, browY: 0.003 }, skin: { tone: '#fff0e4', blush: 0.5 }, mood: { MTH_Joy: 0.32, EYE_Fun: 0.1 },
     wear: { top: '#4fc4a0', trim: '#fff8e6', side: '#2c8c78', zip: 1, pants: '#ece6da', pantsTrim: '#4fc4a0', hem: 0.63, loose: 0.026, tights: '#3a4b5c', sleeves: '#4fc4a0', cuff: '#fff8e6', sleeve: 0.028, shoe: ['#ffc94a', '#ff7f6a'] },
     locks: ({ guide, onHead }) => { const out = [].concat(
       ring(guide, 14, 56, 304, 76, 0.2, 0.06, 0.013, (k) => ({ tuck: 0.7, off: 0.085, sweep: (k < 0.5 ? -1 : 1) * 0.42, stiff: 0.5 })), ring(guide, 7, 118, 242, 24, (k, i) => 0.115 + zig(i, 0.014, 0), 0.044, 0.01, { off: 0.05, flare: 0.3 }),
@@ -108,7 +111,7 @@ export const WHO = {
     stand: { q: { hd: [0.1, 1, 0.06], sp: [-0.04, 1, 0.0], aL: [0.32, -1, 0.0], fL: [0.05, -0.96, 0.3], aR: [-0.2, -0.68, 0.62], fR: [0.42, 0.95, 0.02], tL: [0.1, -1, 0.06], sL: [0.0, -1, -0.08], tR: [-0.1, -1, 0.0], sR: [0.0, -1, -0.02] }, face: { smile: 0.2, mouth: 0, eye: 0.86 } }, shade: { q: { hd: [0, 1, 0.05], aL: [0.5, -0.85, 0.1], fL: [0.5, -0.4, 0.5], aR: [-0.5, -0.85, 0.1], fR: [-0.5, -0.4, 0.5] }, s: 1.04, hollow: 1 },
     name: 'ソラ', h: 1.0, head: 0.905, bib: '',
     hair: { a: '#38507e', b: '#1f2c52', tip: '#5a7cae', in: '#6f97c8', in2: '#3f5f92', hi: '#a4bfe6' }, eye: { d: '#14234a', m: '#4670a8', l: '#b4dcf2', g: '#ffffff', ps: 0.8 },
-    face: { ex: 1.0, ey: 0.84, tilt: -0.09, jaw: 0.02, iris: 1.0, brow: 0.07, browT: 1.15 }, skin: { tone: '#fdeee6', blush: 0.24 }, mood: { MTH_Fun: 0.12, BRW_Sorrow: 0.15 },
+    face: { ex: 0.98, ey: 0.86, tilt: -0.17, jaw: 0.03, chin: 0.002, round: 0.06, iris: 1.0, brow: 0.07, browT: 1.15 }, skin: { tone: '#fdeee6', blush: 0.24 }, mood: { MTH_Fun: 0.12, BRW_Sorrow: 0.15 },
     wear: { top: '#f4f6fa', trim: '#7fa8d6', side: '#a9c8e8', pants: '#26335a', pantsTrim: '#7fa8d6', hem: 0.42, loose: 0.036, tights: '#e9ecf4', sleeves: '#a9cdea', cuff: '#86b2da', sleeve: 0.018, shoe: ['#86b2da', '#fbfdff'] },
     locks: ({ guide }) => [].concat(
       ring(guide, 15, 50, 310, 74, (k, i) => 0.31 + zig(i, 0.02, -0.02), 0.058, 0.015, (k, i) => ({ off: 0.11, wave: 0.42, ph: i * 1.3, flare: 0.14 })), ring(guide, 11, 74, 286, 36, (k, i) => 0.24 + zig(i, 0.02, 0), 0.05, 0.013, (k, i) => ({ off: 0.06, wave: 0.45, ph: i * 2.1, col: 1, flare: 0.2 })),
