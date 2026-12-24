@@ -2,8 +2,8 @@
 // プロジェクトと SNS を選ぶと、フォロー管理に登録したフォロー中の相手を1人1行で出す。状態・印・次の点検・解除候補か。
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, kstDay, esc, md, chName, profUrl } from './like-log.js?v=27';
-import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf, botWait, botCut, topOf, nextOf, exOf, lowWait, scoreHold, scoreTip, SCORE_OK } from './follow-check.js?v=29';
+import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=28';
+import { WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, botOf, botWait, botCut, topOf, nextOf, exOf, lowWait, scoreHold, scoreTip, SCORE_OK } from './follow-check.js?v=30';
 
 // 2026-12-17 本人「フォローリストが長すぎるので、ページ型に」：1ページ PER 人、前へ・番号・次へ
 let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', PG = 0;
@@ -57,17 +57,6 @@ const stLabel = (x) => {
   return ['watch', L.watch];
 };
 
-function pager(pg, n, total) {
-  if (n <= 1) return '';
-  const nums = [];
-  for (let i = 0; i < n; i++) if (i === 0 || i === n - 1 || Math.abs(i - pg) <= 2) nums.push(i); else if (nums[nums.length - 1] !== -1) nums.push(-1);
-  const btn = (i, lb, al) => `<button type="button" class="logbtn sm" data-flpg="${i}"${i === pg && !al ? ' aria-current="page"' : ''}${al ? ` aria-label="${esc(al)}"` : ''}${i < 0 || i >= n ? ' disabled' : ''}>${lb}</button>`;
-  const from = pg * PER + 1, to = Math.min(total, pg * PER + PER);
-  return `<nav class="flpg" aria-label="${tr('ページ', '페이지')}">` + btn(pg - 1, tr('‹ 前へ', '‹ 이전'), tr('前のページ', '이전 페이지')) +
-    nums.map((i) => (i < 0 ? '<span class="gap">…</span>' : btn(i, String(i + 1)))).join('') +
-    btn(pg + 1, tr('次へ ›', '다음 ›'), tr('次のページ', '다음 페이지')) + `<span class="cnt">${from}–${to} / ${total}${tr('人', '명')}</span></nav>`;
-}
-
 export function renderList(el, regs) {
   const today = kstDay();
   const ps = Object.keys(PROJ).filter((p) => regs?.[p] && (Object.keys(regs[p].people?.X || {}).length || Object.keys(regs[p].people?.IG || {}).length));
@@ -119,7 +108,7 @@ export function renderList(el, regs) {
   }).join('');
   const off = isWork(P) ? '' : `<p class="foot">${tr('作業対象外（登録だけ残す）', '작업 대상 아님(등록만 남김)')}</p>`;
   const lst = pick.length
-    ? `<div class="card cl fll2">${head}<ul class="crs">${items}</ul>` + pager(PG, pages, pick.length) + `</div>`
+    ? `<div class="card cl fll2">${head}<ul class="crs">${items}</ul>` + pager(PG, pick.length, PER) + `</div>`
     : `<div class="card"><p class="none">${tr('いません。', '없습니다.')}</p></div>`;
   el.innerHTML = af + sf + off + search + lst;
 }

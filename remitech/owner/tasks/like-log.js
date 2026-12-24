@@ -14,6 +14,7 @@ const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
 export const PROJ = { hiyoko: 'HIYOKO', nacha: 'NACHA', reel: 'REEL', yuyu: 'Yuyu Kannondo', ret: 'RET' };
 export const CHECK_DAYS = 7;  // いいねだけの相手
+const PAGE_PER = 50;  // フォローの「新規」の1ページの人数（「一覧」と同じ）
 export { UNF_DAYS, FOLLOW_DAYS };  // フォローした相手（act follow/both）は7日で解除の判断、14日で答え合わせ
 const isFolAct = (act) => act === 'follow' || act === 'both';
 const ACTS = ['like', 'follow', 'both'];
@@ -375,6 +376,19 @@ function renderAnalysis(el, docs) {
   el.innerHTML = filt + hero + fxH + bars + tChan + tTag + tStr + tCal + linkLog;
 }
 
+// ページ送り（フォローの一覧と新規で同じもの）。押したページは data-flpg（0から）
+export function pager(pg, total, per) {
+  const n = Math.ceil(total / per);
+  if (n <= 1) return '';
+  const nums = [];
+  for (let i = 0; i < n; i++) if (i === 0 || i === n - 1 || Math.abs(i - pg) <= 2) nums.push(i); else if (nums[nums.length - 1] !== -1) nums.push(-1);
+  const btn = (i, lb, al) => `<button type="button" class="logbtn sm" data-flpg="${i}"${i === pg && !al ? ' aria-current="page"' : ''}${al ? ` aria-label="${esc(al)}"` : ''}${i < 0 || i >= n ? ' disabled' : ''}>${lb}</button>`;
+  const from = pg * per + 1, to = Math.min(total, pg * per + per);
+  return `<nav class="flpg" aria-label="${tr('ページ', '페이지')}">` + btn(pg - 1, tr('‹ 前へ', '‹ 이전'), tr('前のページ', '이전 페이지')) +
+    nums.map((i) => (i < 0 ? '<span class="gap">…</span>' : btn(i, String(i + 1)))).join('') +
+    btn(pg + 1, tr('次へ ›', '다음 ›'), tr('次のページ', '다음 페이지')) + `<span class="cnt">${from}–${to} / ${total}${tr('人', '명')}</span></nav>`;
+}
+
 // ---- 共通：記録（生成・編集・削除）UI ----
 export function renderLogSection(el, docs, opts) {
   const mode = opts.mode || 'like'; // 'like' | 'follow'
@@ -481,16 +495,28 @@ export function renderLogSection(el, docs, opts) {
     // スマホは列見出しを出さないので、表の上に「見込み i・信頼度 i」だけの行を置く
     const head = `<div class="clh"><span>${tr('相手', '상대')}</span><span>${tr('判断', '판단')}</span><span class="hi">${lO}${ib('cexpOdds', lO)}</span><span class="hi">${lT}${ib('cexpTrust', lT)}</span><span>${tr('実際', '실제')}</span><span></span></div>` +
       `<div class="clm"><span class="hi">${lO}${ib('cexpOdds', lO)}</span><span class="hi">${lT}${ib('cexpTrust', lT)}</span></div>` + help;
-    return (opts.note || '') + `<div class="card cl">${head}` + rounds.slice(0, 60).map(({ p, date, r, its }) => {
+    // 1ページ PAGE_PER 人（2026-12-24 remitech「最初のページから全部みせるとロード時間かかるので、一つのページで表示する内容を制限する」）。
+    // 回の途中でページが変わるときは、次のページにも同じ回の見出しを「続き」で出す。見出しの人数・返し率は回の全員の数
+    const total = rounds.reduce((n, x) => n + x.its.length, 0);
+    const pg = Math.min(Math.max(0, opts.page || 0), Math.ceil(total / PAGE_PER) - 1), lo = pg * PAGE_PER, hi = lo + PAGE_PER;
+    const shown = [];
+    let at0 = 0;
+    for (const x of rounds) {
+      const a = Math.max(lo - at0, 0), rows = x.its.slice(a, Math.max(hi - at0, 0));
+      if (rows.length) shown.push({ ...x, rows, cont: a > 0 });
+      at0 += x.its.length;
+      if (at0 >= hi) break;
+    }
+    return (opts.note || '') + `<div class="card cl">${head}` + shown.map(({ p, date, r, its, rows, cont }) => {
       const st = calcStats(its), canCheck = date <= due;
       const from = md(kstDay(Date.parse(date + 'T00:00:00+09:00') + rDays * 864e5));
-      const meta = `${st.n}${tr('人', '명')}${J.roundStat(its)}${!canCheck && st.chk < st.n ? ' · ' + tr(`${from}から確認`, `${from}부터 확인`) : ''}`;
+      const meta = `${st.n}${tr('人', '명')}${J.roundStat(its)}${!canCheck && st.chk < st.n ? ' · ' + tr(`${from}から確認`, `${from}부터 확인`) : ''}${cont ? ' · ' + tr('続き', '이어서') : ''}`;
       return `<section class="rnd cmp" data-p="${esc(p)}" data-d="${esc(date)}" data-rid="${esc(r.id)}">` +
         `<div class="rh"><b>${date.slice(2).replace(/-/g, '/')}${r.slot ? ' ' + esc(r.slot) : ''}</b><span class="rn">${esc(chName(p, r.ch))}</span>${r.strategy ? `<span class="strat">${esc(r.strategy)}</span>` : ''}<span class="meta">${meta}</span>` +
         `<span class="ra"><button type="button" class="ib" data-act="add-to-round" data-p="${esc(p)}" data-d="${esc(date)}" data-ch="${esc(r.ch)}" data-slot="${esc(r.slot || '')}" data-strat="${esc(r.strategy || '')}" title="${tr('この回に相手を追加', '이 회차에 상대 추가')}" aria-label="${tr('この回に相手を追加', '이 회차에 상대 추가')}">＋</button>` +
         `<button type="button" class="ib" data-act="edit-round" title="${tr('回を編集・削除', '회차 편집·삭제')}" aria-label="${tr('回を編集・削除', '회차 편집·삭제')}">✎</button></span></div>` +
         `<div class="rnd-edit-slot"></div><ul class="crs">` +
-        its.map((it) => {
+        rows.map((it) => {
           const curRes = !it.res ? '' : it.res.fb ? 'fb' : it.res.lb ? 'lb' : 'none';
           const x = { ...it, p, date, ch: r.ch }, ch = J.chips(x, { nums: false, max: it.why ? 2 : 3 });
           const tip = [typeof it.tf === 'number' ? `${tr('フォロワー', '팔로워')} ${it.tf.toLocaleString('ja-JP')}${typeof it.tg === 'number' ? ' / ' + tr('フォロー', '팔로우') + ' ' + it.tg.toLocaleString('ja-JP') : ''}` : '', typeof it.pred === 'number' ? tr('予測 ', '예측 ') + it.pred + '%' : '', it.tag ? '#' + it.tag : '', it.why || ''].filter(Boolean).join(' / ');
@@ -512,7 +538,7 @@ export function renderLogSection(el, docs, opts) {
             J.result(x, curRes, isDue(date, it)) +
             `<button type="button" class="ib" data-act="edit-item" title="${tr('編集・削除', '편집·삭제')}" aria-label="${tr('編集・削除', '편집·삭제')}">✎</button>` + J.detail(x, r.slot) + '</li>';
         }).join('') + '</ul></section>';
-    }).join('') + '</div>';
+    }).join('') + pager(pg, total, PAGE_PER) + '</div>';
   };
   const recs = opts.compact && J ? compact() : rounds.length ? rounds.slice(0, 50).map(({ p, date, r, its }, i) => {
     const st = calcStats(its), canCheck = date <= due;
@@ -566,6 +592,8 @@ export function renderLogSection(el, docs, opts) {
       if (sb) { opts.onStateFilter?.(sb.dataset.sf); return; }
       const cb = e.target.closest('button[data-cf]');
       if (cb) { opts.onChFilter?.(cb.dataset.cf); return; }
+      const pb = e.target.closest('button[data-flpg]');
+      if (pb) { opts.onPage?.(+pb.dataset.flpg); return; }
       const btn = e.target.closest('button[data-act]');
       if (!btn) return;
       const act = btn.dataset.act;
@@ -671,7 +699,7 @@ export function renderLogSection(el, docs, opts) {
           form.acct.value = ''; form.why.value = ''; form.url.value = '';
           if (J) J.reset(form);
           if (msg) msg.textContent = tr(`${items.length}件追加しました`, `${items.length}건 추가했습니다`);
-          await opts.onChanged();
+          await opts.onChanged('add');
         } else if (kind === 'edit-item') {
           await updateItem(form.dataset.p, form.dataset.d, form.dataset.rid, +form.dataset.idx, {
             acct: form.acct.value.trim(), act: form.act.value, tag: form.tag.value.trim(),
