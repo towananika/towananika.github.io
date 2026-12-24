@@ -18,6 +18,9 @@ export function irisArt(c, E, S) {
     c.strokeStyle = E.d; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283, b = a + 0.17, up = 0.5 - 0.5 * Math.sin(a); c.lineWidth = 5 + 15 * up; c.beginPath(); c.ellipse(0, 0, 108, 126, 0, a, b); c.stroke(); }
     // まぶたの影
     c.fillStyle = 'rgba(24,8,30,.5)'; c.beginPath(); c.ellipse(0, -124, 140, 78, 0, 0, 7); c.fill();
+    // lux：下に2色めの三日月、こまかい光のつぶ、ひとみの中の星
+    if (E.lux) { c.save(); c.globalCompositeOperation = 'screen'; const q = c.createRadialGradient(0, 118, 4, 0, 112, 74); q.addColorStop(0, E.lux); q.addColorStop(0.6, E.lux + '90'); q.addColorStop(1, E.lux + '00'); c.fillStyle = q; c.fillRect(-120, 20, 240, 120); c.globalAlpha = 0.8; for (let i = 0; i < 13; i++) { const a = 0.5 + i / 12 * 2.15, k = 0.72 + 0.17 * Math.sin(i * 5.3), s = 2.2 + 2.6 * Math.abs(Math.sin(i * 3.1)); c.fillStyle = i % 3 ? E.g : '#fff'; c.beginPath(); c.arc(Math.cos(a) * 104 * k, Math.sin(a) * 122 * k, s, 0, 7); c.fill(); } c.restore();
+      c.strokeStyle = E.g; c.globalAlpha = 0.55; c.lineWidth = 4; c.beginPath(); c.ellipse(0, 4, 50 * ps, 63 * ps, 0, 0.35, 2.8); c.stroke(); c.globalAlpha = 1; const star = (x, y, R, k, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 - 1.571, d = i % 2 ? R * k : R; c.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d * 1.15); } c.fill(); }; star(0, 6, 30 * ps, 0.34, E.star || E.l); star(50, -34, 17, 0.3, '#ffffff'); }
     // 光：大きい1つ、小さい2つ
     c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(-40, -46, 27, 36, 0.25, 0, 7); c.fill(); c.globalAlpha = 0.9; c.beginPath(); c.ellipse(43, 46, 13, 16, 0, 0, 7); c.fill(); c.globalAlpha = 0.6; c.beginPath(); c.ellipse(-52, 22, 7, 9, 0, 0, 7); c.fill(); c.globalAlpha = 1; c.restore();
   }
@@ -57,6 +60,8 @@ export function skinArt(c, src, s, S) {
   for (const x of [312, 712]) { soft(x, 668, 100, 74, 'rgba(255,112,100,A)', (s.blush || 0.3) * S.blush * 0.8); if (S.crisp > 0.5) { c.strokeStyle = `rgba(226,84,78,${0.32 * S.blush})`; c.lineWidth = 4; c.lineCap = 'round'; for (let i = -1; i < 2; i++) { c.beginPath(); c.moveTo(x + i * 18 + 6, 652); c.lineTo(x + i * 18 - 6, 672); c.stroke(); } } }
   // まぶた（ふたえ）と、下のまつげの線
   c.lineCap = 'round'; for (const [x, k] of [[348, -1], [676, 1]]) { c.strokeStyle = 'rgba(158,72,66,.5)'; c.lineWidth = 3.5; c.beginPath(); c.ellipse(x, 552, 74, 60, 0, k > 0 ? -2.2 : -2.6, k > 0 ? -0.55 : -0.95); c.stroke(); c.strokeStyle = 'rgba(120,48,50,.6)'; c.lineWidth = 4; c.beginPath(); c.ellipse(x, 552, 69, 45, 0, k > 0 ? 0.35 : 1.75, k > 0 ? 1.4 : 2.8); c.stroke(); }
+  // lux：目じりの色（アイシャドウ）と、くちびるの色
+  if (s.eyeC) for (const [x, k] of [[348, -1], [676, 1]]) { soft(x + k * 60, 536, 62, 40, s.eyeC, 0.5); soft(x + k * 34, 604, 56, 15, s.eyeC, 0.42); }
   // くちびる
   soft(512, 793, 44, 13, 'rgba(232,84,84,A)', S.lip); soft(512, 789, 16, 5, 'rgba(255,255,255,A)', S.lip * 0.9);
   if (s.freckle) { c.fillStyle = 'rgba(176,96,66,.5)'; for (let i = 0; i < 22; i++) { const q = Math.sin(i * 91.7) * 0.5 + 0.5, r = Math.sin(i * 47.3 + 2) * 0.5 + 0.5, x = (i % 2 ? 318 : 704) + (q - 0.5) * 150; c.beginPath(); c.arc(x, 640 + r * 46, 3 + q * 2, 0, 7); c.fill(); } } if (s.mole) { c.fillStyle = '#5a2c2c'; c.beginPath(); c.arc(...s.mole, 5.5, 0, 7); c.fill(); }
