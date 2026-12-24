@@ -5,6 +5,8 @@
 // - 中身（お客さんの名前・本文）はリポジトリに書かない。Worker の /board/inquiries から読む（決まりは remitech/worker/inquiries.mjs）
 // - やりとり（2026-12-24 remitech「返信のところはメッセンジャーのようにわかりやすくしよう。相手は左、うちはみぎ」）：届いたメールは左、返信は右の吹き出し。古い順で、いちばん下が新しい。開くと下から見える。
 //   長い文は折りたたみ「全文を見る」。最後の返信より後のメールの前に「ここから返信していません」の線。返信を書く欄は下
+//   本文は見せるときだけ改行を足す（2026-12-24 remitech「改行はやりとりにもして」「原文はそのままにすること」）：mailLines。言葉と保存している文は変えない
+//   件名は、ハイワークスのそのメールを開く青いリンク（2026-12-24 remitech「各メールタイトルに、そのメールのリンクをつける」）：mails の hw＝ハイワークスのメール番号（/view/all/<番号>）。共有ページには出さない（sharedView に入れない）
 // - 一覧（2026-12-24 remitech「おすすめで」）：返信を待たせている日数を出し、長く待っている人が上。2行目は件名でなく「用件」（item.subject。1通ごとの件名は mails にある）
 //   スマホで人を開いたら、すぐやりとり：上の段は「一覧へ・言語・ハイワークス」だけにし、内容のまとめは閉じておく（押すと開く。PCは開いたまま）
 // - 編集（2026-12-24 remitech「スプレッドシートのように内容の編集できるようにすること、状態を変更できることなど、編集可能にしてほしい。ただ、受信のメール内容はできないように」）：
@@ -89,6 +91,8 @@ const CSS = `
 .inq-txt{overflow-wrap:anywhere}
 .inq-txt>div{min-height:.9em}
 .inq-txt>div.hd{font-weight:700}
+.inq-txt>div.g1{margin-top:.55em}
+.inq-txt>div.g2{margin-top:1.1em}
 .inq-txt>div.li{padding-left:1.5em;text-indent:-1.5em}
 .inq-memo{padding:8px 12px;border-left:3px solid var(--y);border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--y) 10%,transparent);font-size:14px}
 .inq-chat{display:flex;flex-direction:column;gap:10px;max-height:min(62svh,620px);overflow-y:auto;margin:0 -16px;padding:12px 16px;border-block:1px solid var(--line);background:var(--bg)}
@@ -103,6 +107,7 @@ const CSS = `
 .inq-b .bub{justify-self:start;max-width:100%;padding:9px 13px;border:1px solid var(--line);border-radius:4px 14px 14px 14px;background:var(--panel)}
 .inq-b.r .bub{justify-self:end;border-color:transparent;border-radius:14px 4px 14px 14px;background:color-mix(in srgb,var(--link) 20%,var(--panel))}
 .inq-b .sj{margin-bottom:2px;font-weight:700;overflow-wrap:anywhere}
+.inq-b .sj a{color:var(--link);text-underline-offset:3px}
 .inq-b .clip{max-height:15.5em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 78%,transparent);mask-image:linear-gradient(#000 78%,transparent)}
 .inq-b .more{margin-top:4px;padding:2px 0;border:0;background:none;color:var(--link);font:700 13.5px var(--f);cursor:pointer}
 .inq-b .t{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
@@ -142,6 +147,27 @@ const CSS = `
 
 // 1行ずつの文（「1.」「・」で始まる行は、折り返しを字下げする。head＝まとめ・メモ：「【」で始まる行を小見出しにする）
 const lines = (s, head) => `<div class="inq-txt">${String(s).split('\n').map((l) => `<div${/^(\d+\.|[・①-⑳-])\s*/.test(l) ? ' class="li"' : head && l.startsWith('【') ? ' class="hd"' : ''}>${esc(l)}</div>`).join('')}</div>`;
+// 吹き出しの本文：見せるときだけ改行と間を足す（言葉も、保存している文も変えない）。1文＝1行、文の終わりで少しあけ、①・1．・原文： の前は広くあける
+const NUM = /^\s*([①-⑳]|\d{1,2}[.．)）]\s*\D|原文：|원문)/;
+const FIN = /([。！？!?…]|[a-z가-힣]\.|ます|です|ません|ました|でした|でしょうか|(です|ます|せん)か|(下|くだ)さい|幸いです|様|御中|귀중|님|[가-힣](다|요|까))[」』）)]*$/;
+function sentences(l) {
+  const out = []; let b = 0, dep = 0;
+  for (let i = 0; i < l.length; i++) {
+    const c = l[i], n = l[i + 1];
+    if ('「『（(［['.includes(c)) dep++; else if ('」』）)］]'.includes(c)) dep = Math.max(0, dep - 1);
+    if (dep || !n || /[。！？!?」』）)]/.test(n)) continue;
+    if (/[。！？]/.test(c) || (/[.!?]/.test(c) && /\s/.test(n) && /([가-힣]|[A-Za-z]{3})[.!?]$/.test(l.slice(b, i + 1)))) { out.push(l.slice(b, i + 1)); b = i + 1; }
+  }
+  return [...out, l.slice(b)].map((x) => x.trim()).filter(Boolean);
+}
+function mailLines(s) {
+  let prev = '', h = '';
+  for (const l of String(s).split('\n').flatMap((x) => (x.trim() ? sentences(x) : ['']))) {
+    const g = !l || !prev ? '' : NUM.test(l) && !NUM.test(prev) ? 'g2' : (FIN.test(prev) || NUM.test(l)) && !(l[0] === '>' && prev[0] === '>') ? 'g1' : '';
+    h += `<div${g ? ` class="${g}"` : ''}>${esc(l)}</div>`; prev = l;
+  }
+  return `<div class="inq-txt">${h}</div>`;
+}
 const badge = (st) => `<span class="inq-st ${st}">${esc(tr(...ST[st]))}</span>`;
 
 async function copy(text) {
@@ -176,9 +202,9 @@ function mount(root, S) {
   }
   // やりとり：届いたメール（左）と返信（右）を日付の順に。key は折りたたみを開いたかを覚える鍵
   const full = new Set();
-  function bubble(key, sj, body) {
+  function bubble(key, sj, body, hw) {
     const long = !full.has(key) && (body.split('\n').length > 12 || body.length > 420);
-    return `<div class="bub">${sj ? `<div class="sj">${esc(sj)}</div>` : ''}${long ? `<div class="clip">${lines(body)}</div><button type="button" class="more" data-full="${esc(key)}">${esc(tr('全文を見る', '전체 보기'))}</button>` : lines(body)}</div>`;
+    return `<div class="bub">${sj ? `<div class="sj">${hw ? `<a href="https://mails.office.hiworks.com/view/all/${esc(hw)}" target="_blank" rel="noopener" title="${esc(tr('ハイワークスでこのメールを開く', '하이웍스에서 이 메일 열기'))}">${esc(sj)}</a>` : esc(sj)}</div>` : ''}${long ? `<div class="clip">${mailLines(body)}</div><button type="button" class="more" data-full="${esc(key)}">${esc(tr('全文を見る', '전체 보기'))}</button>` : mailLines(body)}</div>`;
   }
   function chatHtml(it) {
     const all = [...it.mails.map((m) => ({ m, at: m.at })), ...it.replies.map((x) => ({ x, at: x.at }))].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
@@ -189,9 +215,9 @@ function mount(root, S) {
       if (m && m === first) h += `<div class="inq-un">${esc(tr(`ここから返信していません（${w}通）`, `여기부터 답장하지 않았습니다 (${w}통)`))}</div>`;
       if (at.slice(0, 10) !== d) { d = at.slice(0, 10); h += `<div class="inq-day">${esc(tr(`${day(at)}（${'日月火水木金土'[new Date(d + 'T00:00:00Z').getUTCDay()]}）`, `${day(at)} (${'일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()]})`))}</div>`; }
       if (m) {
-        const t = pick(m.subject), show = bare(t) !== sj ? t : ''; sj = bare(t);
+        const t = pick(m.subject), show = m.hw || bare(t) !== sj ? t : ''; sj = bare(t);
         const tag = m.sum ? tr('要点のみ', '요점만') : m.lang !== lang && m.body[lang] ? tr('翻訳', '번역') : '';
-        return h + `<div class="inq-b l"><span class="av" aria-hidden="true">${esc([...pick(it.name)][0] || '')}</span>${bubble(it.id + 'm' + at + lang, show, pick(m.body))}<div class="t"><span>${at.slice(11)}</span>${tag ? `<span class="inq-tag">${esc(tag)}</span>` : ''}</div></div>`;
+        return h + `<div class="inq-b l"><span class="av" aria-hidden="true">${esc([...pick(it.name)][0] || '')}</span>${bubble(it.id + 'm' + at + lang, show, pick(m.body), m.hw)}<div class="t"><span>${at.slice(11)}</span>${tag ? `<span class="inq-tag">${esc(tag)}</span>` : ''}</div></div>`;
       }
       if (ed?.k === 'rep' && ed.at === at) return h + repBox();
       return h + `<div class="inq-b r">${bubble(it.id + 'r' + at + lang, '', pick(x.body))}<div class="t">${S.write && !ed ? `<button type="button" data-act="edrep" data-at="${esc(at)}">${esc(tr('編集', '편집'))}</button>` : ''}<span>${x.by ? esc(x.by) + ' ' : ''}${at.slice(11)}</span></div></div>`;
