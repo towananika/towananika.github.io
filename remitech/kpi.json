@@ -6388,6 +6388,13 @@
     {
       "date": "2026-12-17",
       "channel": "nacha",
+      "platform": "IG",
+      "followers": 378,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-17",
+      "channel": "nacha",
       "platform": "TT",
       "followers": 56,
       "hearts": 3712,
@@ -7051,7 +7058,7 @@
       "source": "auto"
     }
   ],
-  "updated": "2026-12-24T00:57:26.683361+00:00",
+  "updated": "2026-12-24T00:57:51.821902+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
