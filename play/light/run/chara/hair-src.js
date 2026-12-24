@@ -23,14 +23,15 @@ const PROF = { leaf: (k) => (0.5 + 0.5 * Math.min(1, k * 2.4)) * Math.pow(Math.m
 
 // list ＝ [{ g:道すじ, w:はば, t:厚み, prof, col:0か1, off:(i,k)=>[横,外], stiff }]
 // opt.cols＝絵の列の数、opt.cloth＝リボンや すその布（絵は、根もとから先まで1枚ぶん）
-export function hair(list, mats, tex, opt) { const cols = (opt && opt.cols) || 4, cloth = opt && opt.cloth;
+export function hair(list, mats, tex, opt) { const cols = (opt && opt.cols) || 4, cloth = opt && opt.cloth, frontIx = [];
   const pts = [], G = [], vert = [], uv = [], ix = [];
   for (const o of list) {
     const { P, free } = o.g, n = P.length, base = pts.length, len = P.reduce((s, p, i) => s + (i ? p.distanceTo(P[i - 1]) : 0), 0); let s = 0; G.push({ base, n, free: Math.min(free, o.free == null ? 99 : o.free), flex: o.flex != null ? o.flex : o.stiff > 0.3 ? 0.12 : Math.min(1, Math.max(0.14, (len - 0.1) * 2.4)) });
-    const hs = opt && opt.lux ? Math.sin(G.length * 12.9898) * 0.009 : 0, M = 8, row0 = vert.length, prof = PROF[o.prof || 'lock'], cu = 1 / (o.flat ? 0.5 : 0.105);
+    const M = 6, row0 = vert.length, prof = PROF[o.prof || 'lock'], cu = 1 / (o.flat ? 0.5 : 0.105);
     P.forEach((p, i) => { if (i) s += p.distanceTo(P[i - 1]); const k = i / (n - 1), w = o.w * prof(k) / 2, th = o.t * (0.35 + 0.65 * prof(k)), of = o.off ? o.off(i, k) : [0, 0]; pts.push(p.clone());
-      for (let m = 0; m < M; m++) { const a = m / M * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), cb = x * w, cn = y > 0 ? y * th - x * x * w * w * cu * 0.5 : y * th * 0.35 - x * x * w * w * cu * 0.5; let nb = x * th + x * w * cu * 0.35 * th * 4, nn = y * w; const L = Math.hypot(nb, nn) || 1; vert.push([base + i, cb + of[0], cn + of[1], nb / L, nn / L]); uv.push(((o.col || 0) + 0.06 + 0.88 * (x * 0.5 + 0.5)) / cols, cloth ? 0.01 + 0.98 * k : o.v ? o.v + y * 0.06 : THREEclamp((1.612 - p.y + hs) / 0.62)); } });
-    for (let i = 1; i < n; i++) for (let m = 0; m < M; m++) { const a = row0 + (i - 1) * M + m, b = row0 + (i - 1) * M + (m + 1) % M; ix.push(a, a + M, b, b, a + M, b + M); }
+      for (let m = 0; m < M; m++) { const a = m / M * Math.PI * 2, x = Math.cos(a), y = Math.sin(a), cb = x * w, cn = y > 0 ? y * th - x * x * w * w * cu * 0.5 : y * th * 0.35 - x * x * w * w * cu * 0.5; let nb = x * th + x * w * cu * 0.35 * th * 4, nn = y * w; const L = Math.hypot(nb, nn) || 1; vert.push([base + i, cb + of[0], cn + of[1], nb / L, nn / L]); uv.push(((o.col || 0) + 0.06 + 0.88 * (x * 0.5 + 0.5)) / cols, cloth ? 0.01 + 0.98 * k : o.v ? o.v + y * 0.06 : THREEclamp((1.612 - p.y + 0.1 * p.z + 0.013 * Math.sin(G.length * 12.9) + (o.w < 0.018 ? 0.02 : 0)) / 0.62)); } });
+    const front = P.some((q) => q.z > 0.045), ix0 = ix.length; // 顔に影を落とすのは、前の髪だけ
+    for (let i = 1; i < n; i++) for (let m = 0; m < M; m++) { const a = row0 + (i - 1) * M + m, b = row0 + (i - 1) * M + (m + 1) % M; ix.push(a, a + M, b, b, a + M, b + M); } if (front) for (let i = ix0; i < ix.length; i++) frontIx.push(ix[i]);
   }
   const nV = vert.length, pos = new Float32Array(nV * 3), nor = new Float32Array(nV * 3), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('normal', new T.BufferAttribute(nor, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); mats.forEach((_, i) => g.addGroup(0, ix.length, i));
   const mesh = new T.Mesh(g, mats); mesh.frustumCulled = false; const state = {}, seg = pts.map((p, i) => i ? p.distanceTo(pts[i - 1]) : 0), F = pts.map(() => [v3(), v3()]), inv = new T.Matrix4(), hp = v3(), tmp = v3(), TT = v3(), B = v3(), N = v3(), c0 = v3();
@@ -47,7 +48,7 @@ export function hair(list, mats, tex, opt) { const cols = (opt && opt.cols) || 4
     for (let v = 0; v < nV; v++) { const [j, cb, cn, nb, nn] = vert[v], p = S[j].p, b = F[j][0], n = F[j][1], q = v * 3; pos[q] = p.x + b.x * cb + n.x * cn; pos[q + 1] = p.y + b.y * cb + n.y * cn; pos[q + 2] = p.z + b.z * cb + n.z * cn; nor[q] = b.x * nb + n.x * nn; nor[q + 1] = b.y * nb + n.y * nn; nor[q + 2] = b.z * nb + n.z * nn; }
     g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = true;
   }
-  return { mesh, step, tris: ix.length / 3 };
+  return { mesh, frontIx, step, tris: ix.length / 3 };
 }
 const THREEclamp = (x) => Math.max(0.002, Math.min(0.998, x));
 
@@ -60,8 +61,7 @@ export function hairTex(c) {
     if (c.lux) { const e = x.createLinearGradient(X, 0, X + 128, 0); e.addColorStop(0, 'rgba(12,4,30,.5)'); e.addColorStop(0.3, 'rgba(12,4,30,0)'); e.addColorStop(0.62, 'rgba(255,235,230,.10)'); e.addColorStop(1, 'rgba(12,4,30,.42)'); x.fillStyle = e; x.fillRect(X, 0, 128, 512); }
     for (let i = 0; i < (c.lux ? 5 : 9); i++) { const u = X + 8 + i * (c.lux ? 26 : 14) + Math.sin(i * 7.3) * 4; x.globalAlpha = c.lux ? 0.2 : 0.28; x.strokeStyle = b; x.lineWidth = i % 3 ? 1.6 : 3; x.beginPath(); x.moveTo(u, 0); x.lineTo(u, 512); x.stroke(); }
     if (c.lux) { // つや：ふさ1つに1つ、上はなめらかで下がぎざぎざの、はっきりした形。頭の上で輪にならぶ
-      const ring = (y0, h, col, al, seed) => { x.globalAlpha = al; x.fillStyle = col; const u = (i) => X + 12 + i * 104 / 8; x.beginPath(); x.moveTo(u(0), y0 + 5); x.quadraticCurveTo(X + 64, y0 - 5, u(8), y0 + 5); for (let i = 8; i >= 0; i--) { const r = Math.sin(i * 5.3 + q * 2.1 + seed) * 0.5 + 0.5; x.lineTo(u(i), y0 + (i % 2 ? h * (0.55 + r * 0.6) : h * 0.22)); } x.fill(); };
-      const dy = [0, 6, 3, 13][q]; ring(47 + dy, 26, c.hi2 || ac, 0.55, 1); ring(46 + dy, 13, c.hi, q === 3 ? 0.5 : 0.8, 0);
+const lens = (y0, hh, a, b, col, al) => { x.globalAlpha = al; x.fillStyle = col; x.beginPath(); x.moveTo(X + a, y0); x.quadraticCurveTo(X + (a + b) / 2, y0 - hh * 0.35, X + b, y0 + 2); x.quadraticCurveTo(X + (a + b) / 2 + 6, y0 + hh * 0.5, X + (a + b) / 2, y0 + hh); x.quadraticCurveTo(X + (a + b) / 2 - 8, y0 + hh * 0.4, X + a, y0); x.fill(); }; lens(44, 34, 16, 112, c.hi2 || ac, 0.5); lens(47, 20, 26 + q * 6, 84 + q * 6, c.hi, 0.8);
     } else {
     // つや：細いすじを、束ごとに長さを変えて。lux は、下に色のついた2本目
     const shine = (y0, col, k, al) => { x.fillStyle = col; for (let i = 0; i < 26; i++) { const r = Math.sin(i * 12.9 + q) * 0.5 + 0.5, u = X + i * 5 + 1, y = 512 * (y0 + 0.006 * Math.sin(i * 0.9)) + r * 5, h = (5 + r * 13) * k; x.globalAlpha = (0.34 + 0.4 * r) * al; x.beginPath(); x.ellipse(u, y, 1.6 + r * 1.5, h, 0, 0, 7); x.fill(); } }; shine(0.082, c.hi, 1, 1); 
