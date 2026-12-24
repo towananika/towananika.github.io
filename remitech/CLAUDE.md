@@ -14,6 +14,7 @@
 - 公開: GitHub Pages https://towananika.github.io/remitech/ （service worker なし）
 - オーナーページ `owner/`（2026-12-04 に /owner/ から移した）: 入口は `/remitech/`（`owner/` は転送だけ）→ `owner/posts/` 投稿管理（旧名：投稿づくり。2026-12-08 に投稿管理へ戻した）（プロジェクトを選ぶと、そのプロジェクトの投稿管理 `/reel/admin/posts/`・`/yuyu/admin/posts/` を枠の中に出す）・`owner/board/` 投稿管理（旧名：投稿予約ボード・予約管理。説明書は `owner/board/guide/`）（`book_rows.json` と `/book`）・`owner/followers/` KPI（旧名：フォロワー・フォロワーボード。2026-12-10〜 フォロワー・見られた数・反応・投稿数のタブ）（`kpi.json` を見るだけ。X・YouTube・TikTok は毎日 GitHub Actions が自動で記録＝`tools/KPI_REFRESH.md`、IG・FB は手で記録）・`owner/tasks/` タスク（旧バージョンのタスクタブ `old/#tab=task` を枠の中にそのまま出す。2026-12-08）・`owner/settings/`。くわしくは `owner/CLAUDE.md`
 - 2026-12-01：古いリポジトリ towananika/remitech などの残りは全部ここへ取り込み済み（PR #219）
+- **AIの作業記録 `owner/ai/`（2026-12-24〜）：AI が予約・リプライ・投稿リンク集め・記録などの作業をしたら、成功でも失敗でも `aiLog.add` で「見たもの・判断と理由・操作・結果と確かめ方」を必ず書く。** 書き方と決まりは `owner/ai/guide/index.html`
 
 ## トークン節約
 - **old/index.html を全文読まない。** 先に Grep で行を引き、`Read(offset, limit)` で 30〜150 行だけ読む

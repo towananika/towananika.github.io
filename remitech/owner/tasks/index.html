@@ -920,6 +920,8 @@ setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loa
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
 import('./like-log.js?v=30').catch(() => {});
+// AIの作業記録（aiLog.add など。/remitech/owner/ai/）
+import('/remitech/owner/ai/ailog.js?v=1').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
 { const ib = document.getElementById('infoBtn'), ip = document.getElementById('infoPop');
   const setI = (on) => { ip.hidden = !on; ib.setAttribute('aria-expanded', on); };
