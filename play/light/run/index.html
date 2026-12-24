@@ -73,7 +73,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
   <ol class="road" id="road" aria-label="今夜の道"></ol>
   <div id="girls"></div>
   <p class="row"><button class="sub" id="dice">ステータスをランダムで変える</button><button class="sub" id="fit">おすすめの作戦</button></p>
-  <p class="cr">ピアノの音：Salamander Grand Piano（Alexander Holm、CC BY 3.0）</p>
+  <p class="cr">ピアノの音：Salamander Grand Piano（Alexander Holm、CC BY 3.0）　実況の声：Qwen3-TTS</p>
   <div class="foot"><button class="btn" id="go" disabled>準備しています</button></div></div></section>
 <section class="over" id="sRes" hidden><div class="top"><a href="../">← ひかりのこ</a><button class="snd"></button></div><div class="in">
   <h2 class="rh" id="rT"></h2><p class="rp" id="rP"></p><ul class="pd" id="rL"></ul><div class="why" id="rN"></div>
@@ -82,7 +82,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
   <div class="q"><p>町の景色はきれいだった？</p><div class="opt" id="qB"><button data-v="1">もっと直して</button><button data-v="2">まあまあ</button><button data-v="3">きれい</button></div></div>
   <p class="thx" id="thx" role="status"></p></div></section>
 <script src="joints.js"></script><script src="course.js"></script><script src="pack.js"></script><script src="stride.js"></script>
-<script src="weight.js"></script><script src="view.js"></script><script src="bgm.js"></script>
+<script src="weight.js"></script><script src="view.js"></script><script src="bgm.js"></script><script src="call.js"></script>
 <script>
 (function () {
   'use strict';
@@ -93,11 +93,11 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
   if (!good(S.st4)) S.st4 = BASE; if (!Array.isArray(S.plan) || S.plan.length !== 4 || S.plan.some((p) => !K.PLAN[p])) S.plan = K.WHO.slice(0, 4).map((w) => w[1]);
 
   // ---- 音：曲（bgm.js）、足音、息、風、声援、合図
-  let ac = null, out = null, sfx = null, noise = null, mus = null, bed = null;
+  let ac = null, out = null, sfx = null, noise = null, mus = null, bed = null, call = null;
   function audioOn() { if (!S.sound) return; try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createDynamicsCompressor(); out.threshold.value = -9; out.ratio.value = 14; out.attack.value = 0.003; out.release.value = 0.18; out.connect(ac.destination); sfx = ac.createGain(); sfx.gain.value = 0.9; sfx.connect(out); noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; } ac.resume(); } catch (e) { ac = null; } }
   function loop0(f0, q, to) { const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = f0; f.Q.value = q; g.gain.value = 0; s.connect(f); f.connect(g); g.connect(to); s.start(0, Math.random()); return { s, f, g }; }
-  function soundStart() { soundStop(0.1); if (!ac || !S.sound) return; bed = { crowd: loop0(900, 0.5, out), wind: loop0(380, 0.6, sfx) }; if (window.LightBgm) { mus = LightBgm.create(ac, out); mus.master.gain.value = 0.42; mus.start(ac.currentTime + 0.1); } }
-  function soundStop(f) { if (bed) { const b = bed; bed = null; for (const k in b) { b[k].g.gain.setTargetAtTime(0, ac.currentTime, 0.2); setTimeout(() => { try { b[k].s.stop(); } catch (e) {} }, 900); } } if (mus) { mus.stop(f || 1.2); mus = null; } }
+  function soundStart() { soundStop(0.1); if (!ac || !S.sound) return; bed = { crowd: loop0(900, 0.5, out), wind: loop0(380, 0.6, sfx) }; if (window.LightCall) call = LightCall.create(ac, out); if (window.LightBgm) { mus = LightBgm.create(ac, call ? call.under : out); mus.master.gain.value = 0.42; mus.start(ac.currentTime + 0.1); } }
+  function soundStop(f) { if (call) { call.stop(f); call = null; } if (bed) { const b = bed; bed = null; for (const k in b) { b[k].g.gain.setTargetAtTime(0, ac.currentTime, 0.2); setTimeout(() => { try { b[k].s.stop(); } catch (e) {} }, 900); } } if (mus) { mus.stop(f || 1.2); mus = null; } }
   function puff(vol, d, f0, f1, q, type) { if (!ac || !S.sound) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = type || 'bandpass'; f.Q.value = q || 0.8; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + d * 0.25); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(f); f.connect(g); g.connect(sfx); s.start(t, Math.random()); s.stop(t + d + 0.02); }
   function tone(f, d, type, vol, w, to) { if (!ac || !S.sound) return; const t = ac.currentTime + (w || 0), o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(sfx); o.start(t); o.stop(t + d + 0.02); }
   const lab = () => document.querySelectorAll('.snd').forEach((b) => { b.textContent = S.sound ? '音あり' : '音なし'; }); document.querySelectorAll('.snd').forEach((b) => b.addEventListener('click', () => { S.sound = !S.sound; save(); lab(); if (!S.sound && ac) ac.suspend(); })); lab();
@@ -136,7 +136,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
   const breath = (m, inn) => { if (!ac || !S.sound || !bed || !m.go) return; const d = Math.hypot(m.at[0] - st.cam.position.x, m.at[2] - st.cam.position.z); if (d > 5.5 || m.hard < 0.25) return; const k = Math.pow(1 - d / 5.5, 1.3) * m.hard * (m.i < 4 ? 1 : 0.6); if (inn) puff(0.035 * k, 0.30, 1700, 2500, 1.1); else puff(0.06 * k, 0.36, 1300, 620, 0.9); };
   function frame(now) { raf = requestAnimationFrame(frame); const real = Math.min(0.1, (now - last) / 1000); last = now; if (!V || document.hidden || mode === 'load') return;
     seenF++; if (real < 0.09) ema += (real * 1000 - ema) * 0.05; if (seenF > 90 && ema > 25 && lv < 4) { lv++; S.q = lv; save(); fit(); seenF = 0; ema = 16; }
-    if (mode === 'run') { acc += real * slow; let n = 0; while (acc >= DT && n++ < 6 && mode === 'run') { acc -= DT; tick(DT); } if (n > 6) acc = 0; if (mode === 'run' && now - rkT > 120) { rkT = now; hud(); } if (bed) { const a = race.o.order[0], t = ac.currentTime, v = V.men[0].a.v; bed.wind.g.gain.setTargetAtTime(0.085 * Math.pow(clamp(v / 8, 0, 1.15), 2), t, 0.3); bed.wind.f.frequency.setTargetAtTime(260 + v * 75, t, 0.3); bed.crowd.g.gain.setTargetAtTime(race.o.t <= 0 ? 0.012 : endT ? 0.10 : a.x > L - 60 ? 0.07 : ['town', 'curve'].includes(race.course.kindAt(clamp(a.x, 0, L - 1))) ? 0.035 : 0.016, t, 0.5); } } else V.step(real, 0);
+    if (mode === 'run') { acc += real * slow; let n = 0; while (acc >= DT && n++ < 6 && mode === 'run') { acc -= DT; tick(DT); } if (n > 6) acc = 0; if (call && mode === 'run') call.step(race.o, race.course); if (mode === 'run' && now - rkT > 120) { rkT = now; hud(); } if (bed) { const a = race.o.order[0], t = ac.currentTime, v = V.men[0].a.v; bed.wind.g.gain.setTargetAtTime(0.085 * Math.pow(clamp(v / 8, 0, 1.15), 2), t, 0.3); bed.wind.f.frequency.setTargetAtTime(260 + v * 75, t, 0.3); bed.crowd.g.gain.setTargetAtTime(race.o.t <= 0 ? 0.012 : endT ? 0.10 : a.x > L - 60 ? 0.07 : ['town', 'curve'].includes(race.course.kindAt(clamp(a.x, 0, L - 1))) ? 0.035 : 0.016, t, 0.5); } } else V.step(real, 0);
     V.draw(real); }
   // ---- 結果：だれが先に着いたか、4人の順位、1つだけのヒント
   const HOME = [['coco', 'おかし、1つ多く買ってあるんだ。4人で分けよ'], ['yuna', '帰り道の休けいは、15分とってある'], ['rina', '負けても、おなかはすくんだね'], ['sora', '月、まだいるね'], ['coco', '近道、知ってるよ。……たぶん']], GLAD = [['rina', '……前に、だれもいなかった。ほんとに？'], ['coco', '見てたよ、ぜんぶ見てた'], ['yuna', '予定より、うれしい'], ['sora', '足音、4つとも聞こえてた']];
@@ -150,8 +150,8 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
   $('go').addEventListener('click', start); $('again').addEventListener('click', () => away(() => { V.mT = 0; toTop(true); })); $('quit').addEventListener('click', () => { soundStop(0.4); away(() => { V.mT = 0; toTop(true); }); });
   addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { last = performance.now(); if (ac) { if (document.hidden) ac.suspend(); else if (S.sound) ac.resume(); } });
   newRace(); setPack(); draw();
-  (async () => { const m = await import('./race.js'); st = await m.stage($('cv'), 'chara/lite.bin', (k) => { $('go').textContent = `準備しています ${Math.round(k * 100)}%`; }); fit(); V = window.LightView.create(st); V.onStep = step; V.onBreath = breath; V.load({ o: race.o, course: race.course, low: lv > 2 }); toTop(false); $('go').disabled = false; $('go').textContent = '走る'; last = performance.now(); raf = requestAnimationFrame(frame); if (window.LightBgm && S.sound) setTimeout(() => LightBgm.load().catch(() => {}), 1200); })().catch((e) => { console.error(e); $('fade').style.opacity = 0; $('go').textContent = 'この端末では、3Dの画面を出せませんでした'; });
-  window.__run = { get race() { return race; }, get V() { return V; }, get st() { return st; }, get mode() { return mode; }, get lv() { return lv; }, get ema() { return ema; } };
+  (async () => { const m = await import('./race.js'); st = await m.stage($('cv'), 'chara/lite.bin', (k) => { $('go').textContent = `準備しています ${Math.round(k * 100)}%`; }); fit(); V = window.LightView.create(st); V.onStep = step; V.onBreath = breath; V.load({ o: race.o, course: race.course, low: lv > 2 }); toTop(false); $('go').disabled = false; $('go').textContent = '走る'; last = performance.now(); raf = requestAnimationFrame(frame); if (window.LightBgm && S.sound) setTimeout(() => LightBgm.load().catch(() => {}).then(() => window.LightCall && LightCall.load()).catch(() => {}), 1200); })().catch((e) => { console.error(e); $('fade').style.opacity = 0; $('go').textContent = 'この端末では、3Dの画面を出せませんでした'; });
+  window.__run = { get race() { return race; }, get V() { return V; }, get st() { return st; }, get mode() { return mode; }, get call() { return call; }, get lv() { return lv; }, get ema() { return ema; } };
 })();
 </script>
 </body>
