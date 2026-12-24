@@ -22,7 +22,7 @@ export function irisArt(c, E, S) {
     if (E.lux) { c.save(); c.globalCompositeOperation = 'screen'; const q = c.createRadialGradient(0, 118, 4, 0, 112, 74); q.addColorStop(0, E.lux); q.addColorStop(0.6, E.lux + '90'); q.addColorStop(1, E.lux + '00'); c.fillStyle = q; c.fillRect(-120, 20, 240, 120); c.globalAlpha = 0.8; for (let i = 0; i < 13; i++) { const a = 0.5 + i / 12 * 2.15, k = 0.72 + 0.17 * Math.sin(i * 5.3), s = 2.2 + 2.6 * Math.abs(Math.sin(i * 3.1)); c.fillStyle = i % 3 ? E.g : '#fff'; c.beginPath(); c.arc(Math.cos(a) * 104 * k, Math.sin(a) * 122 * k, s, 0, 7); c.fill(); } c.restore();
       c.strokeStyle = E.g; c.globalAlpha = 0.55; c.lineWidth = 4; c.beginPath(); c.ellipse(0, 4, 50 * ps, 63 * ps, 0, 0.35, 2.8); c.stroke(); c.globalAlpha = 1; const star = (x, y, R, k, col) => { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 - 1.571, d = i % 2 ? R * k : R; c.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d * 1.15); } c.fill(); }; star(0, 6, 30 * ps, 0.34, E.star || E.l); star(50, -34, 17, 0.3, '#ffffff'); }
     // 光：大きい1つ、小さい2つ
-    c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(-40, -46, 27, 36, 0.25, 0, 7); c.fill(); c.globalAlpha = 0.9; c.beginPath(); c.ellipse(43, 46, 13, 16, 0, 0, 7); c.fill(); c.globalAlpha = 0.6; c.beginPath(); c.ellipse(-52, 22, 7, 9, 0, 0, 7); c.fill(); c.globalAlpha = 1; c.restore();
+    c.fillStyle = '#ffffff'; c.globalAlpha = 0.6; c.beginPath(); c.ellipse(-52, 22, 7, 9, 0, 0, 7); c.fill(); c.globalAlpha = 1; c.restore();
   }
 }
 

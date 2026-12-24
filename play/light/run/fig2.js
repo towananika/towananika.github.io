@@ -21,6 +21,8 @@
     return q;
   }
 
+  // すねに対する足の向き。足首は、つま先が上がる側20°・のびる側36°まで（走る人の実測は、上がる側およそ25°・のびる側およそ25°）
+  function foot(sd, fwd, p) { const want = norm(lerp(fwd, norm(add(sd, fwd, 0.42)), p)), c0 = dot(want, sd), c = clamp(c0, -0.342, 0.588), n = norm(cross(sd, [1, 0, 0])), t = sub(want, sd.map((x) => x * c0)), side = dot(t, n) > 0.02 ? norm(t) : n; return norm(add(side.map((x) => x * Math.sqrt(1 - c * c)), sd, c)); }
   function joints(fr, pos) {
     const q = fr.q, up = norm(q.sp), side = (u, a, dr) => { const x = [Math.cos(a), dr || 0, -Math.sin(a)], d = dot(u, x); return norm(sub(x, [u[0] * d, u[1] * d, u[2] * d])); }, pl = norm([Math.cos(q.pt || 0), q.pdrop || 0, -Math.sin(q.pt || 0)]), left = side(up, q.pt || 0, (q.pdrop || 0) * 0.6), J = {};
     J.pel = [0, 0, 0]; J.wai = add(J.pel, up, L.lo); const cu = norm(q.ch), cl = side(cu, q.tw || 0, -(q.pdrop || 0) * 0.5), cf = cross(cl, cu), hu = norm(q.hd); J.che = add(J.wai, cu, L.up);
@@ -28,7 +30,7 @@
     for (const [s, k] of [['L', 1], ['R', -1]]) {
       const g = q['g' + s] || 0, a = norm(q['a' + s]), lift = Math.max(0, a[1] + 0.25); J['sh' + s] = add(add(add(J.che, cl, (L.sh - lift * 0.022) * k), cu, -0.034 + lift * 0.05), cf, g); J['el' + s] = add(J['sh' + s], a, L.ua); const f = norm(q['f' + s]); J['wr' + s] = add(J['el' + s], f, L.fa); J['fd' + s] = f; J['ha' + s] = add(J['wr' + s], f, 0.075);
       J['hi' + s] = add(add(J.pel, pl, L.hip * k), up, -0.03); const th = norm(q['t' + s]), sd = norm(q['s' + s]); J['kn' + s] = add(J['hi' + s], th, L.thigh); J['an' + s] = add(J['kn' + s], sd, L.shin);
-      const p = q['p' + s], y = q['y' + s] || 0, fwd = [Math.sin(y), 0, Math.cos(y)], fl = norm(sub(fwd, [sd[0] * dot(fwd, sd) * 0.3, sd[1] * dot(fwd, sd) * 0.3, sd[2] * dot(fwd, sd) * 0.3])), dir = norm(lerp(fl, norm(add(sd, fl, 0.42)), p)), sole = norm(cross([1, 0, 0], dir)); if (sole[1] > 0 && Math.abs(sole[1]) > 0.02 && p < 0.2) sole.forEach((v, i) => sole[i] = -v); const so = dot(sole, sd) < 0 ? sole.map((v) => -v) : sole;
+      const p = q['p' + s], y = q['y' + s] || 0, fwd = [Math.sin(y), 0, Math.cos(y)], fl = norm(sub(fwd, [sd[0] * dot(fwd, sd) * 0.3, sd[1] * dot(fwd, sd) * 0.3, sd[2] * dot(fwd, sd) * 0.3])), dir = foot(sd, fwd, clamp(p, 0, 1)), sole = norm(cross([1, 0, 0], dir)); if (sole[1] > 0 && Math.abs(sole[1]) > 0.02 && p < 0.2) sole.forEach((v, i) => sole[i] = -v); const so = dot(sole, sd) < 0 ? sole.map((v) => -v) : sole;
       J['fw' + s] = dir; J['so' + s] = so; J['tw' + s] = norm(add(dir, so, -0.62 * clamp(p, 0, 1) * (sd[2] < -0.1 && sd[1] < -0.5 ? 1 : 0.25))); // つま先は、けるときに反る
       J['he' + s] = add(add(J['an' + s], dir, -0.052), so, L.ank); J['ba' + s] = add(add(J['an' + s], dir, 0.098), so, L.ank); J['to' + s] = add(J['ba' + s], J['tw' + s], 0.062); J['b0' + s] = J['he' + s]; J['b1' + s] = add(J['ba' + s], so, 0.004); J['b2' + s] = J['to' + s];
     }
