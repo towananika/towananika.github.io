@@ -44,8 +44,8 @@ small{display:block;font-size:13px;line-height:1.7;color:var(--sub);margin-top:2
 <script>
 (() => {
   'use strict';
-  const $ = (id) => document.getElementById(id), C = LightCourse, K = LightPack, WAIT = 4;
-  const H = [['スタート', 'start', 'open'], ['はじめの先頭・先頭が変わった', 'lead front', 'lead late follow tired strong'], ['上がってきた', 'up', 'save good'], ['風よけ', 'wind', 'wind'], ['場所', 'at', 'town river bridge hill curve'], ['しずかな区間', '', 'keep used near team spread'], ['最後の直線', 'top chase hold close', ''], ['1着', 'goal', ''], ['勝った夜', 'win', 'won'], ['負けた夜', 'lose', 'lost']];
+  const $ = (id) => document.getElementById(id), C = LightCourse, K = LightPack, WAIT = 4, SKIP = 1.5, MUS = { uturn: 'curve', tunnel: 'bridge' }; // SKIP＝時間をとばす間（秒）。ゲームと同じ長さ
+  const H = [['スタート', 'start', 'open'], ['はじめの先頭・先頭が変わった', 'lead front', 'lead late follow tired strong'], ['上がってきた', 'up', 'save good'], ['風よけ', 'wind', 'wind'], ['場所', 'at', 'uturn tunnel town river bridge hill down curve'], ['時間をとばして、また見えた時', 'skip', 'climb fall'], ['残り400m', 'left', 'left'], ['しずかな区間', '', 'keep used near team spread'], ['最後の直線', 'top chase hold close', ''], ['1着', 'goal', ''], ['勝った夜', 'win', 'won'], ['負けた夜', 'lose', 'lost']];
   let T = null, ac = null, one = null, R = null, raf = 0;
   const on = () => { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); };
   const of = (hs, p) => hs ? hs.split(' ').flatMap((h) => Object.keys(T).filter((k) => k.startsWith(p + h + '-'))) : [];
@@ -54,13 +54,13 @@ small{display:block;font-size:13px;line-height:1.7;color:var(--sub);margin-top:2
   function stop() { cancelAnimationFrame(raf); if (!R) return; R.call.stop(0.3); R.mus.stop(0.8); R = null; $('pos').style.transform = ''; $('go').textContent = 'もう1レース、聞く'; }
   function frame() {
     raf = requestAnimationFrame(frame); const r = R, now = ac.currentTime, o = r.o; if (now < r.go) return;
-    let n = 0; while (r.t + 1 / 60 < now - r.go && n++ < 30) { r.t += 1 / 60; o.step(1 / 60); r.call.step(o, r.c); }
-    const x = o.order[0].x, p = x > r.c.L - 62 ? 'final' : r.c.kindAt(x); if (!o.n && p !== r.p) { r.p = p; r.mus.place(p); } if (o.n && !r.g) { r.g = 1; r.mus.goal(); }
+    let n = 0; while (r.t + 1 / 60 < now - r.go && n++ < 30) { r.t += 1 / 60; o.step(1 / 60); const w = r.c.show, x = o.order[0].x; if (w[r.part + 1] && !o.n && x >= w[r.part][1]) { const to = w[++r.part][0]; while (o.order[0].x < to) o.step(1 / 30); o.skip = { t: o.t, from: x, to: o.order[0].x }; r.go += SKIP; break; } r.call.step(o, r.c); }
+    const x = o.order[0].x, kind = r.c.kindAt(Math.min(x, r.c.L - 1)), p = x > r.c.L - 120 ? 'final' : MUS[kind] || kind; if (!o.n && p !== r.p) { r.p = p; r.mus.place(p); } if (o.n && !r.g) { r.g = 1; r.mus.goal(); }
     $('pos').style.transform = `scaleX(${Math.min(1, x / r.c.L)})`; const k = r.call.now; document.querySelectorAll('#all button').forEach((b) => b.setAttribute('aria-current', b.dataset.k === k)); if (o.end && !r.call.busy && r.call.said.some((q) => /^(win|lose)/.test(q))) stop();
   }
   $('go').addEventListener('click', () => {
     if (R) return stop(); on(); if (one) one.stop(0.1); const s = Date.now() % 99991 + 7, c = C.make(s), run = K.WHO.slice(0, 4).map((w, i) => ({ s: K.roll(K.rng(s + i)), plan: w[1] })).concat(K.rivals(s * 13 + 5));
-    const call = LightCall.create(ac), mus = LightBgm.create(ac, call.under), go = ac.currentTime + WAIT; mus.master.gain.value = 0.42; mus.start(ac.currentTime + 0.1); setTimeout(() => { if (R && R.mus === mus) mus.go(go); }, (WAIT - 0.4) * 1000); R = { o: K.create(s + 9, run, c), c, call, mus, go, t: 0, p: '' }; $('go').textContent = '止める'; frame();
+    const call = LightCall.create(ac), mus = LightBgm.create(ac, call.under), go = ac.currentTime + WAIT; mus.master.gain.value = 0.42; mus.start(ac.currentTime + 0.1); setTimeout(() => { if (R && R.mus === mus) mus.go(go); }, (WAIT - 0.4) * 1000); R = { o: K.create(s + 9, run, c), c, call, mus, go, t: 0, p: '', part: 0 }; $('go').textContent = '止める'; frame();
   });
   Promise.all([LightCall.load(), LightBgm.load()]).then(([t]) => { T = t; list(); $('go').disabled = false; $('go').textContent = '1レース分を、音だけで聞く'; }, () => { $('go').textContent = '読みこめませんでした。ページを開きなおしてください'; });
   window.__call = { get R() { return R; }, get ac() { return ac; }, get one() { return one; } };
