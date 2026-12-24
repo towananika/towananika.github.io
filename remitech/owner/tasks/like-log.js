@@ -7,8 +7,8 @@
 //       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, rs?:['notif',…], tf?, tg?, age?, bot?, w7?:{ at, by, react? }, res?:{ fb, lb, at, by, early? } }] }] }] }
 //   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, KINDS, cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=15';
-import { makeJudge, numsOf, oddsWord } from './judge.js?v=17';
+import { UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, KINDS, cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=16';
+import { makeJudge, numsOf, oddsWord } from './judge.js?v=18';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -94,13 +94,22 @@ export async function add(p, round) {
     .map((it) => cleanItem(it, date)).filter(Boolean);
   if (!items.length) throw new Error('items: empty');
   const doc = await get(p, date.slice(0, 7)), day = dayOf(doc, date, true);
+  // 解除して90日たっていない相手はフォローとして入れない（follow-check.js の holds）。「両方」はいいねだけにする。もうその日の記録にある相手は止めない
+  const had = new Set(day.rounds.flatMap((x) => (x.ch === ch ? x.items || [] : [])).filter((x) => isFolAct(x.act)).map((x) => keyOf(x.acct)));
+  const fol = items.filter((x) => isFolAct(x.act) && !had.has(keyOf(x.acct))).map((x) => x.acct);
+  const FC = fol.length ? window.followCheck || await import('./follow-check.js?v=36') : null, hold = FC ? await FC.holds(p, ch, fol, date) : [];
+  if (hold.length) {
+    const no = new Set(hold.map((x) => keyOf(x.acct)));
+    for (let i = items.length - 1; i >= 0; i--) if (no.has(keyOf(items[i].acct))) { if (items[i].act === 'both') { items[i].act = 'like'; delete items[i].ft; } else if (items[i].act === 'follow') items.splice(i, 1); }
+    if (!items.length) throw new Error(FC.holdMsg(hold));
+  }
   const id = round.id || `${date}-${ch}-${slot || 'x'}${round.strategy ? '-' + keyOf(round.strategy).replace(/[^a-z0-9぀-ヿ一-鿿]+/g, '').slice(0, 20) : ''}`;
   let r = day.rounds.find((x) => x.id === id), added = 0;
   if (!r) { r = { id, ch, slot, strategy: String(round.strategy || '').slice(0, 120), by: round.by || 'ai', at: new Date().toISOString(), items: [] }; day.rounds.push(r); }
   for (const it of items) { const i = r.items.findIndex((x) => keyOf(x.acct) === keyOf(it.acct)); if (i < 0) { r.items.push(it); added++; } else { const o = r.items[i]; r.items[i] = { ...o, ...it, ...(o.lt ? { lt: o.lt } : {}), ...(o.ft ? { ft: o.ft } : {}), res: it.res || o.res }; } }
   await put(p, doc);
   redrawVisible();
-  return { ok: true, id, added, total: r.items.length };
+  return { ok: true, id, added, total: r.items.length, ...(hold.length ? { hold } : {}) };
 }
 
 export async function results(p, date, map, by) {
@@ -692,13 +701,13 @@ export function renderLogSection(el, docs, opts) {
             pred: form.pred.value, url: form.url.value.trim(), why: form.why.value.trim(), ...(J ? J.read(form) : {}),
             ...(form.at.value ? { lt: form.act.value !== 'follow' ? form.at.value : undefined, ft: form.act.value !== 'like' ? form.at.value : undefined } : {}),
           }));
-          await add(form.p.value, {
+          const res = await add(form.p.value, {
             date: form.date.value, ch: form.ch.value, slot: form.slot.value.trim(),
             strategy: form.strategy.value.trim(), by: 'owner', items,
           });
           form.acct.value = ''; form.why.value = ''; form.url.value = '';
           if (J) J.reset(form);
-          if (msg) msg.textContent = tr(`${items.length}件追加しました`, `${items.length}건 추가했습니다`);
+          if (msg) msg.textContent = res.hold ? window.followCheck.holdMsg(res.hold) : tr(`${items.length}件追加しました`, `${items.length}건 추가했습니다`);
           await opts.onChanged('add');
         } else if (kind === 'edit-item') {
           await updateItem(form.dataset.p, form.dataset.d, form.dataset.rid, +form.dataset.idx, {

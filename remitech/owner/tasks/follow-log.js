@@ -3,13 +3,13 @@
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=15';
-import { PROJ, UNF_DAYS, FOLLOW_DAYS, isDue, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, folResults, setKinds, predModel } from './like-log.js?v=29';
-import { makeJudge, KL, TL, trustWhy, trustBadge } from './judge.js?v=17';
-import { loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FB_ROUND, REACT_MIN, scoreRule, badRule, SCORE_DAYS, HOLD_DAYS, add as fcAdd, syncMutual, isOwn } from './follow-check.js?v=35';
+import { PROJ, UNF_DAYS, FOLLOW_DAYS, isDue, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, folResults, setKinds, predModel } from './like-log.js?v=30';
+import { makeJudge, KL, TL, trustWhy, trustBadge } from './judge.js?v=18';
+import { REFOLLOW_DAYS, refollowAt, loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FB_ROUND, REACT_MIN, scoreRule, badRule, SCORE_DAYS, HOLD_DAYS, add as fcAdd, syncMutual, isOwn } from './follow-check.js?v=36';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
 // 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
-import { REASONS, kindOf, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, folStage, needCheck, settled, matchDue, followersComplete, FOLLOWERS_MIN_RATIO, plusDays } from './odds-core.js?v=15';
-import { overall, sureOf, effectOf, DAYS as OV_DAYS } from './overall-core.js?v=1';
+import { REASONS, kindOf, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, folStage, needCheck, settled, matchDue, followersComplete, FOLLOWERS_MIN_RATIO, plusDays } from './odds-core.js?v=16';
+import { overall, sureOf, effectOf, DAYS as OV_DAYS } from './overall-core.js?v=2';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -24,6 +24,7 @@ export function roomOf(ch, followers, following) {
   return cap < base ? { room: cap, ratio: true } : { room: base, ratio: false };
 }
 const isFol = (it) => it.act === 'follow' || it.act === 'both';
+const kOf = (a) => String(a || '').trim().replace(/^@/, '').toLowerCase();
 const nf = (n) => (typeof n === 'number' ? n.toLocaleString('ja-JP') : '—');
 
 // ---- 読み書き ----
@@ -92,15 +93,17 @@ const numsOf = (o) => { const n = (v) => (v === '' || v === null || v === undefi
 function modelOf(docs) { if (!docs._odds) docs._odds = oddsModel(flatFol(docs), flatAll(docs)); return docs._odds; }
 // followOdds.predict('hiyoko', { ch:'X', act:'both', rs:['notif','en'], tf:800, tg:1200, age:20, acct:'@abc' }) → { pct, sure, used, base, checked }
 async function predictApi(p, it = {}) {
-  const m = predModel(await ensureCache());
+  const docs = await ensureCache(), m = predModel(docs), ch = it.ch === 'IG' ? 'IG' : 'X';
   const r = oddsPredict(m, { ...it, ...numsOf(it), p, ch: it.ch === 'IG' ? 'IG' : 'X', act: ['like', 'follow', 'both'].includes(it.act) ? it.act : 'follow', date: it.date || kstDay(), _new: true });
-  return { pct: r.pct, sure: r.sure, used: r.used, base: fmtPct(m.p0), checked: m.n };
+  // hold＝解除して90日たっていない相手の、次にフォローできる日（それまではフォローしない）
+  const hold = refollowAt(docs.regs?.[p]?.people?.[ch]?.[kOf(it.acct)], it.date || kstDay());
+  return { pct: r.pct, sure: r.sure, used: r.used, base: fmtPct(m.p0), checked: m.n, ...(hold ? { hold } : {}) };
 }
 // 候補を見込みの高い順に（相手選びに使う）
 async function rankApi(p, list = []) {
   const out = [];
   for (const it of list) out.push({ ...it, ...(await predictApi(p, it)) });
-  return out.sort((a, b) => b.pct - a.pct);
+  return out.sort((a, b) => !!a.hold - !!b.hold || b.pct - a.pct);   // まだフォローしない相手は最後
 }
 async function summaryApi() {
   const m = modelOf(await ensureCache());
@@ -218,7 +221,7 @@ function renderWork(el, docs) {
     `<li>${tr(`<b>うちに悪い影響（減点）</b>：流れは B と同じで、当てはまるものの点を引く。いい反応があれば残る（宣伝だけの返信は反応に数えない）。<br>${badRule()}<br><b>引かないもの</b>：投稿しない・ジャンルが違う・暗号資産の話だけ・フォローが多いだけ（その分の点が入らないだけ）。フォロワー−フォローの余裕が足りないアカウントだけ、解除候補の7日を待たずに、減点の大きい人から先に外してよい。`, `<b>우리에게 나쁜 영향(감점)</b>: 흐름은 B와 같고 해당하는 것의 점수를 뺀다. 좋은 반응이 있으면 남는다(광고뿐인 답글은 반응으로 세지 않음).<br>${badRule()}<br><b>감점하지 않는 것</b>: 게시하지 않음·장르가 다름·암호화폐 이야기만·팔로우가 많을 뿐(그만큼 점수가 안 들어갈 뿐). 팔로워−팔로우 여유가 부족한 계정만 언팔로우 후보의 7일을 기다리지 않고 감점이 큰 사람부터 먼저 언팔로우해도 된다.`)}</li>` +
     `<li>${tr('<b>点数の見直し</b>：点数と線はやってみながら良くしていく。「解除」のページの「点数の様子」に、合格・落第の人数と、採点から30日後の答え合わせ（反応をくれたか・フォローを外されたか、解除した人のその後）が出る。', '<b>점수 재검토</b>: 점수와 기준은 해 보면서 개선한다. "언팔" 페이지의 "점수 현황"에 합격·탈락 인원과 채점 30일 후 결과 확인(반응을 줬는지·팔로우를 끊었는지, 언팔로우한 사람의 그 후)이 나온다.')}</li>` +
     `<li>${tr('<b>作業するアカウント</b>：フォローの作業（追加・フォローバック・点検・解除・7日確認）は <b>HIYOKO と NACHA だけ</b>。REEL・YUYU などは登録して残すが、作業はしない（「作業対象外」）。', '<b>작업하는 계정</b>: 팔로우 작업(추가·맞팔로우·점검·언팔로우·7일 확인)은 <b>HIYOKO와 NACHA만</b>. REEL·YUYU 등은 등록해서 남기지만 작업은 하지 않는다("작업 대상 아님").')}</li>` +
-    `<li>${tr('<b>フォロー解除</b>：すぐしてよい。大量の解除・追加は注意。<b>Remitech で運営するアカウント同士（HIYOKO・NACHA・REEL など）は解除しない</b>（点検の解除候補にも出ない）。解除するのは、A で反応がない相手と、B で点数の改善がない相手、最優先解除の相手だけ。雰囲気や活動だけでは解除しない（点数の中で見る）。解除は<b>1アカウント1日20人まで</b>（NACHA は30人。30〜60秒のばらつきをあけ、フォローしてから48時間以内には外さない）。解除した理由はフォロー管理の記録に残す（あとで基準を見直すため）。各アカウントの「雰囲気が合う」基準は点検の「解除の順番」の上に。', '<b>언팔로우</b>: 바로 해도 된다. 대량 언팔로우·추가는 주의. <b>Remitech 운영 계정끼리(HIYOKO·NACHA·REEL 등)는 언팔로우하지 않는다</b>(점검의 언팔로우 후보에도 안 나옴). 언팔로우하는 것은 A에서 반응이 없는 상대, B에서 점수 개선이 없는 상대, 최우선 언팔로우 상대뿐. 분위기나 활동만으로는 언팔로우하지 않는다(점수 안에서 본다). 언팔로우는 <b>계정당 하루 20명까지</b>(NACHA는 30명. 30~60초 간격을 불규칙하게, 팔로우 후 48시간 안에는 취소하지 않는다). 언팔로우한 이유는 팔로우 관리 기록에 남긴다(나중에 기준을 다시 보기 위해). 각 계정의 "분위기 맞음" 기준은 점검의 "언팔로우 순서" 위에.')}</li>` +
+    `<li>${tr(`<b>フォロー解除</b>：すぐしてよい。大量の解除・追加は注意。<b>Remitech で運営するアカウント同士（HIYOKO・NACHA・REEL など）は解除しない</b>（点検の解除候補にも出ない）。解除するのは、A で反応がない相手と、B で点数の改善がない相手、最優先解除の相手だけ。雰囲気や活動だけでは解除しない（点数の中で見る）。解除は<b>1アカウント1日20人まで</b>（NACHA は30人。30〜60秒のばらつきをあけ、フォローしてから48時間以内には外さない）。<b>解除した相手は${REFOLLOW_DAYS}日のあいだフォローしない</b>（点数がよくなっても、フォローバックでも。採点3回分）。解除した理由はフォロー管理の記録に残す（あとで基準を見直すため）。各アカウントの「雰囲気が合う」基準は点検の「解除の順番」の上に。`, `<b>언팔로우</b>: 바로 해도 된다. 대량 언팔로우·추가는 주의. <b>Remitech 운영 계정끼리(HIYOKO·NACHA·REEL 등)는 언팔로우하지 않는다</b>(점검의 언팔로우 후보에도 안 나옴). 언팔로우하는 것은 A에서 반응이 없는 상대, B에서 점수 개선이 없는 상대, 최우선 언팔로우 상대뿐. 분위기나 활동만으로는 언팔로우하지 않는다(점수 안에서 본다). 언팔로우는 <b>계정당 하루 20명까지</b>(NACHA는 30명. 30~60초 간격을 불규칙하게, 팔로우 후 48시간 안에는 취소하지 않는다). <b>언팔로우한 상대는 ${REFOLLOW_DAYS}일 동안 팔로우하지 않는다</b>(점수가 좋아져도, 맞팔로우도. 채점 3회분). 언팔로우한 이유는 팔로우 관리 기록에 남긴다(나중에 기준을 다시 보기 위해). 각 계정의 "분위기 맞음" 기준은 점검의 "언팔로우 순서" 위에.`)}</li>` +
     `<li>${tr('済みのボタンは「ダッシュボード」と「今日のいいね回り」の人アイコン（フォロー−・＋）。', '완료 버튼은 "대시보드"와 "좋아요 작업"의 사람 아이콘(팔로우−·＋).')}</li></ul></div>`;
 
   const links = `<p class="foot"><a href="#follow-check">→ ${tr('解除を見る', '언팔 보기')}</a>　<a href="#follow-analysis">→ ${tr('分析を見る', '분석 보기')}</a>　<a href="#follow-log">→ ${tr('新規（追加・編集・削除）を見る', '신규(추가·편집·삭제) 보기')}</a></p>`;
@@ -463,7 +466,7 @@ export async function drawList(force) {
   busy = true;
   try {
     const docs = await ensureCache(force);
-    const { renderList, bindList } = await import('./follow-list.js?v=19');
+    const { renderList, bindList } = await import('./follow-list.js?v=20');
     renderList(el, docs.regs);
     bindList(el, () => renderList(el, CACHE.regs));
   } catch (e) { el.innerHTML = errHtml(e); }

@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LIFT, scoreOf, badOf, hurtSince, scoreNext, scoreReview, improved, cleanRx, rxSum, rxMax, toRule, toFollower, SCORE_OK, folStage, dayResult, settled, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { REFOLLOW_DAYS, refollowAt, LIFT, scoreOf, badOf, hurtSince, scoreNext, scoreReview, improved, cleanRx, rxSum, rxMax, toRule, toFollower, SCORE_OK, folStage, dayResult, settled, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -264,4 +264,15 @@ test('減点：種類ごとの点、宣伝は30日の回数、なりすましは
   assert.equal(hurtSince({ spam: ['2026-12-24'] }, '2026-12-24'), false); assert.equal(hurtSince({ spam: ['2026-12-25'] }, '2026-12-24'), true); assert.equal(hurtSince({ copy: true }, '2026-12-24'), true);
   const R = scoreReview([{ rx: { '2026-11-10': { like: 1 } }, hist: [{ date: '2026-11-01', pt: 15, bad: ['bot'] }] }, { hist: [{ date: '2026-11-01', pt: 15, bad: ['bot'] }] }], '2026-12-31');
   assert.deepEqual(R.bad, { bot: { n: 2, react: 1, left: 0 } });
+});
+
+test('refollowAt: 解除した相手は90日のあいだフォローしない', () => {
+  const e = { acct: '@a', state: 'gone', goneAt: '2026-12-24' };
+  assert.equal(REFOLLOW_DAYS, 90);
+  assert.equal(refollowAt(e, '2026-12-24'), '2027-03-24');
+  assert.equal(refollowAt(e, '2027-03-23'), '2027-03-24');
+  assert.equal(refollowAt(e, '2027-03-24'), null);
+  assert.equal(refollowAt(e, '2026-12-20'), null);   // 解除より前の日の記録は止めない
+  assert.equal(refollowAt({ ...e, state: 'watch' }, '2026-12-25'), null);
+  assert.equal(refollowAt(undefined, '2026-12-25'), null);
 });
