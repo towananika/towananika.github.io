@@ -8213,9 +8213,100 @@
       "followers": 33,
       "following": 31,
       "source": "auto"
+    },
+    {
+      "date": "2026-12-25",
+      "channel": "hiyoko",
+      "platform": "TT",
+      "followers": 197,
+      "hearts": 2393,
+      "videos": 231,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-25",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 417,
+      "following": 328,
+      "views7": 1517,
+      "eng7": 122,
+      "posts7": 14,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-25",
+      "channel": "hiyoko",
+      "platform": "YT",
+      "followers": 113,
+      "videos": 245,
+      "views": 69667,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-25",
+      "channel": "nacha",
+      "platform": "TT",
+      "followers": 55,
+      "hearts": 3721,
+      "videos": 172,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-25",
+      "channel": "nacha",
+      "platform": "X",
+      "followers": 144,
+      "following": 140,
+      "views7": 673,
+      "eng7": 45,
+      "posts7": 7,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-25",
+      "channel": "nacha",
+      "platform": "YT",
+      "followers": 33,
+      "videos": 171,
+      "views": 23058,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-25",
+      "channel": "reel",
+      "platform": "X",
+      "followers": 775,
+      "following": 827,
+      "views7": 173,
+      "eng7": 17,
+      "posts7": 7,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-25",
+      "channel": "ret",
+      "platform": "X",
+      "followers": 372,
+      "following": 2153,
+      "views7": 28,
+      "eng7": 0,
+      "posts7": 1,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-25",
+      "channel": "yuyu",
+      "platform": "X",
+      "followers": 33,
+      "following": 32,
+      "views7": 112,
+      "eng7": 15,
+      "posts7": 2,
+      "source": "auto"
     }
   ],
-  "updated": "2026-12-24T02:43:19.721955+00:00",
+  "updated": "2026-12-24T17:16:15.394216+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -8225,13 +8316,8 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-24T11:39:27+09:00",
+    "ran": "2026-12-25T02:15:58+09:00",
     "ok": 9,
-    "failed": [
-      "nacha X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "reel X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "yuyu X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "ret X: この7日の投稿の数が取れなかった（フォロワーは記録）"
-    ]
+    "failed": []
   }
 }
