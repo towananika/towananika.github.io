@@ -31,3 +31,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF
 OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ```
+
+## 環境の音（`amb/`）
+Freesound の録音8つ。すべて CC0 1.0。作者：SamsterBirdies、dsebeste、FunWithSound、TRP、xkeril、AnthonyRamirez、PuzzleAudio、CapsLok。元の録音へのリンクは `amb/README.md`。
+灯がともる時の短い音楽のピアノの音：Salamander Grand Piano（Alexander Holm、CC BY 3.0）。

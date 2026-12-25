@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="波、草、焚き火、雨、夜の虫。海辺の小さな土地を歩いて、時刻と天気で変わる音を聞くページ。">
+<meta name="theme-color" content="#111a38">
+<title>海辺の土地の音 | トライアスロン</title>
+<style>
+:root{--bg:#111a38;--ink:#eef4ff;--dim:#a9b6da;--lamp:#ffc878;--line:rgb(238 244 255/.35)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:1080px;margin:auto;padding:calc(env(safe-area-inset-top) + 20px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 32px) max(16px,env(safe-area-inset-left))}
+h1{margin:0;font-size:clamp(28px,7vw,44px);line-height:1.2}h2{margin:32px 0 6px;font-size:20px}p{margin:6px 0;max-width:42em}
+canvas{display:block;width:100%;aspect-ratio:16/10;max-width:calc(68vh * 1.6);margin:12px 0;cursor:grab;touch-action:none}
+button{font:inherit;color:inherit;background:none;border:1.5px solid var(--line);min-height:48px;padding:4px 16px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+#play{min-height:56px;min-width:132px;border:0;background:var(--lamp);color:#1a1208;font-weight:800;font-size:18px}
+[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}
+label{display:grid;grid-template-columns:7.5em 1fr;align-items:center;max-width:560px;font-variant-numeric:tabular-nums}input{width:100%;height:44px;margin:0;accent-color:var(--lamp)}
+a{color:var(--lamp)}.cr{color:var(--dim);font-size:14px;max-width:none}
+</style>
+</head>
+<body>
+<main>
+<h1>海辺の土地の音</h1>
+<p>丸い印があなたです。動かすと、近い音が大きくなり、左右も変わります。イヤホンだとよく分かります。</p>
+<canvas id="cv" tabindex="0" role="application" aria-label="土地の地図。矢印キーで歩けます"></canvas>
+<div class="row"><button id="play">聞く</button><button id="lamp">家に灯をともす</button><span id="st" role="status"></span></div>
+<label><span id="hl">17:30</span><input id="hour" type="range" min="0" max="24" step="0.25" value="17.5" aria-label="時刻"></label>
+<label><span>風</span><input id="wind" type="range" min="0" max="1" step="0.05" value="0.4"></label>
+<div class="row" id="sky" role="group" aria-label="天気"><button data-w="0">晴れ</button><button data-w="1">雨</button><button data-w="2">雨上がり</button></div>
+<h2>1つずつ聞く</h2>
+<div class="row" id="solo" role="group" aria-label="1つずつ聞く"></div>
+<h2>録音について</h2>
+<p class="cr">すべて Freesound の本物の録音で、CC0（だれでも自由に使える物）です。
+波 <a href="https://freesound.org/s/578524/">SamsterBirdies</a>、草と風 <a href="https://freesound.org/s/351609/">dsebeste</a>、焚き火 <a href="https://freesound.org/s/588401/">FunWithSound</a>、雨 <a href="https://freesound.org/s/572267/">TRP</a>、雨上がりのしずく <a href="https://freesound.org/s/628404/">xkeril</a>、夜の虫 <a href="https://freesound.org/s/425425/">AnthonyRamirez</a>、鳥 <a href="https://freesound.org/s/440807/">PuzzleAudio</a>、木を打つ音 <a href="https://freesound.org/s/204946/">CapsLok</a>。</p>
+<p class="cr" id="cr"></p>
+</main>
+<script type="module">
+import { ambient, mix, CREDIT } from './amb.js';
+const $ = (i) => document.getElementById(i), cv = $('cv'), g = cv.getContext('2d'), NAMES = { sea: '波', grass: '草と風', fire: '焚き火', rain: '雨', drip: 'しずく', night: '夜の虫', birds: '鳥', taps: '木を打つ' };
+$('cr').textContent = CREDIT;
+const W = 64, H = 40, me = { x: -4, z: 5, fx: 0, fz: -1 }, FIRE = [0, 2], HOUSE = [14, -6], shore = (z) => -15 + 3 * Math.sin(z / 7) + 1.2 * Math.sin(z / 3 + 1);
+let ac = null, a = null, on = false, sky = 0, rain = 0, wet = 0, lit = 0, solo = null;
+const world = () => ({ hour: +$('hour').value, wind: +$('wind').value, rain, wet, work: true });
+function start() {
+  ac = new (window.AudioContext || window.webkitAudioContext)(); a = ambient(ac, null, { dir: '' });
+  a.put('sea', (x, z) => [Math.min(x, shore(z)), z]); a.put('fire', ...FIRE); a.put('drip', ...HOUSE); a.put('taps', ...HOUSE); window.__amb = a;
+}
+async function toggle(want = !on) { if (!ac) start(); on = want; $('play').textContent = on ? '止める' : '聞く'; if (on) await ac.resume(); else await ac.suspend(); }
+$('play').onclick = () => toggle();
+$('lamp').onclick = async () => { await toggle(true); lit = 1; try { await a.lamp(); } catch { $('st').textContent = '音を読めませんでした。もう一度おしてください'; } };
+$('hour').oninput = () => { const h = +$('hour').value; $('hl').textContent = `${Math.floor(h)}:${String(h % 1 * 60).padStart(2, '0')}`; };
+const press = (box, f) => box.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', f(b)));
+const weather = (w) => { sky = w; press($('sky'), (b) => +b.dataset.w === w); };
+$('sky').onclick = (e) => { const b = e.target.closest('button'); if (b) weather(+b.dataset.w); }; weather(0);
+for (const k in NAMES) { const b = document.createElement('button'); b.textContent = NAMES[k]; b.dataset.k = k; $('solo').append(b); }
+$('solo').onclick = async (e) => { const b = e.target.closest('button'); if (!b) return; solo = solo === b.dataset.k ? null : b.dataset.k; press($('solo'), (q) => q.dataset.k === solo); await toggle(true); a.only(solo); }; press($('solo'), () => false);
+
+const move = (e) => { const r = cv.getBoundingClientRect(); me.x = Math.max(-W / 2 + 1, Math.min(W / 2 - 1, ((e.clientX - r.left) / r.width - .5) * W)); me.z = Math.max(-H / 2 + 1, Math.min(H / 2 - 1, ((e.clientY - r.top) / r.height - .5) * H)); };
+cv.onpointerdown = (e) => { cv.setPointerCapture(e.pointerId); move(e); }; cv.onpointermove = (e) => { if (e.buttons) move(e); };
+cv.onkeydown = (e) => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return; e.preventDefault(); me.x = Math.max(-W / 2 + 1, Math.min(W / 2 - 1, me.x + d[0])); me.z = Math.max(-H / 2 + 1, Math.min(H / 2 - 1, me.z + d[1])); };
+
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, tufts = Array.from({ length: 170 }, () => [rnd() * W - W / 2, rnd() * H - H / 2, .5 + rnd()]), bricks = Array.from({ length: 26 }, () => { const t = rnd() * 6.3, r = rnd() * 5; return [6 + r * Math.cos(t), 11 + r * .6 * Math.sin(t), .4 + rnd(), rnd() * 3]; });
+let t0 = 0;
+function draw(ms) {
+  requestAnimationFrame(draw); const dt = Math.min(.1, (ms - t0) / 1000); t0 = ms; const T = still ? 0 : ms / 1000;
+  const go = (v, to, s) => v + (to - v) * Math.min(1, dt / s); rain = go(rain, sky === 1 ? 1 : 0, 1.2); wet = go(wet, sky ? 1 : 0, sky ? .8 : 3);
+  if (rain < .003) rain = 0; if (wet < .003) wet = 0; if (on && a) a.update(me, world());
+  const r = cv.getBoundingClientRect(), q = Math.min(2, devicePixelRatio || 1), w = Math.round(r.width * q), h = Math.round(r.height * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  const s = w / W, sy = h / H; g.setTransform(s, 0, 0, sy, w / 2, h / 2);
+  const wd = world(), hr = wd.hour, m = mix({ ...wd, rain: 0 }), dark = m.night / (1 - .4 * wd.wind);
+  g.fillStyle = wet > .5 ? '#6d9468' : '#8cb377'; g.fillRect(-W / 2, -H / 2, W, H);
+  g.fillStyle = 'rgb(255 255 230/.13)'; for (const [x, z, a1, b1] of [[20, 12, 15, 9], [22, 13, 10, 6], [24, 14, 5, 3], [6, -17, 14, 6], [7, -18, 8, 3.4]]) { g.beginPath(); g.ellipse(x, z, a1, b1, -.2, 0, 7); g.fill(); }
+  g.strokeStyle = 'rgb(40 80 50/.55)'; g.lineWidth = .12; g.beginPath(); for (const [x, z, l] of tufts) if (x > shore(z) + 5) { const b = Math.sin(T * 1.7 + x * .5) * wd.wind * .7; g.moveTo(x, z); g.quadraticCurveTo(x, z - l * .6, x + b, z - l); g.moveTo(x + .3, z); g.lineTo(x + .35 + b, z - l * .7); } g.stroke();
+  const coast = (off, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(-W / 2, -H / 2); for (let z = -H / 2; z <= H / 2 + 1; z++) g.lineTo(shore(z) + off, z); g.lineTo(-W / 2, H / 2); g.fill(); };
+  const sw = Math.sin(T * .7); coast(3.6, '#e2d3a6'); coast(1 + sw * .7, '#fff'); coast(.4 + sw * .8, '#58b6c9'); coast(-4, '#3a96b8'); coast(-9, '#2b7ba6');
+  for (const [x, z, l, k] of bricks) { g.save(); g.translate(x, z); g.rotate(k); g.fillStyle = k > 1.5 ? '#8f8d8c' : '#a9a39c'; g.fillRect(-l / 2, -l / 3, l, l * .66); g.restore(); }
+  const [hx, hz] = HOUSE; g.fillStyle = '#d9b27c'; g.fillRect(hx - 3, hz - 2.2, 6, 4.4); g.strokeStyle = '#7a5430'; g.lineWidth = .28; g.strokeRect(hx - 3, hz - 2.2, 6, 4.4); g.beginPath(); for (let i = -2; i < 3; i++) { g.moveTo(hx + i, hz - 2.2); g.lineTo(hx + i, hz + 2.2); } g.stroke();
+  if (dark > 0 || rain > 0) { g.fillStyle = `rgb(14 22 60/${.62 * dark + .2 * rain})`; g.fillRect(-W / 2, -H / 2, W, H); }
+  const eve = Math.max(0, 1 - Math.abs(hr - 18) / 1.6) + Math.max(0, 1 - Math.abs(hr - 5.5) / 1.4); if (eve) { g.fillStyle = `rgb(255 140 80/${.22 * eve})`; g.fillRect(-W / 2, -H / 2, W, H); }
+  const glow = (x, z, R, al) => { const f = g.createRadialGradient(x, z, 0, x, z, R); f.addColorStop(0, `rgb(255 205 120/${al})`); f.addColorStop(1, 'rgb(255 170 80/0)'); g.fillStyle = f; g.beginPath(); g.arc(x, z, R, 0, 7); g.fill(); };
+  const fl = 1 + .08 * Math.sin(T * 9) + .05 * Math.sin(T * 23); glow(...FIRE, (4 + 4 * dark) * fl, .75); g.fillStyle = '#ff9a3d'; g.beginPath(); g.ellipse(FIRE[0], FIRE[1], .55 * fl, .7 * fl, 0, 0, 7); g.fill();
+  if (lit) { glow(hx, hz, 7, .9); g.fillStyle = '#ffe2a0'; g.fillRect(hx - .8, hz - .7, 1.6, 1.4); }
+  if (rain > .02) { g.strokeStyle = `rgb(225 238 255/${.5 * rain})`; g.lineWidth = .07; g.beginPath(); for (let i = 0; i < 120; i++) { const x = (i * 37.7 % W) - W / 2, z = ((i * 23.3 + T * 34) % H) - H / 2; g.moveTo(x, z); g.lineTo(x - .3, z + 1.5); } g.stroke(); }
+  g.fillStyle = '#111a38'; g.beginPath(); g.arc(me.x, me.z, 1.35, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(me.x, me.z, 1, 0, 7); g.fill(); g.fillStyle = '#111a38'; g.beginPath(); g.moveTo(me.x, me.z - .75); g.lineTo(me.x + .45, me.z + .35); g.lineTo(me.x - .45, me.z + .35); g.fill();
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
