@@ -71,7 +71,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
   <div class="fav"><p id="favT">だれを応援する？</p><div id="fav" role="group" aria-labelledby="favT"></div></div>
   <div id="girls"></div>
   <p class="row"><button class="sub" id="dice">ステータスをランダムで変える</button><button class="sub" id="fit">おすすめの作戦</button></p>
-  <p class="cr">ピアノの音：Salamander Grand Piano（Alexander Holm、CC BY 3.0）　実況の声：Qwen3-TTS</p>
+  <p class="cr">ピアノの音：Salamander Grand Piano（Alexander Holm、CC BY 3.0）　実況の声：Qwen3-TTS<br>地形：国土地理院 最適化ベクトルタイル／静岡県 VIRTUAL SHIZUOKA（CC BY 4.0、産総研シームレス標高タイル）を加工して作成。実在の町の再現ではありません</p>
   <div class="foot"><button class="btn" id="go" disabled>準備しています</button></div></div></section>
 <section class="over" id="sRes" hidden><div class="top"><a href="../">← ひかりのこ</a><button class="snd"></button></div><div class="in">
   <h2 class="rh" id="rT"></h2><p class="rp" id="rP"></p><ul class="pd" id="rL"></ul><div class="why" id="rN"></div>
@@ -127,7 +127,8 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
   let st = null, V = null, mode = 'load', raf = 0, last = 0, acc = 0, clock = 0, goAt = 0, sigN = 0, partN = -1, endT = 0, rkT = 0, slow = 1;
   // 空：'turn'＝レースごとに昼と夜が入れかわる。'night' にすると、いつも夜（2026-12-24 までの形）。'day'＝いつも昼。確かめる時は ?sky=night のように付ける
   const SKY = (/[?&]sky=(turn|night|day)\b/.exec(location.search) || [0, 'turn'])[1];
-  const newRace = () => { S.sky = S.sky ? 0 : 1; save(); seed = Date.now() % 99991 + 7; race = { seed, day: SKY === 'turn' ? S.sky : SKY === 'day' ? 1 : 0, course: C.make(seed), foe: K.field(seed * 13 + 5) }; L = race.course.L; document.body.classList.toggle('day', !!race.day); $('sky').textContent = race.day ? '雨上がりの昼' : '灯のともる夜'; };
+  const TOWN = (/[?&]town=(station|harbor|valley|ridge)\b/.exec(location.search) || [])[1]; // 町は4つ。前の試合とちがう町になる（どの町かは言わない）。?town= は確かめる時だけ
+  const newRace = () => { S.sky = S.sky ? 0 : 1; const T = C.TOWNS.filter((k) => k !== S.town); S.town = TOWN || T[Math.floor(Math.random() * T.length)]; save(); seed = Date.now() % 99991 + 7; race = { seed, day: SKY === 'turn' ? S.sky : SKY === 'day' ? 1 : 0, course: C.make(seed, S.town), foe: K.field(seed * 13 + 5) }; L = race.course.L; document.body.classList.toggle('day', !!race.day); $('sky').textContent = race.day ? '雨上がりの昼' : '灯のともる夜'; };
   function setPack() { race.run = race.foe.slice(); race.run[S.fav] = { s: S.st8[S.fav], plan: S.plan[S.fav] }; race.o = K.create(seed + 9, race.run, race.course); }
   const LV = [{ d: 2, bloom: 1, refl: 1, aa: 4, sh: 2048, flow: 1 }, { d: 1.6, bloom: 1, refl: 1, aa: 2, sh: 2048, flow: 1 }, { d: 1.35, bloom: 1, refl: 0, aa: 2, sh: 2048 }, { d: 1.1, bloom: 0, refl: 0, aa: 0, sh: 1024 }, { d: 0.8, bloom: 0, refl: 0, aa: 0, sh: 1024 }]; let lv = clamp(S.q | 0, 0, 4), ema = 0, seenF = 0; // 重い端末では、1段ずつ軽くする
   function fit() { if (!st) return; const q = LV[lv]; st.size(innerWidth, innerHeight, Math.min(q.d, devicePixelRatio || 1, Math.sqrt(3.2e6 / (innerWidth * innerHeight))), { bloom: !!q.bloom, refl: !!q.refl, aa: q.aa, sh: q.sh, flow: !!q.flow }); }
