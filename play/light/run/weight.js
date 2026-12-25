@@ -10,11 +10,11 @@
   const G = 9.8, TAU = Math.PI * 2, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ss = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, SIDE = ['L', 'R'];
   const P = {
     f: 4.2, z: 0.42, chest: 85, nod: 60, arm: 5, sh: 14, // 上半身のばね（1秒に4.2回、早めに止まる）と、沈み1mあたりの角度など
-    hair: { l: 0.17, drag: 0.34, c: 4.6, k: 21 }, cloth: { l: 0.13, drag: 0.22, c: 6, k: 52 }, // ひも1本の長さ（m）・風・空気の重さ・もとの形へもどる力
+    hair: { l: 0.17, drag: 0.36, c: 3.6, k: 14 }, cloth: { l: 0.14, drag: 0.26, c: 4.6, k: 40 }, // ひも1本の長さ（m。髪は create(長さの倍) で、長い髪の子だけ長くする）・風・空気の重さ・もとの形へもどる力
     bulge: [0.009, 0.007, 0.010], shake: [13, 0.2, 0.5]  // 張った時のふくらみ（m：前もも・裏もも・ふくらはぎ）。着地のふるえ：1秒の回数・止まりやすさ・はじめの速さ（m/秒）
   };
   const rope = (o) => ({ o, x: [[0, -o.l, 0], [0, -2 * o.l, 0]], v: [[0, 0, 0], [0, 0, 0]], a: null, out: [[0, 0, 0], [0, 0, 0]] });
-  const create = () => ({ s: 0, sv: 0, h: 0, hair: rope(P.hair), cloth: rope(P.cloth), act: { L: [0.1, 0.1, 0.1], R: [0.1, 0.1, 0.1] }, sh: { L: [0, 0, 0, 0], R: [0, 0, 0, 0] }, was: { L: true, R: true }, mu: Array.from({ length: 8 }, () => [0, 0, 0, 0]) });
+  const create = (long) => ({ s: 0, sv: 0, h: 0, hair: rope(Object.assign({}, P.hair, { l: P.hair.l * (long || 1) })), cloth: rope(P.cloth), act: { L: [0.1, 0.1, 0.1], R: [0.1, 0.1, 0.1] }, sh: { L: [0, 0, 0, 0], R: [0, 0, 0, 0] }, was: { L: true, R: true }, mu: Array.from({ length: 8 }, () => [0, 0, 0, 0]) });
   const turn = (a, d) => { const c = Math.cos(d), s = Math.sin(d), y = a[1] * c - a[2] * s; a[2] = a[1] * s + a[2] * c; a[1] = y; }; // 前へ d だけ曲げる
 
   // 上半身の沈み。q（stride.js の pose）を直す
