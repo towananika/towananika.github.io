@@ -38,9 +38,9 @@
 - 残り：本人の感想待ち。
 - スレッド：[ひらく](https://claude.ai/code/project/chan_01VA7S2Y11gsZQw6McggFcPx?thread=cmsg_01VA7S2Y11gsZQw6McggFcPxHxM5bacZh9xSnZZYFvMAat)
 
-## トライアスロンの3つの世界を3Dで作る（2026-12-25）
-- 本人のことば：「３D空間にうつそう。現実、トライア、アスロンの３つの世界を設定する」。
-- いま作業中。アスロンは、眠っている間に通る回復の世界にする案。現実からトライア、アスロンを通って、また現実へもどる。
+## トライアスロンの世界を3Dで作る（2026-12-25）
+- 本人のことば：「３D空間にうつそう。」（あとは略）。
+- いま作業中。現実からトライアへ行き、また現実へもどる。
 - スレッド：[ひらく](https://claude.ai/code/project/chan_01VA7S2Y11gsZQw6McggFcPx?thread=cmsg_01VA7S2Y11gsZQw6McggFcPxBegDA2BwxeJbr5vXY2pUFH)
 
 ## 絵文字で作る新しいゲームを企画する（2026-11-22）
