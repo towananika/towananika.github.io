@@ -1,0 +1,33 @@
+/* 光の駅伝のまとめ（/play/light/）から開く「見本と調べ」のページの共通の形。色は light/index.html と同じ */
+:root{--bg:#f3f9ff;--card:#fff;--ink:#14264d;--sub:#50638c;--line:#d3e3f5;--blue:#1c66c4;--ok:#0f6b46;--okbg:#dcf5e8;--idea:#8a4300;--ideabg:#ffeedb;--tile:#e3f0fd;
+  --f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1530;--card:#1a2247;--ink:#f3f5ff;--sub:#b4bfe4;--line:#303b6c;--blue:#9cc9ff;--ok:#8fe5bb;--okbg:#173d3a;--idea:#ffc48f;--ideabg:#43301f;--tile:#232d59}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 var(--f);line-break:strict;word-break:auto-phrase;overflow-wrap:anywhere}
+a{color:var(--blue)}a:focus-visible,summary:focus-visible,input:focus-visible+.knob{outline:3px solid var(--blue);outline-offset:3px;border-radius:8px}
+img,video{display:block;width:100%;height:auto}
+.w{max-width:1040px;margin:0 auto;padding:0 18px 56px}
+.back{display:inline-block;padding:12px 0;font-size:14px;color:var(--sub);text-decoration:none}
+h1{font-size:clamp(28px,7.4vw,44px);line-height:1.25;margin:6px 0 8px}
+.lede{margin:0 0 20px;font-size:17px;max-width:40em}
+section{margin:52px 0 0}
+h2{font-size:24px;line-height:1.4;margin:0 0 6px}h2+p{margin:0 0 16px;max-width:42em}
+h3{font-size:17.5px;line-height:1.45;margin:0}
+.tag{display:inline-block;vertical-align:3px;margin-left:2px;padding:1px 10px;border-radius:9px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--ideabg);color:var(--idea)}
+.tag.ok{background:var(--okbg);color:var(--ok)}
+.sub{color:var(--sub);font-size:14.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}.x{padding:12px 16px 15px}.x p{margin:3px 0 0;font-size:15px}
+.g2,.g3{display:grid;gap:16px}@media (min-width:760px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+/* 前とあと：横になぞってくらべる */
+.ba{position:relative;overflow:hidden;background:var(--tile);touch-action:pan-y;--x:50%}
+.ba img{width:100%}.ba img+img{position:absolute;inset:0;height:100%;clip-path:inset(0 0 0 var(--x))}
+.ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.ba .knob{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1px #14264d40;pointer-events:none}
+.ba .knob::after{content:"◀ ▶";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:9px 8px;border-radius:20px;background:#fff;color:#14264d;font-size:11px;line-height:1;white-space:nowrap;box-shadow:0 1px 5px #0004}
+.ba b{position:absolute;top:8px;padding:1px 9px;border-radius:8px;background:#14264dcc;color:#fff;font-size:12.5px;pointer-events:none}.ba b:first-of-type{left:8px}.ba b:last-of-type{right:8px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;vertical-align:top;padding:10px 14px;border-top:1px solid var(--line)}tbody th{white-space:nowrap}thead th{border-top:0;color:var(--sub);font-size:13.5px;white-space:nowrap}
+@media (max-width:640px){table.stack thead{display:none}table.stack tr{display:block;padding:10px 0;border-top:1px solid var(--line)}table.stack tr:first-child{border-top:0}table.stack th,table.stack td{display:block;border:0;padding:1px 14px}table.stack td[data-h]::before{content:attr(data-h)"　";color:var(--sub);font-size:13px}table.inl tr{padding-left:14px}table.inl th{padding:0}table.inl td{display:inline-block;padding:0 14px 0 0;font-size:14px}}
+details{margin:16px 0 0;background:var(--card);border:1px solid var(--line);border-radius:16px}summary{cursor:pointer;padding:14px 16px;font-weight:700}details>div{padding:0 16px 14px;font-size:14.5px}
+ul.p{margin:0;padding-left:1.2em}ul.p li{margin:5px 0}
+.cr{font-size:13px;line-height:1.7;color:var(--sub)}
