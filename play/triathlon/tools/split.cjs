@@ -1,0 +1,5 @@
+// 最初に読む量をへらす：node tools/split.cjs（build.cjs が呼ぶ）
+//   vendor/rapier.js → vendor/rapier-web.js と vendor/rapier.wasm.gz（中に文字で入っていた計算の部品を、外に出してちぢめる。中身は同じ）
+const fs = require('fs'), path = require('path'), zlib = require('zlib'), here = path.join(__dirname, '..'), put = (f, d) => { if (!fs.existsSync(f) || !fs.readFileSync(f).equals(d)) fs.writeFileSync(f, d); };
+{ const s = fs.readFileSync(here + '/vendor/rapier.js', 'utf8'), m = /oC\.toByteArray\("([A-Za-z0-9+/=]{100000,})"\)\.buffer/.exec(s); if (!m) throw new Error('rapier.js の形が変わった'); put(here + '/vendor/rapier.wasm.gz', zlib.gzipSync(Buffer.from(m[1], 'base64'), { level: 9 }));
+  put(here + '/vendor/rapier-web.js', Buffer.from('/* Rapier 0.21.0 (Apache-2.0, rapier-LICENSE.txt). 変更：中の wasm を rapier.wasm.gz に分けた */\n' + s.replace(m[0], 'yield fetch(new URL("rapier.wasm.gz",import.meta.url)).then(r=>{if(!r.ok)throw new Error("wasm "+r.status);return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()})'))); }
