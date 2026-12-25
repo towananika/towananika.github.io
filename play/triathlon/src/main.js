@@ -29,7 +29,7 @@ const $ = (i) => document.getElementById(i), KEY = 'triathlon-worlds-v1', css = 
 const WORLDS = { real: ['現実', '本物の町を歩く'], tria: ['トライア', 'もう1つの町を歩く'], athlon: ['アスロン', '海を泳ぐ'] };
 const HELP = { run: ['WASD か矢印で走る。スペースでとぶ。引くと、まわりを見る', '左を引くと走る。右を引くと、まわりを見る'], swim: ['見ている方へ泳ぐ。引くと向きがかわり、E で上、Q で下', '左を引くと、見ている方へ泳ぐ。右を引くと、向きがかわる'] };
 const Q = new URLSearchParams(location.search), C = camera(), snd = sound(); let S0 = { tab: 'night', world: 'real', team: ['nagi'], free: ['nagi'], sound: true, voice: true, nights: {} }; try { Object.assign(S0, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* こわれた記録は使わない */ } // athlon を選ぶ画面に出すのは、開発の時（?dev か ?world=athlon）だけ
-const SEE = Q.has('dev') || Q.get('world') === 'athlon'; if (!SEE) delete WORLDS.athlon; if (Q.get('world')) { S0.world = Q.get('world'); S0.tab = 'free'; } if (S0.tab !== 'free') S0.tab = 'night'; if (!S0.nights || typeof S0.nights !== 'object') S0.nights = {}; if (!WORLDS[S0.world]) S0.world = 'real';  const ALL = Object.keys(NAME).filter((k) => k !== 'town'), MANY = 3;
+const SEE = Q.has('dev') || Q.get('world') === 'athlon'; if (!SEE) delete WORLDS.athlon; if (Q.get('world')) { S0.world = Q.get('world'); S0.tab = 'free'; } if (S0.tab !== 'free') S0.tab = 'night'; if (['nagi', 'ren', 'kaya'].includes(Q.get('who')) && S0.tab === 'night') S0.team = [Q.get('who')]; /* 紹介の遊びで選ばれた人。灯の記録は1人ずつ別なので、消えない */ delete S0.easy; /* 前の版が、起動の時の停止で下げた値 */ if (!S0.nights || typeof S0.nights !== 'object') S0.nights = {}; if (!WORLDS[S0.world]) S0.world = 'real';  const ALL = Object.keys(NAME).filter((k) => k !== 'town'), MANY = 3;
 for (const k of ['team', 'free']) { const a = Array.isArray(S0[k]) ? [...new Set(S0[k].filter((v) => (k === 'team' ? HEROES : ALL).includes(v)))].slice(0, MANY) : []; S0[k] = a.length ? a : ['nagi']; } if (!SCRIPT[S0.team[0]]) S0.team = ['nagi'];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S0)); } catch (e) { /* 保存できなくても遊べる */ } };
 
@@ -208,11 +208,12 @@ function draw(dt) {
 
 // 重い端末では、細かさを下げる
 // 重い端末では、絵の細かさを自動で下げ、動く物の影も休ませる。次に開いた時は、その軽さから始める
-let ease = Math.min(3, S0.easy | 0); const paces = []; const fit = () => { V.cheap(ease > 1); V.size(innerWidth, innerHeight, [1.6, 1.1, 0.8, 0.6][ease]); };
-// 0.5秒ごとの「まん中の1コマ」で決める（読みこみの時の、1回だけの引っかかりでは下げない）。2回続けて重ければ1段下げ、20秒ずっと余裕があれば1段もどす
-let bad = 0, good = 0; function pace(real) {
-  paces.push(real); let s = 0; for (const v of paces) s += v; if (s < 600 || paces.length < 4) return; const m = paces.sort((a, b) => a - b)[paces.length >> 1]; paces.length = 0;
-  if (m > 26) { good = 0; if (++bad > 2 && ease < 3) { ease++; bad = 0; S0.easy = ease; save(); fit(); } } else { bad = 0; if (m < 18 && ++good > 35 && ease > 0) { ease--; good = 0; S0.easy = ease; save(); fit(); } }
+let ease = Math.max(0, Math.min(3, S0.lite | 0)); const paces = []; const fit = () => { V.cheap(ease > 1); V.size(innerWidth, innerHeight, [1.6, 1.1, 0.8, 0.6][ease]); };
+// 0.6秒ごとの「まん中の1コマ」で決める。町に立ってから3秒は、準備の引っかかりがあるので数えない。3回続けて重ければ1段下げ、7秒ほど余裕があれば1段もどす。もどしてまた重くなった時は、次にもどすまでを倍にする
+let bad = 0, good = 0, wait0 = 3000, need0 = 12, up = false; function pace(real) {
+  if (wait0 > 0) { wait0 -= Math.min(real, 100); return; }
+  paces.push(real); let s = 0; for (const v of paces) s += v; if (s < 600 || paces.length < 4) return; const m = paces.sort((a, b) => a - b)[paces.length >> 1]; paces.length = 0; const to = (v) => { ease = v; S0.lite = ease; save(); fit(); };
+  if (m > 26) { good = 0; if (++bad > 2 && ease < 3) { bad = 0; if (up) need0 = Math.min(200, need0 * 2); up = false; to(ease + 1); } } else { bad = 0; if (m < 18 && ++good > need0 && ease > 0) { good = 0; up = true; to(ease - 1); } }
 }
 function frame(now) { requestAnimationFrame(frame); const real = now - last, dt = Math.min(0.05, real / 1000); last = now; if (document.hidden || !G) return; pace(real); tick(dt); draw(dt); }
 
