@@ -5,7 +5,7 @@
   var ask1 = new URLSearchParams(location.search).get('lang'), en = document.documentElement.lang === 'en' || ask1 === 'en' || (ask1 !== 'ja' && !/^ja/i.test(navigator.language || 'ja'));
   var T = {
     ja: {
-      title: '雨上がりの町で、いっしょに走るのはだれ？', alt: '左から、ネセマ、ビモナ、カピマ', lead: '5つの場面で、自分に近いほうを選んでください。3人のうち1人が、となりに来ます。約1分です。', start: 'はじめる', note: '答えは保存も送信もしません。性格を決める診断ではなく、ゲームの入口の遊びです。',
+      title: '雨上がりの町で、いっしょに走るのはだれ？', alt: '左から、ネセマ、ビモナ、カピマ', lead: '5問、約1分。3人のうち1人が、となりに来ます。', note: '答えは保存も送信もしません。性格を決める診断ではなく、ゲームの入口の遊びです。',
       prev: '1つもどる', came: 'となりに来たのは', go: 'この人と町を走る', send: '友だちに送る', again: 'もう一度えらぶ', end: '答えが変われば、来る人も変わります。ゲームでは「キャラを選ぶ」から、3人のだれとでも行けます。', about: 'トライアスロンはどんなゲーム？', other: 'English',
       copied: '文とリンクをコピーしました', failed: 'コピーできませんでした', msg: function (n) { return '雨上がりの町で、いっしょに走るのは' + n + 'でした。あなたはだれ？'; },
       who: {
@@ -22,7 +22,7 @@
       ]
     },
     en: {
-      title: 'The rain has stopped. Who runs beside you?', alt: 'From left: Nesema, Bimona and Kapima', lead: 'Five small moments. Pick the answer closest to you, and one of three runners will join you. It takes about a minute.', start: 'Start', note: 'Your answers are not saved or sent. This is not a personality test, just a playful way into the game.',
+      title: 'The rain has stopped. Who runs beside you?', alt: 'From left: Nesema, Bimona and Kapima', lead: 'Five questions, one minute. One of these three will join you.', note: 'Your answers are not saved or sent. This is not a personality test, just a playful way into the game.',
       prev: 'Go back one', came: 'Running beside you:', go: 'Run through the town', send: 'Send to a friend', again: 'Choose again', end: 'Different answers bring a different runner. In the game, menus and subtitles are in English and the voices are in Japanese.', about: 'What kind of game is Triathlon?', other: '日本語',
       copied: 'Text and link copied', failed: 'Could not copy', msg: function (n) { return 'The rain stopped, and ' + n + ' is running beside me. Who runs beside you?'; },
       who: {
@@ -44,19 +44,20 @@
   document.documentElement.lang = en ? 'en' : 'ja';
   document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t[e.getAttribute('data-t')]; });
   $('pic').alt = t.alt; $('play').href = root + '../?lang=' + (en ? 'en' : 'ja'); $('about').href = root + (en ? '../en/' : '../about/'); $('other').href = en ? root + '?lang=ja' : root + 'en/'; $('other').lang = en ? 'ja' : 'en';
-  function show(id) { ['a', 'q', 'r'].forEach(function (x) { $(x).hidden = x !== id; }); scrollTo(0, 0); }
-  function ask() {
+  function show(id) { ['q', 'r'].forEach(function (x) { $(x).hidden = x !== id; }); $('a').hidden = $('note').hidden = id !== 'q' || pick.length > 0; $('prev').hidden = !pick.length; scrollTo(0, 0); }
+  // 開いた時から1問目が出ている。はじめた数は、1つ目を答えた時に数える
+  function ask(first) {
     var i = pick.length, q = t.q[i]; $('n').textContent = (i + 1) + ' / ' + t.q.length; $('qt').textContent = q[0]; $('o').textContent = '';
-    BY[i].forEach(function (id, k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q[k + 1]; b.onclick = function () { pick.push(id); if (pick.length < BY.length) ask(); else end(); }; $('o').appendChild(b); });
-    show('q'); $('qt').focus({ preventScroll: true });
+    BY[i].forEach(function (id, k) { var b = document.createElement('button'); b.type = 'button'; b.textContent = q[k + 1]; b.onclick = function () { if (window.playStart) window.playStart(); pick.push(id); if (pick.length < BY.length) ask(); else end(); }; $('o').appendChild(b); });
+    show('q'); if (first !== true) $('qt').focus({ preventScroll: true });
   }
   // いちばん多い人。同じ数なら、あとの問いで選んだ人
   function end() {
     var c = {}; pick.forEach(function (x) { c[x] = (c[x] || 0) + 1; }); now = null; for (var i = pick.length - 1; i >= 0; i--) if (!now || c[pick[i]] > c[now]) now = pick[i];
     var w = t.who[now]; $('ri').src = root + now + '.webp'; $('ri').alt = w[0]; $('rn').textContent = w[0]; $('rt').textContent = w[1]; $('rw').textContent = w[2]; show('r'); $('rn').focus({ preventScroll: true });
   }
-  $('start').onclick = function () { if (window.playStart) window.playStart(); pick = []; ask(); }; $('again').onclick = function () { pick = []; ask(); };
-  $('prev').onclick = function () { if (pick.length) { pick.pop(); ask(); } else show('a'); };
+  $('again').onclick = function () { pick = []; ask(); };
+  $('prev').onclick = function () { pick.pop(); ask(); };
   function say(x) { $('send').textContent = x; setTimeout(function () { $('send').textContent = t.send; }, 2600); }
   $('send').onclick = function () {
     var m = t.msg(t.who[now][0]);
@@ -64,4 +65,5 @@
     function copy() { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(m + ' ' + PAGE).then(function () { say(t.copied); }, old); else old(); }
     if (navigator.share) navigator.share({ text: m, url: PAGE }).catch(function (e) { if (e && e.name !== 'AbortError') copy(); }); else copy();
   };
+  ask(true);
 })();
