@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="光の駅伝の9人が、紙を1まいずつ切って、1つのまわり灯籠を作る。9まいの道がつながると、灯が1周する。">
+<meta name="theme-color" content="#0a0e24">
+<title>9人のまわり灯籠 | 光の駅伝 | あそび場</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#070a1c;color:#fff;font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;opacity:0;transition:opacity 1.6s}#cv.on{opacity:1}.free #cv{cursor:grab}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ffd34f;outline-offset:2px}
+#line{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);text-align:center;font-size:clamp(17px,4.4vw,21px);line-height:1.6;font-weight:600;text-shadow:0 0 14px #050818,0 1px 4px #050818,0 0 3px #050818;pointer-events:none;opacity:0;transition:opacity .5s;text-wrap:balance}#line.on{opacity:1}#line b{display:block;font-size:14px;font-weight:700;color:var(--c,#fff)}#line span{word-break:keep-all;overflow-wrap:anywhere}
+.hud{position:fixed;left:0;right:0;bottom:0;padding:0 12px calc(env(safe-area-inset-bottom) + 18px);display:flex;justify-content:center;gap:8px;pointer-events:none}.hud button{pointer-events:auto;min-height:48px;padding:0 18px;border-radius:24px;background:#0c1130c9;font-weight:700;font-size:15px;white-space:nowrap}
+#top{position:fixed;inset:0;overflow:auto;display:flex;transition:opacity .8s;background:linear-gradient(#070a1c00 40%,#070a1c90 62%,#070a1ce8 84%)}#top.off{opacity:0;pointer-events:none}
+.in{width:100%;max-width:480px;margin:auto auto 0;padding:46vh 20px calc(env(safe-area-inset-bottom) + 18px)}h1{font-size:28px;line-height:1.35;margin:0 0 4px}.in p{margin:0 0 16px;font-size:15px;color:#dfe5ff}
+.go{width:100%;min-height:54px;border-radius:27px;background:#ffd98a;color:#2a1800;font-weight:700;font-size:18px}.go:disabled{background:#ffffff2e;color:#fff}
+.cr{margin:14px 0 0!important;font-size:12px!important;line-height:1.7;color:#aab4dc!important}.cr a{color:#fff;font-size:14px}.cr a.n{color:inherit;font-size:inherit}
+[hidden]{display:none!important}@media (min-aspect-ratio:1/1){#top{background:linear-gradient(90deg,#070a1cd0 14%,#070a1c00 52%)}.in{margin:auto auto auto 5vw;max-width:380px;padding-top:18px}}@media (max-width:430px){.hud{gap:6px;padding-left:8px;padding-right:8px}.hud button{padding:0 12px;font-size:14px}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="まるい部屋で、9人が灯籠をかこんでいる絵"></canvas>
+<p id="line" role="status" aria-live="polite"></p>
+<div class="hud" id="hud" hidden><button id="skip">とばす</button><button id="fast" hidden>はやく回す</button><button id="again" hidden>はじめから</button><button id="snd">音あり</button><button id="back" hidden>おわる</button></div>
+<section id="top"><div class="in"><h1>9人のまわり灯籠</h1><p>ひとり1まいずつ、紙を切ってきました。</p>
+<button class="go" id="go" disabled>もうすぐ始まります</button>
+<p class="cr"><a href="../">← 光の駅伝</a><br>楽器の音：<a class="n" href="song/LICENSE.md">MuseScore_General</a>（S. Christian Collins、Frank Wen、Michael Cowgill ほか、MIT）</p></div></section>
+<script src="../run/people.js"></script><script src="../run/joints.js"></script><script src="../run/acts.js"></script><script src="../run/stand.js"></script><script src="../run/course.js"></script><script src="../run/pack.js"></script><script src="../run/weight.js"></script><script src="../run/sound.js"></script><script src="../walk/gait.js"></script><script src="../walk/walk.js"></script><script src="lamp.js"></script><script src="song.js"></script>
+<script type="module">
+import { create } from './scene.js';
+const $ = (i) => document.getElementById(i), Q = new URLSearchParams(location.search), L = window.Lamp, N = L.N, NAME = { coco: 'ココ', sora: 'ソラ', yuna: 'ユナ', rina: 'リナ', toki: 'トキ', mata: 'メイ', kagami: 'カノ', biri: 'ニコ', sumi: 'スミ' }, COL = window.LightPack.COLOR, calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+// はめる時のひとこと（Claude の案）。決めゼリフにしない。道を、となりへ渡していく話だけ
+const SAY = { sora: 'どっちに行くか決まらなくて。\n道、ふたつにしちゃった', coco: 'じゃあ、右はうちにつないで。\nつくえ、長くしといたから', sumi: '……バス停。\nひとりぶん、あけてある', yuna: '道の高さ、はかっておいた。\nぴったりのはず', mata: 'この木、3回切りなおしたよ。\n3回目が、いちばんいい', toki: 'ごめん、おそくなった。\nベンチだけ、切ってきた', kagami: 'みんなのを見たあとだと、\n出しにくいなあ。……はい', biri: '海、行ったの、だいぶ前でさ。\nこんなだったっけ', rina: '……最後、わたし？\n道、つながるかな' }, END = ['sora', 'あ。……わたしのとこに、\n帰ってきた'];
+let X = null, ac = null, song = null, snd = null, sound = true, last = 0, state = 'load', tl = 0, next = 0, lineT = 0, lv = 0, ema = 0, seen = 0, talker = null, told = false; try { sound = localStorage.getItem('play-light-lamp-sound') !== '0'; } catch (e) {}
+const LV = [{ d: 2, aa: 4 }, { d: 1.6, aa: 4 }, { d: 1.35, aa: 2 }, { d: 1.1, aa: 2 }, { d: 0.8, aa: 0 }], fit = () => { if (X) X.size(innerWidth, innerHeight, Math.min(LV[lv].d, devicePixelRatio || 1, Math.sqrt(3.4e6 / (innerWidth * innerHeight))), LV[lv]); };
+const line = (id, text, sec) => { const e = $('line'); if (!text) { e.classList.remove('on'); talker = null; return; } e.style.setProperty('--c', COL[id] || '#fff'); e.innerHTML = (NAME[id] ? '<b>' + NAME[id] + '</b>' : '') + text.split('\n').map((s) => '<span>' + s + '</span>').join('<br>'); e.classList.add('on'); lineT = sec || 4.4; talker = X && X.g.find((g) => g.id === id) || null; };
+const paint = () => { $('snd').textContent = sound ? '音あり' : '音なし'; };
+const audio = () => { if (!sound) return; try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); const out = ac.createGain(); out.gain.value = 0.9; out.connect(ac.destination); song = window.LampSong.create(ac, out); snd = window.LightSound.create(ac, out); window.LightSound.load(['se']).catch(() => {}); if (X) X.have.forEach((h, i) => song.part(i, h)); } ac.resume(); song.master(1); } catch (e) { ac = null; } };
+const hud = (free) => { $('skip').hidden = free; $('fast').hidden = $('again').hidden = $('back').hidden = !free; document.body.classList.toggle('free', free); };
+function begin() { audio(); state = 'make'; X.mode = 'make'; X.focus = 0; next = 0; tl = -1.4; told = false; X.light(1); $('top').classList.add('off'); $('top').inert = true; $('hud').hidden = false; hud(false); }
+function finish() { state = 'wait'; tl = 0; X.mode = 'show'; X.g.forEach((g) => { g.smT = 0.75; }); }
+function free() { state = 'free'; X.mode = 'free'; hud(true); }
+function wire() { X.on.put = (i) => { if (song) song.part(i, true); if (snd) snd.se('lamp' + (1 + i % 6), { gain: 0.35 }); }; X.on.take = (i) => { if (song) song.part(i, false); if (snd) snd.se('back', { gain: 0.5 }); }; X.on.step = (i) => { if (snd && state !== 'top') snd.step(0, 0.10, 0); };
+  X.on.lap = (n) => { if (state === 'wait') { line(END[0], END[1], 4.6); if (snd) snd.se('best', { gain: 0.4 }); tl = 0; state = 'home'; } }; }
+function flow(dt) { if (lineT > 0 && (lineT -= dt) <= 0) line(); X.g.forEach((g) => { g.talk = g === talker && lineT > 1.6; }); tl += dt;
+  if (state === 'make') { if (next < N && tl >= next * 5.6) { const i = next++; X.focus = i; X.act(i); } const i = next - 1; if (i >= 0 && !told && tl > i * 5.6 + 1.0) { line(L.RING[i], SAY[L.RING[i]], 4.0); told = true; } if (told && i >= 0 && next < N && tl > i * 5.6 + 5.4) told = false; if (next === N && X.full() && !X.busy()) finish(); }
+  else if (state === 'home' && tl > 5) { free(); line('', matchMedia('(pointer:coarse)').matches ? 'だれかにさわると、その子の1まいをはずせます' : 'だれかをクリックすると、その子の1まいをはずせます', 6); } }
+function frame(now) { requestAnimationFrame(frame); const real = now - last, dt = Math.min(0.05, real / 1000); last = now; if (document.hidden) return; if (seen++ > 30 && real < 250) { ema = ema ? ema + (real - ema) * 0.04 : real; if (ema > 30 && lv < 4 && seen > 90) { lv++; seen = 0; ema = 0; fit(); } } tick(dt); X.draw(); }
+function tick(dt) { flow(dt); X.step(dt); if (song) song.turn(X.rot, X.C.a + X.C.dAz, X.probe().bl); }
+$('go').addEventListener('click', begin); $('skip').addEventListener('click', () => { X.instant(); next = N; line(); X.ball.u = 7.6; finish(); });
+$('fast').addEventListener('click', () => { if (!X.full() || X.busy()) { line('', '9まいそろうと、回せます', 3); return; } X.fast(); if (snd) snd.se('spurt', { gain: 0.18 }); });
+$('again').addEventListener('click', () => { if (song) song.clear(); X.reset(); X.light(0); line(); state = 'again'; setTimeout(() => { if (state === 'again') begin(); }, 900); });
+$('back').addEventListener('click', () => { if (song) song.clear(); X.reset(); line(); X.mode = 'wait'; state = 'top'; $('hud').hidden = true; $('top').classList.remove('off'); $('top').inert = false; $('go').focus({ preventScroll: true }); });
+$('snd').addEventListener('click', () => { sound = !sound; try { localStorage.setItem('play-light-lamp-sound', sound ? '1' : '0'); } catch (e) {} paint(); if (sound) audio(); else if (song) song.master(0); });
+let p = null; const cv = $('cv'); cv.addEventListener('pointerdown', (e) => { if (state === 'top') return; p = { x: e.clientX, y: e.clientY, m: 0 }; cv.setPointerCapture(e.pointerId); }); cv.addEventListener('pointermove', (e) => { if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y, k = 3.0 / Math.min(innerWidth, 760); p.m += Math.abs(dx) + Math.abs(dy); p.x = e.clientX; p.y = e.clientY; if (p.m > 8) X.look(dx * k, dy * k * 0.9); });
+cv.addEventListener('pointerup', (e) => { if (p && p.m <= 8 && state === 'free') { const i = X.pick(e.clientX / innerWidth, e.clientY / innerHeight); if (i >= 0 && !X.busy()) X.act(i); } p = null; }); cv.addEventListener('pointercancel', () => { p = null; });
+addEventListener('keydown', (e) => { if (state !== 'free') return; const k = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, 0.1], ArrowDown: [0, -0.1] }[e.key]; if (k) { X.look(...k); e.preventDefault(); } else if (/^[1-9]$/.test(e.key) && !X.busy()) X.act(+e.key - 1); });
+addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { last = performance.now(); if (ac) { if (document.hidden) ac.suspend(); else if (sound) ac.resume(); } });
+paint(); try { X = await create(cv); X.orbit = !calm; window.__lamp = { X, tick, begin, get state() { return state; } }; wire(); fit(); state = 'top'; $('go').disabled = false; $('go').textContent = 'はじめる'; if (Q.has('still')) { tick(0.016); X.draw(); cv.classList.add('on'); } else { tick(0.016); X.draw(); cv.classList.add('on'); last = performance.now(); requestAnimationFrame(frame); } } catch (e) { $('go').textContent = 'この端末では、3Dの絵を出せませんでした'; console.error(e); }
+</script>
+</body>
+</html>
