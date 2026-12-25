@@ -84,7 +84,7 @@ function person(K, id, info) {
   function fit(Q, at, o, to) {
     const want = add(at, Q.hiL.map((v, i) => (v + Q.hiR[i]) / 2 * size)), still = { dt: 0, bb: o.bb, wind: o.wind, lid: o.lid, blink: o.blink, smile: o.smile }; let p = at;
     for (let i = 0, n = to ? reps : 1; i < n; i++) { m.set(Q, p, still); const a = pt('leftUpperLeg'), b = pt('rightUpperLeg'); p = p.map((v, k) => v + want[k] - (a[k] + b[k]) / 2);
-      if (to) for (const [s, n] of SIDES) { const sh0 = pt(n + 'UpperArm'), el0 = pt(n + 'LowerArm'), ha0 = pt(n + 'Hand'), d = want.map((v, k) => v - (a[k] + b[k]) / 2), sh = add(sh0, d), pole = sub(Q['el' + s], Q['sh' + s]), [x, f] = reach(sh, to[s], len(sub(el0, sh0)), len(sub(ha0, el0)), pole); Q['el' + s] = add(Q['sh' + s], x, 0.25); Q['fd' + s] = f; } }
+      if (to) for (const [s, n] of SIDES) { if (!to[s]) continue; const sh0 = pt(n + 'UpperArm'), el0 = pt(n + 'LowerArm'), ha0 = pt(n + 'Hand'), d = want.map((v, k) => v - (a[k] + b[k]) / 2), sh = add(sh0, d), pole = sub(Q['el' + s], Q['sh' + s]), [x, f] = reach(sh, to[s], len(sub(el0, sh0)), len(sub(ha0, el0)), pole); Q['el' + s] = add(Q['sh' + s], x, 0.25); Q['fd' + s] = f; } }
     m.set(Q, p, o); return p;
   }
   // 自転車を、その人の体に合わせる：またがった形を2つ（ハンドルの上・エアロ）作って、肩の場所と腕の長さを測る
@@ -103,7 +103,7 @@ function person(K, id, info) {
         if (face === undefined) face = actor(this, id); let feel = s.feel; if (face) { const p = face.body(feel, to, s.body); to = p.look; feel = p.feel; } // 顔は、筋肉の数字で動かす（muscle/act.js）
         const A = live.step(dt, feel, to, s.v > 0.5 ? 1 : 0, s.body), F = A.f, U = NEW.U; o.blink = o.lid = Math.max(A.blink, 0.42 * F.squint); { const sm = Math.max(A.smile, s.joy ? 0.85 : 0), k = clamp((sm - 0.45) / 0.35, 0, 1), open = k * k * (3 - 2 * k); U.uSmile.value = sm * (1 - open) * 1.5; o.smile = sm * open; } /* 小さなほほえみは、口をとじたまま角だけ上がる。大きな笑いで、歯が見える */ o.bb = A.breath * 1.1; const ex = clamp((A.x - A.hx) * 1.5, -1, 1), ey = clamp((A.y - A.hy) * 2.4, -1, 1); U.uGrip.value = s.hold ? 1 : 0; { const q = 0.02 + 0.09 * F.sad; U.uIrL.value.set(q * Math.sin(t * 1.1), 0.5 * q * Math.cos(t * 1.7)); } /* 瞳の光は、悲しい時ほどゆれる */ U.uOpen.value = clamp(o.smile * 4, 0, 1); U.uGaze.value.set(0.0046 * ex, 0.0030 * ey, -0.007 * clamp(o.blink * 2 - 1, 0, 1)); U.uFace.value.set(F.brow - 0.35 * F.squint + 0.06 * A.breath, F.knit + 0.3 * F.squint, F.squint + 0.5 * o.smile, F.sad); if (face) { o.blink = o.lid = A.blink; o.smile = 0; } }
       if (s.ride) { // 乗り物：スクーターにすわる、浮き舟に立つ（ride-pose.js）
-        const go = s.go || 0; o.wind = [-fx * go * 0.035, 0.012 * go, -fz * go * 0.035]; if (s.ride.kind === 'scooter') fit(sit(C, size, s), at, o, s.ride.hands); else fit(deck(C, size, s), at, o); MU.rest(ms, dt);
+        const go = s.go || 0; o.wind = [-fx * go * 0.035, 0.012 * go, -fz * go * 0.035]; if (s.ride.kind === 'scooter') fit(sit(C, size, s), at, o, s.ride.hands); else fit(deck(C, size, s), at, o, s.ride.hands); MU.rest(ms, dt);
       } else if (s.mode === 'bike') {
         // 上りで重い時は立ちこぎ、強くこぐ時はエアロ
         const slope = Math.tan(clamp(s.tilt || 0, -1, 1)), climb = !s.coast && !s.air && !s.dash && slope > (up.k > 0.5 ? 0.04 : 0.08) && s.v < 9 && s.v > 0.8 ? 1 : 0; up.k = climb; B.step(rb, { v: s.v, lean: s.dash ? 1 : 0, stand: climb, coast: s.coast, air: s.air }, dt);
