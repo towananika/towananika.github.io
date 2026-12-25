@@ -57,7 +57,7 @@ vec3 amb=mix(uGndC,uSkyC,mix(.62,up,.45)),lamp=vec3(0.);for(int i=0;i<6;i++){vec
 float lit=mix(mix(smoothstep(-.03,.06,d+.02),smoothstep(-.14,.12,d),skin),smoothstep(-.42,-.28,d),head)*sh;
 lit*=1.-skin*step(ax,.07)*max((1.-head)*smoothstep(-.004,.003,q0.y-1.336-ax*.12),head*step(q0.y,1.366)*smoothstep(.052,.040,vH.z)*smoothstep(-.1,-.4,vB.y));
 // あごの下：頭と首は別の面なので、同じ影の色にそろえて、つぎ目を見せない
-float ud=skin*step(ax,.07)*(head>.5?step(q0.y,1.366)*smoothstep(-.1,-.4,vB.y)*smoothstep(.050,.034,vH.z):smoothstep(-.020,.0,q0.y-1.336-ax*.12)*step(1.26,q0.y));
+float ud=skin*step(ax,.07)*(head>.5?step(q0.y,1.366)*smoothstep(-.1,-.4,vB.y)*smoothstep(.040,.022,vH.z):smoothstep(-.020,.0,q0.y-1.336-ax*.12)*step(1.26,q0.y));
 // 影の色：雨上がりの空気のように、青みのある、うすい影
 vec3 tint=vec3(.78,.86,1.0),gloss=vec3(0.);
 if(hair>.5){ // 光の駅伝の髪：平らな1色に、細い毛のむらを3つ重ね、つやは1本の帯。帯の高さは、頭の丸みと見る向きできまる
