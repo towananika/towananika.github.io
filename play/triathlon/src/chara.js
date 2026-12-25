@@ -9,7 +9,7 @@ import { HERO } from './wear/looks.js';
 const $ = (i) => document.getElementById(i), Q = new URLSearchParams(location.search), TAU = Math.PI * 2, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), css = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`, hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 export const NAME = { rina: 'リナ', coco: 'ココ', sora: 'ソラ', yuna: 'ユナ', toki: 'トキ', mata: 'メイ', kagami: 'カノ', biri: 'ニコ', sumi: 'スミ', chika: 'チカ', aki: 'アキ', mio: 'ミオ', saki: 'サキ', tomo: 'トモ', nagi: 'ネセマ', ren: 'ビモナ', kaya: 'カピマ', shino: 'シノ', ritsu: 'リツ', maki: 'マキ', taku: 'タク', sou: 'ソウ', kai: 'カイ' };
 // 背景は、世界の色（各世界の pal と同じ組）。まだ見せない物は ?dev の時だけ
-const PAL = { real: { n: '現実', bg: '#111a38', ink: '#8fa4e8', lamp: '#ffc878', hero: '#fff1de' }, tria: { n: 'トライア', bg: '#eef9f1', ink: '#2f8f5e', lamp: '#ff7a1a', hero: '#23324a', day: 1 }, athlon: { n: 'アスロン', bg: '#062b4a', ink: '#5fc6ec', lamp: '#ffe08a', hero: '#eafcff' } };
+const PAL = { real: { n: '現実', bg: '#111a38', ink: '#8fa4e8', lamp: '#ffc878', hero: '#fff1de' }, tria: { n: 'トライア', bg: '#eef9f1', ink: '#2f8f5e', lamp: '#ff7a1a', hero: '#23324a', day: 1 }, athlon: { n: '３', bg: '#062b4a', ink: '#5fc6ec', lamp: '#ffe08a', hero: '#eafcff' } };
 const ACT = { stand: ['立つ', 'run', 0], walk: ['歩く', 'run', 1.4], run: ['走る', 'run', 5], bike: ['こぐ', 'bike', 8.5], swim: ['泳ぐ', 'swim', 1.5], dive: ['もぐる', 'swim', 2.4] };
 const TUNE = { H: ['身長', 145, 195, 1, 'cm'], muU: ['上半身の筋肉', 0.6, 1.8, 0.02], muL: ['脚の筋肉', 0.6, 1.8, 0.02], fat: ['脂肪', 0.4, 2.2, 0.02], low: ['脂肪のつく所', -0.8, 0.8, 0.02] };
 const MAKE = { bare: '素顔', day: 'ふだん', full: 'しっかり' }, SKINS = { '': 'もとの色', fair: '明るい', warm: '黄み', tan: '日やけ', deep: 'こい' };

@@ -1,6 +1,8 @@
 # 使わせてもらっている素材
 
 - 人物の手の形：WebXR Input Profiles の generic-hand（骨の長さと太さを変えて使っています）。MIT License。
+- ネセマの髪のもと：pixiv Inc. の VRM1_Constraint_Twist_Sample（VRM Public License 1.0。改変・再配布・商用の許可あり、クレジット不要）。形と色を変え、束を足しています。
+- ビモナとカピマの髪のもと：VRoid プロジェクトの HairSample_Female（CC0）と Sendagaya Shino（改変・再配布・商用の許可あり）。形と色を変えています。
 - 動きの記録（しぐさ）の出どころは、`src/motion/gesture.js` の頭に書いてあります。
 
 ## WebXR Input Profiles（generic-hand）
