@@ -17,7 +17,7 @@ const WEEK = '月火水木金土日', part = (h) => (h < 600 ? '朝の' : h < 96
 export function live(o) {
   const w = o.w, T = { min: o.min == null ? 300 : o.min, sec: 0, rate: o.rate || RULE.rate, S: spotsOf(w), goods: o.goods || GOODS, dates: [], plants: [], talks: [], log: [], all: [], by: {}, n: 1, seed: (o.seed || 1) >>> 0 };
   T.rand = () => { let t = (T.seed = (T.seed + 0x6d2b79f5) >>> 0); t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  const pick = (a) => a[Math.floor(T.rand() * a.length)], spots = Object.values(T.S), span = {};
+  let wn = T.seed; const pick = (a) => { wn = (Math.imul(wn, 1664525) + 1013904223) >>> 0; return a[Math.floor(wn / 4294967296 * a.length)]; } /* 言葉のくじは、行動のくじと別にする（文を直しても、暮らしは変わらない） */, spots = Object.values(T.S), span = {};
   T.byTag = (t) => spots.filter((s) => s.tags.includes(t)); T.hot = () => clamp(1 - Math.abs(hourOf(T.min) - 800) / 330, 0, 1);
   T.crowd = (id, me) => T.all.filter((p) => p.id !== me && p.act && p.act.spot === id && p.act.phase !== 'think').length;
   T.near = (p, tag) => T.byTag(tag).reduce((m, s) => (!m || Math.hypot(s.at[0] - p.b.x, s.at[1] - p.b.z) < Math.hypot(m.at[0] - p.b.x, m.at[1] - p.b.z) ? s : m), null).id;
@@ -34,7 +34,7 @@ export function live(o) {
 
   const say = (p, text, long) => { if (text) p.say = { text, t: long || 1.6 + text.length * 0.13 }; };
   const line = (k, id, v) => { const a = TALK[k][id]; return a ? pick(a).replace(/\{(\w+)\}/g, (m, x) => v[x]) : ''; };
-  const note = (p, act, spot, more) => { p.last[act] = T.min; if (spot) p.went[spot] = T.min; p.mem.push({ n: T.n++, act, spot, min: Math.round(T.min), ...more }); if (p.mem.length > 24) p.mem.shift(); };
+  const note = (p, act, spot, more) => { p.last[act] = T.min; if (spot) p.went[spot] = p.last[act + '@' + spot] = T.min; p.mem.push({ n: T.n++, act, spot, min: Math.round(T.min), ...more }); if (p.mem.length > 24) p.mem.shift(); };
   const inside = (p, v) => { p.in = v; };
 
   // ---- 決める
@@ -101,11 +101,11 @@ export function live(o) {
   }
   // さそう：2人とも空いている、いちばん近い時間。返事は、好みと、その人のくせで決まる
   function invite(x, y, R) {
-    const like = Object.keys(TOGETHER).filter((k) => (x.D.taste[TOGETHER[k].like] || 0) >= 0); if (!like.length) return; const act = pick(like), hours = act === 'tea' || act === 'sea' ? [960, 1020] : act === 'swim' ? [540, 960] : [480, 960, 1020], day = Math.floor(T.min / DAY); let at = null;
+    const like = Object.keys(TOGETHER).filter((k) => (x.D.taste[TOGETHER[k].like] || 0) >= 0); if (!like.length) return; const act = like[Math.floor(T.rand() * like.length)], hours = act === 'tea' || act === 'sea' ? [960, 1020] : act === 'swim' ? [540, 960] : [480, 960, 1020], day = Math.floor(T.min / DAY); let at = null;
     for (let d = day; d < day + 4 && at == null; d++) for (const h of hours) { const t = d * DAY + h; if (t < T.min + 120) continue; const busy = (p) => { const s = shift(p, t), e = shift(p, t); return (s && t > s.at - 70 && t < e.to + 45) || T.dates.some((q) => !q.end && q.who.includes(p.id) && Math.abs(q.at - t) < 150); }; if (!busy(x) && !busy(y)) { at = t; break; } } if (at == null) return;
     const d = Math.floor(at / DAY) - day, h = hourOf(at), when = (d === 0 ? '今日の' : d === 1 ? 'あしたの' : WEEK[Math.floor(at / DAY) % 7] + '曜の') + part(h).replace('の', '') + (h / 60 > 12 ? h / 60 - 12 : h / 60) + '時', warm = y.rel[x.id].near; R.push({ who: x.id, text: line('invite', x.id, { when, what: WHAT[act] }) });
     const yes = (y.D.taste[TOGETHER[act].like] || 0) > -0.2 && T.rand() < 0.75 + warm * 0.3; if (!yes) { R.push({ who: y.id, text: line('no', y.id, {}) }); return; }
-    const S = act === 'run' ? T.byTag('meet') : act === 'swim' ? [T.S.pier || T.byTag('meet')[0]] : act === 'tea' ? T.byTag('sit').filter((s) => s.tags.includes('meet')) : T.byTag(act).filter((s) => s.tags.includes('meet')); if (!S.length) return; R.push({ who: y.id, text: y.id === 'kaya' && warm > 0.6 ? line('sure', y.id, {}) : line('yes', y.id, {}), ev: { date: { act, at, spot: pick(S).id, who: [x.id, y.id], dur: TOGETHER[act].dur || 40 } } });
+    const S = act === 'run' ? T.byTag('meet') : act === 'swim' ? [T.S.pier || T.byTag('meet')[0]] : act === 'tea' ? T.byTag('sit').filter((s) => s.tags.includes('meet')) : T.byTag(act).filter((s) => s.tags.includes('meet')); if (!S.length) return; R.push({ who: y.id, text: y.id === 'kaya' && warm > 0.6 ? line('sure', y.id, {}) : line('yes', y.id, {}), ev: { date: { act, at, spot: S[Math.floor(T.rand() * S.length)].id, who: [x.id, y.id], dur: TOGETHER[act].dur || 40 } } });
   }
   function talking(K, dt) {
     const p = T.by[K.a], q = T.by[K.b]; for (const [x, y] of [[p, q], [q, p]]) if (x.b.mode !== 'swim' && !x.held) { const fix = x.act && x.act.phase === 'do' && ['keep', 'meet'].includes(x.act.id); if (fix || K.joint) B.face(x.b, y.b.x, y.b.z, dt); else if (!B.toward(w, x.b, y.b, x.D.walk, 1.25, dt)) x.off = true; else B.face(x.b, y.b.x, y.b.z, dt); } if (K.i < 0 && !K.joint && (K.far = (K.far || 0) + dt) < 6 && dist(p.b, q.b) > 2.2) return; K.t -= dt; // 近づいてから話す

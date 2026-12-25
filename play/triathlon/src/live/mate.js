@@ -14,7 +14,7 @@ export const HABIT = {
 export const MATE = {
   nagi: { 'look:sea': ['……海、光ってる'], 'look:bench': ['ここ、座れそう'], 'look:view': ['遠くまで見える'], 'look:lamp': ['……さっき、何か光った'], 'look:sign': ['何か、書いてある'], back: ['……あ、行きすぎた'], tired: ['ちょっと、休みたい'], ok: ['……なんか、こっちが気になった'], chase: ['待って'] },
   ren: { 'look:sea': ['海だ！'], 'look:bench': ['ベンチ、発見'], 'look:view': ['いい眺め！'], 'look:lamp': ['あれ、何だろ'], 'look:sign': ['なになに……？'], off: ['ちょっと、あっち見てくる！'], tired: ['足、重いかも'], ok: ['よし、あっち！'], chase: ['おーい、置いてかないで'] },
-  kaya: { 'look:sea': ['海、見えるね'], 'look:bench': ['座って待てる、かも'], 'look:view': ['きれい、だね'], 'look:lamp': ['あそこ、光ってる？'], 'look:sign': ['お知らせ、かな'], front: ['あ、また先に来ちゃった'], tired: ['少し、休もうかな'], ok: ['あっち、行ってみようかな'], chase: ['いま行く'] }
+  kaya: { 'look:sea': ['海、見えるね'], 'look:bench': ['ここで、座って待ってるね'], 'look:view': ['きれい。こっち来て'], 'look:lamp': ['あそこ、光ってる'], 'look:sign': ['お知らせだ'], front: ['あ、また先に来ちゃった'], tired: ['少し、休もう'], ok: ['あっち、行ってみよう'], chase: ['いま行く'] }
 };
 export function mind(id, o = {}) {
   const H = HABIT[id] || HABIT.nagi, S = { seed: (o.seed || 1) >>> 0, tire: 0, seen: [], no: 0, day: 0, n: 0 }; if (o.saved && o.saved.v === 1) for (const k of ['tire', 'no']) if (Number.isFinite(o.saved[k])) S[k] = clamp(o.saved[k], 0, k === 'no' ? 3 : 1);
