@@ -105,7 +105,7 @@ export function buildHouse(S, mats) {
   for (const [x0, n0, w, d] of P.found) K.box(x0 + w / 2, n0 + d / 2, w + .22, d + .22, FLOOR + .3, -.305 - FLOOR, 'found');
   P.furnish(K, F, { cl, r, S });
   if (P.main && S.ceil !== 'slope') { // 見なれた、平らな白い天井と四角い灯り
-    R.box(bx + bw / 2, bn + bd / 2, bw - .1, bd - .1, .02, P.flat, 'vc', '#fbfaf6'); for (const [x, n, w] of P.tops) { R.box(x, n, w, w, .05, P.flat - .05, 'vc', '#ffffff', { r: .02 }); R.box(x, n, w + .03, w + .03, .015, P.flat - .015, 'vc', '#e3e2dc'); }
+    R.box(bx + bw / 2, bn + bd / 2, bw - .1, bd - .1, .02, P.flat, 'vc', '#fbfaf6'); for (const [x, n, w] of P.tops) { R.box(x, n, w, w, .05, P.flat - .05, 'vc', '#ffffff', { r: .02 }); R.box(x, n, w + .03, w + .03, .015, P.flat - .015, 'vc', '#e3e2dc'); R.cyl(x + w / 2 + .35, n, .055, .055, .035, P.flat - .035, 'vc', '#f4f4f0', { seg: 28 }); }
   }
   for (const f of P.roof) { const [u, d, s] = slab(f.p, f.h, T); R.add(u, 'roof'); R.add(d, 'ceil'); R.add(s, 'trim'); if (snow) { const [a, , c] = slab(f.p, f.h, .07, T); R.add(a, 'snow'); R.add(c, 'snow'); } }
   for (const [x0, n0, x1, n1, y] of P.ridge) { const ew = n0 === n1; R.box((x0 + x1) / 2, (n0 + n1) / 2, ew ? x1 - x0 : .3, ew ? .3 : n1 - n0, .09, y + T - .03 + (snow ? .06 : 0), snow ? 'snow' : 'roof', null, { r: .035 }); }

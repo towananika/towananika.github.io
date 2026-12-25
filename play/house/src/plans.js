@@ -131,7 +131,7 @@ const H1 = {
 };
 // 主役の部屋の中。v = 机の向き（1 かべ、2 部屋を見わたす、3 庭）
 function furnishH(v) { return (K, F, { cl, r, S = {} }) => {
-  coreH(K, F, cl); F.dining(K, 5.1, 1.5, 1.1, cl, 1, 1); F.meal(K, 5.34, 1.5); F.zone(K, 2.8, 1.65, 2.0, 2.5); F.shelf(K, 1.2, 4.34, 0, 1.8, r, 1.65); F.weights(K, 3.3, 4.2); F.bench(K, 5.6, -.8, 1.3, .36, .4); F.dryRack(K, 2.0, -1.0); F.thermo(K, 3.84, 2.88, 3); F.wallAC(K, 2.75, 4.31, 0); F.calendar(K, .09, 3.7, 1); F.clock(K, .09, v === 2 ? 1.75 : 3.2, 1);
+  coreH(K, F, cl); F.dining(K, 5.1, 1.5, 1.1, cl, 1, 1); F.meal(K, 5.34, 1.5); F.zone(K, 2.8, 1.65, 2.0, 2.5); F.shelf(K, 1.2, 4.34, 0, 1.8, r, 1.65); F.weights(K, 3.3, 4.2); F.bench(K, 5.6, -.8, 1.3, .36, .4); F.dryRack(K, 2.0, -1.0); F.thermo(K, 3.84, 2.88, 3); F.wallAC(K, 2.75, 4.31, 0); F.calendar(K, .09, 3.7, 1); F.clock(K, .09, v === 2 ? 1.75 : 3.2, 1); if (v !== 3) F.pinBoard(K, .06, v === 2 ? 2.75 : 2.3, 1);
   if (v === 1) { F.workDesk(K, .06, 2.4, 1); F.taskChair(K, 1.2, 2.4, 3); F.floorSeat(K, .95, .82); } else if (v === 2) { F.workDesk(K, 1.72, 2.75, 3); F.taskChair(K, .6, 2.75, 1); F.floorSeat(K, .95, .82); } else { F.workDesk(K, 1.0, .3, 2); F.taskChair(K, 1.0, 1.42, 0); F.floorSeat(K, .95, 3.1); }
   if (S.man) { F.person(K, 3.15, 1.3, 1); if (S.man === 2) F.person(K, [1.2, .6, 1.0][v - 1], [2.4, 2.75, 1.42][v - 1], [3, 1, 0][v - 1], 1); }
 }; }
