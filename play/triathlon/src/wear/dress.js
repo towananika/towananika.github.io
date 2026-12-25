@@ -27,7 +27,7 @@ export async function closet(url) {
     { const L = put('arms', null, SK); if (arm) same(L, trim('arms', (x) => x > arm)); }
     { const L = put('chest', null, { ...SK, grow: -0.0015 }); if (arm) same(L, trim('chest', (x) => x < 0.07)); } const under = tg ? { weave: tg.weave || 'tights', base: tg.c, tone: null, under: skin, den: tg.den, gloss: tg.gloss || 0, amt: tg.den < 0.9 ? 0.25 : 0.5 } : null, topY = leg > 1 ? 0.8 : leg;
     if ((!tg || tg.hem) && !G[look.shoe[0]].h.hide.shin) same(put('legs', null, SK), trim('legs', (x, y) => y < (tg ? tg.hem + 0.02 : topY))); if (tg) same(put('legs', { c: tg.c, leg: tg.leg, px: tg.leg ? 2200 : 0 }, { ...under, grow: 0.0016, lift: 0.001 }), trim('legs', (x, y) => y < topY && y > (tg.hem || 0)));
-    if (foot && tg && tg.foot !== 0 && !G[look.shoe[0]].h.hide.shin) same(put('feet', { c: tg.c }, { ...under, grow: 0.0004 }), trim('feet', (x, y) => y > 0.05)); /* くつの口と、タイツのあいだを、すきまにしない */
+    if (foot && tg && tg.foot !== 0 && G.ankles) put('ankles', { c: tg.c, leg: tg.leg, px: tg.leg ? 2200 : 0 }, { ...under, grow: 0.0016, lift: 0.001 }); /* くつの口まで、タイツの続き */
     if (!foot) { if (tg && tg.foot !== 0) put('feet', { c: tg.c }, { ...under, grow: 0.0004 }); else put('feet', { c: '#ffffff', parts: { nail: '#ffd9d0' } }, SK); }
     const stick = new T.Vector4(0, -1, 0, 1), grip = new T.Vector3(), LEN = 0.745; let carry = 0; // 手に持つ、かさ
     // 重なり：上着の下にかくれる腰まわりは描かない（突きぬけない）。スカートの時は、上着のすそをスカートの中に入れる
