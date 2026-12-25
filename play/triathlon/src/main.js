@@ -26,10 +26,11 @@ import { E } from './echo.js';
 
 const RAPIER = 'vendor/rapier-web.js', BODIES = 'frame.bin?v=17'.split('?')[1]; let RA = null; // 物理エンジン（Rapier 0.21.0、Apache-2.0）
 const $ = (i) => document.getElementById(i), KEY = 'triathlon-worlds-v1', css = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-const WORLDS = { real: ['現実', '本物の町を歩く'], tria: ['トライア', 'もう1つの町を歩く'], athlon: ['アスロン', '海を泳ぐ'] };
+const WORLDS = { real: ['現実', '本物の町を歩く'], tria: ['トライア', 'もう1つの町を歩く'], athlon: ['アスロン', '海を泳ぐ'], start: ['はじまりの土地', '地形だけの土地を歩く'] };
 const HELP = { run: ['WASD か矢印で走る。スペースでとぶ。引くと、まわりを見る', '左を引くと走る。右を引くと、まわりを見る'], swim: ['見ている方へ泳ぐ。引くと向きがかわり、E で上、Q で下', '左を引くと、見ている方へ泳ぐ。右を引くと、向きがかわる'] };
 const Q = new URLSearchParams(location.search), C = camera(), snd = sound(); let S0 = { tab: 'night', world: 'real', team: ['nagi'], free: ['nagi'], sound: true, voice: true, nights: {} }; try { Object.assign(S0, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* こわれた記録は使わない */ } // athlon を選ぶ画面に出すのは、開発の時（?dev か ?world=athlon）だけ
-const SEE = Q.has('dev') || Q.get('world') === 'athlon'; if (!SEE) delete WORLDS.athlon; if (Q.get('world')) { S0.world = Q.get('world'); S0.tab = 'free'; } if (S0.tab !== 'free') S0.tab = 'night'; if (['nagi', 'ren', 'kaya'].includes(Q.get('who')) && S0.tab === 'night') S0.team = [Q.get('who')]; /* 紹介の遊びで選ばれた人。灯の記録は1人ずつ別なので、消えない */ delete S0.easy; /* 前の版が、起動の時の停止で下げた値 */ if (!S0.nights || typeof S0.nights !== 'object') S0.nights = {}; if (!WORLDS[S0.world]) S0.world = 'real';  const ALL = Object.keys(NAME).filter((k) => k !== 'town'), MANY = 3;
+const SEE = Q.has('dev') || Q.get('world') === 'athlon'; if (!SEE) delete WORLDS.athlon; if (Q.get('world') !== 'start') delete WORLDS.start; // 地形だけの土地（準備中）は、?world=start の時だけ
+const SPOT = /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(Q.get('at') || '') ? Q.get('at').split(',').map(Number) : null; if (Q.get('world')) { S0.world = Q.get('world'); S0.tab = 'free'; } if (S0.tab !== 'free') S0.tab = 'night'; if (['nagi', 'ren', 'kaya'].includes(Q.get('who')) && S0.tab === 'night') S0.team = [Q.get('who')]; /* 紹介の遊びで選ばれた人。灯の記録は1人ずつ別なので、消えない */ delete S0.easy; /* 前の版が、起動の時の停止で下げた値 */ if (!S0.nights || typeof S0.nights !== 'object') S0.nights = {}; if (!WORLDS[S0.world]) S0.world = 'real';  const ALL = Object.keys(NAME).filter((k) => k !== 'town'), MANY = 3;
 for (const k of ['team', 'free']) { const a = Array.isArray(S0[k]) ? [...new Set(S0[k].filter((v) => (k === 'team' ? HEROES : ALL).includes(v)))].slice(0, MANY) : []; S0[k] = a.length ? a : ['nagi']; } if (!SCRIPT[S0.team[0]]) S0.team = ['nagi'];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S0)); } catch (e) { /* 保存できなくても遊べる */ } };
 
@@ -59,7 +60,7 @@ const coming = {}, has = (id) => !!K && K.ids.includes(id), body = (id) => `body
 const cast1 = (id) => heroes[id] || (heroes[id] = K.make(id)), face = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
 function put() {
   // 自由に見て回る現実は、本物の町だけ。光の灯と門は、夢の町の物なので置かない
-  if (G) G.space.free(); const k = N ? N.at : S0.world; S = from(k); G = enter(k, RA); if (!N && k === 'real') { G.w.lights = []; G.w.gate = { ...G.w.gate, y: -999, hide: true }; } friend = null; bubbles = 0;
+  if (G) G.space.free(); const k = N ? N.at : S0.world; S = from(k); G = enter(k, RA, SPOT); if (!N && k === 'real') { G.w.lights = []; G.w.gate = { ...G.w.gate, y: -999, hide: true }; } friend = null; bubbles = 0;
   const ids = N && k !== 'tria' ? [N.who] : team(), own = ids.find((id) => (PEOPLE[id] || {}).power === 'echo'); gather(G, ids, Date.now() % 9973); G.star = N ? N.who : null; if (k === 'tria' && own) G.echo = echo(own);
   if (N) { prepare(G, S, N, k); after = null; near = ''; } G.finds = N && k === 'tria' ? QUEST.finds(G.w).map((q, i) => ({ ...q, got: N.found.includes(i) })) : null; toldGoal = '';
   dress(); raise(); V.world(G); $('credit').textContent = G.w.credit || ''; skin(G.w.pal); if (N) { sky = dawnSky(k, G.w.pal, V.base(G.w)); skyT = 0; if (k === 'home') meet(G.w.gate, G.w.gate.yaw); } C.reset(G.b); $('dots').innerHTML = G.w.lights.map(() => '<i></i>').join(''); dots();
