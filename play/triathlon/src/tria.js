@@ -72,7 +72,7 @@ export function tria() {
   { const p = pad('farm'); for (let i = 0; i < 7; i++) P.box(p.x - 3 + (i % 4) * 0.98, p.h + (i >> 2) * 0.86, p.z + 9, 0.46, 0.42, 0.46, 0, { col: S.wood }); }
 
   const g = spot(W, L - 1, 0), e0 = W.at(2);
-  return { mode: 'run', P, pal: C, W, frame: F, fine: D, land, net: N, lights, props: P.props, mills, start: { x: 0, y: at(0, 184), z: 184, yaw: e0.yaw }, gate: { x: g.x, y: g.y, z: g.z, yaw: g.yaw, r: 3.4 }, water: 0, sound: 'tria', center: [0, 8, 0], span: 200,
+  return { slow: true, mode: 'run', P, pal: C, W, frame: F, fine: D, land, net: N, lights, props: P.props, mills, start: { x: 0, y: at(0, 184), z: 184, yaw: e0.yaw }, gate: { x: g.x, y: g.y, z: g.z, yaw: g.yaw, r: 3.4 }, water: 0, sound: 'tria', center: [0, 8, 0], span: 200,
     bound: (p) => { const d = Math.hypot(p.x, p.z); if (d > RIM) { p.x *= RIM / d; p.z *= RIM / d; } },
     places: [['砂浜', 0, 196, 0, 184], ['キャンプ場', -56, 142, -62, 150], ['風車の丘', -14, 14, 0, 26], ['つり橋', -186, -8, -186, 24], ['紅葉の丘', -78, -62, -82, -56], ['大きな木', 36, -158, 46, -150], ['畑', 72, 84, 72, 98], ['花の岬', 166, 38, 162, 34]].map(([name, x, z, a, b]) => ({ name, x, z, at: [a, b], y: name === 'つり橋' ? DECK : undefined, r: name === 'つり橋' ? 40 : 22, h: name === '大きな木' ? 24 : name === 'つり橋' ? 22 : name === '風車の丘' ? 30 : 10 })),
     // 気球：3つ、ゆっくり上下する
