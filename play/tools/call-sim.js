@@ -10,6 +10,7 @@ let lines = 0, talk = 0, time = 0, rep = 0, body = 0, quiet = 0, most = 0, goalL
 const plan = (p) => (a) => a.plan === p, med = (o) => { const t = o.A.map((a) => a.tank).sort((a, b) => a - b); return (t[t.length / 2 - 1] + t[t.length / 2]) / 2; }, last = (o) => o.order[o.A.length - 1];
 const TRUE = { late: plan('late'), follow: plan('follow'), lead: (a, o, c, w) => w === 'lead-2' ? o.order[0] === a : a.plan === 'lead', save: (a, o) => a.tank > med(o), strong: (a, o) => a.tank > med(o), tired: (a, o, c, w) => a.tank < med(o), good: (a, o, c) => a.w[3] === c.kindAt(o.order[0].x), left: () => true, climb: (a, o, c, w, i, pre) => pre === 'skip-hill', fall: (a, o, c, w, i, pre) => pre === 'skip-down', open: (a, o) => o.t < 20, wind: (a, o, c, w, i, pre) => /^draft/.test(pre), draft: (a) => a.slip > 0.5, told: (a, o, c, w, i, pre, kept) => a.id === kept && a.rk < o.A.length, yes: (a, o) => o.order[1].tank > o.order[0].tank, no: (a, o) => o.order[1].tank < o.order[0].tank, breath: () => true, after: (a, o) => o.n > 3,
   near: (a, o) => o.order[0].x - o.order[o.A.length / 2 - 1].x < 5.01, spread: (a, o) => o.order[0].x - last(o).x > 28, keep: (a, o, c, w, i) => { const m = o.A.find((x) => x.id === i); return m.tank > med(o) && m.plan !== 'lead' && m.rk > 1; }, used: (a, o, c, w, i) => { const m = o.A.find((x) => x.id === i); return m.tank < med(o) - 0.03; },
+  hop: () => true,
   won: (a, o, c, w, i, pre, kept) => w === 'won-told' ? a.id === kept : a.plan === w.slice(4), lost: (a, o, c, w) => w === 'lost-close' ? o.order[1].fin - o.order[0].fin < 0.7 : a !== o.order[0] };
 const need = (c, t) => { if (!c && bad.length < 12) bad.push(t); else if (!c) bad.push(''); };
 for (let n = 0; n < N; n++) { const i = n + FROM;
@@ -37,9 +38,9 @@ for (let n = 0; n < N; n++) { const i = n + FROM;
       if (h === 'left' || h === 'two') { no(Math.abs(L0 - (h === 'left' ? 400 : 200)) < 25, ' の残りがちがう'); if (h === 'left') lefts++; } if (h === 'm100' || h === 'm50') no(Math.abs(L0 - +h.slice(1)) < 9, ' の残りがちがう'); if (h === 'last') no(L0 <= 125, ' が直線ではない'); if (k === 'skip-hill' || k === 'skip-down') no(sub(o.skip.to - 125) === id, ' なのに坂をこえていない');
       if (h === 'goal') { no(o.n >= 1 && top.id === id && top.fin, ' なのに1着ではない'); goalLate = Math.max(goalLate, now - goal); got = 1; if (ask) hits += (top.id === ask[0]) === ask[1]; }
       if (h === 'won') no(a === top && a.fin, ' なのに1着ではない'); if (h === 'pl') no(who.fin && who.place === +id0, ' の着順がちがう'); if (h === 'end') no(o.A.every((x) => x.fin), ' を全員が着く前に言った'); if (h === 'pre') no(o.t === 0, ' を号砲のあとに言った'); if (h === 'start') no(o.t < 0.6, ' がおそい');
-      if (h === 'draft') no(a.slip > 0.5 && a.rk > 1, ' なのに、うしろについていない'); if (h === 'roll') no(keys.slice(1).every((q, i) => q === 'n-' + o.order[i].id), ' の順番がちがう');
+      if (h === 'hop') no(top.leap && c.hops.some((p) => top.x > p.s && top.x < p.s + p.len + 4.5), ' なのに、とんでいない'); if (h === 'draft') no(a.slip > 0.5 && a.rk > 1, ' なのに、うしろについていない'); if (h === 'roll') no(keys.slice(1).every((q, i) => q === 'n-' + o.order[i].id), ' の順番がちがう');
       if (h === 'chase' || h === 'hold') no(a !== top && !a.fin, ' がおかしい'); if (h === 'at') no(sub(top.x) === id, ' の場所がちがう'); if (h === 'up') no(a.rk <= o.A.length / 2 && a.rk > 1, ' なのに上がっていない');
-      if (before.has(k) && /^(pre|start|lead|front|at|skip|draft|up|left|won|lose|end|air)-/.test(k)) rep++;
+      if (before.has(k) && /^(pre|start|lead|front|at|skip|draft|hop|up|left|won|lose|end|air)-/.test(k)) rep++;
     });
     if (!goal) { const E = c.show[part][1]; if (E < c.L) over = Math.max(over, full - (E - top.x) / top.v); body += keys.length; talk += full; } lines += keys.length; end = now + full; log.push([now.toFixed(1), keys.join(' ＋ '), 'x=' + top.x.toFixed(0)]);
   }
