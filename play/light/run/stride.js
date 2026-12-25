@@ -65,10 +65,10 @@
   // いまの姿勢。m：tired 0〜1（つかれ）、slope（坂。上りが＋）、dig 0〜1（どれだけ力を出しているか）、turn（曲がり）、br −1〜1（息。＋で吸う）
   // 全力（dig）：前へ倒れ、ひざと腕が大きく振れる。力が残っていない子（tired）は、ひざが上がらず、頭と肩がゆれ、腕が体の前で横へ流れる
   function pose(r, m) {
-    m = m || {}; const st = r.st, v = r.v, acc = Math.max(0, r.acc), brake = Math.max(0, -r.acc), T = m.tired || 0, dg = r.on ? m.dig || 0 : 0, pw = dg * (1 - T * 0.28), dv = drive(r), br = m.br || 0, slope = r.slope, sd = r.sd, run = clamp(v / 6.5, 0, 1.1), ph = cyc(r.ph), L0 = READY[0], L1 = READY[1], S = (k) => mix(L0[k], L1[k], r.set), g = r.on ? ss(r.t / 0.42) : 0;
+    m = m || {}; const st = r.st, v = r.v, acc = Math.max(0, r.acc), brake = Math.max(0, -r.acc), T = m.tired || 0, dg = r.on ? m.dig || 0 : 0, pw = dg * (1 - T * 0.28), dv = drive(r), X = r.on ? ss((dg - 0.62) / 0.34) * (1 - T * 0.25) * (1 - 0.6 * dv) : 0, /* 全力のしるし。本人 2026-12-25「もっと現実的からちょっとした全力走りがわかるように」＝現実の値を土台に、うで・ひざ・けりだけ1〜2割強める。傾きは強めない */ br = m.br || 0, slope = r.slope, sd = r.sd, run = clamp(v / 6.5, 0, 1.1), ph = cyc(r.ph), L0 = READY[0], L1 = READY[1], S = (k) => mix(L0[k], L1[k], r.set), g = r.on ? ss(r.t / 0.42) : 0;
     const tw2 = Math.cos(TAU * 2 * ph), amp = r.on ? clamp(0.35 + v / 4, 0, 1) : 0;
     let sp = lean(v * r.size, r.acc * AMAX * r.size, m.wind == null ? v * r.size : m.wind, slope) + st.lean + 15 * dv + 2.2 * tw2 * run, ch = sp * 0.93 - 3 * tw2 * run + T * 4 + pw * 1.5 - br * 2.2, hd = Math.min(sp * 0.42, 22) - 4 + T * 2.5 * (1 + Math.sin(TAU * 2 * ph) * 0.8) - br * 1.5 * (dg + T) + st.head;
-    let pt = 0.17 * amp * st.twist * Math.cos(TAU * (ph - 0.8)) * (1 + acc * 0.5 + pw * 0.2), tw = -pt * (1.75 + 0.95 * pw + 0.4 * T);
+    let pt = 0.17 * amp * st.twist * Math.cos(TAU * (ph - 0.8)) * (1 + acc * 0.5 + pw * 0.2), tw = -pt * (1.75 + 0.95 * pw + 0.45 * X + 0.4 * T);
     // 腰の高さ：着いている間は沈み、浮いている間は放物線
     const Ts = r.SL / Math.max(1.2, v), hp = cyc(ph * 2), c2 = clamp(sd * 2, 0.05, 0.98), tc = Ts * c2, tf = r.leap ? r.leap.tf : Ts - tc, fly = r.leap ? Math.sin(Math.PI * clamp((hp - c2) / (1 - c2), 0, 1)) : 0, vy = G * tf / 2, y0 = 0.835 - 0.085 * acc - 0.012 * T, t = (hp - c2) / (1 - c2) * tf;
     const deep = (tj) => Math.min(0.1, G * tj / 2 * tc / Math.PI * 1.1), sk0 = Math.min(0.05, vy * tc / Math.PI * 1.25 + 0.006) * st.bounce * (1 + T * 0.3), hu = ss(hp / c2), sink = r.pre ? mix(sk0, Math.max(sk0, deep(r.preT)), hu) : r.abs ? mix(Math.max(sk0, deep(r.absT)), sk0, hu) : sk0, wv = Math.sin(Math.PI * clamp(hp / c2, 0, 1)); r.load = r.on ? hp < c2 ? 1 + sink * Math.pow(Math.PI / tc, 2) / G * wv : 0 : 1; // 地面を押す力（体重の何倍か）
@@ -77,7 +77,7 @@
     // 骨盤は、浮いている足の側が少し下がり、体重は着いている足の上へ
     const on = hp < c2 ? Math.sin(Math.PI * hp / c2) : 0, side = ph < 0.5 ? -1 : 1, lat = side * (0.022 * on * run + 0.03 * T * Math.sin(Math.PI * hp)) * g, pd = side * 0.07 * on * run * g;
     const q = { w: -1, hy: 0, ph, amp: 1, roll: 0, pt, tw, pdrop: pd, px: r.on ? 0 : r.px || 0 }, dir = (x, a) => [x, -Math.cos(a), Math.sin(a)];
-    const thM = (25 + 5.6 * Math.min(v, 7.6)) * st.knee * (1 - T * 0.13) + acc * 6 + pw * (19 - 15 * dv) + slope * 90, knM = (52 + 10 * Math.min(v, 7.4)) * st.kick * (1 - T * 0.07) - acc * 24 + pw * 8; // 全力では、前のももが地面と平行に近くなり、かかとがおしりへつく（ひざは約133度まで曲がる＝短距離選手の実測）
+    const thM = (25 + 5.6 * Math.min(v, 7.6)) * st.knee * (1 - T * 0.13) + acc * 6 + pw * (19 - 15 * dv) + X * 9 + slope * 90, knM = (52 + 10 * Math.min(v, 7.4)) * st.kick * (1 - T * 0.07) - acc * 24 + pw * 8 + X * 6; // 全力では、前のももが地面と平行に近くなり、かかとがおしりへつく（ひざは約133度まで曲がる＝短距離選手の実測）
     for (const [s, k, o] of [['R', -1, 0], ['L', 1, 0.5]]) {
       const F = r.f[s], p = cyc(ph + o), yw = [Math.sin(k * 0.05), 0, Math.cos(0.05)], hz = -0.03 * Math.sin(sp * D) - Math.sin(pt) * HIP * k, hy = Y - 0.03 * Math.cos(sp * D); let th, kn, foot; q['y' + s] = k * 0.05;
       const flat = (b) => [yw[0] * Math.cos(b), -Math.sin(b), Math.cos(b)];
@@ -87,8 +87,8 @@
       } else { // 浮いている足：けった形 A から、ひざを前へ、次に着く形 Z へ
         const u = F.u = clamp((p - (F.u0 || 0)) / (1 - (F.u0 || 0)), 0, 1), pz = 0.17 * amp * st.twist * Math.cos(TAU * (o - 0.8 + (k < 0 ? 0 : 0))) * (1 + acc * 0.5), Z = ik(landZ(r), heel(0, acc) + 60 * slope, -0.03 * Math.sin(sp * D) - Math.sin(pz) * HIP * k, y0 - 0.03, slope), A = { th: F.th, kn: F.kn }; if (A.th == null) { const a = ik(F.z, F.b, hz, hy, slope); A.th = F.th = a.th; A.kn = F.kn = a.kn; }
         const up = Math.max(thM, Z.th + 8), top = Math.max(knM, A.kn + 10);
-        th = curve([[-0.1, A.th + 7], [0, A.th], [0.1, A.th + 1], [0.3, mix(A.th, up, 0.36)], [0.55, up * 0.94], [0.68, up], [0.84, mix(up, Z.th, 0.45)], [1, Z.th], [1.1, Z.th - 9]], u);
-        kn = curve([[-0.1, A.kn - 4], [0, A.kn], [0.14, mix(A.kn, top, 0.6)], [0.36, top], [0.56, top * 0.9], [0.76, mix(top, Z.kn, 0.55)], [0.92, Math.max(9, mix(top, Z.kn, 0.97))], [1, Z.kn], [1.1, Z.kn + 6]], u);
+        th = curve([[-0.1, A.th + 7], [0, A.th], [0.1, A.th + 1 - 6 * X], [0.3, mix(A.th, up, 0.36 - 0.05 * X)], [0.55, up * 0.94], [0.68, up], [0.84, mix(up, Z.th, 0.45)], [1, Z.th], [1.1, Z.th - 9]], u);
+        kn = curve([[-0.1, A.kn - 4], [0, A.kn], [0.14, mix(A.kn, top, 0.6 - 0.12 * X)], [0.36, top], [0.56, top * 0.9], [0.76, mix(top, Z.kn, 0.55)], [0.92, Math.max(9, mix(top, Z.kn, 0.97))], [1, Z.kn], [1.1, Z.kn + 6]], u);
         if (fly) { if (p > 0.5) { th += 20 * fly; kn = Math.max(8, kn - 6 * fly); } else { th -= 9 * fly; kn += 16 * fly; } } // とんでいる間：前の足は高く前へ、後ろの足は後ろへのこす
         const b0 = F.ba == null ? F.b * D : F.ba, b1 = Z.b, need = 0.045 * Math.sin(Math.PI * clamp(u, 0, 1)); let i = 0, low, toe;
         do { const sh = (th - kn) * D, fl = sh + (88 - 36 * Math.exp(-u * 9)) * D; foot = m3(m3([yw[0] * 0.8, -Math.cos(fl), Math.sin(fl)], flat(b0), 1 - ss(u / 0.22)), flat(b1), ss((u - 0.66) / 0.34)); toe = m3([yw[0], slope - 0.02, 1], foot, ss(u / 0.16));
@@ -98,7 +98,7 @@
       q['d' + s] = foot; q['t' + s] = dir(-k * 0.05 + k * 0.03 * T, th * D); q['s' + s] = dir(-k * 0.015, (th - kn) * D);
       // 腕：反対の足といっしょに前へ。加速の間は大きく、つかれると小さく横へ
       const w0 = Math.cos(TAU * (p - 0.29)), w = w0 * (1 + 0.3 * pw * (1 - w0 * w0)), // 力をこめるほど、うでは速くふりぬけて、はしで止まる
-        oz = -k * (m.bend || 0), aa = (14 + 26 * run + acc * 15 + pw * 25) * st.arm * (1 - T * 0.16) * (oz > 0 ? 1 + 0.22 * oz : 1 + 0.32 * oz), R = S0(r, s); // oz：曲がりの外がわの腕は大きく、内がわは小さくふる（bend＝内がわへの傾き。＋は左＝x の＋へ曲がる）
+        oz = -k * (m.bend || 0), aa = (14 + 26 * run + acc * 15 + pw * 25 + X * 12) * st.arm * (1 - T * 0.16) * (oz > 0 ? 1 + 0.22 * oz : 1 + 0.32 * oz), R = S0(r, s); // oz：曲がりの外がわの腕は大きく、内がわは小さくふる（bend＝内がわへの傾き。＋は左＝x の＋へ曲がる）
       let a = -13 - 27 * dv + aa * (1 - 0.24 * dv) * w + (w > 0 ? 3 : 0) - 4 * pw, e = 93 + st.elbow + (11 + 24 * pw) * Math.max(0, w) + 11 * Math.min(0, w) - 14 * Math.exp(-Math.pow((w + 0.1) / 0.35, 2)) - T * 6 - pw * 10 * Math.max(0, -w), out = 0.16 + 0.12 * Math.max(0, -w) + T * 0.16 + st.out + 0.12 * Math.max(0, oz) + 0.2 * fly; // 全力の時は、後ろへ引いた腕のひじが少し開く
       const ga = r.on ? ss(r.t / 0.3) : 0; a = mix(R[0], a, ga); out = mix(R[1], out, ga); e = mix(R[2], e, ga); const f = (a + e) * D; a *= D;
       q['a' + s] = [k * out, -Math.cos(a), Math.sin(a)]; q['f' + s] = [-k * mix(0.05, 0.42, clamp(0.5 + w * 0.5, 0, 1)) * mix(0.3, 1, ga), -Math.cos(f), Math.sin(f)]; q['g' + s] = w * 0.03 * run;
