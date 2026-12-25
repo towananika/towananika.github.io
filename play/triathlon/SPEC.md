@@ -15,7 +15,7 @@
 |---|---|
 | 組み立て（画面・操作・カメラ・物理・遊び） | `index.html` `worlds.js`（できあがり。ここだけが作る） `src/main.js` `src/view.js` `src/camera.js` `src/input.js` `src/space.js` `src/sim.js` `src/rules.js` `src/phys.js` `src/draw.js` `src/sound.js` `src/auto.js` `test/` `tools/build.cjs` `tools/test.cjs` `vendor/`（Rapier） `card.webp` `SPEC.md` |
 | 3Dキャラ | `src/hero.js` `src/poses.js` `src/asa.js` `frame.bin` `tools/bake-hero.cjs` `tools/frame.mjs` `src/motion/` `src/who-new.js` `src/chara.js` `chara.html` `chara.js` `tools/build-chara.cjs` `tools/body-fit.js` `tools/motion-check.js` |
-| 3Dマップ | `src/place.js` `src/place/`（実在の場所の町。`data.js` は道具が作った表で、手で直さない。使う画面には `w.credit` を必ず出す） `src/real.js` `src/tria.js` `src/athlon.js` `src/map/` `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
+| 3Dマップ | `src/place.js` `src/place/`（実在の場所の町と、同じ地形に建て直した町。`homes.js` は住まいの型、`fan.js` は3つの時期、`plan.js` と`data.js` は道具が作った表で、手で直さない。使う画面には `w.credit` を必ず出す） `src/real.js` `src/tria.js` `src/athlon.js` `src/map/` `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
 | 乗り物 | `src/ride.js` `src/ride-draw.js` `src/ride-pose.js` `test/ride.mjs` `test/ride-page.cjs` `tools/ride-test.cjs` |
 | いっしょに歩く人の意志・町の暮らし | `src/live/` `live.html` `live.js` `tools/live-check.cjs` `tools/build-live.cjs` |
 | 服 | `src/wear/` `wear.html` `wear.js` `wear.bin` `tools/wear/` `tools/build-wear.mjs` `tools/build-wear-page.cjs` |
