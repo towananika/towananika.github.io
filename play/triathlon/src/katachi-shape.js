@@ -22,7 +22,7 @@ export function shape(h, o) {
   for (const m of body) { const g = m.geometry; if (o.tip && m.material.uniforms.uTip) m.material.uniforms.uTip.value.set(...o.tip); if (done.has(g)) continue; done.add(g); const { sway, shade } = g.attributes;
     edit(g, lo, sz, (x, y, z, i) => { const hair = sway.getX(i) > 0 || Math.abs(shade.getZ(i) - 0.353) < 0.004;
       if (!hair) { if (z < 0 || y < 1.33) return null;
-        if (o.eye) { const s = x < 0 ? -1 : 1, dx = x - s * ex, dy = y - ey, w = 1 - ss(0.020, 0.040, Math.hypot(dx / 1.25, dy)); if (w > 0) { x += dx * (o.eye[0] - 1) * w; y += dy * (o.eye[1] - 1) * w + o.eye[2] * s * dx * w; } }
+        if (o.eye) { const s = x < 0 ? -1 : 1, dx = x - s * ex, dy = y - ey, w = (1 - ss(0.020, 0.040, Math.hypot(dx / 1.25, dy))) * ss(0, 0.014, Math.abs(x)); /* 鼻の中心線は動かさない */ if (w > 0) { x += dx * (o.eye[0] - 1) * w; y += dy * (o.eye[1] - 1) * w + o.eye[2] * s * dx * w; } }
         if (o.chin && y < ey - 0.02) y -= (ey - 0.02 - y) * (o.chin - 1) * ss(0, 0.03, z);
         if (o.jaw && y < ey - 0.02) x *= 1 - (1 - o.jaw) * ss(0, 0.04, ey - 0.02 - y);
         return [x, y, z]; }

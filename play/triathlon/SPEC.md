@@ -15,7 +15,7 @@
 |---|---|
 | 組み立て（画面・操作・カメラ・物理・遊び） | `index.html` `worlds.js`（できあがり。ここだけが作る） `src/main.js` `src/view.js` `src/camera.js` `src/input.js` `src/space.js` `src/sim.js` `src/rules.js` `src/phys.js` `src/draw.js` `src/sound.js` `src/auto.js` `test/` `tools/build.cjs` `tools/test.cjs` `vendor/`（Rapier） `card.webp` `SPEC.md` |
 | 3Dキャラ | `src/hero.js` `src/poses.js` `src/asa.js` `frame.bin` `tools/bake-hero.cjs` `tools/frame.mjs` `src/motion/` `src/who-new.js` `src/chara.js` `chara.html` `chara.js` `tools/build-chara.cjs` `tools/body-fit.js` `tools/motion-check.js` |
-| 3Dマップ | `src/place.js` `src/place/`（実在の場所の町と、同じ地形に建て直した町。`frame.js` は面の列を速くためる Frame、`homes.js` は住まいの型、`trees.js` は木の型、`clouds.js` は空の形の表、`fan.js` は3つの時期、`plan.js` と`data.js` は道具が作った表で、手で直さない。使う画面には `w.credit` を必ず出す） `src/real.js` `src/tria.js` `src/athlon.js` `src/map/`（`scene.js` は町を描く所。`air.js` 空、`leaf.js` 近くの葉と草） `map.html` `map.js`（町を歩いて見るページ。`tools/map.cjs` で作る） `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
+| 3Dマップ | `src/place.js` `src/place/`（実在の場所の町と、同じ地形に建て直した町。`frame.js` は面の列を速くためる Frame、`shops.js` は駅前の通りの架空の店（本質・プレミアム・個性的の3つの型、中に入れる、`lives` に `shop`）、`homes.js` は住まいの型、`trees.js` は木の型、`clouds.js` は空の形の表、`fan.js` は3つの時期、`plan.js` と`data.js` は道具が作った表で、手で直さない。使う画面には `w.credit` を必ず出す） `src/real.js` `src/tria.js` `src/athlon.js` `src/map/`（`scene.js` は町を描く所。`air.js` 空、`leaf.js` 近くの葉と草） `map.html` `map.js`（町を歩いて見るページ。`tools/map.cjs` で作る） `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
 | 乗り物 | `src/ride.js` `src/ride-draw.js` `src/ride-pose.js` `test/ride.mjs` `test/ride-page.cjs` `tools/ride-test.cjs` |
 | いっしょに歩く人の意志・町の暮らし | `src/live/` `live.html` `live.js` `tools/live-check.cjs` `tools/build-live.cjs` |
 | 服 | `src/wear/` `wear.html` `tights.html` `resort.html` `wear.js` `wear.bin` `resort.bin` `tools/wear/` `tools/build-wear.mjs` `tools/build-wear-page.cjs` |
@@ -67,7 +67,8 @@
 - `src/night.js`＝決まり（一晩の長さは `LONG`、朝の駅を開ける灯の数は `NEED`）。`src/find.js`＝人ごとの灯の見つけ方（`HOW`）。`src/script/<id>.js`＝台本。`src/story.js`＝台本から場面の行を出す（`HEROES`・`SCRIPT` に足すと選べる）。`src/sky.js`＝残り時間を見せる空の明るさ。`src/people.js`＝人の名前と、町の人の役。
 - ふつうの画面に出す世界は、現実とトライアの2つ。ほかは開発の時だけ `?dev` で開く。
 - 現実と朝の駅は、実在の場所を公開データから写した町（`src/place.js`）。画面の左下に、いつも出典（`w.credit`）を出す。これはデータの使用条件なので消さない。地名は画面に出さない。自由に見て回る時の現実には、光の灯と門を置かない。
-- ナギの見つけ方：灯のそばを通りすぎて少し離れると、うしろで色がつく。もどってさわるとともる。
+- 灯の見つけ方は、人の悩みごとにちがう（`src/find.js` の `HOW`）。ネセマ（nagi）：通りすぎて少し離れると、うしろで色がつく。もどってさわるとともる。ビモナ（ren）：近くで立ち止まると色がつき、さわるとともる。カピマ（kaya）：通りすぎてから、ふり返って待つと、光が追いついて、ひとりでにともる。
+- 主役の服（`src/main.js` の `clothe`、形は `src/wear/looks.js` の `HERO`）：ネセマは雨上がりのケープとかさ。泳ぐ時と乗り物の上では、もとの服。
 - ナギの魔法（`src/echo.js`、絵は `src/echo-draw.js`）：物を押すと、3秒おくれて、もう一度同じ向きに力が届く。重い物は1回では動かず、おくれて届く力と自分の力を合わせると動く。数はファイルの始めの `E`。
 - 台本の形：`partner`、`start`、`hint`、`real = { gate }`（眠る前のひとこと）、`tria = { enter, wake[3], lit[3], chat[3], open }`、`home = { wake, enter }`、`meet`、`words`、`reply = { few, many, all }`（灯が1つ・2つ・3つ）、`late`（間に合わない朝ごとに1つ）、`end`。`start` は、相手の最後の行の2つあとから、暗い画面になる。形と字数は `test/night.mjs` が見る。
 - 年齢の目安は、いまは画面にもページの説明にも出さない（本人 2026-12-25「その表現もまずはしないで」）。
@@ -82,5 +83,5 @@ ail@0.4 doc:play/triathlon/SPEC asof:2026-12-25
 claim: 決定 = 3D空間・自由移動・線だけから・3世界・キャラは光の駅伝・物理を優先・線は ?dev だけ、ふつうは面と光と影 | src: 本人 2026-12-25 | conf: high
 claim: 担当 = 組み立て|キャラ|マップ をファイルで分ける; worlds.js は組み立てだけ | src: この SPEC | conf: high
 claim: 本物のスマホでの速さは、まだ測っていない | src: 組み立て 2026-12-25 | conf: high
-claim: 夜 = 眠って夢の町へ, 1灯で朝の駅が開く, 15分で朝(LONG、夢の中だけ進む), 失わず次の夜, 期限は消せる, 主人公ナギのみ(レン・カヤ準備中) | src: 本人の決定2026-12-25 + src/night.js | conf: high
+claim: 夜 = 眠って夢の町へ, 1灯で朝の駅が開く, 15分で朝(LONG、夢の中だけ進む), 失わず次の夜, 期限は消せる, 主人公はネセマ・ビモナ・カピマ(灯の見つけ方がちがう) | src: 本人の決定2026-12-25 + src/night.js | conf: high
 ```
