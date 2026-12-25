@@ -53,8 +53,8 @@ function flat(v) { const t = new THREE.DataTexture(new Uint8Array([v * 255, v * 
 export class Kit {   // 部品をためて、材料ごとに1つにまとめる
   constructor(mats) { this.mats = mats; this.g = {}; this.obst = []; this.fur = []; this.T = null; }
   // 家具を置く：k は90度ずつの向き（0 = 北のかべに背、1 = 西、2 = 南、3 = 東）
-  at(x, n, k, f) { const o = this.T; this.T = { x, n, k }; f(this); this.T = o; return this; }
-  p(x, n) { const t = this.T; if (!t) return [x, n]; const [a, b] = [[x, n], [-n, x], [-x, -n], [n, -x]][t.k]; return [t.x + a, t.n + b]; }
+  at(x, n, k, f, m = 1) { const o = this.T; this.T = { x, n, k, m }; f(this); this.T = o; return this; }
+  p(x, n) { const t = this.T; if (!t) return [x, n]; x *= t.m; const [a, b] = [[x, n], [-n, x], [-x, -n], [n, -x]][t.k]; return [t.x + a, t.n + b]; }
   M(x, n, y, o) { const [a, b] = this.p(x, n), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0)); if (this.T) q.premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), this.T.k * Math.PI / 2)); return new THREE.Matrix4().compose(new THREE.Vector3(wx(a), (o.abs ? 0 : FLOOR) + y, wz(b)), q, new THREE.Vector3(1, o.sy || 1, 1)); }
   add(geo, mat, matrix, color) {
     if (geo.index) geo = geo.toNonIndexed(); else geo = geo.clone();

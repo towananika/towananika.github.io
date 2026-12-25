@@ -6,7 +6,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { Grid, pathLen } from './walk.js';
 import { buildLand, buildGarden, makeSky, makeFall, sunAt, skyKey, groundAt, wind, PLACES, SEASON } from './land.js';
 export { THREE };
-export const DEF = { place: 'sea', season: 'summer', hour: 8, plan: 'b', roofc: 'ibushi', outer: 'shikkui', floor: 'hinoki', cloth: 'linen', solar: false, curtain: true, cars: 2, g: { tree: true, veg: true, flowers: true, hedge: true, lights: true } };
+export const DEF = { place: 'sea', season: 'summer', hour: 8, plan: 'd', month: 0, turn: 0, hill: 'none', roofc: 'ibushi', outer: 'shikkui', floor: 'hinoki', cloth: 'linen', solar: false, curtain: true, cars: 2, g: { tree: true, veg: true, flowers: true, hedge: true, lights: true } };
 const V0 = new THREE.Vector3();
 export class World {
   constructor(canvas, lite) {
@@ -31,9 +31,9 @@ export class World {
   }
   setRoof(v) { this.noRoof = !v; if (this.roof) this.roof.visible = v; U.uIn.value = v ? 1 : 0; this.R.shadowMap.needsUpdate = true; }
   light(S, force) {
-    const { dir, el } = sunAt(S.hour, S.season), k = skyKey(el), night = Math.min(1, Math.max(0, (-el - 1) / 9)), moon = el < -3; const d = moon ? new THREE.Vector3(-.45, .72, .53).normalize() : dir;
+    const { dir, el, hid } = sunAt(S), k = skyKey(el), night = Math.min(1, Math.max(0, (-el - 1) / 9)), moon = el < -3; const d = moon ? new THREE.Vector3(-.45, .72, .53).normalize() : dir;
     for (const m of [this.sky.material, this.sky2.material]) { const u = m.uniforms; u.zen.value.copy(k.zen); u.hor.value.copy(k.hor); u.sunC.value.copy(k.sun); u.dir.value.copy(d); u.night.value = night; u.cloud.value = S.season === 'winter' ? .55 : .34; }
-    this.sun.position.copy(d).multiplyScalar(60); this.sun.color.copy(k.sun); this.sun.intensity = moon ? .5 * Math.min(1, (-el - 3) / 5) : el < -1 ? 0 : k.int * Math.min(1, (el + 1) / 4);
+    this.sun.position.copy(d).multiplyScalar(60); this.sun.color.copy(k.sun); this.sun.intensity = moon ? .5 * Math.min(1, (-el - 3) / 5) : el < -1 || hid ? 0 : k.int * Math.min(1, (el + 1) / 4);
     this.hemi.color.copy(k.zen).lerp(new THREE.Color('#fff'), .78); this.hemi.groundColor.copy(k.hor).lerp(new THREE.Color('#b9a88c'), .6); this.hemi.intensity = 1.12 * k.amb; this.scene.fog.color.copy(k.hor).lerp(k.zen, .1);
     this.scene.environmentIntensity = .74; const on = el < 5 ? Math.min(1, (5 - el) / 5) : 0; this.on = on; this.mats.lamp.emissiveIntensity = on * 3.2; this.lamps.forEach(l => l.intensity = l.userData.p * on * 1.15); if (this.land?.userData.win) this.land.userData.win.emissiveIntensity = on * .8; if (this.fall) this.fall.material.uniforms.li.value = .25 + .75 * Math.min(1, k.amb);
     const key = Math.round(el * 2) + S.season; if (force || key !== this.ek) { this.ek = key; const t = this.pm.fromScene(this.skyScene, .01); this.env?.dispose(); this.env = t; this.scene.environment = t.texture; for (const k in this.mats) { const m = this.mats[k], out = ['outer', 'roof', 'deck', 'stone', 'found', 'solar', 'snow', 'trim'].includes(k); m.envMap = t.texture; m.envMapIntensity = k === 'roof' ? .4 : out ? .74 : ['metal', 'mirror', 'glass'].includes(k) ? 1.1 : k === 'gloss' ? .34 : .3; } }
