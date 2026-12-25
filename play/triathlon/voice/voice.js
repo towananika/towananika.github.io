@@ -3,7 +3,7 @@
 'use strict';
 const AIR = { run: 1, bike: 0.9 }; // 息の出る動き。泳ぐ・もぐる時は、だまる
 export function voice(ac, out, opt) {
-  const o = { dir: 'voice/', ver: 1, duck: null, ...(opt || {}) }, master = ac.createGain(), air = ac.createGain(); master.connect(out || ac.destination); air.connect(master);
+  const o = { dir: 'voice/', ver: 2, duck: null, ...(opt || {}) }, master = ac.createGain(), air = ac.createGain(); master.connect(out || ac.destination); air.connect(master);
   const bufs = new Map(); let list = null, table = null, on = true, cur = null, turn = 0, tired = 0, next = 0, inn = true, n = 0;
   const get = (f, how) => fetch(`${o.dir}${f}?v=${o.ver}`).then((r) => { if (!r.ok) throw new Error(`voice ${r.status} ${f}`); return r[how](); });
   const lines = () => list || (list = get('lines.json', 'json').then((j) => (table = j)).catch((e) => { list = null; throw e; }));

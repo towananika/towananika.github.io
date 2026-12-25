@@ -5,7 +5,9 @@ from scipy.signal import resample, butter, sosfiltfilt
 SR = 24000; HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.dirname(HERE)
 IN = [(1.28, 1.53), (2.42, 2.68), (3.15, 3.42), (3.42, 3.66)]; EX = [(2.14, 2.95), (3.88, 4.62), (5.16, 5.86), (7.74, 8.36)]
 # k＝のどの大きさ（大きいほど高い）、tin・tex＝吸う・はく長さ（秒）、air＝高い音の量、pace＝1回の長さ（秒、いちばん苦しい時）
-WHO = {'nagi': dict(k=1.08, tin=.40, tex=.56, air=0, pace=1.25)}  # 泳ぐ人。ゆっくり深い
+WHO = {'nagi': dict(k=1.08, tin=.40, tex=.56, air=0, pace=1.25),  # 泳ぐ人。ゆっくり深い
+       'ren': dict(k=1.17, tin=.32, tex=.44, air=2, pace=1.0),  # 小さい体。速い
+       'kaya': dict(k=1.12, tin=.34, tex=.48, air=1, pace=1.12)}  # 走る人。みだれない
 def load(f): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ar', str(SR), '-ac', '1', '-af', 'highpass=f=180', '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32)
 def one(x, inn, g, T):
     k = g['k'] if not inn else 1 + (g['k'] - 1.13) * .7; x = resample(x, int(len(x) / k)); s = butter(2, [500 if inn else 250, 9000], 'band', fs=SR, output='sos'); y = sosfiltfilt(s, x); y = y + sosfiltfilt(butter(2, 2500, 'high', fs=SR, output='sos'), y) * (10 ** ((g['air'] + (0 if inn else 5)) / 20) - 1)

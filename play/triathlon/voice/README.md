@@ -1,13 +1,23 @@
 # トライアスロンのキャラの声（play/triathlon/voice/）
 
-2026-12-25、本人「声追加」。ナギの声は、見本3つから本人が A「低めで落ち着いた声」を選んだ。せりふは台本（Claude の案）なので、これからも変わる。
+2026-12-25、本人「声追加」。
+
+| だれ（id） | 声 | 決め方 |
+|---|---|---|
+| ネセマ（`nagi`） | 低めで落ち着いた声 | 本人が見本3つから選んだ |
+| ビモナ（`ren`） | 高めで元気な声、少しハスキー | 本人「声はまずおすすめでいれて」 |
+| カピマ（`kaya`） | あたたかく落ち着いた声、ゆっくりめ | 同じ（Claude のおすすめ） |
+
+声を替える時は、`src/ref/<id>.wav` と `src/cast.json` の文を替えて、その人の文を全部録り直す（1人5分ほど）。町の人の声はまだない。
+
+せりふは台本（Claude の案）なので、これからも変わる。
 
 声は AI（[Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS)、Apache-2.0）で作った架空の声。実在の人や、ほかの作品のキャラの声はまねない。全員、大人の声にする。
 
 ## ファイル
 - `voice.js`：鳴らす部品
 - `lines.json`：`{ だれ: { say: { 文: [mp3, 長さ] }, air: { file, pace, in, ex } } }`。`src/make.py` と `src/air.py` が書く。手で直さない
-- `nagi/`：1文に1つの mp3 と、息（`air.mp3`）
+- `nagi/` `ren/` `kaya/`：1文に1つの mp3 と、息（`air.mp3`）。3人で211文、約4MB。使う時に、その場面の分だけ読む
 - `src/`：声を作る道具。`cast.json` と `ref/` が声の元、`list.mjs` が台本から文を集める
 
 ## 使い方
@@ -24,17 +34,19 @@ v.set(false);                      // 声だけを消す（曲と足音は残る
 ## 台本が変わった時
 変わった文だけ録り直し、消えた文の音は消える。mp3 の名前は文から作るので、古い音が残って鳴ることはない。
 1. Python に `torch`（CPU 版でよい）`qwen-tts faster-whisper praat-parselmouth pykakasi soundfile scipy`、ほかに ffmpeg と node を入れる。メモリは15GB
-2. `node src/list.mjs nagi <台本 nagi.js> <player.js> > <work>/list.json`
-3. `python src/make.py say <work> <work>/list.json nagi nagi 2`（1文に2回録る。40文で約5分）
+2. `node src/list.mjs <nagi.js> <ren.js> <kaya.js> <player.js> > <work>/list.json`（出てくる全員の文が入る）
+3. `python src/make.py say <work> <work>/list.json <id>`（まだ録っていない文だけ録る。70文で約5分）。気に入らない文は、その文だけの list を渡し、`<id> <id> 3` のように回数をふやす
 4. `python src/make.py check …`：機械の聞き取りと声の高さで、よい回をえらぶ。読みちがいは `make.py` の `YOMI` に、かなを足す
 5. `python src/make.py pack …`
 
-息は `python src/air.py <work> nagi`。もとの音は freesound の 245596 と 202271（FSD50K の CC0）。
+息は `python src/air.py <work> <id>`。もとの音は freesound の 245596 と 202271（FSD50K の CC0）。
 
 ## AIL
 ```
 ail@0.4 doc:play/triathlon/voice asof:2026-12-25
-claim: ナギの声 = A 低めで落ち着いた声 | src: 本人がカードで選択 2026-12-25 | conf: high
+claim: nagi の声 = A 低めで落ち着いた声 | src: 本人がカードで選択 2026-12-25 | conf: high
+claim: ren = B 高めで元気, kaya = A あたたかい = おすすめで先に入れた (あとで替えてよい) | src: 本人 2026-12-25「声はまずおすすめでいれて」 | conf: high
+claim: 声の元 (ref/*.wav) の終わりに0.5秒の無音を付ける; ないと前の文の終わりが混ざる | src: 2026-12-25 録音 | conf: high
 claim: 道具 = Qwen3-TTS 1.7B (VoiceDesign で声の元 → Base で全文), Apache-2.0 | src: huggingface.co/Qwen | conf: high
 claim: せりふは「だれ＋文」で引く; 音のない文は 0 を返して黙る | src: voice.js | conf: high
 claim: 自然さ・アクセントは機械では確かめていない | src: Claude は音を聞けない | conf: high

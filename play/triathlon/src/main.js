@@ -170,8 +170,6 @@ $('limit').addEventListener('click', () => { N.limit = !N.limit; keep(); paint()
 addEventListener('keydown', (e) => { if (e.code === 'Escape' && mode === 'play') { if (N) where(); else title(); } }); addEventListener('resize', () => V && fit()); document.addEventListener('visibilitychange', () => snd.hide(document.hidden));
 
 $('piano').textContent = CREDIT;
-// はじめて開いた時だけ、年齢の目安を出す（題の画面にも、いつも小さく出ている）
-if (!S0.noted && !Q.has('still')) { $('note').hidden = false; $('nok').focus(); $('nok').addEventListener('click', () => { $('note').hidden = true; S0.noted = true; save(); $('go').focus({ preventScroll: true }); }); }
 (async () => { tab(S0.tab); $('lead').textContent = LEAD[S0.tab]; paint(); try { V = view($('cv')); } catch (e) { $('go').textContent = 'この端末では、3Dの絵を出せませんでした'; return; }
   try { const [k, r] = await Promise.all([cast('frame.bin?v=5'), import(new URL(RAPIER, location.href).href)]); K = k; RA = r.default; await RA.init(); } catch (e) { $('go').textContent = '読みこめませんでした。開き直してください'; console.error(e); return; }
   if (!S0.sound) snd.set(false); fit(); put(); mode = 'top'; $('go').disabled = false; paint(); window.__tri = { V, C, inp, tick, draw, play, title, snd, get G() { return G; }, get S() { return S; }, get mode() { return mode; }, get N() { return N; }, get friend() { return friend; }, get vo() { return vo; }, pick, to, come }; if (Q.has('still')) { tick(1 / 60); draw(1 / 60); } else requestAnimationFrame((n) => { last = n; frame(n); }); })();
