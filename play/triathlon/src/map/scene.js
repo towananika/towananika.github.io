@@ -28,7 +28,7 @@ export function stage(w, o = {}) {
   const flat = (x, y, z) => (a, b) => [x + a, y, z + b], face = (x, y, z, yaw) => { const c = Math.cos(yaw), s = Math.sin(yaw); return (a, b) => [x + a * c, y + b, z - a * s]; };
 
   // 灯：つくまでは小さく息をする光、ついたら柱になる
-  function lamp(l, n, k, t) { const c = l.col || C.lamp, y = l.y + (l.float ? 0 : 1.2), r = 0.42 + 0.06 * Math.sin(t * 2 + n), M = (e) => (a, b) => [l.x + a * Math.cos(e), y + b, l.z + a * Math.sin(e)]; for (let i = 0; i < 3; i++) R(M(t * 0.5 + i * TAU / 6), r, 14, c, 1.8); R(flat(l.x, l.y + (l.float ? -1 : 0.1), l.z), 1.3 + 0.5 * ((t * 0.5) % 1), 20, c, 1); const h = 5 + k * 34; for (const [a, b] of [[0.16, 0], [-0.16, 0], [0, 0.16], [0, -0.16]]) L([l.x + a, y + 0.6, l.z + b], [l.x + a, y + h, l.z + b], mix(C.bg, c, 0.35 + 0.65 * k), 1 + k); }
+  function lamp(l, n, k, t) { const u = l.wake == null ? 1 : l.wake, c = mix(C.bg, l.col || C.lamp, 0.2 + 0.8 * u), y = l.y + (l.float ? 0 : 1.2), r = 0.42 + 0.06 * Math.sin(t * 2 + n), M = (e) => (a, b) => [l.x + a * Math.cos(e), y + b, l.z + a * Math.sin(e)]; for (let i = 0; i < 3; i++) R(M(t * 0.5 + i * TAU / 6), r, 14, c, 1.8); R(flat(l.x, l.y + (l.float ? -1 : 0.1), l.z), 1.3 + 0.5 * ((t * 0.5) % 1), 20, c, 1); const h = 5 * u + k * 34; for (const [a, b] of [[0.16, 0], [-0.16, 0], [0, 0.16], [0, -0.16]]) L([l.x + a, y + 0.6, l.z + b], [l.x + a, y + h, l.z + b], mix(C.bg, c, 0.35 + 0.65 * k), 1 + k); }
   function gate(g, k, t) { const c = mix(C.ink, C.lamp, k), M = g.up ? flat(g.x, g.y, g.z) : face(g.x, g.y + g.r * 0.96, g.z, g.yaw); for (let i = 0; i < 3; i++) R(M, g.r * (1 - i * 0.07), 40, c, 1.6 - i * 0.3); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + t * (0.1 + k * 0.5), p = Math.cos(a), q = Math.sin(a); L(M(p * g.r, q * g.r), M(p * g.r * 1.12, q * g.r * 1.12), c, 1.6); } if (k > 0.05) for (let i = 0; i < 5; i++) R(M, g.r * ((i / 5 + t * 0.12) % 1), 30, mix(C.bg, c, k), 0.9); }
   // 押せる物：面のある形を1つずつ作り、物理の位置と向きを毎コマ写す
   const props = o.props === false ? [] : w.props.map((b) => { const f = new Frame(), c = b.col || C.lamp; if (b.r) { const v = (i, j) => { const e = Math.PI * i / 6, a = TAU * j / 10; return [Math.sin(e) * Math.cos(a) * b.r, Math.cos(e) * b.r, Math.sin(e) * Math.sin(a) * b.r]; }; f.fc = c; for (let i = 0; i < 6; i++) for (let j = 0; j < 10; j++) f.quad(v(i, j), v(i, j + 1), v(i + 1, j + 1), v(i + 1, j)); for (const M of [(x, y) => [x, y, 0], (x, y) => [0, x, y], (x, y) => [x, 0, y]]) f.ring(M, b.r * 1.005, 16, c, 0, 1.2); } else if (b.cone) f.tube(0, -b.hy, 0, b.hx * 1.2, 0.03, b.hy * 2, 8, c, { w: 1.1 }).ring((x, z) => [x, -b.hy * 0.1, z], b.hx * 0.7, 8, c, 0, 1.4); else { f.fc = c; f.box(0, -b.hy, 0, b.hx * 2, b.hy * 2, b.hz * 2, 0, c, { w: 1.2 }); if (b.hx > 0.3) for (const z of [b.hz, -b.hz]) f.line([-b.hx, -b.hy, z], [b.hx, b.hy, z], c); } const G = f.mesh(); G.lines.material.side = T.DoubleSide; G.matrixAutoUpdate = false; root.add(G); return G; }), qt = new T.Quaternion(), p3 = new T.Vector3(), one = new T.Vector3(1, 1, 1);
@@ -43,12 +43,12 @@ export function stage(w, o = {}) {
   return { root, live, parts, lit,
     tick(t, dt, camera, got, over, clock = t) {
       setPal(); U.uT.value = t; cam.copy(camera.position); const ease = Math.min(1, dt * 1.6);
-      for (let n = 0; n < 3; n++) lit[n + 1] += ((got.includes(n) ? 1 : 0) - lit[n + 1]) * ease; const all = w.lights.length && got.length >= w.lights.length; lit[4] += ((all || !w.lights.length ? 1 : 0) - lit[4]) * ease; U.uLit.value = lit;
+      for (let n = 0; n < 3; n++) lit[n + 1] += ((got.includes(n) ? 1 : 0) - lit[n + 1]) * ease; const all = got.length > 0; lit[4] += ((all || !w.lights.length ? 1 : 0) - lit[4]) * ease; U.uLit.value = lit;
       for (const p of parts) p.G.visible = over ? p.far > 95 : cam.distanceTo(p.s.center) - p.s.radius < p.far;
       for (const G of lids) G.visible = !over; // 海の中を上から見る時は、水面をはずす
       for (const { G, m } of mills) G.rotation.z = t * (m.v || 0.5);
       if (w.tick) w.tick(t, dt);
-      live.begin(); w.lights.forEach((l, n) => lamp(l, n, lit[n + 1], t)); if (w.gate) gate(w.gate, lit[4], t);
+      live.begin(); w.lights.forEach((l, n) => lamp(l, n, lit[n + 1], t)); if (w.gate && !w.gate.hide) gate(w.gate, lit[4], t);
       for (const r of w.rings || []) if (near(r.x, r.z, 160)) { const M = face(r.x, r.y, r.z, r.yaw); for (let i = 0; i < 3; i++) R(M, r.r * (1 - 0.12 * ((t * 0.8 + i / 3) % 1)), 26, C.lamp, 1.4); }
       props.forEach((G, i) => { const b = w.props[i]; G.visible = near(b.c[0], b.c[2], 110); if (G.visible) prop(b, G); });
       if (w.whale) for (const o of [].concat(w.whale)) whale(o, t); for (const j of w.jelly || []) if (near(j.x, j.z, 110)) jelly(j, t); for (const f of w.fish || []) shoal(f, t);
