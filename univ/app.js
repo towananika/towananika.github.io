@@ -98,7 +98,9 @@
   const uiLang = () => { if (view === 'chart') return 'ja'; const pk = (window.LANG_PACKS || {})[S.lang]; if (pk && !langDept(pk) && S.clang === 'ja') return 'ja'; return (pk && pk.ui) || 'ja'; };
   function t(s, ...a) { const d = UI[uiLang()]; let r = (d && d[s]) || s; a.forEach((v, i) => { r = r.split('{' + i + '}').join(v); }); return r; }
   /* 科目の名前も版ごと（2026-12-06 ひびき「直すのは次の版」）：data/ed/ の TW_ED[科目][版] に title / titleT / desc / descT があれば、その学生の版（受け始めた版、なければ今月の版）の名前を出す */
-  const edNm = x => { const E = x && x.id && x.units && (window.TW_ED || {})[x.id]; if (!E) return null; let e = ''; try { e = edTook(pack(), x.id); } catch (_) { e = ''; } if (!e) { try { e = edFor(x, today().slice(0, 7)); } catch (_) { e = ''; } } return E[e] || null; };
+  // 名前とコードは、変えた版より後の版でも続く（その版までで、いちばん新しい値。2026-12-25：1月にコードを変えた科目が、2月・3月の版で前のコードにもどるのを直した）
+  const edVal = (E, e) => { const v = {}; Object.keys(E).filter(m => m <= e).sort().forEach(m => ['title', 'titleT', 'desc', 'descT', 'code'].forEach(f => { if (E[m][f]) v[f] = E[m][f]; })); return v; };
+  const edNm = x => { const E = x && x.id && x.units && (window.TW_ED || {})[x.id]; if (!E) return null; let e = ''; try { e = edTook(pack(), x.id); } catch (_) { e = ''; } if (!e) { try { e = edFor(x, today().slice(0, 7)); } catch (_) { e = ''; } } return edVal(E, e); };
   const nm = (x, f = 'title') => { const v = edNm(x) || {}; return (uiLang() !== 'ja' && (v[f + 'T'] || x[f + 'T'])) || v[f] || x[f]; };
   const pname = p => (uiLang() !== 'ja' && p.self) || p.name;
   // 学校について：標語・ビジョン・ミッション（名門大学の「短い標語＋1文のミッション」の形。2026-12-02）
@@ -1216,7 +1218,7 @@
   function edCode(p, sj) {
     const E = sj && (window.TW_ED || {})[sj.id]; if (!E) return '';
     let e = ''; try { e = edTook(p, sj.id) || edFor(sj, today().slice(0, 7)); } catch (_) { e = ''; }
-    return (E[e] || {}).code || '';
+    return edVal(E, e).code || '';
   }
   const infoOf = (p, id) => sjInfo(p).find(x => x.sj.id === id);
   /* 科目の版（2026-12-05 ひびき「同じ科目でも、年度と学期によって内容は改善される」「講座の内容は毎月修正または変更される、変更されないこともある」）

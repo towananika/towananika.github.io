@@ -1,9 +1,12 @@
 // 自動で遊ぶ人（確かめ用）。道にそって灯をまわり、門へ入る。ゲームの決まりは変えず、人と同じ入力（向きとボタン）だけを出す
 'use strict';
 import { REACH } from './sim.js';
-export function plan(G) {
+import { BACK } from './find.js';
+// back＝ナギの見つけ方で遊ぶ時：灯を1度通りすぎて、少し離れてから、もどってさわる
+export function plan(G, back) {
+  const again = (l) => { if (!back) return []; const p = [l.x, l.y, l.z], far = l.from.slice().reverse().find((q) => Math.hypot(q[0] - l.x, l.float ? q[1] - l.y : 0, q[2] - l.z) > BACK[b.mode] + 2.5) || l.from[0]; return [p, far]; };
   const w = G.w, q = [], b = G.b; let s = w.W ? w.W.near(b.x, b.z).s : 0; const go = (s1) => { if (w.W) { q.push(...w.route(s, s1)); s = s1; } };
-  for (const [n, l] of w.lights.map((v, i) => [i, v]).sort((a, c) => (w.W ? w.W.near(a[1].from[0][0], a[1].from[0][2]).s - w.W.near(c[1].from[0][0], c[1].from[0][2]).s : a[0] - c[0]))) { go(w.W ? w.W.near(l.from[0][0], l.from[0][2]).s : 0); q.push(...l.from, Object.assign([l.x, l.y, l.z], { lamp: n }), ...(l.back || l.from.slice().reverse())); }
+  for (const [n, l] of w.lights.map((v, i) => [i, v]).filter((v) => !v[1].skip).sort((a, c) => (w.W ? w.W.near(a[1].from[0][0], a[1].from[0][2]).s - w.W.near(c[1].from[0][0], c[1].from[0][2]).s : a[0] - c[0]))) { go(w.W ? w.W.near(l.from[0][0], l.from[0][2]).s : 0); q.push(...l.from, ...again(l), Object.assign([l.x, l.y, l.z], { lamp: n }), ...(l.back || l.from.slice().reverse())); }
   go(w.W ? w.W.near(w.gate.x, w.gate.z).s : 0); q.push([w.gate.x, w.gate.y, w.gate.z]); return { q, i: 0, stuck: 0, bd: 1e9, jumps: 0 };
 }
 export function pilot(G, S, A, dt) {

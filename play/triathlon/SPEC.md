@@ -16,7 +16,7 @@
 |---|---|
 | 組み立て（画面・操作・カメラ・物理・遊び） | `index.html` `worlds.js`（できあがり。ここだけが作る） `src/main.js` `src/view.js` `src/camera.js` `src/input.js` `src/space.js` `src/sim.js` `src/rules.js` `src/phys.js` `src/draw.js` `src/sound.js` `src/auto.js` `test/` `tools/build.cjs` `tools/test.cjs` `vendor/`（Rapier） `card.webp` `SPEC.md` |
 | 3Dキャラ | `src/hero.js` `src/poses.js` `src/asa.js` `frame.bin` `tools/bake-hero.cjs` `tools/frame.mjs` `src/motion/` `src/who-new.js` `src/chara.js` `chara.html` `chara.js` `tools/build-chara.cjs` `tools/body-fit.js` `tools/motion-check.js` |
-| 3Dマップ | `src/real.js` `src/tria.js` `src/athlon.js` `src/map/` `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
+| 3Dマップ | `src/place.js` `src/place/`（実在の場所の町。`data.js` は道具が作った表で、手で直さない。使う画面には `w.credit` を必ず出す） `src/real.js` `src/tria.js` `src/athlon.js` `src/map/` `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
 | 曲 | `music/`（使う画面には `CREDIT` を必ず出す） |
 
 ほかの担当のファイルを変えたい時は、変えずに担当へ伝える。`worlds.js` は組み立てだけが作りなおす。
@@ -50,12 +50,20 @@
 ## 作りなおし方
 `mkdir -p /tmp/b && cd /tmp/b && npm i three@0.188 @pixiv/three-vrm@3.7 esbuild meshoptimizer`、そのあと `node tools/build.cjs /tmp/b`
 
+## 夜（遊びの形）
+- 本人の決定（2026-12-25、カードで「5つともおすすめで決める」）：悩みと願いの物語を自由に歩いて見つける。3つの世界は同じ町の3つの姿。現実 → トライア → アスロン → 朝の現実、開いた世界は行き来自由。朝の期限はあり、間に合わなくても何も失わず次の夜へ。期限は消せる。主人公は1人を選び、最初は3人。
+- `src/night.js`＝決まり（一晩の長さは `LONG`、次の世界を開ける灯の数は `NEED`）。`src/find.js`＝人ごとの灯の見つけ方（`HOW`）。`src/script/<id>.js`＝台本。`src/story.js`＝台本から場面の行を出す（`HEROES`・`SCRIPT` に足すと選べる）。`src/sky.js`＝残り時間を見せる空の明るさ。
+- ナギの見つけ方：灯のそばを通りすぎて少し離れると、うしろで色がつく。もどってさわるとともる。
+- 台本の形：`partner`、`start`、`hint`、`real・tria・athlon = { enter?, wake[3], lit[3], open }`、`home = { enter? }`、`meet`、`words`（世界ごとに3つ）、`reply = { few 1〜3, many 4〜8, all 9 }`、`late`（間に合わない朝ごとに1つ）、`end`。形と字数は `test/night.mjs` が見る。
+- 世界の側で要る物：`w.lights` は [駅, 神社, 学校] の順で `name` つき、`w.meet = { x, y, z, yaw }`（朝の駅で相手が立つ所）、`w.start`、`w.gate`。地形を差しかえても、これがあれば動く。
+- 確かめ：`node tools/test.cjs /tmp/b`（決まりと、灯をまわる自動プレイ）、`node test/night.cjs`（始まりから朝まで、PC幅とスマホ幅の画面）。
+
 ## AIL
 ```
 ail@0.4 doc:play/triathlon/SPEC asof:2026-12-25
 claim: 決定 = 3D空間・自由移動・線だけから・3世界・キャラは光の駅伝・物理を優先・線は ?dev だけ、ふつうは面と光と影 | src: 本人 2026-12-25 | conf: high
-claim: 未定 = 世界の順番・つながり・アスロンの意味・主人公 | src: 引き渡しまとめ §2 | conf: high
+claim: 未定 = アスロンの意味 | src: 引き渡しまとめ §2 | conf: med
 claim: 担当 = 組み立て|キャラ|マップ をファイルで分ける; worlds.js は組み立てだけ | src: この SPEC | conf: high
-num: 線の数 = 現実56884 トライア25743 アスロン21099 | src: tools/test.cjs 2026-12-25 | conf: high
 claim: 本物のスマホでの速さは、まだ測っていない | src: 組み立て 2026-12-25 | conf: high
+claim: 夜 = 1灯で次の世界, 15分で朝(LONG), 失わず次の夜, 期限は消せる, 主人公ナギのみ(レン・カヤ準備中) | src: 本人の決定2026-12-25 + src/night.js | conf: high
 ```
