@@ -1,0 +1,11 @@
+// 跳ぶ高さと時間、手をかけて上がる段の確かめ
+import RA from '../vendor/rapier.js';
+import { create, field } from '../src/phys.js';
+import { space } from '../src/space.js';
+import { move, LEAP } from '../src/sim.js';
+await RA.init(); let bad = 0; const DT = 1 / 60, ok = (v, n, x) => { if (!v) bad++; console.log(v ? 'OK' : 'NG', n, x); };
+const man = (add, jump = 1) => { const P = create({ g: 9.8, at: field(-30, -30, 30, 30, 2, () => 0).at }); if (add) add(P); const b = { mode: 'run', x: 0, y: 0, z: 0, yaw: 0, v: 0, vx: 0, vy: 0, vz: 0, air: false, slope: 0, bank: 0, warm: 0, acc: 0, buf: 0, coy: 0, load: 0, squat: 0, dip: 0, held: 0, climb: null, joy: 0, safe: [0, 0, 0], safeT: 0 }; const c = { b, ev: [], t: 0, man: { acc: 1, top: 1, jump }, w: { mode: 'run', P, bound() {}, water: null }, space: space(RA, P, 'run', { x: 0, y: 0, z: 0 }, null) }; c.go = (s, i, f) => { for (let k = 0; k < Math.round(s / DT); k++) { move(c, { x: 0, y: 0, z: 0, hold: false, ...i }, DT); if (f) f(b); } }; return c; };
+for (const [n, z, h] of [['その場', 0, LEAP.still], ['走って', 1, LEAP.run]]) { const c = man(); c.go(1.5, { z }); let top = 0, up = 0, down = 0, first = 0, t = 0, deep = 0; const f = (b) => { t += DT; if (b.air) { first = first || t; if (b.vy > 0) up += DT; else down += DT; } top = Math.max(top, b.y); deep = Math.max(deep, b.squat); }; c.go(0.1, { z, hold: true }, f); c.go(1.4, { z }, f); ok(Math.abs(top - h) < 0.05, `${n}跳ぶ高さ`, top.toFixed(2) + 'm'); ok(Math.abs(up - down) < 0.06, '上がる時間と落ちる時間', `${up.toFixed(2)}秒 ${down.toFixed(2)}秒`); ok(first < 0.2 && deep > 0.25 && c.b.squat < 0.05, 'ためと、着地の沈み', `${first.toFixed(2)}秒 ${deep.toFixed(2)}`); }
+{ const c = man(); c.go(0.5); c.go(0.1, { hold: true }); c.go(0.12); c.go(0.35, { x: 1 }); ok(Math.hypot(c.b.vx, c.b.vz) < 0.9, '空中では、むきをほとんど変えられない', Math.hypot(c.b.vx, c.b.vz).toFixed(2) + 'm/秒'); }
+for (const h of [0.4, 0.7, 1, 1.3, 1.8]) { const c = man((P) => P.solid({ x: 0, z: 9, hx: 3, hz: 8, yaw: 0, y0: 0, y1: h })); c.go(1.5, { z: 0.5 }); c.go(0.1, { z: 0.5, hold: true }); let hi = 0; c.go(1.2, { z: 0.5 }, (b) => { hi = Math.max(hi, b.y); }); ok(h < 1.4 ? Math.abs(c.b.y - h) < 0.05 && hi < h + 0.45 : c.b.y < 0.1, `${h}mの段`, `${c.b.y.toFixed(2)}m、いちばん高い所 ${hi.toFixed(2)}m`); }
+console.log(bad ? 'NG' : '跳ぶは全部OK'); if (bad) process.exitCode = 1;
