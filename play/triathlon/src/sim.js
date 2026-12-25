@@ -1,7 +1,7 @@
 // 遊びの中身。画面なし・node でも動く（test/play.mjs）。体の動き（走る・こぐ・泳ぐ）、灯、門
 // inp = { x, z, y, hold }：x・z は世界での向き（長さ 0〜1）、y は泳ぐ時の上下、hold はボタン
 'use strict';
-import { real } from './real.js';
+import { place } from './place.js';
 import { tria } from './tria.js';
 import { athlon } from './athlon.js';
 import { light, open, need } from './rules.js';
@@ -10,7 +10,7 @@ import { step as echoStep } from './echo.js';
 import { park, step as rideStep } from './ride.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), turn = (a, b) => { let d = (b - a) % 6.283185; if (d > 3.141593) d -= 6.283185; if (d < -3.141593) d += 6.283185; return d; };
-export const build = { real: () => real(false), tria, athlon, home: () => real(true) };
+export const build = { real: () => place(false), tria, athlon, home: () => place(true) };
 export const REACH = { run: 1.9, bike: 3.4, swim: 3 };
 
 // R＝Rapier（vendor/rapier.js、init ずみ）

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="大人の体型を、顔のない3Dの人形で1体ずつ回して見くらべるページ。2,000人の計測の統計から作った架空の人形2,000体と、キャラ作り用の体型7つ。">
+<meta name="theme-color" content="#d3dfdc">
+<title>体型の標本2,000体 | トライアスロン（試作）</title>
+<style>
+:root{--bg:#e6ecea;--ink:#1f2a33;--soft:#4d5c66;--line:rgb(31 42 51/.32);--on:#174f63;--red:#a8321f}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:min(100vh,860px)}
+#stage{position:relative;background:#d3dfdc;min-height:520px;touch-action:pan-y;cursor:grab;overflow:hidden}
+#stage:active{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.turn{position:absolute;left:0;right:0;bottom:14px;display:flex;gap:8px;justify-content:center}
+.name{position:absolute;bottom:72px;transform:translateX(-50%);font-weight:700;font-size:15px;white-space:nowrap}
+#wait{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:18px}
+aside{padding:28px clamp(16px,3vw,40px) 28px;display:flex;flex-direction:column;gap:18px}
+h1{font-weight:800;font-size:clamp(26px,3vw,38px);line-height:1.2;margin:0}
+h2{font-weight:800;font-size:26px;line-height:1.2;margin:0 0 14px}
+p{margin:0;max-width:44em}
+fieldset{border:0;padding:0;margin:0}legend{font-weight:700;padding:0;margin-bottom:6px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:8px 14px;border:1.5px solid var(--line);background:none;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:#fff}
+#stage button{background:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--on);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+input[type=range]{width:100%;height:44px;accent-color:var(--on);margin:0}
+.pick{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:0;border-top:3px solid var(--ink)}
+dl div{padding:10px 8px 10px 0}dt{font-size:14px;color:var(--soft)}dd{margin:0;font-weight:800;font-size:clamp(22px,2.4vw,32px);line-height:1.15}dd small{font-size:14px;font-weight:700}
+#who{font-weight:700}#note{color:var(--soft);font-size:15px;min-height:3em}
+section{max-width:1240px;margin:0 auto;padding:44px clamp(16px,3vw,40px)}
+.count{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.count b{display:block;font-weight:800;font-size:clamp(40px,7vw,84px);line-height:1}.count .z{color:var(--red)}
+.count p{margin-top:8px;font-size:15px}
+.why{background:#1f2a33;color:#e6ecea}.why section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 48px}
+.why h2{margin-bottom:8px;font-size:22px}
+table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left}thead th{font-size:14px;color:var(--soft)}.scroll{overflow-x:auto}.src{font-size:15px}.src li{margin-bottom:8px}.src ul{padding-left:1.2em;margin:0;max-width:52em}a{color:inherit}.back{display:inline-block;padding:10px 0}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}#stage{min-height:min(66vh,560px)}dl{grid-template-columns:repeat(2,minmax(0,1fr))}.count,.why section{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<main>
+<div id="stage"><canvas id="c" role="img" aria-label="選んだ標本の3D人形"></canvas><span class="name" id="n1"></span><span class="name" id="n2"></span><div id="wait">形を読みこんでいます</div>
+<div class="turn"><button id="t0">正面</button><button id="t1">横</button><button id="t2">後ろ</button></div></div>
+<aside>
+<h1>体型の標本2,000体</h1>
+<p>大人の体型を見くらべるための、顔のない人形です。左右になぞると回ります。</p>
+<fieldset><legend>見るもの</legend><div class="row" id="mode"></div></fieldset>
+<fieldset id="fs"><legend>性別と年代</legend><div class="row" id="sex"></div></fieldset>
+<fieldset id="ft"><legend>体型</legend><div class="row" id="type"></div></fieldset>
+<div class="pick"><button id="prev" aria-label="前の標本">前</button><input type="range" id="idx" min="0" max="0" value="0" aria-label="標本を選ぶ"><button id="next" aria-label="次の標本">次</button></div>
+<div><p id="who" aria-live="polite"></p><p id="note"></p></div>
+<dl><div><dt>身長</dt><dd id="h"></dd></div><div><dt>体重</dt><dd id="w"></dd></div><div><dt>胴の周り</dt><dd id="wa"></dd></div><div><dt>二のうで</dt><dd id="ar"></dd></div></dl>
+<div class="row"><button id="cmp" aria-pressed="false">いまの体を横に残してくらべる</button></div>
+</aside>
+</main>
+<section><h2>実際に測った人の、真ん中の値</h2>
+<p>20〜39歳で、BMI 18.5〜25 の人をまとめた値です。長さは cm、体重は kg。「背の低い大人」は、ほかの体型とも重なります。</p>
+<div class="scroll"><table><thead><tr><th>体型</th><th>人数</th><th>身長</th><th>体重</th><th>胴の周り</th><th>腰の周り</th><th>二のうで</th></tr></thead><tbody><tr><td>女性 細身</td><td>98人</td><td>159.9</td><td>49.8</td><td>72.7</td><td>88.4</td><td>24.8</td></tr><tr><td>女性 標準</td><td>59人</td><td>158.3</td><td>54.1</td><td>78.6</td><td>94.6</td><td>26.5</td></tr><tr><td>女性 筋肉質の目安</td><td>114人</td><td>157.1</td><td>54.8</td><td>75.2</td><td>91.9</td><td>26.7</td></tr><tr><td>女性 がっしり</td><td>34人</td><td>156.5</td><td>59.5</td><td>84.6</td><td>99.5</td><td>28.6</td></tr><tr><td>女性 ふっくら</td><td>49人</td><td>157.4</td><td>56.5</td><td>84.0</td><td>95.2</td><td>27.0</td></tr><tr><td>女性 背の低い大人</td><td>103人</td><td>151.9</td><td>50.2</td><td>77.1</td><td>90.3</td><td>26.2</td></tr><tr><td>男性 細身</td><td>53人</td><td>172.0</td><td>59.1</td><td>75.5</td><td>88.9</td><td>27.2</td></tr><tr><td>男性 標準</td><td>37人</td><td>174.8</td><td>68.2</td><td>82.4</td><td>94.1</td><td>29.9</td></tr><tr><td>男性 筋肉質の目安</td><td>111人</td><td>171.6</td><td>67.7</td><td>78.7</td><td>94.0</td><td>30.7</td></tr><tr><td>男性 がっしり</td><td>52人</td><td>173.9</td><td>72.1</td><td>87.8</td><td>95.5</td><td>31.7</td></tr><tr><td>男性 ふっくら</td><td>42人</td><td>171.8</td><td>69.5</td><td>89.9</td><td>95.8</td><td>30.1</td></tr><tr><td>男性 背の低い大人</td><td>65人</td><td>164.1</td><td>60.3</td><td>77.0</td><td>90.2</td><td>28.4</td></tr></tbody></table></div></section>
+<div class="why"><section>
+<div><h2>人形は、実在の人ではありません</h2><p>実際に測った大人の寸法の、平均とばらつきだけを使い(BMI 17〜33 の1,860人)、計算で新しく作った架空の体です。測った人と1対1では対応しません。画面の数字は、人形から測った値です。</p></div>
+<div><h2>どんな人を測ったか</h2><p>米国の健康調査と米陸軍の計測に入っている、アジア系の大人です(女性1,003人、男性997人)。東アジアだけには分けられません。日本人の平均とは別の物です。</p></div>
+<div><h2>どこまで確かか</h2><p>多くの人は、身長、体重、胴、うで、ももの長さなど6〜7項目だけの実測です。首や肩幅、ふくらはぎは、別の5,708人の計測から推定しました。実物を撮った3Dは使っていません。</p></div>
+<div><h2>体型の分け方</h2><p>BMI と、同じ身長と体重の人とくらべた胴の細さで分けた、このゲームのための案です。「筋肉質の目安」は胴が細い人で、筋肉の量は測っていません。</p></div>
+</section></div>
+<section class="src"><h2>出典</h2><ul>
+<li>CDC/NCHS, National Health and Nutrition Examination Survey (NHANES) 2011–2018, 2021–2023, public-use data. <a href="https://wwwn.cdc.gov/nchs/nhanes/">wwwn.cdc.gov/nchs/nhanes</a>(集計と分析は、このページの作者によるもので、CDC の見解ではありません)</li>
+<li>ANSUR II: 2012 Anthropometric Survey of U.S. Army Personnel, public data. <a href="https://www.openlab.psu.edu/ansur2/">openlab.psu.edu/ansur2</a></li>
+<li>産業技術総合研究所 人体寸法データベース 1991-92(日本の平均の目安。18〜29歳の平均)。<a href="https://www.airc.aist.go.jp/dhrt/91-92/">airc.aist.go.jp/dhrt</a></li>
+<li>人形の形のもと: <a href="https://github.com/naver/anny">Anny</a>(NAVER、Apache License 2.0。形は MakeHuman の CC0)。顔と細かい形をならし、服の色をつけて変えています。</li></ul>
+<a class="back" href="wear.html">夏の服と靴を見る</a>　<a class="back" href="./">ゲームへもどる</a></section>
+<script type="module">
+{
+const $=i=>document.getElementById(i),get=async(u,k)=>{const r=await fetch(u);if(!r.ok)throw Error(u);return r[k]()};
+const TY=['すべて','細身','標準','筋肉質の目安','がっしり','ふっくら','背の低い大人'],GR=[['f20','女性 20〜39歳'],['m20','男性 20〜39歳'],['f40','女性 40歳以上'],['m40','男性 40歳以上']];
+let st={mode:'fix',g:'f20',t:0,i:0,yaw:.35},A,PP,list=[];
+const c=$('c'),g=c.getContext('webgl2',{antialias:true});
+const go=async()=>{
+ const [a,b]=await Promise.all([get('body-data.json?v=1','json'),get('body-data.bin?v=1','arrayBuffer')]),at=(k,T)=>new T(b,...a.off[k]);
+ A=a;A.mu=at('mu',Int16Array);A.C=at('C',Int16Array);A.f=at('f',Uint16Array);A.s=at('s',Int16Array);const co=at('co',Int16Array);for(const q of A.fix)q.p=Float32Array.from(at('x_'+q.id,Int16Array),x=>x/1e4);
+ PP=a.list.map(([g,h,w,wa,ar,t,low],i)=>({id:'S'+String(i+1).padStart(4,'0'),g,h,w,wa,ar,t,low,c:co.subarray(i*a.k,i*a.k+a.k)}));
+ initGL();$('wait').remove();ui();pick(true)};
+let P,U={},bufs;
+const initGL=()=>{const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(x));return x};P=g.createProgram();
+g.attachShader(P,sh(g.VERTEX_SHADER,`#version 300 es
+in vec3 p,n;in vec2 s;uniform vec2 o,r;uniform float k,a;out vec3 N;out vec2 S;void main(){float c=cos(a),d=sin(a);vec3 q=vec3(p.x*c-p.y*d,p.z,-(p.x*d+p.y*c));N=vec3(n.x*c-n.y*d,n.z,-(n.x*d+n.y*c));S=s;gl_Position=vec4((o+q.xy*k)/r*2.-1.,-q.z*.3,1.);}`));
+g.attachShader(P,sh(g.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec3 N;in vec2 S;out vec4 C;void main(){vec3 n=normalize(N);if(n.z<0.)n=-n;float d=dot(n,normalize(vec3(-.45,.7,.75)))*.5+.5;bool arm=S.y>-.9;vec3 b=vec3(.97,.95,.92);if(arm?S.y<.6:(S.x>.52&&S.x<.838))b=vec3(.13,.40,.50);else if(!arm&&S.x>.375&&S.x<=.52)b=vec3(.14,.18,.23);float e=smoothstep(0.,.4,n.z);C=vec4(b*mix(vec3(.62,.52,.50),vec3(1.05),smoothstep(.25,.85,d))*mix(.6,1.,e),1.);}`));
+g.linkProgram(P);g.useProgram(P);for(const u of['o','r','k','a'])U[u]=g.getUniformLocation(P,u);g.enable(g.DEPTH_TEST);
+const at=(n,z)=>{const l=g.getAttribLocation(P,n),b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.enableVertexAttribArray(l);g.vertexAttribPointer(l,z,g.FLOAT,false,0,0);return b};
+bufs={s:at('s',2)};g.bufferData(g.ARRAY_BUFFER,Float32Array.from(A.s,x=>x/1e4),g.STATIC_DRAW);bufs.p=at('p',3);bufs.n=at('n',3);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ELEMENT_ARRAY_BUFFER,A.f,g.STATIC_DRAW)};
+const shape=q=>{if(q.p)return q.p;const n=A.nv*3,v=new Float32Array(n);for(let i=0;i<n;i++)v[i]=A.mu[i]/1e4;for(let k=0;k<A.k;k++){const m=q.c[k]/32000*A.sc[k]/32000,o=k*n;for(let i=0;i<n;i++)v[i]+=A.C[o+i]*m}return v};
+const normals=v=>{const N=new Float32Array(v.length),f=A.f;for(let t=0;t<f.length;t+=3){const a=f[t]*3,b=f[t+1]*3,d=f[t+2]*3,x=v[b]-v[a],y=v[b+1]-v[a+1],z=v[b+2]-v[a+2],X=v[d]-v[a],Y=v[d+1]-v[a+1],Z=v[d+2]-v[a+2],p=y*Z-z*Y,q=z*X-x*Z,r=x*Y-y*X;for(const w of[a,b,d]){N[w]+=p;N[w+1]+=q;N[w+2]+=r}}return N};
+let cur,from,to,t0=0,kept=null,raf=0;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const draw=now=>{raf=0;const box=$('stage').getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(box.width*dpr),H=Math.round(box.height*dpr);if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+ let m=calm?1:Math.min(1,(now-t0)/260);m=m*m*(3-2*m);if(from&&m<1){cur=new Float32Array(to.length);for(let i=0;i<to.length;i++)cur[i]=from[i]+(to[i]-from[i])*m;ask()}else cur=to;
+ g.viewport(0,0,W,H);g.clearColor(.827,.875,.863,1);g.clear(16640);const base=108*dpr,k=(H-base-30*dpr)/2,two=!!kept,xs=two?[W*.32,W*.72]:[W*.54];
+ ruler(W,H,base,k,dpr);g.useProgram(P);g.uniform2f(U.r,W,H);g.uniform1f(U.k,Math.min(k,W/(two?1.35:.8)));
+ [[cur,xs[two?1:0]],...(two?[[kept.v,xs[0]]]:[])].forEach(([v,x])=>{g.bindBuffer(g.ARRAY_BUFFER,bufs.p);g.bufferData(g.ARRAY_BUFFER,v,g.DYNAMIC_DRAW);g.bindBuffer(g.ARRAY_BUFFER,bufs.n);g.bufferData(g.ARRAY_BUFFER,normals(v),g.DYNAMIC_DRAW);g.uniform2f(U.o,x,base);g.uniform1f(U.a,st.yaw);g.drawElements(g.TRIANGLES,A.f.length,g.UNSIGNED_SHORT,0)});
+ $('n1').style.left=xs[two?1:0]/dpr+'px';$('n2').style.left=xs[0]/dpr+'px';$('n2').textContent=two?kept.n:''};
+const ruler=(W,H,base,k,dpr)=>{const kk=Math.min(k,W/(kept?1.35:.8));g.enable(g.SCISSOR_TEST);for(let cm=0;cm<=200;cm+=5){const y=Math.round(base+cm/100*kk);if(y>H)break;const big=cm%50===0,ten=cm%10===0;g.scissor(0,y,(big?44:ten?26:14)*dpr,Math.max(1,(big?3:1.5)*dpr));g.clearColor(...(big?[.66,.2,.12]:[.3,.36,.4]),1);g.clear(g.COLOR_BUFFER_BIT);
+ if(big){let e=$('r'+cm);if(!e){e=document.createElement('span');e.id='r'+cm;e.className='rl';e.textContent=cm;e.style.cssText='position:absolute;left:50px;font-weight:800;font-size:15px;line-height:1;color:#8c2817';$('stage').append(e)}e.style.top=(H-y)/dpr-8+'px'}}g.disable(g.SCISSOR_TEST)};
+const ask=()=>{raf||=requestAnimationFrame(draw)};
+const seg=(el,items,get,set)=>{el.replaceChildren(...items.map(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',get()===v);b.onclick=()=>{set(v);ui();pick()};return b}))};
+const ui=()=>{const fix=st.mode==='fix';seg($('mode'),[['fix','キャラ用の体型'],['all','標本2,000体']],()=>st.mode,v=>{st.mode=v;st.i=0});$('fs').hidden=fix;
+ seg($('sex'),GR,()=>st.g,v=>{st.g=v;st.i=0});if(fix)seg($('type'),A.fix.map((q,i)=>[i,q.n]),()=>st.i,v=>{st.i=v});else seg($('type'),TY.map((t,i)=>[i,t]),()=>st.t,v=>{st.t=v;st.i=0})};
+const NOTE={0:'健康の目安(BMI 18.5〜25)の外の体です。体型の見本には使いません。'};
+const pick=first=>{const fix=st.mode==='fix';list=fix?A.fix:PP.filter(q=>q.g===st.g&&(!st.t||(st.t===6?q.low:q.t===st.t))).sort((a,b)=>a.h-b.h);
+ st.i=Math.max(0,Math.min(st.i,list.length-1));const r=$('idx');r.max=Math.max(0,list.length-1);r.value=st.i;$('prev').disabled=st.i<=0;$('next').disabled=st.i>=list.length-1;const q=list[st.i];if(!q)return;
+ const nm=fix?q.n:q.id;$('who').textContent=fix?q.n:`${q.id}　${GR.find(e=>e[0]===q.g)[1]}　${q.t?TY[q.t]:'見本の範囲外'}`;
+ $('note').textContent=fix?q.note:`${st.i+1}番目 / ${list.length}体(背の低い順)。${q.t?'':NOTE[0]}`;$('n1').textContent=nm;
+ const put=(id,v,u)=>{const e=$(id);e.textContent=v==null?'':v.toFixed(1);if(v==null){const s=document.createElement('small');s.textContent='値なし';e.append(s)}if(v!=null){const s=document.createElement('small');s.textContent=' '+u;e.append(s)}};put('h',q.h,'cm');put('w',q.w,'kg');put('wa',q.wa,'cm');put('ar',q.ar,'cm');
+ from=first?null:cur;to=shape(q);t0=performance.now();ask()};
+const step=d=>{st.i+=d;pick();if(st.mode==='fix')ui()};$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('idx').oninput=e=>{st.i=+e.target.value;pick();if(st.mode==='fix')ui()};
+$('cmp').onclick=()=>{if(kept)kept=null;else{const q=list[st.i];kept={v:to,n:st.mode==='fix'?q.n:q.id};if(st.i<list.length-1)step(1);else step(-1)}$('cmp').setAttribute('aria-pressed',!!kept);$('cmp').textContent=kept?'くらべるのをやめる':'いまの体を横に残してくらべる';ask()};
+[0,Math.PI/2,Math.PI].forEach((a,i)=>$('t'+i).onclick=()=>{st.yaw=a;ask()});
+let dg=null;$('stage').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;dg=[e.clientX,st.yaw];$('stage').setPointerCapture(e.pointerId)});$('stage').addEventListener('pointermove',e=>{if(dg){st.yaw=dg[1]+(e.clientX-dg[0])*.01;ask()}});for(const x of['pointerup','pointercancel'])$('stage').addEventListener(x,()=>dg=null);
+const ro=new ResizeObserver(()=>A&&ask());ro.observe($('stage'));
+if(!g)$('wait').textContent='この端末では3Dを表示できません';else go().catch(e=>{console.error(e);const w=$('wait');if(w)w.textContent='形を読みこめませんでした。ページを開き直してください'});
+}
+</script></body></html>
