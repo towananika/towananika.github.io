@@ -1,0 +1,60 @@
+# 3人が自分の意志で暮らす仕組み
+
+操作していないナギ、レン、カヤが、つかれ、おなか、のど、人と話したい気持ち、遊び、静けさ、仕事、約束、仲のよさから、次にすることを自分で選びます。台本はありません。ブラウザの中だけで動き、外のサービスにはつなぎません。
+
+- 見るページ：`live.html`（理由と、迷ったほかの案も見える）
+- 決める所と体の動きは分けてあります。どちらも画面なしで、node でも動きます。
+
+## ファイル
+
+| ファイル | 中身 |
+|---|---|
+| `people.js` | 3人のちがい（起きる時間、好きな事、仕事、約束に早く着く分） |
+| `mind.js` | 次にすることを選ぶ。仕事と約束が先、残りは点の高い数個からくじで選ぶ |
+| `body.js` | 道にそって動く。早送りしても引っかからない |
+| `town.js` | 1日を回す。会話、さそい、約束、買い物、仕事、保存 |
+| `mate.js` | いっしょに歩く人（動かしていない人）の意志 |
+| `spots.js` `goods.js` `lines.js` | 場所、品物、言葉の表 |
+| `page.js` | 見るページだけの物 |
+
+## つなぎ方
+
+### 町の1日
+```js
+const L = live({ w, seed, min: 420 });  // w は real(true) など。min は月曜0時からの分
+L.step(dt);                             // 毎コマ。dt は現実の秒
+hero.set(L.pose('nagi'));               // 立つ所、向き、動き、視線、表情。家の中や町の外なら hide
+L.hold('nagi'); L.put('nagi', x, z, yaw); L.free('nagi'); // プレイヤーが動かす間 / 毎コマの位置 / 手をはなす
+L.ask('nagi', { go: 'pier' });          // 頼む。{ wait: 秒 } もある。ことわる事もある
+L.save(); L.load(保存した物);
+```
+`pose` の `act` は `'sit'` などの、していることの名前です。
+
+### いっしょに歩く人
+```js
+const m = mind('kaya', { seed, saved });
+const i = m.step(dt, sense);            // { x, z, hold, dash, act, say, look, feel }
+m.ask({ kind: 'go', at: [x, z] });      // 'go' | 'wait' | 'come'
+if (i.say) 吹き出し(m.line(i.say));      // say は鍵
+m.save();
+```
+`sense` の形は `mate.js` の先頭にあります。ない物は省けます。
+
+### 新しい地図
+地図が `w.lives`（配列）を返すと、`spots.js` の仮の表の代わりに使います。形は `spots.js` の先頭にあります。要る札は home（3つ）、shop、station、meet、sit、sea、swim、read、shrine、ball、run、plant、far です。`w.net.way(a, b)`（道にそった点）と `w.P.floor` も使います。
+
+## 確かめ方
+
+`node tools/live-check.cjs <three と esbuild の場所>` で、28日を6通り動かして見ます。同じ日が続かないか、3人の個性が出るか、仕事と約束を守るか、画面に出る理由が本当の理由か、壁に入らないか、速さ。いっしょに歩く人の検査も同時に回ります。
+見るページの作り直しは `node tools/build-live.cjs <同じ場所>` です。
+
+## AIL
+```
+ail@0.4 doc:play/triathlon/src/live/README.md asof:2026-12-25
+claim: decide(mind.js) と body(body.js) は分離, DOM なし | src: src/live | conf: high
+claim: pick = 仕事・約束 → 点の近い候補から重みつきくじ | src: mind.js odds() | conf: high
+claim: net.calls = なし (外のサービスにつながない) | src: src/live | conf: high
+num: rate = 12 (現実1分=ゲーム12分) | src: town.js RULE | conf: high
+claim: 仕事・言葉・場所の表は仮 (差しかえる前提) | src: people.js, lines.js, spots.js | conf: high
+claim: 本物のスマホでの軽さは未測定 | src: 2026-12-25 | conf: high
+```
