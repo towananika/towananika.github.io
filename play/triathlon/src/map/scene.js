@@ -6,6 +6,7 @@ import { Frame, Live, sky, uniforms as U, DEV, LIGHT } from '../draw.js';
 import * as X from './parts.js';
 import { air } from './air.js';
 import { leaves } from './leaf.js';
+import { turf, NOISE, GRAIN } from './turf.js';
 
 const TAU = Math.PI * 2, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
@@ -21,19 +22,28 @@ function split(F, CELL = 56) {
   return [...M.values()];
 }
 
-// ぬれた道と水たまり（雨上がり）：空の色・灯・日の光を、かんたんな計算で映す。絵を2回描かないので軽い。組1の面は、ぜんぶ水たまり
-const wetMat = () => new T.ShaderMaterial({ uniforms: U, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.2, polygonOffsetUnits: 2,
+// ぬれた道と水たまり（雨上がり）：空の色・灯・日の光を、かんたんな計算で映す。絵を2回描かないので軽い。組1の面は、ぜんぶ水たまり。組2は田：遠くは稲の葉が水をかくす
+const wetMat = (uni) => new T.ShaderMaterial({ uniforms: Object.assign({ uRice: { value: new T.Vector3() } }, uni || U, GRAIN), side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.2, polygonOffsetUnits: 2,
   vertexShader: 'attribute float g;attribute vec3 fc;varying vec3 vP,vF;varying float vG;void main(){vF=fc;vG=g;vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
   fragmentShader: `${LIGHT}
-uniform vec3 uTop;uniform float uT,uDay;varying vec3 vP,vF;varying float vG;
-float h2(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
-float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
-void main(){vec3 v=cameraPosition-vP;float r=length(v);v/=r;float w=ns(vP.xz*.22)*.62+ns(vP.xz*.9+7.)*.3+ns(vP.xz*3.1)*.08,pud=max(smoothstep(.585,.61,w),step(.5,vG)),damp=smoothstep(.3,.6,w);
+uniform vec3 uTop,uRice;uniform float uT,uDay;varying vec3 vP,vF;varying float vG;
+${NOISE}
+void main(){vec3 v=cameraPosition-vP;float r=length(v);v/=r;vec4 N=n4(vP.xz*.9+7.);float w=ns(vP.xz*.22)*.62+N.r*.3+ns(vP.xz*3.1)*.08,pud=max(smoothstep(.585,.61,w),step(.5,vG)),damp=smoothstep(.3,.6,w);
 vec3 n=normalize(vec3((ns(vP.xz*5.+uT*.5)-.5)*.02,1.,(ns(vP.xz*5.-uT*.4)-.5)*.02)),q=reflect(-v,n);float e=max(q.y,0.),f=.03+.97*pow(1.-max(v.y,0.),5.);
 vec3 s=mix(uBg,uTop,smoothstep(0.,.62,e));float a=atan(q.x,q.z);float far=.035+.07*ns(vec2(a*9.+vP.x*.02,vP.z*.02));s=mix(s,s*.62,(1.-smoothstep(far*.7,far*1.3,e))*.7);
 float k=mix(.16+.3*damp,1.,pud),wide=mix(2.2,.55,pud);vec3 L=vec3(0.);for(int i=0;i<6;i++){vec3 d=uLamp[i].xyz-vP;float l=length(d);d/=l;float t=length(q.xz)*length(d.xz)+1e-4,z=(q.x*d.z-q.z*d.x)/t,c=(q.x*d.x+q.z*d.z)/t;if(c>0.)L+=uLampC*uLamp[i].w*exp(-z*z*340./wide)*exp(-pow((q.y-d.y)/(.34*wide),2.))*1.5/(1.+l*.05);}
 float g=max(dot(q,uSun),0.);L+=uSunC*(pow(g,900.)*pud*1.4+pow(g,24.)*.12*uDay);
-vec3 b=shade(vF*mix(mix(.86,.7,damp),.5,pud),n,vP);float m=clamp(f*mix(.55,1.,pud)+pud*.27+.03*damp,0.,.93)*mix(.7,1.,pud);gl_FragColor=vec4(mix(b,fogged(s,vP),m)+L*k*exp(-uFog*r*.8),1.);}` });
+float grain=pud<1.&&r<45.?(ns(vP.xz*21.)*.6+ns(vP.xz*47.)*.4-.5)*exp(-r*.09)*(1.-pud):0.;vec3 b=shade(vF*mix(mix(.86,.7,damp),.5,pud)*(1.+grain*.34),n,vP);float m=clamp(f*mix(.55,1.,pud)+pud*.27+.03*damp,0.,.93)*mix(.7,1.,pud);vec3 o=mix(b,fogged(s,vP),m)+L*k*exp(-uFog*r*.8);if(vG>1.5){float z=ns(vP.xz*vec2(.7,2.6))*.5+ns(vP.xz*.16+3.)*.5;o=mix(o,shade(uRice*(.74+.42*z),n,vP),(1.-exp(-.16/max(v.y,.01)))*smoothstep(22.,58.,r));}gl_FragColor=vec4(o,1.);}` });
+
+// 家・へい・屋根など：地面ぎわのかげ、雨のすじ、うすい色のむらを足す。形は増やさず、色の計算だけ
+const wallMat = (uni) => new T.ShaderMaterial({ uniforms: uni, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.4, polygonOffsetUnits: 3,
+  vertexShader: `attribute float g;attribute vec3 fc;uniform float uLit[8];uniform highp sampler2D uHigh;uniform vec4 uBox;uniform vec2 uNum;varying vec3 vP,vF;varying float vL,vH;void main(){vF=fc;int i=int(g+.5);vL=i>=1&&i<=5?uLit[i]:1.;vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;vH=p.y-texelFetch(uHigh,ivec2(clamp((p.xz-uBox.xy)/uBox.z+.5,vec2(0.),uNum-1.)),0).r;gl_Position=projectionMatrix*viewMatrix*p;}`,
+  fragmentShader: `${LIGHT}
+${NOISE}
+varying vec3 vP,vF;varying float vL,vH;void main(){vec3 n=normalize(cross(dFdx(vP),dFdy(vP)));if(dot(n,cameraPosition-vP)<0.)n=-n;if(vF.x>1.5){gl_FragColor=vec4(fogged(mix(uBg,vF-2.,mix(.55,1.,vL)),vP),1.);return;}
+vec3 b=vF.x<0.?uBg:mix(uBg,vF,.8);float up=1.-smoothstep(.2,.6,abs(n.y)),r=distance(cameraPosition,vP),k=exp(-r*.02),u=abs(n.x)*1.07>abs(n.z)?vP.z:vP.x,h=max(vH,0.);vec2 q=mix(vP.xz,vec2(u,vP.y),up);
+float a=ns(q*.35+3.),c=.5,s=0.;if(r<70.){c=ns(q*1.7+11.);if(up>.1)s=ns(vec2(u*3.1,vP.y*.22))*.65+ns(vec2(u*8.,vP.y*.5))*.35;}b*=1.+((a-.5)*.13+(c-.5)*.07*k);b*=1.-.09*smoothstep(.5,.85,s)*up*k;b*=1.-(.26*exp(-h*1.7)+.07*exp(-h*.35))*up;
+gl_FragColor=vec4(shade(b,n,vP),1.);}` });
 
 // 毎コマ書きかえる面（魚・くじら・くらげ・電車・気球・輪など）。1回でまとめて描く。Frame と同じ tri / quad / fc / glow が使えるので、parts.js の形をそのまま渡せる
 class LiveFill {
@@ -47,14 +57,15 @@ class LiveFill {
 }
 
 export function stage(w, o = {}) {
-  const C = w.pal, root = new T.Group(), parts = [], lids = [], live = new Live(14000), Q = new LiveFill(9000), lit = [0, 0, 0, 0, 0, DEV ? 7 : 1, 1, 1];
-  const setPal = () => { U.uBg.value.setRGB(...C.bg, T.LinearSRGBColorSpace); U.uTop.value.setRGB(...C.top, T.LinearSRGBColorSpace); U.uFog.value = C.fog; U.uDay.value = C.day; }; setPal();
+  const C = w.pal, root = new T.Group(), fixed = new T.Group(), parts = [], lids = [], live = new Live(14000), Q = new LiveFill(9000), lit = [0, 0, 0, 0, 0, DEV ? 7 : 1, 1, 1];
+  const setPal = () => { U.uBg.value.setRGB(...C.bg, T.LinearSRGBColorSpace); U.uTop.value.setRGB(...C.top, T.LinearSRGBColorSpace); U.uFog.value = C.fog; U.uDay.value = C.day; }; setPal(); root.add(fixed);
   root.add(sky()); if (w.air) { root.add(air(w.air)); if (w.once) w.air = null; }
   const add = (F, far, o) => { const cells = split(F.sort(), C.cell && far > 200 ? C.cell : 56); if (w.once) for (const k of ['p', 'pc', 'pg', 'a', 'b', 'c', 'g']) F[k] = []; // 大きな町は、分けたらすぐ元の表をすてる（スマホの記憶を使いすぎないため）
     for (const f of cells.splice(0)) { const G = f.mesh(Object.assign({ still: 1 }, o)); const s = f.box3.getBoundingSphere(new T.Sphere()); s.radius += 3; for (const m of G.children) { m.material.side = T.DoubleSide; if (f.sky) m.material.uniforms.uFog = { value: 0.0004 }; if (f.all) continue; // 空の物は、霧にかくさない
-      m.geometry.boundingSphere = s; m.frustumCulled = true; } root.add(G); if (!f.all) parts.push({ G, s, far }); else if (w.water == null) lids.push(G); } };
-  const reach = C.reach || 3.6 / C.fog; add(w.frame, reach); if (w.wet) { const M = wetMat(), from = root.children.length; add(w.wet, reach); for (const G of root.children.slice(from)) for (const m of G.children) if (m.isMesh && m.geometry.attributes.fc) { m.material.dispose(); m.material = M; } } if (w.mid) add(w.mid, C.mid || 180); if (w.fine) add(w.fine, C.fine || 90); if (w.weed) add(w.weed, reach, { sway: w.weedBase });
-  if (w.leaf) { for (const q of leaves(w.leaf, 85)) { root.add(q.G); parts.push(q); } if (w.once) w.leaf = null; }
+      m.geometry.boundingSphere = s; m.frustumCulled = true; } fixed.add(G); if (!f.all) parts.push({ G, s, far }); else if (w.water == null) lids.push(G); } };
+  const reach = C.reach || 3.6 / C.fog, dress = (F, M, far = reach) => { const from = fixed.children.length; add(F, far); for (const G of fixed.children.slice(from)) for (const m of G.children) if (m.isMesh && m.geometry.attributes.fc) { m.material.dispose(); m.material = M; m.renderOrder = M.rank || 0; } }, lawn = w.soil && turf(w.soil, C), wall = lawn && wallMat(lawn.uni), put = (F, far) => (wall ? dress(F, wall, far) : add(F, far)); put(w.frame, reach); if (lawn) { dress(w.soil.frame, lawn.mat); root.add(lawn.G, lawn.foot); w.soil = null; } if (w.wet) dress(w.wet, Object.assign(wetMat(lawn && lawn.uni), { rank: 0.5 })); if (w.mid) put(w.mid, C.mid || 180); if (w.fine) put(w.fine, C.fine || 90); if (w.weed) add(w.weed, reach, { sway: w.weedBase });
+  if (w.leaf) { for (const q of leaves(w.leaf, 85)) { fixed.add(q.G); parts.push(q); } if (w.once) w.leaf = null; }
+  fixed.traverse((m) => { if (m.isMesh && m.layers.mask & 1) m.layers.enable(3); }); // 組3：影を焼きこむ物
   const mills = (w.mills || []).map((m) => { const G = m.frame.sort().mesh(); G.lines.material.side = T.DoubleSide; G.position.set(m.x, m.y, m.z); G.rotation.order = 'YXZ'; G.rotation.y = m.yaw || 0; root.add(G); return { G, m }; });
   live.mesh.material.side = T.DoubleSide; root.add(live.mesh, Q.root);
   const shine = (f) => { Q.glow = 1; f(); Q.glow = 0; }, glowing = { tri: (...a) => { shine(() => Q.tri(...a)); return glowing; }, quad: (...a) => { shine(() => Q.quad(...a)); return glowing; }, get fc() { return Q.fc; }, set fc(c) { Q.fc = c; }, line() { return glowing; }, poly() { return glowing; } }; // 自分で光る面
@@ -79,10 +90,11 @@ export function stage(w, o = {}) {
   function jelly(j, t) { const p = 0.5 + 0.5 * Math.sin(t * 1.3 + j.p), y = j.y + Math.sin(t * 0.4 + j.p) * 1.2, r = j.r * (0.86 + 0.2 * p), h = j.r * (0.95 - 0.25 * p), c = C.jelly, D3 = [[1, 0], [0.82, 0.5], [0.45, 0.85], [0, 1]], P = (n, i) => { const a = i / 14 * TAU; return [j.x + Math.cos(a) * r * D3[n][0], y + h * D3[n][1], j.z + Math.sin(a) * r * D3[n][0]]; }; X.paint(glowing, c, () => { for (let n = 0; n < 3; n++) { Q.fc = mix(C.bg, c, 0.5 + n * 0.18); for (let i = 0; i < 14; i++) glowing.quad(P(n, i), P(n, i + 1), P(n + 1, i + 1), P(n + 1, i)); } }); if (DEV) for (const [e, f] of [[1, 0], [0.82, 0.5], [0.45, 0.85]]) R(flat(j.x, y + h * f, j.z), r * e, 14, c, 1); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU, u = Math.cos(a), v = Math.sin(a); if (DEV) live.poly([[j.x, y + h, j.z], [j.x + u * r * 0.45, y + h * 0.85, j.z + v * r * 0.45], [j.x + u * r * 0.82, y + h * 0.5, j.z + v * r * 0.82], [j.x + u * r, y, j.z + v * r]], c, 0, 0.8); const q = []; for (let k = 0; k <= 5; k++) q.push([j.x + u * r * (1 - k * 0.1) + Math.sin(t * 1.1 + k + i) * 0.12 * k, y - k * j.r * 0.5, j.z + v * r * (1 - k * 0.1) + Math.cos(t * 0.9 + k + i) * 0.12 * k]); live.poly(q, mix(C.bg, c, 0.7), 0, DEV ? 0.6 : 1.6); } }
   function shoal(f, t) { for (let i = 0; i < f.n; i++) { const a = f.a + t * f.v + i * 0.09 + Math.sin(i * 7) * 0.05, r = f.r + Math.sin(i * 3.7) * 1.8, x = (f.x || 0) + Math.cos(a) * r, z = (f.z || 0) + Math.sin(a) * r, y = f.y + Math.sin(i * 5.1) * 1.4 + Math.sin(t + i) * 0.2, tx = -Math.sin(a), tz = Math.cos(a), s = 0.38, w2 = Math.sin(t * 9 + i) * 0.12, P = (u, v, e) => [x + tx * u + Math.cos(a) * e, y + v, z + tz * u + Math.sin(a) * e]; if (!DEV) { const n = P(s, 0, 0), u = P(0, 0.17, 0), d = P(0, -0.17, 0), b = P(-s * 0.7, 0, w2); Q.fc = i % 5 ? C.fish : C.warm; for (const e of [0.07, -0.07]) { const m = P(0.05, 0, e); Q.tri(n, u, m).tri(u, b, m).tri(b, d, m).tri(d, n, m); } Q.tri(b, P(-s * 1.2, 0.15, w2 * 2), P(-s * 1.2, -0.15, w2 * 2)); continue; } live.poly([P(s, 0, 0), P(0, 0.16, 0), P(-s * 0.7, 0, w2), P(-s * 1.2, 0.15, w2 * 2), P(-s * 1.2, -0.15, w2 * 2), P(-s * 0.7, 0, w2), P(0, -0.16, 0), P(s, 0, 0)], C.fish, 0, 1); } }
 
-  return { root, live, parts, lit,
+  return { root, fixed, live, parts, lit,
     tick(t, dt, camera, got, over, clock = t) {
       setPal(); U.uT.value = t; cam.copy(camera.position); const ease = Math.min(1, dt * 1.6);
       for (let n = 0; n < 3; n++) lit[n + 1] += ((got.includes(n) ? 1 : 0) - lit[n + 1]) * ease; const all = got.length > 0; lit[4] += ((all || !w.lights.length ? 1 : 0) - lit[4]) * ease; U.uLit.value = lit;
+      if (lawn) lawn.G.visible = !over;
       for (const p of parts) p.G.visible = over ? p.far > 95 : cam.distanceTo(p.s.center) - p.s.radius < p.far;
       for (const G of lids) G.visible = !over; // 海の中を上から見る時は、水面をはずす
       for (const { G, m } of mills) G.rotation.z = t * (m.v || 0.5);
@@ -93,5 +105,7 @@ export function stage(w, o = {}) {
       if (w.whale) for (const o of [].concat(w.whale)) whale(o, t); for (const j of w.jelly || []) if (near(j.x, j.z, 110)) jelly(j, t); for (const f of w.fish || []) shoal(f, t);
       if (w.draw) w.draw(live, clock, C, { ring: R, flat, face, near, mix, fill: Q, shine: glowing, dev: DEV });
       live.end(); Q.end(); },
-    dispose() { root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); root.removeFromParent(); } };
+    // 足元のかげ：b＝{ x, y, z }、high＝地面からの高さ（とぶほど、うすく大きく）。null で消す
+    foot(b, high = 0) { if (!lawn) return; const f = lawn.foot; f.visible = !!b && high < 1.6; if (!f.visible) return; const k = Math.max(0, 1 - high / 1.6); f.position.set(b.x, b.y - high + 0.075, b.z); f.scale.setScalar(1.05 + high * 0.5); f.material.uniforms.uK.value = 0.62 * k * k; },
+    dispose() { if (lawn) lawn.free(); root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); root.removeFromParent(); } };
 }
