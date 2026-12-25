@@ -24,7 +24,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offse
 #ride{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 134px);min-width:92px;min-height:48px;padding:0 14px;background:var(--lamp);color:#1a1208;border:0;font-weight:800;font-size:16px}#ride kbd{display:none;font:inherit;opacity:.7;margin-left:6px}
 @media (hover:hover) and (pointer:fine){#act{display:none}#crew{bottom:92px}#ride{bottom:28px}#ride kbd{display:inline}}
 #top{position:fixed;inset:0;overflow:auto;display:flex;background:linear-gradient(transparent 24%,var(--bg) 64%)}
-.in{width:100%;max-width:520px;margin:auto auto 0;padding:34vh 16px calc(env(safe-area-inset-bottom) + 16px)}
+.in{width:100%;max-width:520px;margin:auto auto 0;padding:34vh 16px calc(env(safe-area-inset-bottom) + 36px)}
 h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 #lead{margin:4px 0 14px;font-size:15px}
 .lab{margin:0 0 4px;font-size:13px}
@@ -45,7 +45,8 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 #tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:14px}#tabs button{min-height:44px;font-size:15px;background:var(--glass)}#tabs button+button{border-left:0}
 .set{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.set button{flex:1 1 auto;min-height:44px;padding:6px 12px;font-size:14px;background:var(--glass)}
 #talk{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 20px);width:min(640px,calc(100% - 24px));min-height:112px;padding:14px 18px 34px;text-align:left;background:var(--glass);line-height:1.6;font-size:17px;border-color:var(--ink)}#talk b{display:block;font-size:14px;margin-bottom:2px}#talk i{position:absolute;right:16px;bottom:8px;font-style:normal;font-size:13px}
-#fade{position:fixed;inset:0;z-index:1;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .45s}#fade.on{opacity:1}
+#fade{position:fixed;inset:0;z-index:1;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .45s}#fade.on{opacity:1}#fade.now{transition:none}#fade span{position:absolute;inset:auto 0 45%;text-align:center;font-weight:700;visibility:hidden}#fade.on.now span{visibility:visible}
+#credit{position:fixed;left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 3px);z-index:2;max-width:calc(100% - 16px);padding:0 6px;font-size:10px;line-height:1.5;background:var(--bg);pointer-events:none}#credit:empty{display:none}
 #card{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:rgb(6 10 26/.55);padding:16px}#card>div{width:min(440px,100%);padding:22px 20px;background:var(--bg);border:1.5px solid var(--line)}#card h2{margin:0 0 8px;font-size:22px;line-height:1.4}#card p{margin:0 0 12px;line-height:1.7}#card .mail{padding:10px 14px;border:1.5px solid var(--line)}#card .mail b{display:block;font-size:13px}#card button{display:block;width:100%;min-height:52px;margin-top:8px;padding:8px 12px;font-weight:700}#card button span{display:block;font-size:12px;font-weight:400}#card button.main{background:var(--lamp);color:#1a1208;border-color:var(--lamp)}#card button:disabled{opacity:.6;cursor:default}
 @media (max-aspect-ratio:1/1) and (max-height:700px){#pgrid.many{grid-auto-flow:column;grid-auto-columns:76px;grid-template-columns:none!important;overflow-x:auto;padding:3px}#pinfo dl{font-size:14px;margin:2px 0 6px;min-height:0}#pp{padding-top:8px}#pmsg{margin:2px 0}}
 @media (min-aspect-ratio:1/1){#pick{width:min(460px,46vw);background:#fff;justify-content:flex-start;gap:20px;border-right:1.5px solid var(--line)}#pp{border:0;margin:auto 0}#top{background:linear-gradient(90deg,var(--bg) 30%,transparent 62%)}.in{margin:auto auto auto 5vw;max-width:420px;padding-top:16px}}
@@ -61,7 +62,8 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 <button id="act" hidden>とぶ</button>
 <button id="ride" hidden>のる<kbd>F</kbd></button>
 <button id="talk" hidden><b></b><span></span><i>つぎへ</i></button>
-<div id="fade" aria-hidden="true"></div>
+<div id="credit"></div>
+<div id="fade" role="status"><span>町を読みこみ中…</span></div>
 <div id="card" role="dialog" aria-modal="true" aria-labelledby="ct" hidden><div></div></div>
 <div id="crew" role="group" aria-label="動かす人" hidden></div>
 <section id="pick" hidden aria-labelledby="pt"><div id="ph"><button id="pback">もどる</button><h2 id="pt">だれと行く？</h2></div>
@@ -74,8 +76,8 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 <button id="team"></button>
 <div class="set"><button id="limit"></button><button id="vo"></button><button id="again" hidden>はじめから</button></div>
 <button id="go" disabled>読みこみ中…</button>
-<p class="cr"><a href="../">あそび場へ</a>　物理：<a href="vendor/rapier-LICENSE.txt">Rapier（Apache-2.0）</a><br><span id="piano"></span><br>せりふの声は、AIで作った架空の声です</p>
+<p class="cr"><a href="../">あそび場へ</a>　物理：<a href="vendor/rapier-LICENSE.txt">Rapier（Apache-2.0）</a><br>現実の町のデータ：<a href="https://www.mlit.go.jp/plateau/" rel="noopener">3D都市モデル（Project PLATEAU）</a>を加工、<a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a><br><span id="piano"></span><br>せりふの声は、AIで作った架空の声です</p>
 </div></section>
-<script src="worlds.js?v=9"></script>
+<script src="worlds.js?v=10"></script>
 </body>
 </html>

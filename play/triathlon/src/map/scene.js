@@ -2,19 +2,33 @@
 // 使い方：const st = stage(w, { props }); scene.add(st.root); 毎コマ st.tick(t, dt, camera, lit, 上から, 物理の時計)
 // props: false なら、押せる物は描かない（ゲームでは view.js が面つきで描く）。物理の時計は、当たりのある動く物（電車）を当たりと同じ所に描くため
 import * as T from 'three';
-import { Frame, Live, sky, uniforms as U, DEV } from '../draw.js';
+import { Frame, Live, sky, uniforms as U, DEV, LIGHT } from '../draw.js';
 import * as X from './parts.js';
 
-const TAU = Math.PI * 2, CELL = 56, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+const TAU = Math.PI * 2, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
 // Frame を、縦横 CELL m のマスごとの Frame に分ける。空（組5）と水面（組7）は分けない
-function split(F) {
+function split(F, CELL = 56) {
   const M = new Map(), get = (g, x, z) => { const k = g === 5 || g === 7 ? 'all' + g : Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let f = M.get(k); if (!f) { f = new Frame(); f.box3 = new T.Box3(); f.all = k[0] === 'a'; f.sky = g === 5; M.set(k, f); } return f; }, v = new T.Vector3();
   const { p, pg, a, b, c, g } = F, tint = Object.keys(F).filter((k) => k !== 'p' && !['a', 'b', 'c'].includes(k) && Array.isArray(F[k]) && p.length && F[k].length === p.length); // 面の色の列
   for (let i = 0; i < pg.length; i += 3) { const o = i * 3, f = get(pg[i], (p[o] + p[o + 3] + p[o + 6]) / 3, (p[o + 2] + p[o + 5] + p[o + 8]) / 3); for (let k = 0; k < 9; k++) f.p.push(p[o + k]); for (const n of tint) for (let k = 0; k < 9; k++) f[n].push(F[n][o + k]); f.pg.push(pg[i], pg[i], pg[i]); for (let k = 0; k < 9; k += 3) f.box3.expandByPoint(v.set(p[o + k], p[o + k + 1], p[o + k + 2])); }
   for (let i = 0; i < a.length; i += 3) { const n = i / 3 * 2, f = get(g[n], (a[i] + b[i]) / 2, (a[i + 2] + b[i + 2]) / 2); f.a.push(a[i], a[i + 1], a[i + 2]); f.b.push(b[i], b[i + 1], b[i + 2]); f.c.push(c[i], c[i + 1], c[i + 2]); f.g.push(g[n], g[n + 1]); f.box3.expandByPoint(v.set(a[i], a[i + 1], a[i + 2])).expandByPoint(v.set(b[i], b[i + 1], b[i + 2])); }
   return [...M.values()];
 }
+
+// ぬれた道と水たまり（雨上がり）：空の色・灯・日の光を、かんたんな計算で映す。絵を2回描かないので軽い。組1の面は、ぜんぶ水たまり
+const wetMat = () => new T.ShaderMaterial({ uniforms: U, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1.2, polygonOffsetUnits: 2,
+  vertexShader: 'attribute float g;attribute vec3 fc;varying vec3 vP,vF;varying float vG;void main(){vF=fc;vG=g;vec4 p=modelMatrix*vec4(position,1.);vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+  fragmentShader: `${LIGHT}
+uniform vec3 uTop;uniform float uT,uDay;varying vec3 vP,vF;varying float vG;
+float h2(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+void main(){vec3 v=cameraPosition-vP;float r=length(v);v/=r;float w=ns(vP.xz*.22)*.62+ns(vP.xz*.9+7.)*.3+ns(vP.xz*3.1)*.08,pud=max(smoothstep(.585,.61,w),step(.5,vG)),damp=smoothstep(.3,.6,w);
+vec3 n=normalize(vec3((ns(vP.xz*5.+uT*.5)-.5)*.02,1.,(ns(vP.xz*5.-uT*.4)-.5)*.02)),q=reflect(-v,n);float e=max(q.y,0.),f=.03+.97*pow(1.-max(v.y,0.),5.);
+vec3 s=mix(uBg,uTop,smoothstep(0.,.62,e));float a=atan(q.x,q.z);float far=.035+.07*ns(vec2(a*9.+vP.x*.02,vP.z*.02));s=mix(s,s*.62,(1.-smoothstep(far*.7,far*1.3,e))*.7);
+float k=mix(.16+.3*damp,1.,pud),wide=mix(2.2,.55,pud);vec3 L=vec3(0.);for(int i=0;i<6;i++){vec3 d=uLamp[i].xyz-vP;float l=length(d);d/=l;float t=length(q.xz)*length(d.xz)+1e-4,z=(q.x*d.z-q.z*d.x)/t,c=(q.x*d.x+q.z*d.z)/t;if(c>0.)L+=uLampC*uLamp[i].w*exp(-z*z*340./wide)*exp(-pow((q.y-d.y)/(.34*wide),2.))*1.5/(1.+l*.05);}
+float g=max(dot(q,uSun),0.);L+=uSunC*(pow(g,900.)*pud*1.4+pow(g,24.)*.12*uDay);
+vec3 b=shade(vF*mix(mix(.86,.7,damp),.5,pud),n,vP);float m=clamp(f*mix(.55,1.,pud)+pud*.27+.03*damp,0.,.93)*mix(.7,1.,pud);gl_FragColor=vec4(mix(b,fogged(s,vP),m)+L*k*exp(-uFog*r*.8),1.);}` });
 
 // 毎コマ書きかえる面（魚・くじら・くらげ・電車・気球・輪など）。1回でまとめて描く。Frame と同じ tri / quad / fc / glow が使えるので、parts.js の形をそのまま渡せる
 class LiveFill {
@@ -31,9 +45,10 @@ export function stage(w, o = {}) {
   const C = w.pal, root = new T.Group(), parts = [], lids = [], live = new Live(14000), Q = new LiveFill(9000), lit = [0, 0, 0, 0, 0, DEV ? 7 : 1, 1, 1];
   const setPal = () => { U.uBg.value.setRGB(...C.bg, T.LinearSRGBColorSpace); U.uTop.value.setRGB(...C.top, T.LinearSRGBColorSpace); U.uFog.value = C.fog; U.uDay.value = C.day; }; setPal();
   root.add(sky());
-  const add = (F, far, o) => { for (const f of split(F.sort())) { const G = f.mesh(Object.assign({ still: 1 }, o)); const s = f.box3.getBoundingSphere(new T.Sphere()); s.radius += 3; for (const m of G.children) { m.material.side = T.DoubleSide; if (f.sky) m.material.uniforms.uFog = { value: 0.0004 }; if (f.all) continue; // 空の物は、霧にかくさない
+  const add = (F, far, o) => { const cells = split(F.sort(), C.cell && far > 200 ? C.cell : 56); if (w.once) for (const k of ['p', 'pc', 'pg', 'a', 'b', 'c', 'g']) F[k] = []; // 大きな町は、分けたらすぐ元の表をすてる（スマホの記憶を使いすぎないため）
+    for (const f of cells.splice(0)) { const G = f.mesh(Object.assign({ still: 1 }, o)); const s = f.box3.getBoundingSphere(new T.Sphere()); s.radius += 3; for (const m of G.children) { m.material.side = T.DoubleSide; if (f.sky) m.material.uniforms.uFog = { value: 0.0004 }; if (f.all) continue; // 空の物は、霧にかくさない
       m.geometry.boundingSphere = s; m.frustumCulled = true; } root.add(G); if (!f.all) parts.push({ G, s, far }); else if (w.water == null) lids.push(G); } };
-  const reach = C.reach || 3.6 / C.fog; add(w.frame, reach); if (w.fine) add(w.fine, C.fine || 90); if (w.weed) add(w.weed, reach, { sway: w.weedBase });
+  const reach = C.reach || 3.6 / C.fog; add(w.frame, reach); if (w.wet) { const M = wetMat(), from = root.children.length; add(w.wet, reach); for (const G of root.children.slice(from)) for (const m of G.children) if (m.isMesh && m.geometry.attributes.fc) { m.material.dispose(); m.material = M; } } if (w.mid) add(w.mid, C.mid || 180); if (w.fine) add(w.fine, C.fine || 90); if (w.weed) add(w.weed, reach, { sway: w.weedBase });
   const mills = (w.mills || []).map((m) => { const G = m.frame.sort().mesh(); G.lines.material.side = T.DoubleSide; G.position.set(m.x, m.y, m.z); G.rotation.order = 'YXZ'; G.rotation.y = m.yaw || 0; root.add(G); return { G, m }; });
   live.mesh.material.side = T.DoubleSide; root.add(live.mesh, Q.root);
   const shine = (f) => { Q.glow = 1; f(); Q.glow = 0; }, glowing = { tri: (...a) => { shine(() => Q.tri(...a)); return glowing; }, quad: (...a) => { shine(() => Q.quad(...a)); return glowing; }, get fc() { return Q.fc; }, set fc(c) { Q.fc = c; }, line() { return glowing; }, poly() { return glowing; } }; // 自分で光る面

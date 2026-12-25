@@ -2,10 +2,13 @@
 import * as T from 'three';
 import { stage } from './scene.js';
 import { Live, uniforms as U } from '../draw.js';
-import { enter, step } from '../sim.js';
+import { enter, step, build } from '../sim.js';
+import { place as town, tria } from '../place.js';
 import { figure } from './figure.js';
 import RA from '../../vendor/rapier.js';
 
+build.real = () => town(false); build.home = () => town(true); ['tria', 'tria1', 'tria2'].forEach((n, i) => (build[n] = () => tria(i))); // 実在の場所の町。ゲーム（sim.js）が切りかえるまでは、この地図のページだけ
+const NEXT = { real: ['home', '朝にする'], home: ['real', '夜にする'], tria: ['tria1', '12年後へ'], tria1: ['tria2', '20年後へ'], tria2: ['tria', '5年後へ'] };
 const $ = (s) => document.querySelector(s), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), Q = new URLSearchParams(location.search);
 const cv = $('canvas'), R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }), scene = new T.Scene(), cam = new T.PerspectiveCamera(62, 1, 0.1, 1200), who = new Live(400);
 R.outputColorSpace = T.LinearSRGBColorSpace; R.autoClear = true; cam.layers.enable(1); who.mesh.material.side = T.DoubleSide; scene.add(who.mesh);
@@ -18,10 +21,10 @@ addEventListener('resize', size);
 function light(w) { const L = w.pal.light; for (const [u, v] of [['uSun', L.sun], ['uSunC', L.c], ['uSkyC', L.sky], ['uGndC', L.gnd]]) U[u].value.set(...v); U.uSun.value.normalize(); }
 function lamps(w, b) { const q = (w.lamps || []).map((l) => [Math.hypot(l[0] - b.x, l[2] - b.z), l]).sort((a, c) => a[0] - c[0]); U.uLamp.value.forEach((v, i) => { const e = q[i]; if (e) v.set(...e[1], 1.1 * clamp((70 - e[0]) / 15, 0, 1)); else v.set(0, -999, 0, 0); }); }
 export function go(name) {
-  if (st) { st.dispose(); G.space.free(); } k = name; G = enter(k, RA); S = { i: ['real', 'tria', 'athlon', 'home'].indexOf(k), lit: [], times: {}, t: 0, done: false }; st = stage(G.w); scene.add(st.root); light(G.w); yaw = G.b.yaw; pitch = 0.14; pan = [0, 0]; place = ''; $('#here').classList.remove('on'); fy = null;
+  if (st) { st.dispose(); G.space.free(); } k = name; G = enter(k, RA); S = { i: ['real', 'tria', 'athlon', 'home'].indexOf(k.replace(/\d/, '')), lit: [], times: {}, t: 0, done: false }; st = stage(G.w); scene.add(st.root); light(G.w); yaw = G.b.yaw; pitch = 0.14; pan = [0, 0]; place = ''; $('#here').classList.remove('on'); fy = null;
   document.documentElement.dataset.day = G.w.pal.day ? 1 : 0; document.documentElement.style.setProperty('--bg', `rgb(${G.w.pal.bg.map((v) => v * 255 | 0)})`);
-  document.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.w === k || (k === 'home' && b.dataset.w === 'real'))); $('#time').hidden = !(k === 'real' || k === 'home'); $('#time').textContent = k === 'home' ? '夜にする' : '朝にする';
-  const box = $('#labels'); box.textContent = ''; labels = (G.w.places || []).map((p) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.addEventListener('click', () => { warp(p); view(0); }); box.append(b); return { p, b }; });
+  document.querySelectorAll('[data-w]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.w === k.replace(/\d/, '') || (k === 'home' && b.dataset.w === 'real'))); $('#time').hidden = !NEXT[k]; $('#time').textContent = (NEXT[k] || [])[1] || '';
+  $('#credit').textContent = G.w.credit || ''; const box = $('#labels'); box.textContent = ''; labels = (G.w.places || []).map((p) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = p.name; b.addEventListener('click', () => { warp(p); view(0); }); box.append(b); return { p, b }; });
 }
 function warp(p) { const b = G.b, a = p.at || [p.x, p.z]; b.x = a[0]; b.z = a[1]; b.y = p.y != null ? p.y : G.w.P.floor(a[0], a[1], 1e4, 0); if (p.yaw != null) yaw = b.yaw = p.yaw; b.vx = b.vy = b.vz = b.v = 0; b.air = false; b.safe = [b.x, b.y, b.z]; b.next = null; G.space.move(b, true); }
 function view(v) { want = v; $('#over').setAttribute('aria-pressed', !!v); $('#over').textContent = v ? '歩く' : '見わたす'; document.body.classList.toggle('over', !!v); }
@@ -37,7 +40,7 @@ cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('wheel', (e) => { e.preventDefault(); if (want) zoom = clamp(zoom * Math.exp(e.deltaY * 0.001), 0.25, 1.5); else dist = clamp(dist * Math.exp(e.deltaY * 0.001), 2.4, 14); }, { passive: false });
 { const j = $('#jump'); j.addEventListener('pointerdown', (e) => { jump = true; j.setPointerCapture(e.pointerId); }); for (const n of ['pointerup', 'pointercancel']) j.addEventListener(n, () => { jump = false; }); }
 if (new URLSearchParams(location.search).has('dev')) $('[data-w=athlon]').hidden = false;
-document.querySelectorAll('[data-w]').forEach((b) => b.addEventListener('click', () => { go(b.dataset.w); b.blur(); })); $('#time').addEventListener('click', (e) => { go(k === 'home' ? 'real' : 'home'); e.target.blur(); }); $('#over').addEventListener('click', (e) => { view(want ? 0 : 1); e.target.blur(); });
+document.querySelectorAll('[data-w]').forEach((b) => b.addEventListener('click', () => { go(b.dataset.w); b.blur(); })); $('#time').addEventListener('click', (e) => { go(NEXT[k][0]); e.target.blur(); }); $('#over').addEventListener('click', (e) => { view(want ? 0 : 1); e.target.blur(); });
 const hint = () => $('#hint').classList.add('off');
 
 function input() {
@@ -59,4 +62,4 @@ export function frame(dt) {
   else { let n = ''; for (const { p } of labels) if (Math.hypot(p.x - b.x, p.z - b.z) < (p.r || 18) && (p.y == null || !sw || Math.abs(p.y - b.y) < 16)) { n = p.name; break; } if (n !== place) { place = n; $('#here').textContent = n; $('#here').classList.toggle('on', !!n); } }
 }
 export const debug = { R, scene, cam, get G() { return G; }, get S() { return S; }, get st() { return st; }, set(o) { if (o.yaw != null) yaw = o.yaw; if (o.pitch != null) pitch = o.pitch; if (o.dist) dist = o.dist; if (o.over != null) { view(o.over); over = o.over; } if (o.spin != null) spin = o.spin; if (o.tilt != null) tilt = o.tilt; if (o.zoom) zoom = o.zoom; if (o.lit) S.lit = o.lit; if (o.at) warp({ at: o.at, y: o.y, yaw: o.yaw }); if (o.t) t = o.t; clear = 1; fy = null; } };
-size(); RA.init().then(() => { $('#load').remove(); go(Q.get('w') || 'real'); view(0); if (Q.has('test')) window.MAP = { go, frame, debug }; else { let last = performance.now(); R.setAnimationLoop((n) => { const dt = Math.min(0.05, (n - last) / 1000); last = n; if (dt > 0) frame(dt); }); } }).catch((e) => { $('#load').textContent = '読みこめませんでした。開き直してください'; console.error(e); });
+size(); RA.init().then(() => { $('#load').remove(); go(Q.get('w') || 'real'); view(0); if (Q.has('test')) window.MAP = { go, frame, debug }; else { let last = performance.now(); R.setAnimationLoop((n) => { const dt = Math.min(0.05, (n - last) / 1000); last = n; if (dt > 0) frame(dt); }); } }).catch((e) => { console.error(e.stack); if ($('#load')) $('#load').textContent = '読みこめませんでした。開き直してください'; console.error(e); });
