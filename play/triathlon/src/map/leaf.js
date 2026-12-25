@@ -3,7 +3,7 @@ import * as T from 'three';
 import { uniforms as U, LIGHT } from '../draw.js';
 
 const TAU = Math.PI * 2; let tex = null, mat = null;
-function picture() {
+export function picture() {
   if (tex) return tex; const N = 128, cv = document.createElement('canvas'); cv.width = N * 4; cv.height = N; const c = cv.getContext('2d'); let n = 0; const h = () => { const v = Math.sin(++n * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
   c.save(); c.beginPath(); c.rect(0, 0, N, N); c.clip(); for (let i = 0; i < 74; i++) { const e = i / 74, a = h() * TAU, d = Math.sqrt(h()) * (1.08 - 0.45 * e) * 50, x = N / 2 + Math.cos(a) * d, y = N / 2 + Math.sin(a) * d * 0.92, r = 9 + h() * 5, v = Math.round(132 + 110 * e - (y - N / 2) * 0.3 + h() * 13); c.save(); c.translate(x, y); c.rotate(h() * TAU); for (const [k, s] of [[0, -1], [24, 1]]) { c.fillStyle = `rgb(${v - k},${v - k},${v - k})`; c.beginPath(); c.moveTo(-r, 0); c.quadraticCurveTo(0, -r * 0.8, r, 0); if (s < 0) c.quadraticCurveTo(0, r * 0.8, -r, 0); else { c.moveTo(-r, 0); c.quadraticCurveTo(0, r * 0.8, r, 0); } c.fill(); } c.restore(); } c.restore();
   c.save(); c.beginPath(); c.rect(N, 0, N, N); c.clip(); c.lineCap = 'round'; for (let i = 0; i < 26; i++) { const e = i / 26, a = h() * TAU, d = Math.sqrt(h()) * 30 * (1.1 - e * 0.5), x = N * 1.5 + Math.cos(a) * d, y = N / 2 + 10 + Math.sin(a) * d * 0.8; for (let j = 0; j < 15; j++) { const f = -Math.PI / 2 + (j / 14 - 0.5) * 3.7, l = 17 + h() * 9, v = Math.round(125 + 95 * e + h() * 35); c.strokeStyle = `rgb(${v},${v},${v})`; c.lineWidth = 2.1; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(f) * l, y + Math.sin(f) * l); c.stroke(); } } c.restore();
