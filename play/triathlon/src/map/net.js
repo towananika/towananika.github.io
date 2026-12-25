@@ -5,13 +5,17 @@ const CELL = 8, REACH = 26, smooth = (k) => { k = Math.max(0, Math.min(1, k)); r
 export { smooth };
 
 // roads＝[{ id, pts: [[x, z], …], w 道はばの半分, rail? }]、h(x, z)＝もとの地面の高さ。pads＝平らな広場 [{ x, z, hx, hz（か r）, h }]
-export function net(roads, h, pads) {
+// reach：道のまわり何 m までを表に入れるか（大きな町は小さくすると速い。ground を使う時は 26 のまま）
+export function net(roads, h, pads, reach = REACH) {
   pads = pads || []; const grid = new Map();
-  roads.forEach((r, n) => { r.P = path(r.pts); r.P.S.forEach((p) => { p[2] = r.h ? r.h(p[0], p[1]) : h(p[0], p[1]); }); for (let i = 1; i < r.P.S.length; i++) { const A = r.P.S[i - 1], B = r.P.S[i], q = (v) => Math.floor(v / CELL); for (let a = q(Math.min(A[0], B[0]) - REACH); a <= q(Math.max(A[0], B[0]) + REACH); a++) for (let b = q(Math.min(A[1], B[1]) - REACH); b <= q(Math.max(A[1], B[1]) + REACH); b++) { const k = a * 4096 + b; if (!grid.has(k)) grid.set(k, []); grid.get(k).push(n, i); } } });
+  roads.forEach((r, n) => { r.P = path(r.pts); r.P.S.forEach((p) => { p[2] = r.h ? r.h(p[0], p[1]) : h(p[0], p[1]); }); for (let i = 1; i < r.P.S.length; i++) { const A = r.P.S[i - 1], B = r.P.S[i], q = (v) => Math.floor(v / CELL); for (let a = q(Math.min(A[0], B[0]) - reach); a <= q(Math.max(A[0], B[0]) + reach); a++) for (let b = q(Math.min(A[1], B[1]) - reach); b <= q(Math.max(A[1], B[1]) + reach); b++) { const k = a * 4096 + b, L = grid.get(k); if (L) L.push(n, i); else grid.set(k, [n, i]); } } });
   for (const p of pads) if (p.h == null) p.h = h(p.x, p.z);
   const out = (p, x, z) => p.r ? Math.max(0, Math.hypot(x - p.x, z - p.z) - p.r) : Math.hypot(Math.max(0, Math.abs(x - p.x) - p.hx), Math.max(0, Math.abs(z - p.z) - p.hz));
-  // 近くの道を全部：[{ r, d, s, h }]（26m より遠い道は入らない）
-  function around(x, z) { const L = grid.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)), o = new Map(); if (!L) return []; for (let j = 0; j < L.length; j += 2) { const S = roads[L[j]].P.S, A = S[L[j + 1] - 1], B = S[L[j + 1]], dx = B[0] - A[0], dz = B[1] - A[1], l = dx * dx + dz * dz || 1, k = Math.max(0, Math.min(1, ((x - A[0]) * dx + (z - A[1]) * dz) / l)), d = Math.hypot(x - A[0] - dx * k, z - A[1] - dz * k), q = o.get(L[j]); if (!q || d < q.d) o.set(L[j], { r: roads[L[j]], d, s: A.s + (B.s - A.s) * k, h: A[2] + (B[2] - A[2]) * k }); } return [...o.values()]; }
+  // 近くの道を全部：[{ r, d, s, h }]（reach より遠い道は入らない）
+  function around(x, z) { const L = grid.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)), o = []; if (!L) return o; let n = -1, b = 1e9, i = 0, t = 0; const end = () => { const A = roads[n].P.S[i - 1], B = roads[n].P.S[i]; o.push({ r: roads[n], d: Math.sqrt(b), s: A.s + (B.s - A.s) * t, h: A[2] + (B[2] - A[2]) * t }); }; // 表には、同じ道の線がつづけて入っている
+    for (let j = 0; j < L.length; j += 2) { if (L[j] !== n) { if (n >= 0) end(); n = L[j]; b = 1e9; } const S = roads[n].P.S, A = S[L[j + 1] - 1], B = S[L[j + 1]], dx = B[0] - A[0], dz = B[1] - A[1], k = Math.max(0, Math.min(1, ((x - A[0]) * dx + (z - A[1]) * dz) / (dx * dx + dz * dz || 1))), u = x - A[0] - dx * k, v = z - A[1] - dz * k, d = u * u + v * v; if (d < b) { b = d; i = L[j + 1]; t = k; } } if (n >= 0) end(); return o; }
+  // どの道のまん中の線からも m より遠いか（around より速い）
+  function clear(x, z, m) { const L = grid.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)); if (!L) return true; for (let j = 0; j < L.length; j += 2) { const S = roads[L[j]].P.S, A = S[L[j + 1] - 1], B = S[L[j + 1]], dx = B[0] - A[0], dz = B[1] - A[1], k = Math.max(0, Math.min(1, ((x - A[0]) * dx + (z - A[1]) * dz) / (dx * dx + dz * dz || 1))), u = x - A[0] - dx * k, v = z - A[1] - dz * k; if (u * u + v * v <= m * m) return false; } return true; }
   // 道のふちまでの距離（道の上は負）。いちばん近い道
   function near(x, z) { let b = { d: 99, r: null }; for (const q of around(x, z)) if (q.d - q.r.w < b.d) b = { d: q.d - q.r.w, r: q.r, s: q.s, h: q.h }; return b; }
   // 地面：道と広場の近くは平らにならし、はなれるほど、もとの地形にもどす
@@ -21,7 +25,7 @@ export function net(roads, h, pads) {
   // 道づたいの近道：a から b へ、通る点 [[x, 高さ, z], …]
   let N = null; function nodes() { N = []; roads.forEach((r, n) => { if (r.rail) return; const c = Math.max(1, Math.round(r.P.L / 7)); let last = null; for (let i = 0; i <= c; i++) { const p = r.P.at(r.P.L * i / c), k = { x: p[0], y: p[2], z: p[1], n, e: [] }; if (last) { k.e.push(last); last.e.push(k); } N.push(k); last = k; } }); for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) if (N[i].n !== N[j].n && Math.hypot(N[i].x - N[j].x, N[i].z - N[j].z) < 5) { N[i].e.push(N[j]); N[j].e.push(N[i]); } }
   function way(a, b) { if (!N) nodes(); const pick = (q) => N.reduce((m, k) => (Math.hypot(k.x - q[0], k.z - q[1]) < Math.hypot(m.x - q[0], m.z - q[1]) ? k : m)), A = pick(a), B = pick(b), D = new Map([[A, 0]]), F = new Map(), open = new Set([A]); while (open.size) { let c = null; for (const k of open) if (!c || D.get(k) < D.get(c)) c = k; open.delete(c); if (c === B) break; for (const k of c.e) { const d = D.get(c) + Math.hypot(k.x - c.x, k.z - c.z); if (!D.has(k) || d < D.get(k) - 1e-6) { D.set(k, d); F.set(k, c); open.add(k); } } } const o = []; for (let c = B; c; c = F.get(c)) o.unshift([c.x, c.y, c.z]); return D.has(B) ? o : null; }
-  return { roads, pads, around, near, ground, pad, way, by: (id) => roads.find((r) => r.id === id).P };
+  return { roads, pads, around, clear, near, ground, pad, way, by: (id) => roads.find((r) => r.id === id).P };
 }
 
 // 道の横の場所：d＝まん中からの距離（右が正）
