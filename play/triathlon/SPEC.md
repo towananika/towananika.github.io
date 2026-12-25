@@ -37,6 +37,7 @@
 - 必ず：`mode`、`P`（phys.js の `create`）、`pal`（`bg top ink dim road lamp hero` は 0〜1 の3つ組、`fog` `day` は数）、`frame`（draw.js の `Frame`）、`lights`（3つ。`{ x, y, z, from, back, float? }`）、`props`（`P.props`）、`start { x, y, z, yaw }`、`gate { x, y, z, yaw, r, up? }`、`water`（水面の高さ、なければ null）、`bound(p)`（世界のはしで止める）、`sound`
 - あれば：`W`（道）と `route(s0, s1)`（自動の確かめが使う）、`rings`、`mills`、`weed`、`jelly`、`whale`、`fish`
 - `P.solid`＝動かない当たり、`P.box`・`P.ball`＝押せる物（`mass fric bounce drag`）、`P.mover((秒) => { x, y（底）, z, hx, hy, hz, yaw } か null)`＝自分で動く物。null の間は当たりを外す
+- `finds`＝小さな光の場所 `[{x,y,z}]`。`lights[n].high`＝高くとべるようになるまで届かない灯（検査は `map-check` に `high` を付ける）
 - `fine`＝近くだけ見せる線、`draw(live, 秒, …)`＝毎コマ描く物。画面へは `src/map/scene.js` の `stage(w)` が出す（マスに分けて、見えない所は描かない）
 - 面の色は `F.fc`（`draw.js` の `FACE` の割合で地の色にまざる）。`F.glow=true` の面は自分で光る（窓・灯）。`F.wire=true` の線は `?dev` だけ。面のふちと同じ線も `?dev` だけになる（`F.sort()`）。ほかの線は、世界の中で太さのある細い棒になる
 - 光：`w.pal.light = { sun, c, sky, gnd }`（なければ `view.js` の LIGHTS）、街灯は `w.lamps = [[x, y, z], …]`（近い6つ）。自分のシェーダーで使う時は `draw.js` の `LIGHT` を入れて `shade(色, 法線, 場所)`
