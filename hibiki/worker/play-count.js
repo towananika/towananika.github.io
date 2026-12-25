@@ -5,9 +5,10 @@
 // だれでも数を増やせるので、目安として読む。
 import { isAI } from "./autoai.js";
 
-export const GAMES = ["triathlon"];
-// open＝開いた、new＝その端末で初めて開いた、start＝遊びはじめた、first＝その端末で初めて遊びはじめた
-export const EVENTS = ["open", "new", "start", "first"];
+export const GAMES = ["triathlon", "who", "about"]; // ゲーム、入口の遊び、紹介ページ
+// open＝開いた、new＝その端末で初めて開いた、start＝遊びはじめた、first＝その端末で初めて遊びはじめた、stay＝合計1分いた、stayer＝その端末で初めて1分いた
+// ボットは、どのできごとでも bot に1つ足すだけ。人の数にはまぜない
+export const EVENTS = ["open", "new", "start", "first", "stay", "stayer"];
 const CAP = 100000, KEEP = 60;
 const day = (now) => new Date(now + 9 * 3600e3).toISOString().slice(0, 10); // 日本時間
 
@@ -23,9 +24,9 @@ export async function playCount(storage, action, input = {}, now = Date.now()) {
     return { days };
   }
   if (action !== "hit" || !EVENTS.includes(input.e)) return { error: "bad" };
-  if (isAI(input.ua)) return { ok: true, skipped: true };
+  const e = isAI(input.ua) ? "bot" : input.e;
   const v = (await storage.get(key(now))) || {};
-  if ((v[input.e] || 0) < CAP) v[input.e] = (v[input.e] || 0) + 1;
+  if ((v[e] || 0) < CAP) v[e] = (v[e] || 0) + 1;
   await storage.put({ [key(now)]: v });
   const old = key(now - KEEP * 864e5);
   if (await storage.get(old)) await storage.delete(old);
