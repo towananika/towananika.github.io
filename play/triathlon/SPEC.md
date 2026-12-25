@@ -8,7 +8,7 @@
 - 見た目：「ワイヤフレームは 開発モードにのみ表示して」「フレームでキャラをみせることを非表示にする。」（2026-12-25）。ふつうは線なし。アドレスに `?dev` を付けた時だけ、面のふちの線を出す
 - メインの曲は `music/`（「BGMいいのでは。適用して、あとで必要なら改善依頼する」）
 - 年齢の数字は画面に出さない
-- 世界は、現実・トライア・アスロンの3つ。キャラは「光の駅伝」のキャラをもとにする
+- ふつうの画面の世界は、現実とトライアの2つ。キャラは「光の駅伝」のキャラをもとにする
 
 ## 担当とファイル（重ならないように分ける）
 | 担当 | ファイル |
@@ -17,6 +17,7 @@
 | 3Dキャラ | `src/hero.js` `src/poses.js` `src/asa.js` `frame.bin` `tools/bake-hero.cjs` `tools/frame.mjs` `src/motion/` `src/who-new.js` `src/chara.js` `chara.html` `chara.js` `tools/build-chara.cjs` `tools/body-fit.js` `tools/motion-check.js` |
 | 3Dマップ | `src/real.js` `src/tria.js` `src/athlon.js` `src/map/` `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
 | 乗り物 | `src/ride.js` `src/ride-draw.js` `src/ride-pose.js` `test/ride.mjs` `test/ride-page.cjs` `tools/ride-test.cjs` |
+| 服 | `src/wear/` `wear.html` `wear.js` `wear.bin` `tools/wear/` `tools/build-wear.mjs` `tools/build-wear-page.cjs` |
 | 曲 | `music/`（使う画面には `CREDIT` を必ず出す） |
 
 ほかの担当のファイルを変えたい時は、変えずに担当へ伝える。`worlds.js` は組み立てだけが作りなおす。
@@ -58,13 +59,15 @@
 `mkdir -p /tmp/b && cd /tmp/b && npm i three@0.188 @pixiv/three-vrm@3.7 esbuild meshoptimizer`、そのあと `node tools/build.cjs /tmp/b`
 
 ## 夜（遊びの形）
-- 本人の決定（2026-12-25、カードで「5つともおすすめで決める」）：悩みと願いの物語を自由に歩いて見つける。3つの世界は同じ町の3つの姿。現実 → トライア → 朝の現実、開いた世界は行き来自由。朝の期限はあり、間に合わなくても何も失わず次の夜へ。期限は消せる。主人公は1人を選び、最初は3人。
-- `src/night.js`＝決まり（一晩の長さは `LONG`、次の世界を開ける灯の数は `NEED`）。`src/find.js`＝人ごとの灯の見つけ方（`HOW`）。`src/script/<id>.js`＝台本。`src/story.js`＝台本から場面の行を出す（`HEROES`・`SCRIPT` に足すと選べる）。`src/sky.js`＝残り時間を見せる空の明るさ。
-- `athlon` は、ふつうの画面には出さない（選ぶ所、行き先、門、説明、絵）。開発の時だけ `?dev` か `?world=athlon` で開く。
+- 本人の決定（2026-12-25）：悩みと願いの物語を自由に歩いて見つける。もう1つの町（トライア）へは、夢か無意識で行く。シーズン1はほぼ平和で、悩みを軽く見せる。朝の期限はあり、間に合わなくても何も失わず次の夜へ。期限は消せる。主人公は1人を選び、最初は3人。
+- 流れ：夜の駅の会話 → 暗い画面で眠る → 夢の町（灯が3つ）→ 目がさめて、朝の駅。灯が1つともると朝の駅が開き、のこりは寄り道。時間が進むのは夢の中だけ。
+- `src/night.js`＝決まり（一晩の長さは `LONG`、朝の駅を開ける灯の数は `NEED`）。`src/find.js`＝人ごとの灯の見つけ方（`HOW`）。`src/script/<id>.js`＝台本。`src/story.js`＝台本から場面の行を出す（`HEROES`・`SCRIPT` に足すと選べる）。`src/sky.js`＝残り時間を見せる空の明るさ。`src/people.js`＝人の名前と、町の人の役。
+- ふつうの画面に出す世界は、現実とトライアの2つ。ほかは開発の時だけ `?dev` で開く。
 - ナギの見つけ方：灯のそばを通りすぎて少し離れると、うしろで色がつく。もどってさわるとともる。
-- 台本の形：`partner`、`start`、`hint`、`real・tria = { enter?, wake[3], lit[3], open }`、`home = { wake?, enter }`、`meet`、`words`（世界ごとに3つと、いつも最後に言う `last`）、`reply = { few, many, all }`（トライアの灯が1つ・2つ・3つ）、`late`（間に合わない朝ごとに1つ）、`end`。形と字数は `test/night.mjs` が見る。
-- 世界の側で要る物：`w.lights` は [駅, 神社, 学校] の順で `name` つき、`w.meet = { x, y, z, yaw }`（朝の駅で相手が立つ所）、`w.start`、`w.gate`。地形を差しかえても、これがあれば動く。
-- 確かめ：`node tools/test.cjs /tmp/b`（決まりと、灯をまわる自動プレイ）、`node test/night.cjs`（始まりから朝まで、PC幅とスマホ幅の画面）。
+- ナギの魔法（`src/echo.js`、絵は `src/echo-draw.js`）：物を押すと、3秒おくれて、もう一度同じ向きに力が届く。重い物は1回では動かず、おくれて届く力と自分の力を合わせると動く。数はファイルの始めの `E`。
+- 台本の形：`partner`、`start`、`hint`、`real = { gate }`（眠る前のひとこと）、`tria = { enter, wake[3], lit[3], chat[3], open }`、`home = { wake, enter }`、`meet`、`words`、`reply = { few, many, all }`（灯が1つ・2つ・3つ）、`late`（間に合わない朝ごとに1つ）、`end`。`start` は、相手の最後の行の2つあとから、暗い画面になる。形と字数は `test/night.mjs` が見る。
+- 世界の側で要る物：`w.lights` は3つ、`w.meet = { x, y, z, yaw }`（朝の駅で相手が立つ所）、`w.start`、`w.gate`。地形を差しかえても、これがあれば動く。
+- 確かめ：`node tools/test.cjs /tmp/b`（決まりと、灯をまわる自動プレイ）、`node test/night.cjs`（始まりから朝まで、PC幅とスマホ幅の画面）、`node test/ride-page.cjs`（乗り物の画面）。
 
 ## AIL
 ```
@@ -72,5 +75,5 @@ ail@0.4 doc:play/triathlon/SPEC asof:2026-12-25
 claim: 決定 = 3D空間・自由移動・線だけから・3世界・キャラは光の駅伝・物理を優先・線は ?dev だけ、ふつうは面と光と影 | src: 本人 2026-12-25 | conf: high
 claim: 担当 = 組み立て|キャラ|マップ をファイルで分ける; worlds.js は組み立てだけ | src: この SPEC | conf: high
 claim: 本物のスマホでの速さは、まだ測っていない | src: 組み立て 2026-12-25 | conf: high
-claim: 夜 = 1灯で次の世界, 15分で朝(LONG), 失わず次の夜, 期限は消せる, 主人公ナギのみ(レン・カヤ準備中) | src: 本人の決定2026-12-25 + src/night.js | conf: high
+claim: 夜 = 眠って夢の町へ, 1灯で朝の駅が開く, 15分で朝(LONG、夢の中だけ進む), 失わず次の夜, 期限は消せる, 主人公ナギのみ(レン・カヤ準備中) | src: 本人の決定2026-12-25 + src/night.js | conf: high
 ```
