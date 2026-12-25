@@ -1,5 +1,5 @@
-// 光の駅伝：8人が一度に走る個人戦（本人 2026-12-24「８人に変更」「チームではなく個人戦にする。ベンチマークはやはりウマ娘」）。画面なし・node でも動く。確かめ：node play/tools/run-pack-sim.js
-// 決まっていること（本人 2026-12-24）：8人が1人ずつ競い、勝つのは1着の子だけ。作戦を走る前に選ぶ、道は毎回少し変わり、まん中の2か所は走るまで分からない、適性を入れる、走行中は操作なし。応援する1人だけ作戦を選び、ほかの7人は自分で決める形は Claude の案
+// 光の駅伝：9人が一度に走る個人戦（本人 2026-12-25「キャラ９人まで追加。」、2026-12-24「チームではなく個人戦にする。ベンチマークはやはりウマ娘」）。画面なし・node でも動く。確かめ：node play/tools/run-pack-sim.js
+// 決まっていること（本人 2026-12-24）：9人が1人ずつ競い、勝つのは1着の子だけ。作戦を走る前に選ぶ、道は毎回少し変わり、まん中の2か所は走るまで分からない、適性を入れる、走行中は操作なし。応援する1人だけ作戦を選び、ほかの8人は自分で決める形は Claude の案
 (function (root) {
   'use strict';
   const C = root.LightCourse || require('./course.js'), { rng, KIND, PART } = C, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ss = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
@@ -7,26 +7,28 @@
   const PLAN = { lead: '先に逃げる', follow: '中で待つ', late: '最後に追いこむ' }, PK = Object.keys(PLAN), STAT = { sp: '速さ', st: '体力', gu: 'ねばり', wi: '賢さ', he: '心' };
   // id, 作戦の得意・苦手, 場所の得意・苦手。あとの4人は、はじめの4人の1人ずつと、作戦も悩みもぶつかる子（ユナ×時間のない子、ソラ×やり直す子、ココ×わかるふりの子、リナ×最下位の子）。REST＝応援にまわる4人
   const WHO = [['coco', 'follow', 'lead', 'town', 'bridge'], ['sora', 'lead', 'late', 'river', 'town'], ['yuna', 'lead', 'follow', 'hill', 'river'], ['rina', 'late', 'lead', 'bridge', 'hill'],
-    ['toki', 'lead', 'follow', 'town', 'hill'], ['mata', 'lead', 'late', 'town', 'bridge'], ['kagami', 'follow', 'lead', 'town', 'hill'], ['biri', 'late', 'lead', 'hill', 'town']],
+    ['toki', 'lead', 'follow', 'town', 'hill'], ['mata', 'lead', 'late', 'town', 'bridge'], ['kagami', 'follow', 'lead', 'town', 'hill'], ['biri', 'late', 'lead', 'hill', 'town'], ['sumi', 'follow', 'lead', 'river', 'bridge']], // スミ（仮の名前）＝9人目。本人 2026-12-25「キャラ９人まで追加。」、カードで「この9人で入れる」
+   
     REST = [['tou', 'follow', 'late', 'river', 'town'], ['mori', 'late', 'lead', 'hill', 'river'], ['haru', 'follow', 'late', 'bridge', 'town'], ['mio', 'late', 'lead', 'river', 'bridge']], N = WHO.length,
-    COLOR = { coco: '#4fdcae', sora: '#6fb8ff', yuna: '#ff5f8f', rina: '#ff8a2e', toki: '#ffd83d', mata: '#a284ff', kagami: '#ff9fdc', biri: '#b4e63c' }; // その子の光の色（たすき・手首の灯・道の灯・上の印）
+    COLOR = { coco: '#4fdcae', sora: '#ffd83d', yuna: '#5f86ff', rina: '#ff8a2e', toki: '#c3cbdc', mata: '#a284ff', kagami: '#ff92bd', biri: '#ff5b4d', sumi: '#93dcff' }; // その子の光の色。服の主役の色とそろえる（たすき・手首の灯・道の灯・上の印）
   // 速さの目安：大学の女子1500mの決勝は、1着が4分16〜21秒（関東インカレ 2022・2023・2025）。平均で時速約21km。ここは坂と風のある夜の町なので、少しおそい
   const P = { v: [5.5, 0.24], tau: 1.25, first: 0.13, tau0: 1.02, // はじめの100mは、だれもが場所をとるために出しきる（2025年の世界選手権・女子1500m決勝は、はじめの100mが止まった所から15.0〜15.6秒で、次の100mの16.2〜16.7秒より速い）。だれも得をしない
+    race: [300, 0.03, 0.02], // 競り合いが効く残りの長さ（m）・追う子の上のせ・1人で前にいる子のゆるみ
     last: 0.07, // 最後の80mは、全員がもう1段上げる（だれも得をしない）
     tank: [0.823, 0.158], use: 3.2, burn: 0.87, dry: 0.5, fade: 0.13, guts: 0.825,
     air: 0.16, slip: 0.74, drag: 0.03, // 空気：抵抗は速さの2乗。1人で7.6m/秒なら、力の約16%が空気に使われる。すぐ後ろなら最大74%よけられる。だれの後ろでも同じ
     climb: [0.45, 0.5], bend: 0.7, grip: 4.7, gain: 1.6, // 坂：上りで増える力（Minetti 2002 の式）を、速さと体力に分けて受ける。曲がり角：外へふられるぶん、少しおそい
     gap: [4.5, 9.5], cruise: [1.0, 0.985], rush: [0.12, 0.085, 0.05], rise: 0.035, go: [440, 390, 320], top: [1.14, 0.16], // 待つ子・追いこむ子が先頭からあける間（m）、残り何mから出しきる走りに変わるか、出せる力の上
-    even: { coco: -4, sora: 1.3, yuna: -0.5, rina: 2.5, toki: 2.3, mata: -0.5, kagami: -1, biri: 0.5 }, // 作戦と場所の組みあわせで、勝ちやすさが少しかたよるのを、ならす（1＝1000分の1）
-    hop: [0.12, 0.26], press: 0.103, kick: 0.347, will: 0.086, form: 0.007, fitHi: 0.978, fitLo: 1.022, placeHi: [1.026, 1.008], placeLo: [0.976, 0.993], up: 1.085, down: 0.92, lead: 0.991, late: 1.112,
+    even: { coco: -2.2, sora: 2.3, yuna: -0.2, rina: 0.9, toki: 1.7, mata: -1.3, kagami: 0.4, biri: 0.2, sumi: -1.8 }, planEven: { lead: 1.5, follow: -2.1, late: 0.1 }, // 作戦と場所の組みあわせで、勝ちやすさが少しかたよるのを、ならす（1＝1000分の1）
+    hop: [0.12, 0.26], press: 0.103, kick: 0.347, will: 0.086, form: 0.005, fitHi: 0.978, fitLo: 1.022, placeHi: [1.026, 1.008], placeLo: [0.976, 0.993], up: 1.085, down: 0.92, lead: 0.991, late: 1.112,
     kind: { town: { sp: 1.6 }, river: { good: 'follow', bad: 'lead' }, bridge: { press: 2.2, use: 0.97, calm: 1, good: 'lead', bad: 'late' }, hill: { will: 1.9, good: 'late', bad: 'lead' }, down: { good: 'lead', bad: 'late' }, curve: { good: 'lead', bad: 'late' }, uturn: {}, tunnel: { calm: 1, good: 'follow' } } };
   // 坂の角度（高さ÷長さ）→ 平らな道の何倍の力がいるか
   const cost = (i) => (((((155.4 * i - 30.4) * i - 43.3) * i + 46.3) * i + 19.5) * i + 3.6) / 3.6;
   const roll = (r) => { const n = () => Math.round(40 + 40 * (r() + r()) / 2); return { sp: n(), st: n(), gu: n(), wi: n(), he: n() }; };
 
-  // run：8人の { s: ステータス, plan }。course：LightCourse.make() の道
+  // run：9人の { s: ステータス, plan }。course：LightCourse.make() の道
   function create(seed, run, course) {
-    const L = course.L, r = rng(seed), A = run.map((q, k) => { const w = WHO[k]; return { k, id: w[0], s: q.s, plan0: q.plan, plan: q.plan, w, x: 0, lat: 0, lv: 0, v: 0, a: 0, react: 0, tank: P.tank[0] + P.tank[1] * q.s.st / 100, pain: 0, will: 0, e: 1, form: 1 + nrm(r) * P.form + (course.even || P.even)[w[0]] / 1000 + (course.planEven ? course.planEven[q.plan] / 1000 : 0), pref: (r() - 0.5) * 0.8, rk: 0, hi: 0, hop: -1, leap: 0, ah: 99, air: 1, slip: 0, fin: 0, place: 0, behind: {}, duel: {} }; });
+    const L = course.L, r = rng(seed), A = run.map((q, k) => { const w = WHO[k]; return { k, id: w[0], s: q.s, plan0: q.plan, plan: q.plan, w, x: 0, lat: 0, lv: 0, v: 0, a: 0, react: 0, tank: P.tank[0] + P.tank[1] * q.s.st / 100, pain: 0, will: 0, e: 1, form: 1 + nrm(r) * P.form + (course.even || P.even)[w[0]] / 1000 + (course.planEven || P.planEven)[q.plan] / 1000, pref: (r() - 0.5) * 0.8, rk: 0, hi: 0, hop: -1, leap: 0, ah: 99, air: 1, slip: 0, fin: 0, place: 0, behind: {}, duel: {} }; });
     // ならび順：毎回くじで決める
     const sr = rng(seed * 31 + 11), slot = A.map((a) => a.k); for (let i = N - 1; i > 0; i--) { const j = Math.floor(sr() * (i + 1)); [slot[i], slot[j]] = [slot[j], slot[i]]; } slot.forEach((k, i) => { A[k].lat = (i - (N - 1) / 2) * 0.86; }); for (const a of A) a.react = 0.13 + r() * 0.09 + (100 - a.s.wi) / 100 * 0.05;
     const o = { A, t: 0, n: 0, end: 0, ev: [], course, seed, order: A.slice(), marks: [] };
@@ -45,6 +47,7 @@
         const go = clamp(a.v / 6, 0, 1); a.tank = Math.max(0, a.tank - Math.pow(e, P.use) * m * go * a.v * dt / L); a.pain = ss((P.dry - a.tank) / P.dry); a.will = u > 0.7 ? a.pain * s.he / 100 : 0;
         const base = (P.v[0] + P.v[1] * (0.5 + (s.sp / 100 - 0.5) * (pl.sp || 1))) * Math.min(1.1, Math.pow(cs, -P.climb[0])) * (1 - P.bend * Math.min(0.03, Math.abs(kn)) - P.drag * clamp(a.air - 0.6, -0.6, 1.5)) * (id === a.w[3] ? P.placeHi[+(id === 'town')] : id === a.w[4] ? P.placeLo[+(id === 'town')] : 1) * (pl.good === a.plan ? P.up : pl.bad === a.plan ? P.down : 1) * (a.plan === 'lead' ? P.lead : a.plan === 'late' && D < P.go[2] ? P.late : 1);
         let want = base * a.form * e * (1 - a.pain * P.fade * (1 - P.guts * s.gu / 100) + a.will * P.will * (pl.will || 1)); if (wall < 1.25) want = Math.min(want, wv + (wall - 0.85) * 1.2); // 前がふさがっていると、すぐには抜けない
+        if (D < P.race[0] + 60) want *= 1 + ss((P.race[0] + 60 - D) / 60) * (a.rk === 1 ? -P.race[2] * ss((lx - o.order[1].x - 1.5) / 5) : P.race[1] * ss((ah - 0.8) / 2) * (1 - ss((ah - 8) / 5)) * (1 - a.pain * (1 - s.gu / 100) * 0.6)); // 競り合い：前の背中が見える子は追う力が出て、1人で前にいる子は少しゆるむ。だから最後の直線まで決まらない
         want *= 1 + P.last * ss((a.x - L + 80) / 30); // 折り返し：回れる速さまで、手前からゆるめる（横むきの力は体重の約半分まで）。回りおわったら、もう一度上げる
         for (let q = 0; q <= 21; q += 3) { const k = course.curv(a.x + q); if (Math.abs(k) > 0.05) { const R = Math.max(1.7, 1 / Math.abs(k) - Math.sign(k) * a.lat), top = Math.sqrt(P.grip * R + 2 * 1.9 * Math.max(0, q - 2)); if (top < want) want = top; } }
         if (a.x < 120) want *= 1 + P.first * (1 - ss((a.x - 45) / 70)); a.a = clamp((want - a.v) / (want > a.v ? a.x < 45 ? P.tau0 : P.tau : 0.5), -2.6, 5.6); a.v = Math.max(0, a.v + a.a * dt); if (a.a > 0 && a.x > 30) a.tank = Math.max(0, a.tank - a.a * a.v * dt * P.gain / L); const adv = a.v * dt / Math.max(0.42, 1 - kn * a.lat); a.x += adv;
@@ -63,7 +66,7 @@
     return o;
   }
   const play = (seed, run, course, dt) => { const o = create(seed, run, course); while (!o.end && o.t < 600) o.step(dt || 1 / 10); return o; };
-  // 8人ぶんの、きょうの調子（ステータス）と作戦。自分で決める子は、6割が得意な作戦で来る。応援する子の所は、呼ぶ側で入れかえる
+  // 9人ぶんの、きょうの調子（ステータス）と作戦。自分で決める子は、6割が得意な作戦で来る。応援する子の所は、呼ぶ側で入れかえる
   function field(seed) { const r = rng(seed); return WHO.map((w) => ({ s: roll(r), plan: r() < 0.6 ? w[1] : PK[Math.floor(r() * 3)] })); }
   // 走り終わったあと：同じレースをもう一度、応援した子の作戦だけ変えて走らせてみる。着順（同じなら、1着との差）が良くなるほうを返す
   function other(seed, run, course, me) { const val = (q) => { const o = play(seed, q, course), a = o.A[me]; return { place: a.place, d: Math.min(...o.A.filter((x) => x !== a).map((x) => x.fin)) - a.fin }; }, b = val(run); let best = null; for (const p of PK) { if (p === run[me].plan) continue; const q = run.slice(); q[me] = { s: run[me].s, plan: p }; const v = val(q); if (!best || v.d > best.gap) best = { plan: p, gap: v.d, d: v.d - b.d, place: v.place, up: b.place - v.place }; } return best; }

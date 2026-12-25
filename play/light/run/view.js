@@ -1,11 +1,11 @@
-// 8人のレースを画面にする係：走りの計算（pack.js）→ 姿勢（stride.js・fig2.js）→ 町と体（race.js）。カメラもここ。
+// 9人のレースを画面にする係：走りの計算（pack.js）→ 姿勢（stride.js・fig2.js）→ 町と体（race.js）。カメラもここ。
 // カメラの決まり：ゆらさない・かたむけない。いつも走る子と同じ速さで動き、切りかえは約6秒に1回。腰より下からは写さない（本人 2026-12-24「カメラの動きがちょっとめまいするかも」）
 (function (root) {
   'use strict';
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, ss = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); }, hash = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
   // 1人ずつの走りのくせ（stride.js の STYLE）
-  const LONG = { rina: 1.6, yuna: 1.2 }; // 髪のひもの長さ（weight.js）。長くおろした髪は、風でうしろへ長く流れる
-  const GAIT = { coco: { bounce: 1.12, arm: 1.08, len: 0.95, out: 0.03 }, sora: { bounce: 0.9, arm: 0.88, head: 2, twist: 0.9 }, yuna: { knee: 1.03, elbow: -4, arm: 0.95, bounce: 0.92 }, rina: { knee: 1.07, kick: 1.05, arm: 1.12, lean: 1.5 }, toki: { len: 0.94, arm: 1.1, lean: 2 }, mata: { knee: 0.97, elbow: 5 }, tou: { len: 1.05, kick: 1.05, knee: 1.03 }, mori: { arm: 0.86, bounce: 0.88, head: -2 }, haru: { len: 1.04, arm: 1.05, out: 0.02 }, mio: { knee: 0.98, kick: 0.96, bounce: 0.95 }, biri: { out: 0.05, arm: 1.12, bounce: 1.1 }, kagami: { twist: 0.85, elbow: 3, arm: 0.92 } };
+  const LONG = { rina: 1.6, yuna: 1.2, kagami: 1.3 }; // 髪のひもの長さ（weight.js）。長くおろした髪は、風でうしろへ長く流れる
+  const GAIT = { coco: { bounce: 1.12, arm: 1.08, len: 0.95, out: 0.03 }, sora: { bounce: 0.9, arm: 0.88, head: 2, twist: 0.9 }, yuna: { knee: 1.03, elbow: -4, arm: 0.95, bounce: 0.92 }, rina: { knee: 1.07, kick: 1.05, arm: 1.12, lean: 1.5 }, toki: { len: 0.94, arm: 1.1, lean: 2 }, mata: { knee: 0.97, elbow: 5 }, tou: { len: 1.05, kick: 1.05, knee: 1.03 }, mori: { arm: 0.86, bounce: 0.88, head: -2 }, haru: { len: 1.04, arm: 1.05, out: 0.02 }, mio: { knee: 0.98, kick: 0.96, bounce: 0.95 }, biri: { out: 0.05, arm: 1.12, bounce: 1.1 }, kagami: { twist: 0.85, elbow: 3, arm: 0.92 }, sumi: { len: 0.98, arm: 0.94, bounce: 0.94, out: -0.02 } };
   const SKY = [[[0.030, 0.045, 0.165], [0.105, 0.125, 0.345], [0.33, 0.25, 0.47]], [[0.17, 0.19, 0.46], [0.47, 0.36, 0.64], [1, 0.66, 0.58]]];
   const lerpJ = (A, B, k) => { const o = {}; for (const n in B) { const a = A[n], b = B[n]; o[n] = typeof b === 'number' && typeof a === 'number' ? mix(a, b, k) : Array.isArray(b) && Array.isArray(a) ? b.map((v, i) => typeof v === 'number' ? mix(a[i], v, k) : v) : b; } return o; };
 
@@ -77,7 +77,7 @@
       title: (k, a) => ({ C: [5.1, 0.9 + Math.sin(a * 0.12) * 0.5, 1.5], T: [0, 1.15 + Math.sin(a * 0.12) * 0.25, st.cam.aspect < 0.8 ? -0.35 : 0.7], fh: st.cam.aspect < 0.8 ? 40 : 52, low: 1 }),
       set: (k, a) => ({ C: [4.6 - a * 0.10, -3.3 + a * 0.62, 1.32], T: [-0.2, -2.2 + a * 0.62, 0.86], fh: 40 }),
       setSide: () => (st.cam.aspect < 0.8 ? { C: [3.2, -4.9, 1.14], T: [0.25, -2.45, 0.74], fh: 29, low: 1 } : { C: [3.1, -4.75, 1.18], T: [-0.1, -2.6, 0.84], fh: 42 }),
-      go: (k, a, f) => (st.cam.aspect < 0.8 ? { C: [f + 2.7, -5.3, 1.14], T: [f + 0.05, -2.0, 0.84], fh: 27, low: 1 } : { C: [f + 3.3, -4.6, 1.12], T: [f - 0.25, -1.5, 0.86], fh: 46, low: 1 }), // 飛び出した8人を、ななめ前の近くから
+      go: (k, a, f) => (st.cam.aspect < 0.8 ? { C: [f + 2.7, -5.3, 1.14], T: [f + 0.05, -2.0, 0.84], fh: 27, low: 1 } : { C: [f + 3.3, -4.6, 1.12], T: [f - 0.25, -1.5, 0.86], fh: 46, low: 1 }), // 飛び出した9人を、ななめ前の近くから
       front: (k, a, f, m, g) => ({ C: [f + 4.9 - a * 0.1, clamp(m.a.lat * 0.5 + g * 1.3, -E(f + 5) * 0.62, E(f + 5) * 0.62), 1.28], T: [f - 1.4, m.a.lat * 0.75, 0.9], fh: tall(38, 5.3, 4.6) }),
       // ななめ前・ななめ後ろ：道のはしを、いっしょに進む。コーンとふちの灯が手前を通りすぎる
       quarter: (k, a, f, m, g) => ({ C: [f + 3.6, g * (R.course.half(f + 3.6) + 0.95), 1.12], T: [f - 0.1, m.a.lat * 0.85, 0.92], fh: tall(shot.end ? 33 : 42, far(3.7, g * (R.course.half(f + 3.6) + 0.95) - m.a.lat)) }),
@@ -94,11 +94,11 @@
       press: (k, a, f, m, g) => { const q = M[o.order[1].k], y = V.lead - q.s < 7 ? mix(m.a.lat, q.a.lat, 0.45) : m.a.lat; return { C: [f + 8.6, g * E(f + 8) * 0.55 + m.a.lat * 0.25, 1.3], T: [f - 1.2, y * 0.9, 0.92], fh: Math.max(tall(26, 8.6, 3.9), wideOf(Math.abs(q.a.lat - m.a.lat) * +(V.lead - q.s < 7) + 1.5, 8.6)) }; },
       wide: (k, a, f, m, g) => ({ C: [f - 11, g * 3.2, 6.8], T: [f + 6, 0, 0.8], fh: 48 }),
       // ---- 陸上と駅伝の中継から学んだ形（本人 2026-12-25「遠くから全体の選手が眺められるなど、陸上のカメラ表現を学ぶ」）
-      // 遠くから：町の上から、8人の並びを1枚に。ゆっくり下りる。主役は町ではなく、選手の並び
+      // 遠くから：町の上から、9人の並びを1枚に。ゆっくり下りる。主役は町ではなく、選手の並び
       far: (k, a, f, m, g) => { const [c, w] = pack8(20), F = c + w / 2, asp = st.cam.aspect, h = 11.6 - Math.min(a, 6) * 0.25, d = 13.5, a1 = Math.atan(h / d), a2 = Math.atan((h - 1.6) / (d + w)), vf = clamp((a1 - a2) * 1.5, asp < 0.8 ? 0.38 : 0.33, 0.62), q = a1 + 0.1 - vf / 2; return { C: [F + d, g * 2.6, h], T: [F + d - h / Math.tan(q), 0, 0], vf: vf * DEG }; },
-      // レール：道ばたの人ごみの上から、同じ速さで並んで進む。8人の列が入る広さ
+      // レール：道ばたの人ごみの上から、同じ速さで並んで進む。9人の列が入る広さ
       rail: (k, a, f, m, g) => { const [c, w] = group(f), n = st.cam.aspect < 0.8, x = R.course.half(f) + 4.1; return { C: [n ? f + 0.3 : c + 0.4, g * x, 3.5], T: [n ? f + 0.1 : c + 0.2, 0, 0.84], vf: clamp(2 * Math.atan((w + 3) / 2 / (x - 0.9) / st.cam.aspect) * DEG, 34, n ? 58 : 54) }; },
-      // 正面の長いレンズ：遠くの前から。うしろの子が近く見えて、8人の間がつまる
+      // 正面の長いレンズ：遠くの前から。うしろの子が近く見えて、9人の間がつまる
       tele: (k, a, f, m, g) => { const n = st.cam.aspect < 0.8; return { C: [f + 25, g * 1.2, 2.3], T: [f - 1.4, m.a.lat * (n ? 0.5 : 0.2), 1.0], vf: 2 * Math.atan((R.course.half(f) * (n ? 0.62 : 1) + 0.5) / 26 / st.cam.aspect) * DEG }; },
       water: (k, a, f, m, g) => ({ C: [f + 7 - a * 0.8, g * 13.5, 2.7], T: [f + 0.5, 0, 1.7], fh: 50 }),
       close: (k, a, f, m, g) => ({ C: [f + 2.2, g * O(f + 2.2), 1.2], T: [f + 0.02, m.a.lat, 1.0], fh: zoom(st.cam.aspect < 0.8 ? 21 : 32, O(f) - g * m.a.lat) }),
@@ -113,7 +113,7 @@
     };
     // つぎにとびこえる所：ふみきる時の腰の場所まで d、空中の時間 tf（こえる長さ÷速さ）
     const hopOf = (a, m, e) => { const h = a.hop === a.hi && a.leap && !a.fin && a.v > 2.5 && R.course.hops[a.hi]; return h ? { d: h.s - h.len / 2 + 0.3 - a.x - m.x0 - e, tf: clamp((h.len - 0.1) / a.v, 0.32, 0.42), id: a.hi } : null; };
-    // 8人のまん中と、先頭から最後までの長さ（はなれすぎた子は、しかたなく外す）
+    // 9人のまん中と、先頭から最後までの長さ（はなれすぎた子は、しかたなく外す）
     // 横を並んで走るカメラが映す子たち：8.5mに入る中で、いちばん多い集まり（応援する子と先頭がいる方を少し優先）。1枚の間は同じ子たちを映し、広さはゆっくり変える
     const group = (f) => { const W = 8.5; if (!shot.set) { let top = -1; for (const h of M) { const g = M.filter((x) => x.s <= h.s && x.s > h.s - W), k = g.length + (g.includes(best()) ? 1.4 : 0) + (g.some((x) => x.a.rk === 1) ? 0.6 : 0); if (k > top) { top = k; shot.set = g; } } }
       let g = shot.set; const me = g.includes(best()) ? best() : g[0]; g = g.filter((x) => Math.abs(x.s - me.s) < W); const hi = Math.max(...g.map((x) => x.s)), lo = Math.min(...g.map((x) => x.s)), c = (hi + lo) / 2 - f, w = clamp(hi - lo, 2.6, 10), e = shot.gt == null ? 1 : 1 - Math.exp(-(shotT - shot.gt) * 1.8); shot.gt = shotT; shot.gc = mix(shot.gc || 0, c, e); shot.gw = mix(shot.gw || 0, w, e); return [f + shot.gc, shot.gw]; };
@@ -132,18 +132,18 @@
     const AHEAD = { rail: 8, pass: 3.5, rush: 8, side: 9, close: 9, hunt: 13, chase: 12, quarter: 9 }; let flockT = -9;
     function flock(n, g) { if (!AHEAD[n] || !st.birds || (t >= flockT && t - flockT < 7)) return; const s = V.lead + AHEAD[n]; if (s > L - 30 || R.course.kindAt(s) === 'tunnel') return; const h = R.course.half(s); st.birds(s, -g * h * 0.8, h); flockT = t; }
     // だれを、どこから見るか：場所と順位で決める
-    function auto() { const lead = V.lead, b = best(), d = shotT, n = shot && shot.n; if (o.t <= 0) { if (!shot) pick('set'); return; } if (o.t < 4.2) { if (n !== 'go' && !((n === 'setSide' || n === 'set') && lead < (st.cam.aspect < 0.8 ? 1.7 : 2.2))) pick('go', null, -1); return; } // 合図のあとも、カメラは止まったまま。8人がこちらへ飛び出してくる。横を通りぬける前に、いっしょに走る絵へ
+    function auto() { const lead = V.lead, b = best(), d = shotT, n = shot && shot.n; if (o.t <= 0) { if (!shot) pick('set'); return; } if (o.t < 4.2) { if (n !== 'go' && !((n === 'setSide' || n === 'set') && lead < (st.cam.aspect < 0.8 ? 1.7 : 2.2))) pick('go', null, -1); return; } // 合図のあとも、カメラは止まったまま。9人がこちらへ飛び出してくる。横を通りぬける前に、いっしょに走る絵へ
       if (o.n) { const top = M[o.order[0].k]; if (n === 'goal') { if (d > (V.goalHold || 1.9) && top.a.v < 4) pick('win', top); return; } if (n === 'win' && V.merge) pick('team', top); else if (n === 'win' && V.fav >= 0 && shot.who === top && d > 3 && V.fav !== top.i && M[V.fav].a.fin) pick('win', M[V.fav]); return; }
       if (lead > L - 10) { if (n !== 'goal') pick('goal'); return; } if (lead > L - 128) { const fv = best(), h = chaseOf(fv), g = lead - P(o.order[1].k), one = M[o.order[0].k]; // さいごの直線：追う子の肩ごし → 長いレンズの正面 → ならんで競る真横
         if (lead < L - 88) { if (!shot.end) { if (h) hunt(h); else pick('quarter', fv); shot.end = 1; } return; }
         if (lead < L - 52) { if (n !== 'press') { pick('press'); shot.end = 1; } return; }
         const want = g < (st.cam.aspect < 0.8 ? 1.5 : 2.4) ? 'duel' : 'quarter'; if (n !== 'duel' && n !== 'quarter' || !shot.end || (n !== want && d > 3.2 && lead < L - 26)) { pick(want, one); shot.end = 1; } return; }
-      const hp = R.course.hops.find((h) => lead > h.s - 9.5 && lead < h.s - 6); if (hp && shot && shot.hp !== hp) { pick('pass'); shot.s0 = hp.s + 4.4; shot.hp = hp; return; } if (shot && shot.hp && d < 3.1) return; // とびこえる所：道ばたから、8人がとぶのを見る
+      const hp = R.course.hops.find((h) => lead > h.s - 9.5 && lead < h.s - 6); if (hp && shot && shot.hp !== hp) { pick('pass'); shot.s0 = hp.s + 4.4; shot.hp = hp; return; } if (shot && shot.hp && d < 3.1) return; // とびこえる所：道ばたから、9人がとぶのを見る
       const s = lead, kd = R.course.kindAt(clamp(s, 0, L - 1)), u = s % C.PART, um = midOf(s); if (Math.abs(s - um) < 40) { const from = s > um - 17, to = V.mid > um + 12; if (from && !to) { if (n !== 'turn') pick('turn'); return; } if (n === 'turn') return void pick('rail', b); } else if (n === 'turn') return void pick('rail', b);
       if (kd === 'tunnel' && u > 78 && n !== 'chase') return void pick('chase', b); if (n === 'chase' && kd === 'tunnel' && u > 78) return; // 出口は後ろから：先に空がひらく
       if (n && n !== 'go' && d < HOLD[n] && !(n === 'hunt' && d > 1 && (M.some((x) => x !== shot.who && x.s < shot.who.s - 1.2 && x.s > shot.who.s - 3.6) || Math.abs(shot.to.s - shot.who.s) > 9))) return; const run = cuts.filter((q) => TRACK[q]).length, other = M[o.order[Math.min(M.length - 1, 1 + (run * 5) % 7)].k], who = run % 5 === 2 ? other : b, last = cuts[cuts.length - 1];
       if (kd === 'bridge' && u > 12 && u < 60 && last !== 'water' && !cuts.includes('water')) return void pick('water', null, side(s)); if (kd === 'hill' && u < 50 && um < s - 60 && !cuts.includes('wide')) return void pick('wide', b);
-      // 陸上の中継の順：8人が入る遠い絵を土台に（いちばん多いのは横の rail。本人がカードで 2026-12-25 に「横を並んで走る」）、追いかけあい・顔・道ばたの絵を1つずつはさむ。近い絵のあとは、かならず遠い絵にもどって、だれが何番目かが分かるようにする
+      // 陸上の中継の順：9人が入る遠い絵を土台に（いちばん多いのは横の rail。本人がカードで 2026-12-25 に「横を並んで走る」）、追いかけあい・顔・道ばたの絵を1つずつはさむ。近い絵のあとは、かならず遠い絵にもどって、だれが何番目かが分かるようにする
       const wide = !kd.match(/tunnel|bridge/) && !R.course.kindAt(clamp(s + 24, 0, L - 1)).match(/tunnel|bridge/), bend = Math.abs(Math.sin((R.course.head(s) - R.course.head(Math.min(L, s + 26))) / 2)) * 2, was = cuts.filter((q) => q === 'rail' || q === 'far').length;
       if (!n) return void pick(wide ? was % 2 ? 'far' : 'rail' : 'quarter', b); if (n === 'go') return void pick('rail', b);
       if (!WIDE[last]) return void (wide ? pick(was % 3 === 2 ? 'far' : 'rail', b) : pick(kd === 'bridge' && bend < 0.3 && last !== 'tele' ? 'tele' : last === 'quarter' ? 'side' : 'quarter', who));
