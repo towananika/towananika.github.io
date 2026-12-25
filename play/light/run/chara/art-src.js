@@ -104,3 +104,7 @@ export function leaves() {
   for (const k of [0, 1]) { c.save(); c.beginPath(); c.rect(k * N, 0, N, N); c.clip(); for (let i = 0; i < (k ? 120 : 96); i++) { const e = i / (k ? 120 : 96), a = h() * TAU, d = Math.sqrt(h()) * (1.08 - 0.45 * e) * 100, x = N * (k + 0.5) + Math.cos(a) * d, y = N / 2 + Math.sin(a) * d * 0.92; one(x, y, k ? 17 + h() * 9 : 13 + h() * 7, h() * TAU, k, Math.round(120 + 118 * e - (y - N / 2) * 0.18 + h() * 14)); } c.restore(); }
   const t = tex(cv); t.premultiplyAlpha = false; return t;
 }
+// 水たまりの形のもと：画面の計算と、足が水に入ったかの計算（puddle）で、同じ数を使う
+const NS = 128, ND = new Uint8Array(NS * NS).map((_, i) => Math.floor(hash(i * 0.731 + 1) * 256)), nz = (x, y) => { const X = Math.floor(x), Y = Math.floor(y), f = (t) => t * t * (3 - 2 * t), u = f(x - X), v = f(y - Y), g = (a, b) => ND[(b & (NS - 1)) * NS + (a & (NS - 1))] / 255; return mix(mix(g(X, Y), g(X + 1, Y), u), mix(g(X, Y + 1), g(X + 1, Y + 1), u), v); };
+export const noise = () => { const t = new T.DataTexture(ND, NS, NS, T.RedFormat, T.UnsignedByteType); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = t.magFilter = T.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return t; };
+export const puddle = (x, z) => nz(x * 0.42, z * 0.42) * 0.6 + nz(x * 1.5, z * 1.5) * 0.4 + 0.10 * (nz(x * 3.1, z * 3.1) - 0.5); // 0.62 より大きい所が水たまり
