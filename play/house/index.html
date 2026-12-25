@@ -117,7 +117,7 @@ svg .sn{fill:#ffc53d;fill-opacity:.85}
 table{width:100%;border-collapse:collapse;font-size:13.8px;margin-top:12px;line-height:1.55}th{font-weight:500;color:var(--sub);text-align:left;font-size:12.8px}td,th{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}#sunTb td:not(:first-child),#sunTb th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;padding-right:2px}
 h3{font-size:15px;font-weight:600;margin-top:24px}.main5{list-style:none;padding:0;margin:10px 0 0}.main5 li{padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.7}.main5 b{font-weight:600;display:block}
 .note{font-size:13.5px;color:var(--sub)}.note li{margin-top:4px}ul.note{padding-left:1.2em}
-@media(max-width:899px){[data-mode=walk] #stage{height:100svh}}
+@media(max-width:899px){[data-mode=walk][data-big] #stage{height:100svh}}
 @media(min-width:900px){
  #app{display:grid;grid-template-columns:minmax(0,1fr) 460px}
  #stage{height:100vh}main{max-width:none;padding:24px 28px 80px}
@@ -141,12 +141,14 @@ h3{font-size:15px;font-weight:600;margin-top:24px}.main5{list-style:none;padding
   <main>
     <header>
       <h1>人にやさしい家</h1>
-      <p class="sub">朝起きてから眠るまでの流れから考えた、平屋の間取り。日当たり、手入れの楽さ、健康の順に決めて、かざりは後にした。</p>
+      <p class="sub">部屋に入って、すわってみるところから始まる平屋。日当たり、手入れの楽さ、健康の順に決めた。</p>
     </header>
+    <div class="chips" id="scene"><button data-v="am">朝ごはん 7:45</button><button data-v="noon">昼の机 13:00</button><button data-v="pm">夜の部屋 20:30</button><button data-v="bed">目がさめた時 7:00</button><button id="man">人を立たせる（170cm）</button></div>
     <div id="tabs" role="group" aria-label="間取りをえらぶ"></div>
     <div class="pl">
       <h2 id="pname"></h2><p class="sub" id="ptag"></p>
       <div class="chips" id="two"><button data-v="d">ひとりの時</button><button data-v="d2">二人の時</button></div>
+      <p class="ck" id="deskT">机の向き</p><div class="chips" id="desks" style="margin-top:0"><button data-v="d">部屋を見わたす</button><button data-v="d1">かべを向く</button><button data-v="d3">庭を向く</button></div>
       <div id="plan"></div>
       <p id="sunT" aria-live="off"></p>
       <div class="hr2"><output id="hour2T" for="hour2"></output><input id="hour2" type="range" min="5" max="23" step="0.25" aria-label="日だまりの時刻"></div>
@@ -162,7 +164,7 @@ h3{font-size:15px;font-weight:600;margin-top:24px}.main5{list-style:none;padding
       <h3>まわりの山</h3><div class="chips" id="hills"></div><p class="note" id="hillT" style="margin-top:8px"></p>
       <h3>家の向き</h3><div class="chips" id="turns"></div><p class="note" id="turnT" style="margin-top:8px"></p></section>
     <section><h2>主役は、いちばん長くすごす部屋</h2><p class="sub">「ひなたの家」は、居間を小さくして、この部屋を17㎡（10畳）とった。</p><ul class="main5">
-      <li><b>机は窓を左に見る向き</b>画面に直に日が当たるのは、1年の平均で1日6分ほど。右ききなら手のかげも字にかからない。</li>
+      <li><b>机は、かべを背にして部屋を見わたす</b>庭は右にななめ、画面のうしろは明るすぎない。画面に直の日は1年じゅう当たらない。目に朝日が入るのは、10月から1月の朝の15〜45分。字を書く手のかげが気になる時は、左の灯りをつける。</li>
       <li><b>体を動かす床は2m×2.5m</b>寝ころんで手を広げられる広さ。机から3歩で、戸を開ければデッキへつづく。</li>
       <li><b>機械の熱は、夏は外へ</b>人と機械で300ワットほど（見こみ）の熱が出る。南と北の窓を開けて風を通し、暑い日は冷房を使う。</li>
       <li><b>水とトイレは、少しだけはなす</b>立つきっかけになる。音も寝室に届きにくい。</li>
@@ -171,7 +173,7 @@ h3{font-size:15px;font-weight:600;margin-top:24px}.main5{list-style:none;padding
       <p class="note" style="margin-top:12px">日だまりは、冬至の晴れた日、8時から17時の平均。夏至はのきが切り、「ひなたの家」で冬の8%になる。その8%はおもに寝室の東の窓の朝日。</p><p style="margin-top:12px">「ひなたの家」と「まとまる家」でまよったら、日当たりと自分の部屋なら「ひなたの家」。外にふれる面は11%多いが、冬の日で入る熱も多く、同じ厚さのかべと窓なら、暖めるのに要る熱はほぼ同じという見こみ（大まかな計算）。いちばん小さく、家の中で歩く距離も短くしたいなら「まとまる家」。</p></section>
     <section><h2>1日の流れ</h2><p class="sub">部屋の数ではなく、動く順番から間取りを決めた。</p><button class="go" id="day">1日をたどって歩く</button><details style="border:0"><summary><b style="font-weight:500;color:var(--acc);font-size:14.5px">場面の一覧をひらく</b></summary><ol id="flow"></ol></details></section>
     <section><h2>手入れの表</h2><p class="sub">形を四角にし、屋根を2面にし、水を使う所を1か所に集めて、手入れの数をへらした。</p><table id="care"></table><p class="note" style="margin-top:8px">年数は、住まいの維持管理の手引きの目安。使う材料と、海や雪の近さで変わる。床・庭の回数は見こみ。<a href="https://www.kawasho-k.co.jp/pdf/100011950.pdf" target="_blank" rel="noopener">手引き</a>　<a href="https://www.mitsubishielectric.co.jp/ldm/ventilationfan/maintenance/detail_14.html" target="_blank" rel="noopener">換気の機械の手入れ</a></p></section>
-    <section><h2>さわるところ</h2><p class="sub">見た目より先に、足のうら・手・はだにふれる物を選ぶ。変えると立体も変わる。</p><div id="mats"></div></section>
+    <section><h2>さわるところ</h2><p class="sub">見た目より先に、足のうら・手・はだにふれる物を選ぶ。変えると立体も変わる。</p><div id="mats"></div><h3>天井</h3><div class="chips" id="ceils"><button data-v="flat">平らな白</button><button data-v="slope">ななめの木</button></div></section>
     <section><h2>なぜ体にやさしいのか</h2><p class="sub" style="margin-bottom:10px">丸の数は、研究の確かさ。この家そのもので健康が変わると確かめたわけではない。</p><div id="why"></div></section>
     <section><h2>庭とまわり</h2><div class="chips" id="garden"></div><div class="chips" id="places"></div></section>
     <section><h2>まだ決めていないこと</h2><ul class="note"><li>柱と土台の計算、地面の強さ、その土地の建築の決まりは、建築士に見てもらう必要がある。</li><li>かべの厚さと窓の種類で、冬のあたたかさは大きく変わる。</li><li>手ざわりは画面では分からない。床と布は、見本をさわってから決める。</li></ul></section>
