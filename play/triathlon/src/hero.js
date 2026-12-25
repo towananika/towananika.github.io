@@ -1,10 +1,10 @@
 // 主役アサを描く。frame.bin（粗く焼いた体）を、線と、うしろの線をかくす暗い面で描く。動きは光の駅伝の歩き・走り（gait・stride）と、このゲームの poses.js
 import * as T from 'three';
-import '../../../../play/light/run/joints.js';
-import '../../../../play/light/run/stand.js';
-import '../../../../play/light/run/stride.js';
-import '../../../../play/light/walk/gait.js';
-import { lite } from '../../../../play/light/run/chara/lite-src.js';
+import '../../light/run/joints.js';
+import '../../light/run/stand.js';
+import '../../light/run/stride.js';
+import '../../light/walk/gait.js';
+import { lite } from '../../light/run/chara/lite-src.js';
 import { ride, swim, leap, BIKE } from './poses.js';
 
 const J = window.LightJoints, G = window.LightGait, R = window.LightStride, ST = window.LightStand, SIZE = 1.06;

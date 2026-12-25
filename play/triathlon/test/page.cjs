@@ -1,10 +1,10 @@
 // 画面の確かめ：スマホ幅とPC幅で3つの世界に入り、本物のキーと指の動きで動くかを見る。Playwright が要る
 // 使い方：node test/page.cjs [絵を置くフォルダ]
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '../../../..'), out = process.argv[2] || '/tmp/tri-shots';
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '../../..'), out = process.argv[2] || '/tmp/tri-shots';
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.bin': 'application/octet-stream' }; fs.mkdirSync(out, { recursive: true });
 const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(b); } }); });
 (async () => {
-  await new Promise((r) => srv.listen(0, r)); const base = `http://127.0.0.1:${srv.address().port}/triathlon/play/worlds/index.html?still`, br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0;
+  await new Promise((r) => srv.listen(0, r)); const base = `http://127.0.0.1:${srv.address().port}/play/triathlon/index.html?still`, br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0;
   const ok = (n, v, x) => { console.log(v ? 'OK' : 'NG', n, x == null ? '' : x); if (!v) bad++; };
   for (const [size, o] of [['pc', { viewport: { width: 1280, height: 720 } }], ['sp', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]]) {
     const cx = await br.newContext(o), p = await cx.newPage(), err = []; p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) err.push(m.text()); }); p.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) err.push(r.status() + ' ' + r.url()); });

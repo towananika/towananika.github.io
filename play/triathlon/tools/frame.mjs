@@ -16,5 +16,5 @@ function thin(src, h) {
   const bin = Buffer.concat([Buffer.from(Uint16Array.from(ix.map((v) => map.get(v))).buffer), pick(pos, 3), ...rest.map(([a, s]) => pick(a, s))]), img = src.z.subarray(src.base + h.at + h.bin, src.base + h.at + h.bin + h.img);
   heads.push({ ...h, at: files.reduce((s, f) => s + f.length, 0), bin: bin.length, img: img.length, n: old.length, ni: ix.length, nl: 0 }); files.push(bin, img); console.log(h.id, '三角形', I.length / 3, '→', ix.length / 3, '目', eye.length / 3);
 }
-const A = read(here + '/hero.bin'), B = read(path.join(here, '../../../play/light/run/chara/lite.bin')); thin(A, A.heads.find((h) => h.id === 'asa')); for (const id of NINE) thin(B, B.heads.find((h) => h.id === id));
+const A = read(here + '/hero.bin'), B = read(path.join(here, '../light/run/chara/lite.bin')); thin(A, A.heads.find((h) => h.id === 'asa')); for (const id of NINE) thin(B, B.heads.find((h) => h.id === id));
 const H = Buffer.from(JSON.stringify(heads)), len = Buffer.alloc(4); len.writeUInt32LE(H.length); const z = zlib.gzipSync(Buffer.concat([len, H, ...files]), { level: 9 }); fs.writeFileSync(here + '/frame.bin', z); console.log('frame.bin', (z.length / 1024).toFixed(0) + 'KB');
