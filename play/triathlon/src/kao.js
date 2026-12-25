@@ -75,4 +75,4 @@ function tick(dt) { t += dt; for (const id of on()) step(id, dt); if (st.tab ===
 function frame(n) { if (!st.still) requestAnimationFrame(frame); const dt = Math.min(0.05, (n - last) / 1000 || 0); last = n; if (document.hidden) return; tick(dt); draw(); }
 window.__k = { st, P, FEEL, tick, draw, go, show, turn, need, level, raw: (a) => { st.raw = a; } }; // 見本を撮る時に使う
 show();
-(async () => { [K, C] = await Promise.all([cast('frame.bin?v=14'), closet('wear-hero.bin?v=1')]); await need(); go(); $('msg').hidden = true; draw(); requestAnimationFrame((n) => { last = n; frame(n); }); })().catch((e) => { console.error(e); $('msg').textContent = '読みこめませんでした。開き直してください'; });
+(async () => { [K, C] = await Promise.all([cast('frame.bin?v=15'), closet('wear-hero.bin?v=1')]); await need(); go(); $('msg').hidden = true; draw(); requestAnimationFrame((n) => { last = n; frame(n); }); })().catch((e) => { console.error(e); $('msg').textContent = '読みこめませんでした。開き直してください'; });

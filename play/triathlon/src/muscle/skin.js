@@ -24,7 +24,7 @@ function fields(M) {
     nas: (x, y, k) => [0, (k === 2 ? -1.8 * inn(x) : 0) + 3.0 * ga(x - 0.010, 0.007) * ga(y - 1.407, 0.010) + 2.4 * ga(x - mx * 0.6, 0.007) * ga(y - my - 0.004, 0.005), 0.8 * ga(x - 0.008, 0.005) * ga(y - 1.425, 0.008)],
     levL: (x, y, k, up) => [up[0] * 0.4, up[1] * 0.95 + 1.4 * ga(x - 0.016, 0.009) * ga(y - my - 0.012, 0.008), up[2] * 0.6],
     zygm: (x, y) => [1.6 * cor(x, y, 0.007), 2.6 * ga(x - mx * 0.75, 0.006) * ga(y - my - 0.002, 0.006), 0],
-    zyg: (x, y) => { const c = cor(x, y), h = ga(x - 0.034, 0.013) * ga(y - 1.402, 0.011); return [5.6 * c + 0.8 * h, 5.2 * c - 0.9 * ga(x, mx * 0.55) * ga(y - my, 0.007) + 2.6 * h, -0.6 * c + 1.5 * h]; },
+    zyg: (x, y) => { const c = ga(x - mx, 0.0072 + 0.18 * mx) * ga(y - my, 0.0085), h = ga(x - 0.034, 0.013) * ga(y - 1.402, 0.011); return [5.6 * c + 0.8 * h, 5.2 * c - 0.3 * ga(x, mx * 0.55) * ga(y - my, 0.007) + 2.6 * h, -0.6 * c + 1.5 * h]; },
     can: (x, y) => { const c = cor(x, y, 0.0065); return [0.6 * c, 4.8 * c, 0]; },
     bucc: (x, y) => { const c = cor(x, y, 0.0065); return [2.6 * c, 0.3 * c, -1.6 * c]; },
     dep: (x, y) => { const c = cor(x, y, 0.0080); return [1.0 * c, -5.8 * c + 1.0 * ga(x, mx * 0.55) * ga(y - my, 0.007), 0]; },
@@ -91,7 +91,7 @@ export function attach(h) {
         if (s) x = -x; const u = up2[s], l = lo2[s], i = j * 3; x += hi[i] * u + lw[i] * l; y += hi[i + 1] * u + lw[i + 1] * l + arc[j] * a2[s]; z += hi[i + 2] * u + lw[i + 2] * l;
         const heat = o.see ? hot + Math.abs(hi[i + 1]) * Math.abs(up2[s] - blink) : 0; tex[p] = x * hd; tex[p + 1] = y * hd; tex[p + 2] = z * hd; tex[p + 3] = heat / 0.005; }
       map.needsUpdate = true; const lift = Math.max(A.L[N.levL], A.R[N.levL]), part = Math.max(A.L[N.part], A.R[N.part]), gap = cl(jaw * 1.1 + lift * 0.8 + part * 0.5 + 0.5 * Math.max(A.L[N.depL], A.R[N.depL]));
-      U.uMo.value.set(lid[0] * 0.03, 0, 0, 0); V.uFmLid.value = lid[1] * 0.03; V.uFmArc.value.set(a2[0], a2[1]); const q0 = rows[r0].y + tex[r0 * 4 + 1] / hd, q1 = rows[r1].y + tex[r1 * 4 + 1] / hd, x0 = rows[r0].x, x1 = rows[r1].x + tex[r1 * 4] / hd, bow = cl((q0 - q1) / Math.max(2e-5, x1 * x1 - x0 * x0), -40, 40); V.uFmGap.value.set(q0 + bow * x0 * x0, gap, bow); U.uOpen.value = ss(0.06, 0.26, gap); U.uFace.value.set(0, 0, 0, 0);
+      U.uMo.value.set(lid[0] * 0.03, 0, 0, 0); V.uFmLid.value = lid[1] * 0.03; V.uFmArc.value.set(a2[0], a2[1]); const q0 = rows[r0].y + tex[r0 * 4 + 1] / hd, q1 = rows[r1].y + tex[r1 * 4 + 1] / hd, x0 = rows[r0].x, x1 = rows[r1].x + tex[r1 * 4] / hd, bow = cl((q0 - q1) / Math.max(2e-5, x1 * x1 - x0 * x0), -40, 40); V.uFmGap.value.set(q0 - 0.0026 * gap + bow * x0 * x0, gap, bow); U.uOpen.value = ss(0.06, 0.26, gap); U.uFace.value.set(0, 0, 0, 0);
       V.uFmFur.value.set(cl((A.L[N.corr] + A.R[N.corr]) / 2), cl((A.L[N.nas] + A.R[N.nas]) / 2), cl((A.L[N.ment] + A.R[N.ment]) / 2) * free, 0); V.uFmSm.value.set(cl(0.7 * A.L[N.zyg] + 0.6 * A.L[N.levL] + 0.5 * A.L[N.bucc]), cl(0.7 * A.R[N.zyg] + 0.6 * A.R[N.levL] + 0.5 * A.R[N.bucc]), cl(A.L[N.orb]), cl(A.R[N.orb])); V.uFmIris.value.set(cl(Math.max(A.L[NO.pupL], A.R[NO.pupL]) - Math.max(A.L[NO.pupS], A.R[NO.pupS]), -1, 1), A.L[NO.glint], A.L[NO.dull]); V.uFmTear.value.set(A.L[NO.tear], A.R[NO.tear], o.t || 0); V.uFmSee.value = o.see || 0; } };
   // h.set のすぐあとに呼ぶ：もとのまばたきと視線はそのまま使い、筋肉の分を足す
   let red = 0, mark = U.uMark.value.z;
