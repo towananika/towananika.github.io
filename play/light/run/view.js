@@ -115,7 +115,7 @@
     // 8人のまん中と、先頭から最後までの長さ（はなれすぎた子は、しかたなく外す）
     const pack8 = (W = 26) => { const X = M.map((x) => x.s).sort((p, q) => q - p), w = Math.min(W, X[0] - X[X.length - 1]); return [X[0] - w / 2, w]; };
     const midOf = (s) => { let b = -1e9; R.course.parts.forEach((k, i) => { const m = (i + 0.5) * C.PART; if (k === 'uturn' && Math.abs(m - s) < Math.abs(b - s)) b = m; }); return b; };
-    const TRACK = { slow: 1, duel: 1, side: 1, close: 1, quarter: 1, chase: 1, hunt: 1, rail: 1 }, HOLD = { hunt: 4.4, rush: 4, press: 3, duel: 6, go: 3, side: 4.4, quarter: 3.6, close: 5, chase: 4, turn: 99, front: 2.3, water: 2.6, wide: 2.3, pass: 2.7, far: 5, rail: 6, tele: 4 }; // いっしょに走りながら横から見る絵を主に、正面と遠くは短く（測ると、流れる量が約8倍ちがう。本人「スピード感がわかりづらい」）
+    const TRACK = { slow: 1, duel: 1, side: 1, close: 1, quarter: 1, chase: 1, hunt: 1, rail: 1 }, HOLD = { hunt: 4.4, rush: 4, press: 3, duel: 6, go: 3, side: 4.4, quarter: 3.6, close: 5, chase: 4, turn: 99, front: 2.3, water: 2.6, wide: 2.3, pass: 2.7, far: 5, rail: 7, tele: 4 }; // いっしょに走りながら横から見る絵を主に、正面と遠くは短く（測ると、流れる量が約8倍ちがう。本人「スピード感がわかりづらい」）
     const WIDE = { rail: 1, far: 1, water: 1, wide: 1 };
     const NEAR = { last: 0.78, wide: 0.85 };
     // 追いかけあい：その子の、すぐ前（いなければ、すぐ後ろ）の子。[追う子, 前の子]
@@ -139,10 +139,10 @@
       if (kd === 'tunnel' && u > 78 && n !== 'chase') return void pick('chase', b); if (n === 'chase' && kd === 'tunnel' && u > 78) return; // 出口は後ろから：先に空がひらく
       if (n && n !== 'go' && d < HOLD[n] && !(n === 'hunt' && d > 1 && (M.some((x) => x !== shot.who && x.s < shot.who.s - 1.2 && x.s > shot.who.s - 3.6) || Math.abs(shot.to.s - shot.who.s) > 9))) return; const run = cuts.filter((q) => TRACK[q]).length, other = M[o.order[Math.min(M.length - 1, 1 + (run * 5) % 7)].k], who = run % 5 === 2 ? other : b, last = cuts[cuts.length - 1];
       if (kd === 'bridge' && u > 12 && u < 60 && last !== 'water' && !cuts.includes('water')) return void pick('water', null, side(s)); if (kd === 'hill' && u < 50 && um < s - 60 && !cuts.includes('wide')) return void pick('wide', b);
-      // 陸上の中継の順：8人が入る遠い絵（rail・far）を土台に、追いかけあい・顔・道ばたの絵を1つずつはさむ。近い絵のあとは、かならず遠い絵にもどって、だれが何番目かが分かるようにする
+      // 陸上の中継の順：8人が入る遠い絵を土台に（いちばん多いのは横の rail。本人がカードで 2026-12-25 に「横を並んで走る」）、追いかけあい・顔・道ばたの絵を1つずつはさむ。近い絵のあとは、かならず遠い絵にもどって、だれが何番目かが分かるようにする
       const wide = !kd.match(/tunnel|bridge/) && !R.course.kindAt(clamp(s + 24, 0, L - 1)).match(/tunnel|bridge/), bend = Math.abs(Math.sin((R.course.head(s) - R.course.head(Math.min(L, s + 26))) / 2)) * 2, was = cuts.filter((q) => q === 'rail' || q === 'far').length;
-      if (!n) return void pick(wide ? 'far' : 'quarter', b); if (n === 'go') return void pick('rail', b);
-      if (!WIDE[last]) return void (wide ? pick(was % 2 ? 'far' : 'rail', b) : pick(kd === 'bridge' && bend < 0.3 && last !== 'tele' ? 'tele' : last === 'quarter' ? 'side' : 'quarter', who));
+      if (!n) return void pick(wide ? was % 2 ? 'far' : 'rail' : 'quarter', b); if (n === 'go') return void pick('rail', b);
+      if (!WIDE[last]) return void (wide ? pick(was % 3 === 2 ? 'far' : 'rail', b) : pick(kd === 'bridge' && bend < 0.3 && last !== 'tele' ? 'tele' : last === 'quarter' ? 'side' : 'quarter', who));
       const h = chaseOf(b), q = ['hunt', 'tele', 'side', 'rush', 'quarter'][was % 5]; if (q === 'hunt' && h) return void hunt(h); if (q === 'tele' && bend < 0.3) return void pick('tele'); if (q === 'rush' && wide && s < L - 170 && Math.abs(s + 16 - um) > 56 && V.lead - V.mid < 7) return void pick('rush'); pick(q === 'side' ? 'side' : 'quarter', who); }
     function camera(dt) { (V.auto || auto)(); if (!shot) return; shotT += dt; const m = shot.n === 'front' || shot.n === 'tele' || shot.n === 'last' || shot.n === 'goal' || shot.n === 'press' ? M[o.order[0].k] : shot.who || best(), f0 = shot.n === 'go' ? mix(V.mid, V.lead, 0.4) : shot.n === 'tele' || shot.n === 'last' || shot.n === 'goal' || shot.n === 'press' || shot.n === 'front' ? V.lead : shot.n === 'team' ? L + 9 : shot.n === 'duel' || shot.n === 'slow' ? V.lead - Math.min(V.lead - P(o.order[1].k), 2.6) / 2 : shot.n === 'quarter' ? (shot.end && m.a.rk === 1 ? V.lead : m.s) : shot.n === 'side' || shot.n === 'close' || shot.n === 'chase' || shot.n === 'hunt' || shot.n === 'win' ? m.s : mix(V.lead, V.mid, 0.45);
       if (!camS) camS = { f: f0, lat: m.a.lat, x: null }; const v = dt ? (V.mid - (camS.m == null ? V.mid : camS.m)) : 0; camS.m = V.mid; { const w = camS.f0 == null ? 0 : f0 - camS.f0; camS.f0 = f0; camS.f += Math.abs(w) < 0.3 ? w : v; } // 映している子と同じ速さで進む（集団の速さに合わせると、速い子が画面のはしへ出ていく）
