@@ -6,7 +6,7 @@ const ok = (n, v, x) => { if (!v) bad++; console.log(v ? 'OK' : 'NG', n, x === u
   const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   for (const [n, o] of [['pc', { viewport: { width: 1280, height: 720 } }], ['sp', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
     const cx = await br.newContext({ locale: 'ja-JP', ...o }), p = await cx.newPage(), W = o.viewport.width, H = o.viewport.height; let errs = 0; p.on('pageerror', (e) => { errs++; console.log(e.message); });
-    await p.goto(`http://localhost:${sv.address().port}/play/triathlon/index.html?still`); await p.waitForFunction('window.__tri', null, { timeout: 120000 });
+    await p.goto(`http://localhost:${sv.address().port}/play/triathlon/index.html?still&title`); await p.waitForFunction('window.__tri', null, { timeout: 120000 });
     const step = (k = 40) => p.evaluate((k) => { for (let i = 0; i < k; i++) __tri.tick(1 / 60); __tri.draw(1 / 60); }, k), shot = async (k) => { await step(2); if (out) await p.screenshot({ path: `${out}/${n}-${k}.png` }); }, calm = () => p.waitForTimeout(1100);
     // 顔が、画面のどこにあるか（−1〜1）と、目までの距離
     const see = () => p.evaluate(() => { const T = __tri, h = T.V.cam.position.clone(), b = T.G.b, f = T.C.head, v = h.clone().set(b.x + f[0], T.C.y + f[1], b.z + f[2]), d = v.distanceTo(h); v.project(T.V.cam); return { x: +v.x.toFixed(2), y: +v.y.toFixed(2), d: +d.toFixed(2), z: +T.C.zoom.toFixed(3) }; });

@@ -23,13 +23,16 @@ def make(score, who, out, bank=None):  # bank＝音節の表（bank.json）。�
         E = gaussian_filter1d(E, 1.5 if not bank else .8, axis=0); fr = np.arange(E.shape[1]) * sr / 2 / (E.shape[1] - 1); lo, hi = (int(v / FR) for v in U['hold']); g = E[:, (fr > 200) & (fr < 4000)].mean(1); E[lo:hi] -= (g[lo:hi] - g[lo:hi].mean())[:, None]
         if bank: E -= np.log(np.exp(E[lo:hi]).sum(1).mean())  # 音節どうしの大きさをそろえる
         return E, A, f > 0, fr, sr
-    words = [q[4] for q in N['parts'][who]] if bank else [None] * len(notes); B = json.load(open(bank))[who] if bank else {None: V}; R = {k: load_ref(B[k]) for k in dict.fromkeys(words)}; off = {}; z = 0
+    words = [q[4] for q in N['parts'][who]] if bank else [None] * len(notes); B = json.load(open(bank))[who] if bank else {None: V}
+    if bank: B = {k: {**u, 'con': max(u['con'], u['vow'] - .13)} for k, u in B.items()}  # 長い子音は、前の音をつぶさないように短くする
+    R = {k: load_ref(B[k]) for k in dict.fromkeys(words)}; off = {}; z = 0
     for k in R: off[k] = z; z += len(R[k][0])
     E, A, VO = (np.concatenate([R[k][c] for k in R]) for c in (0, 1, 2)); fr, sr = next(iter(R.values()))[3:]; joint = []; said = np.ones(int((max(s + d for _, s, d in notes) + 1.2) / FR), bool); lead_of = [B[k]['vow'] - B[k]['con'] for k in words]
     n = int((max(s + d for _, s, d in notes) + 1.2) / FR); T = np.arange(n) * FR; P = np.zeros(n); G = np.zeros(n); IX = np.zeros(n); vib = np.zeros(n); air = np.zeros(n); on = np.zeros(n, bool); walk = np.cumsum(.55 + .25 * smooth(rng.standard_normal(n), 60) * 6)
     over = np.zeros(n)
     for i, (m, s, d) in enumerate(notes):
-        first = i == 0 or s - (notes[i - 1][1] + notes[i - 1][2]) > .05; last = i == len(notes) - 1 or notes[i + 1][1] - s - d > .05; U = B[words[i]]; lead = lead_of[i]; lo, hi = (int(v / FR) for v in U['hold']); a = max(0, int((s - lead) / FR)); z = min(n, int((s + d + (.16 if last else 0)) / FR)) if last else int((notes[i + 1][1] - lead_of[i + 1]) / FR)
+        rest = .28 if bank else .05; first = i == 0 or s - (notes[i - 1][1] + notes[i - 1][2]) > rest; last = i == len(notes) - 1 or notes[i + 1][1] - s - d > rest; stop = bank and not last and notes[i + 1][1] - s - d > .06;  # stop＝小さい「っ」。息をつがずに、音だけ止める
+        U = B[words[i]]; lead = lead_of[i]; lo, hi = (int(v / FR) for v in U['hold']); a = max(0, int((s - lead) / FR)); z = min(n, int((s + d + (.16 if last else 0)) / FR)) if last else int((notes[i + 1][1] - lead_of[i + 1]) / FR)
         q = slice(a, z); tt = T[q] - s; on[q] = True; P[q] = m; over[q] = .22 if d > .4 else .05
         k = U['vow'] / FR + tt / FR; w = hi - lo - 1; g = lo + np.abs((walk[q] - walk[a] + (U['hold'][0] - .02 - U['vow']) / FR) % (2 * w) - w); u = ss((tt - (U['hold'][0] - U['vow'] - .06)) / .08); IX[q] = off[words[i]] + np.where(u >= 1, g, k.clip(0, hi - 1) * (1 - u) + g * u); joint.append(a)  # 子音は元の速さ、そのあとは、のばす所を行き来する
         if bank: c = tt < min(.05, U['hold'][0] - U['vow']); said[q] = np.where(c, VO[off[words[i]] + np.clip(k, 0, hi - 1).astype(int)], True)  # 息だけの子音は、声を出さない
@@ -37,6 +40,7 @@ def make(score, who, out, bank=None):  # bank＝音節の表（bank.json）。�
         if first: P[q] -= (.9 if d > .4 else .4) * (1 - ss((tt + lead) / .16))  # 歌い出しは、少し下から入る
         hump = .82 + .18 * np.sin(np.pi * np.clip(tt / d, 0, 1) ** .8); G[q] = hump * (1 if d > .8 else .88) * (1 + .012 * (m - 65)) * force[i] * rng.uniform(.94, 1.04)
         if first: G[q] *= ss((tt + lead) / .07); air[q] = .6 * (1 - ss((tt + lead) / .22))  # 息まじりで入る
+        if stop: G[q] *= 1 - ss((tt - (z * FR - s - .16)) / .04)
         if last: r = ss((tt - d + .16) / .32); G[q] *= 1 - r; air[q] = np.maximum(air[q], r)
         if last: P[q] -= .25 * r
     ed = np.where(on, P, np.nan); c = ~np.isnan(ed); ed = np.interp(T, T[c], ed[c]); near, wide = smooth(ed, 19), smooth(ed, 47); ed = near + smooth(over, 9) * (near - wide);  # 音が変わる時、行きすぎてからもどる
@@ -56,7 +60,7 @@ def check(score, who, wav):
     N = json.load(open(score)); b = 60 / N['bpm']; s0 = pm.Sound(wav); p = s0.to_pitch_ac(.005, 120, very_accurate=True, pitch_ceiling=900); f = p.selected_array['frequency']; t = p.xs(); x, sr = sf.read(wav); C = []; D = []
     e = np.sqrt(np.convolve(x ** 2, np.ones(240) / 240, 'same')); prev = -9
     for m, s, d, *_ in N['parts'][who]:
-        s *= b; d *= b; q = f[(t > s + .3 * d) & (t < s + .9 * d) & (f > 0)]; c = 1200 * np.log2(np.median(q) / hz(m)); C.append(c)
+        s *= b; d *= b; q = f[(t > s + .3 * d) & (t < s + .9 * d) & (f > 0)]; c = 1200 * np.log2(np.median(q) / hz(m)); C.append(c if c == c else 0)
         j = np.arange(int(max(0, s - .15) * sr), int((s + .2) * sr)); top = e[int((s + .1) * sr):int((s + .3) * sr)].mean(); r = j[e[j] > top * .5]; low = j[np.argmin(e[j[: int(.17 * sr)]])]; r = r[r > low]; D.append((r[0] / sr - s) * 1000)
     C, D = np.array(C), np.array(D); print('高さのずれ（セント）', np.round(C).astype(int).tolist(), '最大', round(np.abs(C).max())); print('出だしのずれ（ミリ秒）', np.round(D).astype(int).tolist(), '最大', round(np.abs(D).max()))
 def load(f, ch):
@@ -69,6 +73,7 @@ def breathe(score, who, wav):  # 歌に息つぎを足す。響きのもとも�
         end = s + d
     rng = np.random.default_rng(3); n = int(1.9 * sr); t = np.arange(n) / sr; ir = rng.standard_normal((n, 2)) * (10 ** (-3 * t / 1.7) * ss(t / .02))[:, None]; ir = sosfilt(butter(2, [250, 5200], 'band', fs=sr, output='sos'), ir, axis=0); ir = np.concatenate([np.zeros((int(.022 * sr), 2)), ir]); ir /= np.sqrt((ir ** 2).sum(0))
     return x, ir
+N_words = lambda f: [q for P in json.load(open(f))['parts'].values() for q in P]
 def mix(score, wavs, out, band=None):  # wavs は「だれ=歌.wav」をコンマで並べる
     import subprocess; from scipy.signal import fftconvolve; sr = 44100; W = [w.split('=') for w in wavs.split(',')]; S = []
     for who, f in W: x, ir = breathe(score, who, f); a = (SING[who]['pan'] if len(W) > 1 else 0) * np.pi / 4 + np.pi / 4; S.append((x, np.cos(a) * 2 ** .5, np.sin(a) * 2 ** .5))
@@ -76,7 +81,7 @@ def mix(score, wavs, out, band=None):  # wavs は「だれ=歌.wav」をコン�
     for x, l, r in S: y[:len(x)] += np.stack([x * l, x * r], 1); w = np.stack([fftconvolve(x, ir[:, c])[:len(x)] for c in (0, 1)], 1); y[:len(x)] += .3 * w
     if band:  # 曲は、歌の2倍弱の小ささを目安に、場面ごとにゆっくり合わせる
         M = load(band, 2); n = max(len(M), len(y)); y = np.pad(y, ((0, n - len(y)), (0, 0))); M = np.pad(M, ((0, n - len(M)), (0, 0))); h = sr // 10; e = lambda a: np.sqrt(np.add.reduceat((a ** 2).mean(1), np.arange(0, n, h))); ev, em = smooth(e(y), 41), smooth(e(M), 41)
-        on = ev > .15 * ev.max(); g = np.clip(.8 * ev / (em + 1e-6), 0, None); base = np.median(g[on]); g = np.where(on, np.clip(g, .6 * base, 1.25 * base), base); g = smooth(g, 31); y = y + M * np.interp(np.arange(n), np.arange(len(g)) * h, g)[:, None]
+        on = ev > .15 * ev.max(); g = np.clip(.8 * ev / (em + 1e-6), 0, None); base = np.median(g[on]); g = np.where(on, np.clip(g, .6 * base, (2.4 if len(W) > 1 and any(len(q) > 4 for q in N_words(score)) else 1.25) * base), base); g = smooth(g, 31); y = y + M * np.interp(np.arange(n), np.arange(len(g)) * h, g)[:, None]
     y *= .84 / np.abs(y).max(); y[-sr // 2:] *= np.linspace(1, 0, sr // 2)[:, None]; subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(sr), '-ac', '2', '-i', '-', '-b:a', '128k', out], input=y.astype('<f4').tobytes(), check=True); print(out, round(len(y) / sr, 1), '秒')
 def three(score, out):  # 1人の夜の譜面から、最後の曲で3人が歌う譜面を作る。くり返すたびに少し強く、後半は2半音上がる
     N = json.load(open(score)); K = {4: (0, .8), 12: (0, .86), 20: (0, .92), 28: (2, 1)}

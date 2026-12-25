@@ -12,7 +12,7 @@ export const BODY = {
 };
 
 export function space(R, P, mode, start, water) {
-  const W = new R.World({ x: 0, y: -P.g, z: 0 }), Min = R.CoefficientCombineRule.Min, own = new Map(), swim = mode === 'swim'; W.timestep = H;
+  const W = new R.World({ x: 0, y: -P.g, z: 0 }), Min = R.CoefficientCombineRule.Min, own = new Map(), swim = mode === 'swim'; W.timestep = H; W.mapNewSoftBodies = () => {}; // やわらかい体は使わない。W.step() がこれを呼ぶたびに、町の当たりを全部数え直していた
   // すべりにくさ・はね返りは、小さい方を使う。地面とかべは 1 なので、物の値がそのまま効く
   const skin = (c, f, e) => c.setFriction(f).setRestitution(e).setFrictionCombineRule(Min).setRestitutionCombineRule(Min), fix = (c) => W.createCollider(skin(c, 1, 1).setCollisionGroups(LAND)), turn = (y) => ({ x: 0, y: Math.sin(y / 2), z: 0, w: Math.cos(y / 2) });
 

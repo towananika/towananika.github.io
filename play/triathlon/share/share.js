@@ -15,9 +15,8 @@
   count('open', 'new');
   // 1分いた＝見えている時間の合計が60秒になった時に、1度だけ
   var sec = 0, clock = setInterval(function () { if (document.visibilityState !== 'visible' || ++sec < 60) return; clearInterval(clock); count('stay', 'stayer'); }, 1000);
-  // はじめた＝題の画面のあと、会話か、歩く画面が初めて出た時
-  var bar = $('bar'), talk = $('talk'), done = false; function begin() { if (!done) { done = true; count('start', 'first'); } } window.playStart = begin;
-  if (bar && talk) { var o = new MutationObserver(function () { if (done || (bar.hidden && talk.hidden)) return; o.disconnect(); begin(); }); [bar, talk].forEach(function (e) { o.observe(e, { attributes: true, attributeFilter: ['hidden'] }); }); }
+  // はじめた＝町に立ってから、はじめてキーか画面にさわった時。本体（main.js の first）が playStart を呼ぶ
+  var done = false; function begin() { if (!done) { done = true; count('start', 'first'); } } window.playStart = begin;
 
   var go = $('go'); if (!go) return;
   // 画面の言葉は、本体と同じく ?lang か端末の言葉で決める

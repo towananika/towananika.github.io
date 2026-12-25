@@ -59,7 +59,7 @@
   // いちばん多い人。同じ数なら、あとの問いで選んだ人
   function end() {
     var c = {}; pick.forEach(function (x) { c[x] = (c[x] || 0) + 1; }); now = null; for (var i = pick.length - 1; i >= 0; i--) if (!now || c[pick[i]] > c[now]) now = pick[i];
-    var w = t.who[now]; $('ri').src = root + now + '.webp'; $('ri').alt = w[0]; $('rn').textContent = w[0]; $('rt').textContent = w[1]; $('rw').textContent = w[2]; show('r'); $('rn').focus({ preventScroll: true });
+    var w = t.who[now]; $('ri').src = root + now + '.webp'; $('ri').alt = w[0]; $('play').href = root + '../?lang=' + (L === 'ja' ? 'ja' : 'en') + '&who=' + now; $('rn').textContent = w[0]; $('rt').textContent = w[1]; $('rw').textContent = w[2]; show('r'); $('rn').focus({ preventScroll: true });
   }
   $('again').onclick = function () { pick = []; ask(); };
   $('prev').onclick = function () { pick.pop(); ask(); };
