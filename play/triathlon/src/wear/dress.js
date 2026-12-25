@@ -25,7 +25,7 @@ export async function closet(url) {
     // 切った形（肌を、服にかくれる所だけ外す）
     const trim = (name, keep) => { const G0 = G[name], g = G0.make().clone(), P = g.attributes.position, lo = G0.h.lo, hi = G0.h.hi, ix = []; for (let i = 0; i < g.index.count; i += 3) { const t = [0, 1, 2].map((k) => g.index.getX(i + k)); if (t.some((v) => keep(Math.abs(lo[0] + P.getX(v) * (hi[0] - lo[0])), lo[1] + P.getY(v) * (hi[1] - lo[1])))) ix.push(...t); } g.setIndex(ix); return g; };
     const leg = Math.min(9, ...HD.map((q) => q.leg || 9)), foot = G[look.shoe[0]].h.hide.foot, tg = look.tights, SK = { weave: 'skin', amt: 0, tone: skin };
-    if (!own) { const L = put('arms', null, SK); if (arm) same(L, trim('arms', (x) => x > arm)); }
+    if (!own) { const L = put('arms', null, { ...SK, sink: 0.035 }); if (arm) same(L, trim('arms', (x) => x > arm)); }
     if (look.wear.some(([n]) => /^(halter|bando|yback)$/.test(n))) put('midriff', { c: '#ffffff' }, SK); /* 短い上着：胸から腰までの肌 */
     { const L = put('chest', null, { ...SK, grow: -0.0015 }); if (arm) same(L, trim('chest', (x) => x < 0.07)); } const under = tg ? { weave: tg.weave || 'tights', base: tg.c, tone: null, under: skin, den: tg.den, gloss: tg.gloss || 0, amt: tg.den < 0.9 ? 0.25 : 0.5 } : null, topY = leg > 1 ? 0.8 : leg;
     if ((!tg || tg.hem) && !G[look.shoe[0]].h.hide.shin) same(put('legs', null, SK), trim('legs', (x, y) => y < (tg ? tg.hem + 0.02 : topY))); if (tg) same(put('legs', { c: tg.c, leg: tg.leg, px: tg.leg ? 2200 : 0 }, { ...under, grow: 0.0016, lift: 0.001 }), trim('legs', (x, y) => y < topY && y > (tg.hem || 0)));
