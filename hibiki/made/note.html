@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>スレッドの記録 — ひびき</title>
+<meta name="description" content="頼んだこと・決まったこと・作ったものを、話題ごとに読む。">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script src="../sync.js"></script>
+<meta name="theme-color" content="#7a5a86">
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --plum:#7a5a86; --blue:#466482; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --plum:#c7a6d3; --blue:#8fb0cf; }
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  html { scroll-padding-top:12px; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Apple SD Gothic Neo",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:24px 16px 56px; }
+  a { color:var(--blue); }
+  .back { color:var(--plum); font-size:14px; text-decoration:none; font-weight:600; }
+  h1 { font-size:23px; line-height:1.45; margin:14px 0 6px; }
+  .lead { color:var(--muted); font-size:14px; line-height:1.8; margin:0; }
+  .find { width:100%; margin:16px 0 0; padding:11px 14px; font:inherit; font-size:16px; border-radius:14px;
+          border:1px solid var(--border); background:var(--surface); color:var(--text); }
+  .sec { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px 16px 12px; margin-top:12px; }
+  .sec:target { border-color:var(--plum); box-shadow:0 0 0 1px var(--plum); }
+  .sec h2 { font-size:17px; line-height:1.5; margin:0 0 6px; }
+  .sec h2 time { display:block; font-size:13px; font-weight:400; color:var(--muted); font-variant-numeric:tabular-nums; }
+  h3 { font-size:15px; margin:14px 0 4px; }
+  p, li { font-size:15px; line-height:1.8; overflow-wrap:anywhere; }
+  p { margin:6px 0; }
+  ul, ol { margin:4px 0; padding-left:1.25em; }
+  li + li { margin-top:4px; }
+  blockquote { margin:6px 0; padding-left:12px; border-left:3px solid var(--border); color:var(--muted); }
+  code { font-size:13px; background:var(--bg); border-radius:5px; padding:1px 4px; }
+  pre { margin:6px 0 0; overflow-x:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12px; line-height:1.7; color:var(--muted); }
+  .tw { overflow-x:auto; margin:8px 0; }
+  table { border-collapse:collapse; min-width:100%; }
+  th, td { border:1px solid var(--border); padding:6px 8px; font-size:13px; line-height:1.6; text-align:left; vertical-align:top; min-width:6em; }
+  .src { margin:8px 0 0; font-size:13px; color:var(--muted); }
+  summary { cursor:pointer; font-size:14px; color:var(--muted); padding:4px 0; }
+  .msg { color:var(--muted); font-size:14px; margin-top:20px; text-align:center; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" id="back" href="./#notes">← これまで作ったもの</a>
+  <h1 id="title">スレッドの記録</h1>
+  <div id="lead"></div>
+  <input class="find" id="find" type="search" placeholder="この中をさがす" aria-label="この中をさがす" hidden>
+  <div id="body"><p class="msg">読んでいます…</p></div>
+  <p class="msg" id="empty" hidden>見つかりませんでした。</p>
+</main>
+<script>
+// ?n=<話題> → threads/<話題>.md（スレッドの記録）、?f=<名前> → ../youtube/<名前>.md（動画のまとめ）
+var P = new URLSearchParams(location.search), n = P.get("n"), f = P.get("f");
+var ok = /^[a-z0-9-]+$/;
+var file = ok.test(n || "") ? "threads/" + n + ".md" : ok.test(f || "") ? "../youtube/" + f + ".md" : "";
+var PR = "https://github.com/towananika/towananika.github.io/pull/";
+function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function link(href, text) {
+  var u = href;
+  if (/^[a-z0-9-]+\.md$/.test(u)) u = "note.html?f=" + u.slice(0, -3);
+  if (!/^(https?:\/\/|note\.html\?)/.test(u)) return text;
+  u = u.replace(/^https:\/\/towananika\.github\.io\//, "/");
+  return '<a href="' + u + '"' + (/^http/.test(u) ? ' target="_blank" rel="noopener"' : "") + ">" + text + "</a>";
+}
+function inline(s) {
+  // リンクとコードは先に取り出し、最後にもどす（中の字を太字や PR 番号として読まない）
+  var keep = [];
+  function hold(h) { keep.push(h); return "\u0001" + (keep.length - 1) + "\u0002"; }
+  s = esc(s).replace(/`([^`]+)`/g, function (_, c) { return hold("<code>" + c + "</code>"); })
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, function (_, t, u) { return hold(link(u, t)); })
+    .replace(/https?:\/\/[^\s、。）)「」]+/g, function (u) { return hold(link(u, u)); })
+    .replace(/PR (\d+(?:・\d+)*)/g, function (_, ns) {
+      return "PR " + ns.split("・").map(function (x) { return hold(link(PR + x, x)); }).join("・");
+    })
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  while (/\u0001/.test(s)) s = s.replace(/\u0001(\d+)\u0002/g, function (_, i) { return keep[+i]; });
+  return s;
+}
+function blocks(lines) {
+  var h = "", i = 0, x, m;
+  while (i < lines.length) {
+    x = lines[i];
+    if (/^```/.test(x)) { var c = []; for (i++; i < lines.length && !/^```/.test(lines[i]); i++) c.push(lines[i]); i++; h += "<pre>" + esc(c.join("\n")) + "</pre>"; }
+    else if (/^\|/.test(x)) {
+      var r = []; for (; i < lines.length && /^\|/.test(lines[i]); i++) r.push(lines[i].trim().replace(/^\||\|$/g, "").split("|"));
+      h += '<div class="tw"><table>' + r.filter(function (q) { return !q.every(function (k) { return /^\s*:?-+:?\s*$/.test(k); }); }).map(function (q, k) {
+        var t = k ? "td" : "th"; return "<tr>" + q.map(function (v) { return "<" + t + ">" + inline(v.trim()) + "</" + t + ">"; }).join("") + "</tr>";
+      }).join("") + "</table></div>";
+    }
+    else if ((m = x.match(/^###+ (.*)/))) { h += "<h3>" + inline(m[1]) + "</h3>"; i++; }
+    else if ((m = x.match(/^- スレッド：(.*)/))) { h += '<p class="src">スレッド：' + inline(m[1]) + "</p>"; i++; }
+    else if (/^\s*([-•]|\d+\.) /.test(x)) {
+      var tag = /^\s*\d/.test(x) ? "ol" : "ul", li = "";
+      for (; i < lines.length && /^\s*([-•]|\d+\.) /.test(lines[i]) && !/^- スレッド：/.test(lines[i]); i++) li += "<li>" + inline(lines[i].replace(/^\s*([-•]|\d+\.) /, "")) + "</li>";
+      h += "<" + tag + ">" + li + "</" + tag + ">";
+    }
+    else if (/^> /.test(x)) { h += "<blockquote>" + inline(x.slice(2)) + "</blockquote>"; i++; }
+    else { if (x.trim()) h += "<p>" + inline(x) + "</p>"; i++; }
+  }
+  return h;
+}
+function show(md) {
+  var parts = md.replace(/\r/g, "").split(/^## /m), head = parts.shift().split("\n");
+  var t = (head.shift() || "").replace(/^# /, "");
+  document.getElementById("title").textContent = t;
+  document.title = t + " — ひびき";
+  document.getElementById("lead").innerHTML = blocks(head).replace(/<blockquote>([\s\S]*?)<\/blockquote>/, '<p class="lead">$1</p>');
+  document.getElementById("body").innerHTML = parts.map(function (p) {
+    var l = p.split("\n"), name = l.shift(), d = name.match(/^(.*)（(\d{4}-\d\d-\d\d)）$/);
+    if (name === "AIL") return '<details class="sec"><summary>AI のためのまとめ（AIL）</summary>' + blocks(l) + "</details>";
+    // スレッドの番号の先頭4字を目印にする（一覧から直接とべる）
+    var ids = (p.match(/thread=cmsg_01VA7S2Y11gsZQw6McggFcPx\w{4}/g) || []).map(function (s) { return "t-" + s.slice(-4); });
+    return '<section class="sec"' + (ids[0] ? ' id="' + ids[0] + '"' : "") + ">" + ids.slice(1).map(function (s) { return '<i id="' + s + '"></i>'; }).join("") +
+      "<h2>" + (d ? "<time>" + d[2] + "</time>" + inline(d[1]) : inline(name)) + "</h2>" + blocks(l) + "</section>";
+  }).join("");
+  if (parts.length > 5) document.getElementById("find").hidden = false;
+  var a = location.hash && document.getElementById(location.hash.slice(1));
+  if (a) a.scrollIntoView();
+}
+if (f && !n) { var b = document.getElementById("back"); b.href = "note.html?n=videos"; b.textContent = "← 動画と投稿の確かめ"; }
+if (!file) document.getElementById("body").innerHTML = '<p class="msg">ページの名前がありません。</p>';
+else fetch(file, { cache: "no-cache" }).then(function (r) { if (!r.ok) throw r.status; return r.text(); }).then(show)
+  .catch(function () { document.getElementById("body").innerHTML = '<p class="msg">読めませんでした。つながっているか確かめて、もう一度開いてください。</p>'; });
+document.getElementById("find").addEventListener("input", function () {
+  var q = this.value.trim().toLowerCase(), any = false;
+  document.querySelectorAll("#body .sec").forEach(function (s) { var hit = !q || s.textContent.toLowerCase().indexOf(q) >= 0; s.hidden = !hit; if (hit) any = true; });
+  document.getElementById("empty").hidden = any;
+});
+</script>
+</body>
+</html>
