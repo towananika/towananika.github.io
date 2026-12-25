@@ -21,7 +21,7 @@ const Q = new URLSearchParams(location.search), C = camera(), snd = sound(); let
 
 let V = null, K = null, G = null, S = null, hero = null, mode = 'load', t = 0, last = 0, sayT = 0; const heroes = {};
 // N＝夜の進み（night.js）。「自由に見て回る」時は null
-let N = null, sky = null, skyT = 0, friend = null, sayQ = [];
+let N = null, sky = null, skyT = 0, wait = 0, friend = null, sayQ = [];
 const show = (s, n) => { $('say').textContent = s; $('say').style.opacity = 1; sayT = n || 3; }, say = (s, n) => { sayQ = []; show(s, n); }, then = (s, n) => { if (sayT > 0) sayQ.push([s, n]); else show(s, n); };
 const press = (id, v) => { for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === v); };
 const LEAD = { night: '眠れない夜に、3つの世界をまわる。灯をともして、朝の駅へ。', free: '物にさわれる3つの世界を、自由に動きまわる。' };
@@ -39,7 +39,7 @@ function put() {
 }
 // 相手を立たせる
 function meet(p, yaw) { friend = { h: cast1(SCRIPT[N.who].partner), s: { mode: 'run', x: p.x, y: p.y, z: p.z, yaw, v: 0 } }; V.meet(friend.h); }
-const part = () => { friend = null; V.meet(null); };
+const part = () => { friend = null; C.mid = null; V.meet(null); };
 function wear() { hero = cast1(N ? N.who : S0.who); V.setHero(hero); if (G) suit(G, hero.body); }
 const dots = () => { [...$('dots').children].forEach((e, i) => { e.className = (N ? S.lit.includes(i) : i < S.lit.length) ? 'on' : ''; }); $('dots').setAttribute('aria-label', `ともした灯 ${S.lit.length} / ${G.w.lights.length}`); };
 const keep = () => { if (N) S0.nights[N.who] = N; save(); };
@@ -64,14 +64,14 @@ function begin() {
   const s = SCRIPT[N.who], b = G.b, last = s.start.map((r) => r.who).lastIndexOf(s.partner), p = { x: b.x + Math.sin(b.yaw) * 1.7, z: b.z + Math.cos(b.yaw) * 1.7 }; p.y = G.w.P.at(p.x, p.z); hush(); scene(p, b.yaw + Math.PI);
   talk(s.start, () => { part(); play(); then(s.hint, 6); }, (i) => { if (friend && i === last + 2) { const f = $('fade'); f.className = 'on'; setTimeout(() => { part(); C.yaw = b.yaw + 2.4; f.className = ''; }, 480); } });
 }
-function scene(p, yaw) { meet(p, yaw); const b = G.b; b.yaw = face(b, p); C.reset(b); C.yaw = b.yaw + 0.95; C.pitch = 0.08; $('top').hidden = true; document.body.className = 'play'; }
+function scene(p, yaw) { meet(p, yaw); const b = G.b; b.yaw = face(b, p); C.reset(b); C.yaw = b.yaw + 1.25; C.pitch = 0.04; C.mid = { x: (b.x + p.x) / 2, y: p.y, z: (b.z + p.z) / 2 }; $('top').hidden = true; document.body.className = 'play'; }
 const hush = () => { if (S0.sound) { snd.start(); snd.world(G.w.sound); } };
 function reunion() { const s = SCRIPT[N.who], g = G.w.gate; scene(g, face(g, G.b)); talk(morning(N), () => { NIGHT.finish(N); keep(); const n = NIGHT.count(N), all = n >= NIGHT.MAX; card('朝になった', `<p>${s.end}</p><p>届けた言葉 ${n} / ${NIGHT.MAX}</p>`, [all ? ['題の画面へ', '', () => title()] : ['次の夜へ', 'のこりの灯をさがす。いまの灯は残る', () => { NIGHT.next(N); travel('real'); }], ...(all ? [] : [['題の画面へ', '', () => title()]])]); }); }
 function tooLate() { const r = late(N), n = NIGHT.count(N); NIGHT.next(N); keep(); hud(false); card('朝になった', `<p>駅には、間に合わなかった。</p><p class="mail"><b>${NAME[r.who]}から</b>${r.text}</p><p>${n ? `ともした灯${n}つと、` : ''}開いた世界は、そのまま残っている。</p>`, [[`${N.night}つめの夜へ`, '', () => travel('real')], ['題の画面へ', '', () => title()]]); }
 
 const inp = input({ canvas: $('cv'), stick: $('stick'), button: $('act'), on: () => mode === 'play', look: (a, b) => C.look(a, b) });
 const coarse = () => (matchMedia('(pointer:coarse)').matches ? 1 : 0), hud = (on) => { for (const i of ['bar', 'chips', 'act']) $(i).hidden = !on; };
-function play() { hush(); const back = mode === 'card'; mode = 'play'; document.body.className = 'play'; $('top').hidden = true; hud(true); $('act').textContent = WORLDS[S0.world in WORLDS && !N ? S0.world : N.at === 'home' ? 'real' : N.at][2]; document.activeElement.blur(); if (back) return; C.reset(G.b); say(N && N.at === 'home' ? `駅で、${NAME[SCRIPT[N.who].partner]}が待っている` : HELP[G.b.mode][coarse()], 7); }
+function play() { hush(); const back = mode === 'card'; mode = 'play'; document.body.className = 'play'; $('top').hidden = true; hud(true); $('act').textContent = WORLDS[S0.world in WORLDS && !N ? S0.world : N.at === 'home' ? 'real' : N.at][2]; document.activeElement.blur(); if (back) return; C.reset(G.b); say(N && N.at === 'home' ? `駅で、${NAME[SCRIPT[N.who].partner]}が待っている` : HELP[G.b.mode][coarse()], 7); const s = N && SCRIPT[N.who][N.at]; if (s && s.enter && !S.lit.length) then(s.enter, 5); }
 function title(msg) { mode = 'top'; inp.calm(); part(); document.body.className = ''; $('top').hidden = false; hud(false); $('say').style.opacity = 0; sayQ = []; $('lead').textContent = msg || LEAD[S0.tab]; snd.stop && snd.on && quiet(); put(); paint(); $('go').focus({ preventScroll: true }); }
 const quiet = () => { try { snd.stop(); } catch (e) { /* まだ鳴らしていない */ } };
 
@@ -87,7 +87,7 @@ function tick(dt) {
   hero.set({ ...b, joy: b.joy > 0 }, t, dt); if (friend) friend.h.set(friend.s, t, dt); if (mode === 'play' && hero.hit && b.mode === 'run' && !b.air) snd.step(b.v); if (sayT > 0 && (sayT -= dt) <= 0) { const q = sayQ.shift(); if (q) show(...q); else $('say').style.opacity = 0; }
 }
 // 夜の1コマ：灯の目ざめ、空の明るさ、朝
-function night(dt) { const n = find(N.who, G, S, dt); if (n >= 0) { snd.ring(); say(SCRIPT[N.who][N.at].wake[n], 4); } if ((skyT -= dt) < 0) { skyT = 0.5; V.light(sky(NIGHT.dawn(N))); if (Math.floor(N.t / 5) !== Math.floor((N.t - 0.5) / 5)) keep(); } if (NIGHT.tick(N, dt)) tooLate(); }
+function night(dt) { const n = find(N.who, G, S, dt); if (n >= 0) { snd.ring(); say(SCRIPT[N.who][N.at].wake[n], 4); } if ((skyT -= dt) < 0) { skyT = 0.5; V.light(sky(NIGHT.dawn(N))); wait = S.lit.length || !G.w.lights.some((l) => !l.awake && away(l, G.b) < NEAR[G.b.mode]) ? 0 : wait + 0.5; if (wait === 7) then(SCRIPT[N.who].hint, 5); if (Math.floor(N.t / 5) !== Math.floor((N.t - 0.5) / 5)) keep(); } if (NIGHT.tick(N, dt)) tooLate(); }
 function chip(id, p, text) { const e = $(id); e.hidden = !p; if (!p) return; const b = G.b; e.lastElementChild.textContent = text(Math.round(Math.hypot(p.x - b.x, p.z - b.z, b.mode === 'swim' ? p.y - b.y : 0))) + (b.mode === 'swim' && Math.abs(p.y - b.y) > 4 ? (p.y > b.y ? '（上）' : '（下）') : ''); e.querySelector('path').setAttribute('transform', `rotate(${(-wrap(Math.atan2(p.x - b.x, p.z - b.z) - C.yaw) * 57.2958).toFixed(1)})`); }
 function draw(dt) {
   C.place(V.cam, G, dt, mode === 'top', t); V.draw(G, S, t, dt); if (mode !== 'play') return; const n = next(G, S), l = n.n >= 0 ? G.w.lights[n.n] : null, dim = l && l.awake === false, close = dim && away(l, G.b) < NEAR[G.b.mode];
