@@ -9,6 +9,7 @@ import * as NIGHT from './night.js';
 import { SCRIPT, HEROES, morning, late } from './story.js';
 import { sleep, find, away, NEAR } from './find.js';
 import { dawnSky } from './sky.js';
+import { nearby, toggle } from './ride.js';
 import { sound } from './sound.js';
 import { CREDIT } from '../music/music.js';
 
@@ -48,7 +49,7 @@ function tab(v) { S0.tab = v; N = v === 'night' ? NIGHT.load(S0.nights[HEROES[0]
 
 // 話す：1行ずつ。押すと次へ
 let rows = [], done = null, row = 0, rowT = 0;
-function talk(list, end, each) { mode = 'talk'; inp.calm(); rows = list; row = -1; done = end; talk.each = each; for (const i of ['bar', 'chips', 'act']) $(i).hidden = true; $('say').style.opacity = 0; sayQ = []; sayT = 0; $('talk').hidden = false; line(); }
+function talk(list, end, each) { mode = 'talk'; inp.calm(); rows = list; row = -1; done = end; talk.each = each; for (const i of ['bar', 'chips', 'act']) $(i).hidden = true; $('ride').hidden = true; $('say').style.opacity = 0; sayQ = []; sayT = 0; $('talk').hidden = false; line(); }
 function line() { if (++row >= rows.length) { $('talk').hidden = true; const f = done; done = null; f(); return; } const r = rows[row]; $('talk').children[0].textContent = NAME[r.who]; $('talk').children[1].textContent = r.text; rowT = performance.now(); if (talk.each) talk.each(row, r); $('talk').focus({ preventScroll: true }); }
 $('talk').addEventListener('click', () => { if (performance.now() - rowT > 200) line(); });
 // 暗くして、つぎの場面へ
@@ -71,24 +72,30 @@ function reunion() { const s = SCRIPT[N.who], g = G.w.gate; scene(g, face(g, G.b
 function tooLate() { const r = late(N), n = NIGHT.count(N); NIGHT.next(N); keep(); hud(false); card('朝になった', `<p>駅には、間に合わなかった。</p><p class="mail"><b>${NAME[r.who]}から</b>${r.text}</p><p>${n ? `ともした灯${n}つと、` : ''}開いた世界は、そのまま残っている。</p>`, [[`${N.night}つめの夜へ`, '', () => travel('real')], ['題の画面へ', '', () => title()]]); }
 
 const inp = input({ canvas: $('cv'), stick: $('stick'), button: $('act'), on: () => mode === 'play', look: (a, b) => C.look(a, b) });
-const coarse = () => (matchMedia('(pointer:coarse)').matches ? 1 : 0), hud = (on) => { for (const i of ['bar', 'chips', 'act']) $(i).hidden = !on; };
-function play() { hush(); const back = mode === 'card'; mode = 'play'; document.body.className = 'play'; $('top').hidden = true; hud(true); $('act').textContent = G.b.mode === 'swim' ? '強くかく' : 'とぶ'; document.activeElement.blur(); if (back) return; C.reset(G.b); say(N && N.at === 'home' ? `駅で、${NAME[SCRIPT[N.who].partner]}が待っている` : HELP[G.b.mode][coarse()], 7); const s = N && SCRIPT[N.who][N.at]; if (s && !S.lit.length) { if (N.at === 'home') for (const x of s.wake || []) then(x, 4); if (s.enter) then(s.enter, 5); } }
+const coarse = () => (matchMedia('(pointer:coarse)').matches ? 1 : 0), hud = (on) => { for (const i of ['bar', 'chips', 'act']) $(i).hidden = !on; $('ride').hidden = true; };
+function play() { hush(); const back = mode === 'card'; mode = 'play'; document.body.className = 'play'; $('top').hidden = true; hud(true); $('act').textContent = actName(); document.activeElement.blur(); if (back) return; C.reset(G.b); say(N && N.at === 'home' ? `駅で、${NAME[SCRIPT[N.who].partner]}が待っている` : HELP[G.b.mode][coarse()], 7); const s = N && SCRIPT[N.who][N.at]; if (s && !S.lit.length) { if (N.at === 'home') for (const x of s.wake || []) then(x, 4); if (s.enter) then(s.enter, 5); } }
 function title(msg) { mode = 'top'; inp.calm(); part(); document.body.className = ''; $('top').hidden = false; hud(false); $('say').style.opacity = 0; sayQ = []; $('lead').textContent = msg || LEAD[S0.tab]; snd.stop && snd.on && quiet(); put(); paint(); $('go').focus({ preventScroll: true }); }
 const quiet = () => { try { snd.stop(); } catch (e) { /* まだ鳴らしていない */ } };
 
+// 乗り物：近くにいる時だけ「のる」、乗っている間は「おりる」。キーは F
+const actName = () => G.ride ? G.ride.K.act : G.b.mode === 'swim' ? '強くかく' : 'とぶ', aboard = () => { if (mode === 'play') toggle(G); }; let close = null;
+$('ride').addEventListener('click', () => { aboard(); $('ride').blur(); }); addEventListener('keydown', (e) => { if (e.code === 'KeyF' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) aboard(); });
+function rides() { const o = nearby(G), r = G.ride, s = r ? (r.off ? '止まる…' : 'おりる') : o ? 'のる' : '', a = actName(); $('ride').hidden = !s; if (s && $('ride').firstChild.data !== s) $('ride').firstChild.data = s; if ($('act').textContent !== a) $('act').textContent = a; if (o && o !== close && sayT <= 0) show(`${o.K.name}がある。${coarse() ? '「のる」' : 'F '}で乗る`, 3); close = o; }
+
 const EV = {
+  ride: (o) => { snd.jump(); then(o.ride === 'scooter' ? '引いた方へ進む。階段はのぼれない' : '自転車ごと乗った。水の上も渡れる', 4); }, noexit: () => say('ここでは、おりる所がない', 3), walk: () => then('灯は、おりて自分の足でともす', 4),
   light: (n) => { dots(); snd.lamp(S.lit.length); if (!N) { say(`灯がともった。のこり${G.w.lights.length - S.lit.length}つ`); return; } say(SCRIPT[N.who][N.at].lit[n], 4); const k = NIGHT.unlock(N); keep(); if (k) { then(SCRIPT[N.who][N.at].open, 4); then(k === 'home' ? '朝の駅へ行けるようになった。「行き先」からも行ける' : `${PLACE[k]}への門が開いた。「行き先」からも行ける`, 5); } },
   open: () => { if (!N) say('灯がともって、門が開いた。のこりの灯は寄り道', 5); }, shut: () => say('門は、まだ閉じている。灯を1つともすと開く'), splash: () => { snd.swish(); say('海に落ちた。さっきの場所へもどる', 2); }, jump: () => snd.jump(), land: (v) => snd.land(v), bump: (v) => snd.bump(v), swish: () => snd.swish(), ring: () => snd.ring(), 
   gate: () => { snd.gate(); if (N) { if (N.at === 'home') reunion(); else { const k = NIGHT.after(N.at); travel(k); } return; } mode = 'end'; setTimeout(() => title('門をくぐった。つぎは、どの世界へ行く？'), 1400); } };
 const REST = { x: 0, y: 0, z: 0, hold: false };
 function tick(dt) {
   t += dt; const b = G.b;
-  if (mode === 'play') { const i = inp.read(); if (b.mode !== 'swim' && i.qe) C.look(-i.qe * 1.9 * dt, 0); step(G, S, C.steer(i, b.mode), dt); C.step(b, i, dt); if (N) night(dt); for (const e of G.ev.splice(0)) if (EV[e.type]) EV[e.type](e.v); snd.speed(b.v); }
+  if (mode === 'play') { const i = inp.read(); if (b.mode !== 'swim' && i.qe) C.look(-i.qe * 1.9 * dt, 0); step(G, S, C.steer(i, b.mode), dt); C.step(b, i, dt); if (N) night(dt); for (const e of G.ev.splice(0)) if (EV[e.type]) EV[e.type](e.v); snd.speed(b.v); if (mode === 'play') rides(); }
   else if (mode === 'talk') { const y = b.yaw; step(G, S, REST, dt); b.yaw = y; C.step(b, REST, dt); G.ev.length = 0; }
   hero.set({ ...b, joy: b.joy > 0 }, t, dt); if (friend) friend.h.set(friend.s, t, dt); if (mode === 'play' && hero.hit && b.mode === 'run' && !b.air) snd.step(b.v); if (sayT > 0 && (sayT -= dt) <= 0) { const q = sayQ.shift(); if (q) show(...q); else $('say').style.opacity = 0; }
 }
 // 夜の1コマ：灯の目ざめ、空の明るさ、朝
-function night(dt) { const n = find(N.who, G, S, dt); if (n >= 0) { snd.ring(); say(SCRIPT[N.who][N.at].wake[n], 4); } if ((skyT -= dt) < 0) { skyT = 0.5; V.light(sky(NIGHT.dawn(N))); wait = S.lit.length || !G.w.lights.some((l) => !l.awake && away(l, G.b) < NEAR[G.b.mode]) ? 0 : wait + 0.5; if (wait === 7) then(SCRIPT[N.who].hint, 5); if (Math.floor(N.t / 5) !== Math.floor((N.t - 0.5) / 5)) keep(); } if (NIGHT.tick(N, dt)) tooLate(); }
+function night(dt) { const n = G.ride ? -1 : find(N.who, G, S, dt); if (n >= 0) { snd.ring(); say(SCRIPT[N.who][N.at].wake[n], 4); } if ((skyT -= dt) < 0) { skyT = 0.5; V.light(sky(NIGHT.dawn(N))); wait = S.lit.length || !G.w.lights.some((l) => !l.awake && away(l, G.b) < NEAR[G.b.mode]) ? 0 : wait + 0.5; if (wait === 7) then(SCRIPT[N.who].hint, 5); if (Math.floor(N.t / 5) !== Math.floor((N.t - 0.5) / 5)) keep(); } if (NIGHT.tick(N, dt)) tooLate(); }
 function chip(id, p, text) { const e = $(id); e.hidden = !p; if (!p) return; const b = G.b; e.lastElementChild.textContent = text(Math.round(Math.hypot(p.x - b.x, p.z - b.z, b.mode === 'swim' ? p.y - b.y : 0))) + (b.mode === 'swim' && Math.abs(p.y - b.y) > 4 ? (p.y > b.y ? '（上）' : '（下）') : ''); e.querySelector('path').setAttribute('transform', `rotate(${(-wrap(Math.atan2(p.x - b.x, p.z - b.z) - C.yaw) * 57.2958).toFixed(1)})`); }
 function draw(dt) {
   C.place(V.cam, G, dt, mode === 'top', t); V.draw(G, S, t, dt); if (mode !== 'play') return; const n = next(G, S), l = n.n >= 0 ? G.w.lights[n.n] : null, dim = l && l.awake === false, close = dim && away(l, G.b) < NEAR[G.b.mode];

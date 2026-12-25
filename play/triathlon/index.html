@@ -21,7 +21,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offse
 #say{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;top:calc(env(safe-area-inset-top) + 104px);padding:6px 14px;background:var(--glass);text-align:center;font-weight:700;pointer-events:none;opacity:0;transition:opacity .4s}
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:1.5px solid var(--line);pointer-events:none}#stick b{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--glass)}
 #act{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 28px);width:92px;height:92px;border-radius:50%;background:var(--glass);border-color:var(--ink);font-weight:700;font-size:15px;touch-action:none}
-@media (hover:hover) and (pointer:fine){#act{display:none}}
+#ride{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 134px);min-width:92px;min-height:48px;padding:0 14px;background:var(--lamp);color:#1a1208;border:0;font-weight:800;font-size:16px}#ride kbd{display:none;font:inherit;opacity:.7;margin-left:6px}
+@media (hover:hover) and (pointer:fine){#act{display:none}#ride{bottom:28px}#ride kbd{display:inline}}
 #top{position:fixed;inset:0;overflow:auto;display:flex;background:linear-gradient(transparent 24%,var(--bg) 64%)}
 .in{width:100%;max-width:520px;margin:auto auto 0;padding:34vh 16px calc(env(safe-area-inset-bottom) + 16px)}
 h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
@@ -51,6 +52,7 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 <p id="say" role="status"></p>
 <div id="stick" hidden><b></b></div>
 <button id="act" hidden>とぶ</button>
+<button id="ride" hidden>のる<kbd>F</kbd></button>
 <button id="talk" hidden><b></b><span></span><i>つぎへ</i></button>
 <div id="fade" aria-hidden="true"></div>
 <div id="card" role="dialog" aria-modal="true" aria-labelledby="ct" hidden><div></div></div>
