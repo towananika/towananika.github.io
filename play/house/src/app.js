@@ -12,11 +12,11 @@ import { patch, enters, up as sunUp, heat } from './rays.js';
 import { CARE } from './care.js';
 
 if (!document.getElementById('app')) throw 'measure only';
-const $ = id => document.getElementById(id), KEY = 'play-house-v2', root = $('app');
+const $ = id => document.getElementById(id), KEY = 'play-house-v3', root = $('app');
 const seasonOf = m => ['winter', 'spring', 'summer', 'autumn'][Math.floor(m % 12 / 3)];
-const S = { ...structuredClone(DEF), plan: 'd', season: 'winter', month: 12, hour: 10 };
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { for (const [k, t] of [['plan', PLANS], ['season', SEASON], ['place', PLACES], ['roofc', ROOFC], ['outer', OUTER], ['floor', FLOORS], ['cloth', CLOTH]]) if (o[k] in t) S[k] = o[k]; if (o.hour >= 5 && o.hour <= 23) S.hour = +o.hour; S.solar = !!o.solar; if (o.month >= 1 && o.month <= 12) S.month = Math.round(o.month); S.season = seasonOf(S.month); if ([-30, -15, 0, 15, 30].includes(o.turn)) S.turn = o.turn; if (o.hill === 'valley') S.hill = 'valley'; for (const k in S.g) if (o.g && k in o.g) S.g[k] = !!o.g[k]; } } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ plan: S.plan, month: S.month, turn: S.turn, hill: S.hill, hour: S.hour, place: S.place, roofc: S.roofc, outer: S.outer, floor: S.floor, cloth: S.cloth, solar: S.solar, g: S.g })); } catch (e) {} };
+const S = { ...structuredClone(DEF), plan: 'd', season: 'autumn', month: 11, hour: 13 };
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { for (const [k, t] of [['plan', PLANS], ['season', SEASON], ['place', PLACES], ['roofc', ROOFC], ['outer', OUTER], ['floor', FLOORS], ['cloth', CLOTH]]) if (o[k] in t) S[k] = o[k]; if (o.hour >= 5 && o.hour <= 23) S.hour = +o.hour; S.solar = !!o.solar; if (o.ceil === 'slope') S.ceil = 'slope'; S.man = o.man ? 1 : 0; if (o.month >= 1 && o.month <= 12) S.month = Math.round(o.month); S.season = seasonOf(S.month); if ([-30, -15, 0, 15, 30].includes(o.turn)) S.turn = o.turn; if (o.hill === 'valley') S.hill = 'valley'; for (const k in S.g) if (o.g && k in o.g) S.g[k] = !!o.g[k]; } } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ plan: S.plan, month: S.month, turn: S.turn, hill: S.hill, hour: S.hour, place: S.place, roofc: S.roofc, outer: S.outer, floor: S.floor, cloth: S.cloth, solar: S.solar, ceil: S.ceil, man: S.man, g: S.g })); } catch (e) {} };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clock = h => `${Math.floor(h)}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
 
 // ---- 立体 ----
@@ -29,16 +29,18 @@ function aim(m, snap) { const h = HOME[m](), k = fitK(); orb.taz = h.az; orb.tel
 function fitK() { const a = W ? W.cam.aspect : 1.4; return a < 1.35 ? Math.min(1.75, 1.35 / a) : 1; }
 function rebuild(what) { W.build(S, what); grid = new Grid(W.obst, PLANS[S.plan], S.place); dirty = true; }
 let relightAt = 0; function relight() { W.light(S); relightAt = performance.now(); dirty = true; }
-function place(s) { const [x, n, y] = PLANS[S.plan].spots[s]; const p = grid.near(wx(x), wz(n)); me.x = p[0]; me.z = p[1]; me.y = grid.height(me.x, me.z); me.yaw = y * Math.PI / 180; me.pitch = -.12; me.path = null; dirty = true; }
-function walkTo(x, z, yaw, done) { const p = grid.path([me.x, me.z], [x, z]); if (!p) { done && done(); return; } if (calm) { const e = p[p.length - 1]; me.x = e[0]; me.z = e[1]; if (yaw != null) me.yaw = yaw; dirty = true; done && done(); return; } me.path = p.slice(1); me.yawTo = yaw; me.go = done || null; me.pitchBack = true; }
-function goSpot(s, done) { if (mode !== 'walk') { setMode('walk', true); place('genkan'); } const [x, n, y] = PLANS[S.plan].spots[s]; walkTo(wx(x), wz(n), y * Math.PI / 180, done); }
+function place(s) { const [x, n, y] = PLANS[S.plan].spots[s]; const p = grid.near(wx(x), wz(n)); me.x = p[0]; me.z = p[1]; me.y = grid.height(me.x, me.z); me.yaw = y * Math.PI / 180; me.pitch = -.12; me.path = null; me.seat = null; dirty = true; }
+const seatOf = s => PLANS[S.plan].seats?.[s];
+function sit(s, now) { const q = seatOf(s); if (!q) return; me.seat = { x: wx(q[0]), z: wz(q[1]), y: q[3], yaw: q[2] * Math.PI / 180, k: now || calm ? 1 : 0, p: q[4] ?? -.16 }; if (me.seat.k) { me.yaw = me.seat.yaw; me.pitch = me.seat.p; } dirty = true; }
+function walkTo(x, z, yaw, done) { me.seat = null; const p = grid.path([me.x, me.z], [x, z]); if (!p) { done && done(); return; } if (calm) { const e = p[p.length - 1]; me.x = e[0]; me.z = e[1]; if (yaw != null) me.yaw = yaw; dirty = true; done && done(); return; } me.path = p.slice(1); me.yawTo = yaw; me.go = done || null; me.pitchBack = true; }
+function goSpot(s, done) { if (mode !== 'walk') { setMode('walk', true); place('genkan'); } const [x, n, y] = PLANS[S.plan].spots[s]; walkTo(wx(x), wz(n), y * Math.PI / 180, () => { sit(s); done && done(); }); }
 const near = a => Math.atan2(Math.sin(a), Math.cos(a));
 const keys = {};
 function stepWalk(dt) {
-  let mv = false;
+  let mv = false; const st = me.seat; if (st && st.k < 1) { const a = Math.min(1, dt / Math.max(.05, (1 - st.k) * 1.1)), e = 1 - Math.exp(-dt * 4); st.k = Math.min(1, st.k + dt / 1.1); me.yaw += near(st.yaw - me.yaw) * (st.k >= 1 ? 1 : e); me.pitch += (st.p - me.pitch) * (st.k >= 1 ? 1 : e); mv = true; }
   const f = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0), r = (keys.d ? 1 : 0) - (keys.a ? 1 : 0), t = (keys.arrowright ? 1 : 0) - (keys.arrowleft ? 1 : 0);
   if (t) { me.yaw += t * dt * 1.7; mv = true; }
-  if (f || r) { stopFlow(); me.path = null; const v = 1.7 * dt / Math.hypot(f, r), dx = (Math.sin(me.yaw) * f + Math.cos(me.yaw) * r) * v, dz = (-Math.cos(me.yaw) * f + Math.sin(me.yaw) * r) * v; if (grid.free(me.x + dx, me.z)) me.x += dx; if (grid.free(me.x, me.z + dz)) me.z += dz; mv = true; }
+  if (f || r) { stopFlow(); me.seat = null; me.path = null; const v = 1.7 * dt / Math.hypot(f, r), dx = (Math.sin(me.yaw) * f + Math.cos(me.yaw) * r) * v, dz = (-Math.cos(me.yaw) * f + Math.sin(me.yaw) * r) * v; if (grid.free(me.x + dx, me.z)) me.x += dx; if (grid.free(me.x, me.z + dz)) me.z += dz; mv = true; }
   if (me.path) {
     mv = true; let left = 1.75 * dt; while (me.path.length && left > 0) { const [x, z] = me.path[0], d = Math.hypot(x - me.x, z - me.z); if (d <= left) { me.x = x; me.z = z; left -= d; me.path.shift(); } else { me.x += (x - me.x) / d * left; me.z += (z - me.z) / d * left; left = 0; } }
     const rest = me.path.length ? pathLen([[me.x, me.z], ...me.path]) : 0; let to = me.yawTo; if (rest > .7 || (to == null && rest > .25)) { let a = null, s = .9; let q = [me.x, me.z]; for (const p of me.path) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d >= s) { a = [q[0] + (p[0] - q[0]) * s / d, q[1] + (p[1] - q[1]) * s / d]; break; } s -= d; q = p; a = p; } to = Math.atan2(a[0] - me.x, -(a[1] - me.z)); }
@@ -53,9 +55,9 @@ function frame(now) {
   requestAnimationFrame(frame); if (!W || document.hidden) { last = now; return; }
   const dt = Math.min(.1, (now - last) / 1000 || .016); last = now; let mv = dirty; dirty = false;
   if (hourTween) { hourTween.t = Math.min(1, hourTween.t + dt / hourTween.s); S.hour = hourTween.a + (hourTween.b - hourTween.a) * hourTween.t; if (now - relightAt > 90 || hourTween.t === 1) { relight(); showHour(); } if (hourTween.t === 1) { hourTween = null; save(); } mv = true; }
-  if (mode === 'walk') { mv = stepWalk(dt) || mv; const c = W.cam, y = me.y + 1.5; c.position.set(me.x, y, me.z); c.lookAt(me.x + Math.sin(me.yaw) * Math.cos(me.pitch), y + Math.sin(me.pitch), me.z - Math.cos(me.yaw) * Math.cos(me.pitch)); }
+  if (mode === 'walk') { mv = stepWalk(dt) || mv; const c = W.cam, st = me.seat, k = st ? st.k * st.k * (3 - 2 * st.k) : 0, X = me.x + (st ? (st.x - me.x) * k : 0), Z = me.z + (st ? (st.z - me.z) * k : 0), y = me.y + 1.55 + (st ? (st.y - 1.55) * k : 0); c.position.set(X, y, Z); c.lookAt(X + Math.sin(me.yaw) * Math.cos(me.pitch), y + Math.sin(me.pitch), Z - Math.cos(me.yaw) * Math.cos(me.pitch)); }
   else { const k = 1 - Math.exp(-dt * 6); for (const q of ['az', 'el', 'd']) { const e = orb['t' + q] - orb[q]; if (Math.abs(e) > .0008) { orb[q] += e * k; mv = true; } } const [cx, cz] = center(), y = mode === 'top' ? .2 : 1.3, h = Math.cos(orb.el) * orb.d; const px = cx + Math.sin(orb.az) * h, pz = cz + Math.cos(orb.az) * h; W.cam.position.set(px, Math.max(1.2, y + Math.sin(orb.el) * orb.d), pz); W.cam.lookAt(cx, y, cz + (mode === 'top' ? .5 : 0)); }
-  const ex = mode === 'walk' && FLOOR - .02 < me.y && inHouse() ? 1.3 : W.el < 0 ? 1.35 : mode === 'top' ? 1.08 : .96, R = W.R; if (Math.abs(ex - R.toneMappingExposure) > .004) { R.toneMappingExposure += (ex - R.toneMappingExposure) * (1 - Math.exp(-dt * 3)); mv = true; }
+  const ex = mode === 'walk' && FLOOR - .02 < me.y && inHouse() ? (PLANS[S.plan].main && S.ceil !== 'slope' ? 1.5 : 1.3) : W.el < 0 ? 1.35 : mode === 'top' ? 1.08 : .96, R = W.R; if (Math.abs(ex - R.toneMappingExposure) > .004) { R.toneMappingExposure += (ex - R.toneMappingExposure) * (1 - Math.exp(-dt * 3)); mv = true; }
   amb += dt; if (!mv && (slow > .07 || calm || amb < .045)) return;      // 風と水だけの時は、ゆっくり描く。重い端末では止める
   const t0 = performance.now(); W.render(Math.min(.1, amb)); amb = 0; const el = Math.max(dt * (mv ? 1 : 0), (performance.now() - t0) / 1000); if (mv) { slow = slow * .9 + el * .1; if (++slowN > 24) { slowN = 0; if (slow > .042 && pr > .6) { pr = Math.max(.6, pr * .82); fit(); } } }
   dot();
@@ -82,9 +84,9 @@ addEventListener('keyup', e => { delete keys[e.key.toLowerCase()]; }); addEventL
 // ---- 見方 ----
 function setMode(m, quiet) {
   if (!W) return; mode = m; root.dataset.mode = m; for (const b of $('modes').children) b.setAttribute('aria-pressed', b.dataset.m === m); if (m !== 'walk') { stopFlow(); aim(m, false); }
-  W.setRoof(m !== 'top'); if (m === 'walk' && !quiet) place('genkan'); $('hint').textContent = { out: 'なぞってまわす・つまんで近づく', top: '屋根を外したところ。部屋の配置を見る', walk: '床をタップで歩く・なぞって見まわす' }[m]; if (m === 'walk') me.yaw = quiet ? me.yaw : Math.PI / 2; fit(); requestAnimationFrame(fit); dirty = true;
+  W.setRoof(m !== 'top'); if (m === 'walk' && !quiet) place(PLANS[S.plan].spots.door ? 'door' : 'genkan'); $('hint').textContent = { out: 'なぞってまわす・つまんで近づく', top: '屋根を外したところ。部屋の配置を見る', walk: '床をタップで歩く・なぞって見まわす' }[m]; if (m === 'walk' && !quiet && !PLANS[S.plan].spots.door) me.yaw = Math.PI / 2; fit(); requestAnimationFrame(fit); dirty = true;
 }
-$('modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
+$('modes').onclick = e => { const b = e.target.closest('button'); if (b) { root.dataset.big = 1; setMode(b.dataset.m); } };
 
 // ---- 時刻と季節 ----
 const showHour = () => { $('hour').value = S.hour; $('hourT').textContent = clock(S.hour); $('hour').style.setProperty('--p', (S.hour - 5) / 18 * 100 + '%'); $('hour2').value = S.hour; $('hour2T').textContent = clock(S.hour); patches(); };
@@ -100,15 +102,21 @@ $('tabs').innerHTML = Object.entries(PLANS).filter(([, p]) => !p.of).sort(([a], 
 let dir = null;
 function showPlan() {
   const P = PLANS[S.plan]; dir = drawPlan(P); $('plan').innerHTML = dir.svg; $('pname').textContent = P.name; $('ptag').textContent = P.tag; $('idea').textContent = P.idea; $('weak').textContent = P.weak; $('fit').textContent = P.fit; $('walkM').textContent = `約${P.m.walk} m`; $('two').hidden = !(P.main); if (!(room in P.area)) room = 'main';
-  drawFlow(); $('rooms').innerHTML = ROOMS.filter(([s]) => P.spots[s]).map(([s, n]) => `<button data-s="${s}">${P.main && ({ sofa: '窓のいす', laundry: '洗う部屋', deck: 'デッキ', desk2: '机 東' })[s] || n}</button>`).join(''); marks(); route(); patches(); chart();
+  drawFlow(); $('rooms').innerHTML = ROOMS.filter(([s]) => P.spots[s]).map(([s, n]) => `<button data-s="${s}">${P.main && ({ sofa: '床にすわる', laundry: '洗う部屋', deck: 'デッキ', desk2: '机 東' })[s] || n}</button>`).join(''); marks(); route(); patches(); chart();
 }
 const ROOMS = [['genkan', '玄関'], ['sofa', '居間'], ['table', '食卓'], ['kitchen', '台所'], ['bed', '寝室'], ['basin', '洗面'], ['desk', '机'], ['desk2', '机 東'], ['move', '体を動かす'], ['laundry', '家事室'], ['deck', '縁側'], ['outside', '外']];
 const R2S = { '主役の部屋': 'desk', '食卓・台所': 'table', '洗う': 'laundry', '西の部屋': 'desk', '東の部屋': 'desk2', '居間・台所': 'sofa', '寝室': 'bed', '玄関': 'genkan', '家事': 'laundry', '水まわり': 'bath', '学ぶ机': 'desk' };
 $('rooms').onclick = e => { const b = e.target.closest('button'); if (!b || !W) return; stopFlow(); goSpot(b.dataset.s); };
 $('plan').onclick = e => { const g = e.target.closest('.rm'); if (g && W) { stopFlow(); goSpot(R2S[g.dataset.room]); up3d(); } };
-const up3d = () => { if (innerWidth < 900) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
+$('desks').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.v === S.plan) return; setPlan(b.dataset.v); if (W) { up3d(); busy(() => { setMode('walk', true); place('desk'); sit('desk', true); }); } };
+$('ceils').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.ceil = b.dataset.v; marks(); save(); if (W) { busy(() => { rebuild('house'); if (mode !== 'walk') { setMode('walk'); } }); up3d(); } };
+$('man').onclick = e => { e.stopPropagation(); S.man = S.man ? 0 : 1; if (S.man && (!PLANS[S.plan].main || S.plan === 'd2')) setPlan('d'); marks(); save(); if (W) busy(() => { rebuild('house'); if (S.man) { stopFlow(); setMode('walk', true); place('door'); me.yaw = 208 * Math.PI / 180; me.pitch = -.22; dirty = true; } }); };
+// 朝・昼・夜：その時刻の、その場所にすわる
+const SCENE = { am: ['table', 7.75], noon: ['desk', 13], pm: ['door', 20.5], bed: ['bed', 7] };
+$('scene').onclick = e => { const b = e.target.closest('[data-v]'); if (!b || !W) return; stopFlow(); const [s, h] = SCENE[b.dataset.v]; if (!PLANS[S.plan].main) setPlan('d'); setHour(h); save(); busy(() => { setMode('walk', true); place(s); sit(s, true); for (const q of $('scene').children) q.setAttribute('aria-pressed', q === b); }); up3d(); };
+const up3d = () => { if (innerWidth < 900 && scrollY > 60) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
 $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) setPlan(b.dataset.v); };
-function setPlan(k) { if (k === S.plan) return; stopFlow(); S.plan = k; showPlan(); save(); if (W) busy(() => { rebuild('house'); if (mode === 'walk') place('genkan'); else aim(mode); route(); }); }
+function setPlan(k) { if (k === S.plan) return; stopFlow(); S.plan = k; showPlan(); save(); if (W) busy(() => { rebuild('house'); if (mode === 'walk') place(PLANS[k].spots.door ? 'door' : 'genkan'); else aim(mode); route(); }); }
 $('two').onclick = e => { const b = e.target.closest('button'); if (b) setPlan(b.dataset.v); };
 function route() { // 朝の道すじ：ベッド→洗面→服→台所→食卓→玄関
   const el = $('plan').querySelector('.rt'); if (!grid || grid.plan !== S.plan && W.info.plan !== PLANS[S.plan]) return; const at = s => { const q = PLANS[S.plan].spots[s]; return [wx(q[0]), wz(q[1])]; }, L = ['bed', 'basin', 'closet', 'kitchen', 'table', 'genkan']; let d = ''; for (let i = 1; i < L.length; i++) { const p = grid.path(at(L[i - 1]), at(L[i])); if (p) d += p.map(([x, z], j) => `${j ? 'L' : 'M'}${(x + 3.75).toFixed(2)} ${dir.Y(3.3 - z).toFixed(2)}`).join(''); } el.setAttribute('d', d); el.style.display = $('showRoute').checked ? '' : 'none';
@@ -169,12 +177,12 @@ $('places').innerHTML = Object.entries(PLACES).map(([k, v]) => `<button data-v="
 $('places').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.place = b.dataset.v; marks(); save(); if (W) busy(() => rebuild('all')); };
 $('why').innerHTML = WHY.map(w => `<details><summary><b>${w.t}</b><em class="c${w.c}">${['', 'まだ弱い', 'ほどほど', '強い'][w.c]}</em><span>${w.do}</span></summary><p>${w.ev}</p><p class="lim">${w.lim}</p><p class="src">${w.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</p></details>`).join('');
 function marks() {
-  const on = (q, v) => { for (const b of $(q).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === v); }; on('tabs', PLANS[S.plan].of || S.plan); on('two', S.plan); on('season', S.season); on('months', '' + S.month); on('turns', '' + S.turn); on('hills', S.hill); on('sunR', room); on('places', S.place);
+  const on = (q, v) => { for (const b of $(q).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === v); }; on('tabs', PLANS[S.plan].of || S.plan); on('two', S.plan === 'd2' ? 'd2' : 'd'); on('desks', S.plan); $('desks').hidden = $('deskT').hidden = !PLANS[S.plan].main || S.plan === 'd2'; on('ceils', S.ceil); $('man').setAttribute('aria-pressed', !!S.man); on('season', S.season); on('months', '' + S.month); on('turns', '' + S.turn); on('hills', S.hill); on('sunR', room); on('places', S.place);
   for (const f of $('mats').children) { const k = f.dataset.k; for (const b of f.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === S[k]); const v = MAT.find(m => m[0] === k)[2][S[k]]; f.querySelector('p').textContent = v[v.length - 1]; }
   for (const b of $('garden').children) b.setAttribute('aria-pressed', b.dataset.k === 'solar' ? S.solar : S.g[b.dataset.k]); for (const d of $('cmp').querySelectorAll('[data-v]')) d.classList.toggle('on', d.dataset.v === (PLANS[S.plan].of || S.plan));
 }
 marks(); showPlan(); showHour();
 requestAnimationFrame(() => setTimeout(() => {
   try { W = new World(cv, lite); } catch (e) { root.classList.add('no3d'); root.classList.remove('busy'); return; }
-  rebuild('all'); route(); fit(); aim('out', true); setMode('out'); root.classList.remove('busy'); new ResizeObserver(fit).observe(cv); requestAnimationFrame(frame); window.__house = { S, W, me, orb, setMode, goSpot, play, get mode() { return mode; }, get slow() { return slow; } };
+  rebuild('all'); route(); fit(); aim('out', true); if (PLANS[S.plan].main) { setMode('walk', true); place('door'); } else setMode('out'); root.classList.remove('busy'); new ResizeObserver(fit).observe(cv); requestAnimationFrame(frame); window.__house = { S, W, me, orb, sit, setMode, goSpot, play, get mode() { return mode; }, get slow() { return slow; } };
 }, 30));

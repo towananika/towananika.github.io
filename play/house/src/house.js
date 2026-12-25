@@ -43,6 +43,7 @@ export function makeMats() {
     glass: new THREE.MeshStandardMaterial({ color: '#dfeef0', transparent: true, opacity: .14, roughness: .03, metalness: 0, envMapIntensity: 1.6, depthWrite: false }),
     curtain: new THREE.MeshStandardMaterial({ color: '#fbf8f1', transparent: true, opacity: .82, roughness: 1, side: THREE.DoubleSide }),
     deck: S({ map: tex('deck', 1.2), color: '#b7997a', roughness: .75 }), stone: S({ map: tex('stone', 1.9), color: '#c3bfb4' }), found: S({ map: tex('plaster', 2), color: '#a9a8a2' }),
+    ghost: new THREE.MeshStandardMaterial({ color: '#5f7a72', roughness: 1, transparent: true, opacity: .5 }),
     solar: S({ color: '#1b2b45', roughness: .18, metalness: .3 }), snow: S({ color: '#f6f9fc', roughness: .95 }),
   };
   for (const k of ['inner', 'ceil', 'floor', 'wet', 'frame', 'vc', 'wood', 'cloth', 'metal', 'gloss']) hook(m[k]);
@@ -71,7 +72,7 @@ export class Kit {   // 部品をためて、材料ごとに1つにまとめる
   cyl(x, n, r0, r1, h, y0, mat, color, o = {}) { this.add(new THREE.CylinderGeometry(r1, r0, h, o.seg || 20, 1, !!o.open), mat, this.M(x, n, y0 + h / 2, o), color); if (o.solid) this.solid(x - r0, n - r0, x + r0, n + r0); }
   ball(x, n, r, y, mat, color, sy = 1) { this.add(new THREE.SphereGeometry(r, 18, 12), mat, this.M(x, n, y, { sy }), color); }
   solid(a, b, c, d) { const [p, q] = this.p(a, b), [r, s] = this.p(c, d), x0 = Math.min(p, r), x1 = Math.max(p, r), n0 = Math.min(q, s), n1 = Math.max(q, s); this.fur.push([x0, n0, x1, n1]); this.obst.push([wx(x0), wz(n1), wx(x1), wz(n0)]); }
-  build() { const G = new THREE.Group(); for (const k in this.g) { const me = new THREE.Mesh(mergeGeometries(this.g[k]), this.mats[k]); me.castShadow = !['glass', 'curtain', 'lamp'].includes(k); me.receiveShadow = k !== 'glass'; if (k === 'glass') me.renderOrder = 5; me.name = k; G.add(me); } return G; }
+  build() { const G = new THREE.Group(); for (const k in this.g) { const me = new THREE.Mesh(mergeGeometries(this.g[k]), this.mats[k]); me.castShadow = !['glass', 'curtain', 'lamp'].includes(k); me.receiveShadow = k !== 'glass'; if (k === 'ghost') me.castShadow = true; if (k === 'glass') me.renderOrder = 5; me.name = k; G.add(me); } return G; }
 }
 function boxUV(geo) { const p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv; for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); if (ay >= ax && ay >= az) uv.setXY(i, p.getX(i), p.getZ(i)); else if (ax >= az) uv.setXY(i, p.getZ(i), p.getY(i)); else uv.setXY(i, p.getX(i), p.getY(i)); } }
 
@@ -103,6 +104,9 @@ export function buildHouse(S, mats) {
   for (const [x0, n0, w, d, wet] of P.floors) { const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); g.translate(wx(x0 + w / 2), FLOOR, wz(n0 + d / 2)); const p = g.attributes.position, uv = [], u1 = []; for (let i = 0; i < 4; i++) { const x = p.getX(i) + 3.75, n = 3.3 - p.getZ(i); uv.push(x, n); u1.push((x - bx) / bw, (n - bn) / bd); } g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('uv1', new THREE.Float32BufferAttribute(u1, 2)); K.add(g, wet ? 'wet' : 'floor'); }
   for (const [x0, n0, w, d] of P.found) K.box(x0 + w / 2, n0 + d / 2, w + .22, d + .22, FLOOR + .3, -.305 - FLOOR, 'found');
   P.furnish(K, F, { cl, r, S });
+  if (P.main && S.ceil !== 'slope') { // 見なれた、平らな白い天井と四角い灯り
+    R.box(bx + bw / 2, bn + bd / 2, bw - .1, bd - .1, .02, P.flat, 'vc', '#fbfaf6'); for (const [x, n, w] of P.tops) { R.box(x, n, w, w, .05, P.flat - .05, 'vc', '#ffffff', { r: .02 }); R.box(x, n, w + .03, w + .03, .015, P.flat - .015, 'vc', '#e3e2dc'); }
+  }
   for (const f of P.roof) { const [u, d, s] = slab(f.p, f.h, T); R.add(u, 'roof'); R.add(d, 'ceil'); R.add(s, 'trim'); if (snow) { const [a, , c] = slab(f.p, f.h, .07, T); R.add(a, 'snow'); R.add(c, 'snow'); } }
   for (const [x0, n0, x1, n1, y] of P.ridge) { const ew = n0 === n1; R.box((x0 + x1) / 2, (n0 + n1) / 2, ew ? x1 - x0 : .3, ew ? .3 : n1 - n0, .09, y + T - .03 + (snow ? .06 : 0), snow ? 'snow' : 'roof', null, { r: .035 }); }
   if (S.solar) { const [sx, sn, c] = P.solar, h = P.roof[0].h, sl = Math.atan(h(sx, sn + 1) - h(sx, sn)); for (let i = 0; i < c; i++) { const x = sx + i * 1.1, m = new THREE.Matrix4().compose(new THREE.Vector3(wx(x), FLOOR + h(x, sn) + T + .09, wz(sn)), new THREE.Quaternion().setFromEuler(new THREE.Euler(sl, 0, 0)), new THREE.Vector3(1, 1, 1)); const g = new THREE.BoxGeometry(1.05, .04, 1.5); R.add(g, 'solar', m); for (const q of [-.26, .26]) R.add(new THREE.BoxGeometry(.01, .044, 1.5), 'metal', m.clone().multiply(new THREE.Matrix4().makeTranslation(q, 0, 0))); } }

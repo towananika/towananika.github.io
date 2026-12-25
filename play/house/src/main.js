@@ -6,7 +6,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 import { Grid, pathLen } from './walk.js';
 import { buildLand, buildGarden, makeSky, makeFall, sunAt, skyKey, groundAt, wind, PLACES, SEASON } from './land.js';
 export { THREE };
-export const DEF = { place: 'sea', season: 'summer', hour: 8, plan: 'd', month: 0, turn: 0, hill: 'none', roofc: 'ibushi', outer: 'shikkui', floor: 'hinoki', cloth: 'linen', solar: false, curtain: true, cars: 2, g: { tree: true, veg: true, flowers: true, hedge: true, lights: true } };
+export const DEF = { place: 'sea', season: 'summer', hour: 8, plan: 'd', month: 0, turn: 0, hill: 'none', roofc: 'ibushi', outer: 'shikkui', floor: 'hinoki', cloth: 'linen', solar: false, ceil: 'flat', man: 0, curtain: true, cars: 2, g: { tree: true, veg: true, flowers: true, hedge: true, lights: true } };
 const V0 = new THREE.Vector3();
 export class World {
   constructor(canvas, lite) {
