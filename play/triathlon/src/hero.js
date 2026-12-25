@@ -19,7 +19,7 @@ import { BONES3, FLESH, MOVE, HAIR, GAIT3, BIKE3, SWIM3, STAND, HEAD } from './m
 import { bikeLines, LINES } from './motion/bike-lines.js';
 import { Live, DEV, LIGHT, uniforms as SCENE } from './draw.js';
 import { leap } from './poses.js';
-import { sit } from './ride-pose.js';
+import { sit, deck } from './ride-pose.js';
 import { alive } from './alive.js';
 import { isNew, toon, outline, makeup, skinOf } from './toon.js';
 
@@ -87,12 +87,12 @@ function person(K, id, info) {
     // s = { mode:'run'|'bike'|'swim', x, y, z, yaw, v, vy, air, slope, bank, pitch, tilt, dash, coast, joy, surf }。surf 1＝水面のクロール（はぶくと、もぐって泳ぐ）
     set(s, t, dt) {
       hit = ''; const yaw = s.yaw, fx = Math.sin(yaw), fz = Math.cos(yaw), at = [s.x, s.y, s.z]; air += ((s.air ? 1 : 0) - air) * (1 - Math.exp(-dt / 0.07)); if ((blink -= dt) < -0.14) blink = 2 + Math.random() * 3;
-      const o = { dt, wind: [0, 0, 0], blink: blink < 0 ? 1 : 0, lid: blink < 0 ? 1 : 0, smile: s.joy ? 0.7 : 0.15, mouth: 0, ef: 0 }; wheel.mesh.visible = s.mode === 'bike';
+      const o = { dt, wind: [0, 0, 0], blink: blink < 0 ? 1 : 0, lid: blink < 0 ? 1 : 0, smile: s.joy ? 0.7 : 0.15, mouth: 0, ef: 0 }; wheel.mesh.visible = s.mode === 'bike' && !s.ride;
       // 視線・まばたき・表情・息。s.feel＝感じた時の反応（alive.js の FEEL）、s.look＝見る先（世界の場所）
       if (live) { let to = null; if (s.look) { const h = m.bone('head', v3), dx = s.look[0] - h.x, dy = s.look[1] - h.y - 0.06, dz = s.look[2] - h.z, a = Math.atan2(dx * Math.cos(yaw) - dz * Math.sin(yaw), dx * Math.sin(yaw) + dz * Math.cos(yaw)); to = [clamp(a, -0.95, 0.95), clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.4, 0.4)]; }
         const A = live.step(dt, s.feel, to, s.v > 0.5 ? 1 : 0), F = A.f, U = NEW.U; o.blink = o.lid = Math.max(A.blink, 0.42 * F.squint); o.smile = Math.max(A.smile, s.joy ? 0.85 : 0); o.bb = A.breath * 1.1; const ex = clamp((A.x - A.hx) * 1.5, -1, 1), ey = clamp((A.y - A.hy) * 2.4, -1, 1); U.uGaze.value.set(0.0046 * ex, 0.0030 * ey, -0.007 * clamp(o.blink * 2 - 1, 0, 1)); U.uFace.value.set(F.brow - 0.35 * F.squint + 0.06 * A.breath, F.knit + 0.3 * F.squint, F.squint + 0.5 * o.smile, F.sad); }
-      if (s.ride && s.ride.kind === 'scooter') { // 乗り物にすわる（ride-pose.js）
-        o.wind = [-fx * s.v * 0.035, 0.012 * s.v, -fz * s.v * 0.035]; fit(sit(C, size, s), at, o, s.ride.hands); MU.rest(ms, dt);
+      if (s.ride) { // 乗り物：スクーターにすわる、浮き舟に立つ（ride-pose.js）
+        const go = s.go || 0; o.wind = [-fx * go * 0.035, 0.012 * go, -fz * go * 0.035]; if (s.ride.kind === 'scooter') fit(sit(C, size, s), at, o, s.ride.hands); else fit(deck(C, size, s), at, o); MU.rest(ms, dt);
       } else if (s.mode === 'bike') {
         // 上りで重い時は立ちこぎ、強くこぐ時はエアロ
         const slope = Math.tan(clamp(s.tilt || 0, -1, 1)), climb = !s.coast && !s.air && !s.dash && slope > (up.k > 0.5 ? 0.04 : 0.08) && s.v < 9 && s.v > 0.8 ? 1 : 0; up.k = climb; B.step(rb, { v: s.v, lean: s.dash ? 1 : 0, stand: climb, coast: s.coast, air: s.air }, dt);
