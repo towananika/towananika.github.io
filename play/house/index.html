@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="朝起きてから眠るまでの流れから作った、平屋の間取り3つ。平面図でくらべ、立体の中を歩けます。">
+<meta name="theme-color" content="#eef1ef">
+<title>人にやさしい家 | とわなにか</title>
+<style>
+:root{--bg:#f6f7f5;--ink:#262d2b;--sub:#626c68;--line:#d9dedb;--soft:#e9edea;--acc:#2f5d50;--sun:#d99a2b;--f:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","BIZ UDPGothic","Yu Gothic UI","Apple SD Gothic Neo","Noto Sans JP",system-ui,sans-serif;color-scheme:light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15.5px/1.75 var(--f);overflow-wrap:anywhere}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px;border-radius:6px}
+a{color:var(--acc)}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:22px;line-height:1.4;font-weight:600}
+h2{font-size:18.5px;font-weight:600;line-height:1.5}
+.sub{color:var(--sub);font-size:14px}
+#stage{position:sticky;top:0;z-index:5;height:47svh;min-height:290px;background:#cfdde4;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+.ov{position:absolute;z-index:2}
+.seg{display:flex;gap:2px;background:rgba(255,255,255,.88);border-radius:12px;padding:3px}
+.seg button{padding:6px 13px;border-radius:9px;font-size:13.5px;min-height:36px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--acc);color:#fff}
+#modes{top:10px;left:10px}
+#hint{right:10px;bottom:62px;background:rgba(255,255,255,.8);border-radius:9px;padding:2px 9px;font-size:12px;color:#40504a;pointer-events:none}
+#time{left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(255,255,255,.88)}
+#time output{font-variant-numeric:tabular-nums;width:44px;font-size:14px;text-align:right}
+#hour{flex:1;min-width:60px;appearance:none;-webkit-appearance:none;height:32px;background:none;margin:0;cursor:pointer}
+#hour::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#5c6f94,#f0c27a 14%,#a9d1e8 30%,#a9d1e8 62%,#eea15f 76%,#33405f 88%)}
+#hour::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#5c6f94,#f0c27a 14%,#a9d1e8 30%,#a9d1e8 62%,#eea15f 76%,#33405f 88%)}
+#hour::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:6px solid var(--sun)}
+#hour::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#fff;border:6px solid var(--sun)}
+#season{padding:0;background:none;gap:0}
+#season button{padding:4px 9px;min-width:36px}
+#wait{inset:0;display:none;place-items:center;pointer-events:none}
+.busy #wait{display:grid}
+#wait span,#none{background:rgba(255,255,255,.92);border-radius:12px;padding:8px 18px;font-size:14px}
+#none{display:none;left:16px;right:16px;top:40%;text-align:center}
+.no3d #none{display:block}.no3d #time,.no3d #modes,.no3d #hint{display:none}
+#rooms{left:0;right:0;bottom:50px;display:none;gap:6px;overflow-x:auto;padding:8px 10px;scrollbar-width:none}
+#rooms::-webkit-scrollbar{display:none}
+#rooms button{flex:none;background:rgba(255,255,255,.9);border-radius:10px;padding:6px 14px;font-size:14px;min-height:38px}
+[data-mode=walk] #rooms{display:flex}[data-mode=walk] #hint{bottom:auto;top:60px;right:auto;left:10px}
+#flowbar{display:none;left:10px;right:10px;bottom:58px;background:rgba(255,255,255,.95);border-radius:14px;padding:10px 14px}
+.flowing #flowbar{display:block}.flowing #rooms,.flowing #hint{display:none!important}
+#cap{display:flex;gap:12px;align-items:baseline}
+#cap time{font-size:20px;font-variant-numeric:tabular-nums;color:var(--acc)}
+#cap b{font-weight:600;font-size:16px}#cap span{display:block;font-size:13.5px;line-height:1.55;color:var(--sub)}
+#ctl{display:flex;gap:6px;margin-top:8px}
+#ctl button{background:var(--soft);border-radius:9px;padding:4px 14px;font-size:13.5px;min-height:36px}
+#ctl button:last-child{margin-left:auto}
+main{padding:18px 16px 60px;max-width:640px;margin:0 auto}
+section{margin-top:34px}
+header p{margin-top:4px}
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+#tabs button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px 6px 7px;border-radius:12px;border:1.5px solid transparent;background:#fff;line-height:1.4}
+#tabs button[aria-pressed=true]{border-color:var(--acc)}
+#tabs svg{height:58px;width:100%;margin-bottom:5px}
+#tabs b{font-size:13.5px;font-weight:600}#tabs span{font-size:12px;color:var(--sub)}
+.pl{margin-top:16px}
+#plan{background:#fff;border-radius:14px;margin:12px 0 6px;padding:6px}
+#plan svg{display:block;width:100%;max-height:460px}
+svg .fl{fill:#f3ead9}svg .wt{fill:#dfe8ea}svg .dk{fill:#e6d6c0}svg .dl{stroke:#cdb99c;stroke-width:.015;fill:none}
+svg .wl{stroke:#2c3432;fill:none}svg .gb{stroke:#fff;fill:none}svg .gl{stroke:#4d8ba5;stroke-width:.035;fill:none}svg .dr{stroke:#b98f5f;stroke-width:.05;fill:none}
+svg .fu{fill:#fffdf9;stroke:#9a9284;stroke-width:.018}
+svg .rt{fill:none;stroke:var(--sun);stroke-width:.075;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:.01 .16}
+svg text{font:600 var(--fs) var(--f);text-anchor:middle;fill:#1f2725;paint-order:stroke;stroke:#fff;stroke-width:.11px;stroke-linejoin:round}
+svg .ar{font-weight:400;font-size:calc(var(--fs)*.8);fill:#55605c}svg .nt text{font-size:calc(var(--fs)*.85);font-weight:400;stroke:none;fill:#7b8581}svg .nt path{stroke:#9aa39f;stroke-width:.025;fill:none}
+svg .rm{cursor:pointer}svg .me path{fill:var(--acc);opacity:.28}svg .me circle{fill:var(--acc);stroke:#fff;stroke-width:.05}
+#tabs .wl{stroke-width:.24px}
+.ck{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;color:var(--sub);min-height:36px;cursor:pointer}
+.ck input{accent-color:var(--sun);width:18px;height:18px;margin:0}
+dl{margin:10px 0 0}dt{font-size:13px;color:var(--sub)}dd{margin:0 0 10px}
+.cmp{margin-top:16px}.cmp h4{font-size:14px;font-weight:500}
+.cmp>div{display:grid;grid-template-columns:7.4em 1fr 7.6em;gap:8px;align-items:center;font-size:13.5px;color:var(--sub);line-height:1.9}
+.cmp i{height:9px;border-radius:0 5px 5px 0;background:linear-gradient(#b9c4bf,#b9c4bf) left/var(--w) 100% no-repeat;border-left:1.5px solid #93a09a}
+.cmp b{font-weight:500;font-variant-numeric:tabular-nums}
+.cmp .on{color:var(--ink)}.cmp .on i{background-image:linear-gradient(var(--acc),var(--acc))}.cmp .on b,.cmp .on span{font-weight:600}
+.go{display:block;width:100%;background:var(--acc);color:#fff;border-radius:12px;padding:11px;margin-top:12px;font-size:15.5px;min-height:48px}
+#flow{list-style:none;margin:12px 0 0;padding:0}
+#flow button{display:grid;grid-template-columns:3.6em 1fr;column-gap:10px;text-align:left;width:100%;padding:9px 8px;border-top:1px solid var(--line)}
+#flow time{grid-row:1/3;color:var(--sub);font-variant-numeric:tabular-nums;font-size:14.5px}
+#flow b{font-weight:600}#flow span{font-size:13.8px;color:var(--sub);line-height:1.6}
+#flow [aria-current=true]{background:#e3ece7}
+fieldset{border:0;padding:0;margin:18px 0 0;min-width:0}legend{padding:0;font-size:14px;font-weight:600}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+.sw button{font-size:12.5px;line-height:1.4;text-align:center}
+.sw img{display:block;width:100%;height:46px;object-fit:cover;border-radius:10px;border:2.5px solid var(--bg);outline:1.5px solid var(--line);margin-bottom:4px}
+.sw [aria-pressed=true] img{outline:2.5px solid var(--acc)}.sw [aria-pressed=true]{font-weight:600}
+fieldset p{font-size:14px;color:var(--sub);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:5px 13px;font-size:14px;min-height:40px}
+.chips [aria-pressed=true]{border-color:var(--acc);color:var(--acc);font-weight:600}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary b{font-weight:600}summary span{grid-column:1/3;font-size:14.5px;line-height:1.7}
+summary span::after{content:" くわしく";color:var(--acc);font-size:13px}details[open] summary span::after{content:""}
+em{font-style:normal;font-size:12.5px;color:var(--sub);white-space:nowrap}
+em::before{content:"●●●";letter-spacing:1px;margin-right:5px;background:linear-gradient(90deg,var(--acc) var(--c),#c9d0cc var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.c1{--c:33%}.c2{--c:66%}.c3{--c:100%}
+details p{font-size:14px;margin-top:8px}.lim{color:var(--sub)}.src{display:flex;flex-wrap:wrap;gap:4px 16px}
+.note{font-size:13.5px;color:var(--sub)}.note li{margin-top:4px}ul.note{padding-left:1.2em}
+@media(max-width:899px){[data-mode=walk] #stage{height:100svh}}
+@media(min-width:900px){
+ #app{display:grid;grid-template-columns:minmax(0,1fr) 460px}
+ #stage{height:100vh}main{max-width:none;padding:24px 28px 80px}
+ #modes{top:16px;left:16px}#hint{right:16px;bottom:66px}[data-mode=walk] #hint{left:16px;top:70px}#time{padding:10px 18px;gap:16px}
+ #flowbar{left:50%;right:auto;transform:translateX(-50%);width:min(560px,calc(100% - 40px));bottom:72px}#rooms{justify-content:center;bottom:56px}
+}
+</style>
+</head>
+<body>
+<div id="app" class="busy" data-mode="out">
+  <div id="stage">
+    <canvas id="view" aria-label="家の立体。なぞるとまわります"></canvas>
+    <div id="modes" class="ov seg"><button data-m="out" aria-pressed="true">外から</button><button data-m="top" aria-pressed="false">上から</button><button data-m="walk" aria-pressed="false">中を歩く</button></div>
+    <div id="hint" class="ov"></div>
+    <div id="rooms" class="ov"></div>
+    <div id="flowbar" class="ov"><div id="cap" aria-live="polite"></div><div id="ctl"><button id="prev">前へ</button><button id="pp">止める</button><button id="next">次へ</button><button id="quit">自分で歩く</button></div></div>
+    <div id="time" class="ov"><output id="hourT" for="hour"></output><input id="hour" type="range" min="5" max="23" step="0.25" aria-label="時刻"><div id="season" class="seg"></div></div>
+    <div id="wait" class="ov"><span>家を建てています</span></div>
+    <div id="none" class="ov">この端末では立体を出せません。下の平面図でくらべられます。</div>
+  </div>
+  <main>
+    <header>
+      <h1>人にやさしい家</h1>
+      <p class="sub">朝起きてから眠るまでの流れから考えた、平屋の間取り3つ。光・空気・静けさ・手ざわりを先に決めて、かざりは後にした。</p>
+    </header>
+    <div id="tabs" role="group" aria-label="間取りをえらぶ"></div>
+    <div class="pl">
+      <h2 id="pname"></h2><p class="sub" id="ptag"></p>
+      <div id="plan"></div>
+      <label class="ck"><input type="checkbox" id="showRoute" checked><span>朝の道すじ <b id="walkM"></b>（ベッド、洗面、服、台所、食卓、玄関）</span></label>
+      <dl><dt>考え方</dt><dd id="idea"></dd><dt>弱いところ</dt><dd id="weak"></dd><dt>向いているとき</dt><dd id="fit"></dd></dl>
+    </div>
+    <section><h2>3つを同じ物差しで</h2><div id="cmp"></div>
+      <p class="note" style="margin-top:12px">夏至の日ざしは、どの家も南ののきが切って、冬の2〜6%ほどになる。晴れた日の計算で、山やとなりの家のかげは入れていない。</p></section>
+    <section><h2>1日の流れ</h2><p class="sub">部屋の数ではなく、動く順番から間取りを決めた。</p><button class="go" id="day">1日をたどって歩く</button><ol id="flow"></ol></section>
+    <section><h2>さわるところ</h2><p class="sub">見た目より先に、足のうら・手・はだにふれる物を選ぶ。変えると立体も変わる。</p><div id="mats"></div></section>
+    <section><h2>なぜ体にやさしいのか</h2><p class="sub" style="margin-bottom:10px">丸の数は、研究の確かさ。この家そのもので健康が変わると確かめたわけではない。</p><div id="why"></div></section>
+    <section><h2>庭とまわり</h2><div class="chips" id="garden"></div><div class="chips" id="places"></div></section>
+    <section><h2>まだ決めていないこと</h2><ul class="note"><li>柱と土台の計算、地面の強さ、その土地の建築の決まりは、建築士に見てもらう必要がある。</li><li>かべの厚さと窓の種類で、冬のあたたかさは大きく変わる。</li><li>手ざわりは画面では分からない。床と布は、見本をさわってから決める。</li></ul></section>
+    <p class="note" style="margin-top:34px"><a href="../">あそび場へもどる</a></p>
+  </main>
+</div>
+<script src="house.js"></script>
+</body>
+</html>
