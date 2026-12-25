@@ -1,7 +1,7 @@
 /* 光の駅伝の、レースの曲のほかの音：場面の曲・効果音・町の音（2026-12-24 本人「音楽、BGMなどサウンドもいろいろ作ってね」）。レースの曲は bgm.js、声は call.js。
      LightSound.load(['se', 'amb-river', 'song-win'])   先に読んでおく。書かなければ効果音だけ。Promise
      const s = LightSound.create(ac, out, under)   under＝声が話す間だけ小さくなる線（LightCall の c.under）。曲と町の音はここを通す。なければ out
-     s.song(k, 秒)    場面の曲を入れかえる。'title-morning' 'title-night' 'prep' 'rest'（くり返す）、'win' 'home'（1回で終わる）。null で消える
+     s.song(k, 秒)    場面の曲を入れかえる。'title-morning' 'title-night' 'prep' 'rest' 'walk'（町を歩く）'wear'（着がえ）（くり返す）、'win' 'home' 'wish'（願いが叶う。18.5秒めに全員の音へひらく）（1回で終わる）。null で消える
      s.amb(k, 秒)     町の音を入れかえる。'station' 'river' 'bridge' 'hill'（坂の昼）'night'（坂の夜）'tunnel'。null で消える
      s.crowd(v, 秒)   沿道の応援の大きさ 0〜1（町の音に重ねる）
      s.se(k, {gain, pan, rate, at})   効果音。at は ac の時刻
