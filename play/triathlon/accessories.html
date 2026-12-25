@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>アクセサリーのおすすめ | トライアスロン（試作）</title>
+<meta name="description" content="ゲーム「トライアスロン」の3人に合うアクセサリーを、3Dに付けて1つずつ見るページ。">
+<meta name="theme-color" content="#f7fafa">
+<style>
+:root{color-scheme:light;--ink:#16324a;--paper:#f7fafa;--key:#d8452b;--line:#b9cbd4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+button{border:0;background:none;color:inherit;font:inherit;min-height:48px;padding:4px 8px;cursor:pointer}
+button:focus-visible,#cv:focus-visible,a:focus-visible{outline:3px solid var(--key);outline-offset:-3px}
+a{color:#0b6a8f}
+#stage{position:relative;height:min(64vh,640px);background:linear-gradient(#8fc3e2,#cfe6ef 60%,#f3f6f1)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}
+#msg{position:absolute;inset:45% 0 auto;text-align:center;margin:0}
+#mini{position:absolute;right:8px;bottom:8px;margin:0;text-align:center;font-size:11px;background:#fff;border-radius:8px;padding:4px}
+#tiny{display:block;width:64px;height:64px;border-radius:4px}
+#pick{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;border-bottom:1px solid var(--line);text-align:center}
+#pick button{font-size:26px;min-height:72px}
+#what{font-size:22px;font-weight:700;line-height:1.3;margin:8px 0 0}
+#nth{margin:0 0 8px;font-size:14px}
+nav{display:flex;border-bottom:1px solid var(--line)}
+nav button{flex:1;border-right:1px solid #d5e0e4}
+nav button:last-child{border-right:0}
+nav [aria-pressed=true]{box-shadow:inset 0 -4px var(--ink)}
+main{max-width:760px;margin:0 auto;padding:12px 16px 60px}
+h2{font-size:19px;margin:32px 0 8px;border-bottom:2px solid #2f8f83;padding-bottom:4px}
+h3{font-size:16px;margin:18px 0 4px}
+#say{font-weight:700;margin:4px 0}
+#how,#small{margin:4px 0}
+ol,ul{padding:0;margin:0;list-style:none}
+li{margin:0 0 6px}
+#list button,.c li{display:block;width:100%;text-align:left;background:#fff;border-radius:10px;padding:8px 12px}
+#list span{display:block;font-size:14px;font-weight:500}
+small{font-size:13px;color:#5a6a72}
+#tiny{height:96px}
+nav button{min-height:52px}
+#who [aria-pressed=true]{font-weight:700}
+.tools{display:flex;gap:8px;margin:12px 0}
+.tools button{flex:1;background:#fff;border-radius:10px}
+.tools [aria-pressed=true]{background:var(--ink);color:#fff}
+#why{margin:4px 0}
+</style></head><body>
+<nav id="who" aria-label="キャラ"><button data-v="nagi" aria-pressed="true">ネセマ</button><button data-v="ren" aria-pressed="false">ビモナ</button><button data-v="kaya" aria-pressed="false">カピマ</button></nav>
+<div id="stage"><canvas id="cv" tabindex="0" aria-label="キャラの3D。横に引くと回ります"></canvas><p id="msg" role="status">読みこんでいます</p><p id="mini"><canvas id="tiny" aria-label="ゲームくらいの小ささでの見え方"></canvas>小さい画面</p></div>
+<nav id="views" aria-label="見る所"><button data-v="item" aria-pressed="true">品を大きく</button><button data-v="body" aria-pressed="false">全身</button><button data-v="back" aria-pressed="false">うしろ</button></nav>
+<div id="pick"><button id="prev" aria-label="前の品">←</button><div aria-live="polite"><p id="what"></p><p id="nth"></p></div><button id="next" aria-label="次の品">→</button></div>
+<main>
+<p id="say"></p><p id="why"></p><p id="small"></p>
+<div class="tools"><button id="all" aria-pressed="false">3つまとめて</button><button id="run" aria-pressed="false">走らせる</button></div>
+<p><small>形は Claude が作った試作で、実在の商品やほかの作品の形は写していません。ゲーム本体にはまだ入れていません。</small></p>
+<h2>部位ごとの考え方</h2>
+<ul class="c">
+<li><b>髪</b>：いちばん向いています。顔の近くで、走ってもずれません。</li>
+<li><b>首・胸</b>：正面の顔のそばで見えます。ケープや開いた襟の上に出る形にします。</li>
+<li><b>手首</b>：色があれば小さくても分かります。</li>
+<li><b>腰・かばん</b>：チャームで人がらを足せます。大きいと走りのじゃまに見えます。</li>
+<li><b>耳</b>：3人とも髪に隠れやすいので、順位に入れていません。</li>
+<li><b>指</b>：ゲームの大きさでは見えないので、入れていません。</li>
+<li><b>眼鏡</b>：大事な瞳が隠れるので、ふだんの顔には付けません。</li>
+<li><b>帽子</b>：麦わら帽子とバイザーが服の案にもうあります。髪の形も隠れます。</li>
+<li><b>足首</b>：足首のひもが服の案にもうあります。長ぐつや長いスカートでは見えません。</li>
+</ul>
+<h2>参考にしたもの</h2>
+<ul>
+<li><a href="https://www.wkorea.com/2026/06/03/%eb%a8%b8%eb%a6%ac%eb%b6%80%ed%84%b0-%eb%8b%a4%eb%a5%b8-%ed%95%9c-%eb%81%97-%ec%b0%a8%ec%9d%b4-%ec%97%ac%eb%a6%84-%ec%95%a1%ec%84%b8%ec%84%9c%eb%a6%ac-%ea%b0%80%ec%9d%b4%eb%93%9c/">W Korea：2026年夏のアクセサリー（韓国語）</a>。大きめの髪どめ、色のあるシュシュ、帽子。</li>
+<li><a href="https://m.sohu.com/a/1012887403_122610702/">搜狐：2027年春夏の首飾りや飾りの予測（中国語）</a>。ひもの結び、小さなチャームの重ね付け。</li>
+<li><a href="https://giant-starlly.com/report-acc-trend-2026-2h-jp/">アクセサリー会社の2026年の売れ行き報告</a>。耳の飾り、シュシュ、金属のリボン。</li>
+<li><a href="https://unity.com/ja/blog/design-recognizable-video-game-characters">Unity：見分けやすいキャラの作り方</a>。目立つ飾りは1〜2個にしぼり、影の形と色で見分けます。</li>
+</ul>
+<p><small>順位と性格との組み合わせは Claude の案で、研究で確かめた決まりではありません。どの品も、上の資料の商品やキャラの形は写していません。服の案にもうある品（麦わら帽子、首飾り、耳飾り、バイザー、腕時計、腕輪、かごなど）は、重ならないように外しました。</small></p>
+<p><a href="./">ゲームへもどる</a></p>
+</main>
+<script src="accessories.js?v=1"></script>
+</body></html>
