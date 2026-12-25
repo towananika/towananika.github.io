@@ -73,7 +73,7 @@ export async function stage(canvas, url, onProgress) {
         t.viewport.set((row % 2) * CW * 8 * z, Math.floor(row / 2) * CH * z, CW * 8 * z, CH * z); if (last) t.texture.generateMipmaps = true; pass(cp, t); } }
       sc.remove(me, ln); m0.dispose(); m1.dispose(); m2.dispose(); }); tm.dispose(); cp.dispose(); LIGHT.uFl.value = sf[0]; gl.setRenderTarget(null); gl.setClearColor(old, oa); U.crA.value = A.texture; U.crB.value = B.texture; }
   const S = { crowd, size, gl, cam, K, bodies, man, U, quality: () => q, get world() { return W; },
-    birds, course(C, C0, low, day) { flock.visible = false; pools = C.hops.map((h) => ({ c: C.at(h.s, 0, 0, []), h: C.head(h.s), len: h.len, w: C.half(h.s) })); U.uPl.value.forEach((v, i) => { const h = C.hops[i]; v.set(h ? h.s : 0, h ? h.len / 2 : 0); }); if (W) { scene.remove(W.G); W.free(); } K.road.uniforms.uLen.value = C.L; W = build(K, C, { course: C0, low, day }); S.C = C; scene.add(W.G); sunK = null;
+    birds, course(C, C0, low, day) { flock.visible = false; pools = C.hops.map((h) => ({ c: C.at(h.s, 0, 0, []), h: C.head(h.s), len: h.len, w: C.half(h.s) })); U.uPl.value.forEach((v, i) => { const h = C.hops[i]; v.set(h ? h.s : 0, h ? h.len / 2 : 0); }); if (W) { scene.remove(W.G); W.free(); } K.road.uniforms.uLen.value = C.walk ? -9 : C.L; W = build(K, C, { course: C0, low, day }); S.C = C; scene.add(W.G); sunK = null;
       for (const e of hist) e.length = 0; sp.length = 0; prT.fill(0); dry.fill(0); return W; },
     runners(ids, cols) { ids.forEach((id, i) => { if (cols) TV[i] = rgb(cols[i]); if (man[i]) dyn.remove(man[i].G); const b = bodies.make(id); b.U.uTeam.value.set(...TV[i]); man[i] = b; dyn.add(b.G); }); },
     // 1人を置く：J＝関節、at＝世界の足もと、o＝lite の set と同じ ＋ { s, lat, glow:光の強さ, sh:影のこさ, v }
