@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>トライアスロンの3Dマップ</title>
+<style>
+:root{--bg:#111a38;--fg:#eaf0ff;--line:rgba(234,240,255,.38);--plate:rgba(8,13,34,.62);--on:#ffc878;--onfg:#1a1430}
+:root[data-day="1"]{--fg:#23304a;--line:rgba(35,48,74,.34);--plate:rgba(255,255,255,.72);--on:#23304a;--onfg:#fff}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font:500 15px/1.5 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:var(--fg);background:var(--plate);border:1px solid var(--line);min-height:44px;padding:0 14px;border-radius:4px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--on);border-color:var(--on);color:var(--onfg)}
+button:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+nav{position:fixed;top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;pointer-events:none}
+nav>div{display:flex;gap:6px;pointer-events:auto}
+#here{position:fixed;left:16px;top:calc(76px + env(safe-area-inset-top));font-size:22px;font-weight:700;opacity:0;transition:opacity .4s;pointer-events:none}#here.on{opacity:1}
+#hint{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:8px 14px;background:var(--plate);border-radius:4px;text-align:center;transition:opacity .5s;pointer-events:none}#hint.off{opacity:0}
+.touch{display:none}
+#jump{position:fixed;right:20px;bottom:calc(28px + env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;padding:0;touch-action:none}
+#stick{position:fixed;left:0;top:0;pointer-events:none}#stick::before{content:"";position:absolute;left:-56px;top:-56px;width:112px;height:112px;border:1px solid var(--line);border-radius:50%}#stick i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border:2px solid var(--fg);border-radius:50%}
+#labels{display:none}.over #labels{display:block}.over #here,.over #jump{display:none}
+#labels button{position:fixed;left:0;top:0;min-height:32px;padding:0 9px;font-size:13px;white-space:nowrap}
+@media (pointer:coarse){.touch{display:inline}.mouse{display:none}}@media (pointer:fine){#jump{display:none}}
+@media (max-width:520px){nav button{padding:0 10px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){#here,#hint{transition:none}}
+</style>
+</head>
+<body>
+<canvas aria-label="トライアスロンの3つの世界の地図"></canvas>
+<div id="labels"></div>
+<nav aria-label="世界"><div><button type="button" data-w="real">現実</button><button type="button" data-w="tria">トライア</button><button type="button" data-w="athlon">アスロン</button></div><div><button type="button" id="time">朝にする</button><button type="button" id="over">見わたす</button></div></nav>
+<div id="here" aria-live="polite"></div>
+<div id="hint"><span class="mouse">WASDで動く、ドラッグで見まわす、スペースで跳ぶ</span><span class="touch">左を引いて動く、右を引いて見まわす</span></div>
+<div id="stick" hidden><i></i></div>
+<button type="button" id="jump">跳ぶ</button>
+<script>/*JS*/</script>
+</body>
+</html>
