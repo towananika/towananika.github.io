@@ -29,7 +29,7 @@ const sleeveEnd = (o) => (x, y, z) => (y > 1.0 ? abs(x) - o.len - (o.tilt || 0) 
 const armLine = (x, y, z) => (y < 1.1 ? -1 : abs(x) - (0.152 + 0.022 * ss(1.26, 1.18, y)));
 const bag = (o) => ({ x: o.len ? o.len - 0.055 : 0.0, top: o.hem + 0.05 });
 function top(name, o) {
-  const G = new Garment(name), f = topF(o), hem = o.hemY || ((x, y, z) => o.hem), cuts = [(x, y, z) => hem(x, y, z) - y, neckCut(o.neck)]; if (o.len) cuts.push(sleeveEnd(o)); if (o.cuts) cuts.push(...o.cuts); const m = surf(f, BOXT(o.hem - 0.03, o.len ? o.len + 0.03 : 0.24), { cuts, h: 0.0065, err: 0.001, keep: (x, y) => y > 1.13 && abs(x) < 0.21, wt: torso });
+  const G = new Garment(name), f = topF(o), hem = o.hemY || ((x, y, z) => o.hem), cuts = [(x, y, z) => hem(x, y, z) - y, neckCut(o.neck)]; if (o.len) cuts.push(sleeveEnd(o)); if (o.cuts) cuts.push(...o.cuts); const m = surf(f, BOXT(o.hem - 0.03, o.len ? o.len + 0.03 : 0.24), { cuts, h: 0.0065, err: 0.001, keep: (x, y) => y > 1.13 && abs(x) < 0.21, wt: torso, tall: o.tall });
   G.panel('front', o.pw || 0.62, 1.46 - o.hem, o.hem - 0.04).panel('back', o.pw || 0.62, 1.46 - o.hem, o.hem - 0.04); if (o.pw) G.sheet = 2 * o.pw + 0.05; if (o.len) G.panel('sleeve', 0.5, o.len - 0.08 + 0.03, 0.08); G.f = f; G.m = m;
   const uvB = bodyUV(f.w), uvS = sleeveUV(0.075), ex = (x, y) => [ss(1.0, 0.88, y) * ss(0.24, 0.22, abs(x)), 0.55 * ss(1.0, o.hem, y) * ss(0.24, 0.22, abs(x)), 0], WT = torso; G.uvB = uvB; G.ex = ex; G.wt = WT;
   G.add(m, (c) => (o.len && armLine(...c) > 0 ? uvS(c) : uvB(c)), WT, { seams: o.len ? [armLine, (x, y, z) => (armLine(x, y, z) > 0 ? z - AX.z : bodySeam(x, y, z))] : [bodySeam], rim: 0.0032, ex, w: 'w', skip: o.skip }); G.hide = { arm: o.len ? o.len - 0.06 : 0, body: 1, hem: o.hem }; return G;
@@ -158,4 +158,4 @@ export const SKIN = {
   chest() { const G = new Garment('chest'), w = wrap({ fall: 1, round: 0, ease: () => -0.0025 }), a = tube((x) => armR(x) - 0.004 - 0.005 * ss(0.135, 0.17, x)), f = (x, y, z) => smin(w(x, y, z), smax(a(x, y, z), 0.05 - abs(x), 0.02), 0.035); G.panel('skin', 0.5, 0.4, 1.0); G.add(surf(f, [[-0.24, 1.08, -0.14], [0.24, 1.36, 0.16]], { h: 0.0065, err: 0.0008, wt: torso, cuts: [(x, y) => 1.1 - y, (x) => abs(x) - 0.175, (x, y) => y - 1.336] }), () => (x, y, z) => ['skin', x, y], torso, { rim: 0 }); return G; },
 };
 // 主役の服（hero.mjs）でも使う道具
-export const KIT = { neckCut, disc, pipe, curve, flat, front, poly, topF, top, wave, bandUV, armLine, sleeveEnd, trousers, chain2, skirtW, buttons, strip, SB, FX, SM, FW, FH, soleF, lastF, ankleF, shoeP, upperUV, soleUV, mid, both, strap, over1, lace };
+export const KIT = { cloth: top, wave2: wave, neckCut, disc, pipe, curve, flat, front, poly, topF, top, wave, bandUV, armLine, sleeveEnd, trousers, chain2, skirtW, buttons, strip, SB, FX, SM, FW, FH, soleF, lastF, ankleF, shoeP, upperUV, soleUV, mid, both, strap, over1, lace };
