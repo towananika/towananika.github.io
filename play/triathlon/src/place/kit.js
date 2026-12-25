@@ -4,6 +4,7 @@
 import { DEV, mulberry } from '../draw.js';
 import { fan, paint, rod, disc, band, cyl, shift, strip } from '../map/parts.js';
 import { tint } from '../map/net.js';
+import { homes } from './homes.js';
 
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), TAU = Math.PI * 2;
 
@@ -120,5 +121,6 @@ export function kit(F, D, S, R, mid = F) {
   function crack(at, x, z, a, n) { let p = [x, z]; for (let i = 0; i < n; i++) { a += (R() - 0.5) * 1.3; const l = 0.5 + R() * 0.9, q = [p[0] + Math.sin(a) * l, p[1] + Math.cos(a) * l]; strip(D, [p[0], at(...p) + 0.012, p[1]], [q[0], at(...q) + 0.012, q[1]], 0.03 + R() * 0.03, S.crack); if (R() < 0.3) { const e = a + (R() < 0.5 ? 1 : -1), r = [q[0] + Math.sin(e) * l * 0.7, q[1] + Math.cos(e) * l * 0.7]; strip(D, [q[0], at(...q) + 0.012, q[1]], [r[0], at(...r) + 0.012, r[1]], 0.025, S.crack); } p = q; } }
   function patch(at, x, z, yaw, w, l, c) { const s = Math.sin(yaw), k = Math.cos(yaw), P = (a, b) => { const u = x + a * k + b * s, v = z - a * s + b * k; return [u, at(u, v) + 0.008, v]; }, n = Math.ceil(l / 2.5); for (let i = 0; i < n; i++) { const b0 = -l / 2 + l * i / n, b1 = -l / 2 + l * (i + 1) / n; fan(F, [P(-w / 2, b0), P(w / 2, b0), P(w / 2, b1), P(-w / 2, b1)], c); } }
   const manhole = (at, x, z) => { disc(F, (a, b) => [x + a, at(x + a, z + b) + 0.015, z + b], 0.32, 12, S.iron); disc(D, (a, b) => [x + a, at(x + a, z + b) + 0.02, z + b], 0.24, 10, tint(S.iron, 0.12)); };
-  return { box, quad, pane, face, fade, mix, pick, house, shed, shop, hall, block, roof, pole, wire, vending, rail, parapet, wall, sign, mirror, signal, mailbox, hydrant, truck, kei, pine, bush, tree, weed, planter, bin, bicycle, crack, patch, manhole, post, notice };
+  const base = { box, pane, face, fade, mix, pick, roof, aircon, kei, shift }, live = homes(F, D, S, R, mid, Q, base);
+  return { ...live, box, quad, pane, face, fade, mix, pick, house, shed, shop, hall, block, roof, pole, wire, vending, rail, parapet, wall, sign, mirror, signal, mailbox, hydrant, truck, kei, pine, bush, tree, weed, planter, bin, bicycle, crack, patch, manhole, post, notice };
 }
