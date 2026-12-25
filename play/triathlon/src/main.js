@@ -170,7 +170,7 @@ function tick(dt) {
   if (G.crew.length && (mode === 'play' || mode === 'talk')) together(G, dt, C.yaw);
   if (mode === 'play') { const i = inp.read(); if (b.mode !== 'swim' && i.qe) C.look(-i.qe * 1.9 * dt, 0); step(G, S, C.steer(i, b.mode), dt); C.step(b, i, dt); if (N) night(dt); for (const e of G.ev.splice(0)) if (EV[e.type]) EV[e.type](e.v); snd.speed(b.v); if (vo) vo.move(G.id, G.ride || b.air ? REST : b, dt, chest); if (mode === 'play') rides(); }
   else if (mode === 'talk') { const y = b.yaw; step(G, S, REST, dt); b.yaw = y; C.step(b, REST, dt); G.ev.length = 0; }
-  const eyes = (s) => (mode === 'talk' && friend ? [s.x, s.y + 1.45, s.z] : null); pose(hero, { ...b, ride: !!G.ride, joy: b.joy > 0, look: friend && eyes(friend.s) }, t, dt); if (friend) pose(friend.h, { ...friend.s, look: eyes(b) }, t, dt);
+  const eyes = (s) => (mode === 'talk' && friend ? [s.x, s.y + 1.45, s.z] : null); pose(hero, { ...b, ride: G.ride ? b.ride : null, joy: b.joy > 0, look: friend && eyes(friend.s) }, t, dt); if (friend) pose(friend.h, { ...friend.s, look: eyes(b) }, t, dt);
   for (const c of G.crew) { const o = c.out || {}; pose(c.h, { ...c.b, joy: c.b.joy > 0, look: o.look, feel: o.feel }, t, dt); if (o.say && mode === 'play' && sayT <= 0 && (bubbles -= dt) <= 0) { const s = G.minds[c.id].line(o.say); if (s) { show(`${NAME[c.id]}「${s}」`, 2.6); bubbles = 6; } } } bubbles -= dt; if (mode === 'play' && hero.hit && b.mode === 'run' && !b.air) foot(b); if (sayT > 0 && (sayT -= dt) <= 0) { const q = sayQ.shift(); if (q) show(...q); else $('say').style.opacity = 0; }
 }
 // 夜の1コマ：灯の目ざめ、町の人、空の明るさ、朝
