@@ -1,5 +1,5 @@
 /* 光の駅伝の実況と解説：道ばたの2人が、声だけで話す。文字は出さない（2026-12-24 本人「開設者とか必要かな」→声だけ・大事な所だけに「いいよ」、「実況と解説を追加できる？」）。
-   個人戦：8人を1人ずつ、名前で呼ぶ（2026-12-25 本人「チームではなく個人戦にする。ベンチマークはやはりウマ娘」。トキ・メイ・カノ・ニコは仮の名前）。実況＝駅前の店の人（女の人、call-a）。起きたことを言う。解説＝店の常連（男の人、call-why）。なぜそうなったかを短く返す。最後の200mは、短い実況をつづける。
+   個人戦：1人ずつ、名前で呼ぶ。人数は8人でも9人でもよい（9人目は sumi。人数を言うせりふは作らない）（2026-12-25 本人「チームではなく個人戦にする。ベンチマークはやはりウマ娘」。トキ・メイ・カノ・ニコ・スミは仮の名前）。実況＝駅前の店の人（女の人、call-a）。起きたことを言う。解説＝店の常連（男の人、call-why）。なぜそうなったかを短く返す。最後の200mは、短い実況をつづける。
    せりふは mp3 に1本でならび、json に { 鍵: [始まり, 長さ, せりふ] } がある（解説の鍵は、読んだあと頭に w- が付く）。作り方と決まり：play/CLAUDE.md、聞くページ：call.html
      LightCall.load()                先に読んでおく（指でさわる前でもよい）。Promise
      const c = LightCall.create(ac, out, { hold: () => voice.talking })   1回のレースに1つ。読めていない間は、だまっている。hold（なくてもよい）が true の間は、走る子の声（../voice/race/voice.js）が終わるまで待つ。号砲・最後の200mで先頭が変わった時・1着とその子の話は待たない
@@ -11,7 +11,7 @@
    いつ何を言うかは LightCall.brain（音なし・node でも動く。試し：node play/tools/call-sim.js） */
 (function (root) {
   'use strict';
-  const VER = 6, pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const VER = 7, pick = (a) => a[Math.floor(Math.random() * a.length)];
   // はじめの一声・先頭の話の時刻、話のあいだの休み（大事な話・ふつうの話）、残り400からのふつうの休み、だまりすぎの目安（秒）、最後の直線（残りm）、残り400までの話の数、場所の話・解説だけの話の上限、人が替わる時の間、時間をとばす間にかかってよい長さ（秒）
   // 声の高さと間は、競馬の実況を測った研究（Trouvain & Barry 2000：終わりへ向けて高く、間は短く、話す速さは上げない）に合わせる
   const R = { first: 0.25, lead: 5.5, gap: 4.4, calm: 8.8, late: 5.8, long: 9, last: 125, max: 5, at: 3, solo: 2, back: 0.3, over: 1.4 };
@@ -25,7 +25,7 @@
   const GAPS = [[0, 1.5], [3, 4], [5, 6.5], [8, 9], [10, 12.5], [15, 18]]; // 差の言い方と、その上の境目（m）
 
   const keep = (a, z) => a.plan !== 'lead' && a.rk > 1 && a.tank > z.m + 0.02, used = (a, z) => less(a, z) && (a.id !== 'rina' || a.s.gu >= 50);
-  // len(鍵)＝長さ（秒）。step(o, course, now) が { k: 鍵, cut: 前の話を切るか, re: つづけて言う鍵の配列 } か null を返す。now は音の時計。hold＝走る子が話している。o.fav＝応援する子（0〜7。なくてもよい）
+  // len(鍵)＝長さ（秒）。step(o, course, now) が { k: 鍵, cut: 前の話を切るか, re: つづけて言う鍵の配列 } か null を返す。now は音の時計。hold＝走る子が話している。o.fav＝応援する子（o.A の番号。なくてもよい）
   const pause = (k) => /^(rk|pl)-/.test(k) ? 0 : k.startsWith('n-') ? 0.05 : R.back;
   function brain(len) {
     const said = new Set(); let hist = [], free = 0, n = 0, lead = null, early = null, leadT = 0, told = null, part = -1, partT = 0, at = 0, solo = 0, gaps = 0, kept = null, keptRk = 9, paid = false, marks = 0, draft = Math.random() < 0.65, roll = Math.random() < 0.75, ease = Math.random() < 0.6, goalT = 0, sung = 0, won1 = false, pre = null, skip = null, back = false, todo = [], finLead = null, saveHop = -1; const hopped = new Set();
@@ -42,7 +42,7 @@
       if (T <= 0) { if (pre === null) pre = now; if (n || pre < 0 || now - pre < 0.3) return null; pre = -1; return hold ? null : say(three('pre-', 2), now); } // ならんだ所で一言。号砲まで、だまる
       const us = o.A, name = top.id, fav = us[o.fav];
       if (o.n && !goalT) { goalT = now; return say('goal-' + name, now, true); }
-      if (goalT) { // 着いたあと：勝った子のこと → なぜ勝てたか。応援した子が2着より後なら、その子の着順とねぎらい。いなければ、8人みんなへ
+      if (goalT) { // 着いたあと：勝った子のこと → なぜ勝てたか。応援した子が2着より後なら、その子の着順とねぎらい。いなければ、みんなへ
         if (now < free + 0.5) return null; const w8 = (c) => { c = c.filter(Boolean).map((k) => 'w-' + k).filter(len); const d = c.filter(fresh); return c.length && pick((d.length ? d : c).slice(0, 2)); }, ease2 = Math.random() < 0.45 && any(['after-1', 'after-2', 'w-after-1']);
         if (!sung) { if (!sec.fin && now < goalT + 5) return null; sung = 1; won1 = fav === top; return say('won-' + name, now, false, [w8([sec.fin && sec.fin - top.fin < 0.7 && 'lost-close', name === kept && 'won-told', top.plan === 'lead' && early === name && 'won-lead', top.plan === 'follow' && 'won-follow', top.plan === 'late' && 'won-late'])]); }
         if (hold || (fav && fav !== top ? !fav.fin : us.some((a) => !a.fin))) return null; sung = 3; prev = said;
@@ -52,7 +52,7 @@
       const x = Math.min(top.x, L - 1), p = course.iOf(x), kind = course.sub[p]; if (p !== part) { part = p; partT = T; }
       if (!hist.length || T - hist[hist.length - 1].T > 0.5) { hist.push({ T, rk: us.map((a) => a.rk), top, sec, gap: top.x - sec.x }); if (hist.length > 9) hist.shift(); }
       if (!early && top.x > 90) early = top.id;
-      const left = L - top.x, gap = top.x - sec.x, eta = left / v, fits = (k, s) => s > len(k) + 0.35, tk = o.A.map((a) => a.tank).sort((a, b) => a - b), z = { u: top.x / L, m: (tk[N / 2 - 1] + tk[N / 2]) / 2, id: course.kindAt(x) };
+      const left = L - top.x, gap = top.x - sec.x, eta = left / v, fits = (k, s) => s > len(k) + 0.35, tk = o.A.map((a) => a.tank).sort((a, b) => a - b), z = { u: top.x / L, m: (tk[(N - 1) >> 1] + tk[N >> 1]) / 2, id: course.kindAt(x) };
       if (!n) { if (T < R.first) return null; n++; return say(three('start-', 3), now); }
       if (hold && !(marks && finLead && lead !== finLead)) return null; // 走る子の声が終わるまで待つ
       // 話してよい残りの秒数：画面に出ている区間の終わりまで（とばす間に少しかかってよい）。「残り400」「残り200」「最後の直線」の前は、あけておく
@@ -87,7 +87,7 @@
       const near = (a) => { const i = o.order.indexOf(a), q = o.order[i + 1]; return o.order[i - 1].x - a.x > 0.5 && (!q || a.x - q.x > 0.5); }, me = (fav && fav !== top && !said.has('me-' + fav.id) ? [fav] : us.filter((a) => a.rk > 2 && !has('me-') && ok('me-' + a.id))).filter((a) => a.rk > 1 && near(a)); if (z.u > 0.2 && me.length) { const good = (a) => z.u > 0.3 && (keep(a, z) || used(a, z)), a = me.find(good) || pick(me), rk = 'rk-' + a.rk, ks = ['w-keep-' + a.id, 'w-used-' + a.id].filter((w, i) => len(w) && !said.has(w) && z.u > 0.3 && (i ? used(a, z) : keep(a, z)) && room > len('me-' + a.id) + len(rk) + R.back + len(w) + 0.35); add(a === fav ? 6.5 : ks.length ? 5 : 3.5, 'me-' + a.id, [rk, ks[0]]); }
       if (solo < R.solo + long) { // 解説だけの話：しずかな区間で
         const w = (g, k, c) => { if (c && ok(k)) add(g, k); }, ks = us.slice().sort((a, b) => b.tank - a.tank), hi = ks.find((a) => keep(a, z)), lo = ks[N - 1];
-        if (z.u > 0.3) { if (hi) w(left < 400 ? 7.2 : 5, 'w-keep-' + hi.id, !has('w-keep-')); w(4, 'w-used-' + lo.id, !has('w-used-') && z.u > 0.42 && used(lo, z)); w(2, 'w-near-1', top.x - o.order[N / 2 - 1].x < 5); w(2, 'w-spread-1', top.x - o.order[N - 1].x > 28); if (ease && !has('w-breath-') && left > 420) w(4.5, three('w-breath-', 2), true); }
+        if (z.u > 0.3) { if (hi) w(left < 400 ? 7.2 : 5, 'w-keep-' + hi.id, !has('w-keep-')); w(4, 'w-used-' + lo.id, !has('w-used-') && z.u > 0.42 && used(lo, z)); w(2, 'w-near-1', top.x - o.order[(N >> 1) - 1].x < 5); w(2, 'w-spread-1', top.x - o.order[N - 1].x > 28); if (ease && !has('w-breath-') && left > 420) w(4.5, three('w-breath-', 2), true); }
       }
       if (!C.length) return null; const [, k, extra] = C.sort((a, b) => b[0] - a[0])[0]; n++;
       if (k === pk) at++; if (k[0] === 'w' && k[1] === '-') { solo++; if (k.startsWith('w-keep-')) { kept = k.slice(7); keptRk = o.A.find((a) => a.id === kept).rk; } return say(k, now); }
