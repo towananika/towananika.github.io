@@ -24,16 +24,16 @@ button:last-child{border-right:0}
 #acts [aria-pressed=true]{background:var(--ink);color:#fff}
 #views [aria-pressed=true]{box-shadow:inset 0 -4px var(--key)}
 a{color:inherit;white-space:nowrap;display:inline-block;padding:8px 0 8px 8px}
-[hidden]{display:none!important}
+[aria-current]{font-weight:700;text-decoration:none}[hidden]{display:none!important}
 @media(min-width:800px){h1{font-size:36px}header{padding:16px 32px 12px}header p{font-size:17px}}
 </style></head><body>
 <header>
-<h1>ネセマ　雨上がりのケープ</h1>
-<p>指で回し、つまむと大きくなります。<a href="./">ゲームへもどる</a></p>
+<h1 id="name">ネセマ　雨上がりのケープ</h1>
+<p>指で回し、つまむと大きくなります。<span id="who"><a href="?who=nagi" data-v="nagi">ネセマ</a><a href="?who=ren" data-v="ren">ビモナ</a></span><a href="./">ゲームへもどる</a></p>
 </header>
 <main id="stage"><canvas id="cv" tabindex="0" aria-label="ネセマの3D。引くと回り、つまむと大きくなります"></canvas>
 <p id="msg" role="status">読みこんでいます</p></main>
 <nav id="views" aria-label="見る向き"><button data-v="front" aria-pressed="true">正面</button><button data-v="side" aria-pressed="false">斜め</button><button data-v="back" aria-pressed="false">後ろ</button><button data-v="face" aria-pressed="false">顔</button><button id="dark" aria-pressed="false">影絵</button></nav>
 <nav id="acts" aria-label="動き"><button data-v="stand" aria-pressed="true">立つ</button><button data-v="walk" aria-pressed="false">歩く</button><button data-v="run" aria-pressed="false">走る</button></nav>
-<script src="look.js?v=6"></script>
+<script src="look.js?v=7"></script>
 </body></html>

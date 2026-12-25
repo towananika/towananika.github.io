@@ -68,7 +68,7 @@ let bubbles = 0;
 let rack = null; const robe = Q.has('dev') ? {} : HERO;
 function clothe(h, on) {
   if (!on) { if (h.w) { h.w.off(); h.w = null; } return; } if (h.w || h.busy) return; h.busy = true;
-  (rack = rack || closet('wear-hero.bin?v=1')).then((c) => { h.busy = false; if (!h.w && h.robed) { h.w = c.dress(h, robe[h.id].at(-1), { px: innerWidth < 800 ? 700 : 900 }); h.w.step(1 / 60, { hold: 1 }); } }, (e) => console.warn('服を読めないので、もとの服のまま', e)); // 読めない時は h.busy のまま＝くり返し読まない
+  (rack = rack || closet('wear-hero.bin?v=3')).then((c) => { h.busy = false; if (!h.w && h.robed) { h.w = c.dress(h, robe[h.id].at(-1), { px: innerWidth < 800 ? 700 : 900 }); h.w.step(1 / 60, { hold: 1 }); } }, (e) => console.warn('服を読めないので、もとの服のまま', e)); // 読めない時は h.busy のまま＝くり返し読まない
 }
 function pose(h, s, t, dt) { h.robed = !!robe[h.id] && s.mode === 'run' && !s.ride; clothe(h, h.robed); if (h.w) { s.hold = true; s.y += h.w.lift; } h.set(s, t, dt); if (h.w) h.w.step(dt, { v: s.v, yaw: s.yaw, hold: 1 }); }
 // 動かす人を替える。押し続けると「みんなで来て」
