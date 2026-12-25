@@ -65,7 +65,7 @@ void main(){if(vY<uClip.x||vY>uClip.y)discard;
   vec3 n0=n;vec3 b=t.rgb*uTone;float skin=step(7.5,uWeave)*step(uWeave,8.5),fine=0.,hgt=.5;
   // 織り目：1目が画面の1点より細かくなったら消す
   if(uAmt>0.&&vM.x>=uFine.x&&vM.y>=uFine.y&&vM.x<=uFine.x+uFine.z&&vM.y<=uFine.y+uFine.w){float px=max(length(dFdx(vM)),length(dFdy(vM)))*uScale;float per=uWeave>11.5&&uWeave<12.5?.0053:uWeave>12.5?.0146:uWeave<1.5?.0016:.0021;fine=uAmt*(1.-smoothstep(per*.15,per*.36,px));if(fine>.01){hgt=weave(vM);vec3 e1=dFdx(vP),e2=dFdy(vP);float h1=dFdx(hgt),h2=dFdy(hgt);vec3 r1=cross(e2,n),r2=cross(n,e1);float dt=dot(e1,r1);vec3 g=sign(dt)*(h1*r1+h2*r2);vec3 nn=abs(dt)*n-g*.00026*fine;if(length(nn)>0.)n=normalize(nn);b*=mix(1.,.86+.24*hgt,fine);}}
-  if(uToon>0.){n.y=max(n.y,-.12);n=normalize(n);}/* 下を向いた面（またの下、すそのうら）が、黒いしみに見えないように */
+  if(uToon>0.){n.y=max(n.y,-.12+.42*smoothstep(.7,.76,vY)*smoothstep(.9,.84,vY));n=normalize(n);}/* 下を向いた面（またの下、すそのうら）が、黒いしみに見えないように */
   float nv=max(0.,dot(n,v)),a=uAlpha;
   // タイツ：うすいほど、正面は肌の色がまざり、まるみのはしほど濃い（糸を横から見るため）
   if(uDen>0.){float k=1.-pow(1.-uDen,vS/max(.16,nv));/* 柄の糸は、地より厚い */k=max(k,smoothstep(.03,.12,distance(t.rgb,uBase))*.94);b=mix(uUnder,b,clamp(k,0.,1.));}
