@@ -1,10 +1,10 @@
 // 乗り物の見た目。線は使わず、色のついた面だけ（draw.js の Frame）。実在のメーカーの形・名前・マークは写さない。色は PAINT を足せば増やせる
 import * as T from 'three';
 import { Frame, rgb } from './draw.js';
-import { KINDS, HEAD } from './ride.js';
+import { KINDS, HEAD, HELM } from './ride.js';
 
 const TAU = Math.PI * 2, DARK = rgb('#23262d'), GREY = rgb('#8b929c'), LIGHT = rgb('#d9dee4'), RED = rgb('#ff4a3a'), LAMP = rgb('#fff0c4');
-const PAINT = { scooter: ['#e9e2d0', '#5f9fb0', '#c8574a'].map(rgb), ferry: ['#b98f5e', '#8d9a76', '#a5838c'].map(rgb) };
+const PAINT = { scooter: ['#e9e2d0', '#5f9fb0', '#c8574a'].map(rgb), ferry: ['#cf8f6a', '#7fa9b5', '#e8e1cf'].map(rgb) };
 const shade = (c, k) => c.map((v) => v * k);
 
 // 断面（{ at: まん中, a, b: 半径, u, v: 断面の2つの向き }）をつないだ、丸みのある形。n＝角の数、e＝四角さ（1 だ円、0.5 角の丸い箱）
@@ -36,13 +36,20 @@ const MAKE = {
     return { body: B, front: H, hub: [0, 0, HEAD.scooter], turn: W, wheels: [[0, 0.22 - hy, 0.64 - HEAD.scooter, 1], [0, 0.22 - hy, -0.6, 0]] };
   },
   ferry(col) {
-    const B = new Frame(), W = new Frame(), [hx, hy, hz] = KINDS.ferry.half, glow = rgb('#7fe6c8'), stone = rgb('#a9b0ad'), up = [0, 0, 1];
-    // 石の船底、板ばりの甲板、角の低い柱と魔力の石
-    loft(B, [{ at: [0, -hy, 0], a: hx * 0.72, b: hz * 0.78, v: up }, { at: [0, -hy * 0.2, 0], a: hx, b: hz, v: up }, { at: [0, hy * 0.7, 0], a: hx, b: hz, v: up }], stone, 20, 0.4); for (let i = 0; i < 9; i++) { const x = (i - 4) * 0.232, c = shade(col, i % 3 === 0 ? 0.86 : i % 3 === 1 ? 1 : 0.94), l = hz * (Math.abs(i - 4) === 4 ? 0.8 : 0.93); B.fc = c; B.box(x, hy * 0.7, 0, 0.222, hy * 0.3 + 0.004, l * 2, 0); }
-    for (const s of [1, -1]) { for (const e of [1, -1]) { const p = [s * (hx - 0.1), hy, e * (hz - 0.32)]; loft(B, [{ at: p, a: 0.07, b: 0.07, v: up }, { at: [p[0], hy + 0.34, p[2]], a: 0.05, b: 0.05, v: up }], stone, 6, 1); loft(B, [{ at: [p[0], hy + 0.36, p[2]], a: 0.015, b: 0.015, v: up }, { at: [p[0], hy + 0.45, p[2]], a: 0.055, b: 0.055, v: up }, { at: [p[0], hy + 0.58, p[2]], a: 0.008, b: 0.008, v: up }], glow, 6, 1, true); } rod(B, [s * (hx - 0.1), hy + 0.27, hz - 0.32], [s * (hx - 0.1), hy + 0.27, -hz + 0.32], 0.018, rgb('#8a6f52')); }
+    const B = new Frame(), H = new Frame(), W = new Frame(), K = KINDS.ferry, hy = K.half[1], glow = rgb('#7fe6c8'), wood = rgb('#b98f5e'), rim = rgb('#6f5338');
+    // 船体：[z, 横はば, ふちの高さ, 底の上がり] を前へつなぐ。うしろは板、前は1点にとがって高くなる
+    const S = [[-1.62, 0.46, 0.3, 0.05], [-1.1, 0.64, 0.24, 0], [-0.3, 0.72, 0.22, 0], [0.5, 0.66, 0.24, 0], [1.1, 0.44, 0.31, 0.03], [1.5, 0.2, 0.41, 0.1], [1.78, 0.015, 0.54, 0.24]], at = ([z, w, g, k], s) => ({ keel: [0, -hy + k, z], low: [s * w * 0.6, -hy + k, z], mid: [s * w * 0.95, hy * 0.6 + k * 0.8, z], top: [s * w, hy + g, z], in: [s * w * 0.88, hy + g, z], foot: [s * w * 0.82, hy + 0.01 + k * 0.5, z], line: [0, hy + 0.01 + k * 0.5, z] });
+    for (const s of [1, -1]) for (let i = 0; i < S.length - 1; i++) { const a = at(S[i], s), b = at(S[i + 1], s), q = (u, v, c) => { B.fc = c; B.quad(a[u], b[u], b[v], a[v]); }; q('keel', 'low', shade(col, 0.6)); q('low', 'mid', shade(col, 0.82)); q('mid', 'top', col); q('top', 'in', rim); q('in', 'foot', shade(wood, 0.72)); }
+    { const l = at(S[0], 1), r = at(S[0], -1); B.fc = shade(col, 0.9); B.quad(l.low, r.low, r.mid, l.mid).quad(l.mid, r.mid, r.top, l.top); }
+    // 床板：横に5まい。はしは、船体の細くなる所に合わせる
+    const wide = (z) => { let i = 0; while (i < S.length - 2 && z > S[i + 1][0]) i++; const a = S[i], b = S[i + 1], k = (z - a[0]) / (b[0] - a[0]); return (a[1] + (b[1] - a[1]) * k) * 0.84; }; for (let n = 0; n < 5; n++) { const x0 = -0.62 + n * 0.248, x1 = x0 + 0.24; B.fc = shade(wood, [1, 0.92, 1.04, 0.95, 1][n]); for (let i = 0; i < 8; i++) { const z0 = -1.6 + i * 0.38, z1 = z0 + 0.38, a = wide(z0), b = wide(z1), c = (x, w) => Math.max(-w, Math.min(w, x)); B.quad([c(x0, a), hy, z0], [c(x1, a), hy, z0], [c(x1, b), hy, z1], [c(x0, b), hy, z1]); } }
+    // 前の腰かけ板と、へさきの魔力の石（前の目じるし）
+    B.fc = wood; B.box(0, hy + 0.15, 0.62, 1.08, 0.035, 0.24, 0); loft(B, [{ at: [0, hy + 0.5, 1.72], a: 0.015, b: 0.015, v: [0, 0, 1] }, { at: [0, hy + 0.63, 1.74], a: 0.07, b: 0.07, v: [0, 0, 1] }, { at: [0, hy + 0.84, 1.76], a: 0.008, b: 0.008, v: [0, 0, 1] }], glow, 6, 1, true);
+    // かじ：うしろの軸のまわりで回る。水かきの板、立つ軸、手もとへのびる棒
+    const g = K.hand, d = g[2] - HEAD.ferry, u = [g[0] / Math.hypot(g[0], d), 0, d / Math.hypot(g[0], d)], tip = [g[0] + u[0] * 0.1, g[1] - 0.005, d + u[2] * 0.1], from = [g[0] - u[0] * 0.16, g[1] - 0.03, d - u[2] * 0.16]; rod(H, [0, -hy, -0.08], [0, hy + 0.62, -0.05], 0.03, rim, 6); rod(H, [0, hy + 0.6, -0.05], from, 0.024, rim, 6); rod(H, from, tip, 0.02, DARK, 6); loft(H, [{ at: [0, -hy - 0.02, -0.25], a: 0.018, b: 0.16, v: [0, 0, 1] }, { at: [0, hy * 0.5, -0.17], a: 0.02, b: 0.1, v: [0, 0, 1] }], shade(col, 0.82), 6, 0.6);
     // 底の光の輪。浮くと回る
-    hoop(W, 0.62, 0.05, 0.09, glow, 24, true); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; loft(W, [{ at: [0, Math.cos(a) * 0.42, Math.sin(a) * 0.42], a: 0.02, b: 0.05 }, { at: [0, Math.cos(a) * 0.52, Math.sin(a) * 0.52], a: 0.02, b: 0.05 }], glow, 6, 1, true); }
-    return { body: B, turn: W, wheels: [[0, -hy - 0.03, 0, 0]], flat: true };
+    hoop(W, 0.42, 0.05, 0.08, glow, 18, true); for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; rod(W, [0, Math.cos(a) * 0.22, Math.sin(a) * 0.22], [0, Math.cos(a) * 0.32, Math.sin(a) * 0.32], 0.02, glow, 4, true); }
+    return { body: B, front: H, hub: [0, 0, HEAD.ferry], helm: HELM, turn: W, wheels: [[0, -hy - 0.04, -0.1, 0]], flat: true };
   }
 };
 // ヘルメット：スクーターに乗っている間だけ、頭にかぶる
@@ -53,7 +60,7 @@ export function rideView(G) {
   const items = list.map((o) => { const col = PAINT[o.ride][o.paint % PAINT[o.ride].length], m = MAKE[o.ride](col), g = new T.Group(), front = new T.Group(), spins = []; g.matrixAutoUpdate = false; g.add(face(m.body)); if (m.front) { front.add(face(m.front)); front.position.set(...m.hub); g.add(front); } const w0 = face(m.turn); m.wheels.forEach(([x, y, z, f], i) => { const w = i ? w0.clone() : w0; w.position.set(x, y, z); w.rotation.order = 'YZX'; if (m.flat) w.rotation.z = Math.PI / 2; (f ? front : g).add(w); spins.push(w); }); root.add(g); return { o, m, g, front, spins, col, turn: 0 }; });
   return { root, items,
     tick(t, dt, hero, cam) {
-      for (const it of items) { const { o, g, m } = it, on = G.ride && G.ride.o === o; g.visible = Math.abs(o.c[0] - cam.position.x) + Math.abs(o.c[2] - cam.position.z) < 170; if (!g.visible) continue; const [X, Y, Z, c] = G.w.P.basis(o); g.matrix.set(X[0], Y[0], Z[0], c[0], X[1], Y[1], Z[1], c[1], X[2], Y[2], Z[2], c[2], 0, 0, 0, 1); g.matrixWorldNeedsUpdate = true; it.front.rotation.y = o.steer; it.turn += dt * (m.flat ? (on ? 1.6 : 0.25) : 0); for (const w of it.spins) w.rotation.x = m.flat ? it.turn : o.spin; }
+      for (const it of items) { const { o, g, m } = it, on = G.ride && G.ride.o === o; g.visible = Math.abs(o.c[0] - cam.position.x) + Math.abs(o.c[2] - cam.position.z) < 170; if (!g.visible) continue; const [X, Y, Z, c] = G.w.P.basis(o); g.matrix.set(X[0], Y[0], Z[0], c[0], X[1], Y[1], Z[1], c[1], X[2], Y[2], Z[2], c[2], 0, 0, 0, 1); g.matrixWorldNeedsUpdate = true; it.front.rotation.y = o.steer * (m.helm || 1); it.turn += dt * (m.flat ? (on ? 1.6 : 0.25) : 0); for (const w of it.spins) w.rotation.x = m.flat ? it.turn : o.spin; }
       // ヘルメットは、頭の骨と首の骨の向きに合わせる
       const ride = G.ride && G.ride.o.ride === 'scooter' && hero; for (const h of hats.values()) h.visible = false; if (!ride) return; const k = G.ride.o.paint; if (!hats.has(k)) { const h = face(helmet(items.find((i) => i.o === G.ride.o).col)); h.matrixAutoUpdate = false; hats.set(k, h); root.add(h); } const h = hats.get(k); a.copy(hero.bone('head')); b.copy(hero.bone('neck')); up.copy(a).sub(b).normalize(); const y = G.b.yaw, f = new T.Vector3(Math.sin(y), 0, Math.cos(y)); f.addScaledVector(up, -f.dot(up)).normalize(); const s = new T.Vector3().crossVectors(up, f); h.matrix.makeBasis(s, up, f).setPosition(a.x + up.x * 0.1 - f.x * 0.004, a.y + up.y * 0.1, a.z + up.z * 0.1 - f.z * 0.004); h.matrixWorldNeedsUpdate = true; h.visible = G.ride.t > 0.25;
     },

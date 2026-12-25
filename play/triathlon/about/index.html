@@ -8,7 +8,11 @@
 <meta name="theme-color" content="#f4faf8">
 <link rel="canonical" href="https://towananika.github.io/play/triathlon/about/">
 <link rel="alternate" hreflang="ja" href="https://towananika.github.io/play/triathlon/about/">
+<link rel="alternate" hreflang="ko" href="https://towananika.github.io/play/triathlon/ko/">
+<link rel="alternate" hreflang="zh-Hant" href="https://towananika.github.io/play/triathlon/zh-tw/">
+<link rel="alternate" hreflang="zh-Hans" href="https://towananika.github.io/play/triathlon/zh-cn/">
 <link rel="alternate" hreflang="en" href="https://towananika.github.io/play/triathlon/en/">
+<link rel="alternate" hreflang="x-default" href="https://towananika.github.io/play/triathlon/en/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="とわなにか">
 <meta property="og:title" content="トライアスロン｜ブラウザで遊べる無料の3D探索ゲーム（試作）">
@@ -23,13 +27,13 @@
 </head>
 <body>
 <main>
-<p id="lang" hidden><a href="../en/" lang="en">This page in English</a></p>
+<p id="lang" hidden><a href="../en/">This page in English</a></p>
 <h1>トライアスロン</h1>
 <p>眠ると、もう1つの町にいる。灯をともして、朝の駅へ歩く3D探索ゲームです。</p>
 <a class="go" href="../">ブラウザで遊ぶ</a>
 <img src="../share/card.jpg" width="1200" height="630" alt="海ぞいの道に立つ、水色のケープと赤いかさのネセマ">
 <h2>どんなゲーム？</h2>
-<p>主人公は、言えなかった言葉をかかえています。夜の駅で話したあと眠ると、夢の中の町で目がさめます。町を歩いて3つの灯を見つけ、町の人の話を聞き、朝の駅へ向かいます。灯が1つともれば朝の駅が開くので、のこりは寄り道です。</p>
+<p>主人公は、言えなかった言葉をかかえています。ゲームを開くと、すぐ夢の中の町に立っています。町を歩いて3つの灯を見つけ、町の人の話を聞き、朝の駅へ向かいます。灯が1つともれば朝の駅が開くので、のこりは寄り道です。眠る前の駅での話は、メニューの「はじまりの駅の話を聞く」で聞けます。</p>
 <p>主人公は、ネセマ、ビモナ、カピマの3人から選びます。灯のともし方は、1人ずつちがいます。3人まで、いっしょに連れて行けます。</p>
 <img src="../share/light.jpg" width="1200" height="630" loading="lazy" alt="青い野原で、灯の印へ歩いていくネセマのうしろ姿">
 <p><a href="../who/">5つの質問で、いっしょに走る人を決める（約1分）</a></p>
@@ -38,12 +42,17 @@
 <h2>よくある質問</h2>
 <h3>お金や登録はいりますか？</h3><p>いりません。ダウンロードもなく、ページを開くと始まります。</p>
 <h3>どのくらいの時間で遊べますか？</h3><p>一晩は15分までです。朝に間に合わなくても、ともした灯は残り、次の夜につづきます。期限は消せます。</p>
-<h3>物語なしで歩くだけでもいいですか？</h3><p>「自由に見て回る」を選ぶと、2つの町を好きに歩けます。</p>
+<h3>物語なしで歩くだけでもいいですか？</h3><p>「メニュー」から「題の画面へ」を押し、「自由に見て回る」を選ぶと、2つの町を好きに歩けます。</p>
 <h3>完成していますか？</h3><p>作っている途中の試作です。3D（WebGL）が動くブラウザが要ります。古いスマホでは重いことがあります。</p>
 <h3>せりふの声は？</h3><p>AIで作った架空の声です。声は消せます。</p>
-<p><a href="../en/" hreflang="en" lang="en">English</a>　<a href="../../">ほかのゲーム</a>　<a href="/">とわなにか</a></p>
+<p><a href="../ko/" lang="ko" hreflang="ko">한국어</a>　<a href="../zh-tw/" lang="zh-Hant" hreflang="zh-Hant">繁體中文</a>　<a href="../zh-cn/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a>　<a href="../en/" lang="en" hreflang="en">English</a>　<a href="../../">ほかのゲーム</a>　<a href="/">とわなにか</a></p>
 </main>
 <script src="../share/share.js?v=2" data-g="about"></script>
-<script>if(!/^ja/i.test(navigator.language||'ja'))document.getElementById('lang').hidden=false</script>
+<script>
+(function () { // 日本語でない端末には、その言葉のページへの行き先を上に出す（勝手には移さない）
+  var l = (navigator.language || 'ja').toLowerCase(), k = /^ja/.test(l) ? '' : /^ko/.test(l) ? 'ko' : /^zh/.test(l) ? (/tw|hk|mo|hant/.test(l) ? 'zh-tw' : 'zh-cn') : 'en'; if (!k) return;
+  var a = document.querySelector('#lang a'); a.href = '../' + k + '/'; a.lang = k; a.textContent = { ko: '한국어로 보기', 'zh-tw': '以繁體中文閱讀', 'zh-cn': '用简体中文阅读', en: 'This page in English' }[k]; a.parentNode.hidden = false;
+})();
+</script>
 </body>
 </html>

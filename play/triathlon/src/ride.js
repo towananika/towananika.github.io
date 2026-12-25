@@ -11,8 +11,8 @@ const unit = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / 
 export const KINDS = {
   // 電動スクーター：約30km/h。段と階段は登れない
   scooter: { name: '電動スクーター', world: 'real', side: 2.3, half: [0.3, 0.52, 0.88], mass: 92, clear: 0.2, rest: 0.05, sag: 0.05, wheels: [[0, 0.64], [0, -0.6]], base: 1.24, top: 8.3, acc: 3, brake: 6.5, grip: 0.85, act: 'ブレーキ', seat: [0, 0.27, -0.28], hands: [0.255, 0.465, 0.115], far: [4.8, 5.8, 1.35], reach: 1.7 },
-  // 浮き舟：甲板に立って乗る平らな台。地面からも水面からも0.5m浮く。横へすべりやすい
-  ferry: { name: '浮き舟', world: 'tria', side: 4.6, half: [1.1, 0.14, 1.7], mass: 210, clear: 0, rest: 0.6, sag: 0.1, wheels: [[0.85, 1.35], [-0.85, 1.35], [0.85, -1.35], [-0.85, -1.35]], hover: 1, top: 7.5, acc: 2.6, brake: 3, grip: 0.3, act: 'ブレーキ', deck: 0.14, far: [7, 8.4, 1.5], reach: 2.9 }
+  // 浮き舟：先のとがった小さな舟。床に立ち、右手でうしろのかじの棒を持つ（stand＝足の場所 x, z、hand＝持つ所。舟のまん中から）。地面からも水面からも0.5m浮く。横へすべりやすい
+  ferry: { name: '浮き舟', world: 'tria', side: 4.6, half: [0.72, 0.14, 1.7], mass: 210, clear: 0, rest: 0.6, sag: 0.1, wheels: [[0.6, 1.35], [-0.6, 1.35], [0.6, -1.35], [-0.6, -1.35]], hover: 1, top: 7.5, acc: 2.6, brake: 3, grip: 0.3, act: 'ブレーキ', deck: 0.14, stand: [0.16, -0.5], hand: [-0.24, 1.0, -0.4], far: [6.2, 7.6, 1.5], reach: 2.5 }
 };
 const HOLD = 55; // 人の重さ kg。体が決まれば space.js の値を使う
 
@@ -46,7 +46,7 @@ export function mount(G, o) {
   const man = S.mass ? S.mass() : HOLD, r = G.ride = { o, K, man, t: 0, from: [b.x, b.y, b.z], stuck: 0, back: 0, off: false, wet: 0, ground: 0, safe: null, safeT: 0, acc: 0, side: 0, v: Math.hypot(b.vx, b.vz), yaw: b.yaw };
   S.me.setEnabled(false); shape(S, o, true); o.body.enableCcd(true); o.body.setAdditionalSolverIterations(4);
   // 人の体も当たる：低い枝や、せまいすきまは、乗ったままでは通れない
-  const low = K.deck != null ? K.deck + 0.25 : K.seat[1] + 0.05, tall = K.deck != null ? 1.5 : 0.85, rad = 0.24; r.rider = S.W.createCollider(R.ColliderDesc.capsule(tall / 2 - rad, rad).setTranslation(0, low + tall / 2, K.deck != null ? 0 : K.seat[2]).setMass(0).setFriction(0.1).setRestitution(0).setCollisionGroups((2 << 16) | 3), o.body);
+  const low = K.deck != null ? K.deck + 0.25 : K.seat[1] + 0.05, tall = K.deck != null ? 1.5 : 0.85, rad = 0.24; r.rider = S.W.createCollider(R.ColliderDesc.capsule(tall / 2 - rad, rad).setTranslation(K.deck != null ? K.stand[0] : 0, low + tall / 2, K.deck != null ? K.stand[1] : K.seat[2]).setMass(0).setFriction(0.1).setRestitution(0).setCollisionGroups((2 << 16) | 3), o.body);
   o.body.setAdditionalMassProperties(man, { x: 0, y: (K.deck != null ? 0.35 : 0.1), z: 0 }, { x: man * 0.2, y: man * 0.08, z: man * 0.2 }, { x: 0, y: 0, z: 0, w: 1 }, true);
   o.body.setLinvel({ x: b.vx, y: 0, z: b.vz }, true); S.seat = o; S.on = null; S.drive = (h) => drive(G, r, h); b.ride = null; return true;
 }
@@ -101,7 +101,7 @@ export function step(G, i, dt) {
     if (go > 0.1 && !r.stop) {
       // 前へ進めない時と、うしろを向きたい時は、少しうしろへ下がりながら向きを変える
       r.stuck = r.back <= 0 && Math.abs(f) < 0.35 ? r.stuck + dt : 0; if (r.stuck > 0.7) { r.back = 1.1; r.stuck = 0; } r.back -= dt; const rev = !K.hover && (r.back > 0 || Math.abs(want) > 2.3 && f < 1.5);
-      const lock = Math.min(0.62, Math.atan(K.base * w.P.g * 0.55 / Math.max(1, f * f))); st = clamp(want * 1.1, -lock, lock) * (rev ? -1 : 1); r.turn = clamp(want * 2.2, -1.3, 1.3); r.want = rev ? -1.6 : go * K.top * (Math.abs(want) > 0.9 ? 0.45 : 1); if (K.hover && Math.abs(want) > 1.6) r.want = 0;
+      const lock = K.hover ? 0.62 : Math.min(0.62, Math.atan(K.base * w.P.g * 0.55 / Math.max(1, f * f))); st = clamp(want * 1.1, -lock, lock) * (rev ? -1 : 1); r.turn = clamp(want * 2.2, -1.3, 1.3); r.want = rev ? -1.6 : go * K.top * (Math.abs(want) > 0.9 ? 0.45 : 1); if (K.hover && Math.abs(want) > 1.6) r.want = 0;
     } else r.back = r.stuck = 0; o.steer += clamp(st - o.steer, -3.2 * dt, 3.2 * dt);
   }
   const was = { x: b.x, y: b.y, z: b.z }, e = S.go(b, { x: 0, y: 0, z: 0, acc: 0, air: 0, soft: 1 }, dt); if (e.hit > 1.2) say('bump', e.hit);
@@ -112,14 +112,17 @@ export function step(G, i, dt) {
     if (r.ground === 1 && Y[1] > 0.8 && !r.wet) { if ((r.safeT += dt) > 0.5) { r.safeT = 0; r.safe = r.next || r.safe; r.next = [...c, yaw]; } } r.tip = Y[1] < 0.35 ? (r.tip || 0) + dt : 0; if ((!K.hover && w.water != null && c[1] - K.half[1] < w.water - 0.35) || c[1] < -60 || r.tip > 1.2) { const s = r.safe || r.next || [o.home.c[0], o.home.c[1], o.home.c[2], yaw]; say('splash', { x: c[0], y: w.water, z: c[2] }); o.body.setTranslation({ x: s[0], y: s[1] + 0.1, z: s[2] }, true); o.body.setRotation({ x: 0, y: Math.sin(s[3] / 2), z: 0, w: Math.cos(s[3] / 2) }, true); o.body.setLinvel({ x: 0, y: 0, z: 0 }, true); o.body.setAngvel({ x: 0, y: 0, z: 0 }, true); r.next = null; r.tip = 0; }
   }
   // 人の場所。乗る時は、立っていた所から0.35秒で移る（浮き舟は、甲板へとび乗る）。acc・side＝体が受ける、前と横の加速（立つ姿勢に使う）
-  const at = (q) => [0, 1, 2].map((k) => c[k] + X[k] * q[0] + Y[k] * q[1] + Z[k] * q[2]), hy = K.half[1], k0 = clamp(r.t / 0.35, 0, 1), k = k0 * k0 * (3 - 2 * k0), base = at([0, K.deck != null ? K.deck : -hy, 0]), now = base.map((x, j) => r.from[j] + (x - r.from[j]) * k + (j === 1 && K.deck != null ? 0.9 * k0 * (1 - k0) : 0)), u = arr(o.body.linvel()); [b.x, b.y, b.z] = now; [b.vx, b.vy, b.vz] = K.deck != null ? [0, 0, 0] : u;
+  const at = (q) => [0, 1, 2].map((k) => c[k] + X[k] * q[0] + Y[k] * q[1] + Z[k] * q[2]), hy = K.half[1], k0 = clamp(r.t / 0.35, 0, 1), k = k0 * k0 * (3 - 2 * k0), base = at(K.deck != null ? [K.stand[0], K.deck, K.stand[1]] : [0, -hy, 0]), now = base.map((x, j) => r.from[j] + (x - r.from[j]) * k + (j === 1 && K.deck != null ? 0.9 * k0 * (1 - k0) : 0)), u = arr(o.body.linvel()); [b.x, b.y, b.z] = now; [b.vx, b.vy, b.vz] = K.deck != null ? [0, 0, 0] : u;
   { const y = yawOf(G, o), f = u[0] * Math.sin(y) + u[2] * Math.cos(y), e = 1 - Math.exp(-dt / 0.15); r.acc += ((f - r.v) / dt - r.acc) * e; r.side += (f * wrap(y - r.yaw) / dt - r.side) * e; r.v = f; r.yaw = y; }
   b.yaw = yawOf(G, o); b.go = Math.hypot(...u); b.v = K.deck != null ? 0 : Math.hypot(u[0], u[2]); b.air = false; b.coast = true; b.dash = false; b.acc = 0; b.slope = Z[1]; b.pitch = Math.asin(clamp(Z[1], -1, 1)); b.tilt = b.pitch; b.bank = Math.asin(clamp(-X[1], -1, 1)); S.me.setTranslation(xyz(now), false);
-  b.ride = { kind: o.ride, k, t: r.t, acc: r.acc, side: r.side, up: Y, x: X, z: Z, seat: K.seat ? at(K.seat) : null, hands: K.hands ? { L: at(turned(K, K.hands, o.steer, 1)), R: at(turned(K, K.hands, o.steer, -1)) } : null };
+  b.ride = { kind: o.ride, k, t: r.t, acc: r.acc, side: r.side, up: Y, x: X, z: Z, seat: K.seat ? at(K.seat) : null, hands: K.hands ? { L: at(turned(K, K.hands, o.steer, 1)), R: at(turned(K, K.hands, o.steer, -1)) } : K.hand ? { R: at(tiller(K.hand, o.steer)) } : null };
   if (o.lamp && !w.pal.day) { const l = at([0, 0.2, 2.6]); o.lamp[0] = l[0]; o.lamp[1] = l[1]; o.lamp[2] = l[2]; }
 }
 // ハンドルを切った分だけ、手の場所もまわる
-export const HEAD = { scooter: 0.42 }; // ハンドルの軸の z
+export const HEAD = { scooter: 0.42, ferry: -1.58 }; // ハンドル・かじの軸の z
+// かじの棒は、曲がる方と反対へ動く。HELM＝切った角度の何倍か
+export const HELM = -0.26;
+const tiller = ([x, y, z], a) => { const c = Math.cos(a * HELM), n = Math.sin(a * HELM), d = z - HEAD.ferry; return [x * c + d * n, y, HEAD.ferry + d * c - x * n]; };
 const turned = (K, h, a, s) => { const c = Math.cos(a), n = Math.sin(a), z = h[2] - HEAD.scooter; return [h[0] * s * c + z * n, h[1], HEAD.scooter - h[0] * s * n + z * c]; };
 // ボタン「のる・おりる」：乗っていなければ近くの物に乗り、乗っていれば、止まってから降りる
 export function toggle(G) { if (G.ride) { G.ride.off = !G.ride.off; G.ride.offT = 0; return G.ride.off ? 'stopping' : 'stay'; } const o = nearby(G); if (!o || !mount(G, o)) return null; G.ev.push({ type: 'ride', v: o }); return 'on'; }

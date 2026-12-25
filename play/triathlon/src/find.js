@@ -16,7 +16,7 @@ export const HOW = {
   kaya: (l, b, d, dt) => { l.hold = gone(l, b, d) && d < NEAR[b.mode] * 2 && still(b) && facing(l, b) ? l.hold + dt : 0; return l.hold > HOLD.kaya; }
 };
 const LATER = new Set(['ren', 'kaya']); // 近づいた時に光に気づき、あとから目がさめる人
-export function sleep(w, lit) { w.lights.forEach((l, n) => { l.awake = lit.includes(n); l.wake = l.awake ? 1 : 0; l.min = 1e9; l.far = 0; l.back = false; l.seen = l.awake; l.hold = 0; }); }
+export function sleep(w, lit) { w.lights.forEach((l, n) => { l.awake = lit.includes(n); l.wake = l.awake ? 1 : 0; l.min = 1e9; l.far = 0; l.back = false; l.seen = l.awake; l.hold = 0; if (l.high) { l.awake = l.back = l.seen = true; l.wake = 1; } }); }
 // 世界を夜の形にする：灯はトライアだけ。現実は駅の前だけ使う（相手が立つ所）。w.meet＝{ x, y, z, yaw }
 export function prepare(G, S, N, k) {
   const w = G.w; if (N.lit[k]) S.lit = N.lit[k]; else { const m = w.meet || { x: 146, z: 206, yaw: Math.PI }; w.lights = []; S.free = true; w.gate = { x: m.x, y: m.y == null ? w.P.at(m.x, m.z) : m.y, z: m.z, yaw: m.yaw, r: 2.4, hide: true }; } sleep(w, S.lit);
@@ -26,6 +26,6 @@ export function find(who, G, S, dt) {
   const got = { wake: -1, recall: -1, catch: -1 }, late = LATER.has(who), b = G.b; G.w.lights.forEach((l, n) => {
     const lit = S.lit.includes(n), d = away(l, b); if (late && !l.seen && !lit && d < NEAR[b.mode]) { l.seen = true; got.wake = n; }
     if (!l.awake && (lit || HOW[who](l, b, d, dt))) { l.awake = true; l.hold = 0; if (!lit) { got[late ? 'recall' : 'wake'] = n; l.back = late; } }
-    else if (l.awake && !lit) { if (!l.back) { l.far = Math.max(l.far, d); if (d < l.far - 2) { l.back = true; got.recall = n; } } if (who === 'kaya' && (l.hold += dt) > CATCH) { l.hold = -1e9; got.catch = n; } }
+    else if (l.awake && !lit) { if (!l.back) { l.far = Math.max(l.far, d); if (d < l.far - 2) { l.back = true; got.recall = n; } } if (who === 'kaya' && !l.high && (l.hold += dt) > CATCH) { l.hold = -1e9; got.catch = n; } }
     l.wake += ((l.awake ? 1 : l.seen ? 0.35 : 0) - l.wake) * Math.min(1, dt * 2.2); }); return got;
 }

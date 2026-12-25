@@ -12,14 +12,24 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
 main{max-width:640px;margin:auto;padding:calc(env(safe-area-inset-top) + 20px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 32px) max(16px,env(safe-area-inset-left))}
 h1{margin:0;font-size:clamp(30px,7vw,46px);line-height:1.2}h2{margin:32px 0 6px;font-size:20px}p{margin:6px 0}
-audio{width:100%;display:block;margin:4px 0 18px}a{color:var(--lamp)}a:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}.cr{color:var(--dim);font-size:14px;margin-top:28px}
+audio{width:100%;display:block;margin:4px 0 18px}a{color:var(--lamp)}summary{min-height:44px;line-height:44px;cursor:pointer;color:var(--lamp)}a:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}.cr{color:var(--dim);font-size:14px;margin-top:28px}
 </style>
 </head>
 <body>
 <main>
 <h1>歌声</h1>
-<p>3人が、自分のメロディを「ラ」で歌います。歌詞はまだありません。</p>
+<h2>おそくなったけど</h2>
+<p>主題歌。2分43秒。3人が歌います。<audio controls preload="none" src="song/theme.mp3" aria-label="主題歌「おそくなったけど」"></audio></p>
+<p>サビだけ<audio controls preload="none" src="song/theme-chorus.mp3" aria-label="主題歌のサビ"></audio></p>
+<details><summary>歌詞</summary>
+<p>かえりみちで　気づいたんだ<br>あのときは　だまっていた<br>言葉はいつも　ひとあしあと<br>きみはもう　角の向こう</p>
+<p>おそくなったけど　ありがとう<br>言えなかったこと　持ってきた<br>おそくなったけど　間に合うかな<br>ずっときみに　言いたかった</p>
+<p>返事を待って　くれてたね<br>急がないで　となりにいた<br>あたりまえだと　思っていた<br>いまならわかる　うれしかった</p>
+<p>忘れたころに　ドアをたたく<br>小さな声が　答えてる<br>急がなくても　消えないよ<br>きみがいるから　いま言える</p>
+<p>おそくなったけど　ありがとう<br>言えなかったこと　持ってきた<br>おそくなったけど　間に合うかな<br>ずっときみに　言いたかった</p>
+</details>
 <h2>最後の曲</h2>
+<p>ここから下は、歌詞のない「ラ」の歌です。</p>
 <p>1分34秒。ネセマ、ビモナ、カピマの順に加わり、3人の声が重なります。<audio controls preload="none" src="song/three-band.mp3" aria-label="最後の曲、3人の歌"></audio></p>
 <h2>ネセマ</h2>
 <p>声だけ<audio controls preload="none" src="song/nagi.mp3" aria-label="ネセマの歌、声だけ"></audio></p>
