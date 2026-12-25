@@ -15,8 +15,8 @@ export function hemPipe(m, pick, r, step = 0.012) {
 
 
 // 胴にまく帯：高さ y0〜y1。at(y,a)＝下の服の半径。prof＝[外へ, 高さの割合]
-function wrapBand(at, y0, y1, prof, dip) { const rows = [], n = 80; for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, L = []; for (const [u, k] of prof) { const y = mix(y0, y1, k) + (dip ? dip(a, k) : 0), r = at(y, a) + u; L.push([Math.sin(a) * r, y, zc(y) + Math.cos(a) * r]); } rows.push(L); } return ring(rows, Math.floor(prof.length / 2), [0, (y0 + y1) / 2, 0]); }
-const HIPS = wrap({ fall: 0.1, round: 6, ease: (y) => mix(0.026, 0.006, ss(0.86, 0.98, y)) });
+export function wrapBand(at, y0, y1, prof, dip) { const rows = [], n = 80; for (let i = 0; i < n; i++) { const a = i / n * 2 * PI, L = []; for (const [u, k] of prof) { const y = mix(y0, y1, k) + (dip ? dip(a, k) : 0), r = at(y, a) + u; L.push([Math.sin(a) * r, y, zc(y) + Math.cos(a) * r]); } rows.push(L); } return ring(rows, Math.floor(prof.length / 2), [0, (y0 + y1) / 2, 0]); }
+export const HIPS = wrap({ fall: 0.1, round: 6, ease: (y) => mix(0.026, 0.006, ss(0.86, 0.98, y)) });
 // そでなし、深めの V の身ごろ。すそはズボンの中。back＝背中の V の先の高さ（なければ、首の下まで）
 function vee(name, o) {
   const G = new Garment(name), q = { hem: o.hem, neck: { x: 0.069, f: 0.03, b: 1.287 }, e: o.e, he: o.he, fall: 0.18 }, f = topF(q), xa = (y) => o.xa + 0.077 * ss(1.215, 1.15, y), V = (x, y, z) => (z > -0.02 && y > o.V - 0.05 ? (y - o.V - abs(x) * o.k) / Math.sqrt(1 + o.k ** 2) : -1), W = (x, y, z) => (o.back && z < -0.03 && y > o.back - 0.05 ? (y - o.back - 0.5 * Math.max(0, abs(x) - 0.012) * (1 + abs(x) * 26)) * 0.7 : -1), arm = (x, y) => (y > 1.13 ? abs(x) - xa(y) : -1), nk = neckCut(q.neck);
