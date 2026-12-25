@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>しまった資料 — とわなにか</title>
+<meta name="description" content="鍵をかけてしまってある自分の資料。">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script src="../sync.js"></script>
+<meta name="theme-color" content="#5f7358">
+<style>
+  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
+          --wood:#85633f; --sage:#5f7358; --sage-soft:#e2e8dd; --blue:#52708e; --red:#a8553f; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
+            --wood:#c99f74; --sage:#9db394; --sage-soft:#26301f; --blue:#8fb0cf; --red:#e08b70; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","Apple SD Gothic Neo",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:28px 16px 32px; }
+  .top { display:flex; justify-content:space-between; align-items:baseline; }
+  .brand { color:var(--sage); font-size:14px; letter-spacing:.1em; font-weight:600; text-decoration:none; }
+  .date { color:var(--muted); font-size:13px; }
+  h1 { font-size:28px; margin:16px 0 0; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:18px; margin-top:14px; }
+  .label { color:var(--muted); font-size:14px; margin:0 0 10px; display:flex; justify-content:space-between; }
+  .label b { color:var(--sage); }
+  .kinds { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+  .kinds button, .act { border:1px solid var(--border); background:var(--surface); color:var(--text); font:inherit; font-size:14px;
+        min-height:44px; padding:8px 14px; border-radius:999px; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; }
+  .kinds button[aria-pressed=true] { background:var(--sage); border-color:var(--sage); color:var(--surface); }
+  .f { display:flex; gap:12px; align-items:center; width:100%; min-height:56px; text-align:left; border:0; border-top:1px solid var(--border);
+       background:none; color:var(--text); font:inherit; padding:8px 0; cursor:pointer; }
+  .f:first-of-type { border-top:0; }
+  .f .th { flex:none; width:48px; height:48px; border-radius:10px; background:var(--sage-soft); color:var(--sage); font-size:12px; font-weight:700;
+           display:grid; place-items:center; overflow:hidden; }
+  .f .th img { width:100%; height:100%; object-fit:cover; }
+  .f b { font-size:15px; font-weight:600; display:block; overflow-wrap:anywhere; } .f small { font-size:13px; color:var(--muted); }
+  .lock { display:flex; gap:12px; align-items:center; color:var(--muted); font-size:14px; }
+  .lock svg { width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .lock a { color:var(--sage); }
+  dialog { border:0; padding:0; width:100%; height:100%; max-width:none; max-height:none; background:var(--bg); color:var(--text); }
+  .bar { position:sticky; top:0; z-index:1; display:flex; gap:8px; align-items:center; padding:10px 16px; background:var(--surface); border-bottom:1px solid var(--border); }
+  .bar b { flex:1; min-width:0; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #view { padding:16px; }
+  #view img { display:block; max-width:100%; margin:0 auto; border-radius:8px; }
+  #view pre { margin:0; font:inherit; font-size:14px; line-height:1.7; white-space:pre-wrap; overflow-wrap:anywhere; }
+  #view iframe { width:100%; height:calc(100vh - 110px); border:1px solid var(--border); border-radius:12px; background:#fff; }
+  footer { color:var(--muted); font-size:13px; margin-top:18px; text-align:center; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a class="brand" href="../">← ひびき</a><span class="date" id="date"></span></div>
+  <h1>しまった資料</h1>
+  <section class="card" id="lock"><p class="lock" style="margin:0"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="lockmsg">開いています…</span></p></section>
+  <div id="body" hidden>
+    <div class="kinds" id="kinds"></div>
+    <div id="list"></div>
+  </div>
+  <footer>中身は暗号でしまってあり、ログインしたこの端末の中だけで開きます</footer>
+</main>
+<dialog id="dlg"><div class="bar"><b id="dname"></b><a class="act" id="save" hidden>保存</a><button class="act" id="close" type="button">閉じる</button></div><div id="view"></div></dialog>
+<script>
+// 中身は private/<BOX>.json（目次）と private/<BOX>/NNN.bin（ファイル）。作るのは tools/seal-files.mjs。名前も中身も暗号のまま配られる
+(function () {
+  var BOX = "archive-20261225";
+  var GROUPS = [["uploads/", "送ったファイル"], ["hibiki/private/", "響の非公開の記録"], ["artifacts-archive/", "前に作った資料"]];
+  var TYPES = { jpg: "image/jpeg", png: "image/png", pdf: "application/pdf" }, LABEL = { image: "写真・画像", pdf: "PDF", text: "文書", other: "そのほか" };
+  var $ = function (id) { return document.getElementById(id); };
+  var X, key, kind = "", cache = {}, url = null, turn = 0;
+
+  function ext(f) { return f.path.split(".").pop().toLowerCase(); }
+  function kindOf(f) { var e = ext(f); return e === "jpg" || e === "png" ? "image" : e === "pdf" ? "pdf" : /^(md|txt|json|js|html)$/.test(e) ? "text" : "other"; }
+  function size(n) { return n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + "KB" : (n / 1e6).toFixed(1) + "MB"; }
+  function el(tag, text, cls) { var n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
+  function bytes(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+
+  function chunk(i) {
+    return cache[i] || (cache[i] = fetch("../private/" + BOX + "/" + String(i).padStart(3, "0") + ".bin").then(function (r) {
+      if (!r.ok) throw new Error("読めません"); return r.arrayBuffer();
+    }).then(function (b) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: new Uint8Array(b, 0, 12), additionalData: new TextEncoder().encode(BOX + "/" + i) }, key, new Uint8Array(b, 12));
+    }).catch(function (e) { delete cache[i]; throw e; }));
+  }
+  function load(f) {
+    var a = Math.floor(f.at / X.chunk), z = Math.floor((f.at + Math.max(1, f.size) - 1) / X.chunk), jobs = [];
+    for (var i = a; i <= z; i++) jobs.push(chunk(i));
+    return Promise.all(jobs).then(function (bs) {
+      var out = new Uint8Array(f.size);
+      bs.forEach(function (b, k) {
+        var base = (a + k) * X.chunk, s = Math.max(f.at, base), e = Math.min(f.at + f.size, base + X.chunk);
+        if (e > s) out.set(new Uint8Array(b, s - base, e - s), s - f.at);
+      });
+      return out;
+    });
+  }
+
+  function open(f) {
+    var my = ++turn, v = $("view"), k = kindOf(f), e = ext(f);
+    v.textContent = "開いています…"; $("dname").textContent = f.name; $("save").hidden = true; $("dlg").showModal();
+    load(f).then(function (b) {
+      if (my !== turn) return;
+      url = URL.createObjectURL(new Blob([b], { type: TYPES[e] || "application/octet-stream" }));
+      $("save").href = url; $("save").download = f.path.split("/").pop(); $("save").hidden = false; v.textContent = "";
+      if (k === "image") { var im = el("img"); im.alt = f.name; im.src = url; v.append(im); }
+      else if (k === "pdf") { var l = el("a", "PDFを開く", "act"); l.href = url; l.target = "_blank"; l.rel = "noopener"; v.append(l); }
+      else if (e === "html") { var fr = el("iframe"); fr.setAttribute("sandbox", ""); fr.title = f.name; fr.srcdoc = new TextDecoder().decode(b); v.append(fr); }   // sandbox：資料の中のコードにこのサイトの記録を触らせない
+      else if (k === "text") v.append(el("pre", new TextDecoder().decode(b)));
+      else v.textContent = "この形式はここでは見られません。「保存」して、パソコンで開いてください。";
+    }).catch(function () { if (my === turn) v.textContent = "開けませんでした。通信を確かめて、もう一度押してください。"; });
+  }
+  $("close").onclick = function () { $("dlg").close(); };
+  $("dlg").addEventListener("close", function () { turn++; $("view").textContent = ""; if (url) URL.revokeObjectURL(url); url = null; });
+
+  function draw() {
+    var list = $("list"); list.textContent = "";
+    GROUPS.forEach(function (g) {
+      var fs = X.files.filter(function (f) { return f.path.indexOf(g[0]) === 0 && (!kind || kindOf(f) === kind); });
+      if (!fs.length) return;
+      var c = el("section", "", "card"), h = el("p", "", "label"); h.append(el("span", g[1]), el("b", fs.length + "件")); c.append(h);
+      fs.forEach(function (f) {
+        var r = el("button", "", "f"), t = el("span", "", "th"), d = el("span"), th = X.thumbs && X.thumbs[f.path];
+        r.type = "button";
+        if (th) { var im = el("img"); im.alt = ""; im.src = "data:image/webp;base64," + th; t.append(im); } else t.textContent = ext(f).toUpperCase();
+        d.append(el("b", f.name), el("small", ext(f).toUpperCase() + "・" + size(f.size))); r.append(t, d);
+        r.onclick = function () { open(f); }; c.append(r);
+      });
+      list.append(c);
+    });
+  }
+
+  function start(x) {
+    X = x; var n = {};
+    // 送ったファイルは、もとの名前が残っていないので、種類と番号で呼ぶ
+    X.files.forEach(function (f) { var k = kindOf(f); f.name = /^uploads\/hearth\//.test(f.path) ? LABEL[k] + " " + (n[k] = (n[k] || 0) + 1) : f.path.split("/").pop(); });
+    ["", "image", "pdf", "text", "other"].forEach(function (k) {
+      var b = el("button", k ? LABEL[k] : "ぜんぶ"); b.type = "button"; b.setAttribute("aria-pressed", String(k === kind));
+      b.onclick = function () { kind = k; [].forEach.call($("kinds").children, function (o) { o.setAttribute("aria-pressed", String(o === b)); }); draw(); };
+      $("kinds").append(b);
+    });
+    $("date").textContent = X.date || "";
+    return crypto.subtle.importKey("raw", bytes(X.key), "AES-GCM", false, ["decrypt"]).then(function (k) { key = k; $("lock").hidden = true; $("body").hidden = false; draw(); });
+  }
+  function locked() { var m = $("lockmsg"); m.textContent = "この端末には鍵がないので、開けません。"; var a = el("a", "ログインのページ"); a.href = "../sync/"; m.append(a, "で合言葉を入れると見えます。"); }
+  if (window.HibikiSync) HibikiSync.open(BOX).then(function (x) { return x ? start(x) : locked(); }).catch(locked); else locked();
+})();
+</script>
+</body>
+</html>
