@@ -1,0 +1,14 @@
+# とわなにか (towananika)
+
+> Free browser games and small tools, mostly in Japanese. 無料のブラウザゲームと小さな道具のサイト。
+
+## Games
+
+- [トライアスロン / Triathlon: The First Night](https://towananika.github.io/play/triathlon/about/): Free 3D exploration game prototype. Fall asleep, walk another town, light lamps, reach the morning station. One night is up to 15 minutes. No download or sign-up. Text and voice are in Japanese. Play: https://towananika.github.io/play/triathlon/
+- [English page](https://towananika.github.io/play/triathlon/en/): The same game explained in English
+- [漢江ハイウェイ](https://towananika.github.io/drive/): Driving game on the highways of Seoul (日本語, 한국어, English)
+- [ひとりだけ、うそ](https://towananika.github.io/uso/): Deduction game. One of three people is lying
+
+## Tools
+
+- [間合い](https://towananika.github.io/tool/): Everyday decision calculators

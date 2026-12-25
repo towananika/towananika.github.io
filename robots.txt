@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://towananika.github.io/sitemap.xml
+Sitemap: https://towananika.github.io/nacha/sitemap.xml
+Sitemap: https://towananika.github.io/tool/sitemap.xml
