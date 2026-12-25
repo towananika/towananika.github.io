@@ -32,7 +32,6 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 #worlds button{min-height:72px;padding:8px 6px;display:grid;align-content:center;justify-items:center;line-height:1.35;background:var(--glass)}#worlds b{font-size:17px}#worlds span{font-size:12px}
 #team{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin-bottom:14px;padding:8px 14px;text-align:left;background:var(--glass)}#team b{display:block;font-size:17px}#team span{font-size:12px}#team i{font-style:normal;font-size:14px;white-space:nowrap}
 #crew{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 196px);display:grid;gap:6px;width:92px}#crew button{min-height:44px;padding:0 8px;background:var(--glass);font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none}
-#note{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:24px;overflow:auto;background:#0f1a36;color:#eef4ff}#note>div{max-width:460px}#note h2{margin:0 0 12px;font-size:24px}#note p{margin:0 0 14px;line-height:1.8}#nok{min-height:52px;width:100%;margin-top:8px;background:none;color:inherit;border:1.5px solid rgb(238 244 255/.5);font-weight:700}
 #pick{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;color:#1d2b3a;pointer-events:none;overflow:auto;--ink:#1d2b3a;--bg:#fff;--line:rgb(29 43 58/.35)}#pick button{color:inherit;border-color:var(--line);background:#fff}#pick [aria-pressed=true]{color:#fff}
 #ph{display:flex;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 12px) 16px 0}#ph h2{margin:0;font-size:20px}#ph button{min-height:44px;padding:0 14px}#ph>*,#pp{pointer-events:auto}
 #pp{padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);background:#fff;border-top:1.5px solid var(--line)}#pinfo h3{margin:0;font-size:24px;line-height:1.3}#pinfo h3 small{margin-left:10px;font-size:13px;font-weight:400}#pinfo dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 10px;font-size:15px;line-height:1.55;min-height:76px}#pinfo dt{font-size:13px;line-height:23px}#pinfo dd{margin:0}
@@ -64,7 +63,6 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 <button id="talk" hidden><b></b><span></span><i>つぎへ</i></button>
 <div id="fade" aria-hidden="true"></div>
 <div id="card" role="dialog" aria-modal="true" aria-labelledby="ct" hidden><div></div></div>
-<section id="note" hidden aria-labelledby="nt"><div><h2 id="nt">18歳以上推奨</h2><p>戦争のあとの世界と、登場人物の悩みをえがく作品です。このあとのシーズンで、激しい戦い、怖い場面、死や別れをえがきます。性的な内容はありません。</p><p>この年齢は、制作者が決めた目安です。審査を受けた区分ではありません。</p><button id="nok">すすむ</button></div></section>
 <div id="crew" role="group" aria-label="動かす人" hidden></div>
 <section id="pick" hidden aria-labelledby="pt"><div id="ph"><button id="pback">もどる</button><h2 id="pt">だれと行く？</h2></div>
 <div id="pp"><div id="pinfo" aria-live="polite"></div><button id="padd"></button><div id="pgrid" role="group" aria-label="キャラ"></div><p id="pmsg" role="status"></p><button id="pgo"></button></div></section>
@@ -76,8 +74,8 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 <button id="team"></button>
 <div class="set"><button id="limit"></button><button id="vo"></button><button id="again" hidden>はじめから</button></div>
 <button id="go" disabled>読みこみ中…</button>
-<p class="cr">18歳以上推奨<br><a href="../">あそび場へ</a>　物理：<a href="vendor/rapier-LICENSE.txt">Rapier（Apache-2.0）</a><br><span id="piano"></span><br>せりふの声は、AIで作った架空の声です</p>
+<p class="cr"><a href="../">あそび場へ</a>　物理：<a href="vendor/rapier-LICENSE.txt">Rapier（Apache-2.0）</a><br><span id="piano"></span><br>せりふの声は、AIで作った架空の声です</p>
 </div></section>
-<script src="worlds.js?v=8"></script>
+<script src="worlds.js?v=9"></script>
 </body>
 </html>
