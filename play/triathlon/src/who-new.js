@@ -38,7 +38,7 @@ export const NEW = {
   nagi: { age: 25, say: '', worry: '', mark: '毛先の色がぬけた短い髪', shadow: '', stand: { q: {} }, name: 'ナギ', h: 1.044, head: 0.875, bib: null,
     hair: hue('#2b221e', '#171210', '#4a3024', '#6e4a34', '#9a7a66', '#4e3c32', [0.4, 0.8]), lux: LUX,
     eye: eye('#1a100c', '#4e3020', '#93684a', '#f6e8d8'), face: { ...FACE, ey: 0.74, jaw: 0.02, brow: -0.05, browT: 1.6 }, skin: skin(67.5, 10, 18, 0.16), mood: { MTH_Fun: 0.35 },
-    wear: { top: '#16607a', trim: '#f4f1e6', shade: '#8fb0c0', pants: '#22303c', hem: 0.6, loose: 0.026, pantsTrim: '#f2b84a', shoe: ['#f2b84a', '#f4f1e6'], noNeck: 1, plain: 1, folds: 1, fit: { hem: 0.87, gather: 0.02, puff: 0.02, sleeve: 0.017, slim: 0.1 },
+    wear: { top: '#16607a', trim: '#f4f1e6', shade: '#8fb0c0', pants: '#22303c', hem: 0.6, loose: 0.02, pantsTrim: '#f2b84a', shoe: ['#f2b84a', '#f4f1e6'], noNeck: 1, plain: 1, folds: 1, fit: { hem: 0.86, gather: 0.03, puff: 0.004, sleeve: 0.009, slim: 0.17 },
       art: (c) => { c.fillStyle = '#16607a'; c.fillRect(0, 40, 512, 440); /* 胸のコースロープ */ for (let i = 0; i < 12; i++) { c.fillStyle = i % 3 ? '#f4f1e6' : '#f2b84a'; c.beginPath(); c.roundRect(92 + i * 28, 206, 23, 15, 7); c.fill(); } } },
     locks: ({ flow }) => { const out = [], add = adder(flow, out);
       for (let i = 0; i < 13; i++) { const az = 78 + i * 17; add(az, az, 1.425 - 0.02 * Math.cos((az - 180) * Math.PI / 180), 0.062, { off: -0.008, s: 0.2, n: 9, k: { col: 1, flex: 0.03 } }); }

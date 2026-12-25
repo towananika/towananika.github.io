@@ -6,6 +6,8 @@ import { tria } from './tria.js';
 import { athlon } from './athlon.js';
 import { light, open, need } from './rules.js';
 import { space } from './space.js';
+import { step as echoStep } from './echo.js';
+import { park, step as rideStep } from './ride.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), turn = (a, b) => { let d = (b - a) % 6.283185; if (d > 3.141593) d -= 6.283185; if (d < -3.141593) d += 6.283185; return d; };
 export const build = { real: () => real(false), tria, athlon, home: () => real(true) };
@@ -13,7 +15,7 @@ export const REACH = { run: 1.9, bike: 3.4, swim: 3 };
 
 // R＝Rapier（vendor/rapier.js、init ずみ）
 export function enter(k, R) {
-  const w = build[k](), s = w.start, b = { mode: w.mode, x: s.x, y: s.y, z: s.z, yaw: s.yaw, v: 0, vx: 0, vy: 0, vz: 0, air: false, slope: 0, bank: 0, pitch: 0, tilt: 0, dash: false, joy: 0, coast: true, acc: 0, warm: 0, buf: 0, coy: 0, was: false, boost: 0, cool: 0, safe: [s.x, s.y, s.z], safeT: 0 };
+  const w = build[k](); park(w, k === 'home'); const s = w.start, b = { mode: w.mode, x: s.x, y: s.y, z: s.z, yaw: s.yaw, v: 0, vx: 0, vy: 0, vz: 0, air: false, slope: 0, bank: 0, pitch: 0, tilt: 0, dash: false, joy: 0, coast: true, acc: 0, warm: 0, buf: 0, coy: 0, was: false, boost: 0, cool: 0, safe: [s.x, s.y, s.z], safeT: 0 };
   return { k, w, ev: [], t: 0, over: false, b, man: { acc: 1, top: 1, jump: 1 }, space: space(R, w.P, w.mode, s, w.water) };
 }
 // 動かす人の体を入れる（motion/body.js の mass・power）。重さと押す力は物理へ、力は走り出し・いちばん速い時・とぶ高さへ
@@ -52,7 +54,9 @@ function swim(G, i, dt) {
 
 const MOVE = { run, bike, swim };
 export function step(G, S, i, dt) {
-  const b = G.b, w = G.w; G.t += dt; MOVE[b.mode](G, i, dt); b.joy = Math.max(0, b.joy - dt); if (G.over) return;
+  const b = G.b, w = G.w; G.t += dt; if (G.ride) rideStep(G, i, dt); else { MOVE[b.mode](G, i, dt); if (G.echo) echoStep(G, i, dt); } b.joy = Math.max(0, b.joy - dt); if (G.over) return;
+  if (G.ride) { // 灯と門は、降りて自分の足で。近くへ来たら、1回だけ知らせる
+    const l = w.lights.findIndex((l, n) => !S.lit.includes(n) && l.awake !== false && Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) < 7); if (l >= 0 && G.told !== l) { G.told = l; say(G, 'walk', l); } if (l < 0) G.told = null; return; }
   w.lights.forEach((l, n) => { if (S.lit.includes(n) || l.awake === false) return; const d = l.float ? Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) : Math.abs(l.y - b.y) < 2.5 ? Math.hypot(l.x - b.x, l.z - b.z) : 99; if (d < REACH[b.mode] && light(S, n)) { b.joy = 2.5; say(G, 'light', n); if (S.lit.length === need(S)) say(G, 'open'); } });
   const g = w.gate, d = Math.hypot(g.x - b.x, g.up ? g.y - b.y : 0, g.z - b.z); if (d < g.r * 0.9 && Math.abs(g.y - b.y) < 4) { if (open(S)) { G.over = true; say(G, 'gate'); } else if (!G.near) { G.near = true; say(G, 'shut', need(S) - S.lit.length); } } else if (d > g.r + 3) G.near = false;
 }

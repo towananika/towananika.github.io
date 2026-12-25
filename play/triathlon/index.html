@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="眠れない夜に、町を走り、もう1つの町を自転車でこぐ3Dゲームの試作。灯をともして、朝の駅へ。">
+<meta name="description" content="眠ると、もう1つの町にいる。自転車でまわって灯をともし、朝の駅へ行く3Dゲームの試作。">
 <meta name="theme-color" content="#111a38">
 <title>トライアスロン（試作） | あそび場</title>
 <style>
@@ -21,7 +21,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offse
 #say{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;top:calc(env(safe-area-inset-top) + 104px);padding:6px 14px;background:var(--glass);text-align:center;font-weight:700;pointer-events:none;opacity:0;transition:opacity .4s}
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:1.5px solid var(--line);pointer-events:none}#stick b{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--glass)}
 #act{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 28px);width:92px;height:92px;border-radius:50%;background:var(--glass);border-color:var(--ink);font-weight:700;font-size:15px;touch-action:none}
-@media (hover:hover) and (pointer:fine){#act{display:none}}
+#ride{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 134px);min-width:92px;min-height:48px;padding:0 14px;background:var(--lamp);color:#1a1208;border:0;font-weight:800;font-size:16px}#ride kbd{display:none;font:inherit;opacity:.7;margin-left:6px}
+@media (hover:hover) and (pointer:fine){#act{display:none}#ride{bottom:28px}#ride kbd{display:inline}}
 #top{position:fixed;inset:0;overflow:auto;display:flex;background:linear-gradient(transparent 24%,var(--bg) 64%)}
 .in{width:100%;max-width:520px;margin:auto auto 0;padding:34vh 16px calc(env(safe-area-inset-bottom) + 16px)}
 h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
@@ -37,8 +38,8 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 #tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:14px}#tabs button{min-height:44px;font-size:15px;background:var(--glass)}#tabs button+button{border-left:0}
 #cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}#cast button{min-height:60px;padding:6px;line-height:1.35;background:var(--glass)}#cast b{display:block;font-size:17px}#cast span{font-size:12px}#cast button:disabled{cursor:default;opacity:.7}
 .set{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.set button{flex:1 1 auto;min-height:44px;padding:6px 12px;font-size:14px;background:var(--glass)}
-#talk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 20px);width:min(640px,calc(100% - 24px));min-height:112px;padding:14px 18px 34px;text-align:left;background:var(--glass);line-height:1.6;font-size:17px;border-color:var(--ink)}#talk b{display:block;font-size:14px;margin-bottom:2px}#talk i{position:absolute;right:16px;bottom:8px;font-style:normal;font-size:13px}
-#fade{position:fixed;inset:0;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .45s}#fade.on{opacity:1}
+#talk{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 20px);width:min(640px,calc(100% - 24px));min-height:112px;padding:14px 18px 34px;text-align:left;background:var(--glass);line-height:1.6;font-size:17px;border-color:var(--ink)}#talk b{display:block;font-size:14px;margin-bottom:2px}#talk i{position:absolute;right:16px;bottom:8px;font-style:normal;font-size:13px}
+#fade{position:fixed;inset:0;z-index:1;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .45s}#fade.on{opacity:1}
 #card{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:rgb(6 10 26/.55);padding:16px}#card>div{width:min(440px,100%);padding:22px 20px;background:var(--bg);border:1.5px solid var(--line)}#card h2{margin:0 0 8px;font-size:22px;line-height:1.4}#card p{margin:0 0 12px;line-height:1.7}#card .mail{padding:10px 14px;border:1.5px solid var(--line)}#card .mail b{display:block;font-size:13px}#card button{display:block;width:100%;min-height:52px;margin-top:8px;padding:8px 12px;font-weight:700}#card button span{display:block;font-size:12px;font-weight:400}#card button.main{background:var(--lamp);color:#1a1208;border-color:var(--lamp)}#card button:disabled{opacity:.6;cursor:default}
 @media (min-aspect-ratio:1/1){#top{background:linear-gradient(90deg,var(--bg) 30%,transparent 62%)}.in{margin:auto auto auto 5vw;max-width:420px;padding-top:16px}}
 @media (prefers-reduced-motion:reduce){#say,#fade{transition:none}}
@@ -51,6 +52,7 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 <p id="say" role="status"></p>
 <div id="stick" hidden><b></b></div>
 <button id="act" hidden>とぶ</button>
+<button id="ride" hidden>のる<kbd>F</kbd></button>
 <button id="talk" hidden><b></b><span></span><i>つぎへ</i></button>
 <div id="fade" aria-hidden="true"></div>
 <div id="card" role="dialog" aria-modal="true" aria-labelledby="ct" hidden><div></div></div>
@@ -58,12 +60,12 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 <h1>トライアスロン</h1>
 <p id="lead"></p>
 <div id="tabs" role="group" aria-label="遊び方"><button data-v="night">夜をはじめる</button><button data-v="free">自由に見て回る</button></div>
-<div id="pnight"><p class="lab" id="lh">主人公</p><div id="cast" role="group" aria-labelledby="lh"></div><div class="set"><button id="limit"></button><button id="again" hidden>はじめから</button></div></div>
+<div id="pnight"><p class="lab" id="lh">主人公</p><div id="cast" role="group" aria-labelledby="lh"></div><div class="set"><button id="limit"></button><button id="vo"></button><button id="again" hidden>はじめから</button></div></div>
 <div id="pfree"><p class="lab" id="lw">世界</p><div id="worlds" role="group" aria-labelledby="lw"></div>
 <p class="lab" id="lc">動かす人</p><div id="who" role="group" aria-labelledby="lc"></div></div>
 <button id="go" disabled>読みこみ中…</button>
-<p class="cr"><a href="../">あそび場へ</a>　物理：<a href="vendor/rapier-LICENSE.txt">Rapier（Apache-2.0）</a><br><span id="piano"></span></p>
+<p class="cr"><a href="../">あそび場へ</a>　物理：<a href="vendor/rapier-LICENSE.txt">Rapier（Apache-2.0）</a><br><span id="piano"></span><br>ナギの声は、AIで作った架空の声です</p>
 </div></section>
-<script src="worlds.js?v=5"></script>
+<script src="worlds.js?v=7"></script>
 </body>
 </html>
