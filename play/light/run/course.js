@@ -25,10 +25,10 @@
       ['hill', t * z(-0.2, 0.2), f1 * z(6, 9), -t], ['tunnel', t * z(-0.15, 0.15), 0, t], ['hill', 0, f2 * z(6, 9), t], ['uturn', -t * Math.PI, 0, t], ['curve', t * a2, 0, t],
       r() < 0.6 ? ['bridge', 0, 0, t] : ['river', -t * z(0.25, 0.45), 0, t], ['town', 0, z(0.5, 2.5), t]]; }, alt: { 1: { river: 0.6, town: 0.4 }, 5: { hill: 0.5, down: 0.5 }, 7: { hill: 0.5, down: 0.5 }, 10: { bridge: 0.6, river: 0.4 } }, show: [[-9, 100], [410, 470], [824, 874], [1026, 9999]] }
   };
-  // seed → 道。折り返し・トンネルはいつも見える。まん中の4か所のうち2つは、走るまで分からない
+  // seed → 道。どんな道かは、走るまで分からない（本人 2026-12-25「マップは予めわからない」）。seen＝走る前に見せる場所＝なし
   function pick(seed, id) {
-    const r = rng(seed), c = COURSE[id || 'station'], t = r() < 0.5 ? 1 : -1, seg = c.parts(r, t).map(([k, turn, up, cam]) => ({ k, turn, up, cam, w: KIND[k].w * (k === 'bridge' ? 0.95 + 0.25 * r() : k === 'uturn' ? 1 : 0.86 + 0.28 * r()) })), hide = Object.keys(c.alt).map(Number); while (hide.length > 2) hide.splice(Math.floor(r() * hide.length), 1);
-    return { id: id || 'station', name: c.n, parts: seg.map((q) => q.k), seg, show: c.show, shown: c.show.reduce((q, [a, b]) => q + Math.min(b, PART * seg.length) - a, 0), alt: c.alt, seen: seg.map((q, i) => i).filter((i) => !hide.includes(i)), wind: 0.75 + r() * 0.5, blow: r() < 0.5 ? 1 : -1 };
+    const r = rng(seed), c = COURSE[id || 'station'], t = r() < 0.5 ? 1 : -1, seg = c.parts(r, t).map(([k, turn, up, cam]) => ({ k, turn, up, cam, w: KIND[k].w * (k === 'bridge' ? 0.95 + 0.25 * r() : k === 'uturn' ? 1 : 0.86 + 0.28 * r()) })); for (let i = Object.keys(c.alt).length; i > 2; i--) r(); // 前は2か所だけかくした。同じ番号で同じ道になるように、数だけ進める
+    return { id: id || 'station', name: c.n, parts: seg.map((q) => q.k), seg, show: c.show, shown: c.show.reduce((q, [a, b]) => q + Math.min(b, PART * seg.length) - a, 0), alt: c.alt, seen: [], wind: 0.75 + r() * 0.5, blow: r() < 0.5 ? 1 : -1 };
   }
   function make(seed, id) {
     const p = pick(seed, id); p.sub = p.seg.map((q) => q.k === 'hill' && q.up < 0 ? 'down' : q.k); const N = p.parts.length, L = PART * N, S1 = L + 190, n = Math.round((S1 - S0) / DS) + 1, X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n), H = new Float64Array(n), K = new Float64Array(n), W = new Float64Array(n);
@@ -41,6 +41,9 @@
     const get = (A, s) => { const f = clamp((s - S0) / DS, 0, n - 1.001), i = Math.floor(f); return A[i] + (A[i + 1] - A[i]) * (f - i); };
     // ほかの区間の道まで、どれだけ空いているか（折り返しの行きと帰りの間に、家や木を建てないため）
     const near = (x, z, s) => { let d = 1e9; for (let q = -84; q < L + 60; q += 4) { if (Math.abs(q - s) < 9) continue; const a = get(X, q) - x, b = get(Z, q) - z, e = a * a + b * b; if (e < d && (Math.abs(q - s) > 60 || e < 0.45 * (q - s) * (q - s))) d = e; } return Math.sqrt(d); };
+    // とびこえる水たまり（本人 2026-12-25「現実的なジャンプも追加」「水たまりではねるように」）：道いっぱいに広がる。len＝進む向きの長さ（m）。画面に出す区間だけに置く
+    const hr = rng(seed * 7 + 3), hop = (s) => ({ s: Math.round((s + (hr() - 0.5) * 6) * 10) / 10, len: 2.1 + 0.4 * hr() });
+    p.hops = [hop(86), hop(PART * (N - 3) + 14), hop(PART * (N - 2) + 58), hop(L - 77)];
     return Object.assign(p, { camSide: (s) => p.seg[iOf(s)].cam, near, TURN, seed, N, L, PART, S0, S1, dirs, iOf, kindAt: (s) => p.parts[iOf(s)], half: (s) => get(W, s), curv: (s) => get(K, s), headwind: (s) => get(HW, s), sidewind: (s) => get(SW, s), slope, head: (s) => get(H, s), y: (s) => get(Y, s),
       // 道の上の場所（s＝進んだ長さ、x＝右へ、h＝高さ）→ 世界の場所
       at: (s, x, h, out) => { const a = get(H, s); out = out || [0, 0, 0]; out[0] = get(X, s) + Math.cos(a) * (x || 0); out[1] = get(Y, s) + (h || 0); out[2] = get(Z, s) - Math.sin(a) * (x || 0); return out; } });

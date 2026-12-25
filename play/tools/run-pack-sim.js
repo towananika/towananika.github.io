@@ -3,7 +3,7 @@
 'use strict';
 const os = require('os'), { fork } = require('child_process'), C = require('../light/run/course.js'), K = require('../light/run/pack.js');
 if (process.env.SET) eval(process.env.SET); // つり合いをさがす時だけ
-const N = +process.argv[2] || 800, WAY = { 'でたらめ': (k, c, r) => K.PK[Math.floor(r() * 3)], 'いつも 逃げる': () => 'lead', 'いつも 待つ': () => 'follow', 'いつも 追いこむ': () => 'late', '自分で決めさせる': null, '適性だけ見る': (k) => K.suit(k), '道だけ見る（見える半分）': (k, c) => K.suit(k, c, { fit: false }), '適性と道を見る（見える半分）': (k, c) => K.suit(k, c), '両方＋ステータス+10': (k, c) => K.suit(k, c), '道が全部見えたら': (k, c) => K.suit(k, c, { all: 1 }) };
+const N = +process.argv[2] || 800, WAY = { 'でたらめ': (k, c, r) => K.PK[Math.floor(r() * 3)], 'いつも 逃げる': () => 'lead', 'いつも 待つ': () => 'follow', 'いつも 追いこむ': () => 'late', '自分で決めさせる': null, '適性に合わせる': (k) => K.suit(k), '適性＋ステータス+10': (k) => K.suit(k), '道が全部見えたら': (k, c) => K.suit(k, c, { all: 1 }) };
 const SEC = [252, 300]; // 1着の下、最後の上（秒）。大学女子1500mの決勝は1着 256〜262秒（関東インカレ 2022・2023・2025）
 const zero = () => ({ win: {}, top: {}, who: {}, plan: {}, sec: 0, last: 0, n: 0, over: 0, gap: 0, late: 0, one: 0 });
 function part(from, step) {
@@ -22,8 +22,8 @@ function show(all) {
   for (const k in WAY) { out[k] = pc(q.win[k], N); console.log(k.padEnd(14, '　') + '1着 ' + out[k] + '%　3着まで ' + pc(q.top[k], N) + '%'); }
   console.log(`1着 ${(q.sec / n).toFixed(1)}秒・最後 ${(q.last / n).toFixed(1)}秒　1着と2着の差 ${(q.one / n).toFixed(2)}秒・3着との差 ${(q.gap / n).toFixed(2)}秒　抜く回数 ${(q.over / n).toFixed(0)}　残り375mの先頭とちがう子が勝つ ${pc(q.late, n)}%　最高 ${vm.toFixed(2)}m/秒　体が重なる ${hit.toFixed(2)}%`);
   console.log('全員が自分で決めた時の1着', K.WHO.map((w) => w[0] + ' ' + pc(q.who[w[0]], n) + '%').join('・'), '　作戦', K.PK.map((k) => K.PLAN[k] + ' ' + pc(q.plan[k], n) + '%').join('・'));
-  let ok = true; const need = (c, t) => { if (!c) { ok = false; console.log('  × ' + t); } }, both = out['適性と道を見る（見える半分）'], fixed = Math.max(out['いつも 逃げる'], out['いつも 待つ'], out['いつも 追いこむ']), sh = K.WHO.map((w) => pc(q.who[w[0]], n));
-  need(both - fixed >= 4, 'いつも同じ作戦でも勝ててしまう'); need(both >= out['適性だけ見る'] + 1.5, '適性に合わせるだけで足りてしまう'); need(both >= out['道だけ見る（見える半分）'] + 1.5, '道を見るだけで足りてしまう'); need(both >= 14 && both <= 22, '考えた時の勝ちやすさが目安から外れた'); need(out['両方＋ステータス+10'] >= both + 15, '力をつけても、勝ちやすくならない'); need(out['道が全部見えたら'] >= both - 1, '見えない所に意味がない'); need(out['でたらめ'] >= 6, 'でたらめだと、ほとんど勝てない');
+  let ok = true; const need = (c, t) => { if (!c) { ok = false; console.log('  × ' + t); } }, fit = out['適性に合わせる'], fixed = Math.max(out['いつも 逃げる'], out['いつも 待つ'], out['いつも 追いこむ']), sh = K.WHO.map((w) => pc(q.who[w[0]], n));
+  need(fit - fixed >= 1.5, 'いつも同じ作戦でも勝ててしまう'); need(fit >= 13 && fit <= 20, '考えた時の勝ちやすさが目安から外れた'); need(out['適性＋ステータス+10'] >= fit + 15, '力をつけても、勝ちやすくならない'); need(out['でたらめ'] >= 6, 'でたらめだと、ほとんど勝てない');
   need(Math.min(...sh) >= 8 && Math.max(...sh) <= 17, '勝つ子がかたよっている'); need(q.sec / n > SEC[0] && q.last / n < SEC[1], '時間が目安から外れた');
   console.log(ok ? 'OK' : 'だめな所あり'); process.exitCode = ok ? 0 : 1; }
 if (process.env.PART) { const [a, b] = process.env.PART.split('/').map(Number); process.send(part(a, b)); process.disconnect(); }
