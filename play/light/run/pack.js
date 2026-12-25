@@ -14,6 +14,7 @@
   // 速さの目安：大学の女子1500mの決勝は、1着が4分16〜21秒（関東インカレ 2022・2023・2025）。平均で時速約21km。ここは坂と風のある夜の町なので、少しおそい
   const P = { v: [5.5, 0.24], tau: 1.25, first: 0.13, tau0: 1.02, // はじめの100mは、だれもが場所をとるために出しきる（2025年の世界選手権・女子1500m決勝は、はじめの100mが止まった所から15.0〜15.6秒で、次の100mの16.2〜16.7秒より速い）。だれも得をしない
     race: [300, 0.03, 0.02], // 競り合いが効く残りの長さ（m）・追う子の上のせ・1人で前にいる子のゆるみ
+    surge: [235, 70, 0.10, 0.55], // スパート：残り約235m（1人ずつ±28m）で、残った力のぶんだけ、2秒ほどではっきり速くなる（本人 2026-12-25「スパートのときより加速するように」）。苦しい子は、のびが半分くらい
     last: 0.07, // 最後の80mは、全員がもう1段上げる（だれも得をしない）
     tank: [0.823, 0.158], use: 3.2, burn: 0.87, dry: 0.5, fade: 0.13, guts: 0.825,
     air: 0.16, slip: 0.74, drag: 0.03, // 空気：抵抗は速さの2乗。1人で7.6m/秒なら、力の約16%が空気に使われる。すぐ後ろなら最大74%よけられる。だれの後ろでも同じ
@@ -28,7 +29,7 @@
 
   // run：9人の { s: ステータス, plan }。course：LightCourse.make() の道
   function create(seed, run, course) {
-    const L = course.L, r = rng(seed), A = run.map((q, k) => { const w = WHO[k]; return { k, id: w[0], s: q.s, plan0: q.plan, plan: q.plan, w, x: 0, lat: 0, lv: 0, v: 0, a: 0, react: 0, tank: P.tank[0] + P.tank[1] * q.s.st / 100, pain: 0, will: 0, e: 1, form: 1 + nrm(r) * P.form + (course.even || P.even)[w[0]] / 1000 + (course.planEven || P.planEven)[q.plan] / 1000, pref: (r() - 0.5) * 0.8, rk: 0, hi: 0, hop: -1, leap: 0, ah: 99, air: 1, slip: 0, fin: 0, place: 0, behind: {}, duel: {} }; });
+    const L = course.L, r = rng(seed), A = run.map((q, k) => { const w = WHO[k]; return { k, id: w[0], s: q.s, plan0: q.plan, plan: q.plan, w, x: 0, lat: 0, lv: 0, v: 0, a: 0, react: 0, tank: P.tank[0] + P.tank[1] * q.s.st / 100, pain: 0, will: 0, e: 1, form: 1 + nrm(r) * P.form + (course.even || P.even)[w[0]] / 1000 + (course.planEven || P.planEven)[q.plan] / 1000, pref: (r() - 0.5) * 0.8, rk: 0, kick: 0, hi: 0, hop: -1, leap: 0, ah: 99, air: 1, slip: 0, fin: 0, place: 0, behind: {}, duel: {} }; });
     // ならび順：毎回くじで決める
     const sr = rng(seed * 31 + 11), slot = A.map((a) => a.k); for (let i = N - 1; i > 0; i--) { const j = Math.floor(sr() * (i + 1)); [slot[i], slot[j]] = [slot[j], slot[i]]; } slot.forEach((k, i) => { A[k].lat = (i - (N - 1) / 2) * 0.86; }); for (const a of A) a.react = 0.13 + r() * 0.09 + (100 - a.s.wi) / 100 * 0.05;
     const o = { A, t: 0, n: 0, end: 0, ev: [], course, seed, order: A.slice(), marks: [] };
@@ -48,11 +49,12 @@
         const base = (P.v[0] + P.v[1] * (0.5 + (s.sp / 100 - 0.5) * (pl.sp || 1))) * Math.min(1.1, Math.pow(cs, -P.climb[0])) * (1 - P.bend * Math.min(0.03, Math.abs(kn)) - P.drag * clamp(a.air - 0.6, -0.6, 1.5)) * (id === a.w[3] ? P.placeHi[+(id === 'town')] : id === a.w[4] ? P.placeLo[+(id === 'town')] : 1) * (pl.good === a.plan ? P.up : pl.bad === a.plan ? P.down : 1) * (a.plan === 'lead' ? P.lead : a.plan === 'late' && D < P.go[2] ? P.late : 1);
         let want = base * a.form * e * (1 - a.pain * P.fade * (1 - P.guts * s.gu / 100) + a.will * P.will * (pl.will || 1)); if (wall < 1.25) want = Math.min(want, wv + (wall - 0.85) * 1.2); // 前がふさがっていると、すぐには抜けない
         if (D < P.race[0] + 60) want *= 1 + ss((P.race[0] + 60 - D) / 60) * (a.rk === 1 ? -P.race[2] * ss((lx - o.order[1].x - 1.5) / 5) : P.race[1] * ss((ah - 0.8) / 2) * (1 - ss((ah - 8) / 5)) * (1 - a.pain * (1 - s.gu / 100) * 0.6)); // 競り合い：前の背中が見える子は追う力が出て、1人で前にいる子は少しゆるむ。だから最後の直線まで決まらない
+        if (!a.kick && D < P.surge[0] + a.pref * P.surge[1]) a.kick = o.t; if (a.kick) want *= 1 + P.surge[2] * (1 - a.pain * P.surge[3]) * ss((o.t - a.kick) / 1.1);
         want *= 1 + P.last * ss((a.x - L + 80) / 30); // 折り返し：回れる速さまで、手前からゆるめる（横むきの力は体重の約半分まで）。回りおわったら、もう一度上げる
         for (let q = 0; q <= 21; q += 3) { const k = course.curv(a.x + q); if (Math.abs(k) > 0.05) { const R = Math.max(1.7, 1 / Math.abs(k) - Math.sign(k) * a.lat), top = Math.sqrt(P.grip * R + 2 * 1.9 * Math.max(0, q - 2)); if (top < want) want = top; } }
         if (a.x < 120) want *= 1 + P.first * (1 - ss((a.x - 45) / 70)); a.a = clamp((want - a.v) / (want > a.v ? a.x < 45 ? P.tau0 : P.tau : 0.5), -2.6, 5.6); a.v = Math.max(0, a.v + a.a * dt); if (a.a > 0 && a.x > 30) a.tank = Math.max(0, a.tank - a.a * a.v * dt * P.gain / L); const adv = a.v * dt / Math.max(0.42, 1 - kn * a.lat); a.x += adv;
         // とびこえる所：14m手前で、とぶか、そのままふんでいくかを自分で決める（つかれきった子は、水たまりをふむ）。とぶと着地で少し、水の中を走るともう少し、速さが落ちる
-        const hp = course.hops[a.hi]; if (hp && a.x > hp.s - 14) { if (a.hop !== a.hi) { a.hop = a.hi; const u = Math.sin((seed % 9973) * 12.9 + a.k * 78.2 + a.hi * 37.7) * 43758.5; a.leap = a.pain < 0.8 && u - Math.floor(u) > 0.12 ? 1 : 0; } if (a.x > hp.s + hp.len / 2 + 0.3) { a.v = Math.max(1, a.v - P.hop[1 - a.leap]); a.hi++; } }
+        const hp = course.hops[a.hi]; if (hp && a.x > hp.s - 14) { if (a.hop !== a.hi) { a.hop = a.hi; const u = Math.sin((seed % 9973) * 12.9 + a.k * 78.2 + a.hi * 37.7) * 43758.5; a.leap = a.pain < 0.8 && u - Math.floor(u) > 0.4 ? 1 : 0; } if (a.x > hp.s + hp.len / 2 + 0.3) { a.v = Math.max(1, a.v - P.hop[1 - a.leap]); a.hi++; } }
         // 横の動き：曲がり角の内がわへ寄りながら、となりとぶつからない。前がふさがったら、あいている側へ出る
         const hw = course.half(a.x + 3) - 0.3, ahead = course.curv(a.x + 9); let to = clamp(clamp(ahead * 90, -1, 1) * hw * (Math.abs(ahead) > 0.05 ? 0.85 : 0.62) + a.pref * hw, -hw, hw); if (a.x < 26) to = a.lat + (to - a.lat) * ss((a.x - 6) / 20);
         if (wall < 1.7 && want >= wv - 0.1) { const f = (g) => { let n = 0; for (let j = 0; j < N; j++) if (j !== a.k && X[j] - X[a.k] > -0.8 && X[j] - X[a.k] < 3.2 && Math.abs(Y[j] - g) < 0.62) n++; return n + (Math.abs(g) > hw ? 9 : 0); }, l = f(a.lat - 0.85), q = f(a.lat + 0.85); to = a.lat + (l < q || (l === q && a.pref < 0) ? -1 : 1) * 0.9; }
