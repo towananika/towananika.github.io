@@ -4,18 +4,20 @@
 import { place } from './place.js';
 import { tria } from './tria.js';
 import { athlon } from './athlon.js';
+import { start } from './start.js';
 import { light, open, need } from './rules.js';
 import { space } from './space.js';
 import { step as echoStep } from './echo.js';
 import { park, step as rideStep } from './ride.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), turn = (a, b) => { let d = (b - a) % 6.283185; if (d > 3.141593) d -= 6.283185; if (d < -3.141593) d += 6.283185; return d; };
-export const build = { real: () => place(false), tria, athlon, home: () => place(true) };
+export const build = { start, real: () => place(false), tria, athlon, home: () => place(true) };
 export const REACH = { run: 1.9, bike: 3.4, swim: 3 };
 
 // R＝Rapier（vendor/rapier.js、init ずみ）
-export function enter(k, R) {
-  const w = build[k](); park(w, k === 'home'); const s = w.start, b = { mode: w.mode, x: s.x, y: s.y, z: s.z, yaw: s.yaw, v: 0, vx: 0, vy: 0, vz: 0, air: false, slope: 0, bank: 0, pitch: 0, tilt: 0, dash: false, joy: 0, coast: true, acc: 0, warm: 0, buf: 0, coy: 0, load: 0, squat: 0, dip: 0, held: 0, climb: null, was: false, boost: 0, cool: 0, safe: [s.x, s.y, s.z], safeT: 0 };
+// spot＝[x, z]。地形だけの土地で、立つ場所
+export function enter(k, R, spot) {
+  const w = build[k](k === 'start' ? spot : undefined); park(w, k === 'home'); const s = w.start, b = { mode: w.mode, x: s.x, y: s.y, z: s.z, yaw: s.yaw, v: 0, vx: 0, vy: 0, vz: 0, air: false, slope: 0, bank: 0, pitch: 0, tilt: 0, dash: false, joy: 0, coast: true, acc: 0, warm: 0, buf: 0, coy: 0, load: 0, squat: 0, dip: 0, held: 0, climb: null, was: false, boost: 0, cool: 0, safe: [s.x, s.y, s.z], safeT: 0 };
   return { k, w, ev: [], t: 0, over: false, b, man: { acc: 1, top: 1, jump: 1 }, space: space(R, w.P, w.mode, s, w.water) };
 }
 // 動かす人の体を入れる（motion/body.js の mass・power）。重さと押す力は物理へ、力は走り出し・いちばん速い時・とぶ高さへ
