@@ -5,7 +5,7 @@ import { DEV, LIGHT, uniforms as SCENE } from './draw.js';
 
 // 顔の場所（頭を小さくする前の高さ。m）と、色。look＝化粧：lip くちびる、cheek ほお、lid まぶた＝[色, こさ]
 export const FACES = {
-  nagi: { lipY: 1.3825, mouthW: 0.0092, eyeY: 1.4421, eyeX: 0.0345, cheekY: 1.4175, tip: '#a8714a', shine: '#cda98c' },
+  nagi: { lipY: 1.3825, mouthW: 0.0092, eyeY: 1.4421, eyeX: 0.0345, cheekY: 1.4175, tip: '#a8714a', shine: '#a9bdd6' },
 };
 // 化粧の3段。人ごとの色は LOOKS で上書きする
 export const MAKEUP = { bare: { lip: ['#dd9284', 0.24], cheek: ['#f0a090', 0.22], lid: ['#c98a78', 0] }, day: { lip: ['#d8705f', 0.55], cheek: ['#f08e7c', 0.36], lid: ['#c07a62', 0.32] }, full: { lip: ['#c23a3e', 0.85], cheek: ['#ec7a70', 0.38], lid: ['#8a4a48', 0.6] } };
@@ -24,43 +24,79 @@ export function skinOf(U, id, name) { const s = SKIN[name] || OWN[id] || SKIN.ba
 const NOISE = `float h1(float x){return fract(sin(x*127.1)*43758.5);}float nz(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
 // えりあしの下の端を、毛束ごとにとがらせる
 bool nape(float u,vec3 q){if(q.z>-.022||q.y>1.37)return false;float f=fract(u*1.1),r=h1(floor(u*1.1)+3.);return q.y<1.285+.022*r+.055*abs(f*2.-1.);}`;
+// 筋肉の起伏：脚 [向き（度。0＝前、＋＝外）, はば, 高さ, 上へののび, 下へののび, 厚み（mm）]。もとは光の駅伝の chara/leg-src.js の表。腕は、向き 0＝外、90＝前、x の場所
+const LEGS = [[-138, 36, 0.350, 0.070, 0.045, 9], [146, 32, 0.388, 0.055, 0.045, 8], [92, 22, 0.285, 0.10, 0.06, 4], [-100, 20, 0.255, 0.06, 0.05, 4], [38, 24, 0.375, 0.05, 0.10, 5], [0, 27, 0.508, 0.022, 0.020, 5], [0, 17, 0.452, 0.012, 0.018, 3], [-46, 26, 0.572, 0.045, 0.026, 9], [54, 28, 0.640, 0.085, 0.055, 7], [4, 26, 0.680, 0.10, 0.085, 6], [150, 26, 0.625, 0.09, 0.08, 6], [-150, 26, 0.620, 0.09, 0.08, 6], [180, 12, 0.372, 0.055, 0.035, -4], [100, 9, 0.610, 0.10, 0.09, -3]];
+const ARMS = [[0, 52, 0.165, 0.045, 0.05, 8], [96, 34, 0.248, 0.045, 0.05, 8], [-78, 36, 0.225, 0.055, 0.05, 7], [40, 26, 0.362, 0.055, 0.035, 6], [140, 34, 0.372, 0.05, 0.035, 6], [-42, 26, 0.378, 0.06, 0.04, 4]];
+// 服のしわ：上着と短パン。[はじめの横, 高さ, おわりの横, 高さ]（m。横は体のまわりにそった長さ）
+const FOLDS = [[0.150, 1.185, 0.060, 1.105], [0.155, 1.150, 0.085, 1.045], [-0.150, 1.180, -0.075, 1.085], [-0.155, 1.135, -0.105, 1.010], [0.130, 1.010, 0.035, 0.975], [-0.125, 0.985, -0.030, 0.955], [0.215, 1.170, 0.300, 1.080], [-0.215, 1.175, -0.310, 1.060], [0.225, 1.020, 0.310, 0.980], [-0.230, 0.995, -0.300, 0.965]];
+const PANTS = [[0.012, 0.812, 0.085, 0.835], [0.014, 0.795, 0.075, 0.775], [0.090, 0.800, 0.130, 0.730], [0.025, 0.760, 0.040, 0.700], [0.330, 0.820, 0.260, 0.790], [0.320, 0.775, 0.270, 0.720]];
+const f1 = (v) => v.toFixed(4), arr = (n, A, a, b) => `const vec${b - a} ${n}[${A.length}]=vec${b - a}[${A.length}](${A.map((r) => `vec${b - a}(${r.slice(a, b).map(f1).join(',')})`).join(',')});`;
+const HILL = `${arr('LA', LEGS, 0, 3)}${arr('LB', LEGS, 3, 6)}${arr('RA', ARMS, 0, 3)}${arr('RB', ARMS, 3, 6)}${arr('FO', FOLDS, 0, 4)}${arr('PA', PANTS, 0, 4)}
+float hump(float A,float y,vec3 a,vec3 b){float d=abs(A-a.x);d=min(d,360.-d)/a.y;float e=(y-a.z)/(y>a.z?b.x:b.y),r=d*d+e*e;return b.z*exp(-r*r);}
+float crease(vec2 p,vec4 s){vec2 a=p-s.xy,b=s.zw-s.xy;float t=clamp(dot(a,b)/dot(b,b),0.,1.),w=.0085*(1.-.65*t),d=length(a-b*t)/w;return exp(-d*d)*(1.-t*.75);}
+// 体の起伏（m）。q＝もとの姿勢での場所
+float hill(vec3 q,float skin){float h=0.,ax=abs(q.x);if(skin>.5){if(q.y<.80&&q.y>.10&&ax<.2){float bz=q.y<.515?-.032+.0604*(q.y-.101):-.007+.0198*(q.y-.515),A=degrees(atan(ax-.077,q.z-bz));for(int i=0;i<${LEGS.length};i++)h+=hump(A,q.y,LA[i],LB[i]);}else if(ax>.13&&ax<.5&&q.y>1.1){float A=degrees(atan(q.z+.0255,q.y-1.275));for(int i=0;i<${ARMS.length};i++)h+=hump(A,ax,RA[i],RB[i]);}return h*uDef*.001;}
+if(uWear<.5||q.y<.6||ax>.2&&q.y>1.1)return 0.;if(q.y>.8949){vec2 p=vec2(atan(q.x,q.z)*.128,q.y);for(int i=0;i<${FOLDS.length};i++)h+=crease(p,FO[i]);return h*.0042;}vec2 p=vec2(atan(ax,q.z)*.128,q.y);for(int i=0;i<${PANTS.length};i++)h+=crease(p,PA[i]);return h*.0038;}`;
 const FRAG = `${LIGHT}
-uniform sampler2D map;uniform vec3 uHot,uTip,uShine;uniform float uMus,uTuft,uHead;uniform vec3 uSkin;uniform vec4 uMark, uLipC,uChk,uLid,uAtF;varying vec2 vU;varying vec3 vS,vN,vP,vH,vB;varying float vAct,vGw;${NOISE}
+uniform sampler2D map;uniform vec3 uHot,uTip,uShine;uniform float uMus,uTuft,uHead,uDef,uWear;uniform vec3 uSkin;uniform vec4 uMark,uLipC,uChk,uLid,uAtF;varying vec2 vU;varying vec3 vS,vN,vP,vH,vB,vSb,vMo,vHc;varying float vAct,vGw;${NOISE}
+${HILL}
+float gs(float x,float w){x/=w;return exp(-x*x);}
 void main(){vec4 t=texture2D(map,vU);if(t.a<.5)discard;if(vGw>.2&&vGw<.3)discard;vec3 b=t.rgb,n=normalize(vN),v=normalize(cameraPosition-vP),m=normalize(vB);if(!gl_FrontFacing&&dot(n,v)<0.){n=-n;}
-float skin=step(distance(vS,vec3(.941,.690,.643)),.03),hair=step(abs(vS.b-.353),.004)*step(vGw,.02),eye=step(.04,vGw)*step(vGw,.15),head=step(.02,vGw)*step(vGw,.04)*skin;
+float skin=step(distance(vS,vec3(.941,.690,.643)),.03),hair=step(abs(vS.b-.353),.004)*step(vGw,.02),eye=step(.04,vGw)*step(vGw,.15),head=step(.02,vGw)*step(vGw,.04)*skin,mouth=step(distance(vS,vec3(.784,.604,.604)),.01);
 if(hair>.5&&nape(vU.x*uTuft,vH))discard;
-float d=dot(n,uSun),sh=shadow(vP,n),nv=max(0.,dot(n,v)),up=n.y*.5+.5;
-// 光の強さ：まわりの光＋日なた。色の段は、下の lit だけで決める
-vec3 amb=mix(uGndC,uSkyC,mix(.62,up,.45)),lamp=vec3(0.);float ln=0.;for(int i=0;i<6;i++){vec3 q=uLamp[i].xyz-vP;float r=length(q),a=uLamp[i].w/(1.+r*r*.09),k=dot(n,q/r);lamp+=uLampC*a*(.45+.55*smoothstep(-.05,.1,k));}
-float lit=mix(mix(smoothstep(-.02,.05,d+.02),smoothstep(-.12,.10,d),skin),smoothstep(-.42,-.28,d),head)*sh;
-vec3 tint=vec3(.76,.79,.90);
-if(hair>.5){float j=nz(vU.x*80.)*.6+nz(vU.x*223.+3.)*.4,dn=smoothstep(.75,-.25,m.y);b=mix(b,uTip,vS.r*(.35+.6*j));b*=.98+.06*j;
- float cl=nz(vU.x*64.+2.)*.65+nz(vU.x*167.+9.)*.35;b*=mix(vec3(1.),vec3(.66,.62,.72),smoothstep(.02,-.02,cl-.30-.20*dn)*.55);b*=mix(vec3(1.),vec3(.62,.58,.68),max(vS.g,smoothstep(.15,-.45,m.y)*.8));
- b+=vec3(.075,.07,.085)*smoothstep(-.1,.75,m.y+(j-.5)*.12);
- // 光の輪：毛束ごとに、上下がとがった短い光を、同じ高さにならべる
- float u=vU.x*uTuft,hi=0.;for(int k=0;k<2;k++){float q=u*(k==0?1.:2.7)+float(k)*.37,f=fract(q),r=h1(floor(q)+float(k)*17.),w=1.-abs(f*2.-1.),y=m.y-.50-(r-.5)*.10,g=(k==0?.115:.06)*(.35+.65*r)*w,aa=max(fwidth(y),.004);hi=max(hi,smoothstep(aa,-aa,abs(y)-g)*step(.22,r)*(k==0?1.:.7));}
- b=mix(b,uShine,hi*smoothstep(.25,.6,nv)*.42*(1.-vS.g));float sn=nz(vU.x*90.+4.),fw=fwidth(sn);b*=1.-.30*smoothstep(1.4,.4,abs(sn-.5)/max(fw,1e-5))*step(fw,.12);tint=vec3(.70,.67,.80);}
-if(skin>.5){tint=vec3(.90,.70,.68);
+// 髪の光は、毛束ごとでなく、頭のまるみにそって受ける（なめらかな髪に見せる）
+if(hair>.5){n=normalize(mix(n,normalize(vHc),.72));m=normalize(mix(m,normalize(vH-vec3(0.,1.432,-.012)),.72));}
+vec3 q0=vec3(0.,1.38627,-.02471)+(vH-vec3(0.,1.38627,-.02471))*uHead;float ax=abs(q0.x),cloth=(1.-skin)*(1.-hair)*(1.-eye)*(1.-mouth)*step(vGw,.02);
+// 筋肉の起伏と、服のしわ：面の向きを、起伏の分だけかたむける
+float bump=0.,cave=0.;{float H=skin>.5&&head<.5||cloth>.5?hill(q0,skin):0.;vec3 sx=dFdx(vP),sy=dFdy(vP),r1=cross(sy,n),r2=cross(n,sx);float de=dot(sx,r1);vec3 g=sign(de)*(dFdx(H)*r1+dFdy(H)*r2),n2=normalize(abs(de)*n-g+n*1e-12);if(H!=0.){bump=clamp((dot(n2,uSun)-dot(n,uSun))*.6+(dot(n2,v)-dot(n,v))*.8,-.6,.6);cave=clamp(-H*260.,0.,1.);n=normalize(mix(n,n2,.85));}}
+float neck=skin*max((1.-head)*smoothstep(1.262,1.285,q0.y)*step(ax,.07),head*max(step(q0.y,1.366)*step(vH.z,.050),.38));float d=dot(n,uSun),sh=mix(shadow(vP,n),1.,neck),nv=max(0.,dot(n,v)),up=n.y*.5+.5;
+vec3 amb=mix(uGndC,uSkyC,mix(.62,up,.45)),lamp=vec3(0.);for(int i=0;i<6;i++){vec3 q=uLamp[i].xyz-vP;float r=length(q),a=uLamp[i].w/(1.+r*r*.09),k=dot(n,q/r);lamp+=uLampC*a*(.45+.55*smoothstep(-.05,.1,k));}
+float lit=mix(mix(smoothstep(-.03,.06,d+.02),smoothstep(-.14,.12,d),skin),smoothstep(-.42,-.28,d),head)*sh;
+lit*=1.-skin*step(ax,.07)*max((1.-head)*smoothstep(-.004,.003,q0.y-1.336-ax*.12),head*step(q0.y,1.366)*smoothstep(.052,.040,vH.z)*smoothstep(-.1,-.4,vB.y));
+// 影の色：雨上がりの空気のように、青みのある、うすい影
+vec3 tint=vec3(.78,.86,1.0),gloss=vec3(0.);
+if(hair>.5){b=mix(b,vec3(dot(b,vec3(.33)))*vec3(.98,.99,1.06),.55);b=mix(b,min(b,vec3(.225,.225,.25)),.85);float j=nz(vU.x*80.)*.6+nz(vU.x*223.+3.)*.4,dn=smoothstep(.75,-.25,m.y);b*=vec3(.96,.99,1.08);b=mix(b,uTip,vS.r*(.12+.38*j));b*=.95+.10*j;
+ b*=mix(vec3(1.),vec3(.76,.78,.90),max(vS.g,smoothstep(.05,-.6,m.y)*.6));b+=vec3(.045,.062,.098)*smoothstep(-.35,.8,m.y+(j-.5)*.12);
+ // 光の輪：細い毛の1本ずつの、長さのちがう光を、同じ高さにならべる
+ float u=vU.x*uTuft,cl=nz(u*1.3+5.),hi=0.;for(int k=0;k<3;k++){float q=u*(k==0?5.:k==1?11.:23.)+float(k)*.37,f=fract(q),r=h1(floor(q)+float(k)*17.),w=1.-abs(f*2.-1.),y=m.y-.52-(cl-.5)*.16-(r-.5)*.05,g=(k==0?.12:k==1?.10:.07)*(.25+.75*r)*(.35+.65*w),aa=max(fwidth(y),.02);hi+=smoothstep(aa,-aa,abs(y)-g)*step(.25,r)*(k==0?.5:.32);}
+ b=mix(b,uShine,min(1.,hi)*smoothstep(.2,.6,nv)*.50*(1.-vS.g)*(.55+.45*cl));
+ float sn=nz(vU.x*90.+4.),fw=fwidth(sn);b*=1.-.22*smoothstep(1.4,.4,abs(sn-.5)/max(fw,1e-5))*step(fw,.12);tint=vec3(.80,.87,1.02);
+ // 1本ずつの毛の流れ（近くだけ。遠くでは消える）
+ float fs=vU.x*uTuft*9.,fa=fwidth(fs);b*=1.+(nz(fs)-.5)*.26*smoothstep(.9,.25,fa)+(nz(fs*2.7+9.)-.5)*.14*smoothstep(.9,.25,fa*2.7);}
+if(skin>.5){tint=vec3(.94,.80,.84);
  // はだ：色あい（uSkin）、日やけ（いつもの運動着から出ている所だけ）、そばかす、赤み
- vec3 q0=vec3(0.,1.38627,-.02471)+(vH-vec3(0.,1.38627,-.02471))*uHead;float ax=abs(q0.x),out1=max(max(smoothstep(.212,.222,ax),smoothstep(1.285,1.30,q0.y)*step(ax,.12)),smoothstep(.146,.152,q0.y)*smoothstep(.675,.665,q0.y)*step(ax,.2));b*=uSkin*mix(vec3(1.),vec3(.93,.83,.76),uMark.x*out1);
- if(head>.5&&uMark.y>0.&&vB.z>0.){vec2 g=vec2(vH.x+vH.y*.31,vH.y-vH.x*.27)/.0029,c=floor(g);float rr=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453),z=exp(-pow((abs(vH.x)-.026)/.024,2.)-pow((vH.y-uAtF.w+.002)/.0085,2.));vec2 o=vec2(fract(rr*91.7),fract(rr*37.3))*.56+.22;b*=mix(vec3(1.),vec3(.80,.62,.52),uMark.y*smoothstep(.10+.16*fract(rr*13.7),.04,length(fract(g)-o))*step(1.-z*.5,rr)*.75);}if(head>.5&&vB.z>-.2){vec2 q=vec2(abs(vH.x)-.047,vH.y-uAtF.w);float bl=exp(-dot(q/vec2(.0145,.0080),q/vec2(.0145,.0080)));b*=mix(vec3(1.),uChk.rgb/max(uChk.r,.01),min(1.,bl*(uChk.a+uMark.z)));
-  float ly=vH.y-uAtF.x+vH.x*vH.x*-6.,lx=vH.x/(uAtF.y*1.02),up2=.0040*(1.-lx*lx)*(1.-.28*exp(-lx*lx*30.)),dn2=.0056*(1.-lx*lx),lp=step(abs(lx),1.)*(ly>0.?smoothstep(up2,up2*.55,ly):smoothstep(dn2,dn2*.6,-ly));lp*=step(.35,b.r)*step(.3,b.g);b=mix(b,b*uLipC.rgb*1.12,lp*uLipC.a);b+=vec3(.10)*uLipC.a*exp(-pow(vH.x/.0032,2.)-pow((ly+.0030)/.0009,2.));
-  vec2 e=vec2((abs(vH.x)-uAtF.z-.002)/.0225,(vH.y-1.4421-.0105)/.0085);b*=mix(vec3(1.),uLid.rgb/max(uLid.r,.01)*.92,uLid.a*smoothstep(1.,.2,dot(e,e)));}}
-vec3 L=amb+uSunC*.82+lamp,D=amb*.96+uSunC*.46+lamp*.9;vec3 c=b*mix(D*tint,L,lit);
-if(skin>.5)c+=b*vec3(.10,.0,-.02)*exp(-pow((d+(head>.5?.35:-.01))*9.,2.))*sh;
-// ふちの光。日の側は明るく、かげの側はうすく
-float fr=1.-nv,rim=smoothstep(.66,.74,fr)*smoothstep(-.25,.35,dot(n,uSun))*sh;c+=(uSunC*.42+uSkyC*.10)*(b*.6+.25)*rim*(1.-eye)*(1.-.5*head);c+=lamp*b*.25*smoothstep(.6,.75,fr)*(1.-eye);
-if(eye>.5){float lid=step(.1,vGw)*smoothstep(uAtF.w*0.+1.4405,1.4475,vH.y);c=b*mix(vec3(1.),vec3(.46,.42,.50),lid*step(b.r,.8)*.75)*mix(vec3(1.),L,.55);}
+ float out1=max(max(smoothstep(.212,.222,ax),smoothstep(1.285,1.30,q0.y)*step(ax,.12)),smoothstep(.146,.152,q0.y)*smoothstep(.675,.665,q0.y)*step(ax,.2));b*=uSkin*mix(vec3(1.),vec3(.93,.83,.76),uMark.x*out1);vec3 deep=vec3(.93,.76,.76);
+ b*=1.+bump*.55;b=mix(b,b*vec3(.90,.76,.75),cave*.45);b*=mix(vec3(1.),vec3(1.,.89,.88),pow(1.-nv,1.8)*.6);
+ if(head<.5){float jw=q0.y-1.336-ax*.12,ao=smoothstep(-.05,0.,jw)*step(ax,.07)*.35*step(1.26,q0.y);if(uWear>.5)ao=max(ao,max(smoothstep(.618,.672,q0.y)*step(ax,.2)*step(q0.y,.70)*.65,smoothstep(.268,.218,ax)*step(.19,ax)*step(1.1,q0.y)*.6));b*=mix(vec3(1.),vec3(.93,.80,.82),ao);}
+ if(head>.5&&vB.z>-.2){float x=vH.x,y=vH.y,a=abs(x),s=vSb.x<0.?-1.:1.;
+  // 顔の深み：鼻すじの横、目のくぼみ、ほおの下、くちびるの下、生えぎわを、うすい赤みで重ねる
+  float k=gs(x+s*.0050,.0036)*smoothstep(1.403,1.410,y)*smoothstep(1.446,1.424,y)*.62+gs(x,.0062)*gs(y-1.4003,.0020)*.60+gs(a-.0165,.0062)*gs(y-1.4495,.0075)*.38+gs(a-.036,.015)*gs(y-1.4262,.0016)*.32+gs((y-1.388)-(a-.050)*.7,.018)*smoothstep(.022,.062,a)*(x*s<0.?.30:.12)+gs(x,.0095)*gs(y-uAtF.x+.0102,.0021)*.55+smoothstep(1.476,1.512,y)*.30+gs(a-.0325,.017)*gs(y-1.4665,.0045)*.30;
+  b*=mix(vec3(1.),deep,min(k,1.));
+  gloss+=vec3(1.,.97,.95)*(gs(x-s*.0010,.0016)*smoothstep(1.411,1.417,y)*smoothstep(1.436,1.426,y)*.055+gs(x-s*.0016,.0022)*gs(y-1.4092,.0020)*.13+gs(a-.050,.0095)*gs(y-1.4262,.0052)*.050+gs(x,.0075)*gs(y-1.3640,.0036)*.035+gs(x,.020)*gs(y-1.478,.010)*.03);
+  if(uMark.y>0.){vec2 g=vec2(x+y*.31,y-x*.27)/.0029,c=floor(g);float rr=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453),z=exp(-pow((a-.026)/.024,2.)-pow((y-uAtF.w+.002)/.0085,2.));vec2 o=vec2(fract(rr*91.7),fract(rr*37.3))*.56+.22;b*=mix(vec3(1.),vec3(.80,.62,.52),uMark.y*smoothstep(.10+.16*fract(rr*13.7),.04,length(fract(g)-o))*step(1.-z*.5,rr)*.75);}
+  vec2 q=vec2(a-.047,y-uAtF.w);float bl=exp(-dot(q/vec2(.0145,.0080),q/vec2(.0145,.0080)));b*=mix(vec3(1.),uChk.rgb/max(uChk.r,.01),min(1.,bl*(uChk.a+uMark.z)));
+  float ly=y-uAtF.x+x*x*-6.,lx=x/(uAtF.y*1.02),up2=.0040*(1.-lx*lx)*(1.-.28*exp(-lx*lx*30.)),dn2=.0056*(1.-lx*lx),lp=step(abs(lx),1.)*(ly>0.?smoothstep(up2,up2*.55,ly):smoothstep(dn2,dn2*.6,-ly));lp*=step(.35,b.r)*step(.3,b.g);b=mix(b,b*uLipC.rgb*1.12,lp*uLipC.a);b=mix(b,b*vec3(.92,.78,.78),lp*step(0.,ly)*.45);gloss+=vec3(.16)*(.35+uLipC.a)*exp(-pow((x-s*.002)/.0040,2.)-pow((ly+.0030)/.0009,2.));
+  vec2 e=vec2((a-uAtF.z-.002)/.0225,(y-1.4421-.0105)/.0085);b*=mix(vec3(1.),uLid.rgb/max(uLid.r,.01)*.92,uLid.a*smoothstep(1.,.2,dot(e,e)));}}
+if(cloth>.5){b*=1.+bump*.5;if(uWear>.5){float ao=smoothstep(.845,.8949,q0.y)*step(q0.y,.8949)*step(.6,q0.y)*.6+smoothstep(1.21,1.15,q0.y)*smoothstep(1.03,1.13,q0.y)*smoothstep(.085,.118,ax)*step(ax,.2)*.35;b*=mix(vec3(1.),vec3(.66,.72,.88),ao);}}
+if(mouth>.5){ // 口の中：奥は暗く、上の歯が少し見える
+ float w=clamp(vMo.y,0.,1.);b=mix(vec3(.42,.13,.14),vec3(.86,.42,.40),smoothstep(-.0035,-.0105,vMo.z));b=mix(b,vec3(.98,.97,.96),step(.4,w)*smoothstep(-.0037+vMo.x*vMo.x*10.,-.0031+vMo.x*vMo.x*10.,vMo.z)*step(abs(vMo.x),.0165));}
+vec3 L=amb+uSunC*.82+lamp,D=amb*.98+uSunC*.50+lamp*.9;vec3 c=b*mix(D*tint,L,lit);
+// 明るい所と影の境に、中間の色を1段
+c*=mix(vec3(1.),vec3(.955,.965,1.),(1.-head)*(1.-smoothstep(.10,.42,d))*lit);
+if(skin>.5)c+=b*vec3(.055,.012,.008)*exp(-pow((d+(head>.5?.35:-.01))*8.,2.))*sh;c+=gloss*L;if(skin>.5)c*=vec3(1.045,1.055,1.085);
+// ふちの光：細く、空の色で
+float fr=1.-nv,rim=smoothstep(.70,.80,fr)*(.35+.65*smoothstep(-.25,.35,dot(n,uSun))*sh);c+=(uSunC*.30+uSkyC*.26)*(b*.5+.30)*rim*(1.-eye)*(1.-mouth)*(1.-.55*head)*(1.-.45*hair);c+=lamp*b*.25*smoothstep(.6,.75,fr)*(1.-eye);
+if(eye>.5){float iris=step(.1,vGw),lid=iris*smoothstep(1.4405,1.4475,vH.y);c=b*mix(vec3(1.),vec3(.50,.47,.56),lid*step(b.r,.8)*.70)*mix(vec3(1.),L,.55);float ip=iris*step(b.r+b.g+b.b,2.3);c=mix(c,c*vec3(.80,.70,.66),ip);c+=ip*(vec3(.09,.14,.22)*gs(vH.y-1.4475,.0042)+vec3(.10,.09,.07)*gs(vH.y-1.4345,.0030));}
 c=mix(c,uHot,uMus*vAct*.62);gl_FragColor=vec4(fogged(clamp(c,0.,1.),vP),1.);}`;
 
 // src＝lite の材料（骨の計算つき）、head＝頭の大きさ（people-new.js の HEAD）
-export function toon(id, src, look, N, head) { const F = FACES[id], U = { uTuft: { value: F.tuft || 60 }, uHead: { value: head }, uSkin: { value: new T.Vector3(1, 1, 1) }, uMark: { value: new T.Vector4() }, uTip: { value: rgb(F.tip) }, uShine: { value: rgb(F.shine) }, uGaze: { value: new T.Vector3() }, uFace: { value: new T.Vector4() }, uLipC: { value: new T.Vector4() }, uChk: { value: new T.Vector4() }, uLid: { value: new T.Vector4() }, uAtF: { value: new T.Vector4(F.lipY, F.mouthW, F.eyeX, F.cheekY) } }; makeup(U, id, 'bare'); skinOf(U, id);
+export function toon(id, src, look, N, head, def = 0.5) { const F = FACES[id], U = { uDef: { value: def }, uWear: { value: 1 }, uTuft: { value: F.tuft || 60 }, uHead: { value: head }, uSkin: { value: new T.Vector3(1, 1, 1) }, uMark: { value: new T.Vector4() }, uTip: { value: rgb(F.tip) }, uShine: { value: rgb(F.shine) }, uGaze: { value: new T.Vector3() }, uFace: { value: new T.Vector4() }, uLipC: { value: new T.Vector4() }, uChk: { value: new T.Vector4() }, uLid: { value: new T.Vector4() }, uAtF: { value: new T.Vector4(F.lipY, F.mouthW, F.eyeX, F.cheekY) } }; makeup(U, id, 'bare'); skinOf(U, id);
   const mime = `uniform vec3 uGaze;uniform vec4 uFace,uAtF;attribute vec3 shade;vec3 mime(){vec3 q=(uLo+position*uSz-vec3(0.,1.38627,-.02471))/${head.toFixed(4)}+vec3(0.,1.38627,-.02471),o=vec3(0.);if(sway>.004||q.y<1.36||q.z<0.||abs(shade.b-.353)<.004)return o;float x=abs(q.x),s=sign(q.x),br=exp(-pow((q.y-1.481)/.015,2.))*smoothstep(.09,.06,x),inn=smoothstep(.048,.016,x);
 o.y+=br*(uFace.x*.0065+uFace.w*(.0075*inn-.002)-uFace.y*.0045*inn);o.x-=s*br*uFace.y*inn*.0045;float ck=exp(-pow((x-.043)/.024,2.)-pow((q.y-1.422)/.011,2.));o.y+=ck*uFace.z*.0042;vec2 m=vec2(x-uAtF.y,q.y-uAtF.x);o.y-=exp(-dot(m/.0075,m/.0075))*uFace.w*.0034;return o*${head.toFixed(4)};}\n`, gaze = (s) => s.replace('attribute vec3 shade;', '').replace('vec3 place(){vec3 p=uLo+position*uSz+(', mime + 'vec3 place(){vec3 p=uLo+position*uSz+vec3(uGaze.xy*step(.1,glow),uGaze.z*step(.04,glow)*(1.-step(.07,glow)*step(glow,.1)))*step(glow,.14)+mime()+(');
   const mat = new T.ShaderMaterial({ uniforms: Object.assign({}, src.uniforms, SCENE, look, U), side: T.DoubleSide, fragmentShader: FRAG,
-    vertexShader: `attribute vec3 cm;uniform float uAct[${N}];varying vec3 vH,vB;varying float vAct,vGw;` + gaze(src.vertexShader).replace(/void main\(\)\{/, `void main(){vAct=cm.z*uAct[int(cm.y+.5)];vGw=glow;vB=normal;vH=vec3(0.,1.38627,-.02471)+(uLo+position*uSz-vec3(0.,1.38627,-.02471))/${head.toFixed(4)};`) });
+    vertexShader: `attribute vec3 cm;uniform float uAct[${N}];uniform vec3 uSun;varying vec3 vH,vB,vSb,vMo,vHc;varying float vAct,vGw;` + gaze(src.vertexShader).replace(/void main\(\)\{/, `void main(){vAct=cm.z*uAct[int(cm.y+.5)];vGw=glow;vB=normal;vSb=vec3(dot(bone(vec3(1.,0.,0.),0.),uSun),0.,0.);vHc=bone(uLo+position*uSz-vec3(0.,1.432,-.012),0.);{vec3 o=uLo+position*uSz+(mb*uMo.x+ma*uMo.y+mh*uMo.z+ms*uMo.w)-vec3(0.,1.38627,-.02471);o=o/${head.toFixed(4)}+vec3(0.,1.38627,0.);float k=max(uMo.z,uMo.y)/.03,x2=o.x*o.x;vMo=vec3(o.x,k,o.y-(${F.lipY.toFixed(4)}-.0008+.0072*k-x2*8.*k));}vH=vec3(0.,1.38627,-.02471)+(uLo+position*uSz-vec3(0.,1.38627,-.02471))/${head.toFixed(4)};`) });
   return { mat, U }; }
 
 // 輪郭線：形の裏がわを少しふくらませて、部品ごとの色で描く。遠いほど細い
-export function outline(line, look, head) { const src = line.material, m = new T.Mesh(line.geometry, new T.ShaderMaterial({ side: T.BackSide, uniforms: Object.assign({}, src.uniforms, SCENE, look, { uPx: { value: 0.0006 }, uTuft: { value: 60 } }), vertexShader: 'attribute vec3 shade;varying vec3 vH;varying float vT;' + src.vertexShader.replace(/void main\(\)\{/, `void main(){vT=abs(shade.b-.353)<.004?uv.x*uTuft:-1.;vH=vec3(0.,1.38627,-.02471)+(uLo+position*uSz-vec3(0.,1.38627,-.02471))/${head.toFixed(4)};`).replace('attribute', 'uniform float uTuft;attribute'),
-  fragmentShader: `${LIGHT}${NOISE}varying vec3 vL,vH;varying float vT;void main(){if(vT>=0.&&nape(vT,vH))discard;vec3 l=mix(uGndC,uSkyC,.6)+uSunC*.5;gl_FragColor=vec4(fogged(vL*clamp(l*1.05,0.,1.1),vP),1.);}`.replace('varying vec3 vL,vH;', 'varying vec3 vL,vH,vP;') })); m.frustumCulled = false; return m; }
+export function outline(line, look, head) { const src = line.material, m = new T.Mesh(line.geometry, new T.ShaderMaterial({ side: T.BackSide, uniforms: Object.assign({}, src.uniforms, SCENE, look, { uPx: { value: 0.00042 }, uTuft: { value: 60 } }), vertexShader: 'attribute vec3 shade;varying vec3 vH;varying float vT;' + src.vertexShader.replace(/void main\(\)\{/, `void main(){vT=abs(shade.b-.353)<.004?uv.x*uTuft:-1.;vH=vec3(0.,1.38627,-.02471)+(uLo+position*uSz-vec3(0.,1.38627,-.02471))/${head.toFixed(4)};`).replace('attribute', 'uniform float uTuft;attribute').replace(/\}\s*$/, 'if(vT>=0.){float w=gl_Position.w+.045;gl_Position.z=(projectionMatrix[2][2]*-w+projectionMatrix[3][2])/w*gl_Position.w;}}'),
+  fragmentShader: `${LIGHT}${NOISE}varying vec3 vL,vH;varying float vT;void main(){if(vT>=0.&&nape(vT,vH))discard;vec3 l=mix(uGndC,uSkyC,.6)+uSunC*.5;float nose=vT<0.&&vH.y>1.372&&vH.y<1.46&&vH.z>.03&&abs(vH.x)<.05?1.:0.;gl_FragColor=vec4(fogged(mix(mix(vL,vec3(.50,.52,.64),.22),vec3(.86,.60,.56),nose)*clamp(l*1.05,0.,1.1),vP),1.);}`.replace('varying vec3 vL,vH;', 'varying vec3 vL,vH,vP;') })); m.frustumCulled = false; return m; }
