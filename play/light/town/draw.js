@@ -1,0 +1,23 @@
+// 線の絵を描く（WebGL2。3Dのライブラリは使わない）。先に面を背景の色でぬり、うしろの線をかくす
+(function (root) {
+  'use strict';
+  const BG = [0.043, 0.063, 0.149];
+  const mul = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let v = 0; for (let k = 0; k < 4; k++) v += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = v; } return o; };
+  const persp = (fov, as, n, f) => { const t = 1 / Math.tan(fov / 2); return new Float32Array([t / as, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); };
+  const look = (e, c) => { let z = [e[0] - c[0], e[1] - c[1], e[2] - c[2]]; const l = Math.hypot(...z); z = z.map((v) => v / l); const h = Math.hypot(z[0], z[2]), x = [z[2] / h, 0, -z[0] / h], y = [z[1] * x[2], z[2] * x[0] - z[0] * x[2], -z[1] * x[0]], d = (a) => -(a[0] * e[0] + a[1] * e[1] + a[2] * e[2]); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, d(x), d(y), d(z), 1]); };
+  function create(cv) {
+    const gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!gl) return null;
+    const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const h = gl.createShader(t); gl.shaderSource(h, '#version 300 es\nprecision highp float;' + s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); } gl.bindAttribLocation(p, 0, 'p'); gl.bindAttribLocation(p, 1, 'c'); gl.linkProgram(p); return p; }, U = (p, ...n) => Object.fromEntries(n.map((k) => [k, gl.getUniformLocation(p, k)]));
+    const pl = prog('in vec3 p,c;uniform mat4 m;uniform vec3 e,t;uniform float b,g;out vec4 v;void main(){gl_Position=m*vec4(p,1.);v=vec4(mix(c,c*.35+t*.75,g)*b,exp(-distance(p,e)*.0062));}', 'in vec4 v;uniform vec3 k;out vec4 o;void main(){o=vec4(mix(k,max(v.rgb,k),v.a),1.);}'), pf = prog('in vec3 p;uniform mat4 m;void main(){gl_Position=m*vec4(p,1.);}', 'uniform vec3 k;out vec4 o;void main(){o=vec4(k,1.);}'), ul = U(pl, 'm', 'e', 't', 'b', 'g', 'k'), uf = U(pf, 'm', 'k');
+    const vao = (d, n, use) => { const a = gl.createVertexArray(), b = gl.createBuffer(); gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, use || gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, n * 4, 0); if (n === 6) { gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); } gl.bindVertexArray(null); return { a, b, n: d.length / n, free() { gl.deleteVertexArray(a); gl.deleteBuffer(b); } }; };
+    let ch = []; const DY = 60000, dy = new Float32Array(DY), dv = vao(dy, 6, gl.DYNAMIC_DRAW); let dn = 0, w = 1, h = 1; gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+    return { gl, town(chunks) { ch.forEach((c) => { c.l.free(); c.f.free(); }); ch = chunks.map((c) => { const L = c.line; let x = 0, z = 0; for (let i = 0; i < L.length; i += 6) { x += L[i]; z += L[i + 2]; } const n = L.length / 6 || 1; return { l: vao(L, 6), f: vao(c.face, 3), x: x / n, z: z / n }; }); },
+      size(W, H, d) { w = cv.width = Math.round(W * d); h = cv.height = Math.round(H * d); },
+      line(a, b, c) { if (dn + 12 > DY) return; dy.set(a, dn); dy.set(c, dn + 3); dy.set(b, dn + 6); dy.set(c, dn + 9); dn += 12; },
+      // lit[i]＝{ k:灯のつよさ 0〜1, c:色 }
+      frame(eye, at, fov, lit) { const m = mul(persp(fov, w / h, 0.12, 420), look(eye, at)), fx = at[0] - eye[0], fz = at[2] - eye[2], fl = Math.hypot(fx, fz) || 1, see = ch.map((c) => { const dx = c.x - eye[0], dz = c.z - eye[2]; return Math.hypot(dx, dz) < 380 && (dx * fx + dz * fz) / fl > -75; }); gl.viewport(0, 0, w, h); gl.clearColor(...BG, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.useProgram(pf); gl.uniformMatrix4fv(uf.m, false, m); gl.uniform3fv(uf.k, BG); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); ch.forEach((c, i) => { if (see[i] && c.f.n) { gl.bindVertexArray(c.f.a); gl.drawArrays(gl.TRIANGLES, 0, c.f.n); } }); gl.disable(gl.POLYGON_OFFSET_FILL);
+        gl.useProgram(pl); gl.uniformMatrix4fv(ul.m, false, m); gl.uniform3fv(ul.e, eye); gl.uniform3fv(ul.k, BG); ch.forEach((c, i) => { if (!see[i] || !c.l.n) return; const q = lit[i]; gl.uniform1f(ul.b, 0.95 + 0.4 * q.k); gl.uniform1f(ul.g, 0.62 * q.k); gl.uniform3fv(ul.t, q.c); gl.bindVertexArray(c.l.a); gl.drawArrays(gl.LINES, 0, c.l.n); });
+        gl.uniform1f(ul.b, 1.1); gl.uniform1f(ul.g, 0); gl.bindVertexArray(dv.a); gl.bindBuffer(gl.ARRAY_BUFFER, dv.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, dy, 0, dn); gl.drawArrays(gl.LINES, 0, dn / 6); dn = 0; } }; }
+  root.LightDraw = { create };
+})(window);

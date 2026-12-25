@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="線だけで描いた光の駅伝の町を、自分で歩いて走る。町のどこかにいる8人を見つけると、灯がともる。">
+<meta name="theme-color" content="#0b1026">
+<title>線の町（試作） | 光の駅伝 | あそび場</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#0b1026;color:#eaf0ff;font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;-webkit-user-select:none;user-select:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ffd34f;outline-offset:2px}[hidden]{display:none!important}
+#bar{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 10px);padding:0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+#bar button{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:22px;background:#1b2450d9;font-size:14px}
+#dots{display:flex;gap:6px;align-items:center;font-weight:700;font-size:15px}#dots i{width:11px;height:11px;border-radius:50%;border:1.5px solid #7f8fca}#dots i.on{background:var(--c);border-color:var(--c);box-shadow:0 0 8px var(--c)}
+#near{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 64px);display:flex;justify-content:center;align-items:center;gap:8px;font-size:14px;pointer-events:none;text-shadow:0 0 6px #0b1026}#near svg{width:26px;height:26px}
+#say{position:fixed;left:16px;right:16px;margin:0;top:calc(env(safe-area-inset-top) + 100px);text-align:center;font-size:18px;font-weight:700;pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 0 10px #0b1026,0 0 4px #0b1026}
+#stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid #8fa2e080;pointer-events:none}#stick b{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:#b9c7ff70}
+#top{position:fixed;inset:0;overflow:auto;display:flex;background:linear-gradient(#0b102600 20%,#0b1026d9 52%,#0b1026 80%)}
+.in{width:100%;max-width:520px;margin:auto auto 0;padding:36vh 16px calc(env(safe-area-inset-bottom) + 16px)}h1{font-size:28px;line-height:1.3;margin:0}.in>p{margin:4px 0 12px;font-size:14px;color:#cdd8fb}
+fieldset{border:0;margin:0 0 12px;padding:0}legend{font-size:13px;color:#aebbe6;padding:0;margin:0 0 4px}.ch{display:flex;flex-wrap:wrap;gap:6px}.ch button{flex:1 1 auto;min-height:44px;padding:0 6px;white-space:nowrap;border-radius:12px;background:#ffffff1c;font-size:15px}.ch button[aria-pressed=true]{background:#eaf0ff;color:#121a3c;font-weight:700}#who button{flex:1 0 17%}#who i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.go{width:100%;min-height:54px;border-radius:27px;background:#ff8a3d;color:#2a1200;font-weight:700;font-size:18px}.in a{color:#cdd8fb;font-size:13px}.cr{margin:12px 0 0;font-size:11px;line-height:1.6;color:#aebbe6}
+@media (min-aspect-ratio:1/1){#top{background:linear-gradient(90deg,#0b1026f2 34%,#0b102600 68%)}.in{margin:auto auto auto 4vw;max-width:400px;padding-top:16px}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="線で描いた町。左がわを引くと歩き、右がわを引くとまわりを見られます"></canvas>
+<div id="bar" hidden><button id="back">おわる</button><div id="dots"></div><button id="snd">音あり</button></div>
+<div id="near" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path id="arw" d="M0-10 7 8 0 4-7 8Z" fill="#fff"/></svg><span id="dist"></span></div>
+<p id="say" role="status"></p>
+<div id="stick" hidden><b></b></div>
+<section id="top"><div class="in"><h1>線の町</h1><p id="lead">町のどこかに、8人がいます。見つけると、まわりの灯がともります。急がなくて大丈夫。</p>
+<fieldset><legend>町</legend><div class="ch" id="town"></div></fieldset>
+<fieldset><legend>動かす子</legend><div class="ch" id="who"></div></fieldset>
+<button class="go" id="go">町へ出る</button>
+<p class="cr"><a href="../">← 光の駅伝</a><br>町の形：Contains modified Copernicus Sentinel data 2025／produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved を加工して作成。実在の町の再現ではありません。The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p></div></section>
+<script src="../run/joints.js"></script><script src="../run/stand.js"></script><script src="../run/course.js"></script><script src="../run/pack.js"></script><script src="../run/stride.js"></script><script src="../run/sound.js"></script><script src="../walk/gait.js"></script><script src="world.js"></script><script src="draw.js"></script><script src="game.js"></script>
+</body>
+</html>
