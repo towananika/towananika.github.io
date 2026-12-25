@@ -11,24 +11,24 @@
    いつ何を言うかは LightCall.brain（音なし・node でも動く。試し：node play/tools/call-sim.js） */
 (function (root) {
   'use strict';
-  const VER = 4, pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const VER = 5, pick = (a) => a[Math.floor(Math.random() * a.length)];
   // はじめの一声・先頭の話の時刻、話のあいだの休み（大事な話・ふつうの話）、残り400からのふつうの休み、だまりすぎの目安（秒）、最後の直線（残りm）、残り400までの話の数、場所の話・解説だけの話の上限、人が替わる時の間、時間をとばす間にかかってよい長さ（秒）
   // 声の高さと間は、競馬の実況を測った研究（Trouvain & Barry 2000：終わりへ向けて高く、間は短く、話す速さは上げない）に合わせる
-  const R = { first: 0.25, lead: 5.5, gap: 4.2, calm: 8.5, late: 5.5, long: 9, last: 125, max: 5, at: 3, solo: 2, back: 0.3, over: 1.4 };
+  const R = { first: 0.25, lead: 5.5, gap: 4.4, calm: 8.8, late: 5.8, long: 9, last: 125, max: 5, at: 3, solo: 2, back: 0.3, over: 1.4 };
   let prev = new Set(); // 前のレースで言ったこと。場所・先頭・風の話は、つづけて同じことを言わない
 
   // 解説：[鍵, 言ってよい時]。a＝話の子、z＝{ u: 進み0〜1, m: 走る人の力の残りのまん中, id: 場所 }。どれも pack.js の数字で本当の時だけ
   const less = (a, z) => a.tank < z.m - 0.04, more = (a, z) => a.tank > z.m + 0.02, half = (z) => z.u > 0.5;
   const front = [['late-1', (a, z) => a.plan === 'late' && half(z)], ['late-2', (a, z) => a.plan === 'late' && half(z) && more(a, z)], ['follow-1', (a, z) => a.plan === 'follow' && half(z)], ['tired-1', less], ['lead-1', (a, z) => a.plan === 'lead' && !half(z)], ['lead-2', (a, z) => z.id !== 'tunnel'], ['save-2', more], ['good-1', (a, z) => a.w[3] === z.id], ['strong-1', more], ['tired-2', (a, z) => a.tank < z.m]];
   const all = (...k) => k.map((q) => [q, () => true]);
-  const WHY = { open: all('open-1', 'open-2', 'open-3'), lead: front, front, left: all('left-1', 'left-2'), up: [['save-1', more], ['good-1', (a, z) => a.w[3] === z.id]], draft: all('wind-1', 'draft-1') };
+  const WHY = { open: all('open-1', 'open-2', 'open-3'), lead: front, front, left: all('left-1', 'left-2'), up: [['save-1', more], ['good-1', (a, z) => a.w[3] === z.id]], draft: all('wind-1', 'draft-1'), hop: all('hop-1', 'hop-2') };
   const GAPS = [[0, 1.5], [3, 4], [5, 6.5], [8, 9], [10, 12.5], [15, 18]]; // 差の言い方と、その上の境目（m）
 
   const keep = (a, z) => a.plan !== 'lead' && a.rk > 1 && a.tank > z.m + 0.02, used = (a, z) => less(a, z) && (a.id !== 'rina' || a.s.gu >= 50);
   // len(鍵)＝長さ（秒）。step(o, course, now) が { k: 鍵, cut: 前の話を切るか, re: つづけて言う鍵の配列 } か null を返す。now は音の時計。hold＝走る子が話している。o.fav＝応援する子（0〜7。なくてもよい）
   const pause = (k) => /^(rk|pl)-/.test(k) ? 0 : k.startsWith('n-') ? 0.05 : R.back;
   function brain(len) {
-    const said = new Set(); let hist = [], free = 0, n = 0, lead = null, early = null, leadT = 0, told = null, part = -1, partT = 0, at = 0, solo = 0, gaps = 0, kept = null, keptRk = 9, paid = false, marks = 0, draft = Math.random() < 0.65, roll = Math.random() < 0.75, ease = Math.random() < 0.6, goalT = 0, sung = 0, won1 = false, pre = null, skip = null, back = false, todo = [], finLead = null;
+    const said = new Set(); let hist = [], free = 0, n = 0, lead = null, early = null, leadT = 0, told = null, part = -1, partT = 0, at = 0, solo = 0, gaps = 0, kept = null, keptRk = 9, paid = false, marks = 0, draft = Math.random() < 0.65, roll = Math.random() < 0.75, ease = Math.random() < 0.6, goalT = 0, sung = 0, won1 = false, pre = null, skip = null, back = false, todo = [], finLead = null, saveHop = -1; const hopped = new Set();
     const has = (h) => [...said].some((k) => k.startsWith(h)), fresh = (k) => !said.has(k) && !prev.has(k), any = (a) => { a = a.filter(len); const b = a.filter((k) => !prev.has(k)); return pick(b.length ? b : a); }, three = (h, m) => any(Array.from({ length: m }, (_, i) => h + (i + 1)));
     const span = (k, re) => len(k) + (re || []).reduce((s, q) => s + pause(q) + len(q), 0);
     const say = (k, now, cut, re) => { re = (re || []).filter(Boolean); [k, ...re].forEach((q) => said.add(q)); free = now + span(k, re); return { k, cut: !!cut, re }; };
@@ -57,6 +57,9 @@
       if (hold && !(marks && finLead && lead !== finLead)) return null; // 走る子の声が終わるまで待つ
       // 話してよい残りの秒数：画面に出ている区間の終わりまで（とばす間に少しかかってよい）。「残り400」「残り200」「最後の直線」の前は、あけておく
       const E = ((course.show || [[0, 9999]]).find(([a, b]) => x >= a - 9 && x < b) || [0, 0])[1]; if (!E) return null; let room = E < L ? (E - x) / v + R.over : (left - R.last) / v; for (const m of [400, 200]) if (left > m && left - m < 110) room = Math.min(room, (left - m) / v);
+      // 道いっぱいの水たまり：先頭の子がとんだ瞬間に言う（最後の200mの前に1つ、あとに1つまで）。選んだ1つ（saveHop。ないこともある）の前は、口をあけておく
+      const H = course.hops || []; if (saveHop < 0) saveHop = Math.floor(Math.random() * 5); const wi = H.findIndex((h) => x < h.s + h.len + 4), wet = H[wi]; if (wet && x < wet.s && wi === saveHop) room = Math.min(room, (wet.s - x) / v + 0.25);
+      if (wet && x > wet.s + 0.3 && top.leap && hopped.size < (marks ? 2 : 1) && !hopped.has(wi) && now >= free + 0.1 && (!finLead || lead === finLead)) { const k = three('hop-', 3); if (!said.has(k) && len(k) && fits(k, room) && (left > R.last || left / v > len(k) + 0.6)) { hopped.add(wi); if (!marks) n++; return say(k, now, false, [marks ? null : reply(k, top, z, room)]); } }
       // 2番手と差。すぐうしろなら「すぐうしろに」、はなれていれば「2番手は」と差
       const ASK = { second: () => { const k = (gap < 4 ? 'next-' : 'sec-') + sec.id; return gap > 0.4 && sec.x - o.order[2].x > 0.4 && !said.has(k) ? k : null; }, far: () => { const g = GAPS.find(([, m]) => gap < m); return g && gaps < 2 ? 'gap-' + g[0] : null; }, stay: () => said.has('stay-' + name) ? null : 'stay-' + name };
       if (left < 200 && !marks) marks = 1;
