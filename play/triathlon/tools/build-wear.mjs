@@ -1,7 +1,7 @@
 // 服と靴の形を作って wear.bin にまとめる：node tools/build-wear.mjs /tmp/b [名前,…]（meshoptimizer を入れたフォルダ）
 // 形は tools/wear/closet.mjs。色と柄は動かす時に src/wear/art.js が描くので、ここには入らない
 import fs from 'node:fs'; import os from 'node:os'; import { Worker, isMainThread, parentPort } from 'node:worker_threads'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath, pathToFileURL } from 'node:url';
-import { setup } from './wear/make.mjs'; import { CLOSET, SHOES, SKIN } from './wear/closet.mjs'; import { limbs } from './wear/limbs.mjs';
+import { setup } from './wear/make.mjs'; import { CLOSET, SHOES, SKIN } from './wear/closet.mjs'; import { HERO, HERO_SHOES } from './wear/hero.mjs'; import { limbs } from './wear/limbs.mjs';
 const here = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), nm = path.resolve(process.argv[2] || '/tmp/b'), only = process.argv[3] && process.argv[3].split(','), out = process.env.OUT || here + '/wear.bin';
 const { MeshoptSimplifier: MS } = await import(pathToFileURL(nm + '/node_modules/meshoptimizer/meshopt_simplifier.js')); await MS.ready;
 // 骨の重みの手本：いまの体（frame.bin）の肌と服
@@ -17,7 +17,7 @@ function one(kind, S, name) {
 }
 function clamp1(v) { return Math.max(0, Math.min(1, v)); }
 // 1着ずつ、CPU の数だけ同時に作る
-const ALL = [['wear', CLOSET], ['shoe', SHOES], ['skin', SKIN]].flatMap(([k, S]) => Object.keys(S).map((n) => [k, S, n]));
+const ALL = [['wear', CLOSET], ['wear', HERO], ['shoe', SHOES], ['shoe', HERO_SHOES], ['skin', SKIN]].flatMap(([k, S]) => Object.keys(S).map((n) => [k, S, n]));
 if (!isMainThread) { parentPort.on('message', (i) => { const [k, S, n] = ALL[i], q = one(k, S, n); parentPort.postMessage({ i, h: q.h, bin: q.bin }); }); }
 else {
   const todo = ALL.map((_, i) => i).filter((i) => !only || only.includes(ALL[i][2])), got = []; await Promise.all(Array.from({ length: Math.min(todo.length, os.cpus().length) }, () => new Promise((ok, ng) => { const w = new Worker(fileURLToPath(import.meta.url), { argv: process.argv.slice(2), env: process.env }), next = () => { if (todo.length) w.postMessage(todo.shift()); else w.terminate().then(ok); }; w.on('message', (q) => { got[q.i] = { h: q.h, bin: Buffer.from(q.bin) }; next(); }); w.on('error', ng); next(); })));
