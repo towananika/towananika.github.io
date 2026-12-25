@@ -1,5 +1,6 @@
 // 世界を画面に置く。動かない線はマス目に分けて、見えない所を描かない。動く物（灯・門・風車・魚・電車・押せる物）は毎コマ引き直す
-// 使い方：const st = stage(w); scene.add(st.root); 毎コマ st.tick(t, dt, camera, lit)
+// 使い方：const st = stage(w, { props }); scene.add(st.root); 毎コマ st.tick(t, dt, camera, lit, 上から, 物理の時計)
+// props: false なら、押せる物は描かない（ゲームでは view.js が面つきで描く）。物理の時計は、当たりのある動く物（電車）を当たりと同じ所に描くため
 import * as T from 'three';
 import { Frame, Live, sky, uniforms as U } from '../draw.js';
 
@@ -14,7 +15,7 @@ function split(F) {
   return [...M.values()];
 }
 
-export function stage(w) {
+export function stage(w, o = {}) {
   const C = w.pal, root = new T.Group(), parts = [], lids = [], live = new Live(14000), lit = [0, 0, 0, 0, 0, 7, 1, 1];
   const setPal = () => { U.uBg.value.setRGB(...C.bg, T.LinearSRGBColorSpace); U.uTop.value.setRGB(...C.top, T.LinearSRGBColorSpace); U.uFog.value = C.fog; U.uDay.value = C.day; }; setPal();
   root.add(sky());
@@ -41,7 +42,7 @@ export function stage(w) {
   function shoal(f, t) { for (let i = 0; i < f.n; i++) { const a = f.a + t * f.v + i * 0.09 + Math.sin(i * 7) * 0.05, r = f.r + Math.sin(i * 3.7) * 1.8, x = (f.x || 0) + Math.cos(a) * r, z = (f.z || 0) + Math.sin(a) * r, y = f.y + Math.sin(i * 5.1) * 1.4 + Math.sin(t + i) * 0.2, tx = -Math.sin(a), tz = Math.cos(a), s = 0.38, w2 = Math.sin(t * 9 + i) * 0.12, P = (u, v, e) => [x + tx * u + Math.cos(a) * e, y + v, z + tz * u + Math.sin(a) * e]; live.poly([P(s, 0, 0), P(0, 0.16, 0), P(-s * 0.7, 0, w2), P(-s * 1.2, 0.15, w2 * 2), P(-s * 1.2, -0.15, w2 * 2), P(-s * 0.7, 0, w2), P(0, -0.16, 0), P(s, 0, 0)], C.fish, 0, 1); } }
 
   return { root, live, parts, lit,
-    tick(t, dt, camera, got, over) {
+    tick(t, dt, camera, got, over, clock = t) {
       setPal(); U.uT.value = t; cam.copy(camera.position); const ease = Math.min(1, dt * 1.6);
       for (let n = 0; n < 3; n++) lit[n + 1] += ((got.includes(n) ? 1 : 0) - lit[n + 1]) * ease; const all = w.lights.length && got.length >= w.lights.length; lit[4] += ((all || !w.lights.length ? 1 : 0) - lit[4]) * ease; U.uLit.value = lit;
       for (const p of parts) p.G.visible = over ? p.far > 95 : cam.distanceTo(p.s.center) - p.s.radius < p.far;
@@ -50,9 +51,9 @@ export function stage(w) {
       if (w.tick) w.tick(t, dt);
       live.begin(); w.lights.forEach((l, n) => lamp(l, n, lit[n + 1], t)); if (w.gate) gate(w.gate, lit[4], t);
       for (const r of w.rings || []) if (near(r.x, r.z, 160)) { const M = face(r.x, r.y, r.z, r.yaw); for (let i = 0; i < 3; i++) R(M, r.r * (1 - 0.12 * ((t * 0.8 + i / 3) % 1)), 26, C.lamp, 1.4); }
-      for (const b of w.props) if (near(b.c[0], b.c[2], 110)) prop(b);
+      if (o.props !== false) for (const b of w.props) if (near(b.c[0], b.c[2], 110)) prop(b);
       if (w.whale) for (const o of [].concat(w.whale)) whale(o, t); for (const j of w.jelly || []) if (near(j.x, j.z, 110)) jelly(j, t); for (const f of w.fish || []) shoal(f, t);
-      if (w.draw) w.draw(live, t, C, { ring: R, flat, face, near, mix });
+      if (w.draw) w.draw(live, clock, C, { ring: R, flat, face, near, mix });
       live.end(); },
     dispose() { root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); root.removeFromParent(); } };
 }

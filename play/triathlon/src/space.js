@@ -55,8 +55,8 @@ export function space(R, P, mode, start, water) {
       if (swim) { if (want.kick && !i) { vx += want.kick[0]; vy += want.kick[1]; vz += want.kick[2]; } const e = 1 - Math.exp(-h * want.soft); let ax = (want.x - vx) * e, ay = (want.y - vy) * e, az = (want.z - vz) * e; if (hold) { const l = Math.hypot(ax, ay, az), k = l > lim ? lim / l : 1; ax *= k; ay *= k; az *= k; S.push = Math.min(l, lim) / h * B.mass; } vx += ax; vy += ay; vz += az; }
       else {
         S.off -= h; if (want.up && !i) { if (S.on) S.on.body.applyImpulseAtPoint({ x: 0, y: -B.mass * want.up, z: 0 }, { x: p.x, y: p.y - up, z: p.z }, true); vy = want.up + Math.max(0, vy * 0.6); S.ground = false; S.on = null; S.off = 0.12; }
-        const f = S.off > 0 ? null : probe(p, S.ground ? B.stick : 0.03), feet = p.y - up; let fx = 0, fz = 0;
-        if (f && (S.ground || vy <= 0.5) && f.n.y > 0.35) {
+        const feet = p.y - up; let f = probe(p, S.ground ? B.stick : 0.03); if (S.off > 0 && f && f.y < feet + 0.08) f = null; let fx = 0, fz = 0;
+        if (f && (S.ground || vy <= 0.5 + Math.max(0, -(f.n.x * vx + f.n.z * vz) / f.n.y)) && f.n.y > 0.35) { // 上り坂では、地面の上がる速さより速く上がっている間だけ、空中
           if (!S.ground) { ev.land = Math.max(ev.land, -vy); if (f.b) { f.o.applyImpulseAtPoint({ x: 0, y: B.mass * Math.min(0, vy), z: 0 }, { x: p.x, y: f.y, z: p.z }, true); } S.ground = true; vy = 0; }
           S.n = f.n; S.on = f.b; let fy = 0; if (f.o && !f.o.isFixed()) { const u = f.o.velocityAtPoint({ x: p.x, y: f.y, z: p.z }); fx = u.x; fy = u.y; fz = u.z; }
           const climb = clamp(-(f.n.x * (vx - fx) + f.n.z * (vz - fz)) / f.n.y, -12, 12), a = clamp((f.y - feet) * 900 + (climb + fy - vy) * 60, mode === 'bike' ? -P.g : -90, 160); vy += a * h; if (f.b) f.o.applyImpulseAtPoint({ x: 0, y: -B.mass * clamp(a + P.g, 0, 30) * h, z: 0 }, { x: p.x, y: f.y, z: p.z }, true);

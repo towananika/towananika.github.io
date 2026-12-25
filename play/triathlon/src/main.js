@@ -19,7 +19,7 @@ let V = null, K = null, G = null, S = null, hero = null, mode = 'load', t = 0, l
 const say = (s, n) => { $('say').textContent = s; $('say').style.opacity = 1; sayT = n || 3; };
 const paint = () => { for (const [id, k] of [['worlds', 'world'], ['who', 'who']]) for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === S0[k]); $('snd').textContent = S0.sound ? '音あり' : '音なし'; };
 function skin(p) { const r = document.documentElement; r.style.setProperty('--bg', css(p.bg)); r.style.setProperty('--ink', p.day ? '#1d2b3a' : '#eef4ff'); r.style.setProperty('--lamp', css(p.lamp)); r.style.setProperty('--glass', p.day ? 'rgb(255 255 255/.78)' : 'rgb(8 14 34/.66)'); r.style.setProperty('--line', p.day ? 'rgb(29 43 58/.35)' : 'rgb(238 244 255/.35)'); document.querySelector('meta[name=theme-color]').content = css(p.bg); }
-function put() { if (G) G.space.free(); S = from(S0.world); G = enter(S0.world, RA); V.reset(); V.world(G); skin(G.w.pal); C.reset(G.b); $('dots').innerHTML = G.w.lights.map(() => '<i></i>').join(''); dots(); }
+function put() { if (G) G.space.free(); S = from(S0.world); G = enter(S0.world, RA); V.world(G); skin(G.w.pal); C.reset(G.b); $('dots').innerHTML = G.w.lights.map(() => '<i></i>').join(''); dots(); }
 function wear() { hero = heroes[S0.who] || (heroes[S0.who] = K.make(S0.who)); V.setHero(hero); }
 const dots = () => { [...$('dots').children].forEach((e, i) => { e.className = i < S.lit.length ? 'on' : ''; }); $('dots').setAttribute('aria-label', `ともした灯 ${S.lit.length} / ${G.w.lights.length}`); };
 
