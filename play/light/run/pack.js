@@ -26,7 +26,7 @@
 
   // run：8人の { s: ステータス, plan }。course：LightCourse.make() の道
   function create(seed, run, course) {
-    const L = course.L, r = rng(seed), A = run.map((q, k) => { const w = WHO[k]; return { k, id: w[0], s: q.s, plan0: q.plan, plan: q.plan, w, x: 0, lat: 0, lv: 0, v: 0, a: 0, react: 0, tank: P.tank[0] + P.tank[1] * q.s.st / 100, pain: 0, will: 0, e: 1, form: 1 + nrm(r) * P.form + P.even[w[0]] / 1000, pref: (r() - 0.5) * 0.8, rk: 0, hi: 0, hop: -1, leap: 0, ah: 99, air: 1, slip: 0, fin: 0, place: 0, behind: {}, duel: {} }; });
+    const L = course.L, r = rng(seed), A = run.map((q, k) => { const w = WHO[k]; return { k, id: w[0], s: q.s, plan0: q.plan, plan: q.plan, w, x: 0, lat: 0, lv: 0, v: 0, a: 0, react: 0, tank: P.tank[0] + P.tank[1] * q.s.st / 100, pain: 0, will: 0, e: 1, form: 1 + nrm(r) * P.form + (course.even || P.even)[w[0]] / 1000 + (course.planEven ? course.planEven[q.plan] / 1000 : 0), pref: (r() - 0.5) * 0.8, rk: 0, hi: 0, hop: -1, leap: 0, ah: 99, air: 1, slip: 0, fin: 0, place: 0, behind: {}, duel: {} }; });
     // ならび順：毎回くじで決める
     const sr = rng(seed * 31 + 11), slot = A.map((a) => a.k); for (let i = N - 1; i > 0; i--) { const j = Math.floor(sr() * (i + 1)); [slot[i], slot[j]] = [slot[j], slot[i]]; } slot.forEach((k, i) => { A[k].lat = (i - (N - 1) / 2) * 0.86; }); for (const a of A) a.react = 0.13 + r() * 0.09 + (100 - a.s.wi) / 100 * 0.05;
     const o = { A, t: 0, n: 0, end: 0, ev: [], course, seed, order: A.slice(), marks: [] };

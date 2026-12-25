@@ -13,7 +13,7 @@ const TRUE = { late: plan('late'), follow: plan('follow'), lead: (a, o, c, w) =>
   won: (a, o, c, w, i, pre, kept) => w === 'won-told' ? a.id === kept : a.plan === w.slice(4), lost: (a, o, c, w) => w === 'lost-close' ? o.order[1].fin - o.order[0].fin < 0.7 : a !== o.order[0] };
 const need = (c, t) => { if (!c && bad.length < 12) bad.push(t); else if (!c) bad.push(''); };
 for (let n = 0; n < N; n++) { const i = n + FROM;
-  const c = C.make(i * 7 + 3), r = K.rng(i + 77), run = K.field ? K.field(i * 13 + 5) : K.WHO.slice(0, 4).map((w) => ({ s: K.roll(r), plan: r() < 0.5 ? w[1] : K.PK[Math.floor(r() * 3)] })).concat(K.rivals(i * 13 + 5)), o = K.create(i + 9, run, c), B = X.brain(len); o.fav = i % 3 ? i % 8 : -1;
+  const c = C.make(i * 7 + 3, C.TOWNS[i % C.TOWNS.length]), r = K.rng(i + 77), run = K.field ? K.field(i * 13 + 5) : K.WHO.slice(0, 4).map((w) => ({ s: K.roll(r), plan: r() < 0.5 ? w[1] : K.PK[Math.floor(r() * 3)] })).concat(K.rivals(i * 13 + 5)), o = K.create(i + 9, run, c), B = X.brain(len); o.fav = i % 3 ? i % 8 : -1;
   let now = 0, goal = 0, end = 0, gap0 = 0, got = 0, part = 0, kept = null, since = 0, was = null, ask = null, rk = 0, sp = -99, tk = -99, spoke = false; const log = [], sub = (x) => c.sub[c.iOf(Math.min(x, c.L - 1))];
   for (; now < 5.4; now += 1 / 60) { const q = B.step(o, c, now); if (q) { end = now + len(q.k); need(end < 5.4, q.k + ' が号砲にかかる'); cnt[q.k] = (cnt[q.k] || 0) + 1; lines++; log.push([now.toFixed(1), q.k, '']); } } end = now; // ならんでいる間
   while (!(o.end && now > (B.done ? Math.max(goal + 14, end + 1) : goal + 40)) && now < 400) { // ゴールの瞬間0.55秒は、絵がゆっくりになる（音の時計はそのまま）
