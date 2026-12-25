@@ -2,10 +2,12 @@
 import * as T from 'three';
 import { stage } from './scene.js';
 import { Live, uniforms as U } from '../draw.js';
-import { enter, step } from '../sim.js';
+import { enter, step, build } from '../sim.js';
+import { place as town } from '../place.js';
 import { figure } from './figure.js';
 import RA from '../../vendor/rapier.js';
 
+build.real = () => town(false); build.home = () => town(true); // 実在の場所の町。ゲーム（sim.js）が切りかえるまでは、この地図のページだけ
 const $ = (s) => document.querySelector(s), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), Q = new URLSearchParams(location.search);
 const cv = $('canvas'), R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }), scene = new T.Scene(), cam = new T.PerspectiveCamera(62, 1, 0.1, 1200), who = new Live(400);
 R.outputColorSpace = T.LinearSRGBColorSpace; R.autoClear = true; cam.layers.enable(1); who.mesh.material.side = T.DoubleSide; scene.add(who.mesh);
