@@ -6,6 +6,7 @@ import { cast } from './hero.js';
 import { enter, step, next } from './sim.js';
 import { from } from './rules.js';
 import { sound } from './sound.js';
+import { CREDIT } from '../music/music.js';
 
 const RAPIER = 'vendor/rapier.js'; let RA = null; // 物理エンジン（Rapier 0.21.0、Apache-2.0）
 const $ = (i) => document.getElementById(i), KEY = 'triathlon-worlds-v1', css = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -41,6 +42,7 @@ $('top').addEventListener('click', (e) => { const b = e.target.closest('button[d
 $('go').addEventListener('click', () => { if (mode === 'top') play(); }); $('back').addEventListener('click', () => title()); $('snd').addEventListener('click', () => { S0.sound = !S0.sound; save(); paint(); snd.set(S0.sound); if (S0.sound) snd.world(G.w.sound); $('snd').blur(); });
 addEventListener('keydown', (e) => { if (e.code === 'Escape' && mode === 'play') title(); }); addEventListener('resize', () => V && fit()); document.addEventListener('visibilitychange', () => snd.hide(document.hidden));
 
+$('piano').textContent = CREDIT;
 (async () => { paint(); try { V = view($('cv')); } catch (e) { $('go').textContent = 'この端末では、3Dの絵を出せませんでした'; return; }
   try { const [k, r] = await Promise.all([cast('frame.bin?v=1'), import(new URL(RAPIER, location.href).href)]); K = k; RA = r.default; await RA.init(); } catch (e) { $('go').textContent = '読みこめませんでした。開き直してください'; console.error(e); return; }
   if (!S0.sound) snd.set(false); fit(); put(); wear(); mode = 'top'; $('go').disabled = false; $('go').textContent = 'この世界へ入る'; window.__tri = { V, C, inp, tick, draw, play, title, snd, get G() { return G; }, get S() { return S; }, get mode() { return mode; } }; if (Q.has('still')) { tick(1 / 60); draw(1 / 60); } else requestAnimationFrame((n) => { last = n; frame(n); }); })();
