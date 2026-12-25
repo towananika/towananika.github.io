@@ -18,6 +18,7 @@
 | 3Dマップ | `src/real.js` `src/tria.js` `src/athlon.js` `src/map/` `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
 | 乗り物 | `src/ride.js` `src/ride-draw.js` `src/ride-pose.js` `test/ride.mjs` `test/ride-page.cjs` `tools/ride-test.cjs` |
 | 服 | `src/wear/` `wear.html` `wear.js` `wear.bin` `tools/wear/` `tools/build-wear.mjs` `tools/build-wear-page.cjs` |
+| 声 | `voice/`（台本の文がそのまま鍵。文を変えたら録り直しが要る） |
 | 曲 | `music/`（使う画面には `CREDIT` を必ず出す） |
 
 ほかの担当のファイルを変えたい時は、変えずに担当へ伝える。`worlds.js` は組み立てだけが作りなおす。
@@ -67,7 +68,7 @@
 - ナギの魔法（`src/echo.js`、絵は `src/echo-draw.js`）：物を押すと、3秒おくれて、もう一度同じ向きに力が届く。重い物は1回では動かず、おくれて届く力と自分の力を合わせると動く。数はファイルの始めの `E`。
 - 台本の形：`partner`、`start`、`hint`、`real = { gate }`（眠る前のひとこと）、`tria = { enter, wake[3], lit[3], chat[3], open }`、`home = { wake, enter }`、`meet`、`words`、`reply = { few, many, all }`（灯が1つ・2つ・3つ）、`late`（間に合わない朝ごとに1つ）、`end`。`start` は、相手の最後の行の2つあとから、暗い画面になる。形と字数は `test/night.mjs` が見る。
 - 世界の側で要る物：`w.lights` は3つ、`w.meet = { x, y, z, yaw }`（朝の駅で相手が立つ所）、`w.start`、`w.gate`。地形を差しかえても、これがあれば動く。
-- 確かめ：`node tools/test.cjs /tmp/b`（決まりと、灯をまわる自動プレイ）、`node test/night.cjs`（始まりから朝まで、PC幅とスマホ幅の画面）、`node test/ride-page.cjs`（乗り物の画面）。
+- 確かめ：`node tools/test.cjs /tmp/b`（決まりと、灯をまわる自動プレイ）、`node test/night.cjs`（始まりから朝まで、PC幅とスマホ幅の画面）、`node test/ride-page.cjs`（乗り物の画面）、`node test/voice.cjs`（声）。
 
 ## AIL
 ```

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="3人が、自分で決めて1日を暮らすようすを見るページ。買物、仕事、遊び、約束。">
+<meta name="theme-color" content="#fdeedb">
+<title>3人の1日を見る | トライアスロン（試作）</title>
+<style>
+:root{--bg:#fdeedb;--ink:#1d2b3a;--lamp:#b8480a;--glass:rgb(255 253 248/.92);--line:rgb(29 43 58/.3)}
+:root.dark{--bg:#111a38;--ink:#eef4ff;--lamp:#ffc878;--glass:rgb(10 17 40/.9);--line:rgb(238 244 255/.3)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+#cv{position:fixed;left:0;top:0;display:block;touch-action:none;cursor:grab}#cv:active{cursor:grabbing}
+#msg{position:fixed;inset:30vh 16px auto;margin:0;text-align:center}
+button{font:inherit;color:inherit;background:none;border:1.5px solid var(--line);min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+#head{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}#head>*{pointer-events:auto;background:var(--glass)}#head [aria-pressed=true]{background:var(--ink)}
+#clock{margin:0;padding:0 14px;min-height:44px;display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.set{display:flex}.set button{min-width:48px;padding:0 10px;font-size:14px}.set button+button{border-left:0}
+#tags{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.tag{position:absolute;left:0;top:0;width:max-content;max-width:220px;text-align:center;font-weight:700;line-height:1.4}.tag b{display:inline-block;padding:1px 8px;background:var(--glass);font-size:13px}.tag q{display:block;quotes:none;width:max-content;max-width:220px;margin:0 auto 4px;padding:5px 12px;background:var(--ink);color:var(--bg);font-size:15px}.tag.spot{font-weight:400;font-size:12px;opacity:.85}
+#panel{position:fixed;inset:auto 0 0;max-height:44vh;overflow:auto;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);background:var(--bg);border-top:1.5px solid var(--line)}
+#people{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}#people button{padding:8px 6px;line-height:1.35;text-align:left;font-weight:400}#people b{display:block;font-size:16px}#people span{display:block;font-size:13px}
+h1{margin:0 0 8px;font-size:17px;line-height:1.35}h2{margin:12px 0 4px;font-size:14px}p{margin:0 0 6px}
+#now{font-size:18px;font-weight:700;line-height:1.4}#also{font-size:14px}
+#feel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 12px;margin:0;font-size:13px}#feel div{display:flex;justify-content:space-between;gap:6px}#feel dt,#feel dd{margin:0}#feel .low{color:var(--lamp);font-weight:700}
+ol{margin:0;padding:0;list-style:none;font-size:14px}ol li{display:grid;grid-template-columns:3.4em 1fr;gap:6px;padding:4px 0;border-top:1px solid var(--line)}ol time{font-variant-numeric:tabular-nums}
+.note{margin-top:12px;font-size:13px}a{color:inherit;display:inline-block;padding:10px 0}
+@media (min-width:821px){#panel{inset:0 0 0 auto;width:360px;max-height:none;border-top:0;border-left:1.5px solid var(--line);padding:18px 16px}#head{right:372px}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="3Dの町。引くと、まわりを見られる"></canvas>
+<div id="tags"></div>
+<p id="msg">町と3人を読んでいます</p>
+<div id="head" hidden><p id="clock"></p><div class="set" id="speed" role="group" aria-label="時間の速さ"><button data-v="0">とめる</button><button data-v="1">ふつう</button><button data-v="6">6倍</button><button data-v="40">40倍</button></div><button id="over" aria-pressed="false">町ぜんぶ</button></div>
+<main id="panel" hidden>
+<h1>3人の1日を見る</h1>
+<div id="people" role="group" aria-label="だれを見るか"></div>
+<p id="now"></p><p id="why"></p><p id="also"></p>
+<h2 id="fh">いまの体と気持ち</h2><dl id="feel"></dl>
+<h2>約束と仕事</h2><p id="plan"></p>
+<h2>今日したこと</h2><ol id="log"></ol>
+<p class="note">台本はなく、3人が自分で選んで動いています。「はじめから」を押すと、ちがう1日になります。</p>
+<button id="again">はじめから</button> <a href="./">ゲームへもどる</a>
+</main>
+<script src="live.js"></script>
+</body>
+</html>
