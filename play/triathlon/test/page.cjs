@@ -15,7 +15,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
       else { const t = await cx.newCDPSession(p), send = (type, pts) => t.send('Input.dispatchTouchEvent', { type, touchPoints: pts }); await send('touchStart', [{ x: 90, y: 650, id: 1 }]); await send('touchMove', [{ x: 90, y: 590, id: 1 }]); b = await run(100); ok(`${size} ${w} 指で前へ動く`, Math.hypot(b.x - a.x, b.z - a.z) > 3, Math.hypot(b.x - a.x, b.z - a.z).toFixed(1) + 'm'); await send('touchStart', [{ x: 90, y: 590, id: 1 }, { x: 330, y: 770, id: 2 }]); const j = await run(6); ok(`${size} ${w} 動きながらボタン`, w === 'athlon' ? j.v > b.v + 0.5 : j.air); await shot(w); await send('touchEnd', []); const e = await run(w === 'real' ? 150 : 400); ok(`${size} ${w} はなすと止まる`, e.v < 0.6, e.v.toFixed(2)); }
       await p.click('#back'); ok(`${size} ${w} もどれる`, await p.evaluate(() => __tri.mode === 'top'));
     }
-    await p.click('#worlds [data-v=real]'); await p.click('#who [data-v=biri]'); await run(3); ok(`${size} 世界とキャラをえらべる`, await p.evaluate(() => __tri.G.k === 'real')); ok(`${size} エラー0`, !err.length, err.slice(0, 5).join(' | ')); await cx.close();
+    await p.click('#worlds [data-v=real]'); await p.click('#team'); await p.click('#pgrid [data-v=biri]'); await p.click('#padd'); await p.click('#pback'); await run(3); ok(`${size} 世界とキャラをえらべる`, await p.evaluate(() => __tri.G.k === 'real' && __tri.G.crew.some((c) => c.id === 'biri'))); ok(`${size} エラー0`, !err.length, err.slice(0, 5).join(' | ')); await cx.close();
   }
   await br.close(); srv.close(); if (bad) process.exitCode = 1;
 })();

@@ -1,4 +1,4 @@
-// ナギの夜の台本。文だけを直せばゲームに入る。形の決まりは SPEC.md「夜」、確かめは test/night.mjs
+// 主役1人めの夜の台本。文だけを直せばゲームに入る。形の決まりは SPEC.md「夜」、確かめは test/night.mjs
 export const nagi = {
   partner: 'ren',
   start: [
