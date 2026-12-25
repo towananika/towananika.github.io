@@ -19,6 +19,7 @@
 | 乗り物 | `src/ride.js` `src/ride-draw.js` `src/ride-pose.js` `test/ride.mjs` `test/ride-page.cjs` `tools/ride-test.cjs` |
 | いっしょに歩く人の意志・町の暮らし | `src/live/` `live.html` `live.js` `tools/live-check.cjs` `tools/build-live.cjs` |
 | 服 | `src/wear/` `wear.html` `wear.js` `wear.bin` `tools/wear/` `tools/build-wear.mjs` `tools/build-wear-page.cjs` |
+| 体型の標本のページ | `body.html` `body-data.json` `body-data.bin`（できあがり。もとと作り方は公開しない場所。NHANES の条件は「統計の報告と分析だけ」なので、測った人と1対1の数字や形は入れない。入れるのは集計と、統計から作った架空の人形だけ） |
 | 声 | `voice/`（台本の文がそのまま鍵。文を変えたら録り直しが要る） |
 | 曲 | `music/`（使う画面には `CREDIT` を必ず出す） |
 
