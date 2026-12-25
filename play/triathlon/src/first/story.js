@@ -3,7 +3,7 @@
 'use strict';
 export const WHO = { sou: ['マビド', 'Mabido', '#2f6fd6'], shino: ['ソメバ', 'Someba', '#d8452b'], nagi: ['ネセマ', 'Nesema', '#0f8f86'], ren: ['ビモナ', 'Bimona', '#b26a00'], kaya: ['カピマ', 'Kapima', '#7a4bc2'] };
 export const GUEST = ['旅の人', 'Traveller', '#5d6680'];
-export const PLACE = { sea: ['海のそば', 'By the sea'], wall: ['古い壁のそば', 'By the old wall'], river: ['川のそば', 'By the river'] };
+export const PLACE = { sea: ['海の見える丘', 'Hill with a sea view'], wall: ['古い壁のそば', 'By the old wall'], river: ['川のそば', 'By the river'] };
 export const SHAPE = { big: ['大きな1部屋', 'One big room'], small: ['小さな家', 'A small house'], glass: ['窓の大きな家', 'A house of windows'] };
 export const FIRE = [
   ['shino', 'あったかくなった。みんな、いるね', 'That’s warmer. Everyone’s here'],
