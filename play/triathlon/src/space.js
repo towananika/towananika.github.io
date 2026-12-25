@@ -12,7 +12,7 @@ export const BODY = {
 };
 
 export function space(R, P, mode, start, water) {
-  const B = BODY[mode], W = new R.World({ x: 0, y: -P.g, z: 0 }), Min = R.CoefficientCombineRule.Min, own = new Map(), swim = mode === 'swim'; W.timestep = H;
+  const B = { ...BODY[mode] }, W = new R.World({ x: 0, y: -P.g, z: 0 }), Min = R.CoefficientCombineRule.Min, own = new Map(), swim = mode === 'swim'; W.timestep = H;
   // すべりにくさ・はね返りは、小さい方を使う。地面とかべは 1 なので、物の値がそのまま効く
   const skin = (c, f, e) => c.setFriction(f).setRestitution(e).setFrictionCombineRule(Min).setRestitutionCombineRule(Min), fix = (c) => W.createCollider(skin(c, 1, 1).setCollisionGroups(LAND)), turn = (y) => ({ x: 0, y: Math.sin(y / 2), z: 0, w: Math.cos(y / 2) });
 
@@ -73,6 +73,8 @@ export function space(R, P, mode, start, water) {
   const read = (b) => { const p = me.translation(), v = me.linvel(); b.x = p.x; b.y = p.y - up; b.z = p.z; b.vx = v.x; b.vy = v.y; b.vz = v.z; b.air = !swim && !S.ground; };
   S.move = (b, stop) => { me.setTranslation({ x: b.x, y: b.y + up, z: b.z }, true); if (stop) { me.setLinvel({ x: 0, y: 0, z: 0 }, true); S.ground = false; S.off = 0; S.on = null; } };
   S.back = (o) => { const { c, rot } = o.home; o.c = c.slice(); o.rot = rot.slice(); o.body.setTranslation({ x: c[0], y: c[1], z: c[2] }, true); o.body.setRotation({ x: rot[0], y: rot[1], z: rot[2], w: rot[3] }, true); o.body.setLinvel({ x: 0, y: 0, z: 0 }, true); o.body.setAngvel({ x: 0, y: 0, z: 0 }, true); };
+  // 人の体に合わせる。mass＝体重（kg）、power＝体重あたりの脚の力（ふつうの人が1）。自転車は、体重に10kgを足す
+  S.body = (o) => { B.mass = o.mass + (mode === 'bike' ? 10 : 0); B.push = BODY[mode].push * o.mass * o.power / 55; trunk.setMass(B.mass); };
   S.free = () => { for (const o of P.props) o.body = null; W.free(); };
   return S;
 }

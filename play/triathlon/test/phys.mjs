@@ -34,6 +34,8 @@ for (const [n, m, h] of [['だんボール箱 3kg', 3, 0.25], ['木箱 28kg', 28
 { const P = flat(), o = P.box(0, 0, 4, 0.4, 0.5, 0.4, 0, { mass: 20, fric: 0 }), s = sim(P, body(0, 0)); s.S.me.setLinvel({ x: 0, y: 0, z: 6 }, true); let before = 0, after = 0; s.run(1, { z: 6 }, () => { const v = o.body.linvel().z; if (v < 0.01) before = 55 * s.b.vz; else if (!after) after = 55 * s.b.vz + 20 * v; }); near('ぶつかる前と後の、いきおいの合計（重さ×速さ）', after, before, before * 0.06, 'kg·m/秒'); }
 { const P = flat(), o = P.box(0, 0, 0, 0.6, 0.4, 0.6, 0, { mass: 25 }), s = sim(P, body(0, 0, 1.6)); s.run(1.5); near('箱の上に落ちて、立つ', s.b.y, 0.8, 0.02, 'm'); show(!s.b.air && Math.abs(o.c[1] - 0.4) < 0.01, '　のった箱はしずまない', `${((o.c[1] - 0.4) * 1000).toFixed(1)}mm`); }
 { const P = flat({ g: G }), f = P.mover((t) => ({ x: 0, y: 0, z: t * 1.5, hx: 2, hy: 0.15, hz: 3, yaw: 0 })), s = sim(P, body(0, 0, 0.35)); s.run(3); near('動く台にのると、いっしょに運ばれる', s.b.z, f(3).z, 0.25, 'm'); }
+// ---- 体のちがい：同じ箱を押すと、押す力が、すべる力に足りない人は、ほとんど動かせない（体当たりで少しずつは動く）
+{ const push = (o) => { const P = flat(), k = P.box(0, 0, 2, 0.6, 0.5, 0.6, 0, { mass: 36, fric: 0.62 }), s = sim(P, body(0, 1)); s.S.body(o); s.run(3, { z: 1.5 }); return k.c[2] - 2; }, a = push({ mass: 46, power: 0.97 }), c = push({ mass: 74, power: 1.1 }); show(a < c / 8 && c > 2, '36kgの箱（すべる力219N）を押す', `46kgの人（162N）${a.toFixed(2)}m、74kgの人（296N）${c.toFixed(2)}m`); }
 // ---- 灯と門の決まり
 { const S = R.fresh(); let ok = !R.pass(S); R.light(S, 0); R.light(S, 0); R.light(S, 1); ok = ok && !R.open(S) && !R.light(S, 7); R.light(S, 2); R.tick(S, 9); show(ok && R.pass(S) && R.id(S) === 'tria' && S.times.real === 9 && !S.lit.length, '灯が3つそろうまで門は開かない'); }
 // ---- こわれないか：現実の町で、物へ向かって60秒走り続ける。世界のはしは、ゲームと同じに止め、海に落ちたら別の物へ行く。同じ操作なら同じ結果
