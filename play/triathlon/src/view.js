@@ -1,15 +1,23 @@
 // ゲームの画面：世界（map/scene.js の stage）に、キャラを足して描く。遊びの中身（sim.js）は変えない
 import * as T from 'three';
-import { uniforms as U } from './draw.js';
+import { uniforms as U, DEV, noShadow } from './draw.js';
 import { stage } from './map/scene.js';
 
 export function view(canvas) {
-  const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }), sc = new T.Scene(), cam = new T.PerspectiveCamera(55, 1, 0.08, 900); gl.autoClear = true; sc.matrixWorldAutoUpdate = true;
+  const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }), sc = new T.Scene(), cam = new T.PerspectiveCamera(55, 1, 0.08, 900); gl.autoClear = true; cam.layers.enable(1); // 1＝線と空（影を落とさない）
+  // 影：太陽の側から、動かす人のまわり HALF m を1回描いて、深さだけ使う
+  const HALF = 42, SIZE = 2048, rt = new T.WebGLRenderTarget(SIZE, SIZE, { depthTexture: new T.DepthTexture(SIZE, SIZE, T.UnsignedIntType) }), sun = new T.OrthographicCamera(-HALF, HALF, HALF, -HALF, 1, 260), at = new T.Vector3(), X = new T.Vector3(), Y = new T.Vector3(), up = new T.Vector3(0, 1, 0), lamps = U.uLamp.value;
+  const LIGHTS = { day: { sun: [0.5, 0.72, 0.42], c: [0.5, 0.46, 0.38], sky: [0.66, 0.7, 0.76], gnd: [0.5, 0.5, 0.48] }, night: { sun: [-0.5, 0.72, 0.42], c: [0.3, 0.32, 0.4], sky: [0.36, 0.38, 0.48], gnd: [0.2, 0.21, 0.3] }, sea: { sun: [0.15, 0.95, 0.2], c: [0.34, 0.5, 0.5], sky: [0.5, 0.62, 0.68], gnd: [0.2, 0.28, 0.4] } };
+  function light(w) { const L = Object.assign({}, LIGHTS[w.mode === 'swim' ? 'sea' : w.pal.day ? 'day' : 'night'], w.pal.light); U.uSun.value.set(...L.sun).normalize(); U.uSunC.value.set(...L.c); U.uSkyC.value.set(...L.sky); U.uGndC.value.set(...L.gnd); }
+  function shadow(b) { const d = U.uSun.value, t = HALF * 2 / SIZE; X.crossVectors(up, d).normalize(); Y.crossVectors(d, X); at.set(b.x, b.y, b.z); const x = Math.round(at.dot(X) / t) * t, y = Math.round(at.dot(Y) / t) * t, z = at.dot(d); at.set(0, 0, 0).addScaledVector(X, x).addScaledVector(Y, y).addScaledVector(d, z); sun.position.copy(at).addScaledVector(d, 130); sun.up.set(0, 1, 0); sun.lookAt(at); sun.updateMatrixWorld(); sun.matrixWorldInverse.copy(sun.matrixWorld).invert();
+    U.uShOn.value = 0; U.uSh.value = noShadow; gl.setRenderTarget(rt); gl.clear(); gl.render(sc, sun); gl.setRenderTarget(null); U.uShM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); U.uSh.value = rt.depthTexture; U.uShOn.value = 1; }
+  // 近い街灯6つ
+  function near(w, b) { const q = (w.lamps || []).map((l) => [Math.hypot(l[0] - b.x, l[2] - b.z), l]).sort((a, c) => a[0] - c[0]); for (let i = 0; i < 6; i++) { const e = q[i]; if (e) lamps[i].set(...e[1], 1.1 * Math.min(1, Math.max(0, (70 - e[0]) / 15))); else lamps[i].set(0, -999, 0, 0); } }
   let cur = null, pal = null, hero = null, ratio = 1.5;
-  function world(G) { if (cur) cur.dispose(); cur = stage(G.w); sc.add(cur.root); pal = G.w.pal; if (hero) paint(pal); }
+  function world(G) { if (cur) cur.dispose(); cur = stage(G.w); sc.add(cur.root); pal = G.w.pal; light(G.w); if (hero) paint(pal); }
   const paint = (pal) => { hero.look.uInk.value.setRGB(...pal.hero); hero.look.uBg.value.setRGB(...pal.bg); if (hero.look.uFace) hero.look.uFace.value = 0.32; else hero.look.uTint.value = pal.day ? 0.25 : 1; hero.bikeMat.color.setRGB(...pal.lamp, T.SRGBColorSpace); };
   function setHero(h) { if (hero) sc.remove(hero.root); hero = h; sc.add(h.root); if (pal) paint(pal); }
-  function draw(G, S, t, dt) { cur.tick(t, dt, cam, S.lit, false, G.space.time); gl.render(sc, cam); }
+  function draw(G, S, t, dt) { cur.tick(t, dt, cam, S.lit, false, G.space.time); if (!DEV) { near(G.w, G.b); shadow(G.b); } gl.render(sc, cam); }
   const size = (W, H, dpr) => { ratio = Math.min(dpr, window.devicePixelRatio || 1); gl.setPixelRatio(ratio); gl.setSize(W, H, false); cam.aspect = W / H; U.uRes.value.set(W / 2, H / 2); U.uPx.value = 0.62; };
   return { gl, cam, world, setHero, draw, size };
 }
