@@ -5,7 +5,7 @@
 //   カヤ：約束を、しなくなった人。どの服にも、並んだ2本の線がある。色は白・朱・紫
 // 決まり：全員大人の街着。透ける布（alpha）の下には、必ず透けない服を着る。check() が見て、足りなければ止める
 const COT = { weave: 'poplin' }, JER = { weave: 'jersey' }, LIN = { weave: 'linen' }, DEN = { weave: 'denim' };
-export const NAME = { nagi: 'ナギ', ren: 'レン', kaya: 'カヤ' };
+export const NAME = { nagi: 'ネセマ', ren: 'ビモナ', kaya: 'カピマ' };
 export const LOOKS = {
   nagi: [
     { id: 'town', n: '町を歩く', say: '背中だけに、波のししゅう', wear: [['tee', { ...JER, c: '#eef1ee', rib: '#dfe5e3', mark: [{ on: 'back', m: 'wave', u: 0, v: 1.13, s: 0.2, c: '#2f7f95' }] }], ['wide', { ...LIN, c: '#39607c', edge: '#22415a', waist: '#33566f' }]], shoe: ['canvas', { c: '#e9e4d6', c2: '#39607c', lace: '#ffffff', sole2: '#39607c' }] },
@@ -17,7 +17,7 @@ export const LOOKS = {
   ren: [
     { id: 'town', n: '町を歩く', say: '大きな葉の開襟シャツ', wear: [['camp', { weave: 'poplin', c: '#f4c23a', edge: '#b9841c', button: '#fff6dc', print: [{ p: 'leaf', g: 0.125, c: '#1f5f58', c2: '#2f8a6c', c3: '#e4503f', c4: '#fbe7a6' }] }], ['shorts', { ...DEN, c: '#34507e', edge: '#d99a4a', stitch: '#d99a4a', waist: '#34507e' }]], shoe: ['sport', { c: '#e4503f', c2: '#f7d9a0', sole: '#2a2f3c' }] },
     { id: 'sheer', n: 'シースルー', say: '水玉のチュールを、赤いスカートに重ねる', wear: [['tee', { ...JER, c: '#fbf7ec', rib: '#e4503f', hemTuck: 1, print: [{ p: 'stripe', w: 0.009, g: 0.034, c: '#26304a', from: 0.9, to: 1.2 }] }], ['skirt', { ...COT, c: '#d8463c', waist: '#d8463c', rib: '#26304a' }], ['tulle', { weave: 'organza', c: '#ffc9bd', alpha: 0.26, edge: '#f2a497', stitch: null, print: [{ p: 'dots', g: 0.085, w: 0.0062, c: '#26304a' }] }]], tights: { c: '#26304a', den: 0.72, leg: { p: 'dots', c: '#141a2c' } }, shoe: ['canvas', { c: '#e4503f', c2: '#26304a', lace: '#ffffff', sole2: '#26304a' }] },
-    { id: 'over', n: '海のそば', say: '格子のシャツを羽おる', wear: [['tee', { ...JER, c: '#26304a', rib: '#26304a', mark: [{ on: 'front', m: 'sun', u: 0, v: 1.1, s: 0.15, c: '#f4c23a', c2: '#f4c23a' }] }], ['shorts', { ...LIN, c: '#f1e6cc', waist: '#f1e6cc' }], ['over', { ...LIN, c: '#fbf3df', edge: '#c96f4a', print: [{ p: 'madras', g: 0.105, c: '#e8743c', c2: '#2b8c8c', c3: '#f4c23a' }] }]], shoe: ['espa', { ...COT, c: '#e8743c' }] },
+    { id: 'dress', n: '海のそば', say: '格子のシャツを羽おる', wear: [['tee', { ...JER, c: '#26304a', rib: '#26304a', mark: [{ on: 'front', m: 'sun', u: 0, v: 1.1, s: 0.15, c: '#f4c23a', c2: '#f4c23a' }] }], ['shorts', { ...LIN, c: '#f1e6cc', waist: '#f1e6cc' }], ['over', { ...LIN, c: '#fbf3df', edge: '#c96f4a', print: [{ p: 'madras', g: 0.105, c: '#e8743c', c2: '#2b8c8c', c3: '#f4c23a' }] }]], shoe: ['espa', { ...COT, c: '#e8743c' }] },
     { id: 'run', n: '運動', say: '自転車の印と、左右で色のちがうそで', wear: [['tee', { weave: 'mesh', c: '#f4c23a', rib: '#26304a', sleeve: '#26304a', edge: '#b9841c', mark: [{ on: 'front', m: 'wheel', u: 0, v: 1.07, s: 0.19, c: '#26304a' }], print: [{ p: 'block', b: [[0.8, 0.9, '#e4503f']], on: ['front', 'back'] }] }], ['runner', { weave: 'poplin', c: '#26304a', side: '#e4503f', waist: '#26304a' }]], tights: { c: '#1c2233', den: 0.985, hem: 0.12, foot: 0, leg: { p: 'panel', c: '#e4503f' }, gloss: 0.12 }, shoe: ['racer', { weave: 'mesh', c: '#e4503f', c2: '#a92c2c', c3: '#ffe08a', sole: '#ffffff', sole2: '#26304a' }] },
     { id: 'yukata', n: '浴衣', say: '紺地に、回る風車', wear: [['yukata', { ...COT, c: '#232c4c', edge: '#131a33', eri: '#232c4c', print: [{ p: 'pinwheel', g: 0.135, c: '#f4c23a', c2: '#e4503f', c3: '#f6efe0', c4: '#232c4c' }], obi: '#f4c23a', obi2: '#e39a2a', obi3: '#e4503f' }]], shoe: ['geta', { wood: '#7a4a32', strap: '#e4503f', strap2: '#ffe9b8' }] },
   ],
@@ -29,6 +29,12 @@ export const LOOKS = {
     { id: 'yukata', n: '浴衣', say: '2本のしまに、朝顔', wear: [['yukata', { ...COT, c: '#4a3a66', edge: '#2e2244', eri: '#4a3a66', print: [{ p: 'pin', w: 0.004, g: 0.052, twin: 1, c: '#6b5890' }, { p: 'asagao', g: 0.17, c: '#e98fa6', c2: '#a9c4ee', c3: '#7fae8c' }], obi: '#f0e2c4', obi2: '#d9b98a', obi3: '#d9553f' }]], shoe: ['geta', { wood: '#3b2a2c', strap: '#e98fa6', strap2: '#ffffff' }] },
   ],
 };
+// 主役の服（ネセマ）。形は tools/wear/hero.mjs
+export const HERO = {
+  nagi: [
+    { id: 'cape', line: 0.00034, toon: 1, n: '雨上がりのケープ', say: '左の前が長い、ななめのすそ。雨の色の、うすい布', wear: [['knit', { weave: 'none', c: '#343b45', edge: '#20252d', rib: '#343b45', print: [{ p: 'pin', w: 0.0022, g: 0.0085, c: '#2a3039' }] }], ['slim', { weave: 'poplin', c: '#343b45', edge: '#20252d', waist: '#343b45' }], ['cape', { weave: 'none', c: '#a9dbe0', edge: '#6fb3bd', back: '#4d8f9e', gloss: 0.35, bind: '#e23b56', print: [{ p: 'drops', c: '#e4f7f8', c2: '#5fa9b5', top: 1.2, bot: 0.74 }], parts: { cord: '#e23b56' } }], ['umbrella', { weave: 'none', c: '#e23b56', parts: { wood: '#c79a62', metal: '#dfe5e8', strap: '#b02840' } }]], shoe: ['rain', { weave: 'none', c: '#f1f5f5', edge: '#b9c9cd', sole: '#e23b56', gloss: 0.5, parts: { lip: '#e23b56' } }] },
+  ],
+};
 // 透ける布の下に、透けない服があるか。上着の下は胴、重ねスカートの下はスカートかズボン
-const TOP = ['tee', 'singlet', 'camp', 'over', 'blouse', 'dress', 'yukata'], LOW = ['skirt', 'wide', 'shorts', 'runner', 'dress', 'yukata'];
+const TOP = ['tee', 'singlet', 'camp', 'over', 'blouse', 'dress', 'yukata', 'knit'], LOW = ['skirt', 'wide', 'shorts', 'runner', 'dress', 'yukata', 'slim'];
 export function check(look) { const solid = look.wear.filter(([, s]) => !(s.alpha < 1)).map(([n]) => n), bad = []; if (!solid.some((n) => TOP.includes(n) && n !== 'over')) bad.push('透けない上着がない'); if (!solid.some((n) => LOW.includes(n))) bad.push('透けないスカートかズボンがない'); return bad; }
