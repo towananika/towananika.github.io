@@ -29,10 +29,10 @@ const fields = ([ex, ey, ew, eh, mx, my, bi, by, ox, oy]) => { const cw = Math.m
 // 人ごとのくせ：g＝強さ、r＝ふだんから入っている力、e＝力を出すと入る力（ソラは、ふだんねむそうで、全力で目が開く）、lr＝左右の差（悩みと願いから。Claude の案）
 const WHO = {
   rina: { g: { palp: 0.6, zyg: 1.05, corr: 1.3, lev: 1.1 }, r: { lev: 0.12 } },
-  yuna: { g: { zyg: 0.5, jaw: 0.85, orb: 0.6, corr: 1.25, frontM: 0.5, frontL: 0.6, dep: 0.8 }, r: { corr: 0.22, mass: 0.2 }, lr: { zyg: [1.35, 0.5] } },
+  yuna: { e: { lev: 0.12 }, g: { zyg: 0.5, jaw: 0.85, orb: 0.6, corr: 1.25, frontM: 0.5, frontL: 0.6, dep: 0.8 }, r: { corr: 0.22, mass: 0.2 }, lr: { zyg: [1.35, 0.5] } },
   coco: { g: { palp: 0.7, zyg: 1.2, orb: 1.35, jaw: 1.15, corr: 0.7, dep: 0.55 }, r: { zyg: 0.28, orb: 0.10, frontM: 0.08 } },
   sora: { e: { lev: 0.45 }, g: { palp: 0.1, zyg: 0.6, jaw: 0.95, corr: 0.7, mass: 0.7, lev: 1.3, frontL: 0.8, dep: 0.6, ment: 0.6 }, r: { close: 0.20 } },
-  toki: { g: { mass: 1.2, zyg: 0.75, frontL: 1.1, jaw: 0.8 }, r: { mass: 0.2 }, lr: { frontL: [1.3, 0.4], zyg: [0.7, 1.2] } },
+  toki: { e: { lev: 0.3 }, g: { palp: 0.7, mass: 1.2, zyg: 0.75, frontL: 1.1, jaw: 0.8 }, r: { mass: 0.2 }, lr: { frontL: [1.3, 0.4], zyg: [0.7, 1.2] } },
   mata: { g: { palp: 0.7, zyg: 0.9, orb: 1.3, jaw: 0.8, corr: 0.8, lev: 0.8 }, r: { zyg: 0.12 } },
   kagami: { g: { palp: 0.6, corr: 0.65,  frontM: 1.45, ment: 1.25, dep: 1.1, zyg: 0.85, lev: 0.4 }, r: { frontM: 0.22 } },
   biri: { g: { zyg: 1.0, corr: 1.1, jaw: 1.1 }, r: { frontL: 0.1, zyg: 0.08 }, lr: { zyg: [1.12, 0.88], frontL: [0.6, 1.3] } },
@@ -56,7 +56,8 @@ export function muscles(h, g, BufferAttribute) {
   for (let j = 0; j < m; j++) { const x = X[j], y = Y[j], z = Z[j]; if (z < -0.045 || kind[j] === 4) continue; const wz = ss(-0.045, -0.01, z); let zx = null, zy = 0; NAMES.forEach((k, c) => { if (kind[j] === 1 && k !== 'palp' && k !== 'orb' && k !== 'lev') return; for (const s of [1, -1]) { const w = ss(-0.004, 0.004, s * x) * wz; if (!w) continue; const d = F[k](s * x, y), dx = d[0] * s * w * GAIN[c], dy = d[1] * w * GAIN[c]; if (Math.abs(dx) + Math.abs(dy) + Math.abs(d[2]) < 2e-5) continue; if (zx === null) { zx = z > 0 ? (zAt(x + e, y) - zAt(x - e, y)) / (2 * e) : 0; zy = z > 0 ? (zAt(x, y + e) - zAt(x, y - e)) / (2 * e) : 0; } D[c].push(j, s > 0 ? 0 : 1, dx, dy, d[2] * w * GAIN[c] + cl(zx, -1.5, 1.5) * dx + cl(zy, -1.5, 1.5) * dy); } }); }
   const M = D.map((d) => Float32Array.from(d)), blink = new Float32Array(m * 3), open = new Float32Array(m * 3); id.forEach((i, j) => { for (let d = 0; d < 3; d++) { blink[j * 3 + d] = B[i * 3 + d] / 127 * h.mo; open[j * 3 + d] = A[i * 3 + d] / 127 * h.mo; } });
   const out = new BufferAttribute(new Float32Array(n * 3), 3); out.setUsage(35048); g.setAttribute('mb', out); const R = []; { let a = id[0], b = a; for (const i of id) { if (i > b + 40) { R.push([a * 3, (b - a + 1) * 3]); a = i; } b = i; } R.push([a * 3, (b - a + 1) * 3]); }
-  const want = new Float32Array(NM), now = new Float32Array(NM), acc = new Float32Array(m * 3), q = { ef: 0, tire: 0, mouth: 0, joy: 0, grit: 0, wow: 0 }, G = NAMES.map((k) => who.g[k] || 1), RS = NAMES.map((k) => who.r[k] || 0), LR = NAMES.map((k) => (who.lr && who.lr[k]) || [1, 1]), rc = who.r.close || 0, E = NAMES.map((k) => (who.e && who.e[k]) || 0); let t = (n * 7) % 10, busy = 0;
+  // slit＝もともと目の細い子は、力を出してもまぶたをあまりとじない（遠くから、ねているように見えるため）
+  const want = new Float32Array(NM), now = new Float32Array(NM), acc = new Float32Array(m * 3), q = { ef: 0, tire: 0, mouth: 0, joy: 0, grit: 0, wow: 0 }, slit = Math.min(1, (mk[3] / 0.014) ** 1.5), G = NAMES.map((k) => (who.g[k] || 1) * (k === 'palp' ? slit : 1)), RS = NAMES.map((k) => who.r[k] || 0), LR = NAMES.map((k) => (who.lr && who.lr[k]) || [1, 1]), rc = who.r.close || 0, E = NAMES.map((k) => (who.e && who.e[k]) || 0); let t = (n * 7) % 10, busy = 0;
   // o = { ef, tire, mouth, joy, grit, wow, blink }, dt 秒。縮むのは速く（約0.08秒）、ゆるむのはおそい（約0.25秒）。あごは息に合わせて速い
   const write = (a, lid) => { acc.fill(0); const cL = [0, 0], lazy = 1 - busy; for (let s = 0; s < 2; s++) cL[s] = cl(rc * lazy + a[AT.orb] * 0.42 + a[AT.palp] * 0.22 - a[AT.lev] * 0.15, -0.12, 1) * (1 - lid) + lid; const jw = a[AT.jaw] * 0.84;
     for (let j = 0; j < m; j++) { const c = X[j] > 0 ? cL[0] : cL[1]; for (let d = 0; d < 3; d++) acc[j * 3 + d] = blink[j * 3 + d] * c + open[j * 3 + d] * jw; if (kind[j] === 4) acc[j * 3 + 2] = -0.0024 - 0.0016 * Math.max(0, c); } // 瞳：まぶたの前へ出ないよう、少しおくへ
