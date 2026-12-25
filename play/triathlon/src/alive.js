@@ -2,7 +2,7 @@
 // feel＝体が感じた時の反応の量（0〜1）。ゲームの側が値を入れる：squint 目を細める（まぶしい・風）、knit まゆを寄せる、brow まゆを上げる（おどろき）、sad まゆの内がわを上げて口の角を下げる、smile、shrug 肩をすくめる（寒い・冷たい水）、tire 息が上がる
 const TAU = Math.PI * 2, mix = (a, b, k) => a + (b - a) * k, cl = (x, a, b) => Math.max(a, Math.min(b, x)), ss = (x) => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
 // 人ごとの性質：look 視線を動かす間（秒）、wide 視線の広さ、blink まばたきの間（秒）、smile ふだんの口もと、breath 1分の息の数、late 気持ちが顔に出るまでの遅れ（秒）
-const KIND = { nagi: { look: 2.8, wide: 0.8, blink: 3.6, smile: 0.12, breath: 13, late: 0.9 } }, BASE = { look: 2.2, wide: 1, blink: 3.2, smile: 0.15, breath: 15, late: 0.3 };
+const KIND = { nagi: { look: 2.8, wide: 0.8, blink: 3.6, smile: 0.12, breath: 13, late: 0.9 }, ren: { look: 1.7, wide: 1.15, blink: 2.7, smile: 0.3, breath: 17, late: 0.12 }, kaya: { look: 3.4, wide: 0.65, blink: 4.4, smile: 0.05, breath: 12, late: 0.4 } }, BASE = { look: 2.2, wide: 1, blink: 3.2, smile: 0.15, breath: 15, late: 0.3 };
 export const FEEL = ['squint', 'knit', 'brow', 'sad', 'smile', 'shrug', 'tire'];
 export function alive(id, seed) {
   const K = { ...BASE, ...KIND[id] }; let r = (seed || 7) * 7919 % 2147483647; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647;

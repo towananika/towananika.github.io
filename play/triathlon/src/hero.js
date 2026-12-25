@@ -21,7 +21,7 @@ import { Live, DEV, LIGHT, uniforms as SCENE } from './draw.js';
 import { leap } from './poses.js';
 import { sit } from './ride-pose.js';
 import { alive } from './alive.js';
-import { isNew, toon, outline, makeup, skinOf } from './toon.js';
+import { isNew, toon, outline, through, makeup, skinOf } from './toon.js';
 
 const J = window.LightJoints, G = window.LightGait, R = window.LightStride, ST = window.LightStand, W = window.LightWeight, LP = window.LightPeople, C = window.TriCore, B = window.TriBike, S = window.TriSwim, BODY = window.TriBody, MU = window.TriMuscle;
 const GAIT = { ...GAIT9, ...GAIT3 }, RIDE = { ...RIDE9, ...BIKE3 }, SWIM = { ...SWIM9, ...SWIM3 };
@@ -63,7 +63,7 @@ function person(K, id, info) {
   g.setAttribute('cm', new T.BufferAttribute(cm, 3)); g.deleteAttribute('line');
   const src = m.body.material, NEW = isNew(id) ? toon(id, src, look, MU.N * 2, HEAD[id] || 0.9, clamp(0.5 + (made.muL - 1) * 0.9 + (1 - made.fat) * 0.5, 0.2, 1.1)) : null, mat = NEW ? NEW.mat : new T.ShaderMaterial({ uniforms: Object.assign({}, src.uniforms, SCENE, look), side: T.DoubleSide, fragmentShader: FACE,
     vertexShader: `attribute vec3 cm;uniform float uAct[${MU.N * 2}];varying vec3 vB;varying float vSash,vEye,vAct,vSkin,vHair,vBare;` + src.vertexShader.replace(/void main\(\)\{/, 'void main(){vB=vec3(cm.x<.5?1.:0.,abs(cm.x-1.)<.5?1.:0.,cm.x>1.5?1.:0.);vAct=cm.z*uAct[int(cm.y+.5)];vSash=step(.2,glow)*step(glow,.3);vHair=step(.004,sway);vBare=step(distance(shade,vec3(.941,.69,.643)),.03);{vec3 q=vec3(0.,1.38627,-.02471)+(uLo+position*uSz-vec3(0.,1.38627,-.02471))*' + (0.9 / (HEAD[id] || 0.9)).toFixed(4) + ';vSkin=step(sway,.01)*smoothstep(1.36,1.375,q.y)*step(q.y,1.53)*step(0.,q.z);vEye=step(sway,.01)*step(' + (HEAD[id] ? '.036' : '.055') + ',q.z)*step(' + (HEAD[id] ? '1.392' : '1.41') + ',q.y)*step(q.y,1.476)*step(abs(q.x),.08);}') });
-  const body = new T.Mesh(g, mat); body.frustumCulled = false; root.add(body); if (NEW) root.add(outline(m.line, {}, HEAD[id] || 0.9)); const live = NEW ? alive(id, id.charCodeAt(0) + id.length) : null;
+  const body = new T.Mesh(g, mat); body.frustumCulled = false; root.add(body); if (NEW) root.add(outline(m.line, {}, HEAD[id] || 0.9, NEW.U.uNape.value), through(g, NEW)); const live = NEW ? alive(id, id.charCodeAt(0) + id.length) : null;
   const bikeMat = { color: new T.Color(1, 1, 1) }, wheel = new Live(LINES); root.add(wheel.mesh); wheel.mesh.visible = false; const c0 = new T.Color();
 
   const gw = G.create({}, size), gr = R.create(GAIT[id] || {}, size), wt = W.create(LONG[id], LP.get(id, 'wear')), ms = MU.create(), rb = B.create(RIDE[id], size), rs = S.create(SWIM[id], size), len0 = gr.st.len || 1; R.stand(gr, 0); R.go(gr);

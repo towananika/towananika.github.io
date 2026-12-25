@@ -35,7 +35,7 @@ const knot = (stick, solid, K, col, r) => stick('head', put(solid(new T.TorusGeo
 
 export const NEW = {
   // 25歳・泳ぐのが得意。広い肩と長い腕。髪は、塩素で毛先の色がぬけた短髪
-  nagi: { age: 25, say: '', worry: '', mark: '毛先の色がぬけた短い髪', shadow: '', stand: { q: {} }, name: 'ナギ', h: 1.044, head: 0.875, bib: null,
+  nagi: { age: 25, say: '', worry: '', mark: '毛先の色がぬけた短い髪', shadow: '', stand: { q: {} }, name: 'ネセマ', h: 1.044, head: 0.875, bib: null,
     hair: hue('#2b221e', '#171210', '#4a3024', '#6e4a34', '#9a7a66', '#4e3c32', [0.4, 0.8]), lux: LUX,
     eye: eye('#1a100c', '#4e3020', '#93684a', '#f6e8d8'), face: { ...FACE, ey: 0.74, jaw: 0.02, brow: -0.05, browT: 1.6 }, skin: skin(67.5, 10, 18, 0.16), mood: { MTH_Fun: 0.35 },
     wear: { top: '#16607a', trim: '#f4f1e6', shade: '#8fb0c0', pants: '#22303c', hem: 0.6, loose: 0.02, pantsTrim: '#f2b84a', shoe: ['#f2b84a', '#f4f1e6'], noNeck: 1, plain: 1, folds: 1, fit: { hem: 0.86, gather: 0.03, puff: 0.004, sleeve: 0.009, slim: 0.17 },
@@ -48,7 +48,7 @@ export const NEW = {
       return out; } },
 
   // 26歳・こぐのが得意。背は高くなく、ももとふくらはぎが太い。長い三つ編みを1本。ほおに小さな赤いハート
-  ren: { age: 26, say: '', worry: '', mark: 'ほおの小さな赤いハート（レースの日に自分でかく）', shadow: '', stand: { q: {} }, name: 'レン', h: 0.975, head: 0.88, bib: null,
+  ren: { age: 26, say: '', worry: '', mark: 'ほおの小さな赤いハート（レースの日に自分でかく）', shadow: '', stand: { q: {} }, name: 'ビモナ', h: 0.975, head: 0.88, bib: null,
     hair: hue('#33241d', '#1d1411', '#46302a', '#5a3e30', '#a08470', '#5a4236'), lux: LUX,
     eye: eye('#1c110c', '#5c3a24', '#a5784e', '#f8ead6'), face: { ...FACE, ey: 0.8, ex: 0.94, cheek: 0.03, jaw: 0, brow: 0.02 }, skin: skin(70, 10, 18, 0.24), mood: { MTH_Fun: 0.5 },
     wear: { top: '#f0c23c', trim: '#20242e', shade: '#c8a880', side: '#20242e', pants: '#20242e', pantsTrim: '#f0c23c', hem: 0.56, loose: 0.012, bands: [[0.13, 0.25, 0.003, '#f7f4ea'], [0.222, 0.24, 0.0045, '#e4574a']], shoe: ['#e4574a', '#f7f4ea'], noNeck: 1, plain: 1, folds: 1, fit: { hem: 0.88, gather: 0.05, puff: 0.015, sleeve: 0.015, slim: 0.12 },
@@ -71,7 +71,7 @@ export const NEW = {
       stick('head', put(solid(new T.ShapeGeometry(s, 8), '#d81e34', { side: 1 }), [0.0515, 1.4165, 0.0765], [0.05, 0.62, 0.12])); } },
 
   // 27歳・走るのが得意。すねが長く、脂肪が少ない。肩までの波打つ髪を、汗どめの帯でおさえる
-  kaya: { age: 27, say: '', worry: '', mark: '汗どめの帯', shadow: '', stand: { q: {} }, name: 'カヤ', h: 1.013, head: 0.87, bib: null,
+  kaya: { age: 27, say: '', worry: '', mark: '汗どめの帯', shadow: '', stand: { q: {} }, name: 'カピマ', h: 1.013, head: 0.87, bib: null,
     hair: hue('#1d1b1c', '#0f0e10', '#2a2627', '#3a3432', '#8a807c', '#423c3a'), lux: LUX,
     eye: eye('#150e0c', '#3e281e', '#7e5a44', '#f2e6da'), face: { ...FACE, ey: 0.72, jaw: 0.09, chin: 0.008, tilt: 0.08, brow: 0.0 }, skin: skin(65, 11, 18.5, 0.14), mood: { MTH_Fun: 0.12 },
     wear: { top: '#e4533a', trim: '#fbf5ea', shade: '#c89098', pants: '#2c2440', pantsTrim: '#e4533a', hem: 0.66, loose: 0.03, bands: [[0.17, 0.4, 0.003, '#fbf5ea'], [0.375, 0.395, 0.0045, '#e4533a']], sleeves: '#fbf5ea', cuff: '#e4533a', sleeve: 0.005, shoe: ['#fbf5ea', '#e4533a'], noNeck: 1, plain: 1, folds: 1, fit: { hem: 0.88, gather: 0, puff: 0.02, sleeve: 0.016, slim: 0.12 },
