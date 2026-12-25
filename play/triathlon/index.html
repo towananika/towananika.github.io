@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="線と薄い面で描いた3つの世界を、走って、こいで、泳いで、自由に動きまわる3Dゲームの試作。">
+<meta name="description" content="眠れない夜に、町を走り、もう1つの町を自転車でこぐ3Dゲームの試作。灯をともして、朝の駅へ。">
 <meta name="theme-color" content="#111a38">
 <title>トライアスロン（試作） | あそび場</title>
 <style>
@@ -27,7 +27,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offse
 h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 #lead{margin:4px 0 14px;font-size:15px}
 .lab{margin:0 0 4px;font-size:13px}
-#worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:14px}
 #worlds button{min-height:72px;padding:8px 6px;display:grid;align-content:center;justify-items:center;line-height:1.35;background:var(--glass)}#worlds b{font-size:17px}#worlds span{font-size:12px}
 #who{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:14px}#who button{min-height:44px;padding:0;font-size:13px;background:var(--glass)}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg);border-color:var(--ink);font-weight:700}
@@ -64,6 +64,6 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 <button id="go" disabled>読みこみ中…</button>
 <p class="cr"><a href="../">あそび場へ</a>　物理：<a href="vendor/rapier-LICENSE.txt">Rapier（Apache-2.0）</a><br><span id="piano"></span></p>
 </div></section>
-<script src="worlds.js?v=4"></script>
+<script src="worlds.js?v=5"></script>
 </body>
 </html>

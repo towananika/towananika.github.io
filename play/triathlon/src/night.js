@@ -1,13 +1,13 @@
 // 夜の決まり。画面なし・node でも動く（test/night.mjs）
-// 現実 → トライア → アスロン → 朝の現実。灯が1つともると、次の世界が開く。のこりの灯は寄り道。開いた世界は、いつでも行き来できる
+// 現実 → トライア → 朝の現実。灯が1つともると、次の世界が開く。のこりの灯は寄り道。開いた世界は、いつでも行き来できる
 // 朝の期限に間に合わなくても、何も失わない。灯も、開いた世界も、そのまま次の夜へ続く。期限は消せる
 'use strict';
-export const ORDER = ['real', 'tria', 'athlon', 'home'], LIGHTS = 3, NEED = 1; // NEED＝次の世界を開けるのに要る灯の数
-export const LONG = 15 * 60; // 一晩の長さ（秒）。3つの世界を合わせた時間。ここだけ変えればよい
-export const fresh = (who) => ({ v: 1, who, night: 1, t: 0, limit: true, at: 'real', open: ['real'], lit: { real: [], tria: [], athlon: [] }, met: false, end: false });
-export const after = (k) => ORDER[ORDER.indexOf(k) + 1] || null;
+export const ORDER = ['real', 'tria', 'home'], LIGHTS = 3, NEED = 1; // NEED＝次の世界を開けるのに要る灯の数
+export const LONG = 15 * 60; // 一晩の長さ（秒）。世界をぜんぶ合わせた時間。ここだけ変えればよい
+export const fresh = (who) => ({ v: 1, who, night: 1, t: 0, limit: true, at: 'real', open: ['real'], lit: { real: [], tria: [] }, met: false, end: false });
+export const after = (k) => ORDER[ORDER.indexOf(k) + 1] || null; // 門の先
 export const count = (N) => ORDER.reduce((a, k) => a + (N.lit[k] || []).length, 0);
-export const MAX = LIGHTS * 3;
+export const MOST = LIGHTS * 2;
 // 灯の数を見て、次の世界を開ける。返り＝今開いた世界（なければ null）
 export function unlock(N) { let got = null; for (const k of ORDER) { const n = after(k); if (!N.open.includes(k) || !n) break; if (N.lit[k].length >= NEED && !N.open.includes(n)) { N.open.push(n); got = n; } } return got; }
 export function go(N, k) { if (N.end || !N.open.includes(k)) return false; N.at = k; return true; }
