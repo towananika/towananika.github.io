@@ -41,7 +41,12 @@ export function grid(F, land, box, gap, seg, col, o) {
   if (!o.only || o.only === 'z') for (let x = x0; x <= x1 + 0.01; x += o.gapZ || gap) run(Math.round((z1 - z0) / seg), (i) => [x, z0 + i * seg]);
 }
 // 地面の面だけ（線なし）。keep(x, z) が偽の所は張らない
-export function skin(F, L, keep) { const P = (i, j) => [L.x0 + i * L.step, L.h[j * L.nx + i], L.z0 + j * L.step]; for (let j = 0; j < L.nz - 1; j++) for (let i = 0; i < L.nx - 1; i++) { if (keep && !keep(L.x0 + (i + 0.5) * L.step, L.z0 + (j + 0.5) * L.step)) continue; F.tri(P(i, j), P(i, j + 1), P(i + 1, j)).tri(P(i + 1, j), P(i, j + 1), P(i + 1, j + 1)); } }
+// col(x, z, h)＝その三角の面の色
+export function skin(F, L, keep, col) { const fc = F.fc; const P = (i, j) => [L.x0 + i * L.step, L.h[j * L.nx + i], L.z0 + j * L.step]; for (let j = 0; j < L.nz - 1; j++) for (let i = 0; i < L.nx - 1; i++) { if (keep && !keep(L.x0 + (i + 0.5) * L.step, L.z0 + (j + 0.5) * L.step)) continue; if (col) F.fc = col(L.x0 + (i + 0.5) * L.step, L.z0 + (j + 0.5) * L.step, L.h[j * L.nx + i]); F.tri(P(i, j), P(i, j + 1), P(i + 1, j)).tri(P(i + 1, j), P(i, j + 1), P(i + 1, j + 1)); } F.fc = fc; }
+// 道の面：道はばどおりの帯を、地面のすぐ上に張る（当たりは地面のまま）
+export function ribbon(F, r, at, st, up) { const L = r.P.L, n = Math.ceil(L / st), m = 4, P = (i, k) => { const o = beside(r.P, L * i / n, r.w * (k / m * 2 - 1)); return [o.x, at(o.x, o.z) + up, o.z]; }; let a = Array.from({ length: m + 1 }, (_, k) => P(0, k)); for (let i = 1; i <= n; i++) { const b = Array.from({ length: m + 1 }, (_, k) => P(i, k)); for (let k = 0; k < m; k++) F.quad(a[k], b[k], b[k + 1], a[k + 1]); a = b; }
+  // 両はし：まるくふさぐ（ほかの道とつながる所に、すきまを作らない）
+  for (const s of r.P.close ? [] : [0, L]) { const c = r.P.at(s), J = Math.max(2, Math.ceil(r.w / st)), v = (j, i) => { const e = r.w * j / J, t = i * Math.PI / 8, x = c[0] + Math.cos(t) * e, z = c[1] + Math.sin(t) * e; return [x, at(x, z) + up, z]; }; for (let j = 0; j < J; j++) for (let i = 0; i < 16; i++) F.quad(v(j, i), v(j, i + 1), v(j + 1, i + 1), v(j + 1, i)); } }
 // 等高線：高さ step m ごとの線。every 本に1本を濃くする
 export function contour(F, L, step, col, strong) {
   const { nx, nz, h } = L; for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const x = L.x0 + i * L.step, z = L.z0 + j * L.step, a = h[j * nx + i], b = h[j * nx + i + 1], c = h[(j + 1) * nx + i], d = h[(j + 1) * nx + i + 1], T = [[[x, a, z], [x, c, z + L.step], [x + L.step, b, z]], [[x + L.step, b, z], [x, c, z + L.step], [x + L.step, d, z + L.step]]];

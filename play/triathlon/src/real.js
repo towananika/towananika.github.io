@@ -3,12 +3,12 @@
 'use strict';
 import { field, create } from './phys.js';
 import { Frame, rgb, mulberry } from './draw.js';
-import { net, beside, lots, grid, skin, smooth } from './map/net.js';
+import { net, beside, lots, grid, skin, ribbon, smooth } from './map/net.js';
 import * as X from './map/parts.js';
 
 const PAL = {
-  night: { bg: '#111a38', top: '#060a1d', ink: '#8ea4d8', dim: '#40507f', road: '#aebde6', lamp: '#ffc878', warm: '#ff9f55', sea: '#3f6fae', leaf: '#5d8f8a', hero: '#ffe9d2', fog: 0.0105, day: 0 },
-  dawn: { bg: '#fdeedb', top: '#9fcdf0', ink: '#5b628c', dim: '#b9aeb8', road: '#8f86a0', lamp: '#e8721a', warm: '#e8622c', sea: '#4f97c8', leaf: '#5a9a6c', hero: '#3a3550', fog: 0.007, day: 1 }
+  night: { bg: '#111a38', top: '#060a1d', ink: '#8ea4d8', dim: '#40507f', road: '#aebde6', lamp: '#ffc878', warm: '#ff9f55', sea: '#3f6fae', leaf: '#4b7f8a', sand: '#8f8a9a', hero: '#ffe9d2', fog: 0.0105, day: 0 },
+  dawn: { bg: '#fdeedb', top: '#9fcdf0', ink: '#5b628c', dim: '#b9aeb8', road: '#8f86a0', lamp: '#e8721a', warm: '#e8622c', sea: '#4f97c8', leaf: '#7fb487', sand: '#e6bf86', hero: '#3a3550', fog: 0.007, day: 1 }
 };
 // もとの地面：z が大きいほど低い（海がわ）。[z, 高さ]
 const DOWN = [[-120, 21], [-40, 19], [0, 17], [42, 15.4], [82, 12.2], [106, 8.6], [134, 6], [172, 3.8], [200, 2.7], [214, 2.2], [240, 2]];
@@ -34,12 +34,13 @@ export function real(morning) {
   const put = (x, z, yaw, up) => X.put(x, at(x, z) + (up || 0), z, yaw), spot = (P2, s, d) => { const o = beside(P2, s, d); o.y = at(o.x, o.z); return o; };
 
   // ---- 地面と海
-  skin(F, land, (x, z) => at(x, z) > -1.3 || z < shoreAt(x) + 14);
+  skin(F, land, (x, z) => at(x, z) > -1.3 || z < shoreAt(x) + 14, (x, z, h) => { const e = N.near(x, z).d; return e < -1 ? C.road : h < 1.5 ? C.sand : N.pad(x, z) < 1 ? C.dim : C.leaf; });
   grid(F, land, [-200, -100, 300, 300], 10, 5, (x, z, h) => (h < -0.6 || N.near(x, z).d < 1.6 || N.pad(x, z) < 0.5 ? null : C.dim), { max: 2 });
   for (let i = 0; i < 40; i++) for (let j = 0; j < 14; j++) { const x = -260 + i * 16, z = 236 + j * 16; if (z < shoreAt(x) - 4) continue; F.line([x, 0, z], [x + 16, 0, z], C.sea, 7, 0.8); if (j < 13) F.line([x, 0, z], [x, 0, z + 16], C.sea, 7, 0.6); }
 
   // ---- 道：ふち・まん中の線・交わる所は線を切る
   const clearOf = (x, z, r) => N.around(x, z).every((q) => q.r === r || q.d > q.r.w - 0.1);
+  F.fc = C.road; for (const r of N.roads) if (!r.rail) ribbon(F, r, at, 2, 0.03); F.fc = null;
   for (const r of N.roads) { if (r.rail) continue; const L = r.P.L, st = 3; for (const k of [1, -1]) for (let s = 0; s < L - 0.1; s += st) { const a = spot(r.P, s, r.w * k), b = spot(r.P, Math.min(L, s + st), r.w * k); if (clearOf((a.x + b.x) / 2, (a.z + b.z) / 2, r)) F.line([a.x, a.y + 0.05, a.z], [b.x, b.y + 0.05, b.z], C.road, 0, 1.2); } if (r.w >= 2.6) for (let s = 1; s < L - 2; s += 5) { const a = spot(r.P, s, 0), b = spot(r.P, s + 2.4, 0); if (clearOf(a.x, a.z, r) && clearOf(b.x, b.z, r)) F.line([a.x, a.y + 0.05, a.z], [b.x, b.y + 0.05, b.z], C.road, 0, 1); } }
   const zebra = (r, s) => { for (let i = 0; i < 6; i++) { const q = [[-1.4, 0], [1.4, 0], [1.4, 0.5], [-1.4, 0.5]].map(([a, b]) => { const p = spot(N.by(r), s + a, -2.7 + i * 0.98 + b); return [p.x, p.y + 0.06, p.z]; }); F.poly(q, C.road, true, 0, 0.9); } };
   for (const [r, s] of [['main', 50], ['main', 128], ['main', 176], ['eki', 40], ['eki', 88], ['umi', 150], ['umi', 296], ['mise', 40], ['mise', 82], ['ekimae', 32]]) zebra(r, s);
