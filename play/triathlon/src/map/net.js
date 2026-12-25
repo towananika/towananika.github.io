@@ -33,12 +33,13 @@ export function lots() {
   return { L, pts, take: (b) => { b.yaw = b.yaw || 0; L.push(b); return b; }, free: (b, m) => { b.yaw = b.yaw || 0; const R = Math.hypot(b.hx, b.hz), P = pts(b, 0); return !L.some((q) => Math.hypot(q.x - b.x, q.z - b.z) < R + Math.hypot(q.hx, q.hz) + m && (P.some((p) => inside(q, p, m)) || pts(q, 0).some((p) => inside(b, p, m)))); }, at: (x, z, m) => L.some((q) => inside(q, [x, z], m || 0)) };
 }
 
-// 地面の格子：線のあいだを gap m あけ、まっすぐな所は長い線1本ですます。col(x, z, h) → 色か null
+// 地面の格子（開発モードだけの線）：線のあいだを gap m あけ、まっすぐな所は長い線1本ですます。col(x, z, h) → 色か null
 export function grid(F, land, box, gap, seg, col, o) {
-  o = o || {}; const [x0, z0, x1, z1] = box, at = land.at, up = o.up == null ? 0.03 : o.up;
+  const was = F.wire; F.wire = true; o = o || {}; const [x0, z0, x1, z1] = box, at = land.at, up = o.up == null ? 0.03 : o.up;
   const run = (n, f) => { let i = 0; while (i < n) { let k = o.max || 3; for (; k > 1; k--) { if (i + k > n) continue; const A = f(i), B = f(i + k); let ok = true; for (let j = 1; j < k * 2 && ok; j++) { const t = j / (k * 2), x = A[0] + (B[0] - A[0]) * t, z = A[1] + (B[1] - A[1]) * t; if (Math.abs(at(x, z) - (at(...A) + (at(...B) - at(...A)) * t)) > 0.05 || !col(x, z, at(x, z))) ok = false; } if (ok) break; } const A = f(i), B = f(i + k), m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], c = col(m[0], m[1], at(m[0], m[1])); if (c && (k > 1 || (col(...A, at(...A)) && col(...B, at(...B))))) F.line([A[0], at(...A) + up, A[1]], [B[0], at(...B) + up, B[1]], c, o.g, o.w); i += k; } };
   if (!o.only || o.only === 'x') for (let z = z0; z <= z1 + 0.01; z += gap) run(Math.round((x1 - x0) / seg), (i) => [x0 + i * seg, z]);
   if (!o.only || o.only === 'z') for (let x = x0; x <= x1 + 0.01; x += o.gapZ || gap) run(Math.round((z1 - z0) / seg), (i) => [x, z0 + i * seg]);
+  F.wire = was;
 }
 // 地面の面だけ（線なし）。keep(x, z) が偽の所は張らない
 // col(x, z, h)＝その三角の面の色
@@ -47,8 +48,11 @@ export function skin(F, L, keep, col) { const fc = F.fc; const P = (i, j) => [L.
 export function ribbon(F, r, at, st, up) { const L = r.P.L, n = Math.ceil(L / st), m = 4, P = (i, k) => { const o = beside(r.P, L * i / n, r.w * (k / m * 2 - 1)); return [o.x, at(o.x, o.z) + up, o.z]; }; let a = Array.from({ length: m + 1 }, (_, k) => P(0, k)); for (let i = 1; i <= n; i++) { const b = Array.from({ length: m + 1 }, (_, k) => P(i, k)); for (let k = 0; k < m; k++) F.quad(a[k], b[k], b[k + 1], a[k + 1]); a = b; }
   // 両はし：まるくふさぐ（ほかの道とつながる所に、すきまを作らない）
   for (const s of r.P.close ? [] : [0, L]) { const c = r.P.at(s), J = Math.max(2, Math.ceil(r.w / st)), v = (j, i) => { const e = r.w * j / J, t = i * Math.PI / 8, x = c[0] + Math.cos(t) * e, z = c[1] + Math.sin(t) * e; return [x, at(x, z) + up, z]; }; for (let j = 0; j < J; j++) for (let i = 0; i < 16; i++) F.quad(v(j, i), v(j, i + 1), v(j + 1, i + 1), v(j + 1, i)); } }
+// 色を、k だけ明るく（負なら暗く）する。地面の高さやむらを見せるため
+export const tint = (c, k) => c.map((v) => Math.max(0, Math.min(1, v * (1 + k))));
 // 等高線：高さ step m ごとの線。every 本に1本を濃くする
 export function contour(F, L, step, col, strong) {
-  const { nx, nz, h } = L; for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const x = L.x0 + i * L.step, z = L.z0 + j * L.step, a = h[j * nx + i], b = h[j * nx + i + 1], c = h[(j + 1) * nx + i], d = h[(j + 1) * nx + i + 1], T = [[[x, a, z], [x, c, z + L.step], [x + L.step, b, z]], [[x + L.step, b, z], [x, c, z + L.step], [x + L.step, d, z + L.step]]];
+  const { nx, nz, h } = L, was = F.wire; F.wire = true; for (let j = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) { const x = L.x0 + i * L.step, z = L.z0 + j * L.step, a = h[j * nx + i], b = h[j * nx + i + 1], c = h[(j + 1) * nx + i], d = h[(j + 1) * nx + i + 1], T = [[[x, a, z], [x, c, z + L.step], [x + L.step, b, z]], [[x + L.step, b, z], [x, c, z + L.step], [x + L.step, d, z + L.step]]];
     for (const t of T) { const lo = Math.min(t[0][1], t[1][1], t[2][1]), hi = Math.max(t[0][1], t[1][1], t[2][1]); for (let n = Math.ceil(lo / step); n * step < hi; n++) { const y = n * step + 1e-4, q = []; for (let e = 0; e < 3; e++) { const A = t[e], B = t[(e + 1) % 3]; if ((A[1] < y) !== (B[1] < y)) { const k = (y - A[1]) / (B[1] - A[1]); q.push([A[0] + (B[0] - A[0]) * k, y + 0.05, A[2] + (B[2] - A[2]) * k]); } } if (q.length === 2) { const v = col(q[0][0], q[0][2], y, n); if (v) F.line(q[0], q[1], v, 0, n % 5 === 0 ? strong || 1.3 : 0.8); } } } }
+  F.wire = was;
 }
