@@ -11,6 +11,7 @@ export const hourOf = (min) => ((min % DAY) + DAY) % DAY, dayOf = (min) => Math.
 export const ACTS = {
   eat: { name: 'ごはんを食べる', home: 1, dur: [25, 40], gain: { food: 0.75, water: 0.4 }, again: 1 },
   water: { name: '水を飲む', home: 1, dur: [4, 6], gain: { water: 0.7 }, again: 1 },
+  sip: { name: '外で水を飲む', tag: 'tap', dur: [2, 4], gain: { water: 0.6 }, again: 1 },
   rest: { name: '家で休む', home: 1, dur: [30, 60], gain: { energy: 0.12, quiet: 0.5 } },
   bath: { name: 'おふろに入る', home: 1, dur: [20, 35], hours: [1110, 1350], gain: { quiet: 0.35, energy: 0.08 }, once: 1 },
   radio: { name: 'ラジオを聞く', home: 1, dur: [20, 45], hours: [1080, 1380], gain: { quiet: 0.2, play: 0.15 } },
@@ -21,11 +22,11 @@ export const ACTS = {
   run: { name: '走る', loop: 1, like: 'run', dur: [25, 45], hours: [300, 1200], gain: { play: 0.6, energy: -0.12 }, sport: 1 },
   ride: { name: '自転車で知らない道へ行く', loop: 1, like: 'explore', dur: [35, 60], hours: [330, 1200], gain: { play: 0.6, energy: -0.1 }, sport: 1 },
   sea: { name: '海を見る', tag: 'sea', like: 'sea', dur: [20, 40], hours: [300, 1230], gain: { quiet: 0.45, play: 0.12 } },
-  sit: { name: 'ベンチで休む', tag: 'sit', like: 'sit', dur: [15, 30], hours: [360, 1260], gain: { quiet: 0.32, energy: 0.06 } },
+  sit: { name: 'すわって休む', tag: 'sit', like: 'sit', dur: [15, 30], hours: [360, 1260], gain: { quiet: 0.32, energy: 0.06 } },
   read: { name: 'はり紙を読む', tag: 'read', like: 'read', dur: [8, 15], hours: [360, 1200], gain: { play: 0.18 } },
   ball: { name: 'ボールで遊ぶ', tag: 'ball', like: 'ball', dur: [18, 35], hours: [420, 1110], gain: { play: 0.45, energy: -0.06 }, sport: 1 },
   shrine: { name: '神社へ行く', tag: 'shrine', like: 'shrine', dur: [10, 18], hours: [330, 1140], gain: { quiet: 0.28 } },
-  view: { name: '高い所から町を見る', tag: 'far', like: 'explore', dur: [12, 25], hours: [330, 1230], gain: { quiet: 0.25, play: 0.15 } },
+  view: { name: '景色をながめる', tag: 'far', like: 'explore', dur: [12, 25], hours: [330, 1230], gain: { quiet: 0.25, play: 0.15 } },
   plant: { name: '花の種をまく', tag: 'plant', like: 'plant', bag: 'seed', dur: [12, 18], hours: [360, 1140], gain: { play: 0.25 } },
   tend: { name: '花に水をやる', tag: 'plant', like: 'plant', dur: [6, 10], hours: [330, 1140], gain: { play: 0.15 } },
   visit: { name: '会いに行く', friend: 1, dur: [6, 12], hours: [420, 1230], gain: { people: 0.45 }, again: 1 },
@@ -67,15 +68,17 @@ export function options(T, p) {
     if (!A.home && !A.here && !A.friend) { const v = s ? p.went[s.id] : p.last[id]; add('new', 0.2 * (v == null ? 1 : clamp((T.min - v) / (3 * DAY), 0, 1))); }
     if ((id === 'sea' || id === 'view') && h > 1000 && h < 1130) add('evening', 0.2); if ((id === 'run' || id === 'swim') && h < 450) add('morning', 0.16);
     if (D.habit && D.habit.act === id && h > D.habit.from && h < D.habit.to) add('habit', 0.35); if (T.hot() > 0.6 && (id === 'swim' || id === 'tea' || id === 'water')) add('hot', 0.12 * T.hot()); if (T.hot() > 0.7 && (id === 'run' || id === 'ball')) add('hot', -0.2);
+    const M = T.mood(p); if (M && M.m > 0.15 && A.friend && o.with === M.to) add('glad', 0.2 * M.m); if (M && M.m < -0.15 && D.soothe.includes(id)) add('hurt', -0.3 * M.m); // 気持ちは、その人の stay だけ残る
+    if (D.lean === 'beside' && A.tag && ['sit', 'sea', 'picnic'].includes(id)) { const f = T.all.find((q) => q !== p && p.rel[q.id].near > 0.5 && p.seen[q.id] && p.seen[q.id].spot === spot && !p.seen[q.id].gone && T.min - p.seen[q.id].at < 45); if (f) add('beside', 0.25 * p.rel[f.id].near); }
     add('far', -0.0055 * Math.min(60, go)); const ago = p.last[id] == null ? 1e9 : T.min - p.last[id], soon = ago < (A.friend ? 60 : 45) && !(A.friend && p.act && p.act.with !== o.with), mul = soon ? 0 : A.again ? 1 : ago < 240 ? 0.25 : ago < 720 ? 0.6 : 1, old = p.last[id + '@' + spot], day = A.home || A.here || A.again || A.friend || old == null || T.min - old > 1800 ? 1 : 0.6; // さっきした事は、しばらくしない。きのう同じ所でした事は、少しあきる
     const v = parts.reduce((a, q) => a + q.v, 0) * mul * day * (o.mul || 1); if (v > 0.015) L.push({ id, spot, dur, parts, mul: mul * day, v, rank: o.rank || 0, ...(o.with ? { with: o.with } : {}), ...(o.item ? { item: o.item } : {}) });
   };
   for (const id in ACTS) {
-    const A = ACTS[id]; if (A.job || !A.dur || id === 'sleep') continue; if (A.here) push(id, null);
+    const A = ACTS[id]; if (A.job || !A.dur || id === 'sleep') continue; if (id === 'sip' && p.in) continue; if (A.here) push(id, null);
     else if (A.friend) { for (const o of T.all) if (o !== p) { const r = p.rel[o.id], g = guess(T, p, o); if (!g || T.min - r.last < 100) continue; const word = p.later.find((l) => l.to === o.id && l.at <= T.min), parts = [['friend', 0.22 * r.near]]; if (word) parts.push(['later', 0.35 * (0.4 + r.near) * clamp((T.min - word.at) / 600 + 0.5, 0.5, 1.4)]); push(id, g.spot, { with: o.id, sure: g.sure, parts, mul: g.sure }); } }
-    else if (id === 'buy') { const it = wish(T, p); if (it) push(id, T.byTag('shop')[0].id, { item: it.id, parts: [['want', it.v]] }); }
+    else if (id === 'buy') { const it = wish(T, p); if (it) for (const s of T.byTag('shop')) push(id, s.id, { item: it.id, parts: [['want', it.v]] }); }
     else if (id === 'ride' && !D.ride) continue; else if (id === 'tend') { const dry = new Set(T.plants.filter((f) => f.by === p.id && T.min - f.wet > 900).map((f) => f.spot)); for (const spot of dry) push(id, spot, { parts: [['flower', 0.3]] }); } // 花がいくつあっても、行く所は1つ
-    else if (A.loop) push(id, null); else if (A.home) push(id, D.home, id === 'eat' && n.food < 0.12 ? { rank: 2 } : {}); else for (const s of T.byTag(A.tag)) push(id, s.id);
+    else if (A.loop) push(id, null); else if (A.home) push(id, D.home, id === 'eat' && n.food < 0.12 ? { rank: n.food < 0.06 ? 3 : 2 } : id === 'water' && n.water < 0.1 ? { rank: 3 } : {}); else for (const s of T.byTag(A.tag)) push(id, s.id, id === 'sip' && n.water < 0.1 ? { rank: 3 } : {});
   }
   // 眠り：眠い時刻と、つかれで決まる
   const sleepy = clamp((h > 720 ? h - D.bed : h + DAY - D.bed) / 90, -9, 1), night = h > 1140 || h < D.wake - 40; if (night && (sleepy > -0.8 || n.energy < 0.25)) L.push({ id: 'sleep', spot: D.home, dur: 600, mul: 1, v: 0.5 + sleepy, rank: sleepy > 0.3 || n.energy < 0.15 ? 3 : 0, parts: [{ why: 'energy', v: U(1) - U(n.energy) }, { why: 'night', v: 0.5 + Math.max(0, sleepy) }] });
