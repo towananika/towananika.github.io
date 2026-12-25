@@ -21,7 +21,7 @@ export function ground(use, land, areas, shapes, ring) {
 export const PAL = [
   { bg: '#1b2f57', top: '#050a20', ink: '#8ea4d8', dim: '#40507f', road: '#aebde6', lamp: '#ffc878', warm: '#ff9f55', sea: '#3f6fae', leaf: '#4b7f8a', sand: '#8f8a9a', hero: '#ffe9d2', fog: 0.0042, day: 0 },
   { bg: '#3d6293', top: '#122a5c', ink: '#a9bbe6', dim: '#5a6d9c', road: '#c3cff0', lamp: '#ffd08a', warm: '#ffab66', sea: '#4f86bd', leaf: '#5d9496', sand: '#a7a1ab', hero: '#ffeedb', fog: 0.0034, day: 0 },
-  { bg: '#a9b6d6', top: '#33589a', ink: '#6b78ab', dim: '#8f97bd', road: '#dfe4f6', lamp: '#ffd79a', warm: '#ffb27a', sea: '#6aa0cc', leaf: '#7fb3a4', sand: '#cbbfb4', hero: '#33304c', fog: 0.0026, day: 0 }
+  { bg: '#ecd3cb', top: '#3a6fbe', ink: '#6b78ab', dim: '#8f97bd', road: '#dfe4f6', lamp: '#ffd79a', warm: '#ffb27a', sea: '#6aa0cc', leaf: '#7fb3a4', sand: '#cbbfb4', hero: '#33304c', fog: 0.0026, day: 0 }
 ];
 export const LIGHT = [
   { sun: [0.45, 0.75, 0.3], c: [0.4, 0.47, 0.62], sky: [0.62, 0.69, 0.84], gnd: [0.38, 0.42, 0.52] },

@@ -4,6 +4,8 @@
 import * as T from 'three';
 import { Frame, Live, sky, uniforms as U, DEV, LIGHT } from '../draw.js';
 import * as X from './parts.js';
+import { air } from './air.js';
+import { leaves } from './leaf.js';
 
 const TAU = Math.PI * 2, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
@@ -44,11 +46,12 @@ class LiveFill {
 export function stage(w, o = {}) {
   const C = w.pal, root = new T.Group(), parts = [], lids = [], live = new Live(14000), Q = new LiveFill(9000), lit = [0, 0, 0, 0, 0, DEV ? 7 : 1, 1, 1];
   const setPal = () => { U.uBg.value.setRGB(...C.bg, T.LinearSRGBColorSpace); U.uTop.value.setRGB(...C.top, T.LinearSRGBColorSpace); U.uFog.value = C.fog; U.uDay.value = C.day; }; setPal();
-  root.add(sky());
+  root.add(sky()); if (w.air) { root.add(air(w.air)); if (w.once) w.air = null; }
   const add = (F, far, o) => { const cells = split(F.sort(), C.cell && far > 200 ? C.cell : 56); if (w.once) for (const k of ['p', 'pc', 'pg', 'a', 'b', 'c', 'g']) F[k] = []; // 大きな町は、分けたらすぐ元の表をすてる（スマホの記憶を使いすぎないため）
     for (const f of cells.splice(0)) { const G = f.mesh(Object.assign({ still: 1 }, o)); const s = f.box3.getBoundingSphere(new T.Sphere()); s.radius += 3; for (const m of G.children) { m.material.side = T.DoubleSide; if (f.sky) m.material.uniforms.uFog = { value: 0.0004 }; if (f.all) continue; // 空の物は、霧にかくさない
       m.geometry.boundingSphere = s; m.frustumCulled = true; } root.add(G); if (!f.all) parts.push({ G, s, far }); else if (w.water == null) lids.push(G); } };
   const reach = C.reach || 3.6 / C.fog; add(w.frame, reach); if (w.wet) { const M = wetMat(), from = root.children.length; add(w.wet, reach); for (const G of root.children.slice(from)) for (const m of G.children) if (m.isMesh && m.geometry.attributes.fc) { m.material.dispose(); m.material = M; } } if (w.mid) add(w.mid, C.mid || 180); if (w.fine) add(w.fine, C.fine || 90); if (w.weed) add(w.weed, reach, { sway: w.weedBase });
+  if (w.leaf) { for (const q of leaves(w.leaf, 85)) { root.add(q.G); parts.push(q); } if (w.once) w.leaf = null; }
   const mills = (w.mills || []).map((m) => { const G = m.frame.sort().mesh(); G.lines.material.side = T.DoubleSide; G.position.set(m.x, m.y, m.z); G.rotation.order = 'YXZ'; G.rotation.y = m.yaw || 0; root.add(G); return { G, m }; });
   live.mesh.material.side = T.DoubleSide; root.add(live.mesh, Q.root);
   const shine = (f) => { Q.glow = 1; f(); Q.glow = 0; }, glowing = { tri: (...a) => { shine(() => Q.tri(...a)); return glowing; }, quad: (...a) => { shine(() => Q.quad(...a)); return glowing; }, get fc() { return Q.fc; }, set fc(c) { Q.fc = c; }, line() { return glowing; }, poly() { return glowing; } }; // 自分で光る面
