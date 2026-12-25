@@ -1,19 +1,19 @@
 // 9人のちがいの表。骨組み（22本）と動きは9人で1つ。ちがいは、ここの数値だけ。同じ式を全員にかける（2026-12-25 本人「骨格の基本構造を共有して、キャラ別にかわるのは一律適用する」）
-// body：H 身長cm。ほかは、もとの体を1とした倍率。leg 足の長さ, shin すねの長さ, tor 胴の長さ, arm 腕の長さ, sh 肩はば, ch 胸の厚み（ろっ骨）, wa 胴まわり, hi 腰まわり, gT もも, gC ふくらはぎ, gA 上腕, gF 前腕, nk 首の長さ
+// body：H 身長cm。ほかは、もとの体を1とした倍率。leg 足の長さ, shin すねの長さ, tor 胴の長さ, arm 腕の長さ, sh 肩はば, ch 胸の厚み（ろっ骨）, wa 胴まわり, hi 腰まわり, gT もも, gC ふくらはぎ, gA 上腕, gF 前腕, nk 首の長さ, mu 筋肉の見え方（0で見えない）
 // move：arm 腕の動きの大きさ, body 体のかたむきの大きさ, head 頭の下がり（度。−は上を向く）, turn 首をふる大きさ, tempo 動きの速さ, smile 笑いの大きさ, late 動き出しのおくれ（秒）
 (function (root) {
   'use strict';
-  const B0 = { H: 159, leg: 1, shin: 1, tor: 1, arm: 1, sh: 1, ch: 1, wa: 1, hi: 1, gT: 1, gC: 1, gA: 1, gF: 1, nk: 1 }, M0 = { arm: 1, body: 1, head: 0, turn: 1, tempo: 1, smile: 1, late: 0 };
+  const B0 = { H: 159, leg: 1, shin: 1, tor: 1, arm: 1, sh: 1, ch: 1, wa: 1, hi: 1, gT: 1, gC: 1, gA: 1, gF: 1, nk: 1, mu: 1 }, M0 = { arm: 1, body: 1, head: 0, turn: 1, tempo: 1, smile: 1, late: 0 };
   const TABLE = {
     rina: { body: { H: 161, leg: 1.01, gT: .98, gC: 1.02 }, move: {} },
-    yuna: { body: { H: 173, leg: 1.05, tor: .96, arm: 1.03, sh: 1.08, wa: .94, hi: .96, gT: .96 }, move: { arm: .72, body: .75, head: -3, turn: .8, tempo: .95, smile: .6, late: .15 } },
-    coco: { body: { H: 149, leg: .945, tor: 1.03, arm: .96, sh: 1.03, ch: 1.06, wa: 1.18, hi: 1.13, gT: 1.25, gC: 1.20, gA: 1.19, gF: 1.12 }, move: { arm: 1.18, body: 1.2, head: -4, turn: 1.1, tempo: 1.12, smile: 1.1 } },
-    sora: { body: { H: 167, leg: 1.03, shin: 1.03, arm: 1.06, sh: .91, ch: .92, wa: .89, hi: .93, gT: .87, gC: .88, gA: .85, gF: .90, nk: 1.06 }, move: { arm: .65, body: .9, head: 7, turn: .8, tempo: .84, smile: .6, late: .45 } },
-    toki: { body: { H: 163, sh: 1.14, ch: 1.07, wa: 1.04, hi: .99, gT: 1.06, gC: 1.06, gA: 1.26, gF: 1.20 }, move: { arm: .85, body: .9, head: 2, turn: 1.15, tempo: 1.18, smile: .7 } },
-    mata: { body: { H: 157, leg: .975, tor: 1.02, sh: 1.0, ch: 1.09, wa: 1.24, hi: 1.16, gT: 1.19, gC: 1.09, gA: 1.20, gF: 1.08 }, move: { arm: .58, body: .8, head: 7, turn: .7, tempo: .88, smile: .6, late: .3 } },
-    kagami: { body: { H: 170, leg: .96, tor: 1.05, arm: 1.03, sh: 1.17, ch: 1.10, wa: 1.10, hi: 1.04, gT: 1.08, gC: 1.04, gA: 1.17, gF: 1.10 }, move: { arm: .78, body: .85, head: 5, turn: 1.15, tempo: .92, smile: .65, late: .2 } },
-    biri: { body: { H: 153, leg: .98, tor: .985, wa: 1.03, hi: 1.08, gT: 1.25, gC: 1.23, gA: 1.02, gF: 1.05 }, move: { arm: 1.05, body: 1.1, head: 1, tempo: 1.06, late: .1 } },
-    sumi: { body: { H: 158, leg: 1.04, shin: 1.05, arm: 1.03, sh: .92, ch: .94, wa: .91, hi: .98, gT: .93, gC: .93, gA: .88, gF: .92, nk: 1.10 }, move: { arm: .48, body: .7, head: 8, turn: .7, tempo: .85, smile: .5, late: .5 } },
+    yuna: { body: { H: 173, leg: 1.05, tor: .96, arm: 1.03, sh: 1.08, wa: .94, hi: .96, gT: .96, mu: .95 }, move: { arm: .72, body: .75, head: -3, turn: .8, tempo: .95, smile: .6, late: .15 } },
+    coco: { body: { H: 149, leg: .945, tor: 1.03, arm: .96, sh: 1.03, ch: 1.06, wa: 1.18, hi: 1.13, gT: 1.25, gC: 1.20, gA: 1.19, gF: 1.12, mu: .8 }, move: { arm: 1.18, body: 1.2, head: -4, turn: 1.1, tempo: 1.12, smile: 1.1 } },
+    sora: { body: { H: 167, leg: 1.03, shin: 1.03, arm: 1.06, sh: .91, ch: .92, wa: .89, hi: .93, gT: .87, gC: .88, gA: .85, gF: .90, nk: 1.06, mu: .8 }, move: { arm: .65, body: .9, head: 7, turn: .8, tempo: .84, smile: .6, late: .45 } },
+    toki: { body: { H: 163, sh: 1.14, ch: 1.07, wa: 1.04, hi: .99, gT: 1.06, gC: 1.06, gA: 1.26, gF: 1.20, mu: 1.2 }, move: { arm: .85, body: .9, head: 2, turn: 1.15, tempo: 1.18, smile: .7 } },
+    mata: { body: { H: 157, leg: .975, tor: 1.02, sh: 1.0, ch: 1.09, wa: 1.24, hi: 1.16, gT: 1.19, gC: 1.09, gA: 1.20, gF: 1.08, mu: .7 }, move: { arm: .58, body: .8, head: 7, turn: .7, tempo: .88, smile: .6, late: .3 } },
+    kagami: { body: { H: 170, leg: .96, tor: 1.05, arm: 1.03, sh: 1.17, ch: 1.10, wa: 1.10, hi: 1.04, gT: 1.08, gC: 1.04, gA: 1.17, gF: 1.10, mu: 1.1 }, move: { arm: .78, body: .85, head: 5, turn: 1.15, tempo: .92, smile: .65, late: .2 } },
+    biri: { body: { H: 153, leg: .98, tor: .985, wa: 1.03, hi: 1.08, gT: 1.25, gC: 1.23, gA: 1.02, gF: 1.05, mu: 1.15 }, move: { arm: 1.05, body: 1.1, head: 1, tempo: 1.06, late: .1 } },
+    sumi: { body: { H: 158, leg: 1.04, shin: 1.05, arm: 1.03, sh: .92, ch: .94, wa: .91, hi: .98, gT: .93, gC: .93, gA: .88, gF: .92, nk: 1.10, mu: .75 }, move: { arm: .48, body: .7, head: 8, turn: .7, tempo: .85, smile: .5, late: .5 } },
   };
   const get = (id, k) => Object.assign({}, k === 'body' ? B0 : M0, (TABLE[id] || {})[k]);
   // ---- 体：骨ごとの倍率。j は、もとの体の関節の場所（9人で同じ）

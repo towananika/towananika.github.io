@@ -11,10 +11,10 @@
   const P = {
     f: 4.2, z: 0.42, chest: 85, nod: 60, arm: 5, sh: 14, // 上半身のばね（1秒に4.2回、早めに止まる）と、沈み1mあたりの角度など
     hair: { l: 0.17, drag: 0.36, c: 3.6, k: 14 }, cloth: { l: 0.14, drag: 0.26, c: 4.6, k: 40 }, // ひも1本の長さ（m。髪は create(長さの倍) で、長い髪の子だけ長くする）・風・空気の重さ・もとの形へもどる力
-    bulge: [0.009, 0.007, 0.010], shake: [13, 0.2, 0.5]  // 張った時のふくらみ（m：前もも・裏もも・ふくらはぎ）。着地のふるえ：1秒の回数・止まりやすさ・はじめの速さ（m/秒）
+    bulge: [0.009, 0.007, 0.010, 0.0045], shake: [13, 0.2, 0.5]  // 張った時のふくらみ（m：前もも・裏もも・ふくらはぎ・うで）。着地のふるえ：1秒の回数・止まりやすさ・はじめの速さ（m/秒）
   };
   const rope = (o) => ({ o, x: [[0, -o.l, 0], [0, -2 * o.l, 0]], v: [[0, 0, 0], [0, 0, 0]], a: null, out: [[0, 0, 0], [0, 0, 0]] });
-  const create = (long) => ({ s: 0, sv: 0, h: 0, hair: rope(Object.assign({}, P.hair, { l: P.hair.l * (long || 1) })), cloth: rope(P.cloth), act: { L: [0.1, 0.1, 0.1], R: [0.1, 0.1, 0.1] }, sh: { L: [0, 0, 0, 0], R: [0, 0, 0, 0] }, was: { L: true, R: true }, mu: Array.from({ length: 8 }, () => [0, 0, 0, 0]) });
+  const create = (long) => ({ s: 0, sv: 0, h: 0, hair: rope(Object.assign({}, P.hair, { l: P.hair.l * (long || 1) })), cloth: rope(P.cloth), act: { L: [0.1, 0.1, 0.1], R: [0.1, 0.1, 0.1] }, arm: { L: 0, R: 0 }, ua: { L: null, R: null }, sh: { L: [0, 0, 0, 0], R: [0, 0, 0, 0] }, was: { L: true, R: true }, mu: Array.from({ length: 8 }, () => [0, 0, 0, 0]) });
   const turn = (a, d) => { const c = Math.cos(d), s = Math.sin(d), y = a[1] * c - a[2] * s; a[2] = a[1] * s + a[2] * c; a[1] = y; }; // 前へ d だけ曲げる
 
   // 上半身の沈み。q（stride.js の pose）を直す
@@ -43,7 +43,9 @@
       const want = go ? g ? [F * (1.05 - drop(0.4, 0.95, c)) * hard + Math.max(0, -sl) * 2.5, 0.6 * (1 - drop(0.1, 0.6, c)), F * (0.35 + 0.75 * drop(0.15, 0.55, c)) * hard + Math.max(0, sl) * 2.5] : [0.3 * drop(0.6, 0.85, u) + 0.2 * (1 - drop(0.1, 0.4, u)), 0.85 * drop(0.6, 0.85, u), 0.35 * drop(0.8, 1, u)] : [r.set * 0.6, r.set * 0.3, r.set * 0.6];
       for (let k = 0; k < 3; k++) { const q = clamp(want[k], 0, 1.15); A[k] += (q - A[k]) * (1 - Math.exp(-dt / (q > A[k] ? 0.022 : 0.05))); }
       if (g && !w.was[o]) { const k = P.shake[2] * clamp(v / 6.5, 0, 1.2) * (1 + T * 0.25 - sl * 2); S[1] -= k; S[3] -= k * 0.8; } w.was[o] = g; const n = Math.max(1, Math.ceil(dt / 0.004)), e = dt / n; for (let j = 0; j < n; j++) for (const k of [0, 2]) { const t = k ? A[2] : Math.max(A[0], A[1]), Q = TAU * (P.shake[0] + 4 * t); S[k + 1] += (-Q * Q * S[k] - 2 * (P.shake[1] + 0.2 * t) * Q * S[k + 1]) * e; S[k] += S[k + 1] * e; }
-      const nr = near == null ? 1 : near; for (let k = 0; k < 3; k++) { const m = w.mu[i * 4 + k], y = S[k === 2 ? 2 : 0] * nr; m[0] = P.bulge[k] * A[k] * nr; m[1] = hx * y * -0.35; m[2] = y; m[3] = hz * y * -0.35; } });
+      const nr = near == null ? 1 : near; for (let k = 0; k < 3; k++) { const m = w.mu[i * 4 + k], y = S[k === 2 ? 2 : 0] * nr; m[0] = P.bulge[k] * A[k] * nr; m[1] = hx * y * -0.35; m[2] = y; m[3] = hz * y * -0.35; }
+      // うで：ひじを曲げているほど、ふる向きを変える時ほど張る
+      const a = [0, 1, 2].map((d) => (J['el' + o][d] - J['sh' + o][d]) / 0.25), fd = J['fd' + o], b = w.ua[o], sp = b ? Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) / dt : 0, up = 0.75 * ss((1 - a[0] * fd[0] - a[1] * fd[1] - a[2] * fd[2]) / 1.3) * (go ? 1 : 0.5) + (go ? 0.4 * (1 - ss(sp / 6)) : 0); w.ua[o] = a; w.arm[o] += (up - w.arm[o]) * (1 - Math.exp(-dt / 0.05)); w.mu[i * 4 + 3][0] = P.bulge[3] * w.arm[o] * nr; });
     return w;
   }
   root.LightWeight = { create, body, soft, P };
