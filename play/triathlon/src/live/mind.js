@@ -67,14 +67,14 @@ export function options(T, p) {
     if (!A.home && !A.here && !A.friend) { const v = s ? p.went[s.id] : p.last[id]; add('new', 0.2 * (v == null ? 1 : clamp((T.min - v) / (3 * DAY), 0, 1))); }
     if ((id === 'sea' || id === 'view') && h > 1000 && h < 1130) add('evening', 0.2); if ((id === 'run' || id === 'swim') && h < 450) add('morning', 0.16);
     if (D.habit && D.habit.act === id && h > D.habit.from && h < D.habit.to) add('habit', 0.35); if (T.hot() > 0.6 && (id === 'swim' || id === 'tea' || id === 'water')) add('hot', 0.12 * T.hot()); if (T.hot() > 0.7 && (id === 'run' || id === 'ball')) add('hot', -0.2);
-    add('far', -0.0055 * Math.min(60, go)); const ago = p.last[id] == null ? 1e9 : T.min - p.last[id], soon = ago < (A.friend ? 60 : 45) && !(A.friend && p.act && p.act.with !== o.with), mul = soon ? 0 : A.again ? 1 : ago < 240 ? 0.25 : ago < 720 ? 0.6 : 1; // さっきした事は、しばらくしない
-    const v = parts.reduce((a, q) => a + q.v, 0) * mul * (o.mul || 1); if (v > 0.015) L.push({ id, spot, dur, parts, mul, v, rank: o.rank || 0, ...(o.with ? { with: o.with } : {}), ...(o.item ? { item: o.item } : {}) });
+    add('far', -0.0055 * Math.min(60, go)); const ago = p.last[id] == null ? 1e9 : T.min - p.last[id], soon = ago < (A.friend ? 60 : 45) && !(A.friend && p.act && p.act.with !== o.with), mul = soon ? 0 : A.again ? 1 : ago < 240 ? 0.25 : ago < 720 ? 0.6 : 1, old = p.last[id + '@' + spot], day = A.home || A.here || A.again || A.friend || old == null || T.min - old > 1800 ? 1 : 0.6; // さっきした事は、しばらくしない。きのう同じ所でした事は、少しあきる
+    const v = parts.reduce((a, q) => a + q.v, 0) * mul * day * (o.mul || 1); if (v > 0.015) L.push({ id, spot, dur, parts, mul: mul * day, v, rank: o.rank || 0, ...(o.with ? { with: o.with } : {}), ...(o.item ? { item: o.item } : {}) });
   };
   for (const id in ACTS) {
     const A = ACTS[id]; if (A.job || !A.dur || id === 'sleep') continue; if (A.here) push(id, null);
     else if (A.friend) { for (const o of T.all) if (o !== p) { const r = p.rel[o.id], g = guess(T, p, o); if (!g || T.min - r.last < 100) continue; const word = p.later.find((l) => l.to === o.id && l.at <= T.min), parts = [['friend', 0.22 * r.near]]; if (word) parts.push(['later', 0.35 * (0.4 + r.near) * clamp((T.min - word.at) / 600 + 0.5, 0.5, 1.4)]); push(id, g.spot, { with: o.id, sure: g.sure, parts, mul: g.sure }); } }
     else if (id === 'buy') { const it = wish(T, p); if (it) push(id, T.byTag('shop')[0].id, { item: it.id, parts: [['want', it.v]] }); }
-    else if (id === 'ride' && !D.ride) continue; else if (id === 'tend') { for (const f of T.plants) if (f.by === p.id && T.min - f.wet > 900) push(id, f.spot, { parts: [['flower', 0.3]] }); }
+    else if (id === 'ride' && !D.ride) continue; else if (id === 'tend') { const dry = new Set(T.plants.filter((f) => f.by === p.id && T.min - f.wet > 900).map((f) => f.spot)); for (const spot of dry) push(id, spot, { parts: [['flower', 0.3]] }); } // 花がいくつあっても、行く所は1つ
     else if (A.loop) push(id, null); else if (A.home) push(id, D.home, id === 'eat' && n.food < 0.12 ? { rank: 2 } : {}); else for (const s of T.byTag(A.tag)) push(id, s.id);
   }
   // 眠り：眠い時刻と、つかれで決まる
