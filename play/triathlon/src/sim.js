@@ -53,10 +53,13 @@ function swim(G, i, dt) {
 }
 
 const MOVE = { run, bike, swim };
+// 体1つ分だけを動かす（crew.js の、いっしょに歩く人。世界は、動かす人の番に進む）
+export function move(c, i, dt) { MOVE[c.b.mode](c, i, dt); c.b.joy = Math.max(0, c.b.joy - dt); }
 export function step(G, S, i, dt) {
-  const b = G.b, w = G.w; G.t += dt; if (G.ride) rideStep(G, i, dt); else { MOVE[b.mode](G, i, dt); if (G.echo) echoStep(G, i, dt); } b.joy = Math.max(0, b.joy - dt); if (G.over) return;
+  const b = G.b, w = G.w; G.t += dt; if (G.ride) rideStep(G, i, dt); else { MOVE[b.mode](G, i, dt); if (G.echo) { const e = G.echo.who, c = !e || !G.id || e === G.id ? G : G.crew.find((q) => q.id === e); echoStep(G, c ? c.b : b, c === G ? i : (c && c.go) || { x: 0, z: 0 }, dt); } } b.joy = Math.max(0, b.joy - dt); if (G.over) return; const mine = !G.star || G.star === G.id; // 灯をともし、門を通るのは、その夜の主役
   if (G.ride) { // 灯と門は、降りて自分の足で。近くへ来たら、1回だけ知らせる
     const l = w.lights.findIndex((l, n) => !S.lit.includes(n) && l.awake !== false && Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) < 7); if (l >= 0 && G.told !== l) { G.told = l; say(G, 'walk', l); } if (l < 0) G.told = null; return; }
+  if (!mine) { const l = w.lights.findIndex((l, n) => !S.lit.includes(n) && l.awake !== false && Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) < 3); if (l >= 0 && G.told !== l) { G.told = l; say(G, 'notme', l); } if (l < 0) G.told = null; return; }
   w.lights.forEach((l, n) => { if (S.lit.includes(n) || l.awake === false) return; const d = l.float ? Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) : Math.abs(l.y - b.y) < 2.5 ? Math.hypot(l.x - b.x, l.z - b.z) : 99; if (d < REACH[b.mode] && light(S, n)) { b.joy = 2.5; say(G, 'light', n); if (S.lit.length === need(S)) say(G, 'open'); } });
   const g = w.gate, d = Math.hypot(g.x - b.x, g.up ? g.y - b.y : 0, g.z - b.z); if (d < g.r * 0.9 && Math.abs(g.y - b.y) < 4) { if (open(S)) { G.over = true; say(G, 'gate'); } else if (!G.near) { G.near = true; say(G, 'shut', need(S) - S.lit.length); } } else if (d > g.r + 3) G.near = false;
 }

@@ -16,12 +16,16 @@ export function view(canvas) {
     U.uShOn.value = 0; U.uSh.value = noShadow; gl.setRenderTarget(rt); gl.clear(); gl.render(sc, sun); gl.setRenderTarget(null); U.uShM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); U.uSh.value = rt.depthTexture; U.uShOn.value = 1; }
   // 近い街灯6つ
   function near(w, b) { const q = (w.lamps || []).map((l) => [Math.hypot(l[0] - b.x, l[2] - b.z), l]).sort((a, c) => a[0] - c[0]); for (let i = 0; i < 6; i++) { const e = q[i]; if (e) lamps[i].set(...e[1], 1.1 * Math.min(1, Math.max(0, (70 - e[0]) / 15))); else lamps[i].set(0, -999, 0, 0); } }
-  let rides = null, waves = null, cur = null, pal = null, hero = null, friend = null, ratio = 1.5;
-  function world(G) { if (cur) cur.dispose(); cur = stage(G.w); sc.add(cur.root); if (rides) rides.dispose(); rides = rideView(G); sc.add(rides.root); if (waves) waves.dispose(); waves = echoView(G); sc.add(waves.root); pal = G.w.pal; light(base(G.w)); if (friend) meet(null); if (hero) paint(hero, pal); }
+  let curW = null, rides = null, waves = null, cur = null, pal = null, hero = null, crew = [], friend = null, one = null, ratio = 1.5;
+  function world(G) { curW = G.w; if (cur) cur.dispose(); cur = stage(G.w); sc.add(cur.root); if (rides) rides.dispose(); rides = rideView(G); sc.add(rides.root); if (waves) waves.dispose(); waves = echoView(G); sc.add(waves.root); pal = G.w.pal; light(base(G.w)); if (friend) meet(null); for (const h of [hero, ...crew]) if (h) paint(h, pal); }
   const paint = (hero, pal) => { hero.look.uInk.value.setRGB(...pal.hero); hero.look.uBg.value.setRGB(...pal.bg); if (hero.look.uFace) hero.look.uFace.value = 0.32; else hero.look.uTint.value = pal.day ? 0.25 : 1; hero.bikeMat.color.setRGB(...pal.lamp, T.SRGBColorSpace); };
-  function setHero(h) { if (hero) sc.remove(hero.root); hero = h; sc.add(h.root); if (pal) paint(h, pal); }
+  // h＝動かす人、list＝いっしょに歩く人
+  function setHero(h, list) { for (const q of [hero, ...crew]) if (q) sc.remove(q.root); hero = h; crew = list || []; for (const q of [h, ...crew]) { sc.add(q.root); if (pal) paint(q, pal); } }
+  // 選ぶ画面：世界をかくして、1人だけを明るい所に立たせる。null でもどす
+  const floor = new T.Mesh(new T.CircleGeometry(0.62, 48).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ color: '#c9d6da' })), DAY = { hero: [0.14, 0.2, 0.29], bg: [0.93, 0.96, 0.97], lamp: [0.95, 0.42, 0.07], day: 1 }; floor.position.y = -0.004;
+  function pick(h) { if (one) sc.remove(one.root, floor); one = h; const on = !!h; for (const q of [cur, rides, waves]) if (q) q.root.visible = !on; for (const q of [hero, ...crew, friend]) if (q && q !== h) q.root.visible = !on; sc.background = on ? new T.Color('#e6eef0') : null; if (on) { h.root.visible = true; sc.add(h.root, floor); paint(h, DAY); light(LIGHTS.day); for (const l of lamps) l.set(0, -999, 0, 0); } else { if (hero) setHero(hero, crew); for (const q of [hero, ...crew]) if (q) q.root.visible = true; if (cur) light(base(curW)); } }
   function meet(h) { if (friend) sc.remove(friend.root); friend = h; if (h) { sc.add(h.root); paint(h, pal); } } // 朝の駅にいる相手
-  function draw(G, S, t, dt) { cur.tick(t, dt, cam, S.lit, false, G.space.time); rides.tick(t, dt, hero, cam); waves.tick(cam); if (!DEV) { near(G.w, G.b); shadow(G.b); } gl.render(sc, cam); }
+  function draw(G, S, t, dt) { if (one) { if (!DEV) shadow({ x: 0, y: 0, z: 0 }); gl.render(sc, cam); return; } cur.tick(t, dt, cam, S.lit, false, G.space.time); rides.tick(t, dt, hero, cam); waves.tick(cam); if (!DEV) { near(G.w, G.b); shadow(G.b); } gl.render(sc, cam); }
   const size = (W, H, dpr) => { ratio = Math.min(dpr, window.devicePixelRatio || 1); gl.setPixelRatio(ratio); gl.setSize(W, H, false); cam.aspect = W / H; U.uRes.value.set(W / 2, H / 2); U.uPx.value = 0.62; };
-  return { gl, cam, world, base, light, meet, setHero, draw, size };
+  return { gl, cam, world, base, light, meet, setHero, pick, draw, size };
 }
