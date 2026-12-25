@@ -13,7 +13,7 @@ export function sit(C, size, s) {
   }
   q.lo = -pel[1]; return C.place(q, C.frame({ size: 1, off: pel, bank: s.bank || 0, slope: Math.tan(C.clamp(s.tilt || 0, -1, 1)), yaw: s.yaw, at: [0, 0, 0] }));
 }
-// 浮き舟：甲板に立つ。足の裏は甲板につけたまま、足を少し開いてひざをゆるめ、速さが上がる時は前へ、曲がる時は内がわへ腰をよせてつり合う。乗る時は、とび乗る
+// 浮き舟：床に立つ。右手は、かじの棒へ（hero.js の fit がとどかせる）。足の裏は床につけたまま、足を少し開いてひざをゆるめ、速さが上がる時は前へ、曲がる時は内がわへ腰をよせてつり合う。乗る時は、とび乗る
 export function deck(C, size, s) {
   const { L } = C, r = s.ride, go = C.ss((s.go || 0) / 4), sway = Math.sin(r.t * 1.7) * 0.012, f = C.clamp(r.acc * 0.035, -0.12, 0.12), w = C.clamp(r.side * 0.03, -0.1, 0.1) + sway, dn = 0.03 + 0.012 * go + 0.006 * Math.sin(r.t * 2.3);
   const q = { w: -1, hy: 0, amp: 1, roll: 0, pdrop: 0, pt: -0.1 * go, tw: 0.05 * go, gL: 0, gR: 0, br: 0.2, sp: C.norm([w * 0.9 - (s.bank || 0) * 0.6, 1, f + 0.03 + 0.05 * go]), ch: C.norm([w * 0.6 - (s.bank || 0) * 0.8, 1, f * 0.7 + 0.02 + 0.04 * go]), hd: C.norm([sway - (s.bank || 0), 1, 0.05]) };
