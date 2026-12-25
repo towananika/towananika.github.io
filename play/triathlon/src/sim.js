@@ -6,6 +6,7 @@ import { tria } from './tria.js';
 import { athlon } from './athlon.js';
 import { light, open, need } from './rules.js';
 import { space } from './space.js';
+import { step as echoStep } from './echo.js';
 import { park, step as rideStep } from './ride.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), turn = (a, b) => { let d = (b - a) % 6.283185; if (d > 3.141593) d -= 6.283185; if (d < -3.141593) d += 6.283185; return d; };
@@ -53,7 +54,7 @@ function swim(G, i, dt) {
 
 const MOVE = { run, bike, swim };
 export function step(G, S, i, dt) {
-  const b = G.b, w = G.w; G.t += dt; if (G.ride) rideStep(G, i, dt); else MOVE[b.mode](G, i, dt); b.joy = Math.max(0, b.joy - dt); if (G.over) return;
+  const b = G.b, w = G.w; G.t += dt; if (G.ride) rideStep(G, i, dt); else { MOVE[b.mode](G, i, dt); if (G.echo) echoStep(G, i, dt); } b.joy = Math.max(0, b.joy - dt); if (G.over) return;
   if (G.ride) { // 灯と門は、降りて自分の足で。近くへ来たら、1回だけ知らせる
     const l = w.lights.findIndex((l, n) => !S.lit.includes(n) && l.awake !== false && Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) < 7); if (l >= 0 && G.told !== l) { G.told = l; say(G, 'walk', l); } if (l < 0) G.told = null; return; }
   w.lights.forEach((l, n) => { if (S.lit.includes(n) || l.awake === false) return; const d = l.float ? Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) : Math.abs(l.y - b.y) < 2.5 ? Math.hypot(l.x - b.x, l.z - b.z) : 99; if (d < REACH[b.mode] && light(S, n)) { b.joy = 2.5; say(G, 'light', n); if (S.lit.length === need(S)) say(G, 'open'); } });

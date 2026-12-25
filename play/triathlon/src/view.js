@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { uniforms as U, DEV, noShadow } from './draw.js';
 import { stage } from './map/scene.js';
+import { echoView } from './echo-draw.js';
 import { rideView } from './ride-draw.js';
 
 export function view(canvas) {
@@ -15,12 +16,12 @@ export function view(canvas) {
     U.uShOn.value = 0; U.uSh.value = noShadow; gl.setRenderTarget(rt); gl.clear(); gl.render(sc, sun); gl.setRenderTarget(null); U.uShM.value.multiplyMatrices(sun.projectionMatrix, sun.matrixWorldInverse); U.uSh.value = rt.depthTexture; U.uShOn.value = 1; }
   // 近い街灯6つ
   function near(w, b) { const q = (w.lamps || []).map((l) => [Math.hypot(l[0] - b.x, l[2] - b.z), l]).sort((a, c) => a[0] - c[0]); for (let i = 0; i < 6; i++) { const e = q[i]; if (e) lamps[i].set(...e[1], 1.1 * Math.min(1, Math.max(0, (70 - e[0]) / 15))); else lamps[i].set(0, -999, 0, 0); } }
-  let rides = null, cur = null, pal = null, hero = null, friend = null, ratio = 1.5;
-  function world(G) { if (cur) cur.dispose(); cur = stage(G.w); sc.add(cur.root); if (rides) rides.dispose(); rides = rideView(G); sc.add(rides.root); pal = G.w.pal; light(base(G.w)); if (friend) meet(null); if (hero) paint(hero, pal); }
+  let rides = null, waves = null, cur = null, pal = null, hero = null, friend = null, ratio = 1.5;
+  function world(G) { if (cur) cur.dispose(); cur = stage(G.w); sc.add(cur.root); if (rides) rides.dispose(); rides = rideView(G); sc.add(rides.root); if (waves) waves.dispose(); waves = echoView(G); sc.add(waves.root); pal = G.w.pal; light(base(G.w)); if (friend) meet(null); if (hero) paint(hero, pal); }
   const paint = (hero, pal) => { hero.look.uInk.value.setRGB(...pal.hero); hero.look.uBg.value.setRGB(...pal.bg); if (hero.look.uFace) hero.look.uFace.value = 0.32; else hero.look.uTint.value = pal.day ? 0.25 : 1; hero.bikeMat.color.setRGB(...pal.lamp, T.SRGBColorSpace); };
   function setHero(h) { if (hero) sc.remove(hero.root); hero = h; sc.add(h.root); if (pal) paint(h, pal); }
   function meet(h) { if (friend) sc.remove(friend.root); friend = h; if (h) { sc.add(h.root); paint(h, pal); } } // 朝の駅にいる相手
-  function draw(G, S, t, dt) { cur.tick(t, dt, cam, S.lit, false, G.space.time); rides.tick(t, dt, hero, cam); if (!DEV) { near(G.w, G.b); shadow(G.b); } gl.render(sc, cam); }
+  function draw(G, S, t, dt) { cur.tick(t, dt, cam, S.lit, false, G.space.time); rides.tick(t, dt, hero, cam); waves.tick(cam); if (!DEV) { near(G.w, G.b); shadow(G.b); } gl.render(sc, cam); }
   const size = (W, H, dpr) => { ratio = Math.min(dpr, window.devicePixelRatio || 1); gl.setPixelRatio(ratio); gl.setSize(W, H, false); cam.aspect = W / H; U.uRes.value.set(W / 2, H / 2); U.uPx.value = 0.62; };
   return { gl, cam, world, base, light, meet, setHero, draw, size };
 }
