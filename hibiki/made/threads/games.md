@@ -6,6 +6,15 @@
 - 参考に調べたこと（学生の悩み、町の店、人気の絵、3Dモデルなど、それぞれ約2,000件）も、同じページから読める。
 - スレッド：[ひらく](https://claude.ai/code/project/chan_01VA7S2Y11gsZQw6McggFcPx?thread=cmsg_01VA7S2Y11gsZQw6McggFcPx82t9wN7mM7SG2BuMpHVWw8)
 
+## 26歳のキャラ「ゆうか」を作る（2026-12-25）
+- 作ったもの：光の駅伝の9人と同じ町にいる大人のキャラ。[選んだ子を育てる](https://towananika.github.io/play/light/grow/)で、レースに負けた次の朝に、くつの店の人として一言くれる（PR 1676）。
+- 役とせりふは Claude の案で、まだ変えられる。声はない。
+- スレッド：[ひらく](https://claude.ai/code/project/chan_01VA7S2Y11gsZQw6McggFcPx?thread=cmsg_01VA7S2Y11gsZQw6McggFcPxDMAU7Web23U6qzwAwJo8yr)
+
+## 9人が協力して素敵なものを作る（2026-12-25）
+- いま作業中。9人が1まいずつ紙を切ってはめると、道がつながって灯が1周する「まわり灯籠」。1人ぬけると、灯はそこで止まる。
+- スレッド：[ひらく](https://claude.ai/code/project/chan_01VA7S2Y11gsZQw6McggFcPx?thread=cmsg_01VA7S2Y11gsZQw6McggFcPx4rhoSBUgoTQqwRame2xtP8)
+
 ## トライアスロンの世界観と物語を完成させる（2026-11-21）
 - 自作の物語とゲーム「九つの光の、一生」。この時は、ゲームづくりを止めて、世界・物語・キャラだけ進めると決めた。
 - 作ったもの：3人でボスと戦う [ボス戦の試作](https://towananika.github.io/triathlon/play/boss/)（PR 52）。
@@ -28,6 +37,11 @@
 - 作ったもの：現実の部屋から始まり、泳ぐ・こぐ・走るの3種目へつながる [新しい企画のページ](https://towananika.github.io/play/light/plan/triathlon.html)（PR 1664）。
 - 残り：本人の感想待ち。
 - スレッド：[ひらく](https://claude.ai/code/project/chan_01VA7S2Y11gsZQw6McggFcPx?thread=cmsg_01VA7S2Y11gsZQw6McggFcPxHxM5bacZh9xSnZZYFvMAat)
+
+## トライアスロンの3つの世界を3Dで作る（2026-12-25）
+- 本人のことば：「３D空間にうつそう。現実、トライア、アスロンの３つの世界を設定する」。
+- いま作業中。アスロンは、眠っている間に通る回復の世界にする案。現実からトライア、アスロンを通って、また現実へもどる。
+- スレッド：[ひらく](https://claude.ai/code/project/chan_01VA7S2Y11gsZQw6McggFcPx?thread=cmsg_01VA7S2Y11gsZQw6McggFcPxBegDA2BwxeJbr5vXY2pUFH)
 
 ## 絵文字で作る新しいゲームを企画する（2026-11-22）
 - 考え：絵文字を2つまぜて新しい絵文字を見つける（💧＋🔥＝♨️）。ねこの屋台で、つかれたお客さんの悩みを料理でいやす。1〜3分で遊べて、頭を使いすぎない。
@@ -111,7 +125,9 @@
 - スレッド：[ひらく](https://claude.ai/code/project/chan_01VA7S2Y11gsZQw6McggFcPx?thread=cmsg_01VA7S2Y11gsZQw6McggFcPxY5f2z5GYmRApF6Qj3Pg794)
 
 ## ユニバース25を本物のネズミに近づける（2026-12-25）
-- いま作業中。1匹ずつが体と気持ちで動く形に作り直している。まだ公開していない。
+- 1匹ずつが、体と気持ちで動く形に作り直している。約20本の研究と、元の実験の部屋の寸法を使う。
+- 途中で分かったこと：上限を決めていないのに約3,100匹で止まる。元の実験とちがい、2,300日まで続けても滅びない。
+- いま作業中で、まだ公開していない。
 - スレッド：[ひらく](https://claude.ai/code/project/chan_01VA7S2Y11gsZQw6McggFcPx?thread=cmsg_01VA7S2Y11gsZQw6McggFcPxSQNxhfroQ2VoNN3wH5GPiZ)
 
 ## 休みの場「えんがわ」を作る（2026-12-23）
