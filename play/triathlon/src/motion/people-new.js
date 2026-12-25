@@ -20,6 +20,11 @@ export const FLESH = { // 骨の太さ・筋肉・脂肪。sex で部位の重�
   nagi: { sex: 'f', frame: 0.98, muU: 1.16, muL: 1.0, fat: 0.86, low: 0.05 }, mei: { sex: 'f', frame: 0.97, muU: 0.86, muL: 0.92, fat: 0.85, low: 0.35 }, saki: { sex: 'f', frame: 1.05, muU: 1.2, muL: 1.18, fat: 1.2, low: -0.05 },
   hiro: { sex: 'm', pel: 0.9, frame: 0.98, muU: 1.12, muL: 1.08, fat: 0.42, low: 0 }, gen: { sex: 'm', pel: 0.92, frame: 1.07, muU: 1.35, muL: 1.5, fat: 0.95, low: -0.2 }, yuto: { sex: 'm', pel: 0.91, frame: 1.02, muU: 1.05, muL: 1.1, fat: 0.6, low: -0.2 }, taku: { sex: 'm', pel: 0.91, frame: 1.06, muU: 1.18, muL: 1.5, fat: 0.62, low: -0.3 }, toma: { sex: 'm', pel: 0.95, frame: 1.03, muU: 1.0, muL: 1.05, fat: 1.55, low: -0.3 },
   ryo: { sex: 'm', pel: 0.89, frame: 0.99, muU: 0.9, muL: 1.15, fat: 0.34, low: 0 }, sou: { sex: 'm', pel: 0.91, frame: 1.02, muU: 0.98, muL: 1.02, fat: 0.42, low: -0.2 }, jin: { sex: 'm', pel: 0.9, frame: 1.05, muU: 1.35, muL: 1.32, fat: 0.5, low: -0.2 }, nao: { sex: 'm', pel: 0.9, frame: 1.0, muU: 0.86, muL: 0.92, fat: 0.6, low: -0.2 }, kai: { sex: 'm', pel: 0.9, frame: 1.05, muU: 1.42, muL: 1.04, fat: 0.52, low: -0.3 }, dai: { sex: 'm', pel: 0.92, frame: 1.06, muU: 1.14, muL: 1.12, fat: 0.98, low: -0.2 } };
+// 体の線（figure.js）：[高さ, はば, 横を何割変える, 前後を何割変える, 前へずらす m]。高さは、もとの体（159cm、腕を横に広げた形）で測る
+// 女性：胴が横も前後もしまり、腰の後ろが前へ反り、背中の上と腰の後ろへ丸くもどる。男性：胸の後ろと首の横が厚く、胴から腰はまっすぐ。どちらも胸やおしりだけを大きくはしない
+export const FIG = {
+  f: [[1.05, 0.085, -0.09, -0.20, 0.010], [0.875, 0.06, 0.02, 0.05, -0.008], [1.21, 0.07, 0, -0.03, -0.006]],
+  m: [[1.05, 0.10, 0.02, -0.06, 0.003], [0.875, 0.07, -0.02, -0.03, 0], [1.20, 0.08, 0.03, 0.05, -0.006]] };
 export const MOVE = {
   taku: { move: { arm: 0.75, body: 0.8, tempo: 0.92, smile: 0.6 }, wear: { top: 0.8, leg: 0.6 } }, sou: { move: { arm: 0.8, body: 0.8, tempo: 0.96, smile: 0.5 }, wear: { top: 0.9, leg: 1 } }, kai: { move: { arm: 0.8, body: 0.85, tempo: 0.86, smile: 0.9 }, wear: { top: 0.9, leg: 1 } },
   nagi: { move: { arm: 0.8, body: 0.34, head: -1, tempo: 0.9, smile: 0.8 }, wear: { top: 0.9, leg: 1 } }, ren: { move: { arm: 0.9, body: 0.38, head: 0, tempo: 1.04 }, wear: { top: 0.7, leg: 0.6 } }, kaya: { move: { arm: 0.7, body: 0.3, head: -1, tempo: 0.92, smile: 0.6, late: 0.2 }, wear: { top: 0.8, leg: 0.9, topW: 0.6 } },
