@@ -3,10 +3,10 @@
 'use strict';
 import { field, create } from './phys.js';
 import { Frame, rgb, mulberry } from './draw.js';
-import { net, beside, lots, grid, skin, smooth } from './map/net.js';
+import { net, beside, lots, grid, skin, ribbon, smooth } from './map/net.js';
 import * as X from './map/parts.js';
 
-const C = Object.fromEntries(Object.entries({ bg: '#eef9f1', top: '#8fd0f2', ink: '#2f7f63', dim: '#a3cfb3', road: '#c07f2c', lamp: '#f26a12', warm: '#d9482f', red: '#d9482f', green: '#1f8a4c', blue: '#2a6fd6', sea: '#5aaee0', rock: '#8a7f9c', cloud: '#a8cfe6', hero: '#23324a' }).map(([k, v]) => [k, rgb(v)]));
+const C = Object.fromEntries(Object.entries({ bg: '#eef9f1', top: '#8fd0f2', ink: '#2f7f63', dim: '#a3cfb3', road: '#c07f2c', lamp: '#f26a12', warm: '#d9482f', red: '#d9482f', green: '#1f8a4c', blue: '#2a6fd6', sea: '#5aaee0', rock: '#8a7f9c', cloud: '#a8cfe6', sand: '#e0b060', hero: '#23324a' }).map(([k, v]) => [k, rgb(v)]));
 Object.assign(C, { fog: 0.0034, day: 1 });
 const G = (x, z, a, b, h, r) => h * Math.exp(-((x - a) ** 2 + (z - b) ** 2) / (r * r)), RIM = 224;
 // 入り江：西の海から、つり橋の下を通って入りこむ（中心線からの距離で掘る）
@@ -27,12 +27,13 @@ export function tria() {
   const zone = (x, z) => { const r = Math.hypot(x + 104, z + 72), g = Math.hypot(x - 46, z + 128), b = Math.hypot(x - 152, z - 40), m = Math.min(r, g, b); return m > 78 ? null : m === r ? C.red : m === g ? C.green : C.blue; }, mixc = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
   // ---- 地面（横に流れる線を主に、たての線は少なく）と海
-  skin(F, land, (x, z) => at(x, z) > -2.55 || Math.hypot(x, z) < 240);
+  skin(F, land, (x, z) => at(x, z) > -2.55 || Math.hypot(x, z) < 240, (x, z, h) => (N.near(x, z).d < -0.9 ? C.road : h < 1.1 ? C.sand : zone(x, z) || C.green));
   { const col = (x, z, h) => { if (h < -0.3 || N.near(x, z).d < 0.4) return null; const q = zone(x, z); return q ? mixc(C.dim, q, 0.34) : C.dim; }; grid(F, land, [-240, -240, 240, 240], 6, 6, col, { only: 'x', max: 3, up: 0.05 }); grid(F, land, [-240, -240, 240, 240], 24, 6, col, { only: 'z', max: 3, up: 0.05 }); }
   { const a = 28; for (let i = -16; i < 16; i++) for (let j = -16; j < 16; j++) { const x = i * a, z = j * a; if (at(x, z) > 0.5 && at(x + a, z) > 0.5 && at(x, z + a) > 0.5) continue; F.line([x, 0, z], [x + a, 0, z], C.sea, 7, 0.8).line([x, 0, z], [x, 0, z + a], C.sea, 7, 0.6); } }
   // ---- 道
   const clearOf = (x, z, r) => N.around(x, z).every((q) => q.r === r || q.d > q.r.w - 0.1);
-  for (const r of N.roads) { const l = r.P.L, main = r.id === 'loop'; for (const k of [1, -1]) for (let s = 0; s < l - 0.1; s += 4) { const a = spot(r.P, s, r.w * k), b = spot(r.P, Math.min(l, s + 4), r.w * k); if (clearOf((a.x + b.x) / 2, (a.z + b.z) / 2, r)) F.line([a.x, a.y + 0.08, a.z], [b.x, b.y + 0.08, b.z], C.road, 0, main ? 1.6 : 1.2); } for (let s = 2; s < l - 3; s += main ? 8 : 12) { const a = spot(r.P, s, 0), b = spot(r.P, s + 2.4, 0); if (clearOf(a.x, a.z, r)) F.line([a.x, a.y + 0.08, a.z], [b.x, b.y + 0.08, b.z], C.road, 0, 1); } }
+  F.fc = C.road; for (const r of N.roads) ribbon(F, r, at, 1.6, 0.09); F.fc = null;
+  for (const r of N.roads) { const l = r.P.L, main = r.id === 'loop'; for (const k of [1, -1]) for (let s = 0; s < l - 0.1; s += 4) { const a = spot(r.P, s, r.w * k), b = spot(r.P, Math.min(l, s + 4), r.w * k); if (clearOf((a.x + b.x) / 2, (a.z + b.z) / 2, r)) F.line([a.x, a.y + 0.12, a.z], [b.x, b.y + 0.12, b.z], C.road, 0, main ? 1.6 : 1.2); } for (let s = 2; s < l - 3; s += main ? 8 : 12) { const a = spot(r.P, s, 0), b = spot(r.P, s + 2.4, 0); if (clearOf(a.x, a.z, r)) F.line([a.x, a.y + 0.12, a.z], [b.x, b.y + 0.12, b.z], C.road, 0, 1); } }
   // ---- つり橋：入り江の上 78m。床と、両がわのらんかんに当たりがある
   { const z0 = -47, z1 = 31, zc = (z0 + z1) / 2, l = z1 - z0, M = X.put(-186, 0, zc, 0), w = 2.6; X.box(F, M, 0, DECK - 0.4, 0, w * 2, 0.4, l + 3, C.road); solid({ x: -186, z: zc, hx: w, hz: l / 2 + 1.5 }, DECK - 0.5, DECK); for (let z = -l / 2; z < l / 2; z += 2) D.line(M(-w, DECK + 0.02, z), M(w, DECK + 0.02, z), C.road, 0, 0.7); for (const k of [1, -1]) { solid({ x: -186 + k * (w + 0.05), z: zc, hx: 0.08, hz: l / 2 + 1 }, DECK - 0.5, DECK + 1.1, 1); F.line(M(k * w, DECK + 1.1, -l / 2 - 1), M(k * w, DECK + 1.1, l / 2 + 1), C.lamp, 0, 1.3); const tz = [-l / 2 + 13, l / 2 - 13]; for (const z of tz) { X.box(F, M, k * (w + 0.45), -4, z, 0.7, DECK + 15, 0.9, C.lamp, 0, 1.3); solid({ x: -186 + k * (w + 0.45), z: zc + z, hx: 0.35, hz: 0.45 }, -5, DECK + 11, 1); } const top = (z) => M(k * (w + 0.1), DECK + 10.6, z), end = (z) => M(k * (w + 0.1), DECK + 0.6, z); X.cable(F, top(tz[0]), top(tz[1]), 8.6, 16, C.lamp, 0, 1.6); X.cable(F, end(-l / 2 - 4), top(tz[0]), 0.6, 4, C.lamp, 0, 1.6); X.cable(F, top(tz[1]), end(l / 2 + 4), 0.6, 4, C.lamp, 0, 1.6); for (let i = 1; i < 16; i++) { const t = i / 16, z = tz[0] + (tz[1] - tz[0]) * t, y = DECK + 10.6 - 8.6 * 4 * t * (1 - t); F.line(M(k * (w + 0.1), y, z), M(k * w, DECK, z), C.ink, 0, 0.8); } } for (const z of [-l / 2 + 13, l / 2 - 13]) for (const y of [DECK + 5.2, DECK + 10.4]) X.box(F, M, 0, y, z, w * 2 + 1.4, 0.4, 0.5, C.lamp); }
   // ---- ジャンプ台と、風の輪（通ると速くなる）

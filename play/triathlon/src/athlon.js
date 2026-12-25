@@ -15,7 +15,7 @@ export function athlon() {
   // 沈んだ町の道は平らにならす
   const street = (x, z) => { const u = x + 66, v = z + 6; return Math.hypot(Math.max(0, Math.abs(u) - 30), Math.max(0, Math.abs(v) - 34)); }, FLOOR = -43, land = field(-172, -172, 172, 172, 4, (x, z) => { const h = bowl(x, z), k = smooth(street(x, z) / 18); return FLOOR + (h - FLOOR) * k; }), at = land.at;
   const P = create({ g: -0.25, drag: 1.6, at }), solid = (o, y0, y1, thin) => P.solid(Object.assign({ yaw: 0, y0, y1 }, o, thin ? { thin: 1 } : {}));
-  skin(F, land); contour(F, land, 2, (x, z, y, n) => (n % 5 === 0 ? C.rock : C.dim), 1.2);
+  skin(F, land, null, (x, z, h) => (h < -50 ? C.dim : street(x, z) < 1 ? C.rock : C.ink)); contour(F, land, 2, (x, z, y, n) => (n % 5 === 0 ? C.rock : C.dim), 1.2);
   // 水面：上に広がる光の網と、差しこむ光のすじ
   { const a = 12; for (let i = -15; i < 15; i++) for (let j = -15; j < 15; j++) { const x = i * a, z = j * a, o = Math.sin(i * 3.1 + j * 1.7) * 4; if (Math.hypot(x, z) > 176) continue; F.line([x + o, 0, z], [x + a, 0, z + o], C.road, 7, 0.9).line([x + o, 0, z], [x, 0, z + a], C.ink, 7, 0.7); } for (let i = 0; i < 70; i++) { const q = R() * 6.283, d = R() * 110, x = Math.cos(q) * d, z = Math.sin(q) * d, l = 10 + R() * 16, m = 4; for (let k = 0; k < m; k++) { const c = C.road.map((v, n) => C.bg[n] + (v - C.bg[n]) * (0.42 - k * 0.1)); F.line([x + k * l * 0.05, -k * l / m, z], [x + (k + 1) * l * 0.05, -(k + 1) * l / m, z], c, 0, 0.8); } } }
 
