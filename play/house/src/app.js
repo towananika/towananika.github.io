@@ -7,12 +7,16 @@ import { OUTER, ROOFC, FLOORS, CLOTH, FLOOR, wx, wz } from './house.js';
 import { swatch } from './tex.js';
 import { drawPlan } from './plan2d.js';
 import { WHY } from './evidence.js';
+import { sunPos, riseSet, SHINE } from './sun.js';
+import { patch, enters, up as sunUp, heat } from './rays.js';
+import { CARE } from './care.js';
 
 if (!document.getElementById('app')) throw 'measure only';
-const $ = id => document.getElementById(id), KEY = 'play-house-v1', root = $('app');
-const S = { ...structuredClone(DEF), plan: 'a', season: 'spring', hour: 9 };
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { for (const [k, t] of [['plan', PLANS], ['season', SEASON], ['place', PLACES], ['roofc', ROOFC], ['outer', OUTER], ['floor', FLOORS], ['cloth', CLOTH]]) if (o[k] in t) S[k] = o[k]; if (o.hour >= 5 && o.hour <= 23) S.hour = +o.hour; S.solar = !!o.solar; for (const k in S.g) if (o.g && k in o.g) S.g[k] = !!o.g[k]; } } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ plan: S.plan, season: S.season, hour: S.hour, place: S.place, roofc: S.roofc, outer: S.outer, floor: S.floor, cloth: S.cloth, solar: S.solar, g: S.g })); } catch (e) {} };
+const $ = id => document.getElementById(id), KEY = 'play-house-v2', root = $('app');
+const seasonOf = m => ['winter', 'spring', 'summer', 'autumn'][Math.floor(m % 12 / 3)];
+const S = { ...structuredClone(DEF), plan: 'd', season: 'winter', month: 12, hour: 10 };
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o) { for (const [k, t] of [['plan', PLANS], ['season', SEASON], ['place', PLACES], ['roofc', ROOFC], ['outer', OUTER], ['floor', FLOORS], ['cloth', CLOTH]]) if (o[k] in t) S[k] = o[k]; if (o.hour >= 5 && o.hour <= 23) S.hour = +o.hour; S.solar = !!o.solar; if (o.month >= 1 && o.month <= 12) S.month = Math.round(o.month); S.season = seasonOf(S.month); if ([-30, -15, 0, 15, 30].includes(o.turn)) S.turn = o.turn; if (o.hill === 'valley') S.hill = 'valley'; for (const k in S.g) if (o.g && k in o.g) S.g[k] = !!o.g[k]; } } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ plan: S.plan, month: S.month, turn: S.turn, hill: S.hill, hour: S.hour, place: S.place, roofc: S.roofc, outer: S.outer, floor: S.floor, cloth: S.cloth, solar: S.solar, g: S.g })); } catch (e) {} };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clock = h => `${Math.floor(h)}:${String(Math.round((h % 1) * 60) % 60).padStart(2, '0')}`;
 
 // ---- 立体 ----
@@ -83,44 +87,76 @@ function setMode(m, quiet) {
 $('modes').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
 
 // ---- 時刻と季節 ----
-const showHour = () => { $('hour').value = S.hour; $('hourT').textContent = clock(S.hour); $('hour').style.setProperty('--p', (S.hour - 5) / 18 * 100 + '%'); };
-let hq = 0; $('hour').oninput = e => { stopFlow(); hourTween = null; S.hour = +e.target.value; showHour(); if (!hq) hq = requestAnimationFrame(() => { hq = 0; W && relight(); }); }; $('hour').onchange = save;
-$('season').onclick = e => { const b = e.target.closest('button'); if (!b || !W) return; S.season = b.dataset.v; marks(); busy(() => rebuild('all')); save(); };
+const showHour = () => { $('hour').value = S.hour; $('hourT').textContent = clock(S.hour); $('hour').style.setProperty('--p', (S.hour - 5) / 18 * 100 + '%'); $('hour2').value = S.hour; $('hour2T').textContent = clock(S.hour); patches(); };
+let hq = 0; const pull = e => { stopFlow(); setHour(+e.target.value); }; function setHour(h) { hourTween = null; S.hour = h; showHour(); if (!hq) hq = requestAnimationFrame(() => { hq = 0; W && relight(); }); } for (const k of ['hour', 'hour2']) { $(k).oninput = pull; $(k).onchange = save; }
+$('season').onclick = e => { const b = e.target.closest('button'); if (b) setMonth(SEASON[b.dataset.v].month); };
+function setMonth(m) { if (m === S.month) return; S.month = m; const s = seasonOf(m), ch = s !== S.season; S.season = s; marks(); patches(); save(); if (W) ch ? busy(() => rebuild('all')) : relight(); }
 function busy(f) { root.classList.add('busy'); requestAnimationFrame(() => setTimeout(() => { try { f(); } finally { root.classList.remove('busy'); } }, 20)); }
 
 // ---- 間取り ----
 const SN = { spring: '春', summer: '夏', autumn: '秋', winter: '冬' };
 $('season').innerHTML = Object.keys(SEASON).map(k => `<button data-v="${k}">${SN[k]}</button>`).join('');
-$('tabs').innerHTML = Object.entries(PLANS).map(([k, p]) => `<button data-v="${k}">${drawPlan(p, { thumb: true }).svg}<b>${p.name}</b><span>${p.size[0]}㎡（${p.size[1]}坪）</span></button>`).join('');
+$('tabs').innerHTML = Object.entries(PLANS).filter(([, p]) => !p.of).sort(([a], [b]) => (b === 'd') - (a === 'd')).map(([k, p]) => `<button data-v="${k}">${drawPlan(p, { thumb: true }).svg}<b>${p.name}</b><span>${p.size[0]}㎡<br>${p.size[1]}坪</span></button>`).join('');
 let dir = null;
 function showPlan() {
-  const P = PLANS[S.plan]; dir = drawPlan(P); $('plan').innerHTML = dir.svg; $('pname').textContent = P.name; $('ptag').textContent = P.tag; $('idea').textContent = P.idea; $('weak').textContent = P.weak; $('fit').textContent = P.fit; $('walkM').textContent = `約${P.m.walk} m`;
-  $('rooms').innerHTML = ROOMS.map(([s, n]) => `<button data-s="${s}">${n}</button>`).join(''); marks(); route();
+  const P = PLANS[S.plan]; dir = drawPlan(P); $('plan').innerHTML = dir.svg; $('pname').textContent = P.name; $('ptag').textContent = P.tag; $('idea').textContent = P.idea; $('weak').textContent = P.weak; $('fit').textContent = P.fit; $('walkM').textContent = `約${P.m.walk} m`; $('two').hidden = !(P.main); if (!(room in P.area)) room = 'main';
+  drawFlow(); $('rooms').innerHTML = ROOMS.filter(([s]) => P.spots[s]).map(([s, n]) => `<button data-s="${s}">${P.main && ({ sofa: '窓のいす', laundry: '洗う部屋', deck: 'デッキ', desk2: '机 東' })[s] || n}</button>`).join(''); marks(); route(); patches(); chart();
 }
-const ROOMS = [['genkan', '玄関'], ['sofa', '居間'], ['table', '食卓'], ['kitchen', '台所'], ['bed', '寝室'], ['basin', '洗面'], ['desk', '机'], ['laundry', '家事室'], ['deck', '縁側'], ['outside', '外']];
-const R2S = { '居間・台所': 'sofa', '寝室': 'bed', '玄関': 'genkan', '家事': 'laundry', '水まわり': 'bath', '学ぶ机': 'desk' };
+const ROOMS = [['genkan', '玄関'], ['sofa', '居間'], ['table', '食卓'], ['kitchen', '台所'], ['bed', '寝室'], ['basin', '洗面'], ['desk', '机'], ['desk2', '机 東'], ['move', '体を動かす'], ['laundry', '家事室'], ['deck', '縁側'], ['outside', '外']];
+const R2S = { '主役の部屋': 'desk', '食卓・台所': 'table', '洗う': 'laundry', '西の部屋': 'desk', '東の部屋': 'desk2', '居間・台所': 'sofa', '寝室': 'bed', '玄関': 'genkan', '家事': 'laundry', '水まわり': 'bath', '学ぶ机': 'desk' };
 $('rooms').onclick = e => { const b = e.target.closest('button'); if (!b || !W) return; stopFlow(); goSpot(b.dataset.s); };
 $('plan').onclick = e => { const g = e.target.closest('.rm'); if (g && W) { stopFlow(); goSpot(R2S[g.dataset.room]); up3d(); } };
 const up3d = () => { if (innerWidth < 900) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); };
-$('tabs').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.v === S.plan) return; stopFlow(); S.plan = b.dataset.v; showPlan(); save(); if (W) busy(() => { rebuild('house'); if (mode === 'walk') place('genkan'); else aim(mode); route(); }); };
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b) setPlan(b.dataset.v); };
+function setPlan(k) { if (k === S.plan) return; stopFlow(); S.plan = k; showPlan(); save(); if (W) busy(() => { rebuild('house'); if (mode === 'walk') place('genkan'); else aim(mode); route(); }); }
+$('two').onclick = e => { const b = e.target.closest('button'); if (b) setPlan(b.dataset.v); };
 function route() { // 朝の道すじ：ベッド→洗面→服→台所→食卓→玄関
   const el = $('plan').querySelector('.rt'); if (!grid || grid.plan !== S.plan && W.info.plan !== PLANS[S.plan]) return; const at = s => { const q = PLANS[S.plan].spots[s]; return [wx(q[0]), wz(q[1])]; }, L = ['bed', 'basin', 'closet', 'kitchen', 'table', 'genkan']; let d = ''; for (let i = 1; i < L.length; i++) { const p = grid.path(at(L[i - 1]), at(L[i])); if (p) d += p.map(([x, z], j) => `${j ? 'L' : 'M'}${(x + 3.75).toFixed(2)} ${dir.Y(3.3 - z).toFixed(2)}`).join(''); } el.setAttribute('d', d); el.style.display = $('showRoute').checked ? '' : 'none';
 }
 $('showRoute').onchange = () => { const el = $('plan').querySelector('.rt'); el.style.display = $('showRoute').checked ? '' : 'none'; };
 function dot() { const g = $('plan').querySelector('.me'); if (!g) return; if (mode !== 'walk') { g.setAttribute('visibility', 'hidden'); return; } g.setAttribute('visibility', 'visible'); g.setAttribute('transform', `translate(${(me.x + 3.75).toFixed(2)} ${dir.Y(3.3 - me.z).toFixed(2)}) rotate(${(me.yaw * 57.2958).toFixed(0)})`); }
-const ROW = [['sun', '冬至、居間の床に日があたる広さ', v => `たたみ約${(v / 1.62).toFixed(1).replace('.0', '')}枚`, 8], ['day', '1日に家の中で歩く（下の「1日の流れ」のとおり）', v => `約${v} m`, 80], ['out', '外にふれるかべと屋根（小さいほど暖めやすい）', v => `${v}㎡`, 260]];
-$('cmp').innerHTML = ROW.map(([k, n, f, mx]) => `<div class="cmp"><h4>${n}</h4>${Object.entries(PLANS).map(([id, p]) => `<div data-v="${id}"><span>${p.name}</span><i style="--w:${p.m[k] / mx * 100}%"></i><b>${f(p.m[k])}</b></div>`).join('')}</div>`).join('');
+const ROW = [['all', '冬至、家ぜんぶの床の日だまり', v => `${v.toFixed(1)}㎡`, 15], ['sun', 'そのうち、いちばん長くいる部屋', v => `${v.toFixed(1)}㎡`, 15], ['day', '1日に家の中で歩く（下の「1日の流れ」のとおり）', v => `約${v} m`, 80], ['clean', '掃除する床（家具の下をのぞく）', v => `${v}㎡`, 50], ['robot', '掃除ロボットが届く割合', v => `${v}%`, 100], ['out', '外にふれるかべ・屋根・床（小さいほど暖めやすい）', v => `${v}㎡`, 260]];
+$('cmp').innerHTML = ROW.map(([k, n, f, mx]) => `<div class="cmp"><h4>${n}</h4>${Object.entries(PLANS).filter(([, p]) => !p.of).sort(([a], [b]) => (b === 'd') - (a === 'd')).map(([id, p]) => `<div data-v="${id}"><span>${p.name}</span><i style="--w:${p.m[k] / mx * 100}%"></i><b>${f(p.m[k])}</b></div>`).join('')}</div>`).join('');
+
+// ---- 日だまり（床の1点ずつ、太陽まで線をのばして調べる。rays.js） ----
+let room = 'main'; const AN = P => ({ main: P.of ? '西の部屋' : P.main ? '主役の部屋' : '居間・台所', east: '東の部屋', eat: P.main ? '食卓・台所' : null, study: '机の部屋', bed: '寝室', wash: P.main ? '洗う部屋' : '家事室' });
+const inRooms = P => Object.keys(AN(P)).filter(k => P.area[k] && AN(P)[k]);
+function patches() {
+  const P = PLANS[S.plan], g = $('plan').querySelector('.sn'); if (!g) return; const s = sunPos(S.hour, S.month, S.turn), on = sunUp(s, S.hill), N = AN(P); let d = ''; const L = [];
+  if (on) for (const k of inRooms(P)) { const c = [], a = patch(P, P.area[k], s.d, .15, c); for (const [x, n, w, h] of c) d += `M${x.toFixed(2)} ${dir.Y(n + h).toFixed(2)}h${(w + .004).toFixed(3)}v${(h + .004).toFixed(3)}h-${(w + .004).toFixed(3)}z`; if (a > .1) L.push(`${N[k]} ${a.toFixed(1)}㎡`); }
+  g.setAttribute('d', d); $('sunT').innerHTML = `<b>${S.month}月21日 ${clock(S.hour)}</b>　${on ? L.length ? '床の日だまり：' + L.join('、') : '床に日は当たっていない' : s.el > .5 ? '太陽は山のうしろ' : '太陽は出ていない'}`;
+}
+const HR = Array.from({ length: 14 }, (_, i) => i + 6), memo = {};
+const hm = h => clock(Math.round(h * 12) / 12);
+function year() { // 月ごと・30分ごとの日だまり。同じ条件は覚えておく
+  const P = PLANS[S.plan], k = [S.plan, room, S.turn, S.hill].join(); return memo[k] ||= Array.from({ length: 12 }, (_, i) => Array.from({ length: 28 }, (_, j) => { const s = sunPos(6 + j / 2, i + 1, S.turn); return sunUp(s, S.hill) ? patch(P, P.area[room], s.d, .25) : -1; }));
+}
+const firstSun = (P, r, turn, hill) => { for (let h = 6; h < 13; h += 1 / 12) { const s = sunPos(h, 12, turn); if (sunUp(s, hill) && enters(P, P.area[r], s.d)) return h; } return null; };
+function chart() {
+  const P = PLANS[S.plan], N = AN(P), Y = year(), mx = 9; $('sunR').innerHTML = inRooms(P).map(k => `<button data-v="${k}" aria-pressed="${k === room}">${N[k]}</button>`).join('');
+  $('heat').innerHTML = '<span></span>' + HR.map(h => `<span class="h">${h % 3 ? '' : h}</span>`).join('') + Y.map((R, i) => `<span class="m">${i + 1}月</span>` + HR.map((h, j) => { const v = R[j * 2]; return `<button data-m="${i + 1}" data-h="${h}" class="${v < 0 ? 'n' : ''}" style="--v:${v < 0 ? 0 : Math.min(1, v / mx).toFixed(2)}" title="${i + 1}月 ${h}時 ${v < 0 ? '太陽は見えない' : v.toFixed(1) + '㎡'}" aria-label="${i + 1}月${h}時 ${v < 0 ? '太陽は見えない' : v.toFixed(1) + '平方メートル'}"></button>`; }).join('')).join('');
+  $('sunTb').innerHTML = `<tr><th>${N[room]}</th><th>晴れた日</th><th>その月の天気で</th><th>いちばん広い時</th></tr>` + [[12, '冬至のころ'], [3, '春分のころ'], [6, '夏至のころ'], [9, '秋分のころ']].map(([m, n]) => { const R = Y[m - 1], t = R.filter(v => v > .12).length / 2; return `<tr><td>${n}</td><td>${t ? t + '時間' : 'なし'}</td><td>${t ? '約' + (t * SHINE[m - 1]).toFixed(1) + '時間' : '—'}</td><td>${Math.max(0, ...R).toFixed(1)}㎡</td></tr>`; }).join('');
+  const f0 = firstSun(P, 'bed', S.turn, 'none'), f1 = firstSun(P, 'bed', S.turn, 'valley'), sum = R => R.reduce((a, v) => a + Math.max(0, v), 0) / 2, base = room; $('hillT').innerHTML = `冬至の朝、寝室に日が入りはじめるのは、開けた土地で<b>${hm(f0)}</b>、東に山がある土地で<b>${hm(f1)}</b>。同じ家でも、山のかげで<b>${Math.round((f1 - f0) * 12) * 5}分</b>おそくなる。山の高さは、東と西で15度、南で8度に見えるとした。`;
+  const keep = S.turn, T = [-30, -15, 0, 15, 30].map(t => { S.turn = t; return [sum(year()[11]), heat(P, 8, { turn: t, hill: S.hill })]; }); S.turn = keep; const i = [-30, -15, 0, 15, 30].indexOf(keep); $('turnT').innerHTML = keep ? `真南とくらべて、冬至の${N[base]}の日だまりは<b>${span(T[i][0] / T[2][0], T[i][0] / T[2][0])}</b>。8月に窓から入る日の熱は<b>${(T[i][1] / T[2][1]).toFixed(1)}倍</b>。` : ``; if (!keep) $('turnT').textContent = `いまは真南。${N[base]}の冬の日は、15度ずれると${span(T[1][0] / T[2][0], T[3][0] / T[2][0])}、30度なら${span(T[0][0] / T[2][0], T[4][0] / T[2][0])}。`;
+}
+const span = (a, b) => { const p = [a, b].map(v => Math.round((v - 1) * 100)).sort((x, y) => x - y), f = v => Math.abs(v) + '%'; return p[1] <= 0 ? (p[0] === p[1] ? f(p[0]) : `${-p[1]}〜${f(p[0])}`) + 'へる' : p[0] >= 0 ? (p[0] === p[1] ? f(p[0]) : `${p[0]}〜${f(p[1])}`) + 'ふえる' : `東か西かで、${f(p[0])}へるか${f(p[1])}ふえる`; };
+$('sunR').onclick = e => { const b = e.target.closest('button'); if (b) { room = b.dataset.v; chart(); } };
+$('heat').onclick = e => { const b = e.target.closest('button'); if (!b) return; setMonth(+b.dataset.m); setHour(+b.dataset.h); save(); };
+$('months').innerHTML = Array.from({ length: 12 }, (_, i) => `<button data-v="${i + 1}">${i + 1}<i>月</i></button>`).join(''); $('months').onclick = e => { const b = e.target.closest('button'); if (b) setMonth(+b.dataset.v); };
+$('turns').innerHTML = [[-30, '東へ30°'], [-15, '東へ15°'], [0, '真南'], [15, '西へ15°'], [30, '西へ30°']].map(([v, n]) => `<button data-v="${v}">${n}</button>`).join(''); $('hills').innerHTML = [['none', '開けた土地'], ['valley', '東・西・南に山']].map(([v, n]) => `<button data-v="${v}">${n}</button>`).join('');
+const site = f => e => { const b = e.target.closest('button'); if (!b) return; f(b.dataset.v); marks(); patches(); chart(); save(); if (W) relight(); }; $('turns').onclick = site(v => { S.turn = +v; }); $('hills').onclick = site(v => { S.hill = v; });
+$('care').innerHTML = CARE.map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join('');
 
 // ---- 1日 ----
 let flow = null;
-$('flow').innerHTML = FLOW.map((f, i) => `<li><button data-i="${i}"><time>${clock(f.h)}</time><b>${f.t}</b><span>${f.d}</span></button></li>`).join('');
+let FL = FLOW; function drawFlow() { FL = FLOW.filter(f => PLANS[S.plan].spots[f.s]); $('flow').innerHTML = FL.map((f, i) => `<li><button data-i="${i}"><time>${clock(f.h)}</time><b>${f.t}</b><span>${f.d}</span></button></li>`).join(''); }
 $('flow').onclick = e => { const b = e.target.closest('button'); if (b && W) { play(+b.dataset.i, false); up3d(); } };
 function play(i, auto) {
-  const first = mode !== 'walk'; if (first) { setMode('walk', true); place(FLOW[i ? i - 1 : 0].s); } clearTimeout(flow?.timer); const f = FLOW[i]; flow = { i, auto, timer: 0 }; root.classList.add('flowing'); $('cap').innerHTML = `<time>${clock(f.h)}</time><div><b>${f.t}</b><span>${f.d}</span></div>`; $('pp').textContent = auto ? '止める' : 'つづける'; for (const b of $('flow').querySelectorAll('button')) b.setAttribute('aria-current', +b.dataset.i === i);
-  hourTween = { a: S.hour, b: f.h, t: 0, s: calm ? .01 : 1.6 }; const id = flow; goSpot(f.s, () => { if (flow !== id || !flow.auto) return; id.timer = setTimeout(() => { if (flow === id) i + 1 < FLOW.length ? play(i + 1, true) : stopFlow(); }, 4600); });
+  const first = mode !== 'walk'; if (first) { setMode('walk', true); place(FL[i ? i - 1 : 0].s); } clearTimeout(flow?.timer); const f = FL[i]; flow = { i, auto, timer: 0 }; root.classList.add('flowing'); $('cap').innerHTML = `<time>${clock(f.h)}</time><div><b>${f.t}</b><span>${f.d}</span></div>`; $('pp').textContent = auto ? '止める' : 'つづける'; for (const b of $('flow').querySelectorAll('button')) b.setAttribute('aria-current', +b.dataset.i === i);
+  hourTween = { a: S.hour, b: f.h, t: 0, s: calm ? .01 : 1.6 }; const id = flow; goSpot(f.s, () => { if (flow !== id || !flow.auto) return; id.timer = setTimeout(() => { if (flow === id) i + 1 < FL.length ? play(i + 1, true) : stopFlow(); }, 4600); });
 }
 function stopFlow() { if (!flow) return; clearTimeout(flow.timer); flow = null; me.go = null; root.classList.remove('flowing'); for (const b of $('flow').querySelectorAll('button')) b.removeAttribute('aria-current'); }
-$('day').onclick = () => { if (W) { play(0, true); up3d(); } }; $('prev').onclick = () => flow && play((flow.i + FLOW.length - 1) % FLOW.length, false); $('next').onclick = () => flow && play((flow.i + 1) % FLOW.length, false); $('pp').onclick = () => { if (!flow) return; if (flow.auto) { flow.auto = false; clearTimeout(flow.timer); $('pp').textContent = 'つづける'; } else play((flow.i + 1) % FLOW.length, true); }; $('quit').onclick = stopFlow;
+$('day').onclick = () => { if (W) { play(0, true); up3d(); } }; $('prev').onclick = () => flow && play((flow.i + FL.length - 1) % FL.length, false); $('next').onclick = () => flow && play((flow.i + 1) % FL.length, false); $('pp').onclick = () => { if (!flow) return; if (flow.auto) { flow.auto = false; clearTimeout(flow.timer); $('pp').textContent = 'つづける'; } else play((flow.i + 1) % FL.length, true); }; $('quit').onclick = stopFlow;
 
 // ---- さわるところ ----
 const MAT = [['floor', '床', FLOORS, v => [v[1], v[2]]], ['cloth', '布', CLOTH, v => ['cloth', v[1]]], ['outer', '外のかべ', OUTER, v => [v[1], v[2]]], ['roofc', '屋根', ROOFC, v => [v[1], v[2]]]];
@@ -133,9 +169,9 @@ $('places').innerHTML = Object.entries(PLACES).map(([k, v]) => `<button data-v="
 $('places').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.place = b.dataset.v; marks(); save(); if (W) busy(() => rebuild('all')); };
 $('why').innerHTML = WHY.map(w => `<details><summary><b>${w.t}</b><em class="c${w.c}">${['', 'まだ弱い', 'ほどほど', '強い'][w.c]}</em><span>${w.do}</span></summary><p>${w.ev}</p><p class="lim">${w.lim}</p><p class="src">${w.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</p></details>`).join('');
 function marks() {
-  const on = (q, v) => { for (const b of $(q).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === v); }; on('tabs', S.plan); on('season', S.season); on('places', S.place);
+  const on = (q, v) => { for (const b of $(q).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === v); }; on('tabs', PLANS[S.plan].of || S.plan); on('two', S.plan); on('season', S.season); on('months', '' + S.month); on('turns', '' + S.turn); on('hills', S.hill); on('sunR', room); on('places', S.place);
   for (const f of $('mats').children) { const k = f.dataset.k; for (const b of f.querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === S[k]); const v = MAT.find(m => m[0] === k)[2][S[k]]; f.querySelector('p').textContent = v[v.length - 1]; }
-  for (const b of $('garden').children) b.setAttribute('aria-pressed', b.dataset.k === 'solar' ? S.solar : S.g[b.dataset.k]); for (const d of $('cmp').querySelectorAll('[data-v]')) d.classList.toggle('on', d.dataset.v === S.plan);
+  for (const b of $('garden').children) b.setAttribute('aria-pressed', b.dataset.k === 'solar' ? S.solar : S.g[b.dataset.k]); for (const d of $('cmp').querySelectorAll('[data-v]')) d.classList.toggle('on', d.dataset.v === (PLANS[S.plan].of || S.plan));
 }
 marks(); showPlan(); showHour();
 requestAnimationFrame(() => setTimeout(() => {
