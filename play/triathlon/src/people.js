@@ -1,7 +1,7 @@
 // 人のデータ：系統（R・G・B）、クラス、その人の力、会話に出る町の人の体
 'use strict';
 // 画面に出す名前。ここだけ直せば、全部の画面が変わる（id は変えない）
-export const NAME = { nagi: 'ナギ', ren: 'レン', kaya: 'カヤ', rina: 'リナ', coco: 'ココ', sora: 'ソラ', yuna: 'ユナ', toki: 'トキ', mata: 'メイ', kagami: 'カノ', biri: 'ニコ', sumi: 'スミ', town: '町の人' };
+export const NAME = { nagi: 'ネセマ', ren: 'ビモナ', kaya: 'カピマ', rina: 'リナ', coco: 'ココ', sora: 'ソラ', yuna: 'ユナ', toki: 'トキ', mata: 'メイ', kagami: 'カノ', biri: 'ニコ', sumi: 'スミ', town: '町の人' };
 // 選ぶ画面の文：悩み、願い、得意なこと。ない人は「準備中」
 export const PICK = {
   nagi: { worry: '気持ちが、いつも少しおくれて届く', wish: '三日たつ前に、言えるようになりたい', good: '泳ぐのが得意。押した物が、あとから動く' },

@@ -17,6 +17,7 @@
 | 3Dキャラ | `src/hero.js` `src/poses.js` `src/asa.js` `frame.bin` `tools/bake-hero.cjs` `tools/frame.mjs` `src/motion/` `src/who-new.js` `src/chara.js` `chara.html` `chara.js` `tools/build-chara.cjs` `tools/body-fit.js` `tools/motion-check.js` |
 | 3Dマップ | `src/real.js` `src/tria.js` `src/athlon.js` `src/map/` `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
 | 乗り物 | `src/ride.js` `src/ride-draw.js` `src/ride-pose.js` `test/ride.mjs` `test/ride-page.cjs` `tools/ride-test.cjs` |
+| いっしょに歩く人の意志・町の暮らし | `src/live/` `live.html` `live.js` `tools/live-check.cjs` `tools/build-live.cjs` |
 | 服 | `src/wear/` `wear.html` `wear.js` `wear.bin` `tools/wear/` `tools/build-wear.mjs` `tools/build-wear-page.cjs` |
 | 声 | `voice/`（台本の文がそのまま鍵。文を変えたら録り直しが要る） |
 | 曲 | `music/`（使う画面には `CREDIT` を必ず出す） |
@@ -67,8 +68,10 @@
 - ナギの見つけ方：灯のそばを通りすぎて少し離れると、うしろで色がつく。もどってさわるとともる。
 - ナギの魔法（`src/echo.js`、絵は `src/echo-draw.js`）：物を押すと、3秒おくれて、もう一度同じ向きに力が届く。重い物は1回では動かず、おくれて届く力と自分の力を合わせると動く。数はファイルの始めの `E`。
 - 台本の形：`partner`、`start`、`hint`、`real = { gate }`（眠る前のひとこと）、`tria = { enter, wake[3], lit[3], chat[3], open }`、`home = { wake, enter }`、`meet`、`words`、`reply = { few, many, all }`（灯が1つ・2つ・3つ）、`late`（間に合わない朝ごとに1つ）、`end`。`start` は、相手の最後の行の2つあとから、暗い画面になる。形と字数は `test/night.mjs` が見る。
+- 選ぶ画面（`src/main.js` の `pick`）：1〜3人。夜は、台本のある人が先頭＝主役で、灯をともし、門を通るのは主役だけ。名前と、悩み・願い・得意の文は `src/people.js` の `NAME` と `PICK` だけを直す。
+- いっしょに歩く人（`src/crew.js`）：体は1人ずつ `G.space.join` で同じ物理に入れ、意志は `src/live/mate.js` の `mind`。`together` が見える物をわたして動かし、`swap` で動かす人を替え、`ask` で頼む。はなれすぎたら、画面に入らない足あとの上へ出す。夜はトライアだけに出る。
 - 世界の側で要る物：`w.lights` は3つ、`w.meet = { x, y, z, yaw }`（朝の駅で相手が立つ所）、`w.start`、`w.gate`。地形を差しかえても、これがあれば動く。
-- 確かめ：`node tools/test.cjs /tmp/b`（決まりと、灯をまわる自動プレイ）、`node test/night.cjs`（始まりから朝まで、PC幅とスマホ幅の画面）、`node test/ride-page.cjs`（乗り物の画面）、`node test/voice.cjs`（声）。
+- 確かめ：`node tools/test.cjs /tmp/b`（決まりと、灯をまわる自動プレイ）、`node test/night.cjs`（始まりから朝まで、PC幅とスマホ幅の画面）、`node test/ride-page.cjs`（乗り物の画面）、`node test/voice.cjs`（声）、`node test/pick.cjs`（選ぶ画面と、いっしょに歩く所）。
 
 ## AIL
 ```
