@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="地図の上で「だれが、どこへ」を決めて、町に灯をともすゲーム。いない間も町は進む。好きな人と家を持つまで、無料、登録なし。">
+<meta name="theme-color" content="#1b2340">
+<title>灯をともす町</title>
+<style>
+:root{--ink:#1b2340;--soft:#50586f;--paper:#f7f0df;--line:#d9cda9;--lamp:#ffc65c;--key:#a8470b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--ink);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+h2,p,ul{margin:0;padding:0}button{font:inherit;color:inherit;background:#fffaf0;border:2px solid var(--line);border-radius:16px;min-height:56px;padding:8px 12px;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,#talk:focus-visible{outline:3px solid var(--key);outline-offset:2px}svg{width:46px;height:46px;display:block;flex:none}
+header{color:var(--paper);padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;min-height:72px}
+#goal{font-size:19px;font-weight:700;line-height:1.35;text-wrap:balance}
+#sky{width:40px;height:40px;border-radius:50%;background:#8fc4de;overflow:hidden;position:relative}#sky.night{background:#3a3f7c}#sky::before{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:#ffd257;transform:rotate(var(--r,0deg)) translateY(-11px)}#sky.night::before{background:#fff4cf;box-shadow:none;transform:translateY(-6px)}
+#jar{width:44px;height:56px;padding:0;position:relative;background:#2c3563;border:2.5px solid var(--paper);border-radius:9px 9px 15px 15px;height:44px;min-height:0;margin-top:10px}#jar::before{content:"";position:absolute;left:50%;top:-12px;width:20px;height:9px;margin-left:-10px;border:2.5px solid var(--paper);border-bottom:0;border-radius:9px 9px 0 0}#jar::after{content:"";position:absolute;inset:-14px -4px -4px}#fill{position:absolute;left:0;right:0;bottom:0;max-height:100%;border-radius:0 0 12px 12px;background:var(--lamp);transition:height .5s}#jar.full{box-shadow:0 0 14px 3px var(--lamp)}
+#menu{background:none;border:0;width:44px;padding:0;margin-right:-8px;font-size:24px}
+#map{position:relative;flex:1;min-height:0;background:#101432}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
+.say{position:absolute;left:0;top:0;max-width:230px;width:max-content;padding:5px 13px;background:#fff;color:var(--ink);font-size:16px;font-weight:700;line-height:1.4;border-radius:14px;pointer-events:none}
+#undo{position:absolute;left:12px;bottom:12px;font-weight:700;min-width:96px}
+#veil{position:absolute;inset:0;background:#0b0e26;opacity:0;pointer-events:none;transition:opacity .45s}#veil.on{opacity:1}
+#talk{position:fixed;z-index:3;left:0;right:0;bottom:0;background:var(--paper);padding:14px 16px 16px;padding-bottom:calc(env(safe-area-inset-bottom) + 16px);min-height:168px;cursor:pointer;border-radius:20px 20px 0 0;max-width:680px;margin:0 auto}
+#name{font-weight:700;font-size:15px;display:flex;align-items:center;gap:7px}#name:not(:empty)::before{content:"";width:15px;height:15px;border-radius:50%;background:var(--c)}#line{font-size:20px;line-height:1.55;font-weight:600}#more{position:absolute;right:18px;bottom:12px;font-size:17px;color:var(--key)}
+#choice{margin-top:8px}#choice p{font-size:15px;color:var(--soft);text-align:center;margin-top:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;max-width:680px;margin:0 auto}
+.big{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:104px;text-align:center;line-height:1.3;padding:8px 6px}.big b{font-size:17px}.big span{font-size:14px;color:var(--soft)}.key{background:var(--lamp);border-color:var(--lamp);animation:beat 1.8s ease-in-out infinite}@keyframes beat{50%{box-shadow:0 0 0 6px rgb(255 198 92/.4)}}
+.slim{flex:1 0 100%;width:100%;font-weight:700;min-height:56px}#choice .slim{margin-top:8px}
+.faces{display:flex;width:100%;gap:4px;justify-content:center}.faces button{flex:1 1 0;max-width:110px;min-height:104px;padding:6px 0;border:0;background:none}.faces b{display:block;font-size:15px;margin-top:4px}.face{display:grid;place-items:center;width:58px;height:58px;margin:0 auto;border-radius:50%;background:var(--c);color:#fff;font:700 24px/1 inherit;font-size:25px;font-weight:700;font-style:normal;border:3px solid #fff;box-shadow:0 0 0 3px var(--c)}
+.over{position:fixed;z-index:4;inset:0;display:grid;place-items:center;padding:16px;background:rgb(11 14 38/.6)}.box{background:var(--paper);width:100%;max-width:430px;max-height:100%;overflow:auto;padding:20px;border-radius:22px}.box h2{font-size:22px;margin-bottom:10px;text-align:center}#cardL p{font-size:18px;padding:10px 0;text-align:center;text-wrap:balance}.go{width:100%;background:var(--lamp);border-color:var(--lamp);font-weight:700;font-size:18px;margin-top:12px}
+#panel{background:var(--paper);padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);min-height:128px}
+#goods{list-style:none}#goods li{display:flex;gap:12px;align-items:center;border-top:1.5px solid var(--line);padding:11px 0}#goods div{flex:1}#goods b{font-size:17px}#goods p{font-size:14px;color:var(--soft)}#goods u{display:block;height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:5px}#goods s{display:block;height:100%;background:#e39a2d}#goods button{font-weight:700;background:var(--lamp);border-color:var(--lamp);white-space:nowrap}#goods em{font-style:normal;font-weight:700;font-size:15px;color:var(--soft)}
+.set{display:grid;gap:8px}.set button{font-weight:700;font-size:17px}#sound[aria-pressed=false]{text-decoration:line-through;opacity:.7}
+@media(min-width:860px){header{padding:12px 20px}#goal{font-size:23px}#talk{bottom:20px;border-radius:20px}}
+@media(prefers-reduced-motion:reduce){#veil,#fill{transition:none}.key{animation:none}}
+</style>
+</head>
+<body>
+<header><i id="sky" aria-hidden="true"></i><p id="goal" role="status"></p><button id="jar"><i id="fill"></i></button><button id="menu">≡</button></header>
+<main id="map"><canvas id="cv" aria-hidden="true"></canvas><button id="undo" hidden></button><div id="veil"></div>
+<section id="talk" tabindex="0" role="dialog" aria-live="polite" hidden><p id="name"></p><p id="line"></p><p id="more">▼</p><div id="choice" hidden></div></section>
+<div class="over" id="card" role="dialog" aria-labelledby="cardT" hidden><div class="box"><h2 id="cardT"></h2><div id="cardL"></div><button class="go" id="cardB"></button></div></div>
+<div class="over" id="sheet" role="dialog" aria-labelledby="shT" hidden><div class="box"><h2 id="shT"></h2><ul id="goods"></ul><button class="go" id="close"></button></div></div>
+<div class="over" id="opt" role="dialog" aria-labelledby="opT" hidden><div class="box"><h2 id="opT"></h2><div class="set"><button id="sound"></button><button id="lang"></button><button id="again"></button></div><button class="go" id="opB"></button></div></div></main>
+<div id="panel"><div id="acts" class="acts"></div></div>
+<script src="home.js"></script>
+</body>
+</html>
