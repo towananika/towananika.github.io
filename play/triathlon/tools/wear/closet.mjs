@@ -32,7 +32,7 @@ function top(name, o) {
   const G = new Garment(name), f = topF(o), hem = o.hemY || ((x, y, z) => o.hem), cuts = [(x, y, z) => hem(x, y, z) - y, neckCut(o.neck)]; if (o.len) cuts.push(sleeveEnd(o)); if (o.cuts) cuts.push(...o.cuts); const m = surf(f, BOXT(o.hem - 0.03, o.len ? o.len + 0.03 : 0.24), { cuts, h: 0.0065, err: 0.001, keep: (x, y) => y > 1.13 && abs(x) < 0.21, wt: torso, tall: o.tall });
   G.panel('front', o.pw || 0.62, 1.46 - o.hem, o.hem - 0.04).panel('back', o.pw || 0.62, 1.46 - o.hem, o.hem - 0.04); if (o.pw) G.sheet = 2 * o.pw + 0.05; if (o.len) G.panel('sleeve', 0.5, o.len - 0.08 + 0.03, 0.08); G.f = f; G.m = m;
   const uvB = bodyUV(f.w), uvS = sleeveUV(0.075), ex = (x, y) => [ss(1.0, 0.88, y) * ss(0.24, 0.22, abs(x)), 0.55 * ss(1.0, o.hem, y) * ss(0.24, 0.22, abs(x)), 0], WT = torso; G.uvB = uvB; G.ex = ex; G.wt = WT;
-  G.add(m, (c) => (o.len && armLine(...c) > 0 ? uvS(c) : uvB(c)), WT, { seams: o.len ? [armLine, (x, y, z) => (armLine(x, y, z) > 0 ? z - AX.z : bodySeam(x, y, z))] : [bodySeam], rim: 0.0032, ex, w: 'w', skip: o.skip }); G.hide = { arm: o.len ? o.len - 0.06 : 0, body: 1, hem: o.hem }; return G;
+  G.add(m, (c) => (o.len && armLine(...c) > 0 ? uvS(c) : uvB(c)), WT, { seams: o.len ? [armLine, (x, y, z) => (armLine(x, y, z) > 0 ? z - AX.z : bodySeam(x, y, z))] : [bodySeam], rim: 0.0032, deep: o.deep, ex, w: 'w', skip: o.skip }); G.hide = { arm: o.len ? o.len - 0.06 : 0, body: 1, hem: o.hem }; return G;
 }
 const wave = (n, a, y0, y1, p) => (y, t) => a * ss(y1, y0, y) * (Math.sin(t * n + (p || 0)) + 0.5 * Math.sin(t * (n + 3) + 1.7 + y * 5));
 
