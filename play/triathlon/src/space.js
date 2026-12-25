@@ -56,7 +56,7 @@ export function space(R, P, mode, start, water) {
       else {
         S.off -= h; if (want.up && !i) { if (S.on) S.on.body.applyImpulseAtPoint({ x: 0, y: -B.mass * want.up, z: 0 }, { x: p.x, y: p.y - up, z: p.z }, true); vy = want.up + Math.max(0, vy * 0.6); S.ground = false; S.on = null; S.off = 0.12; }
         const f = S.off > 0 ? null : probe(p, S.ground ? B.stick : 0.03), feet = p.y - up; let fx = 0, fz = 0;
-        if (f && (S.ground || vy <= 0.5) && f.n.y > 0.35) {
+        if (f && (S.ground || vx * f.n.x + vy * f.n.y + vz * f.n.z <= 0.5) && f.n.y > 0.35) {
           if (!S.ground) { ev.land = Math.max(ev.land, -vy); if (f.b) { f.o.applyImpulseAtPoint({ x: 0, y: B.mass * Math.min(0, vy), z: 0 }, { x: p.x, y: f.y, z: p.z }, true); } S.ground = true; vy = 0; }
           S.n = f.n; S.on = f.b; let fy = 0; if (f.o && !f.o.isFixed()) { const u = f.o.velocityAtPoint({ x: p.x, y: f.y, z: p.z }); fx = u.x; fy = u.y; fz = u.z; }
           const climb = clamp(-(f.n.x * (vx - fx) + f.n.z * (vz - fz)) / f.n.y, -12, 12), a = clamp((f.y - feet) * 900 + (climb + fy - vy) * 60, mode === 'bike' ? -P.g : -90, 160); vy += a * h; if (f.b) f.o.applyImpulseAtPoint({ x: 0, y: -B.mass * clamp(a + P.g, 0, 30) * h, z: 0 }, { x: p.x, y: f.y, z: p.z }, true);

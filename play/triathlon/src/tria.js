@@ -27,7 +27,7 @@ export function tria() {
   const zone = (x, z) => { const r = Math.hypot(x + 104, z + 72), g = Math.hypot(x - 46, z + 128), b = Math.hypot(x - 152, z - 40), m = Math.min(r, g, b); return m > 78 ? null : m === r ? C.red : m === g ? C.green : C.blue; }, mixc = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
   // ---- 地面（横に流れる線を主に、たての線は少なく）と海
-  skin(F, land, (x, z) => at(x, z) > -2.55 || Math.hypot(x, z) < 240, (x, z, h) => (N.near(x, z).d < -0.9 ? C.road : h < 1.1 ? C.sand : zone(x, z) || C.green));
+  skin(F, land, (x, z) => at(x, z) > -2.55 || Math.hypot(x, z) < 240, (x, z, h) => (N.near(x, z).d < -2.2 ? C.road : h < 1.1 ? C.sand : zone(x, z) || C.green));
   { const col = (x, z, h) => { if (h < -0.3 || N.near(x, z).d < 0.4) return null; const q = zone(x, z); return q ? mixc(C.dim, q, 0.34) : C.dim; }; grid(F, land, [-240, -240, 240, 240], 6, 6, col, { only: 'x', max: 3, up: 0.05 }); grid(F, land, [-240, -240, 240, 240], 24, 6, col, { only: 'z', max: 3, up: 0.05 }); }
   { const a = 28; for (let i = -16; i < 16; i++) for (let j = -16; j < 16; j++) { const x = i * a, z = j * a; if (at(x, z) > 0.5 && at(x + a, z) > 0.5 && at(x, z + a) > 0.5) continue; F.line([x, 0, z], [x + a, 0, z], C.sea, 7, 0.8).line([x, 0, z], [x, 0, z + a], C.sea, 7, 0.6); } }
   // ---- 道
