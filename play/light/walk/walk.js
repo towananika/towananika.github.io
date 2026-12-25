@@ -10,7 +10,7 @@
   const VEC = (A, B, k) => { const o = {}; for (const n in B) { const a = A[n], b = B[n]; o[n] = typeof b === 'number' ? mix(a, b, k) : b.map((v, i) => mix(a[i], v, k)); } return o; };
 
   function create(st) {
-    const J = root.LightJoints, G = root.LightGait, S = root.LightStand; let C = null, town = '', id = '', r = null, w = null, s = 0, v = 0, t = 0, day = 1, yaw = 0, stand = 0, hy = 0, glance = 0, gT = 3, bl = 2, bk = 0, smile = 0.3, lamps = [], view = 'meet', ending = false; const cam = { a: 0, h: 0, free: 0, y: 0, yaw: 0, set: false };
+    const J = root.LightJoints, G = root.LightGait, S = root.LightStand; let C = null, town = '', id = '', suit = '', r = null, w = null, s = 0, v = 0, t = 0, day = 1, yaw = 0, stand = 0, hy = 0, glance = 0, gT = 3, bl = 2, bk = 0, smile = 0.3, lamps = [], view = 'meet', ending = false; const cam = { a: 0, h: 0, free: 0, y: 0, yaw: 0, set: false };
     const role = (q) => { const g = C.seg[C.iOf(clamp(q, 0, C.L - 1))]; return g.role || g.k; }, side = (q) => -(C.camSide(clamp(q, 0, C.L - 1)) || 1), E = (q) => C.half(q) + 0.55;
     // 歩く所：歩道のまん中。橋と、歩道のない路地では、車道のはし
     const x0 = (q) => { const d = (SH[town] || {})[Math.round(q / 125) * 125] || 0, k = role(q - d); return k === 'bridge' ? E(q) - 0.9 : k === 'alley' ? E(q) - 1.3 : k === 'tunnel' ? E(q) - 0.8 : Math.min(E(q) + 2.85, 7.45); }, X = (q) => { let a = 0; for (let i = -4; i <= 4; i++) a += x0(q + i * 1.6); return a / 9; };
@@ -19,7 +19,7 @@
     const y0 = (q, x) => x < E(q) ? 0 : st.world.cx.some((c) => c.sd.includes(side(q)) && q > c.a + CR && q < c.b - CR) ? 0.03 : 0.145 + rise(q, x), Y = (q) => { const x = X(q); let a = 0; for (let i = -3; i <= 3; i++) a += y0(q + i * 0.2, x); return a / 7; };
     const at = (q, dx, h) => C.at(q, side(q) * (X(q) + (dx || 0)), (h || 0) + Y(q), []);
     const A = { st, at, walking: true, hit: '', amb: '', onEnd: null, get s() { return s; }, set s(q) { s = q; cam.set = false; }, get cam() { return cam; }, get v() { return v; },
-      load(tw, d, who, low) { town = tw; if (who !== id) { id = who; st.runners([id], [root.LightPack.COLOR[id]]); } r = G.create(GAIT[id], st.man[0].h); w = root.LightWeight.create({ rina: 1.6, yuna: 1.2, kagami: 1.3 }[id], root.LightPeople && root.LightPeople.get(id, 'wear')); day = d; C = root.LightCourse.make(SEED[town], town); C.walk = true; st.course(C, root.LightCourse, low, day); st.U.uNr.value = 1.25; lamps = Array.from({ length: Math.ceil((C.L + 84) / 13) + 64 }, () => ({ team: -1, k: 0 })); s = FROM[town]; v = 0; A.from = s; A.meet(); },
+      load(tw, d, who, low, wear) { town = tw; const key = wear ? who + '-' + wear : who; if (who !== id || key !== suit) { const old = suit; id = who; suit = key; st.runners([key], [root.LightPack.COLOR[id]]); if (old.includes('-') && st.wear) st.wear.drop(old); } r = G.create(GAIT[id], st.man[0].h); w = root.LightWeight.create({ rina: 1.6, yuna: 1.2, kagami: 1.3 }[id], root.LightPeople && root.LightPeople.get(id, 'wear')); day = d; C = root.LightCourse.make(SEED[town], town); C.walk = true; st.course(C, root.LightCourse, low, day); st.U.uNr.value = 1.25; lamps = Array.from({ length: Math.ceil((C.L + 84) / 13) + 64 }, () => ({ team: -1, k: 0 })); s = FROM[town]; v = 0; A.from = s; A.meet(); },
       meet() { view = 'meet'; A.walking = false; cam.set = false; v = 0; stand = 1; },
       start() { view = 'walk'; A.walking = true; cam.a = cam.h = 0; cam.set = false; ending = false; },
       look(dx, dy) { cam.a = wrap(cam.a - dx); cam.h = clamp(cam.h + dy, -0.35, 0.7); cam.free = 5; },

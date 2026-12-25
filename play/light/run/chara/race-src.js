@@ -75,6 +75,7 @@ export async function stage(canvas, url, onProgress) {
   const S = { crowd, size, gl, cam, K, bodies, man, U, quality: () => q, get world() { return W; },
     birds, course(C, C0, low, day) { flock.visible = false; pools = C.hops.map((h) => ({ c: C.at(h.s, 0, 0, []), h: C.head(h.s), len: h.len, w: C.half(h.s) })); U.uPl.value.forEach((v, i) => { const h = C.hops[i]; v.set(h ? h.s : 0, h ? h.len / 2 : 0); }); if (W) { scene.remove(W.G); W.free(); } K.road.uniforms.uLen.value = C.walk ? -9 : C.L; W = build(K, C, { course: C0, low, day }); S.C = C; scene.add(W.G); sunK = null;
       for (const e of hist) e.length = 0; sp.length = 0; prT.fill(0); dry.fill(0); return W; },
+    wear: { has: bodies.has, add: bodies.add, drop: bodies.drop }, // 着がえ：服を1つ読んで（add）、その名前を runners にわたす
     runners(ids, cols) { ids.forEach((id, i) => { if (cols) TV[i] = rgb(cols[i]); if (man[i]) dyn.remove(man[i].G); const b = bodies.make(id); b.U.uTeam.value.set(...TV[i]); man[i] = b; dyn.add(b.G); }); },
     // 1人を置く：J＝関節、at＝世界の足もと、o＝lite の set と同じ ＋ { s, lat, glow:光の強さ, sh:影のこさ, v }
     put(i, J, at, o) { const b = man[i]; U.uRs.value[i] = o.s; b.set(J, at, o); b.U.uGr.value = at[1]; const f = (o.s - LAMP0) / LAMP, n = Math.max(0, Math.round(f)), l = U.uLa.value[n % NL], d = (f - n) * LAMP, k = Math.exp(-d * d * 0.045) * l.w * 0.30; tint.set(l.x * k, l.y * k, l.z * k); b.U.uLm.value.lerp(tint, Math.min(1, (o.dt || 0) * 12 + (o.dt ? 0 : 1)));

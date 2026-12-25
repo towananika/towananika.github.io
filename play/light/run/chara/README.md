@@ -23,6 +23,7 @@
 - `cast-src.js`：体から作り分けるしくみ／`hair-src.js`：髪のふさと、ゆれ／`rig-src.js`：走りの関節どおりに体を曲げる
 - 走る場面（`../index.html`、8人）は、この体をそのまま使わず、軽い体 `lite.bin` を使う：`node play/tools/bake-lite.cjs <meshoptimizer を入れたフォルダ> [id,…]` が、`cast-src.js` の `bake()` で全員を1つずつ焼く（骨22本・三角形 約8,400〜10,200・絵1枚）。**`who-src.js` か `cast-src.js` を直したら、`vrm.js` をまとめ直し → 焼き直す。**
 - `leg-src.js`：脚の形（2026-12-24、本人「ふくらはぎなど非現実的だ」「運動する女子の足ではなさそう」）。女子大学生の長距離選手の計測に近づけた。変える時は表 `TO`・`MUSCLE` だけを直して、まとめ直し → 焼き直す
+- `wear/`：9人の夏の服（1着1ファイル、形は `lite.bin` と同じ）。使うのは `../../walk/`。`stage().wear.add(場所, 名前)` で読み、`runners([名前])` で着がえる
 - `lite-src.js`：軽い体を動かして描く（1人 描画2回）。髪と布のなびき `sway`・スカート・まばたき・口は頂点の計算。`uFl` は道の映りこみ（上下を返す）
 - `race-src.js`（まとめ役・影・光の尾・にじむ光）、`world-src.js`（町・応援の人・空）、`art-src.js`（窓・12種類の店・看板の絵）→ まとめて `../race.js`：`npx esbuild race-src.js --bundle --minify --charset=utf8 --format=esm --legal-comments=eof --outfile=../race.js`
 - 焼いてある12人（走るのは ココ・ソラ・ユナ・リナ と `toki`・`mata`・`kagami`・`biri` の8人）：上の6人と、`toki`（時間がない子）・`mata`（やり直している子）・`tou`（遠くから来た子）・`mori`（家をあけられない子）・`biri`（成績がいちばん下だった子）・`kagami`（共感するふりをする子）。名前は本人が決めるまで空のまま（画面では「7番の子」）。
