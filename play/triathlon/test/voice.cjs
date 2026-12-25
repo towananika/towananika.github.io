@@ -8,7 +8,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   const talking = (ms) => p.waitForFunction(() => __tri.vo && __tri.vo.talking, null, { timeout: ms }).then(() => true, () => false), next = async () => { await p.waitForTimeout(230); await p.click('#talk'); }, text = () => p.innerText('#talk span');
   await p.goto(`http://127.0.0.1:${srv.address().port}/play/triathlon/index.html?still`); await p.waitForFunction('window.__tri', null, { timeout: 60000 });
   ok('題の画面に、声のボタンがある', (await p.innerText('#vo')) === '声あり'); await p.click('#go'); await p.click('#pgo'); ok('相手の行では、鳴らない', !(await talking(700)), await text());
-  await next(); ok('主役の行で鳴る', await talking(8000), await text()); await next(); ok('次の行へ進むと止まる', !(await p.evaluate(() => __tri.vo.talking)), await text());
+  await next(); ok('主役の行で鳴る', await talking(8000), await text()); await next(); ok('次の行へ進むと、相手の声にかわる', await talking(8000), await text());
   for (let i = 0; i < 20 && await p.isVisible('#talk'); i++) await next(); await p.waitForFunction(() => { __tri.tick(1 / 60); return __tri.mode === 'play'; }); 
   const said = await p.evaluate(() => { const t = []; for (let i = 0; i < 1200; i++) { __tri.tick(1 / 60); const s = document.getElementById('say').textContent; if (t[t.length - 1] !== s) t.push(s); } return t; }); ok('ひとりごとの文に、音がある', said.some((s) => s) && await p.evaluate((t) => t.some((s) => __tri.vo.has('nagi', s)), said), said.join(' / '));
   await p.click('#back'); await p.click('#card button:has-text("声を消す")'); ok('行き先の札から、声だけ消せる', await p.evaluate(() => !__tri.vo.on && __tri.snd.on)); await p.click('#card button:has-text("声を出す")'); ok('もう一度押すと、もどる', await p.evaluate(() => __tri.vo.on)); await p.click('#card button.main');
