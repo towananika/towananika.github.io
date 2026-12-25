@@ -11,7 +11,7 @@
    いつ何を言うかは LightCall.brain（音なし・node でも動く。試し：node play/tools/call-sim.js） */
 (function (root) {
   'use strict';
-  const VER = 5, pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const VER = 6, pick = (a) => a[Math.floor(Math.random() * a.length)];
   // はじめの一声・先頭の話の時刻、話のあいだの休み（大事な話・ふつうの話）、残り400からのふつうの休み、だまりすぎの目安（秒）、最後の直線（残りm）、残り400までの話の数、場所の話・解説だけの話の上限、人が替わる時の間、時間をとばす間にかかってよい長さ（秒）
   // 声の高さと間は、競馬の実況を測った研究（Trouvain & Barry 2000：終わりへ向けて高く、間は短く、話す速さは上げない）に合わせる
   const R = { first: 0.25, lead: 5.5, gap: 4.4, calm: 8.8, late: 5.8, long: 9, last: 125, max: 5, at: 3, solo: 2, back: 0.3, over: 1.4 };
