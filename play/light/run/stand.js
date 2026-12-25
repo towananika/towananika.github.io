@@ -1,5 +1,5 @@
 // 9人の立ち姿。走る前・走ったあとの画面で使う。悩みと願いから1人ずつ決めた（2026-12-25）
-// 使い方：st.put(i, LightStand.joints(id, yaw, b), at, { yaw, smile: LightStand.smile(id), … })。b は息（-1〜1）。向きの値は stride.js の q と同じ
+// 使い方：st.put(i, LightStand.joints(id, yaw, b), at, { yaw, smile: LightStand.smile(id), … })。b は息（-1〜1）。t（秒）を渡すと、待つ動き（acts.js。9人で同じ1つ）を、その子の立ち方に足す。向きの値は stride.js の q と同じ
 (function (root) {
   'use strict';
   const Q = {
@@ -16,7 +16,7 @@
   const SMILE = {rina: 0.25, coco: 0.9, mata: 0.5, biri: 0.7, sumi: 0.2};
   const JT = root.LightJoints || (typeof require !== 'undefined' && require('./joints.js'));
   // 息：胸が少し起きて、肩が上がる。頭はその分だけ遅れない
-  function joints(id, yaw, b) { const p = Q[id] || Q.rina, k = b || 0, q = Object.assign({}, p, { ch: [p.ch[0], p.ch[1], p.ch[2] - 0.012 * k], br: 0.25 * k }); return JT.joints({ q, yaw: yaw || 0, bank: 0 }, [0, 0, 0]); }
+  function joints(id, yaw, b, t) { const p = t != null && root.LightActs && root.LightPeople ? root.LightPeople.sway(Q[id] || Q.rina, id, t) : Q[id] || Q.rina, k = b || 0, q = Object.assign({}, p, { ch: [p.ch[0], p.ch[1], p.ch[2] - 0.012 * k], br: 0.25 * k }); return JT.joints({ q, yaw: yaw || 0, bank: 0 }, [0, 0, 0]); }
   root.LightStand = { ids: Object.keys(Q), joints, smile: (id) => SMILE[id] || 0 };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.LightStand;
 })(typeof window !== 'undefined' ? window : globalThis);

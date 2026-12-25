@@ -90,13 +90,15 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
   <div class="foot"><div class="see" id="see" role="group" aria-label="見方"><button data-b="0">全部見る<small>約4分半</small></button><button data-b="1">見どころだけ<small>約1分半</small></button></div><button class="btn" id="go">走る</button></div>
   <div class="more"><p class="hint">町の1500mを、みんなが一度に走ります。勝つのは、いちばん先に着いた1人。どんな道かは、走るまで分かりません。走っている間は、その子が自分で考えて走ります。</p>
   <p class="row"><button class="sub" id="dice">ステータスをランダムで変える</button><button class="sub" id="fit">おすすめの作戦</button></p>
-  <p class="cr">ピアノの音：Salamander Grand Piano（Alexander Holm、CC BY 3.0）　実況の声：Qwen3-TTS<br>地形：国土地理院 最適化ベクトルタイル／静岡県 VIRTUAL SHIZUOKA（CC BY 4.0、産総研シームレス標高タイル）／Contains modified Copernicus Sentinel data 2025／produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved を加工して作成。実在の町の再現ではありません<br>The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p></div></div></section>
+  <p class="cr">ピアノの音：Salamander Grand Piano（Alexander Holm、CC BY 3.0）　実況の声：Qwen3-TTS<br>待つ・喜ぶ・くやしがる動き：CMU Graphics Lab Motion Capture Database（mocap.cs.cmu.edu、NSF EIA-0196217）<br>地形：国土地理院 最適化ベクトルタイル／静岡県 VIRTUAL SHIZUOKA（CC BY 4.0、産総研シームレス標高タイル）／Contains modified Copernicus Sentinel data 2025／produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved を加工して作成。実在の町の再現ではありません<br>The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p></div></div></section>
 <section class="over" id="sRes" hidden><div class="top"><a href="../">← ひかりのこ</a><button class="snd"></button></div><div class="in">
   <h2 class="rh" id="rT"></h2><p class="rs" id="rS"></p><p class="rp" id="rP"></p><ul class="pd" id="rL"></ul><div class="why" id="rN"></div>
   <div class="foot"><button class="btn" id="again">次のレースへ</button></div>
   <details class="ask"><summary>作っている人に、感想をのこす</summary><div class="q"><p>みんなの競争は、本気に見えた？</p><div class="opt" id="qN"><button data-v="1">見えなかった</button><button data-v="2">少し</button><button data-v="3">見えた</button></div></div>
   <div class="q"><p>町の景色はきれいだった？</p><div class="opt" id="qB"><button data-v="1">もっと直して</button><button data-v="2">まあまあ</button><button data-v="3">きれい</button></div></div>
   <p class="thx" id="thx" role="status"></p></details></div></section>
+<!-- 9人の体つき（people.js）と、待つ・喜ぶ・くやしがる動き（acts.js）。前の体と動きにもどす時は、この1行を消すだけ。?body=old をつけると、前の体と動きで見くらべられる -->
+<script src="people.js"></script><script src="acts.js"></script><script>if (/[?&]body=old\b/.test(location.search)) window.LightPeople = window.LightActs = null;</script>
 <script src="joints.js"></script><script src="stand.js"></script><script src="course.js"></script><script src="pack.js"></script><script src="stride.js"></script>
 <script src="weight.js"></script><script src="view.js"></script><script src="bgm.js"></script><script src="call.js"></script>
 <script src="sound.js"></script><script src="../voice/race/voice.js"></script>
