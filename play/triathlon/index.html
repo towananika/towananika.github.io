@@ -31,7 +31,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offse
 #say{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;top:calc(env(safe-area-inset-top) + 104px);padding:6px 14px;background:var(--glass);text-align:center;font-weight:700;pointer-events:none;opacity:0;transition:opacity .4s}
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:1.5px solid var(--line);pointer-events:none}#stick b{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--glass)}
 #act{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 28px);width:92px;height:92px;border-radius:50%;background:var(--glass);border-color:var(--ink);font-weight:700;font-size:15px;touch-action:none}
-#ride{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 134px);min-width:92px;min-height:48px;padding:0 14px;background:var(--lamp);color:#1a1208;border:0;font-weight:800;font-size:16px}#ride kbd{display:none;font:inherit;opacity:.7;margin-left:6px}
+#ride{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 134px);min-width:92px;min-height:48px;padding:0 14px;background:var(--lamp);color:#1a1208;border:0;font-weight:800;font-size:16px}#wake{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 44px);min-height:52px;padding:0 22px;background:var(--lamp);color:#1a1208;border:0;font-weight:800;font-size:17px}#ride kbd{display:none;font:inherit;opacity:.7;margin-left:6px}
 @media (hover:hover) and (pointer:fine){#act{display:none}#crew{bottom:92px}#ride{bottom:28px}#ride kbd{display:inline}}
 #top{position:fixed;inset:0;overflow:auto;display:flex;background:linear-gradient(transparent 24%,var(--bg) 64%)}
 .in{width:100%;max-width:520px;margin:auto auto 0;padding:34vh 16px calc(env(safe-area-inset-bottom) + 36px)}
@@ -76,6 +76,7 @@ button,.chip,#say,#card>div,#talk{border-radius:12px}#tabs button:first-child{bo
 <p id="say" role="status"></p>
 <div id="stick" hidden><b></b></div>
 <button id="act" hidden>とぶ</button>
+<button id="wake" hidden>朝の駅へ帰る</button>
 <button id="ride" hidden>のる<kbd>F</kbd></button>
 <button id="talk" hidden><b></b><span></span><i>つぎへ</i></button>
 <button id="skip">会話をとばす</button>
@@ -95,8 +96,8 @@ button,.chip,#say,#card>div,#talk{border-radius:12px}#tabs button:first-child{bo
 <button id="go">夜をはじめる</button>
 <p class="cr"><a href="../">あそび場へ</a>　物理：<a href="vendor/rapier-LICENSE.txt">Rapier（Apache-2.0）</a><br>現実の町のデータ：<a href="https://www.mlit.go.jp/plateau/" rel="noopener">3D都市モデル（Project PLATEAU）</a>を加工、<a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a><br><span id="piano"></span><br>せりふの声は、AIで作った架空の声です</p>
 </div></section>
-<script src="lang.js?v=1"></script>
-<script src="worlds.js?v=14"></script>
+<script src="lang.js?v=2"></script>
+<script src="worlds.js?v=15"></script>
 <script src="share/share.js" defer></script>
 </body>
 </html>
