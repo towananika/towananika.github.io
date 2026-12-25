@@ -13,11 +13,11 @@ export function lay(pts, side) {
   P.forEach((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = i < 2 || i > P.length - 3 ? 0 : side, x = p[0] + (b[1] - a[1]) / l * k, z = p[1] - (b[0] - a[0]) / l * k; if (o.length) L += Math.hypot(x - o[o.length - 1][0], z - o[o.length - 1][1]); o.push([x, z, L]); });
   o.L = L; return o;
 }
-// 間に物も段もなければ、道に出ずに、まっすぐ行ける
-const open = (w, a, b, far) => { if (!w.P) return false; const n = Math.ceil(far / 0.6); let y = null; for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n, g = w.P.floor(x, z, 1e4, 0), q = { x, y: g, z }; if ((y != null && Math.abs(g - y) > 0.4) || g < (w.water || 0) + 0.1) return false; y = g; w.P.push(q, 0.4, 1.6); if (Math.hypot(q.x - x, q.z - z) > 0.01) return false; } return true; };
+// 間に物も段もなければ、道に出ずに、まっすぐ行ける。少しの物なら、わきをよけて行く
+const open = (w, a, b, far, r) => { if (!w.P) return false; const n = Math.ceil(far / 0.6); let y = null; for (let i = 0; i <= n; i++) { const x = a[0] + (b[0] - a[0]) * i / n, z = a[1] + (b[1] - a[1]) * i / n, g = w.P.floor(x, z, 1e4, 0), q = { x, y: g, z }; if ((y != null && Math.abs(g - y) > 0.4) || g < (w.water || 0) + 0.1) return false; y = g; w.P.push(q, r || 0.4, 1.6); if (Math.hypot(q.x - x, q.z - z) > 0.01) return false; } return true; };
 // from から to までの点の列。近い時と、道がない時は、まっすぐ
 export function route(w, from, to) {
-  const far = Math.hypot(from[0] - to[0], from[1] - to[1]); if (far < 9 || !w.net || !w.net.way || (far < 40 && open(w, from, to, far))) return [from, to]; const q = w.net.way(from, to); if (!q) return [from, to]; const m = q.map((p) => [p[0], p[2]]), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const far = Math.hypot(from[0] - to[0], from[1] - to[1]); if (far < 9 || !w.net || !w.net.way || (far < 40 && open(w, from, to, far))) return [from, to]; if (far < 40 && w.P) { const c = clear(w, lay([from, to], 0)); if (c.L < far * 1.7 && c.every((p, i) => !i || (Math.hypot(p[0] - c[i - 1][0], p[1] - c[i - 1][1]) < 1.5 && open(w, c[i - 1], p, 0.6, 0.3)))) return c.map((p) => [p[0], p[1]]); } const q = w.net.way(from, to); if (!q) return [from, to]; const m = q.map((p) => [p[0], p[2]]), d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   while (m.length > 1 && d(from, m[1]) < d(m[0], m[1])) m.shift(); while (m.length > 1 && d(to, m[m.length - 2]) < d(m[m.length - 1], m[m.length - 2])) m.pop(); return [from, ...m, to]; // 行きすぎてもどる点を、はぶく
 }
 // 道すじを、先に壁や柱からはなしておく（歩きながら急に横へ動かない）。物にふれる所の前後だけ、細かい点にしてならす

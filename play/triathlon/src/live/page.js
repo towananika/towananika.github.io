@@ -29,7 +29,7 @@ const REST = { x: 0, y: 0 }, P3 = new T.Vector3();
 function draw(dt) {
   const b = eye(), p = who(); G.b = b; for (const id in men) { const s = L.pose(id), h = men[id]; h.root.visible = !s.hide; if (!s.hide) h.set({ ...s, v: Math.min(s.v, 7) }, t, Math.max(dt, 1e-3)); }
   if (p.talk && !over) { const a = L.by[p.talk.a].b, c = L.by[p.talk.b].b; C.mid = { x: (a.x + c.x) / 2, y: Math.max(a.y, c.y), z: (a.z + c.z) / 2 }; if (C.on !== p.talk) { C.on = p.talk; C.yaw = Math.atan2(c.x - a.x, c.z - a.z) + 1.25; C.pitch = 0.05; } } else { C.mid = null; C.on = null; }
-  C.step(b, b.v > 0.3 ? { x: 0, y: 1 } : REST, dt); C.place(V.cam, G, dt, false, t);
+  C.step(b, b.v > 0.3 ? { x: 0, y: 1 } : REST, dt); C.place(V.cam, G, dt, false, t); if (!over) for (const id in men) { const e = V.cam.position, q = L.by[id].b; if (Math.hypot(e.x - q.x, e.y - q.y - 1.2, e.z - q.z) < 0.9) men[id].root.visible = false; } // 目が体に入る時は、かくす
   if (over) { const f = W.day.span * 1.5 * zoom * Math.max(1, 1.15 / V.cam.aspect), [cx, , cz] = W.day.center, x = cx + pan[0], z = cz + pan[1]; V.cam.fov = 50; V.cam.position.set(x, 8 + f, z + f * 0.62); V.cam.lookAt(x, 0, z); V.cam.updateProjectionMatrix(); }
   const fog = G.w.pal.fog; if (over) G.w.pal.fog = 0.0006; V.draw(G, { lit: [], over }, t, dt); G.w.pal.fog = fog; marks();
 }

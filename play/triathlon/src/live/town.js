@@ -27,6 +27,7 @@ export function live(o) {
   T.mood = (p) => { const f = p.mood; if (!f || T.min < f.at) return null; const m = f.v * Math.exp(-(T.min - f.at) / p.D.stay); return Math.abs(m) < 0.05 ? null : { m, why: f.why, to: f.to }; };
   const feel = (p, v, why, to) => { const M = T.mood(p); if (M && Math.abs(M.m) > Math.abs(v)) return; const w0 = p.mood; p.mood = { v, why, to, at: w0 && T.min < w0.at && w0.v * v > 0 ? w0.at : T.min + p.D.late }; };
   T.feel = feel;
+  const ahead = (a) => { const s = T.S[a.spot]; return a.id === 'keep' ? [s.at[0] * 2 - s.look[0], s.at[1] * 2 - s.look[1]] : s.look; }; // 店番は、棚を背にして通りを見る
   const speed = (p, m, hurry) => { const M = p.D.brisk > 1 && T.mood(p); return p.D.ride && m > 90 ? B.SPEED.bike : (hurry && m > B.SPEED.near) || m > 170 ? p.D.run : p.D.walk * (M && M.m < -0.15 ? p.D.brisk : 1); };
   T.travel = (p, id, hurry) => { const s = T.S[id]; const m = p.at && p.at !== id && T.S[p.at] ? len(p.at, id) : p.at === id ? 0 : Math.hypot(s.at[0] - p.b.x, s.at[1] - p.b.z) * 1.35; return m / speed(p, m, hurry) * T.rate / 60; };
 
@@ -86,7 +87,7 @@ export function live(o) {
     else if (A.loop || (a.id === 'carry' && !a.joint)) { if (!p.b.path && !(a.rest > 0)) { if (a.id === 'carry' && a.out) { a.out = false; travelTo(p, T.S[a.spot].at, a.spot); } else { const s = onward(p); a.out = true; a.to = s.id; if (A.loop && T.min > a.until - 4) { a.until = T.min; return; } travelTo(p, s.at, s.id); } p.b.mode = a.id === 'ride' ? 'bike' : 'run'; p.at = null; }
       if (a.rest > 0) { a.rest -= dt; } else if (B.move(w, p.b, a.id === 'ride' ? B.SPEED.bike * 0.85 : a.id === 'run' ? p.D.run : p.D.walk * 1.15, dt, others)) { a.rest = a.id === 'carry' ? 12 : 3; const s = a.id === 'carry' && !a.out ? a.spot : a.to; p.at = s; p.went[s] = T.min; } }
     else if (p.b.path) B.move(w, p.b, p.D.walk, dt); // 店などで、少し動く
-    else if (a.spot && T.S[a.spot].look && !p.in) { const d = date && date.in.length > 1 ? null : date; if (d && p.id !== 'nagi') { const q = T.by[d.who.find((x) => x !== p.id)]; if (!q.gone && dist(p.b, q.b) < 30) { B.face(p.b, q.b.x, q.b.z, dt); return; } } B.face(p.b, ...T.S[a.spot].look, dt); }
+    else if (a.spot && T.S[a.spot].look && !p.in) { const d = date && date.in.length > 1 ? null : date; if (d && p.id !== 'nagi') { const q = T.by[d.who.find((x) => x !== p.id)]; if (!q.gone && dist(p.b, q.b) < 30) { B.face(p.b, q.b.x, q.b.z, dt); return; } } B.face(p.b, ...ahead(a), dt); }
   }
 
   // ---- 立ち話
@@ -164,7 +165,7 @@ export function live(o) {
 
   // ---- 画面へ。hero.set にそのまま渡せる形。hide＝家の中か、町の外
   const FEEL = { squint: 0, knit: 0, brow: 0, sad: 0, smile: 0, shrug: 0, tire: 0 };
-  T.pose = (id) => { const p = T.by[id], b = p.b, a = p.act, q = p.talk ? T.by[p.talk.a === id ? p.talk.b : p.talk.a] : p.sign ? T.by[p.sign.to] : null, s = a && a.spot && T.S[a.spot], M = T.mood(p), md = M ? M.m : 0; let look = null; if (q) look = [q.b.x, q.b.y + 1.45, q.b.z]; else if (a && a.phase === 'think' && s) look = [s.at[0], b.y + 1.4, s.at[1]]; else if (a && a.phase === 'do' && s && s.look && !b.path) look = [s.look[0], b.y + 1.2, s.look[1]];
+  T.pose = (id) => { const p = T.by[id], b = p.b, a = p.act, q = p.talk ? T.by[p.talk.a === id ? p.talk.b : p.talk.a] : p.sign ? T.by[p.sign.to] : null, s = a && a.spot && T.S[a.spot], M = T.mood(p), md = M ? M.m : 0; let look = null; if (q) look = [q.b.x, q.b.y + 1.45, q.b.z]; else if (a && a.phase === 'think' && s) look = [s.at[0], b.y + 1.4, s.at[1]]; else if (a && a.phase === 'do' && s && s.look && !b.path) { const q = ahead(a); look = [q[0], b.y + 1.2, q[1]]; }
     return { mode: b.mode, x: b.x, y: b.y, z: b.z, yaw: b.yaw, v: b.v, vy: 0, air: false, slope: 0, bank: b.mode === 'bike' ? b.bank : 0, pitch: 0, tilt: 0, dash: false, coast: b.v < 0.3, joy: p.joy > 0, surf: b.mode === 'swim' ? 1 : 0, look, feel: { ...FEEL, tire: clamp((0.45 - p.need.energy) / 0.45, 0, 1), smile: p.joy > 0 ? 0.8 : p.talk ? 0.35 : clamp(md * 0.3, 0, 0.3), sad: p.talk ? 0 : clamp(-md * 0.5, 0, 0.5), squint: 0.4 * T.hot() }, act: a && a.phase === 'do' && !b.path && !p.talk && b.mode === 'run' ? (s && s.seat && ['sit', 'picnic', 'sea', 'tea'].includes(a.joint ? T.dates.find((d) => d.id === a.joint)?.act : a.id) ? 'sit' : a.id) : p.sign ? p.sign.id : null, hide: p.in || p.gone }; };
   T.clock = () => clock(T.min); T.day = () => WEEK[Math.floor(T.min / DAY) % 7]; T.name = (a) => (a.joint ? TOGETHER[T.dates.find((d) => d.id === a.joint)?.act]?.name : null) || ACTS[a.id].name;
   // 次の予定（見るページと、確かめに使う）

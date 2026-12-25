@@ -76,7 +76,7 @@ export function options(T, p) {
   for (const id in ACTS) {
     const A = ACTS[id]; if (A.job || !A.dur || id === 'sleep') continue; if (id === 'sip' && p.in) continue; if (A.here) push(id, null);
     else if (A.friend) { for (const o of T.all) if (o !== p) { const r = p.rel[o.id], g = guess(T, p, o); if (!g || T.min - r.last < 100) continue; const word = p.later.find((l) => l.to === o.id && l.at <= T.min), parts = [['friend', 0.22 * r.near]]; if (word) parts.push(['later', 0.35 * (0.4 + r.near) * clamp((T.min - word.at) / 600 + 0.5, 0.5, 1.4)]); push(id, g.spot, { with: o.id, sure: g.sure, parts, mul: g.sure }); } }
-    else if (id === 'buy') { const it = wish(T, p); if (it) push(id, T.byTag('shop')[0].id, { item: it.id, parts: [['want', it.v]] }); }
+    else if (id === 'buy') { const it = wish(T, p); if (it) for (const s of T.byTag('shop')) push(id, s.id, { item: it.id, parts: [['want', it.v]] }); }
     else if (id === 'ride' && !D.ride) continue; else if (id === 'tend') { const dry = new Set(T.plants.filter((f) => f.by === p.id && T.min - f.wet > 900).map((f) => f.spot)); for (const spot of dry) push(id, spot, { parts: [['flower', 0.3]] }); } // 花がいくつあっても、行く所は1つ
     else if (A.loop) push(id, null); else if (A.home) push(id, D.home, id === 'eat' && n.food < 0.12 ? { rank: n.food < 0.06 ? 3 : 2 } : id === 'water' && n.water < 0.1 ? { rank: 3 } : {}); else for (const s of T.byTag(A.tag)) push(id, s.id, id === 'sip' && n.water < 0.1 ? { rank: 3 } : {});
   }
