@@ -21,6 +21,8 @@ function pack(from, to, lay, ids, sort) {
   const back = Buffer.from(unpack(new Uint8Array(body))), hj = Buffer.from(JSON.stringify(heads)), hl = Buffer.alloc(4); hl.writeUInt32LE(hj.length); if (!back.equals(Buffer.concat([hl, hj, ...plain]))) throw new Error(to + '：もどした物が、もとと同じにならない');
   fs.writeFileSync(path.join(here, to), out); console.log(to, (out.length / 1024).toFixed(0) + 'KB', heads.map((h) => (h.id || h.name) + ' ' + h.ni / 3).join('、'));
 }
-pack('frame.bin', 'cast.pk.bin', BODY, ['nagi', 'ren', 'kaya'], true); // 選べる3人
-pack('frame.bin', 'town.pk.bin', BODY, ['yuna', 'mata', 'kagami'], true); // 町の人（people.js の TOWN）。始めたあとで読む
+pack('frame.bin', 'cast.pk.bin', BODY, ['nagi', 'ren', 'kaya'], true); // 見本のページ用
+// 1人ずつ：ゲームは、その場に出る人だけを読む
+{ const z = zlib.gunzipSync(fs.readFileSync(path.join(here, 'frame.bin'))), ids = JSON.parse(z.subarray(4, 4 + z.readUInt32LE(0))).map((h) => h.id), dir = path.join(here, 'body'); fs.mkdirSync(dir, { recursive: true });
+  for (const f of fs.readdirSync(dir)) if (!ids.includes(f.replace('.pk.bin', ''))) fs.unlinkSync(path.join(dir, f)); for (const id of ids) pack('frame.bin', `body/${id}.pk.bin`, BODY, [id], true); }
 pack('wear-hero.bin', 'wear-hero.pk.bin', WEAR, null, false); // 主役の服

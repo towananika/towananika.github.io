@@ -5,7 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="眠ると、もう1つの町にいる。歩いて灯をともし、朝の駅へ行く3Dゲームの試作。">
 <meta name="theme-color" content="#111a38">
-<title>トライアスロン（試作） | あそび場</title>
+<title>トライアスロン｜眠ると、もう1つの町にいる。ブラウザで遊べる3Dゲーム（試作）</title>
+<link rel="canonical" href="https://towananika.github.io/play/triathlon/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="とわなにか">
+<meta property="og:title" content="トライアスロン">
+<meta property="og:description" content="眠ると、もう1つの町にいる。灯をともして、朝の駅へ。ブラウザで遊べる3Dゲームの試作。">
+<meta property="og:url" content="https://towananika.github.io/play/triathlon/">
+<meta property="og:image" content="https://towananika.github.io/play/triathlon/share/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--bg:#111a38;--ink:#eef4ff;--lamp:#ffc878;--glass:rgb(8 14 34/.66);--line:rgb(238 244 255/.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
@@ -39,7 +49,7 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 #pgrid{display:grid;gap:6px;margin:12px 0 0}#pgrid button{min-height:44px;padding:4px 2px;font-size:14px;line-height:1.3;position:relative}#pgrid small{display:block;font-size:11px;font-weight:400}#pgrid button[aria-current=true]{outline:3px solid #f26a12;outline-offset:-1px}
 #pmsg{min-height:20px;margin:6px 0;font-size:13px;line-height:20px}#pick #pgo{width:100%;min-height:56px;border:0;background:#f7a13a;color:#1a1208;font-weight:800;font-size:18px}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg);border-color:var(--ink);font-weight:700}
-#go{width:100%;min-height:56px;border:0;background:var(--lamp);color:#1a1208;font-weight:800;font-size:18px}#go:disabled{opacity:.6}
+#go{width:100%;min-height:56px;border:0;background:var(--lamp);color:#1a1208;font-weight:800;font-size:18px}#go:disabled{opacity:.6}#go.wait{background:linear-gradient(90deg,transparent var(--p),rgb(0 0 0/.28) 0),var(--lamp);background-clip:border-box}
 .cr{margin:10px 0 0;font-size:12px}.cr a{color:inherit;display:inline-block;padding:8px 0}
 [hidden]{display:none!important}
 #tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:14px}#tabs button{min-height:44px;font-size:15px;background:var(--glass)}#tabs button+button{border-left:0}
@@ -51,9 +61,15 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 @media (max-aspect-ratio:1/1) and (max-height:700px){#pgrid.many{grid-auto-flow:column;grid-auto-columns:76px;grid-template-columns:none!important;overflow-x:auto;padding:3px}#pinfo dl{font-size:14px;margin:2px 0 6px;min-height:0}#pp{padding-top:8px}#pmsg{margin:2px 0}}
 @media (min-aspect-ratio:1/1){#pick{width:min(460px,46vw);background:#fff;justify-content:flex-start;gap:20px;border-right:1.5px solid var(--line)}#pp{border:0;margin:auto 0}#top{background:linear-gradient(90deg,var(--bg) 30%,transparent 62%)}.in{margin:auto auto auto 5vw;max-width:420px;padding-top:16px}}
 @media (prefers-reduced-motion:reduce){#say,#fade{transition:none}}
+button,.chip,#say,#card>div,#talk{border-radius:12px}#tabs button:first-child{border-radius:12px 0 0 12px}#tabs button+button{border-radius:0 12px 12px 0}
+#poster{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}#cv{opacity:0;transition:opacity .6s}#cv.on{opacity:1}
+#skip{position:fixed;z-index:3;right:calc(env(safe-area-inset-right) + 12px);top:calc(env(safe-area-inset-top) + 10px);min-height:44px;padding:0 18px;font-size:14px;background:var(--glass)}#talk[hidden]~#skip{display:none}
 </style>
+<link rel="modulepreload" href="vendor/rapier-web.js">
+<link rel="preload" as="fetch" crossorigin href="vendor/rapier.wasm.gz">
 </head>
 <body>
+<img id="poster" src="poster.webp?v=1" alt="">
 <canvas id="cv" aria-label="3Dの世界。キーか、画面の左がわを引いて動きます"></canvas>
 <div id="bar" hidden><button id="back">世界をえらぶ</button><div id="dots" role="img"></div><button id="snd">音あり</button></div>
 <div id="chips" hidden><span class="chip" id="near" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-9 6 7 0 3-6 7Z" fill="currentColor"/></svg><span></span></span><span class="chip" id="door" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-9 6 7 0 3-6 7Z" fill="currentColor"/></svg><span></span></span></div>
@@ -62,6 +78,7 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 <button id="act" hidden>とぶ</button>
 <button id="ride" hidden>のる<kbd>F</kbd></button>
 <button id="talk" hidden><b></b><span></span><i>つぎへ</i></button>
+<button id="skip">会話をとばす</button>
 <div id="credit"></div>
 <div id="fade" role="status"><span>町を読みこみ中…</span></div>
 <div id="card" role="dialog" aria-modal="true" aria-labelledby="ct" hidden><div></div></div>
@@ -75,9 +92,11 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 <div id="pfree"><p class="lab" id="lw">世界</p><div id="worlds" role="group" aria-labelledby="lw"></div></div>
 <button id="team"></button>
 <div class="set"><button id="limit"></button><button id="vo"></button><button id="again" hidden>はじめから</button></div>
-<button id="go" disabled>読みこみ中…</button>
+<button id="go">夜をはじめる</button>
 <p class="cr"><a href="../">あそび場へ</a>　物理：<a href="vendor/rapier-LICENSE.txt">Rapier（Apache-2.0）</a><br>現実の町のデータ：<a href="https://www.mlit.go.jp/plateau/" rel="noopener">3D都市モデル（Project PLATEAU）</a>を加工、<a href="https://www.openstreetmap.org/copyright" rel="noopener">© OpenStreetMap contributors</a><br><span id="piano"></span><br>せりふの声は、AIで作った架空の声です</p>
 </div></section>
-<script src="worlds.js?v=13"></script>
+<script src="lang.js?v=1"></script>
+<script src="worlds.js?v=14"></script>
+<script src="share/share.js" defer></script>
 </body>
 </html>
