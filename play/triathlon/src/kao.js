@@ -70,9 +70,9 @@ IDS.forEach((id) => { const d = document.createElement('div'), b = document.crea
 
 // 使う人だけを、必要になった時に作る
 let K = null, C = null;
-async function need() { for (const id of st.tab === 'trio' ? IDS : [st.who]) { if (P[id]) continue; const h = K.make(id); h.makeup('day'); h.look.uInk.value.setRGB(0.14, 0.2, 0.29); h.look.uTint.value = 1; h.look.uMus.value = 0; const p = { h, d: drive(id, { level: st.lv }), B: blank(), w: HERO[id] ? C.dress(h, HERO[id].at(-1), { px: 700 }) : null }; p.f = attach(h); P[id] = p; sc.add(h.root); for (let i = 0; i < 60; i++) step(id, 1 / 60); p.at = h.head().clone(); await 0; } }
+async function need() { for (const id of st.tab === 'trio' ? IDS : [st.who]) { if (P[id]) continue; const h = K.make(id); h.face(false); h.makeup('day'); h.look.uInk.value.setRGB(0.14, 0.2, 0.29); h.look.uTint.value = 1; h.look.uMus.value = 0; const p = { h, d: drive(id, { level: st.lv }), B: blank(), w: HERO[id] ? C.dress(h, HERO[id].at(-1), { px: 700 }) : null }; p.f = attach(h); P[id] = p; sc.add(h.root); for (let i = 0; i < 60; i++) step(id, 1 / 60); p.at = h.head().clone(); await 0; } }
 function tick(dt) { t += dt; for (const id of on()) step(id, dt); if (st.tab === 'feel' && P[st.who]) for (const b of bars) b.u.style.width = Math.min(100, Math.round(100 * Math.max(P[st.who].A.L[NO[b.k]], P[st.who].A.R[NO[b.k]]))) + '%'; if (st.tab === 'mus' && st.amt == null && P[st.who]) $('amt').value = 100 * P[st.who].v; }
 function frame(n) { if (!st.still) requestAnimationFrame(frame); const dt = Math.min(0.05, (n - last) / 1000 || 0); last = n; if (document.hidden) return; tick(dt); draw(); }
 window.__k = { st, P, FEEL, tick, draw, go, show, turn, need, level, raw: (a) => { st.raw = a; } }; // 見本を撮る時に使う
 show();
-(async () => { [K, C] = await Promise.all([cast('frame.bin?v=15'), closet('wear-hero.bin?v=1')]); await need(); go(); $('msg').hidden = true; draw(); requestAnimationFrame((n) => { last = n; frame(n); }); })().catch((e) => { console.error(e); $('msg').textContent = '読みこめませんでした。開き直してください'; });
+(async () => { [K, C] = await Promise.all([cast('frame.bin?v=16'), closet('wear-hero.bin?v=1')]); await need(); go(); $('msg').hidden = true; draw(); requestAnimationFrame((n) => { last = n; frame(n); }); })().catch((e) => { console.error(e); $('msg').textContent = '読みこめませんでした。開き直してください'; });
