@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="がれきの土地に、5人と一緒に最初の家を建てるゲーム。案を出し、心配を聞き、直して、みんなで建てて、灯をともす。約5分、無料、登録なし。">
+<meta name="theme-color" content="#1b2340">
+<title>がれきの町の、最初の家</title>
+<style>
+:root{--ink:#1b2340;--soft:#50586f;--paper:#f7f0df;--line:#d9cda9;--lamp:#ffc65c;--key:#a8470b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--ink);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+h2,p,ul{margin:0;padding:0}button{font:inherit;color:inherit;background:#fffaf0;border:2px solid var(--line);border-radius:16px;min-height:56px;padding:8px 12px;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,#talk:focus-visible{outline:3px solid var(--key);outline-offset:2px}svg{width:46px;height:46px;display:block;flex:none}
+header{color:var(--paper);padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;min-height:72px}
+#goal{font-size:19px;font-weight:700;line-height:1.35;text-wrap:balance}
+
+
+#menu{background:none;border:0;width:44px;padding:0;margin-right:-8px;font-size:24px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:manipulation}
+
+
+#veil{position:absolute;inset:0;background:#0b0e26;opacity:0;pointer-events:none;transition:opacity .45s}#veil.on{opacity:1}
+
+
+
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%;max-width:680px;margin:0 auto}
+.big{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:104px;text-align:center;line-height:1.3;padding:8px 6px}.big b{font-size:17px}.big span{font-size:14px;color:var(--soft)}.key{background:var(--lamp);border-color:var(--lamp);animation:beat 1.8s ease-in-out infinite}@keyframes beat{50%{box-shadow:0 0 0 6px rgb(255 198 92/.4)}}
+.slim{flex:1 0 100%;width:100%;font-weight:700;min-height:56px}
+.face{display:grid;place-items:center;width:58px;height:58px;margin:0 auto;border-radius:50%;background:var(--c);color:#fff;font:700 24px/1 inherit;font-size:25px;font-weight:700;font-style:normal;border:3px solid #fff;box-shadow:0 0 0 3px var(--c)}
+.over{position:fixed;z-index:4;inset:0;display:grid;place-items:center;padding:16px;background:rgb(11 14 38/.6)}.box{background:var(--paper);width:100%;max-width:430px;max-height:100%;overflow:auto;padding:20px;border-radius:22px}.box h2{font-size:22px;margin-bottom:10px;text-align:center}.go{width:100%;background:var(--lamp);border-color:var(--lamp);font-weight:700;font-size:18px;margin-top:12px}
+
+
+.set{display:grid;gap:8px}.set button{font-weight:700;font-size:17px}#sound[aria-pressed=false]{text-decoration:line-through;opacity:.7}
+#main{position:relative;flex:1;min-height:0;background:#101432}#src{position:absolute;right:6px;top:4px;font-size:11px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;opacity:.85;pointer-events:none}#src.pl{color:var(--soft);text-shadow:none}
+#sky{width:40px;height:40px;border-radius:50%;position:relative;overflow:hidden;background:color-mix(in srgb,#8fc4de,#2a2f66 calc(var(--n,0)*100%))}#sky::before{content:"";position:absolute;left:12px;width:16px;height:16px;border-radius:50%;top:calc(8px + var(--n,0)*34px);background:#ffd257}#sky::after{content:"";position:absolute;left:13px;width:14px;height:14px;border-radius:50%;top:calc(-24px + var(--n,0)*36px);background:#fff4cf}
+#panel{background:var(--paper);padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);height:208px;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:8px}
+#talk{width:100%;max-width:680px;margin:0 auto;flex:1;cursor:pointer;position:relative;padding:2px 4px}.name{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}.name .face{width:36px;height:36px;margin:3px;font-size:17px;border-width:2px;box-shadow:0 0 0 2px var(--c)}.line{font-size:21px;line-height:1.55;font-weight:600;margin-top:8px;text-wrap:pretty}.more{position:absolute;right:4px;bottom:0;font-style:normal;color:var(--key)}
+.big b,.line,#goal,.big span,.tiny{word-break:auto-phrase}.big{min-height:112px}.big .face{width:46px;height:46px;font-size:21px;margin-bottom:3px}.wide{min-height:58px}.slim{flex:none;max-width:680px;margin:0 auto}.card{text-align:center}.card h2{font-size:22px}.card p{font-size:17px}.tiny{text-align:center;font-size:17px;font-weight:600;text-wrap:balance}#credit{font-size:12px;color:var(--soft);margin-top:12px}
+@media(min-width:860px){header{padding:12px 20px}#goal{font-size:23px}#panel{height:212px}}
+@media(prefers-reduced-motion:reduce){#veil{transition:none}.key{animation:none}}
+</style>
+</head>
+<body>
+<header><i id="sky" aria-hidden="true"></i><p id="goal" role="status"></p><button id="menu">≡</button></header>
+<main id="main"><canvas id="cv" aria-hidden="true"></canvas><small id="src"></small><div id="veil"></div></main>
+<section id="panel" aria-live="polite"></section>
+<div class="over" id="opt" role="dialog" aria-labelledby="opT" hidden><div class="box"><h2 id="opT"></h2><div class="set"><button id="sound"></button><button id="lang"></button><button id="again"></button></div><p id="credit"></p><button class="go" id="opB"></button></div></div>
+<script src="first.js?v=2"></script>
+</body>
+</html>

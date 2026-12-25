@@ -2,6 +2,7 @@
 import * as T from 'three';
 import { uniforms as U, DEV } from './draw.js';
 import { stage } from './map/scene.js';
+import { growStage, FAR } from './start-scene.js';
 import { echoView } from './echo-draw.js';
 import { rideView } from './ride-draw.js';
 import { dust } from './dust.js';
@@ -16,11 +17,11 @@ export function view(canvas) {
   const LIGHTS = { day: { sun: [0.5, 0.72, 0.42], c: [0.5, 0.46, 0.38], sky: [0.66, 0.7, 0.76], gnd: [0.5, 0.5, 0.48] }, night: { sun: [-0.5, 0.72, 0.42], c: [0.3, 0.32, 0.4], sky: [0.36, 0.38, 0.48], gnd: [0.2, 0.21, 0.3] }, sea: { sun: [0.15, 0.95, 0.2], c: [0.34, 0.5, 0.5], sky: [0.5, 0.62, 0.68], gnd: [0.2, 0.28, 0.4] } };
   const base = (w) => Object.assign({}, LIGHTS[w.mode === 'swim' ? 'sea' : w.pal.day ? 'day' : 'night'], w.pal.light);
   function light(L) { U.uSun.value.set(...L.sun).normalize(); U.uSunC.value.set(...L.c); U.uSkyC.value.set(...L.sky); U.uGndC.value.set(...L.gnd); }
-  const none = new T.Group(), shadow = (b, f) => cast(b, f, cheap && ++turn % 3);
+  const none = new T.Group(), shadow = (b, f, again) => cast(b, f, cheap && ++turn % 3, again);
   // 近い街灯6つ
   function near(w, b) { const q = (w.lamps || []).map((l) => [Math.hypot(l[0] - b.x, l[2] - b.z), l]).sort((a, c) => a[0] - c[0]); for (let i = 0; i < 6; i++) { const e = q[i]; if (e) lamps[i].set(...e[1], 1.1 * Math.min(1, Math.max(0, (70 - e[0]) / 15))); else lamps[i].set(0, -999, 0, 0); } }
   const puffs = dust(); sc.add(puffs.root); let curW = null, rides = null, waves = null, cur = null, pal = null, hero = null, crew = [], friend = null, one = null, ratio = 1.5;
-  function world(G) { curW = G.w; if (cur) cur.dispose(); cur = stage(G.w); sc.add(cur.root); if (rides) rides.dispose(); rides = rideView(G); sc.add(rides.root); if (waves) waves.dispose(); waves = echoView(G); sc.add(waves.root); pal = G.w.pal; light(base(G.w)); if (friend) meet(null); for (const h of [hero, ...crew]) if (h) paint(h, pal); }
+  function world(G) { curW = G.w; if (cur) cur.dispose(); cur = G.w.grow ? growStage(G.w) : stage(G.w); cam.far = G.w.grow ? FAR : 900; cam.updateProjectionMatrix(); sc.add(cur.root); if (rides) rides.dispose(); rides = rideView(G); sc.add(rides.root); if (waves) waves.dispose(); waves = echoView(G); sc.add(waves.root); pal = G.w.pal; light(base(G.w)); if (friend) meet(null); for (const h of [hero, ...crew]) if (h) paint(h, pal); }
   const paint = (hero, pal) => { hero.look.uInk.value.setRGB(...pal.hero); hero.look.uBg.value.setRGB(...pal.bg); if (hero.look.uFace) hero.look.uFace.value = 0.32; else hero.look.uTint.value = pal.day ? 0.25 : 1; hero.bikeMat.color.setRGB(...pal.lamp, T.SRGBColorSpace); };
   // h＝動かす人、list＝いっしょに歩く人
   function setHero(h, list) { for (const q of [hero, ...crew]) if (q) sc.remove(q.root); hero = h; crew = list || []; for (const q of [h, ...crew]) { sc.add(q.root); if (pal) paint(q, pal); } soon(); }
@@ -33,7 +34,7 @@ export function view(canvas) {
   function marks(G, t) { const a = G.aim, d = a ? Math.hypot(a.x - G.b.x, a.z - G.b.z) : 0; post.visible = !!a && d > 12; if (post.visible) { post.position.set(a.x, a.y, a.z); post.scale.set(Math.max(1, d / 90), 1, Math.max(1, d / 90)); post.material.color.setRGB(...pal.lamp, T.SRGBColorSpace); post.material.opacity = 0.5 * Math.min(1, (d - 12) / 10); }
     const f = G.finds; bits.visible = !!f && f.some((q) => !q.got); if (bits.visible) { bits.material.color.setRGB(...pal.lamp, T.SRGBColorSpace); for (let i = 0; i < 6; i++) { const q = f[i], k = q && !q.got ? 1 + 0.15 * Math.sin(t * 3 + i) : 0; bm.makeRotationY(t * 1.4 + i).scale(p3.set(k, k * 1.5, k)); if (q) bm.setPosition(q.x, q.y + 1 + 0.12 * Math.sin(t * 1.7 + i * 2), q.z); bits.setMatrixAt(i, bm); } bits.instanceMatrix.needsUpdate = true; } }
   const p3 = new T.Vector3();
-  function draw(G, S, t, dt) { if (warming) return; marks(G, t); if (one) { post.visible = bits.visible = false; if (!DEV) shadow({ x: 0, y: 0, z: 0 }, none); gl.render(sc, cam); return; } cur.tick(t, dt, cam, S.lit, !!S.over, G.space.time); rides.tick(t, dt, hero, cam); waves.tick(cam); puffs.tick(dt); if (!DEV) { near(G.w, G.b); shadow(G.b, cur.fixed); } gl.render(sc, cam); }
+  function draw(G, S, t, dt) { if (warming) return; marks(G, t); if (one) { post.visible = bits.visible = false; if (!DEV) shadow({ x: 0, y: 0, z: 0 }, none); gl.render(sc, cam); return; } cur.tick(t, dt, cam, S.lit, !!S.over, G.space.time); rides.tick(t, dt, hero, cam); waves.tick(cam); puffs.tick(dt); if (!DEV) { if (!G.w.grow) near(G.w, G.b); shadow(G.b, cur.fixed, cur.again); } gl.render(sc, cam); }
   // 描く部品（シェーダー）を、画面を止めずに裏で作る。できるまで draw は何も描かない
   const Qk = quick(); const people = () => [hero, ...crew, friend, one].filter(Boolean);
   const soon = () => { if (!DEV) for (const h of people()) Qk.soon(h.root); };
