@@ -23,7 +23,7 @@
     },
     en: {
       title: 'The rain has stopped. Who runs beside you?', alt: 'From left: Nesema, Bimona and Kapima', lead: 'Five small moments. Pick the answer closest to you, and one of three runners will join you. It takes about a minute.', start: 'Start', note: 'Your answers are not saved or sent. This is not a personality test, just a playful way into the game.',
-      prev: 'Go back one', came: 'Running beside you:', go: 'Run through the town', send: 'Send to a friend', again: 'Choose again', end: 'Different answers bring a different runner. The game itself is in Japanese only for now. To just walk around, choose 自由に見て回る (explore freely).', about: 'What kind of game is Triathlon?', other: '日本語',
+      prev: 'Go back one', came: 'Running beside you:', go: 'Run through the town', send: 'Send to a friend', again: 'Choose again', end: 'Different answers bring a different runner. In the game, menus and subtitles are in English and the voices are in Japanese.', about: 'What kind of game is Triathlon?', other: '日本語',
       copied: 'Text and link copied', failed: 'Could not copy', msg: function (n) { return 'The rain stopped, and ' + n + ' is running beside me. Who runs beside you?'; },
       who: {
         nagi: ['Nesema', 'Say something, and the reply comes a little late. But everything you said is remembered.', 'Nesema walks past the interesting things, then turns back for a second look. This will be an unhurried night.'],
@@ -43,7 +43,7 @@
   var BY = [['ren', 'nagi', 'kaya'], ['kaya', 'ren', 'nagi'], ['nagi', 'kaya', 'ren'], ['ren', 'kaya', 'nagi'], ['kaya', 'nagi', 'ren']], t = T[en ? 'en' : 'ja'], PAGE = BASE + (en ? 'en/' : ''), pick = [], now = null;
   document.documentElement.lang = en ? 'en' : 'ja';
   document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = t[e.getAttribute('data-t')]; });
-  $('pic').alt = t.alt; $('about').href = root + (en ? '../en/' : '../about/'); $('other').href = en ? root + '?lang=ja' : root + 'en/'; $('other').lang = en ? 'ja' : 'en';
+  $('pic').alt = t.alt; $('play').href = root + '../?lang=' + (en ? 'en' : 'ja'); $('about').href = root + (en ? '../en/' : '../about/'); $('other').href = en ? root + '?lang=ja' : root + 'en/'; $('other').lang = en ? 'ja' : 'en';
   function show(id) { ['a', 'q', 'r'].forEach(function (x) { $(x).hidden = x !== id; }); scrollTo(0, 0); }
   function ask() {
     var i = pick.length, q = t.q[i]; $('n').textContent = (i + 1) + ' / ' + t.q.length; $('qt').textContent = q[0]; $('o').textContent = '';

@@ -20,11 +20,13 @@
   if (bar && talk) { var o = new MutationObserver(function () { if (done || (bar.hidden && talk.hidden)) return; o.disconnect(); begin(); }); [bar, talk].forEach(function (e) { o.observe(e, { attributes: true, attributeFilter: ['hidden'] }); }); }
 
   var go = $('go'); if (!go) return;
-  var b = document.createElement('button'); b.type = 'button'; b.id = 'share'; b.textContent = '友だちに送る'; b.setAttribute('aria-live', 'polite');
+  // 画面の言葉は、本体と同じく ?lang か端末の言葉で決める
+  var lang = q.get('lang') || navigator.language || 'ja', en = !/^ja/i.test(lang), SEND = en ? 'Send to a friend' : '友だちに送る';
+  var b = document.createElement('button'); b.type = 'button'; b.id = 'share'; b.textContent = SEND; b.setAttribute('aria-live', 'polite');
   b.style.cssText = 'display:block;width:100%;min-height:48px;margin-top:8px;font-size:15px;background:var(--glass)';
-  function say(t) { b.textContent = t; setTimeout(function () { b.textContent = '友だちに送る'; }, 2600); }
+  function say(t) { b.textContent = t; setTimeout(function () { b.textContent = SEND; }, 2600); }
   function old() { var a = document.createElement('textarea'); a.value = PAGE; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok; }
-  function copy() { var r = function (ok) { say(ok ? 'リンクをコピーしました' : 'コピーできませんでした'); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PAGE).then(function () { r(true); }, function () { r(old()); }); else r(old()); }
-  b.addEventListener('click', function () { if (navigator.share) navigator.share({ title: 'トライアスロン', text: '眠ると、もう1つの町にいる。ブラウザで遊べる3Dゲーム', url: PAGE }).catch(function (e) { if (e && e.name !== 'AbortError') copy(); }); else copy(); });
+  function copy() { var r = function (ok) { say(ok ? (en ? 'Link copied' : 'リンクをコピーしました') : (en ? 'Could not copy' : 'コピーできませんでした')); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PAGE).then(function () { r(true); }, function () { r(old()); }); else r(old()); }
+  b.addEventListener('click', function () { if (navigator.share) navigator.share({ title: en ? 'Triathlon' : 'トライアスロン', text: en ? 'Fall asleep, and you are in another town. A 3D game in your browser.' : '眠ると、もう1つの町にいる。ブラウザで遊べる3Dゲーム', url: PAGE }).catch(function (e) { if (e && e.name !== 'AbortError') copy(); }); else copy(); });
   go.insertAdjacentElement('afterend', b);
 })();

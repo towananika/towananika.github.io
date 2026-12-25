@@ -4,7 +4,7 @@
 
 ## Games
 
-- [トライアスロン / Triathlon: The First Night](https://towananika.github.io/play/triathlon/about/): Free 3D exploration game prototype. Fall asleep, walk another town, light lamps, reach the morning station. One night is up to 15 minutes. No download or sign-up. Text and voice are in Japanese. Play: https://towananika.github.io/play/triathlon/
+- [トライアスロン / Triathlon: The First Night](https://towananika.github.io/play/triathlon/about/): Free 3D exploration game prototype. Fall asleep, walk another town, light lamps, reach the morning station. One night is up to 15 minutes. No download or sign-up. Text in English or Japanese, voices in Japanese. Play: https://towananika.github.io/play/triathlon/
 - [いっしょに走るのはだれ？](https://towananika.github.io/play/triathlon/who/): One-minute, five-question intro to the three lead characters, in Japanese and [English](https://towananika.github.io/play/triathlon/who/en/)
 - [English page](https://towananika.github.io/play/triathlon/en/): The same game explained in English
 - [漢江ハイウェイ](https://towananika.github.io/drive/): Driving game on the highways of Seoul (日本語, 한국어, English)
