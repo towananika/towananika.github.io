@@ -63,7 +63,7 @@ small{display:block;font-size:13px;line-height:1.7;color:var(--sub);margin-top:2
     $('pos').style.transform = `scaleX(${Math.min(1, x / r.c.L)})`; const k = r.call.now; if (k !== r.k) { r.k = k; $('cap').textContent = k ? T[k][2] : ''; $('cap').className = k && k.startsWith('w-') ? 'w' : ''; } document.querySelectorAll('#all button').forEach((b) => b.setAttribute('aria-current', b.dataset.k === k)); if (o.end && !r.call.busy && r.call.done) stop();
   }
   $('go').addEventListener('click', () => {
-    if (R) return stop(); on(); if (one) one.stop(0.1); const s = Date.now() % 99991 + 7, c = C.make(s), run = K.field ? K.field(s * 13 + 5) : K.WHO.slice(0, 4).map((w, i) => ({ s: K.roll(K.rng(s + i)), plan: w[1] })).concat(K.rivals(s * 13 + 5));
+    if (R) return stop(); on(); if (one) one.stop(0.1); const s = Date.now() % 99991 + 7, c = C.make(s, C.TOWNS && C.TOWNS[s % C.TOWNS.length]), run = K.field ? K.field(s * 13 + 5) : K.WHO.slice(0, 4).map((w, i) => ({ s: K.roll(K.rng(s + i)), plan: w[1] })).concat(K.rivals(s * 13 + 5));
     const call = LightCall.create(ac), mus = LightBgm.create(ac, call.under), go = ac.currentTime + WAIT; mus.master.gain.value = 0.42; mus.start(ac.currentTime + 0.1); setTimeout(() => { if (R && R.mus === mus) mus.go(go); }, (WAIT - 0.4) * 1000); R = { o: K.create(s + 9, run, c), c, call, mus, go, t: 0, p: '', part: 0 }; $('go').textContent = '止める'; frame();
   });
   Promise.all([LightCall.load(), LightBgm.load()]).then(([t]) => { T = t; list(); $('go').disabled = false; $('go').textContent = '1レース分を、音だけで聞く'; }, () => { $('go').textContent = '読みこめませんでした。ページを開きなおしてください'; });
