@@ -17,6 +17,7 @@ export function space(R, P, mode, start, water) {
   const skin = (c, f, e) => c.setFriction(f).setRestitution(e).setFrictionCombineRule(Min).setRestitutionCombineRule(Min), fix = (c) => W.createCollider(skin(c, 1, 1).setCollisionGroups(LAND)), turn = (y) => ({ x: 0, y: Math.sin(y / 2), z: 0, w: Math.cos(y / 2) });
 
   // ---- 地面と、動かない物
+  let built = [];
   const F = P.at.field; if (F) { const a = new Float32Array(F.nx * F.nz); for (let j = 0; j < F.nz; j++) for (let i = 0; i < F.nx; i++) a[i * F.nz + j] = F.h[j * F.nx + i]; const w = (F.nx - 1) * F.step, d = (F.nz - 1) * F.step; fix(R.ColliderDesc.heightfield(F.nz - 1, F.nx - 1, a, { x: w, y: 1, z: d }).setTranslation(F.x0 + w / 2, 0, F.z0 + d / 2)); }
   for (const s of P.solids) { const h = (s.y1 - s.y0) / 2; if (h <= 0) continue; if (s.r) fix(R.ColliderDesc.cylinder(h, s.r).setTranslation(s.x, s.y0 + h, s.z)); else if (s.slope) { const q = []; for (const x of [-s.hx, s.hx]) for (const z of [-s.hz, s.hz]) q.push(x, s.y0, z, x, s.y1 + (z > 0 ? s.slope : 0), z); const c = R.ColliderDesc.convexHull(new Float32Array(q)); if (c) fix(c.setTranslation(s.x, 0, s.z).setRotation(turn(s.yaw || 0))); } else fix(R.ColliderDesc.cuboid(s.hx, h, s.hz).setTranslation(s.x, s.y0 + h, s.z).setRotation(turn(s.yaw || 0))); }
   if (swim && water !== null) fix(R.ColliderDesc.cuboid(400, 0.5, 400).setTranslation(0, 0.5, 0)); // 水面より上へは、うかばない
@@ -78,6 +79,7 @@ export function space(R, P, mode, start, water) {
       for (const q of core.all) q.before(q.want, i, h);
       for (const e of movers) { const m = e[0](core.time + h), o = e[1]; if (!m || !o) { if (o) W.removeRigidBody(o); e[1] = m ? mover(m) : null; continue; } o.setNextKinematicTranslation({ x: m.x, y: m.y + m.hy, z: m.z }); o.setNextKinematicRotation(turn(m.yaw || 0)); }
       for (const o of P.props) { const q = o.body; if (q.isSleeping()) continue; if (!swim && water != null) { if (q.translation().y - o.R < water) float(o, h); } o.was = q.linvel(); }
+      if (P.walls) { for (const c of built) W.removeCollider(c, false); built = P.walls.map((s) => { const h = (s.y1 - s.y0) / 2; return fix(R.ColliderDesc.cuboid(s.hx, h, s.hz).setTranslation(s.x, s.y0 + h, s.z).setRotation(turn(s.yaw || 0))); }); for (const q of core.all) q.out(P.walls); P.walls = null; } // 遊んでいる間に建った物
       W.step(); core.time += h;
       for (const q of core.all) q.after();
       for (const o of P.props) { const q = o.body; if (q.isSleeping()) continue; const t = q.translation(), r = q.rotation(), u = q.linvel(); o.c[0] = t.x; o.c[1] = t.y; o.c[2] = t.z; o.rot = [r.x, r.y, r.z, r.w]; const jump = Math.hypot(u.x - o.was.x, u.y - o.was.y + P.g * h, u.z - o.was.z); if (jump > 0.5 && Math.hypot(t.x - b.x, t.z - b.z) < 14) ev.hit = Math.max(ev.hit, jump); if (t.y < -90 || !Number.isFinite(t.y)) S.back(o); }
@@ -90,6 +92,8 @@ export function space(R, P, mode, start, water) {
   S.body = (o) => { B.mass = o.mass + (mode === 'bike' ? 10 : 0); B.push = BODY[mode].push * o.mass * o.power / 55; trunk.setMass(B.mass); };
   S.mass = () => B.mass;
   S.lead = () => { core.lead = S; }; // 動かす人を、この人にする
+  // いま立っている所に物が建ったら、いちばん近い外側へ出す（出さないと、物理が強くはじき飛ばす）
+  S.out = (L) => { for (let k = 0; k < 3; k++) for (const s of L) { const p = me.translation(), y = p.y - up; if (y > s.y1 || y + B.tall < s.y0) continue; const c = Math.cos(s.yaw || 0), e = Math.sin(s.yaw || 0), X = p.x - s.x, Z = p.z - s.z, u = X * c - Z * e, v = X * e + Z * c, a = s.hx + B.r + 0.05, d = s.hz + B.r + 0.05; if (Math.abs(u) >= a || Math.abs(v) >= d) continue; const side = a - Math.abs(u) < d - Math.abs(v), U = side ? (u < 0 ? -a : a) : u, V = side ? v : v < 0 ? -d : d, x = s.x + U * c + V * e, z = s.z - U * e + V * c; S.move({ x, y: Math.max(y, P.at(x, z)), z }, true); } };
   S.join = person; S.leave = () => { core.all.splice(core.all.indexOf(S), 1); core.ids.delete(me.handle); W.removeRigidBody(me); };
   S.free = () => { for (const o of P.props) o.body = null; W.free(); };
   return S;

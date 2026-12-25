@@ -6,6 +6,7 @@
     // ---- 名前
     'ネセマ': 'Nesema', 'ビモナ': 'Bimona', 'カピマ': 'Kapima', 'リナ': 'Rina', 'ココ': 'Coco', 'ソラ': 'Sora', 'ユナ': 'Yuna', 'トキ': 'Toki', 'メイ': 'Mei', 'カノ': 'Kano', 'ニコ': 'Nico', 'スミ': 'Sumi', '町の人': 'Townsperson',
     // ---- 題・ボタン
+    '地図にもどる': 'Back to the map', '海と丘とがれき。火のまわりに5人': 'Sea, hills and rubble. Five people by a fire', 'みんなで、木を運んでいる': 'Everyone is carrying wood', 'みんなで、石を運んでいる': 'Everyone is carrying stone', 'みんなで、ガラスを運んでいる': 'Everyone is carrying glass', '土台と柱を立てている': 'Setting the base and posts', '壁をつくっている': 'Building the walls', '屋根をのせている': 'Laying the roof', '最初の家が建った': 'The first house is built', '家に灯がともった': 'A light is on in the house',
     'トライアスロン': 'Triathlon', 'トライアスロン（試作） | あそび場': 'Triathlon (prototype)', '読みこみ中…': 'Loading…', '町を読みこみ中…': 'Loading the town…', '現実': 'Real world', '本物の町を歩く': 'Walk a real town', 'トライア': 'Tria', 'もう1つの町を歩く': 'Walk the other town',
     '眠ると、もう1つの町にいる。灯をともして、朝の駅へ。': 'Fall asleep, and you are in another town. Light the lamps, then head for the morning station.', '物にさわれる世界を、自由に動きまわる。': 'Wander freely through a world you can touch.',
     '夜をはじめる': 'Begin the night', '自由に見て回る': 'Explore freely', '世界': 'World', 'キャラを選ぶ': 'Choose', '1人で行く': 'Going alone', 'いっしょに歩く': 'Walking together', '音あり': 'Sound on', '音なし': 'Sound off', '声あり': 'Voice on', '声なし': 'Voice off', '行き先': 'Go to', '世界をえらぶ': 'Worlds',
