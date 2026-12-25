@@ -79,6 +79,11 @@
 - 直したこと：検索を中心にして、スマホでの長さを5,535pxから1,453pxに。7つの分類は、押した1つだけひらく（PR 1469）。
 - スレッド：[ひらく](https://claude.ai/code/project/chan_01VA7S2Y11gsZQw6McggFcPx?thread=cmsg_01VA7S2Y11gsZQw6McggFcPxQEdshqyPw2euPfxZHRNMMh)
 
+## 全スレッドの内容をMDにしてサイトに載せる（2026-12-25）
+- 決まったこと：同じ話題は1つのMDにまとめる。すでにページがある物はリンクだけ。個人のことは載せない。
+- 作ったもの：[話題ごとの記録](https://towananika.github.io/hibiki/made/#notes)（PR 1669・1670・1671）。
+- スレッド：[ひらく](https://claude.ai/code/project/chan_01VA7S2Y11gsZQw6McggFcPx?thread=cmsg_01VA7S2Y11gsZQw6McggFcPx1oWRGiz327hSkgkbCScNuN)
+
 ## AIL
 ```
 ail@0.4 doc:hibiki/made/threads/site.md asof:2026-12-25
