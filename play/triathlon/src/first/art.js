@@ -7,10 +7,10 @@ import { has } from './game.js';
 export const TAU = Math.PI * 2, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, ss = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mixc = (a, b, k) => { const p = hex(a), q = hex(b); return `rgb(${p.map((v, i) => Math.round(mix(v, q[i], cl(k)))).join(' ')})`; }, rnd = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 const FONT = 'system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif', INK = '#1b2340';
-// 場所（m。3Dの町と同じ座標）
-export const AT = { fire: [358.5, 51.5], sea: [391, 40], wall: [344, 86], river: [333, 17], wood: [362, 97], stone: [396, 68], glass: [327, 60] };
-export const LATER = { post: [372, 74], bath: [321, 47], park: [385, 92] };
-const BOX = [205, -45, 530, 175], PX = 4;
+// 場所（m）。3Dの町（src/grow/town.js の SPOT）と同じ所。wall＝0、sea＝1、river＝2。ずれたら test/first.mjs が知らせる
+export const AT = { fire: [238, -161], wall: [225, -173], sea: [271, -168], river: [229, -139], wood: [207, -196], stone: [196, -160], glass: [254, -136] };
+export const LATER = { post: [250, -184], bath: [247, -143], park: [208, -147] }, MID = [253, -158];
+const BOX = [75, -270, 440, -50], PX = 4;
 // 土地の絵は、はじめに1回だけ描く
 export function ground() {
   const c = document.createElement('canvas'), [x0, z0, x1, z1] = BOX, W = c.width = (x1 - x0) * PX, H = c.height = (z1 - z0) * PX, g = c.getContext('2d'), X = (x) => (x - x0) * PX, Z = (z) => (z - z0) * PX, A = after(20), q = 4, s = document.createElement('canvas'), w = s.width = (x1 - x0) / q | 0, h = s.height = (z1 - z0) / q | 0, k = s.getContext('2d'), im = k.createImageData(w, h);
@@ -19,8 +19,9 @@ export function ground() {
   const r = rnd(9), inb = (x, z) => x > x0 && x < x1 && z > z0 && z < z1; g.lineCap = 'butt'; for (const b of A.bits) if (inb(b[0], b[1])) { g.strokeStyle = 'rgb(128 126 120 / .5)'; g.lineWidth = b[4] * PX * 0.8; g.beginPath(); g.moveTo(X(b[0]), Z(b[1])); g.lineTo(X(b[2]), Z(b[3])); g.stroke(); }
   // こわれた家の跡：床と、欠けた壁、がれき
   const free = [AT.sea, AT.wall, AT.river, AT.fire, ...Object.values(LATER)]; for (const [x, z, bw, bd, a] of A.pads) { if (!inb(x, z) || free.some((f) => Math.hypot(f[0] - x, f[1] - z) < 10)) continue; g.save(); g.translate(X(x), Z(z)); g.scale(PX, PX); g.rotate(-a); const u = bw * 0.44, v = bd * 0.42; g.fillStyle = 'rgb(200 190 168 / .75)'; g.fillRect(-u, -v, u * 2, v * 2); g.strokeStyle = '#857b6c'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(-u, v * (r() - 0.2)); g.lineTo(-u, -v); g.lineTo(u * (r() * 0.9), -v); if (r() > 0.5) { g.moveTo(u, -v * 0.2); g.lineTo(u, v); g.lineTo(u * 0.3, v); } g.stroke(); for (let i = 0; i < 7; i++) { g.fillStyle = ['#9a9082', '#b3a793', '#8c6f52'][i % 3]; const t = 0.5 + r() * 0.8; g.fillRect((r() * 2 - 1) * u * 1.15, (r() * 2 - 1) * v * 1.15, t, t * 0.8); } g.restore(); }
+  for (let i = 0; i < 170; i++) { const a = r() * TAU, d = 14 + r() * 62, x = 240 + Math.cos(a) * d, z = -160 + Math.sin(a) * d * 0.8, t = 0.5 + r() * 1.1; if (high(x, z) < B.sea + 1.2 || free.some((f) => Math.hypot(f[0] - x, f[1] - z) < 8) || B.river.some((p) => { for (let j = 0; j < p.length; j += 2) if (Math.hypot(p[j] - x, p[j + 1] - z) < 14) return true; })) continue; g.save(); g.translate(X(x), Z(z)); g.scale(PX, PX); g.rotate(a * 3); g.fillStyle = ['#9a9082', '#b3a793', '#8c6f52', '#a59a88'][i % 4]; g.fillRect(-t, -t * 0.35, t * 2, t * 0.7); if (i % 3 === 0) g.fillRect(t * 0.6, t * 0.6, t, t * 0.7); g.restore(); } // 散らばった、小さながれき
   for (const [x, z, y] of A.trees) if (inb(x, z) && free.every((f) => Math.hypot(f[0] - x, f[1] - z) > 9)) { g.fillStyle = 'rgb(70 90 50 / .25)'; g.beginPath(); g.arc(X(x) + 3, Z(z) + 4, y * 0.34 * PX, 0, TAU); g.fill(); g.fillStyle = '#6d9356'; g.beginPath(); g.arc(X(x), Z(z), y * 0.34 * PX, 0, TAU); g.fill(); g.fillStyle = '#86aa68'; g.beginPath(); g.arc(X(x) - y * 0.3, Z(z) - y * 0.4, y * 0.2 * PX, 0, TAU); g.fill(); }
-  g.strokeStyle = '#8b8174'; g.lineWidth = 1.7 * PX; g.lineCap = 'butt'; g.beginPath(); g.moveTo(X(336), Z(79)); g.lineTo(X(350), Z(81)); g.stroke(); g.lineWidth = 1.2 * PX; g.beginPath(); g.moveTo(X(336.5), Z(79)); g.lineTo(X(335.6), Z(85)); g.stroke(); // 名前の書いてある、古い壁
+  g.strokeStyle = '#8b8174'; g.lineWidth = 1.7 * PX; g.lineCap = 'butt'; g.beginPath(); g.moveTo(X(217), Z(-180)); g.lineTo(X(231), Z(-178)); g.stroke(); g.lineWidth = 1.2 * PX; g.beginPath(); g.moveTo(X(217.5), Z(-180)); g.lineTo(X(216.6), Z(-174)); g.stroke(); // 名前の書いてある、古い壁
   return c;
 }
 
@@ -56,7 +57,7 @@ export function person(g, id, x, y, r, o = {}) { const P = WHO[id] || GUEST, n =
 export function label(g, s, x, y, size, dark) { g.font = `700 ${size}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = dark ? 'rgb(18 23 52 / .9)' : 'rgb(255 250 238 / .95)'; g.strokeText(s, x, y); g.fillStyle = dark ? '#fff4d6' : INK; g.fillText(s, x, y); }
 
 export function view(cv) {
-  const g = cv.getContext('2d'), land = ground(), dk = document.createElement('canvas'), dg = dk.getContext('2d'), V = { cam: [358, 54, 100], aim: [358, 54, 100] }; let W = 1, H = 1, R = 1, z = 1;
+  const g = cv.getContext('2d'), land = ground(), dk = document.createElement('canvas'), dg = dk.getContext('2d'), V = { cam: [...MID, 100], aim: [...MID, 100] }; let W = 1, H = 1, R = 1, z = 1;
   const X = (x) => (x - V.cam[0]) * z + W / 2, Y = (y) => (y - V.cam[1]) * z + H / 2; V.at = (x, y) => [X(x), Y(y)];
   const size = () => { const w = cv.clientWidth, h = cv.clientHeight, r = Math.min(2, devicePixelRatio || 1); if (w !== W || h !== H || r !== R) { W = w; H = h; R = r; cv.width = Math.round(w * r); cv.height = Math.round(h * r); dk.width = Math.ceil(w / 3); dk.height = Math.ceil(h / 3); } g.setTransform(R, 0, 0, R, 0, 0); g.lineCap = 'butt'; };
   // 土地。o＝{ t, dt, dark, fire 0〜1, ring:[場所], people:{id:{x,y,…}}, S 家, stage, light, pile:[材料], later }
