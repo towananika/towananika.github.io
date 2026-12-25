@@ -6,13 +6,13 @@ import { FIGURE, figure } from './figure.js'; // 男女の体の線
 
 // 顔の場所（頭を小さくする前の高さ。m）と、色。look＝化粧：lip くちびる、cheek ほお、lid まぶた＝[色, こさ]
 export const FACES = {
-  nagi: { lipY: 1.3825, mouthW: 0.0092, eyeY: 1.4421, eyeX: 0.0345, cheekY: 1.4175, fold: [1.4557, -0.00126, -0.0113, 0.0041], seam: [1.43165, 0.00185, 0.00385, 0.00109], tip: '#5aa3b3', shine: '#bcd6ea', cast: '#2b303e', nape: 1 }, // 青みのある黒
-  ren: { lipY: 1.3825, mouthW: 0.0106, eyeY: 1.4421, eyeX: 0.0345, cheekY: 1.4175, fold: [1.45498, -0.00217, -0.01171, 0.00406], seam: [1.43141, 0.00085, 0.00422, 0.00116], tip: '#d08a4e', shine: '#f3cfa6', cast: '#4a2b22', nape: 0 }, // 赤みの茶、毛先は明るい
-  kaya: { lipY: 1.3825, mouthW: 0.0088, eyeY: 1.4421, eyeX: 0.0345, cheekY: 1.4175, gap: 0, fold: [1.45328, -2e-05, -0.00889, 0.00281], seam: [1.43293, 0.00228, 0.0031, 0.00084], tip: '#5a4a52', shine: '#c6cbdc', cast: '#1f1d24', nape: 0 }, // 黒
+  nagi: { lipY: 1.3825, mouthW: 0.0092, eyeY: 1.4421, eyeX: 0.0345, cheekY: 1.4175, fold: [1.4557, -0.00126, -0.0113, 0.0041], low: [1.42894, 0.00089, 0.01117, 0.00239], seam: [1.43165, 0.00185, 0.00385, 0.00109], tip: '#5aa3b3', shine: '#bcd6ea', cast: '#2b303e', nape: 1 }, // 青みのある黒
+  ren: { lipY: 1.3825, mouthW: 0.0106, eyeY: 1.4421, eyeX: 0.0345, cheekY: 1.4175, fold: [1.45356, -0.00014, -0.00834, 0.00243], low: [1.43174, 0.00089, 0.00842, 0.00153], seam: [1.4339, 0.00149, 0.00303, 0.00078], tip: '#d08a4e', shine: '#f3cfa6', cast: '#4a2b22', nape: 0 }, // 赤みの茶、毛先は明るい
+  kaya: { lipY: 1.3825, mouthW: 0.0088, eyeY: 1.4421, eyeX: 0.0345, cheekY: 1.4175, gap: 0, fold: [1.45328, -2e-05, -0.00889, 0.00281], low: [1.43057, 0.00162, 0.00903, 0.00184], seam: [1.43293, 0.00228, 0.0031, 0.00084], tip: '#5a4a52', shine: '#c6cbdc', cast: '#1f1d24', nape: 0 }, // 黒
 };
 // 化粧の3段。人ごとの色は LOOKS で上書きする
 export const MAKEUP = { bare: { lip: ['#e08f86', 0.44], cheek: ['#f0a090', 0.22], lid: ['#c98a78', 0] }, day: { lip: ['#d8705f', 0.55], cheek: ['#f08e7c', 0.36], lid: ['#c07a62', 0.32] }, full: { lip: ['#c23a3e', 0.85], cheek: ['#ec7a70', 0.38], lid: ['#8a4a48', 0.6] } };
-export const LOOKS = {};
+export const LOOKS = { ren: { bare: { cheek: ['#eaa294', 0.1], lip: ['#cf7a70', 0.5] }, day: { cheek: ['#e8937f', 0.17] } } };
 export const isNew = (id) => !!FACES[id] && !DEV;
 
 const rgb = (h) => new T.Vector3(...[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255));
@@ -34,7 +34,7 @@ export const SKIN = {
   deep: { name: 'つやのある濃い小麦色', tone: '#bd8563', sh: [0.95, 0.97, 1], dew: 1.8, mark: [0, 0, 0] },
   brown: { name: '深い茶', tone: '#8d5b44', sh: [0.92, 0.95, 1.02], dew: 2, mark: [0, 0, 0] } };
 const OWN = { nagi: { tone: '#fae1d4', mark: [0.3, 0.5, 0.04] }, // ナギ：外でも泳ぐので、少し日にやけて、そばかすがある
-  ren: { tone: '#fce3d6', mark: [0.1, 0, 0.2] }, kaya: { tone: '#f0cdb4', mark: [0.4, 0, 0.03] } }; // レン：明るい肌で、ほおが赤くなりやすい。カヤ：毎日走るので、いちばん日にやけている
+  ren: { tone: '#f8dccb', mark: [0.2, 0, 0.02] }, kaya: { tone: '#f0cdb4', mark: [0.4, 0, 0.03] } }; // レン：明るい、黄みの肌。カヤ：毎日走るので、いちばん日にやけている
 export function skinOf(U, id, name) { const s = SKIN[name] || OWN[id] || SKIN.base, a = rgb(s.tone), b = rgb(SKIN.base.tone); U.uSkin.value.copy(a).divide(b); U.uMark.value.set(...s.mark, s.dew == null ? 1 : s.dew); U.uSkSh.value.set(...(s.sh || [1, 1, 1])); U.uMole.value.set(...(s.mole || [9, 9, 9, 9])); }
 
 // カラーコンタクト。もとの瞳の絵の明るさ（光、線、まぶたの影）は残し、色だけを、暗い所 ring・中 mid・明るい所 lit に置きかえる。in＝ひとみの近くの色と強さ、edge＝ふちの [強さ, 太さ]、ray＝もようの [強さ, 種類（0 なし、1 放射、2 花、3 点）]、size＝大きさ、k＝こさ（0＝つけない）
