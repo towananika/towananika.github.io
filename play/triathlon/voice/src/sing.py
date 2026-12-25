@@ -1,5 +1,5 @@
 # 歌声を作る（歌詞なしの「ラ」）。話し声の声の元から録った短い「らー」を、譜面の高さと長さに合わせて組み直す。歌手の声・歌で学習した道具は使わない
-#   python sing.py make  <score.json> <だれ> <出す.wav>   歌だけ（響きなし、1拍目＝0秒）
+#   python sing.py make  <score.json> <だれ> <出す.wav> [bank.json]   歌だけ（響きなし、1拍目＝0秒）
 #   python sing.py mix   <score.json> <だれ>=<歌.wav>,… <出す.mp3> [曲.mp3]   息つぎと響きを足す。曲があれば重ねる
 #   python sing.py three <score.json> <three.json>        最後の曲で3人が歌う譜面を作る
 #   python sing.py check <score.json> <だれ> <見る.wav>   高さ（1音ごとの中央）と、出だしのずれを測る
@@ -14,19 +14,25 @@ BARS = {'nagi': (4, 12, 20, 28), 'ren': (12, 20, 28), 'kaya': (20, 28)}; LAST = 
 hz = lambda m: 440 * 2 ** ((np.asarray(m, float) - 69) / 12); ss = lambda x: (lambda x: x * x * (3 - 2 * x))(np.clip(x, 0, 1))
 def smooth(x, n): k = np.hanning(n + 2)[1:-1]; k /= k.sum(); return np.convolve(np.pad(x, n, 'edge'), k, 'same')[n:-n]
 
-def make(score, who, out):
+def make(score, who, out, bank=None):  # bank＝音節の表（bank.json）。歌詞は譜面の5つ目に、1音に1音節で書く。なければ「ラ」
     import pyworld as pw; from scipy.ndimage import gaussian_filter1d
     V = SING[who]; N = json.load(open(score)); b = 60 / N['bpm']; notes = [(m, s * b, d * b) for m, s, d, *_ in N['parts'][who]]; force = [q[3] if len(q) > 3 else 1 for q in N['parts'][who]]; rng = np.random.default_rng(sum(map(ord, who)))
     notes = [(m, max(0, s + float(np.clip(rng.normal(0, .007), -.014, .014))), d) for m, s, d in notes]  # 人の歌のように、ほんの少しだけ前後する
-    x, sr = sf.read(f'{HERE}/ref/{V["ref"]}'); x = x.astype(float); f, t = pw.harvest(x, sr, f0_floor=90, f0_ceil=600); f = pw.stonemask(x, f, t, sr); E = np.log(pw.cheaptrick(x, f, t, sr)); A = pw.d4c(x, f, t, sr)
-    E = gaussian_filter1d(E, 1.5, axis=0); fr = np.arange(E.shape[1]) * sr / 2 / (E.shape[1] - 1); lo, hi = (int(v / FR) for v in V['hold']); mid = E[lo:hi].mean(0); lead = V['vow'] - V['con']
-    gain = E[:, (fr > 200) & (fr < 4000)].mean(1); E[lo:hi] -= (gain[lo:hi] - gain[lo:hi].mean())[:, None]  # のばす所の大きさをそろえる
+    def load_ref(U):  # 元の音を分け、のばす所の大きさをそろえる
+        x, sr = sf.read(U['file'] if 'file' in U else f'{HERE}/ref/{U["ref"]}'); x = x.astype(float); f, t = pw.harvest(x, sr, f0_floor=90, f0_ceil=600); f = pw.stonemask(x, f, t, sr); E = np.log(pw.cheaptrick(x, f, t, sr)); A = pw.d4c(x, f, t, sr)
+        E = gaussian_filter1d(E, 1.5 if not bank else .8, axis=0); fr = np.arange(E.shape[1]) * sr / 2 / (E.shape[1] - 1); lo, hi = (int(v / FR) for v in U['hold']); g = E[:, (fr > 200) & (fr < 4000)].mean(1); E[lo:hi] -= (g[lo:hi] - g[lo:hi].mean())[:, None]
+        if bank: E -= np.log(np.exp(E[lo:hi]).sum(1).mean())  # 音節どうしの大きさをそろえる
+        return E, A, f > 0, fr, sr
+    words = [q[4] for q in N['parts'][who]] if bank else [None] * len(notes); B = json.load(open(bank))[who] if bank else {None: V}; R = {k: load_ref(B[k]) for k in dict.fromkeys(words)}; off = {}; z = 0
+    for k in R: off[k] = z; z += len(R[k][0])
+    E, A, VO = (np.concatenate([R[k][c] for k in R]) for c in (0, 1, 2)); fr, sr = next(iter(R.values()))[3:]; joint = []; said = np.ones(int((max(s + d for _, s, d in notes) + 1.2) / FR), bool); lead_of = [B[k]['vow'] - B[k]['con'] for k in words]
     n = int((max(s + d for _, s, d in notes) + 1.2) / FR); T = np.arange(n) * FR; P = np.zeros(n); G = np.zeros(n); IX = np.zeros(n); vib = np.zeros(n); air = np.zeros(n); on = np.zeros(n, bool); walk = np.cumsum(.55 + .25 * smooth(rng.standard_normal(n), 60) * 6)
     over = np.zeros(n)
     for i, (m, s, d) in enumerate(notes):
-        first = i == 0 or s - (notes[i - 1][1] + notes[i - 1][2]) > .05; last = i == len(notes) - 1 or notes[i + 1][1] - s - d > .05; a = max(0, int((s - lead) / FR)); z = min(n, int((s + d + (.16 if last else 0)) / FR)) if last else int((notes[i + 1][1] - lead) / FR)
+        first = i == 0 or s - (notes[i - 1][1] + notes[i - 1][2]) > .05; last = i == len(notes) - 1 or notes[i + 1][1] - s - d > .05; U = B[words[i]]; lead = lead_of[i]; lo, hi = (int(v / FR) for v in U['hold']); a = max(0, int((s - lead) / FR)); z = min(n, int((s + d + (.16 if last else 0)) / FR)) if last else int((notes[i + 1][1] - lead_of[i + 1]) / FR)
         q = slice(a, z); tt = T[q] - s; on[q] = True; P[q] = m; over[q] = .22 if d > .4 else .05
-        k = V['vow'] / FR + tt / FR; w = hi - lo - 1; g = lo + np.abs((walk[q] - walk[a] + (V['hold'][0] - .02 - V['vow']) / FR) % (2 * w) - w); u = ss((tt - (V['hold'][0] - V['vow'] - .06)) / .08); IX[q] = k.clip(0, hi - 1) * (1 - u) + g * u  # 子音は元の速さ、そのあとは、のばす所を行き来する
+        k = U['vow'] / FR + tt / FR; w = hi - lo - 1; g = lo + np.abs((walk[q] - walk[a] + (U['hold'][0] - .02 - U['vow']) / FR) % (2 * w) - w); u = ss((tt - (U['hold'][0] - U['vow'] - .06)) / .08); IX[q] = off[words[i]] + np.where(u >= 1, g, k.clip(0, hi - 1) * (1 - u) + g * u); joint.append(a)  # 子音は元の速さ、そのあとは、のばす所を行き来する
+        if bank: c = tt < min(.05, U['hold'][0] - U['vow']); said[q] = np.where(c, VO[off[words[i]] + np.clip(k, 0, hi - 1).astype(int)], True)  # 息だけの子音は、声を出さない
         vib[q] = V['vib'] * rng.uniform(.75, 1.2) * ss((tt - rng.uniform(.26, .42)) / .45) * ss((d + .2 - tt) / .3) * min(1, d / .8)
         if first: P[q] -= (.9 if d > .4 else .4) * (1 - ss((tt + lead) / .16))  # 歌い出しは、少し下から入る
         hump = .82 + .18 * np.sin(np.pi * np.clip(tt / d, 0, 1) ** .8); G[q] = hump * (1 if d > .8 else .88) * (1 + .012 * (m - 65)) * force[i] * rng.uniform(.94, 1.04)
@@ -37,8 +43,12 @@ def make(score, who, out):
     drift = smooth(rng.standard_normal(n), 80) * 35 + smooth(rng.standard_normal(n), 9) * 5
     wave = np.sin(2 * np.pi * np.cumsum(V['rate'] * (1 + .5 * smooth(rng.standard_normal(n), 100))) * FR); F = hz(ed + (vib * wave + drift) / 100); G = smooth(G, 7) * (1 + .0016 * vib * wave + .12 * smooth(rng.standard_normal(n), 40))  # 高さがゆれると、大きさも少しゆれる
     i0 = np.floor(IX).astype(int); w = (IX - i0)[:, None]; i1 = np.minimum(i0 + 1, len(E) - 1); SP = E[i0] * (1 - w) + E[i1] * w; AP = A[i0] * (1 - w) + A[i1] * w
+    if bank:  # 音節のつなぎ目を、なめらかにつなぐ
+        for a in joint[1:]:
+            w0, w1 = max(1, a - 5), min(n - 1, a + 3); w = ss(np.linspace(0, 1, w1 - w0))[:, None]
+            if on[w0] and on[w1]: SP[w0:w1] = SP[w0 - 1] * (1 - w) + SP[w1] * w; AP[w0:w1] = AP[w0 - 1] * (1 - w) + AP[w1] * w
     loud = G / max(G.max(), 1e-9); tilt = np.clip(np.log2(np.maximum(fr, 60) / 800), 0, 3.5); SP = SP + (np.log(10) / 10) * ((V['bright'] - 4.5 * (1 - loud))[:, None] * tilt)  # 弱い所は、やわらかい音になる
-    AP = np.clip(AP + (.04 + air)[:, None] * .35 * np.clip(fr / 4000, 0, 1), 1e-5, 1); F = np.where(on, F, 0)
+    AP = np.clip(AP + (.04 + air)[:, None] * .35 * np.clip(fr / 4000, 0, 1), 1e-5, 1); F = np.where(on & said, F, 0)
     y = pw.synthesize(F.astype(float).copy(order='C'), np.exp(SP).copy(order='C'), AP.copy(order='C'), sr); g = np.interp(np.arange(len(y)) / sr, T, G * on); y = y * g; y *= .5 / np.abs(y).max(); sf.write(out, y, sr); print(out, round(len(y) / sr, 1), '秒')
 
 def check(score, who, wav):

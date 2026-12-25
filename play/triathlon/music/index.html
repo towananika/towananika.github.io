@@ -21,7 +21,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 #where{font-weight:700;font-variant-numeric:tabular-nums}
 #parts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}#parts button{min-height:52px;padding:4px;font-size:14px;line-height:1.3}
 #parts [aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-#tunes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 28px}
+.tunes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:4px 28px}
+ul{margin:10px 0;padding-left:1.3em;max-width:42em}summary{cursor:pointer;min-height:44px;line-height:44px;font-weight:700}
 audio{width:100%;max-width:560px;display:block;margin:10px 0}a{color:var(--lamp)}.cr{color:var(--dim);font-size:14px;margin-top:32px}
 @media(max-width:700px){#parts{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
@@ -37,9 +38,23 @@ audio{width:100%;max-width:560px;display:block;margin:10px 0}a{color:var(--lamp)
 <h2>終わりのある版</h2>
 <p>上の曲は、ゲームの中で切れ目なくくり返す形です。こちらは最後にきちんと終わります。</p>
 <audio controls preload="none" src="main-full.mp3"></audio>
+<h2>主題歌「おそくなったけど」</h2>
+<p>言えなかった一言が、おくれて届く歌です。いまは、歌の所を楽器が弾いています。</p>
+<div class="tunes">
+<p><b>サビだけ</b>　32秒<audio controls preload="none" src="song-chorus.mp3" aria-label="主題歌のサビ"></audio></p>
+<p><b>通し</b>　2分43秒<audio controls preload="none" src="song-full.mp3" aria-label="主題歌の通し"></audio></p>
+</div>
+<ul>
+<li>小さな種：「ド・ソ・ファ」の3つの音が、サビの頭、1番のさかさまの形、いちばん高い所に、姿を変えて出てきます。</li>
+<li>重なり：いちばん高い所の旋律と、サビの旋律は、同じ和音の上に書いてあります。最後に、2つが同時に鳴ります。</li>
+<li>裏切り：最後の2回のサビの前（1分46秒ごろ）に、1度だけ、この曲の調にない和音が来ます。</li>
+<li>静けさ：その和音のあと、だれも鳴らさない間があります。次のサビは、ピアノとチェロだけで始まります。</li>
+</ul>
+<details><summary>歌詞（日本語）</summary><p>かえりみちで　気づいたんだ<br>あのときは　だまっていた<br>言葉はいつも　ひとあしあと<br>きみはもう　角の向こう</p><p>おそくなったけど　ありがとう<br>言えなかったこと　持ってきた<br>おそくなったけど　間に合うかな<br>ずっときみに　言いたかった</p><p>返事を待って　くれてたね<br>急がないで　となりにいた<br>あたりまえだと　思っていた<br>いまならわかる　うれしかった</p><p>忘れたころに　ドアをたたく<br>小さな声が　答えてる<br>急がなくても　消えないよ<br>きみがいるから　いま言える</p><p>（サビ）<br>おそくなったけど　ありがとう<br>言えなかったこと　持ってきた<br>おそくなったけど　間に合うかな（間に合うよ）<br>ずっときみに　言いたかった</p></details>
+<details lang="en"><summary>Took a While（英語の歌詞）</summary><p>Half-way home I saw it, all I&#x27;d left unspoken<br>I just stood there then, didn&#x27;t say a thing<br>Words of mine are always slow, always one step behind<br>You were on your way, past the corner and gone</p><p>I know I took a while, but here&#x27;s my thank-you now<br>All I could never say, I carried to you<br>I know I took a while, but tell me I&#x27;m not too late<br>These were the words I meant for only you</p><p>You would wait for answers, never rushing me<br>Smiling there beside me, like you had all the time<br>I believed it was nothing, just another day<br>Only now I understand, I was happy then</p><p>Long after you&#x27;ve forgotten, someone knocks on your door<br>Listen, there&#x27;s a little voice answering at last<br>Even if you never rush, it won&#x27;t disappear<br>Now that you are here with me, I can say it now</p><p>(Chorus)<br>I know I took a while, but here&#x27;s my thank-you now<br>All I could never say, I carried to you<br>I know I took a while, but tell me I&#x27;m not too late (you are right in time)<br>These were the words I meant for only you</p></details>
 <h2>3人のメロディと、最後の曲</h2>
 <p>1人の夜には、その人のメロディだけが流れます。最後の曲で、3つが同時に重なって1つになります。</p>
-<div id="tunes">
+<div class="tunes">
 <p><b>ネセマ</b>　おくれて始まり、長くのびる<audio controls preload="none" src="nesema.mp3" aria-label="ネセマのメロディ"></audio></p>
 <p><b>ビモナ</b>　はずんで、先に終わる<audio controls preload="none" src="bimona.mp3" aria-label="ビモナのメロディ"></audio></p>
 <p><b>カピマ</b>　同じ歩幅で、少し早く着く<audio controls preload="none" src="kapima.mp3" aria-label="カピマのメロディ"></audio></p>
