@@ -10,17 +10,17 @@ const unit = (a) => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / 
 // top 速さ m/秒、acc 進む力・brake 止まる力 m/秒²、grip＝横すべりの止まりやすさ（重さの何倍まで）、far＝カメラの距離（横長・縦長・見る高さ）
 export const KINDS = {
   // 電動スクーター：約30km/h。段と階段は登れない
-  scooter: { name: '電動スクーター', on: 'run', half: [0.3, 0.52, 0.88], mass: 92, clear: 0.2, rest: 0.05, sag: 0.05, wheels: [[0, 0.64], [0, -0.6]], base: 1.24, top: 8.3, acc: 3, brake: 6.5, grip: 0.85, act: 'ブレーキ', seat: [0, 0.27, -0.28], hands: [0.255, 0.465, 0.115], far: [4.8, 5.8, 1.35], reach: 1.7 },
-  // 浮き舟：自転車ごと乗る平らな台。地面からも水面からも0.5m浮く。横へすべりやすい
-  ferry: { name: '浮き舟', on: 'bike', half: [1.1, 0.14, 1.7], mass: 210, clear: 0, rest: 0.6, sag: 0.1, wheels: [[0.85, 1.35], [-0.85, 1.35], [0.85, -1.35], [-0.85, -1.35]], hover: 1, top: 7.5, acc: 2.6, brake: 3, grip: 0.3, act: 'ブレーキ', deck: 0.14, far: [7, 8.4, 1.5], reach: 2.9 }
+  scooter: { name: '電動スクーター', on: 'run', at: 'real', half: [0.3, 0.52, 0.88], mass: 92, clear: 0.2, rest: 0.05, sag: 0.05, wheels: [[0, 0.64], [0, -0.6]], base: 1.24, top: 8.3, acc: 3, brake: 6.5, grip: 0.85, act: 'ブレーキ', seat: [0, 0.27, -0.28], hands: [0.255, 0.465, 0.115], far: [4.8, 5.8, 1.35], reach: 1.7 },
+  // 浮き舟：立って乗る平らな台。地面からも水面からも0.5m浮く。横へすべりやすい
+  ferry: { name: '浮き舟', on: 'run', at: 'tria', half: [1.1, 0.14, 1.7], mass: 210, clear: 0, rest: 0.6, sag: 0.1, wheels: [[0.85, 1.35], [-0.85, 1.35], [0.85, -1.35], [-0.85, -1.35]], hover: 1, top: 7.5, acc: 2.6, brake: 3, grip: 0.3, act: 'ブレーキ', deck: 0.14, far: [7, 8.4, 1.5], reach: 2.9 }
 };
 const HOLD = { run: 55, bike: 65 }; // 人の重さ（自転車は車体も）。体が決まれば space.js の値を使う
 
 // ---- 置き場所。地図が w.rides = [{ kind, x, z, yaw }] を返せば、それを使う。なければ、出発点の近くの空いた平らな所
 export function spots(w, home) {
-  if (w.rides) return w.rides; const kind = Object.keys(KINDS).find((k) => KINDS[k].on === w.mode); if (home || !kind) return []; const K = KINDS[kind], P = w.P, s = w.start, out = [], dx = Math.sin(s.yaw), dz = Math.cos(s.yaw);
+  if (w.rides) return w.rides; const kind = Object.keys(KINDS).find((k) => KINDS[k].at === w.sound); if (home || !kind) return []; const K = KINDS[kind], P = w.P, s = w.start, out = [], dx = Math.sin(s.yaw), dz = Math.cos(s.yaw);
   // 道のわきを、少しずつずらしてさがす：平らで、物がなく、水から出ている所
-  const big = Math.hypot(K.half[0], K.half[2]) + 0.25, side = w.mode === 'bike' ? 4.6 : 2.3, L = w.W ? w.W.L : 0, s0 = w.W ? w.W.near(s.x, s.z).s : 0;
+  const big = Math.hypot(K.half[0], K.half[2]) + 0.25, side = K.deck != null ? 4.6 : 2.3, L = w.W ? w.W.L : 0, s0 = w.W ? w.W.near(s.x, s.z).s : 0;
   for (const want of [6, 0.32 * L, 0.64 * L]) { let ok = null; for (let i = 0; i < 160 && !ok; i++) { const d = s0 + want + (i >> 3) * 2, p = w.W ? w.W.at(d % L) : [s.x + dx * want, s.z + dz * want], yaw = w.W ? p.yaw : s.yaw, r = (i & 1 ? -1 : 1) * (side + ((i >> 1) & 3) * 0.8), x = p[0] + Math.cos(yaw) * r, z = p[1] - Math.sin(yaw) * r; if (flatAt(P, x, z, big, w.water) && !out.some((o) => Math.hypot(o.x - x, o.z - z) < 25)) ok = { kind, x, z, yaw }; } if (ok) out.push(ok); if (!w.W) break; }
   return out;
 }
@@ -53,7 +53,7 @@ export function mount(G, o) {
 // 降りる所：左・右・うしろ・前の順に、立てる広さがあって、足もとが平らな所
 function exit(G, o, K) {
   const S = G.space, w = G.w, [X, , Z, c] = w.P.basis(o);
-  const f = unit([Z[0], 0, Z[2]]), l = [f[2], 0, -f[0]], [hx, hy, hz] = K.half, foot = c[1] - hy - (G.ride.wet || K.hover ? 0.5 : 0), body = K.on === 'bike' ? 0.5 : 0.36, cap = new S.R.Capsule(0.35, body - 0.02), Q = { x: 0, y: 0, z: 0, w: 1 };
+  const f = unit([Z[0], 0, Z[2]]), l = [f[2], 0, -f[0]], [hx, hy, hz] = K.half, foot = c[1] - hy - (G.ride.wet || K.hover ? 0.5 : 0), body = 0.36, cap = new S.R.Capsule(0.35, body - 0.02), Q = { x: 0, y: 0, z: 0, w: 1 };
   for (const [u, d] of [[l, hx + body + 0.12], [l, -hx - body - 0.12], [f, -hz - body - 0.12], [f, hz + body + 0.12]]) for (const s of [0, 0.7, -0.7]) {
     const side = u === l ? f : l, x = c[0] + u[0] * d + side[0] * s, z = c[2] + u[2] * d + side[2] * s, y = w.P.floor(x, z, foot + 0.3, 0.42); if (Math.abs(y - foot) > 0.75 || (w.water != null && y < w.water + 0.05)) continue;
     const at = { x, y: y + 0.45 + 0.35 + body, z }, no = (q) => q.parent() !== o.body; if (S.W.intersectionWithShape(at, Q, cap, undefined, undefined, undefined, S.me, no)) continue;
