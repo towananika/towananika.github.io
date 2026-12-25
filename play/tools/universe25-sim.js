@@ -1,7 +1,7 @@
 // ユニバース25：記録との照合と「もしも」の表づくり
 //   node play/tools/universe25-sim.js check        記録と合うか（合わなければ終了コード1）
-//   node play/tools/universe25-sim.js table [回数]  もしもの表 → play/universe25/table.js（4つに分けて同時に動かす）
-const U = require('../universe25/sim.js'), fs = require('fs'), path = require('path'), { fork } = require('child_process');
+//   node play/tools/universe25-sim.js table [回数]  もしもの表 → play/universe25/v1/table.js（4つに分けて同時に動かす）
+const U = require('../universe25/v1/sim.js'), fs = require('fs'), path = require('path'), { fork } = require('child_process');
 const STARTS = [315, 560, 736, 1588], ACTS = ['young', 'space', 'exit', 'clean'], CAUSES = ['social', 'germ'], AFTER = 3000;
 const med = a => { a = a.slice().sort((x, y) => x - y); return a[a.length >> 1]; }, q = (a, p) => { a = a.slice().sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(a.length * p))]; };
 function opts(k) { const o = {}; ACTS.forEach((a, i) => { if (k >> i & 1) o[a] = 1; }); return o; }
@@ -23,7 +23,7 @@ if (process.argv[2] === 'work') {
   process.send({ key: cause + start, res });
 } else if (process.argv[2] === 'table') {
   const n = process.argv[3] || '100', out = process.argv[4], pj = process.argv[5], jobs = []; CAUSES.forEach(c => STARTS.forEach(s => jobs.push([c, s]))); const T = {}; let run = 0;
-  const next = () => { const j = jobs.pop(); if (!j) { if (!run) { const js = '/* 作ったもの: node play/tools/universe25-sim.js table ' + n + '（手で直さない）。[生きのこった%, 絶滅した日の中央値, 5%, 95%, 生きのこりの匹数, いちばん多い時] */\nvar U25_TABLE = ' + JSON.stringify({ n: +n, after: AFTER, acts: ACTS, t: T }) + ';\n'; fs.writeFileSync(out || path.join(__dirname, '../universe25/table.js'), js); for (const k in T) console.log(k, JSON.stringify(T[k])); } return; }
+  const next = () => { const j = jobs.pop(); if (!j) { if (!run) { const js = '/* 作ったもの: node play/tools/universe25-sim.js table ' + n + '（手で直さない）。[生きのこった%, 絶滅した日の中央値, 5%, 95%, 生きのこりの匹数, いちばん多い時] */\nvar U25_TABLE = ' + JSON.stringify({ n: +n, after: AFTER, acts: ACTS, t: T }) + ';\n'; fs.writeFileSync(out || path.join(__dirname, '../universe25/v1/table.js'), js); for (const k in T) console.log(k, JSON.stringify(T[k])); } return; }
     run++; const c = fork(__filename, ['work', j[0], j[1], n].concat(pj ? [JSON.stringify(JSON.parse(pj)[j[0]])] : [])); c.on('message', m => { T[m.key] = m.res; }); c.on('exit', () => { run--; next(); }); };
   for (let i = 0; i < 4; i++) next();
 } else if (process.argv[2] === 'robust') { // 記録に同じくらい合う別の数でも、同じ結論になるか
