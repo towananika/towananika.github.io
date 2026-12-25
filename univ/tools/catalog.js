@@ -9,6 +9,9 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../..'), U = path.join(ROOT, 'univ');
 const URL = 'https://towananika.github.io/univ/';
+// 先の月の科目案内を前もって見る：--date=2027-01-01 --out=/tmp/cat（--date だけの時は書き出さずに止まる）
+const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1] || '', DATE = arg('date'), OUT = arg('out') || U;
+if (DATE && OUT === U) { console.error('--date には --out も書いてください（本物の科目案内を先の日付で上書きしないため）'); process.exit(1); }
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 const server = http.createServer((req, res) => {
   let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0])); if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
@@ -25,16 +28,17 @@ async function readSite() {
     const ctx = await b.newContext({ serviceWorkers: 'block' });
     await ctx.route(/^https?:\/\/(?!localhost)/, r => r.abort());
     await ctx.route('**/univ/app.js', r => r.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(U, 'app.js'), 'utf8').replace(/\n {2}route\(\);\n(?![\s\S]*\n {2}route\(\);\n)/,
-      '\n  window.__CAT = { uniCount, sjInfo, KEI, FLD, NOT_DEPT, CLG, FAC_INTRO, DEPT_INTRO, FAC_DEG, CATS, catOf, gen7Of, GEN7, gaNm, yearOf, endedNow, notReady, PACKS, UNI, today };\n  route();\n') }));
-    const p = await ctx.newPage(); await p.goto(B + 'univ/academics/'); await p.waitForFunction(() => window.__CAT, null, { timeout: 60000 });
+      '\n  window.__CAT = { uniCount, sjInfo, KEI, FLD, NOT_DEPT, CLG, FAC_INTRO, DEPT_INTRO, FAC_DEG, CATS, catOf, gen7Of, GEN7, edNm, gaNm, yearOf, endedNow, notReady, PACKS, UNI, today };\n  route();\n') }));
+    const p = await ctx.newPage(); if (DATE) await p.clock.setFixedTime(new Date(DATE + 'T10:00:00')); await p.goto(B + 'univ/academics/'); await p.waitForFunction(() => window.__CAT, null, { timeout: 60000 });
     return await p.evaluate(() => {
       const C = window.__CAT, c = C.uniCount(), P = C.PACKS[C.UNI], G = window.LA_JA_G || {}, strip = s => String(s || '').replace(/<[^>]+>/g, '');
       const dn = f => { const x = C.FLD[f] ? C.FLD[f][1] : f; if (C.NOT_DEPT.includes(f)) return x; return /科$|基礎/.test(x) ? x : /学$/.test(x) ? x + '科' : x + '学科'; };   // 学部と学科のページと同じ
       const one = (x, closed) => { const sj = x.sj, g7 = C.GEN7[C.gen7Of(sj)] === sj.id ? C.gen7Of(sj) : '',   // 教養必修はいまの7科目だけ（HUM 100 は前の必修：GEN7_ALT）
-        f = String(x.code).split(' ')[0];
-        return { id: sj.id, code: x.code, f, title: sj.title, titleEn: sj.titleT || null, credits: sj.credits, cat: C.CATS[C.catOf(sj, P)] || sj.cat, gen7: g7 ? C.gaNm(g7) : '',
+        f = String(x.code).split(' ')[0], v = C.edNm(sj) || {}, now = C.today().slice(0, 7), E = (window.TW_ED || {})[sj.id] || {},   // 名前はその月の版（2026-12-25。前は変える前の名前が出た）
+        former = Object.keys(E).filter(m => E[m].code && m <= now && now < (+m.slice(0, 4) + 2) + m.slice(4) && sj.code && sj.code !== x.code).map(m => ({ code: sj.code, changed: m })).slice(-1);   // 旧コードは2年間書く（METHOD.md「科目コードの決まり」7）
+        return { id: sj.id, code: x.code, f, former, title: v.title || sj.title, titleEn: v.titleT || sj.titleT || null, credits: sj.credits, cat: C.CATS[C.catOf(sj, P)] || sj.cat, gen7: g7 ? C.gaNm(g7) : '',
           year: C.yearOf(x.l), ed: sj.ed || '2026-12', endEd: sj.endEd || null, sub: sj.sub || [], closed: !!closed,
-          desc: strip(sj.desc), descEn: strip(sj.descT) || null, goals: (sj.goals || []).map(g => [G[g[0]] || g[0], g[0]]), units: (sj.units || []).map(u => [u.title, u.titleT || null]), final: !!sj.goals };
+          desc: strip(v.desc || sj.desc), descEn: strip(v.descT || sj.descT) || null, goals: (sj.goals || []).map(g => [G[g[0]] || g[0], g[0]]), units: (sj.units || []).map(u => [u.title, u.titleT || null]), final: !!sj.goals };
       };
       const seen = new Set(), open = c.la.concat(c.en).filter(x => !seen.has(x.sj.id) && seen.add(x.sj.id)).map(x => one(x));
       const ended = C.sjInfo(P).filter(x => x.sj.endEd && C.endedNow(x.sj) && !C.notReady(x.sj)).map(x => one(x, true));
@@ -70,20 +74,21 @@ async function readSite() {
     counts: { courses: all.length, lectures: nLec, faculties: faculties.length, departments: faculties.reduce((a, f) => a + f.departments.filter(d => d.isDept).length, 0) },
     faculties: faculties.map(f => ({ id: f.id, name: f.name, college: f.college, collegeEn: f.collegeEn, degree: f.degree,
       departments: f.departments.map(d => ({ code: d.code, name: d.name, isDepartment: d.isDept, courses: d.courses.map(x => ({
-        id: x.id, code: x.code, title: x.title, titleEn: x.titleEn, credits: x.credits, category: x.cat + (x.gen7 ? '（教養必修：' + x.gen7 + '）' : ''), year: x.year, edition: x.ed, status: status(x),
+        id: x.id, code: x.code, ...(x.former.length ? { formerCodes: x.former } : {}), title: x.title, titleEn: x.titleEn, credits: x.credits, category: x.cat + (x.gen7 ? '（教養必修：' + x.gen7 + '）' : ''), year: x.year, edition: x.ed, status: status(x),
         ...(x.endEd ? { closes: x.endEd, substitutes: x.sub } : {}), description: x.desc || null, outcomes: x.goals.map(g => g[1]), outcomesJa: x.goals.map(g => g[0]),
         lectures: x.units.map(u => u[0]), grading: x.final ? { finalExam: 100, lectureQuizzes: 'practice (missed questions are asked again until answered)' } : { lectureQuizzes: 100 } })) })) })),
     closedCourses: S.ended.map(x => ({ id: x.id, code: x.code, title: x.title, closed: x.endEd, substitutes: x.sub })),
     note: 'Course names, outcomes and lecture titles only. Questions and answers are not published, so that tests stay fair.'
   };
-  fs.writeFileSync(path.join(U, 'catalog.json'), JSON.stringify(data, null, 1) + '\n');
+  fs.mkdirSync(OUT, { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'catalog.json'), JSON.stringify(data, null, 1) + '\n');
 
   // 人が読むページ（日本語。JS なしで読める静かなページ）
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const tag = x => x.closed ? `<span class="tg off">${ymJ(x.endEd)}に閉講</span>` : x.endEd ? `<span class="tg off">${ymJ(x.endEd)}に閉講予定</span>` : '';
   const course = x => `
       <details class="course" id="${esc(x.id)}">
-        <summary><span class="code">${esc(x.code)}</span> <b>${esc(x.title)}</b>${tag(x)}<span class="meta">${x.credits}単位 · ${x.year}年 · ${esc(x.cat)}${x.gen7 ? `（教養必修：${esc(x.gen7)}）` : ''}${x.titleEn ? ` · <span lang="en">${esc(x.titleEn)}</span>` : ''}</span></summary>
+        <summary><span class="code">${esc(x.code)}</span> <b>${esc(x.title)}</b>${tag(x)}<span class="meta">${x.former.map(o => `旧コード ${esc(o.code)}（${ymJ(o.changed)}に変更） · `).join('')}${x.credits}単位 · ${x.year}年 · ${esc(x.cat)}${x.gen7 ? `（教養必修：${esc(x.gen7)}）` : ''}${x.titleEn ? ` · <span lang="en">${esc(x.titleEn)}</span>` : ''}</span></summary>
         ${x.desc ? `<p>${esc(x.desc)}</p>` : ''}
         ${x.endEd ? `<p class="small">${ymJ(x.endEd)}から新しく登録できません。${x.sub.length ? `要件の代わりの科目：${x.sub.map(id => { const y = all.find(z => z.id === id); return y ? `<a href="#${esc(id)}">${esc(y.code)} ${esc(y.title)}</a>` : esc(id); }).join('・')}。` : ''}受けている学生は、その学期のうちに終えられます。</p>` : ''}
         ${x.goals.length ? `<p class="h">できるようになること</p><ul>${x.goals.map(g => `<li>${esc(g[0])}</li>`).join('')}</ul>` : ''}
@@ -152,8 +157,8 @@ ${S.ended.length ? `  <h2 id="closed">閉講した科目</h2>
 </body>
 </html>
 `;
-  fs.mkdirSync(path.join(U, 'catalog'), { recursive: true });
-  fs.writeFileSync(path.join(U, 'catalog/index.html'), html);
+  fs.mkdirSync(path.join(OUT, 'catalog'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, 'catalog/index.html'), html);
 
   // AI 向けの案内（llms.txt）。数だけここで入れかえる
   const llms = `# Genrai Academy
@@ -177,12 +182,12 @@ Genrai Academy (現来書院) is a web app at ${URL}. Lessons are short rounds p
 - Genrai is not an accredited university. Its credits and degrees are its own records of learning.
 
 ## Facts
-- Calendar: quarters (Fall 9/22–12/12, Winter 1/5–3/20, Spring 3/30–6/12, Summer 6/22–8/22). A study term runs through two quarters. Up to 6 courses (18 credits) a term.
+- Calendar: quarters (Fall 9/22–12/12, Winter 1/5–3/20, Spring 3/30–6/12, Summer 6/22–8/22). A study term runs through two quarters. Up to 6 courses (18 credits) at a time; completed courses do not count.
 - Degrees: bachelor's only, 120 credits (30 general education, the rest major and optional minor). Courses with 14 or more lectures give credit.
 - Department of English levels: Year 1 A1 to A2, Year 2 B1 to B2, Year 3 C1, Year 4 C1+ (specialist English and a senior thesis).
 - Pass mark: 80 (B-). A 93, A- 90, B+ 87, B 83.
 - Cost: listed fees (application $15, enrollment $25, tuition $300 a term) are all waived or refunded, so learners pay $0.
 `;
-  fs.writeFileSync(path.join(U, 'llms.txt'), llms);
+  fs.writeFileSync(path.join(OUT, 'llms.txt'), llms);
   console.log('catalog:', data.counts, 'closed:', S.ended.length);
 })().catch(e => { console.error(e); process.exit(1); });
