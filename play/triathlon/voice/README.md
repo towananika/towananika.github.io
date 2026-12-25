@@ -43,9 +43,10 @@ v.set(false);                      // 声だけを消す（曲と足音は残る
 息は `python src/air.py <work> <id>`。もとの音は freesound の 245596 と 202271（FSD50K の CC0）。
 
 ## 歌声（試作1、2026-12-25 本人「あとそれらを美しく歌える声を作りたい」）
-聞くページ：`index.html`。いまはネセマだけ、歌詞なしの「ラ」。`song/nagi.mp3`＝声だけ、`song/nagi-band.mp3`＝`../music/nesema.mp3` に重ねた形。どちらも1拍目が0秒。
-- 作り方：話し声の声の元から録った短い「らー」（`src/ref/sing-nagi.wav`）を、WORLD（森勢将雅、修正BSD。Python からは pyworld、MIT）で譜面 `src/score.json` の高さと長さに組み直す。ふるえ、強弱、音のつなぎ、息つぎは `src/sing.py` の計算
-- `python src/sing.py make src/score.json nagi <歌.wav>` → `check`（高さと出だしのずれ）→ `mix`（息つぎと響き、曲に重ねる）
+聞くページ：`index.html`。3人とも、歌詞なしの「ラ」（試作2）。`song/<id>.mp3`＝声だけ、`song/<id>-band.mp3`＝その人の曲に重ねた形、`song/three-band.mp3`＝最後の曲に3人を重ねた形。どれも1拍目が0秒。曲の方を変えたら、`-band` を作り直す。
+- 作り方：話し声の声の元から録った短い「らー」（`src/ref/sing-<id>.wav`）を、WORLD（森勢将雅、修正BSD。Python からは pyworld、MIT）で譜面 `src/score.json` の高さと長さに組み直す。ふるえ、強弱、音のつなぎ、息つぎは `src/sing.py` の計算
+- `python src/sing.py make src/score.json <id> <歌.wav>` → `check`（高さと出だしのずれ）→ `mix`（息つぎと響き、曲に重ねる）。最後の曲は、先に `three` で3人の譜面を作る
+- 機械っぽさを減らすため：1音ごとに出だし・強さ・ふるえを少しずつ変える、音が変わる時に行きすぎてからもどる、息まじりで入って息で終わる、ふるえと一緒に大きさもゆれる
 - 歌を学習した道具（SoulX-Singer など）は使っていない。約4万2千時間の歌から声を分けて学習していて、元の歌の許可が論文に書かれていないため
 - できないこと：この作り方では、歌詞のある歌はまだ歌えない
 
@@ -59,5 +60,5 @@ claim: 道具 = Qwen3-TTS 1.7B (VoiceDesign で声の元 → Base で全文), Ap
 claim: せりふは「だれ＋文」で引く; 音のない文は 0 を返して黙る | src: voice.js | conf: high
 claim: 自然さ・アクセントは機械では確かめていない | src: Claude は音を聞けない | conf: high
 claim: 歌声 = 自分の話し声の「らー」を WORLD で譜面に合わせる; 歌を学習した道具は使わない | src: arxiv 2602.07803 に学習した歌の許可の記載なし | conf: high
-num: nagi の歌 = 高さのずれ 最大8セント, 出だしのずれ 最大16ミリ秒 (響きなし, 16音) | src: sing.py check 2026-12-25 | conf: high
+num: 3人の歌 (試作2, 響きなし) = 高さのずれ 最大 nagi 12, ren 20, kaya 16セント; 出だしのずれ 最大 nagi 23, ren 24, kaya 52ミリ秒 (うち±14はわざと) | src: sing.py check 2026-12-25 | conf: high
 ```
