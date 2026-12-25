@@ -7,6 +7,7 @@ export function limbs(file) {
   // 同じ場所の点を1つに
   const id = new Map(), of = [], Q = []; for (let i = 0; i < P.length / 3; i++) { const k = [0, 1, 2].map((d) => Math.round(P[i * 3 + d] * 2e4)).join(); if (!id.has(k)) { id.set(k, Q.length / 3); Q.push(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); } of[i] = id.get(k); }
   for (let i = 0; i < Q.length; i += 3) { const p = { x: Q[i], y: Q[i + 1], z: Q[i + 2] }, X = Math.abs(p.x); if (p.y > 1.1 && X > 0.13 && X < 0.56) { p.y = 1.274 + (p.y - 1.274) * tab(ARM, X, 1); p.z = -0.025 + (p.z + 0.025) * tab(ARM, X, 2); } else leg(p); Q[i] = p.x; Q[i + 1] = p.y; Q[i + 2] = p.z; }
-  const take = (f) => { const r = []; for (let i = 0; i < I.length; i += 3) { const t = [of[I[i]], of[I[i + 1]], of[I[i + 2]]]; if (t[0] !== t[1] && t[1] !== t[2] && t[0] !== t[2] && t.every((v) => f(Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2]))) r.push(...t); } const m = { P: Float32Array.from(Q), I: Uint32Array.from(r) }; m.N = normals(m); return m; };
-  return { arms: take((x, y) => Math.abs(x) > 0.118 && Math.abs(x) < 0.552 && y > 1.1), legs: take((x, y) => y > 0.095 && y < 0.8 && Math.abs(x) < 0.2) };
+  const whole = normals({ P: Float32Array.from(Q), I: Uint32Array.from(I.map((v) => of[v])) }); // 体ぜんぶの面の向き：切った所のふちも、続きの面と同じ向きになる
+  const take = (f, some) => { const r = []; for (let i = 0; i < I.length; i += 3) { const t = [of[I[i]], of[I[i + 1]], of[I[i + 2]]]; if (t[0] !== t[1] && t[1] !== t[2] && t[0] !== t[2] && t.every((v) => f(Q[v * 3], Q[v * 3 + 1], Q[v * 3 + 2])) && (!some || t.some((v) => some(Q[v * 3 + 1])))) r.push(...t); } const m = { P: Float32Array.from(Q), I: Uint32Array.from(r) }; m.N = whole; return m; };
+  return { arms: take((x, y) => Math.abs(x) > 0.118 && Math.abs(x) < 0.552 && y > 1.1), legs: take((x, y) => y > 0.095 && y < 0.8 && Math.abs(x) < 0.2), /* 脚の続きの足首：タイツだけに使い、下はくつにかくれる */ ankles: take((x, y, z) => y > 0.048 && y < 0.14 && z < 0.05 && Math.abs(x) < 0.2, (y) => y <= 0.095) };
 }

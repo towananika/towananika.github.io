@@ -29,10 +29,25 @@ export const LOOKS = {
     { id: 'yukata', n: '浴衣', say: '2本のしまに、朝顔', wear: [['yukata', { ...COT, c: '#4a3a66', edge: '#2e2244', eri: '#4a3a66', print: [{ p: 'pin', w: 0.004, g: 0.052, twin: 1, c: '#6b5890' }, { p: 'asagao', g: 0.17, c: '#e98fa6', c2: '#a9c4ee', c3: '#7fae8c' }], obi: '#f0e2c4', obi2: '#d9b98a', obi3: '#d9553f' }]], shoe: ['geta', { wood: '#3b2a2c', strap: '#e98fa6', strap2: '#ffffff' }] },
   ],
 };
+// タイツ10種類。den＝正面から見た時に、肌をかくす割合。色・柄は Claude の案。上には、必ず透けない服を着る
+export const TIGHTS = [
+  { id: 'black', n: 'うすい黒', say: '20デニールくらいのうすさ。正面は肌の色がまざり、はしは濃い', c: '#1b1b24', den: 0.46 },
+  { id: 'rain', n: '雨の青', say: '30デニールくらい。うすい青が、足首へ向かって濃くなる', c: '#3f7391', den: 0.6 },
+  { id: 'pearl', n: '真珠', say: '40デニールくらい。光のあたる所が、やわらかく光る', c: '#dcd8e2', den: 0.74, gloss: 0.42 },
+  { id: 'navy', n: '濃い紺', say: '80デニールくらい。つやのない、しっかりした厚さ', c: '#222e52', den: 0.975 },
+  { id: 'ribs', n: 'うね編み', say: '深い緑。たてのうねが並ぶ、厚い編み', c: '#2f6050', den: 0.99, leg: { p: 'ribs', c: '#1f463a', c2: '#417866' } },
+  { id: 'cable', n: 'なわ編み', say: '生成りの毛糸。太い束が、交わりながら上がる', c: '#e6dac2', den: 0.995, leg: { p: 'cable', c: '#b9a783', c2: '#f3ead7' } },
+  { id: 'net', n: '細かいあみ目', say: '墨色の糸の、小さなひし形。あみ目の間に肌が見える', c: '#5a5566', den: 0.1, leg: { p: 'net', c: '#1d1c26' } },
+  { id: 'dots', n: '小さな水玉', say: '紫がかった黒の、すける地。水玉だけが濃い', c: '#4a3a56', den: 0.52, leg: { p: 'dots', c: '#20162b' } },
+  { id: 'argyle', n: 'ひし形の格子', say: '茶とからし色。町の革ぐつに合う、厚い編み', c: '#6b4a38', den: 0.99, leg: { p: 'argyle', c: '#6b4a38', c2: '#b98436', c3: '#efe0c0' } },
+  { id: 'flora', n: '花の織り柄', say: 'えんじ色。すける地に、花とつるが厚く浮かぶ', c: '#8a3f57', den: 0.6, leg: { p: 'flora', c: '#561f35' } },
+];
+// タイツを見る時の服：柄のじゃまをしない、無地のシャツと半ズボン
+export const PLAIN = { id: 'plain', wear: [['camp', { weave: 'poplin', c: '#f2f1ec', edge: '#b9b6ae', button: '#ffffff' }], ['shorts', { weave: 'linen', c: '#4a5262', edge: '#2e3543', waist: '#4a5262' }]], shoe: ['canvas', { c: '#f4f1ea', c2: '#cfcac0', lace: '#ffffff', sole2: '#a9a59b' }] };
 // 主役の服（ネセマ）。形は tools/wear/hero.mjs
 export const HERO = {
   nagi: [
-    { id: 'cape', line: 0.00034, toon: 1, n: '雨上がりのケープ', say: '左の前が長い、ななめのすそ。雨の色の、うすい布', wear: [['knit', { weave: 'none', c: '#343b45', edge: '#20252d', rib: '#343b45', print: [{ p: 'pin', w: 0.0022, g: 0.0085, c: '#2a3039' }] }], ['slim', { weave: 'poplin', c: '#343b45', edge: '#20252d', waist: '#343b45' }], ['cape', { weave: 'none', c: '#a9dbe0', edge: '#6fb3bd', back: '#4d8f9e', gloss: 0.35, bind: '#e23b56', print: [{ p: 'drops', c: '#e4f7f8', c2: '#5fa9b5', top: 1.2, bot: 0.74 }], parts: { cord: '#e23b56' } }], ['umbrella', { weave: 'none', c: '#e23b56', parts: { wood: '#c79a62', metal: '#dfe5e8', strap: '#b02840' } }]], shoe: ['rain', { weave: 'none', c: '#f1f5f5', edge: '#b9c9cd', sole: '#e23b56', gloss: 0.5, parts: { lip: '#e23b56' } }] },
+    { id: 'cape', line: 0.00034, toon: 1, n: '雨上がりのケープ', say: '左の前が長い、ななめのすそ。雨の色の、うすい布', wear: [['knit', { weave: 'none', c: '#343b45', edge: '#20252d', rib: '#343b45', print: [{ p: 'pin', w: 0.0022, g: 0.0085, c: '#2a3039' }] }], ['slim', { weave: 'denim', amt: 0.6, c: '#7f92a4', edge: '#4c5e72', waist: '#7f92a4', fold: '#223044', press: '#a9bac8', print: [{ p: 'dip', c: '#2b3a4b', from: 0.2, to: 0.86 }] }], ['cape', { weave: 'none', c: '#a9dbe0', edge: '#6fb3bd', back: '#4d8f9e', gloss: 0.35, bind: '#2f7c8b', print: [{ p: 'drops', c: '#e4f7f8', c2: '#5fa9b5', top: 1.2, bot: 0.74 }], parts: { cord: '#e23b56' } }], ['umbrella', { weave: 'none', c: '#e23b56', parts: { wood: '#c79a62', metal: '#dfe5e8', strap: '#b02840' } }]], shoe: ['rain', { weave: 'none', c: '#f1f5f5', edge: '#b9c9cd', sole: '#2f7c8b', gloss: 0.5, parts: { lip: '#2f7c8b' } }] },
   ],
 };
 // 透ける布の下に、透けない服があるか。上着の下は胴、重ねスカートの下はスカートかズボン

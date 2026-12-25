@@ -2,7 +2,7 @@
 import { clamp, mix, ss, smin, smax, zc, core, wrap, AX, armR, tube, LEG, legZ, legR, net, normals, rims } from './field.mjs';
 import { Garment, surf, near, shoe, rigid, torso, bodySeam, bodyUV, sleeveUV, chain, pants, B, zs } from './make.mjs';
 import { KIT, band } from './closet.mjs';
-const SLIM = 0.006, leg = (y) => legR(y) * 0.9; // 主役の体は、もとの体より細い（脚 .88、胴 .955）
+const SLIM = 0.006; // 主役の体は、もとの体より細い（胴 .955）
 const { neckCut, disc, pipe, curve, flat, front, poly, topF, wave, bandUV, armLine, sleeveEnd, trousers, chain2, skirtW, buttons, SB, FX, SM, FW, FH, soleF, lastF, ankleF, shoeP, upperUV, soleUV, mid, both, strap, over1, lace } = KIT;
 const PI = Math.PI, abs = Math.abs, hyp = Math.hypot, sgn = Math.sign, ang = (x, y, z) => Math.atan2(x, z - zc(y));
 // 輪または帯の面：rows[i] = その場所の断面の点の列。close＝輪。o.out＝中心（外を向かせる）
@@ -15,7 +15,9 @@ export const HERO = {
   // ひだの細かい、えりの高いニット。そでなし、透けない。すそはズボンの中
   knit() { const xa = (y) => 0.123 + 0.066 * ss(1.215, 1.15, y), o = { hem: 0.955, neck: { x: 0.056, f: 0.03, b: 1.31 }, e: 0.004, he: 0.001, fall: 0.3 }, G = new Garment('knit'), f = topF(o), wt = torso, m = surf(f, [[-0.24, 0.92, -0.21], [0.24, 1.375, 0.23]], { cuts: [(x, y) => o.hem - y, neckCut(o.neck), (x, y) => (y > 1.13 ? abs(x) - xa(y) : -1)], h: 0.0065, err: 0.0008, keep: (x, y) => y > 1.13, wt }); G.panel('front', 0.62, 0.5, 0.92).panel('back', 0.62, 0.5, 0.92).panel('rib', 0.7, 0.12); G.m = m; G.f = f;
     G.add(m, bodyUV(f.w), wt, { seams: [bodySeam], rim: 0.003 }); G.add(funnel({ z: -0.03, r: [0.044, 0.044], y: [1.306, 1.32], prof: () => [[0.011, -0.016], [0.0065, -0.006], [0.0045, 0.006], [0.0075, 0.012], [0.008, 0.03], [0.005, 0.035], [0.0005, 0.033], [-0.001, 0.02]] }), () => (x, y, z) => ['rib', Math.atan2(x, z + 0.03) * 0.1, y - 1.28], nearW, { rim: 0 }); G.hide = { body: 1, arm: 0.3 }; return G; },
-  slim() { return pleat('slim', { hem: 0.196, waist: 1.04, hip: -0.009, r: (y, a) => leg(y) + 0.0035 - 0.006 * ss(0.235, 0.21, y) + 0.0035 * ss(0.5, 0.74, y) + 0.003 * ss(0.2, 0.33, y) * ss(0.5, 0.4, y) + 0.0012 * Math.sin(a * 4 + y * 22) * ss(0.7, 0.4, y), cx: () => -0.003 }); },
+  // 腰からすそまで1本の線で細くなるズボン。[高さ, 脚1本の半径]。腰の高さでは、胴の幅にそろえる（段を作らない）
+  slim() { const R = [[0.92, 0.063], [0.88, 0.0695], [0.84, 0.0735], [0.8, 0.0752], [0.75, 0.0745], [0.7, 0.0722], [0.6, 0.0645], [0.515, 0.058], [0.42, 0.0525], [0.34, 0.05], [0.26, 0.0445], [0.21, 0.0385], [0.15, 0.0375]], at = (y) => { let k = 0; while (k < R.length - 2 && y < R[k + 1][0]) k++; const a = R[k], b = R[k + 1]; return mix(b[1], a[1], ss(0, 1, clamp((y - b[0]) / (a[0] - b[0]), 0, 1)) * 0.3 + clamp((y - b[0]) / (a[0] - b[0]), 0, 1) * 0.7); };
+    return pleat('slim', { hem: 0.196, waist: 1.0, hip: -0.004, r: (y, a) => at(y) + 0.004 * Math.max(0, Math.cos(a)) * ss(0.5, 0.62, y) * ss(0.84, 0.74, y), cx: () => -0.001 }); },
   // 雨上がりのケープ：左の前が長く、右の後ろが短い。フードつき。透けるので、下に透けないニットを着る
   cape() {
     const G = new Garment('cape'), hem = (a) => 0.965 - 0.12 * Math.cos(a - 0.85) - 0.09 * Math.max(0, Math.cos(a - 0.85)) ** 5, T0 = [[1.32, 0.069, 0.052], [1.3, 0.09, 0.06], [1.28, 0.12, 0.071], [1.255, 0.145, 0.085], [1.22, 0.163, 0.1], [1.15, 0.186, 0.12], [1.05, 0.209, 0.14], [0.95, 0.231, 0.161], [0.74, 0.272, 0.194]], T1 = (y, k) => { let i = 0; while (i < T0.length - 2 && y < T0[i + 1][0]) i++; const a = T0[i], b = T0[i + 1]; return mix(a[k], b[k], clamp((y - a[0]) / (b[0] - a[0]), 0, 1)); }, cz = (y) => mix(-0.002, -0.026, ss(1.15, 1.3, y)), rad = (y, a) => { const w = T1(y, 1), d = T1(y, 2) * (Math.cos(a) > 0 ? 1.06 : 0.98), p = 2.25, c = abs(Math.sin(a)) / w, e = abs(Math.cos(a)) / d; return (c ** p + e ** p) ** (-1 / p) + (0.021 * ss(1.24, 0.9, y)) * Math.sin(a * 9 + Math.sin(a * 2 + 1) * 0.9) * (0.75 + 0.25 * Math.sin(a * 4)); };
