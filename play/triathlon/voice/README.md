@@ -42,6 +42,13 @@ v.set(false);                      // 声だけを消す（曲と足音は残る
 
 息は `python src/air.py <work> <id>`。もとの音は freesound の 245596 と 202271（FSD50K の CC0）。
 
+## 歌声（試作1、2026-12-25 本人「あとそれらを美しく歌える声を作りたい」）
+聞くページ：`index.html`。いまはネセマだけ、歌詞なしの「ラ」。`song/nagi.mp3`＝声だけ、`song/nagi-band.mp3`＝`../music/nesema.mp3` に重ねた形。どちらも1拍目が0秒。
+- 作り方：話し声の声の元から録った短い「らー」（`src/ref/sing-nagi.wav`）を、WORLD（森勢将雅、修正BSD。Python からは pyworld、MIT）で譜面 `src/score.json` の高さと長さに組み直す。ふるえ、強弱、音のつなぎ、息つぎは `src/sing.py` の計算
+- `python src/sing.py make src/score.json nagi <歌.wav>` → `check`（高さと出だしのずれ）→ `mix`（息つぎと響き、曲に重ねる）
+- 歌を学習した道具（SoulX-Singer など）は使っていない。約4万2千時間の歌から声を分けて学習していて、元の歌の許可が論文に書かれていないため
+- できないこと：この作り方では、歌詞のある歌はまだ歌えない
+
 ## AIL
 ```
 ail@0.4 doc:play/triathlon/voice asof:2026-12-25
@@ -51,4 +58,6 @@ claim: 声の元 (ref/*.wav) の終わりに0.5秒の無音を付ける; ない�
 claim: 道具 = Qwen3-TTS 1.7B (VoiceDesign で声の元 → Base で全文), Apache-2.0 | src: huggingface.co/Qwen | conf: high
 claim: せりふは「だれ＋文」で引く; 音のない文は 0 を返して黙る | src: voice.js | conf: high
 claim: 自然さ・アクセントは機械では確かめていない | src: Claude は音を聞けない | conf: high
+claim: 歌声 = 自分の話し声の「らー」を WORLD で譜面に合わせる; 歌を学習した道具は使わない | src: arxiv 2602.07803 に学習した歌の許可の記載なし | conf: high
+num: nagi の歌 = 高さのずれ 最大8セント, 出だしのずれ 最大16ミリ秒 (響きなし, 16音) | src: sing.py check 2026-12-25 | conf: high
 ```
