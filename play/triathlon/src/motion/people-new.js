@@ -8,7 +8,7 @@ export const BUILD = { f: { chest: 0.84, neck: 1 }, m: { chest: 0.62, neck: 1.2 
 const DIFF = {
   // 身長は、東アジアの20代の幅にちらした（2026-12-25 本人「身長など東アジアにあわせ、バラエティを追加」）。日本の20代の平均と標準偏差は 女 157.6±5.6cm・男 170.3±6.3cm（令和5年 国民健康・栄養調査 第14表）、韓国の大人の平均は 女 159.6・男 172.5cm（第8次 Size Korea）
   // 女性13人の平均 160.6cm、男性11人の平均 173.9cm。運動をする人なので、平均より少し高い
-  tomo: { H: 150, tor: 0.99, sh: 0.97 }, jun: { H: 152, leg: 0.985, sh: 1.05, arm: 0.985 }, ren: { H: 154, leg: 0.985, shin: 0.98, sh: 0.99 }, shino: { H: 157, leg: 0.985, shin: 0.99, tor: 1.01 }, aki: { H: 158 },
+  tomo: { H: 150, tor: 0.99, sh: 0.97 }, jun: { H: 152, leg: 0.985, sh: 1.05, arm: 0.985 }, ren: { H: 154, leg: 0.985, shin: 0.98, sh: 1.03, nk: 1.06 }, shino: { H: 157, leg: 0.985, shin: 0.99, tor: 1.01 }, aki: { H: 158 },
   mio: { H: 159, leg: 1.015, shin: 1.015 }, maki: { H: 161, leg: 0.995, sh: 1.07 }, kaya: { H: 162, leg: 1.035, shin: 1.035, tor: 0.975, sh: 0.95, nk: 1.04 }, chika: { H: 163, leg: 1.01, shin: 0.99 }, ritsu: { H: 165, leg: 1.005, tor: 1.01, arm: 1.035, sh: 1.06 },
   nagi: { H: 166, leg: 1.02, shin: 1.015, tor: 0.985, arm: 1.02, sh: 1.10 }, mei: { H: 169, leg: 1.03, shin: 1.02, tor: 0.98, arm: 1.02, sh: 0.97, nk: 1.05 }, saki: { H: 172, tor: 1.01, arm: 1.02, sh: 1.1 },
   hiro: { H: 163, arm: 1.02, sh: 1.0 }, gen: { H: 166, leg: 0.98, shin: 0.985, tor: 1.01, sh: 1.06 }, yuto: { H: 168 }, taku: { H: 170, tor: 1.01, sh: 1.04 }, toma: { H: 172, tor: 1.015, sh: 0.98 }, ryo: { H: 174, leg: 1.015, shin: 1.025, sh: 0.97 },
@@ -70,4 +70,4 @@ export const STAND = {
   maki: { ...FT, sp: [0.03, 0.999, 0], ch: [-0.04, 0.998, -0.04], hd: [-0.05, 0.998, 0.03], pdrop: -0.05, tw: 0.08, hy: -0.04, aL: [0.3, -0.95, 0], fL: [0.06, -0.95, 0.3], aR: [-0.74, -0.66, -0.12], fR: [0.62, -0.64, 0.45], ...leg(0.14, 0.11, 0.26) } };
 // 頭の大きさ（焼く時の who-new.js・asa.js の head と同じ。9人は 0.9 とみなす）。目のまわりの場所を出すのに使う
 export const HOLD = { nagi: { aR: [-0.36, -0.93, 0.02], fR: [-0.12, -0.52, 0.85] } }; // 物を手に持って立つ時の腕（STAND に重ねる）
-export const HEAD = { asa: 0.875, chika: 0.87, aki: 0.88, taku: 0.89, sou: 0.88, kai: 0.89, nagi: 0.85, ren: 0.86, kaya: 0.85, mio: 0.88, saki: 0.875, tomo: 0.865, shino: 0.88, ritsu: 0.87, maki: 0.875 };
+export const HEAD = { asa: 0.875, chika: 0.87, aki: 0.88, taku: 0.89, sou: 0.88, kai: 0.89, nagi: 0.85, ren: 0.845, kaya: 0.85, mio: 0.88, saki: 0.875, tomo: 0.865, shino: 0.88, ritsu: 0.87, maki: 0.875 };
