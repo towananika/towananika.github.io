@@ -3,6 +3,7 @@
 //  1. 上半身：着地で胸とうでが少し沈み、頭がおくれてうなずく
 //  2. 髪と布：1本のひも（点2つ）として、重力と向かい風で動かす。空中では重さが消えて浮き、着地で下へ引かれる
 //  3. 筋肉：前もも＝受け止める時、裏もも＝足を引きもどす時、ふくらはぎ＝ける時に張る。着地の後、短くふるえてすぐ止まる
+//  4. 服の風：風下がわの布がふくらんで波うつ。空気の力は風の速さの2乗で、重い布ほど小さく、ゆっくり。前の子のすぐ後ろでは風が弱く、しずかになる（見た目だけ。速さとタイムは変えない）
 // 胸や尻は動かさない。見せるのは、走る体の働きだけ
 // 使い方：w = create() → 毎フレーム body(w, r, q, dt)（joints の前に q を直す）→ soft(w, r, J, yaw, dt) → 軽い体の set に o.weight = w
 (function (root) {
@@ -14,7 +15,8 @@
     bulge: [0.009, 0.007, 0.010], shake: [13, 0.2, 0.5]  // 張った時のふくらみ（m：前もも・裏もも・ふくらはぎ）。着地のふるえ：1秒の回数・止まりやすさ・はじめの速さ（m/秒）
   };
   const rope = (o) => ({ o, x: [[0, -o.l, 0], [0, -2 * o.l, 0]], v: [[0, 0, 0], [0, 0, 0]], a: null, out: [[0, 0, 0], [0, 0, 0]] });
-  const create = (long) => ({ s: 0, sv: 0, h: 0, hair: rope(Object.assign({}, P.hair, { l: P.hair.l * (long || 1) })), cloth: rope(P.cloth), act: { L: [0.1, 0.1, 0.1], R: [0.1, 0.1, 0.1] }, sh: { L: [0, 0, 0, 0], R: [0, 0, 0, 0] }, was: { L: true, R: true }, mu: Array.from({ length: 8 }, () => [0, 0, 0, 0]) });
+  // wear＝{ topW, legW }：上着とズボンの布の重さ（厚いスウェット＝1）。people.js の表から
+  const create = (long, wear) => ({ wear: wear || { topW: 1, legW: 1 }, flow: [0, 1, 0, 0], flap: [0, 0, 0], s: 0, sv: 0, h: 0, hair: rope(Object.assign({}, P.hair, { l: P.hair.l * (long || 1) })), cloth: rope(P.cloth), act: { L: [0.1, 0.1, 0.1], R: [0.1, 0.1, 0.1] }, sh: { L: [0, 0, 0, 0], R: [0, 0, 0, 0] }, was: { L: true, R: true }, mu: Array.from({ length: 8 }, () => [0, 0, 0, 0]) });
   const turn = (a, d) => { const c = Math.cos(d), s = Math.sin(d), y = a[1] * c - a[2] * s; a[2] = a[1] * s + a[2] * c; a[1] = y; }; // 前へ d だけ曲げる
 
   // 上半身の沈み。q（stride.js の pose）を直す
@@ -33,11 +35,21 @@
         let d = Math.hypot(X[0] - up[0], X[1] - up[1], X[2] - up[2]) || 1; if (d > l) for (let i = 0; i < 3; i++) X[i] = up[i] + (X[i] - up[i]) * l / d; for (let i = 0; i < 3; i++) v[i] = clamp((X[i] - old[i]) / e, -9, 9); up = X; } }
     p.a = at.slice(); for (let b = 0; b < 2; b++) for (let i = 0; i < 3; i++) p.out[b][i] = p.w[b][i] - at[i] + (i === 1 ? l * (b + 1) : 0);
   }
+  // 髪は、顔の前へは少しだけ。横と上へも、流れている分だけ（よろこんではねた時に、髪が目をかくさないように）
+  const lim = (x, m) => x > 0 ? m * Math.tanh(x / m) : x;
+  function comb(p, hx, hz) { p.out.forEach((o, b) => { const k = p.o.l / 0.17 * (b + 1), f = o[0] * hx + o[2] * hz, s = o[0] * hz - o[2] * hx, g = lim(f, 0.022 * k), q = Math.sign(s) * lim(Math.abs(s), 0.055 * k); o[0] = g * hx + q * hz; o[2] = g * hz - q * hx; o[1] = lim(o[1], 0.03 * k + 0.6 * Math.max(0, -g)); }); }
+
+  // 服の風。flow＝[風の向き x, z, 波の進み, 0]、flap＝[上着のふくらみ m, ズボンのふくらみ m, すその上下 m]
+  const F = { max: 0.075, half: 45, idle: 1.1, wave: [3, 3.2] };
+  function drift(w, wind, au, dt) {
+    const a = Math.max(au, F.idle), l = Math.hypot(wind[0], wind[2]), k = Math.min(1, dt * 6), f = w.flow; if (l > 0.05) { f[0] += (wind[0] / l - f[0]) * k; f[1] += (wind[2] / l - f[1]) * k; const e = Math.hypot(f[0], f[1]) || 1; f[0] /= e; f[1] /= e; }
+    f[2] = (f[2] + dt * (F.wave[0] + F.wave[1] * a) / Math.sqrt(w.wear.topW)) % (TAU * 100); const amp = (m) => F.max * a * a / (a * a + F.half * m); w.flap[0] += (amp(w.wear.topW) - w.flap[0]) * k; w.flap[1] += (amp(w.wear.legW) * 0.8 - w.flap[1]) * k; w.flap[2] = clamp(w.cloth.out[1][1] * 0.4, -0.02, 0.025) / w.wear.topW;
+  }
 
   // 髪・布・筋肉。J＝joints の答え、yaw＝向き。near 0〜1＝近さ（遠い子は0にすると、筋肉の計算をとばす）
   function soft(w, r, J, yaw, dt, near) {
     if (!dt) return w; const v = r.v * (r.size || 1), hx = Math.sin(yaw), hz = Math.cos(yaw), u = r.wf == null ? v : r.wf, q = r.ws || 0, au = Math.hypot(u, q), W = au * u, Q = au * q, wind = [-hx * W + hz * Q, 0.10 * W, -hz * W - hx * Q], a = (r.acc || 0) * 5.4, al = r.al || 0, acc = [hx * a + hz * al, 0, hz * a - hx * al], tm = w.tm = (w.tm || Math.random() * 9) + dt, ft = au * au * 0.055 * (Math.sin(tm * 31) + 0.6 * Math.sin(tm * 47 + 1)); wind[1] += ft; wind[0] += hz * ft * 0.6; wind[2] -= hx * ft * 0.6; /* 速いほど、髪と服のはしが風でばたつく */ // al＝曲がる時の、内がわへの加速。髪と服は外へ流れる
-    pull(w.hair, J.hea, wind, acc, dt); pull(w.cloth, J.pel, wind, acc, dt); if (near === 0) return w;
+    pull(w.hair, J.hea, wind, acc, dt); comb(w.hair, hx, hz); pull(w.cloth, J.pel, wind, acc, dt); drift(w, wind, au, dt); if (near === 0) return w;
     const T = r.tired || 0, sl = r.slope || 0, F = clamp(r.load || 0, 0, 4) / 3.4, go = r.on && v > 0.5 ? 1 : 0;
     SIDE.forEach((o, i) => { const f = r.f[o], g = f.g && go, c = f.s || 0, u = f.u || 0, A = w.act[o], S = w.sh[o], drop = (a, b, x) => ss((x - a) / (b - a)), hard = 1 + 0.3 * Math.max(0, r.acc);
       const want = go ? g ? [F * (1.05 - drop(0.4, 0.95, c)) * hard + Math.max(0, -sl) * 2.5, 0.6 * (1 - drop(0.1, 0.6, c)), F * (0.35 + 0.75 * drop(0.15, 0.55, c)) * hard + Math.max(0, sl) * 2.5] : [0.3 * drop(0.6, 0.85, u) + 0.2 * (1 - drop(0.1, 0.4, u)), 0.85 * drop(0.6, 0.85, u), 0.35 * drop(0.8, 1, u)] : [r.set * 0.6, r.set * 0.3, r.set * 0.6];
@@ -46,6 +58,6 @@
       const nr = near == null ? 1 : near; for (let k = 0; k < 3; k++) { const m = w.mu[i * 4 + k], y = S[k === 2 ? 2 : 0] * nr; m[0] = P.bulge[k] * A[k] * nr; m[1] = hx * y * -0.35; m[2] = y; m[3] = hz * y * -0.35; } });
     return w;
   }
-  root.LightWeight = { create, body, soft, P };
+  root.LightWeight = { create, body, soft, P, F };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.LightWeight;
 })(typeof window !== 'undefined' ? window : globalThis);
