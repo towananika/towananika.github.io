@@ -11,7 +11,7 @@ export const WORLD = {
 export const fresh = () => ({ i: 0, lit: [], times: {}, t: 0, done: false });
 export const id = (S) => ORDER[S.i];
 export const need = (S) => Math.min(1, WORLD[id(S)].lights); // 門を開けるのに要る灯の数
-export const open = (S) => S.lit.length >= need(S);
+export const open = (S) => !!S.free || S.lit.length >= need(S);
 export function tick(S, dt) { if (!S.done) S.t += dt; }
 export function light(S, n) { if (S.done || S.lit.includes(n) || n < 0 || n >= WORLD[id(S)].lights) return false; S.lit.push(n); return true; }
 // 門に入る：灯がそろっていなければ、進めない

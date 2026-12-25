@@ -17,7 +17,7 @@ h1{margin:0 0 6px;font-size:17px;line-height:1.3}h2{margin:14px 0 6px;font-size:
 button{font:inherit;font-size:14px;color:inherit;background:none;border:1.5px solid var(--line);min-height:44px;padding:0 4px;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
-.row{display:grid;gap:6px;margin-bottom:8px}#who{grid-template-columns:repeat(5,minmax(0,1fr))}#act{grid-template-columns:repeat(6,minmax(0,1fr))}#world{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:1fr 1fr}
+.row{display:grid;gap:6px;margin-bottom:8px}#who{grid-template-columns:repeat(5,minmax(0,1fr))}#act{grid-template-columns:repeat(6,minmax(0,1fr))}#world{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:1.4fr 1fr 1fr}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 10px;margin:0 0 10px}dt{font-size:12px;line-height:1.35}dd{margin:0;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
 label{display:grid;grid-template-columns:1fr auto;align-items:baseline;font-size:14px}output{font-variant-numeric:tabular-nums}input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--lamp)}
 .note{margin:8px 0;font-size:13px}a{color:inherit;display:inline-block;padding:10px 0}
@@ -31,8 +31,9 @@ label{display:grid;grid-template-columns:1fr auto;align-items:baseline;font-size
 <h1>キャラを見る</h1>
 <div class="row" id="who" role="group" aria-label="キャラ"></div>
 <div class="row" id="act" role="group" aria-label="動き"></div>
-<div class="row two"><button id="mus" aria-pressed="false">筋肉の力を見る</button><button id="slow" aria-pressed="false">ゆっくり</button></div>
+<div class="row two"><button id="mus" aria-pressed="false">筋肉の力を見る</button><button id="slow" aria-pressed="false">ゆっくり</button><button id="near" aria-pressed="false">顔を近くで</button></div>
 <div class="row" id="world" role="group" aria-label="背景の世界"></div>
+<section id="look" hidden><h2>化粧</h2><div class="row three" id="make" role="group" aria-label="化粧"></div><h2>はだの色</h2><div class="row three" id="skin" role="group" aria-label="はだの色"></div><h2>感じていること</h2><div class="row three" id="mood" role="group" aria-label="感じていること"></div></section>
 <section id="body"><h2>体型</h2><dl id="num"></dl><div id="tune"></div><button id="reset" style="padding:0 16px">もとの体型にもどす</button>
 <p class="note">太さと重さは、骨・筋肉・脂肪の量から計算しています。</p></section>
 <a href="./">ゲームへもどる</a>
