@@ -15,5 +15,6 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     await press(); const e = await run(300); ok(`${n} 降りられる`, !e.ride); await shot('off'); const v = await p.evaluate(() => { const i = __tri.V.gl.info.render, f = () => { __tri.V.draw(__tri.G, __tri.S, 1, 1 / 60); return [i.calls, i.triangles]; }, q = __tri.G.w.vehicles, a = f(), s = q.map((o) => o.c[0]); q.forEach((o) => { o.c[0] += 999; }); const b = f(); q.forEach((o, k) => { o.c[0] = s[k]; }); return [a[0] - b[0], a[1] - b[1], b[0], b[1]]; }); ok(`${n} 乗り物で増える、絵の手間`, v[0] < 40, `描く回数 +${v[0]}（ほか ${v[2]}）、三角形 +${v[1]}（ほか ${v[3]}）`);
     ok(`${n} 横はみ出しなし・エラー0`, !err.length && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), err.slice(0, 3).join(' | ')); await cx.close();
   };
-  await Promise.all([['pc', { viewport: { width: 1280, height: 720 } }], ['sp', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]].flatMap(([s, o]) => ['real', 'tria'].map((w) => one(s, o, w)))); await br.close(); srv.close(); if (bad) process.exitCode = 1;
+  for (const [s, o] of [['pc', { viewport: { width: 1280, height: 720 } }], ['sp', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]]) for (const w of ['real', 'tria']) await one(s, o, w); // 1つずつ。4つ同時だと、町を開くのが間に合わない
+  await br.close(); srv.close(); if (bad) process.exitCode = 1;
 })();

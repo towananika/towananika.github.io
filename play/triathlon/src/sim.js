@@ -21,6 +21,8 @@ export function enter(k, R) {
 // 動かす人の体を入れる（motion/body.js の mass・power）。重さと押す力は物理へ、力は走り出し・いちばん速い時・とぶ高さへ
 export function wear(G, o) { G.space.body(o); const p = clamp(o.power, 0.7, 1.4); G.man = { acc: p, top: p ** 0.3, jump: p ** 0.2 }; }
 const say = (G, type, v) => G.ev.push({ type, v });
+// 灯をともす。さわった時と、光のほうから追いついて来た時（find.js の catch）
+export function kindle(G, S, n) { if (!light(S, n)) return false; G.b.joy = 2.5; say(G, 'light', n); if (S.lit.length === need(S)) say(G, 'open'); return true; }
 
 function press(b, i, dt) { b.buf = i.hold && !b.was ? 0.14 : b.buf - dt; b.was = !!i.hold; }
 // 海に落ちたら、さっきの場所へもどる。世界のはしでは止まる
@@ -60,7 +62,7 @@ export function step(G, S, i, dt) {
   if (G.ride) { // 灯と門は、降りて自分の足で。近くへ来たら、1回だけ知らせる
     const l = w.lights.findIndex((l, n) => !S.lit.includes(n) && l.awake !== false && Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) < 7); if (l >= 0 && G.told !== l) { G.told = l; say(G, 'walk', l); } if (l < 0) G.told = null; return; }
   if (!mine) { const l = w.lights.findIndex((l, n) => !S.lit.includes(n) && l.awake !== false && Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) < 3); if (l >= 0 && G.told !== l) { G.told = l; say(G, 'notme', l); } if (l < 0) G.told = null; return; }
-  w.lights.forEach((l, n) => { if (S.lit.includes(n) || l.awake === false) return; const d = l.float ? Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) : Math.abs(l.y - b.y) < 2.5 ? Math.hypot(l.x - b.x, l.z - b.z) : 99; if (d < REACH[b.mode] && light(S, n)) { b.joy = 2.5; say(G, 'light', n); if (S.lit.length === need(S)) say(G, 'open'); } });
+  w.lights.forEach((l, n) => { if (S.lit.includes(n) || l.awake === false) return; const d = l.float ? Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) : Math.abs(l.y - b.y) < 2.5 ? Math.hypot(l.x - b.x, l.z - b.z) : 99; if (d < REACH[b.mode]) kindle(G, S, n); });
   const g = w.gate, d = Math.hypot(g.x - b.x, g.up ? g.y - b.y : 0, g.z - b.z); if (d < g.r * 0.9 && Math.abs(g.y - b.y) < 4) { if (open(S)) { G.over = true; say(G, 'gate'); } else if (!G.near) { G.near = true; say(G, 'shut', need(S) - S.lit.length); } } else if (d > g.r + 3) G.near = false;
 }
 // 次に行く所（矢印と距離）：近い灯、なければ門

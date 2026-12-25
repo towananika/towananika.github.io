@@ -1,7 +1,9 @@
 // 台本（script/）から、場面ごとの行を取り出す。画面なし・node でも動く（test/night.mjs）
 'use strict';
 import { nagi } from './script/nagi.js';
-export const SCRIPT = { nagi };
+import { ren } from './script/ren.js';
+import { kaya } from './script/kaya.js';
+export const SCRIPT = { nagi, ren, kaya };
 export const HEROES = ['nagi', 'ren', 'kaya']; // 選べる主人公。SCRIPT にない人は「準備中」
 // 朝の駅：first、ともした灯の分の言葉、last の順に言う。返事は灯の数で変わる
 export function morning(N) { const s = SCRIPT[N.who], row = (text) => ({ who: N.who, text }), L = N.lit.tria.slice().sort(); return [...s.meet, row(s.words.first), ...L.map((i) => row(s.words.tria[i])), row(s.words.last), ...s.reply[['few', 'few', 'many', 'all'][L.length]]]; }
