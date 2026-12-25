@@ -1,22 +1,25 @@
 // 新しいキャラの体と動きのくせ。長さと量の意味は body.js・people.js、くせの意味は style.js と同じ。どれも Claude の案（仮）
 import { bones } from './east.js';
-export const MEN = ['taku', 'sou', 'kai'], WOMEN = ['chika', 'aki', 'mio', 'saki', 'tomo', 'nagi', 'ren', 'kaya', 'shino', 'ritsu', 'maki'];
+// 体の数だけ先に決めた人（女性 jun・mei、男性 hiro・gen・yuto・toma・ryo・jin・nao・dai）は、絵はまだない。呼び名は仮
+export const MEN = ['taku', 'sou', 'kai', 'hiro', 'gen', 'yuto', 'toma', 'ryo', 'jin', 'nao', 'dai'], WOMEN = ['chika', 'aki', 'mio', 'saki', 'tomo', 'nagi', 'ren', 'kaya', 'shino', 'ritsu', 'maki', 'jun', 'mei'];
 export const sexOf = (id) => MEN.includes(id) ? 'm' : WOMEN.includes(id) ? 'f' : '';
 export const BUILD = { f: { chest: 0.84, neck: 1 }, m: { chest: 0.62, neck: 1.2 } }; // 焼く時（tools/frame.mjs）の、上着の胸の厚み・首の太さ
 // 1人ずつのちがい。sex のあとの数は、東アジアの若い大人の平均（east.js）を1とした長さ。H は身長 cm
 const DIFF = {
-  taku: { H: 173, tor: 1.01, sh: 1.05 }, sou: { H: 171, leg: 1.025, shin: 1.02, tor: 0.985, sh: 0.98, nk: 1.03 }, kai: { H: 181, leg: 0.985, tor: 1.025, arm: 1.03, sh: 1.12 },
-  nagi: { H: 166, leg: 1.0, tor: 1.0, arm: 1.03, sh: 1.08 }, ren: { H: 155, leg: 0.985, shin: 0.985 }, kaya: { H: 161, leg: 1.025, shin: 1.025, tor: 0.985, sh: 0.96, nk: 1.03 },
-  chika: { H: 163, leg: 1.01, shin: 0.99 }, aki: { H: 158 },
-  mio: { H: 160, leg: 1.015, shin: 1.015 }, saki: { H: 171, tor: 1.01, arm: 1.02, sh: 1.12 }, tomo: { H: 152, tor: 0.99, sh: 0.98 },
-  shino: { H: 157, leg: 0.985, shin: 0.99, tor: 1.01 }, ritsu: { H: 163, leg: 1.005, tor: 1.01, arm: 1.025, sh: 1.09 }, maki: { H: 164, leg: 1.005, sh: 1.07 } };
+  // 身長は、東アジアの20代の幅にちらした（2026-12-25 本人「身長など東アジアにあわせ、バラエティを追加」）。日本の20代の平均と標準偏差は 女 157.6±5.6cm・男 170.3±6.3cm（令和5年 国民健康・栄養調査 第14表）、韓国の大人の平均は 女 159.6・男 172.5cm（第8次 Size Korea）
+  // 女性13人の平均 160.6cm、男性11人の平均 173.9cm。運動をする人なので、平均より少し高い
+  tomo: { H: 150, tor: 0.99, sh: 0.97 }, jun: { H: 152, leg: 0.985, sh: 1.05, arm: 0.985 }, ren: { H: 154, leg: 0.985, shin: 0.98, sh: 0.99 }, shino: { H: 157, leg: 0.985, shin: 0.99, tor: 1.01 }, aki: { H: 158 },
+  mio: { H: 159, leg: 1.015, shin: 1.015 }, maki: { H: 161, leg: 0.995, sh: 1.07 }, kaya: { H: 162, leg: 1.035, shin: 1.035, tor: 0.975, sh: 0.95, nk: 1.04 }, chika: { H: 163, leg: 1.01, shin: 0.99 }, ritsu: { H: 165, leg: 1.005, tor: 1.01, arm: 1.035, sh: 1.06 },
+  nagi: { H: 166, leg: 1.0, tor: 1.0, arm: 1.03, sh: 1.11 }, mei: { H: 169, leg: 1.03, shin: 1.02, tor: 0.98, arm: 1.02, sh: 0.97, nk: 1.05 }, saki: { H: 172, tor: 1.01, arm: 1.02, sh: 1.1 },
+  hiro: { H: 163, arm: 1.02, sh: 1.0 }, gen: { H: 166, leg: 0.98, shin: 0.985, tor: 1.01, sh: 1.06 }, yuto: { H: 168 }, taku: { H: 170, tor: 1.01, sh: 1.04 }, toma: { H: 172, tor: 1.015, sh: 0.98 }, ryo: { H: 174, leg: 1.015, shin: 1.025, sh: 0.97 },
+  sou: { H: 175, leg: 1.025, shin: 1.02, tor: 0.985, sh: 0.98, nk: 1.03 }, jin: { H: 177, sh: 1.07 }, nao: { H: 179, leg: 1.03, shin: 1.02, tor: 0.985, arm: 1.02, sh: 0.95, nk: 1.05 }, kai: { H: 183, leg: 0.985, tor: 1.025, arm: 1.03, sh: 1.12 }, dai: { H: 186, sh: 1.08 } };
 export const BONES3 = Object.fromEntries(Object.keys(DIFF).map((id) => [id, bones(sexOf(id), DIFF[id])])); // 骨の長さ
-export const FLESH = { // 骨の太さ・筋肉・脂肪。sex で部位の重さの割合が変わる。男性は、骨盤のはば pel がせまい
-  taku: { sex: 'm', pel: 0.91, frame: 1.06, muU: 1.18, muL: 1.45, fat: 0.62, low: -0.3 }, sou: { sex: 'm', pel: 0.91, frame: 1.02, muU: 0.96, muL: 1.04, fat: 0.38, low: -0.2 }, kai: { sex: 'm', pel: 0.9, frame: 1.05, muU: 1.38, muL: 1.04, fat: 0.52, low: -0.3 },
-  nagi: { sex: 'f', frame: 1.01, muU: 1.32, muL: 1.0, fat: 0.95, low: -0.1 }, ren: { sex: 'f', frame: 1.0, muU: 0.96, muL: 1.45, fat: 0.9, low: 0.2 }, kaya: { sex: 'f', frame: 0.98, muU: 0.84, muL: 0.98, fat: 0.55, low: 0.1 },
-  chika: { sex: 'f', frame: 1.0, muU: 1.04, muL: 1.36, fat: 0.72, low: 0.15 }, aki: { sex: 'f', frame: 1.0, muU: 1.0, muL: 1.1, fat: 0.85, low: 0.05 },
-  mio: { sex: 'f', frame: 0.98, muU: 0.94, muL: 1.28, fat: 0.7, low: 0.05 }, saki: { sex: 'f', frame: 1.03, muU: 1.2, muL: 1.12, fat: 0.95, low: -0.1 }, tomo: { sex: 'f', frame: 0.97, muU: 0.84, muL: 1.16, fat: 0.62, low: 0 },
-  shino: { sex: 'f', frame: 1.0, muU: 0.94, muL: 1.02, fat: 1.42, low: 0.25 }, ritsu: { sex: 'f', frame: 1.0, muU: 1.2, muL: 0.96, fat: 0.72, low: -0.05 }, maki: { sex: 'f', frame: 1.01, muU: 1.15, muL: 1.35, fat: 0.85, low: 0.05 } };
+export const FLESH = { // 骨の太さ・筋肉・脂肪。sex で部位の重さの割合が変わる。男性は、骨盤のはば pel がせまい。細い人、がっしりした人、やわらかい人を、どれも入れる
+  tomo: { sex: 'f', frame: 0.96, muU: 0.84, muL: 1.12, fat: 0.62, low: 0 }, jun: { sex: 'f', frame: 1.04, muU: 1.35, muL: 1.4, fat: 1.05, low: -0.1 }, ren: { sex: 'f', frame: 1.02, muU: 1.0, muL: 1.62, fat: 0.95, low: 0.2 }, shino: { sex: 'f', frame: 1.0, muU: 0.94, muL: 1.02, fat: 1.55, low: 0.25 }, aki: { sex: 'f', frame: 1.0, muU: 1.0, muL: 1.08, fat: 0.95, low: 0.05 },
+  mio: { sex: 'f', frame: 0.97, muU: 0.92, muL: 1.25, fat: 0.6, low: 0.05 }, maki: { sex: 'f', frame: 1.04, muU: 1.28, muL: 1.35, fat: 1.25, low: 0 }, kaya: { sex: 'f', frame: 0.96, muU: 0.8, muL: 1.0, fat: 0.48, low: 0.1 }, chika: { sex: 'f', frame: 1.0, muU: 1.06, muL: 1.4, fat: 0.7, low: 0.15 }, ritsu: { sex: 'f', frame: 0.99, muU: 1.1, muL: 0.92, fat: 0.7, low: -0.05 },
+  nagi: { sex: 'f', frame: 1.02, muU: 1.42, muL: 1.02, fat: 0.9, low: -0.1 }, mei: { sex: 'f', frame: 0.97, muU: 0.86, muL: 0.92, fat: 0.85, low: 0.35 }, saki: { sex: 'f', frame: 1.05, muU: 1.2, muL: 1.18, fat: 1.2, low: -0.05 },
+  hiro: { sex: 'm', pel: 0.9, frame: 0.98, muU: 1.12, muL: 1.08, fat: 0.42, low: 0 }, gen: { sex: 'm', pel: 0.92, frame: 1.07, muU: 1.35, muL: 1.5, fat: 0.95, low: -0.2 }, yuto: { sex: 'm', pel: 0.91, frame: 1.02, muU: 1.05, muL: 1.1, fat: 0.6, low: -0.2 }, taku: { sex: 'm', pel: 0.91, frame: 1.06, muU: 1.18, muL: 1.5, fat: 0.62, low: -0.3 }, toma: { sex: 'm', pel: 0.95, frame: 1.03, muU: 1.0, muL: 1.05, fat: 1.55, low: -0.3 },
+  ryo: { sex: 'm', pel: 0.89, frame: 0.99, muU: 0.9, muL: 1.15, fat: 0.34, low: 0 }, sou: { sex: 'm', pel: 0.91, frame: 1.02, muU: 0.98, muL: 1.02, fat: 0.42, low: -0.2 }, jin: { sex: 'm', pel: 0.9, frame: 1.05, muU: 1.35, muL: 1.32, fat: 0.5, low: -0.2 }, nao: { sex: 'm', pel: 0.9, frame: 1.0, muU: 0.86, muL: 0.92, fat: 0.6, low: -0.2 }, kai: { sex: 'm', pel: 0.9, frame: 1.05, muU: 1.42, muL: 1.04, fat: 0.52, low: -0.3 }, dai: { sex: 'm', pel: 0.92, frame: 1.06, muU: 1.14, muL: 1.12, fat: 0.98, low: -0.2 } };
 export const MOVE = {
   taku: { move: { arm: 0.75, body: 0.8, tempo: 0.92, smile: 0.6 }, wear: { top: 0.8, leg: 0.6 } }, sou: { move: { arm: 0.8, body: 0.8, tempo: 0.96, smile: 0.5 }, wear: { top: 0.9, leg: 1 } }, kai: { move: { arm: 0.8, body: 0.85, tempo: 0.86, smile: 0.9 }, wear: { top: 0.9, leg: 1 } },
   nagi: { move: { arm: 0.8, body: 0.9, head: -1, tempo: 0.9, smile: 0.8 }, wear: { top: 0.9, leg: 1 } }, ren: { move: { arm: 0.9, body: 0.9, head: 0, tempo: 1.04 }, wear: { top: 0.7, leg: 0.6 } }, kaya: { move: { arm: 0.7, body: 0.7, head: -1, tempo: 0.92, smile: 0.6, late: 0.2 }, wear: { top: 0.8, leg: 0.9, topW: 0.6 } },
