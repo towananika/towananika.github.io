@@ -19,9 +19,9 @@ export function stage(w, o = {}) {
   const C = w.pal, root = new T.Group(), parts = [], lids = [], live = new Live(14000), lit = [0, 0, 0, 0, 0, 7, 1, 1];
   const setPal = () => { U.uBg.value.setRGB(...C.bg, T.LinearSRGBColorSpace); U.uTop.value.setRGB(...C.top, T.LinearSRGBColorSpace); U.uFog.value = C.fog; U.uDay.value = C.day; }; setPal();
   root.add(sky());
-  const add = (F, far, o) => { for (const f of split(F)) { const G = f.mesh(Object.assign({ still: 1 }, o)); const s = f.box3.getBoundingSphere(new T.Sphere()); s.radius += 3; for (const m of G.children) { m.material.side = T.DoubleSide; if (f.all) continue; m.geometry.boundingSphere = s; m.frustumCulled = true; } root.add(G); if (!f.all) parts.push({ G, s, far }); else if (w.water == null) lids.push(G); } };
+  const add = (F, far, o) => { for (const f of split(F.sort())) { const G = f.mesh(Object.assign({ still: 1 }, o)); const s = f.box3.getBoundingSphere(new T.Sphere()); s.radius += 3; for (const m of G.children) { m.material.side = T.DoubleSide; if (f.all) continue; m.geometry.boundingSphere = s; m.frustumCulled = true; } root.add(G); if (!f.all) parts.push({ G, s, far }); else if (w.water == null) lids.push(G); } };
   const reach = C.reach || 3.6 / C.fog; add(w.frame, reach); if (w.fine) add(w.fine, C.fine || 90); if (w.weed) add(w.weed, reach, { sway: w.weedBase });
-  const mills = (w.mills || []).map((m) => { const G = m.frame.mesh(); G.lines.material.side = T.DoubleSide; G.position.set(m.x, m.y, m.z); G.rotation.order = 'YXZ'; G.rotation.y = m.yaw || 0; root.add(G); return { G, m }; });
+  const mills = (w.mills || []).map((m) => { const G = m.frame.sort().mesh(); G.lines.material.side = T.DoubleSide; G.position.set(m.x, m.y, m.z); G.rotation.order = 'YXZ'; G.rotation.y = m.yaw || 0; root.add(G); return { G, m }; });
   live.mesh.material.side = T.DoubleSide; root.add(live.mesh);
 
   const L = (a, b, c, wd) => live.line(a, b, c, wd), R = (M, r, n, c, wd) => { let p = M(r, 0); for (let i = 1; i <= n; i++) { const t = i / n * TAU, q = M(Math.cos(t) * r, Math.sin(t) * r); L(p, q, c, wd); p = q; } };
