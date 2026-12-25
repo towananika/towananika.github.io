@@ -12,6 +12,7 @@ import { D as HERE } from './place/data.js';
 import { PEOPLE } from './live/people.js';
 import * as T3 from './place/fan.js';
 import { heavens } from './place/clouds.js';
+import { SHOPS, shops, plot, inside, lane, level } from './place/shops.js';
 
 const PAL = {
   night: { bg: '#21406e', top: '#071030', ink: '#8ea4d8', dim: '#40507f', road: '#aebde6', lamp: '#ffc878', warm: '#ff9f55', sea: '#3f6fae', leaf: '#4b7f8a', sand: '#8f8a9a', hero: '#ffe9d2', fog: 0.0036, day: 0 },
@@ -29,7 +30,7 @@ const BASE = {
 };
 const ROOM = ['#ffd792', '#fff0cc', '#e9f2ff'], GLOW = new Set(['green', 'yellowLamp', 'panel']);
 const night = (c) => [c[0] * 0.5 + 0.02, c[1] * 0.53 + 0.028, c[2] * 0.6 + 0.055];
-const tone = (day, st) => { const f = (h) => { const c = rgb(h); if (day) return c; const n = night(c), k = st == null ? 0 : T3.DUSK[st]; return n.map((v, i) => v + (c[i] - v) * k); }, S = {}; for (const [k, v] of Object.entries(st == null ? BASE : { ...BASE, ...T3.BASE[st], use: [...BASE.use, ...T3.LAND] })) S[k] = Array.isArray(v) ? v.map(f) : GLOW.has(k) ? rgb(v) : f(v); S.room = ROOM.map(rgb); S.drop = rgb(day ? '#ffffff' : '#b9cdf5'); S.rgb = ['#ff8f8a', '#8fe6a8', '#8fc4ff'].map(rgb); S.flowers = ['#f0d060', '#f4f0e6', '#e89ab0', '#9ab4ea'].map(f); S.yellowLine = S.yellow; S.yellow = S.yellowLamp; S.red2 = rgb('#ff5a48'); S.day = day; S.lit = day ? 0.05 : 0.34; return S; };
+const tone = (day, st) => { const f = (h) => { const c = rgb(h); if (day) return c; const n = night(c), k = st == null ? 0 : T3.DUSK[st]; return n.map((v, i) => v + (c[i] - v) * k); }, S = {}; for (const [k, v] of Object.entries(st == null ? BASE : { ...BASE, ...T3.BASE[st], use: [...BASE.use, ...T3.LAND] })) S[k] = Array.isArray(v) ? v.map(f) : GLOW.has(k) ? rgb(v) : f(v); S.room = ROOM.map(rgb); S.drop = rgb(day ? '#ffffff' : '#b9cdf5'); S.rgb = ['#ff8f8a', '#8fe6a8', '#8fc4ff'].map(rgb); S.flowers = ['#f0d060', '#f4f0e6', '#e89ab0', '#9ab4ea'].map(f); S.yellowLine = S.yellow; S.yellow = S.yellowLamp; S.red2 = rgb('#ff5a48'); S.day = day; S.lit = day ? 0.05 : 0.34; S.dye = f; S.dye.in = (h) => { const c = rgb(h), n = f(h); return day ? c.map((v) => v * 0.84) : n.map((v, i) => v + (c[i] - v) * 0.45); }; S.shine = rgb(day ? '#e8f4fb' : '#7f97b8'); return S; };
 
 const BOUND = [-405, -365, 520, 325], RAILUP = 0.16;
 
@@ -40,7 +41,7 @@ export function place(morning, DATA = HERE, st = null) {
   const magic = st != null, old = magic ? DATA.old : null;
   const day = !!morning, C = Object.fromEntries(Object.entries(magic ? T3.PAL[st] : PAL[day ? 'dawn' : 'night']).map(([k, v]) => [k, typeof v === 'string' ? rgb(v) : v])), S = C.S = tone(day, st), R = mulberry(23), F = new Town(DEV ? null : C.bg), mid = new Town(DEV ? null : C.bg), D = new Town(DEV ? null : C.bg), wet = new Town();
   C.light = magic ? T3.LIGHT[st] : day ? { sun: [0.74, 0.5, -0.3], c: [0.68, 0.58, 0.41], sky: [0.64, 0.76, 0.92], gnd: [0.6, 0.64, 0.66] } : { sun: [0.45, 0.75, 0.3], c: [0.42, 0.48, 0.6], sky: [0.62, 0.68, 0.8], gnd: [0.38, 0.41, 0.49] }; C.reach = day ? 640 : 430; C.mid = 190; C.fine = 70; C.cell = 112;
-  const { land, use: use0 } = decode(DATA), use = magic ? T3.ground(use0, land, DATA.areas, shapes, ring) : use0, at = land.at, P = create({ g: magic ? 7 : 9.8, drag: 0.02, at }), K = kit(F, D, S, R, mid), lamps = [];
+  const { land, use: use0 } = decode(DATA); level(land); const use = magic ? T3.ground(use0, land, DATA.areas, shapes, ring) : use0, at = land.at, P = create({ g: magic ? 7 : 9.8, drag: 0.02, at }), K = kit(F, D, S, R, mid), lamps = [];
   const solid = (o, y0, y1, thin) => P.solid(Object.assign({ yaw: 0, y0, y1 }, o, thin ? { thin: 1 } : {})), put = (x, z, yaw, up) => X.put(x, at(x, z) + (up || 0), z, yaw || 0), v3 = (x, z, up) => [x, at(x, z) + (up || 0), z];
 
   // ---- 地面：土地の種類の色を、頂点ごとにまぜる（田・庭・砂の境目が、なだらかになる）
@@ -53,7 +54,7 @@ export function place(morning, DATA = HERE, st = null) {
     const ridge = (cx, cz, r, a0, a1, h, c) => { const n = 26; let p = null; for (let i = 0; i <= n; i++) { const e = a0 + (a1 - a0) * i / n, k = Math.sin(i / n * Math.PI), y = h * k * (0.6 + 0.25 * Math.sin(i * 1.3 + h) + 0.15 * Math.sin(i * 2.9)), x = cx + Math.cos(e) * r, z = cz + Math.sin(e) * r, q = [[x, -4, z], [x, y, z]]; if (p) X.fan(F, [p[0], p[1], q[1], q[0]], c, 5, 1); p = q; } }; const m = (k) => S.hill.map((v, i) => v + (C.bg[i] - v) * k); ridge(0, 0, 900, 1.4, 4.2, 150, m(0.62)); ridge(0, 0, 780, 1.7, 3.3, 95, m(0.45)); ridge(0, 0, 1000, -0.95, -0.35, 70, m(0.72)); }
 
   // ---- 道・川・広場の形
-  const roads = DATA.roads.map((r) => r.map(ring)), rivers = DATA.river.map((r) => [ring(r)]), road = shapes(roads), river = shapes(rivers), houses = DATA.houses.map((h) => { const o = []; for (let i = 0; i < h[5].length; i += 4) o.push(h[5].slice(i, i + 4).map((v) => v / 10)); return { yaw: h[0], h: h[1] / 10, use: h[2], fl: h[3], near: h[4], R: o }; });
+  const roads = DATA.roads.map((r) => r.map(ring)).concat(magic ? [[lane]] : []), rivers = DATA.river.map((r) => [ring(r)]), road = shapes(roads), river = shapes(rivers), houses = DATA.houses.map((h) => { const o = []; for (let i = 0; i < h[5].length; i += 4) o.push(h[5].slice(i, i + 4).map((v) => v / 10)); return { yaw: h[0], h: h[1] / 10, use: h[2], fl: h[3], near: h[4], R: o }; }).filter((h) => !h.R.some(([x, z, w, d]) => { const M = X.put(x, 0, z, h.yaw), a = Math.ceil(w), b = Math.ceil(d); for (let i = 0; i <= a; i++) for (let j = 0; j <= b; j++) { const p = M((i / a - 0.5) * w, 0, (j / b - 0.5) * d); if (SHOPS.some((s) => inside(s, p[0], p[2], 0.8))) return true; } return false; })); // 駅前の店の敷地にかかる建物は、店に替える
   // 小道は、建物の角をかすめないように、外へずらす。道が下を通る建物は、柱と屋根だけの物（給油所など）
   const lanes = DATA.ways.map(([k, p]) => { const q = ring(p), o = [q[0]]; for (let i = 1; i < q.length; i++) { const l = Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]), n = Math.max(1, Math.ceil(l / 2.5)); for (let j = 1; j <= n; j++) o.push([q[i - 1][0] + (q[i][0] - q[i - 1][0]) * j / n, q[i - 1][1] + (q[i][1] - q[i - 1][1]) * j / n]); } return { k, o }; });
   for (const b of houses) { const [x, z, w, d] = b.R[0], c = Math.cos(b.yaw), s = Math.sin(b.yaw); b.open = b.use !== 411 && w * d > 60 && lanes.some((l) => !/foo|pat/.test(l.k) && l.o.filter(([u, v]) => Math.abs((u - x) * c - (v - z) * s) < w / 2 - 1 && Math.abs((u - x) * s + (v - z) * c) < d / 2 - 1).length > 1); }
@@ -62,8 +63,9 @@ export function place(morning, DATA = HERE, st = null) {
     // まだ通れない所は、建物の方を少しけずる
     for (const l of lanes) { const T = path(l.o); for (const p of T.S) { for (const b of here(p)) { const u = p[0] - b.x, v = p[1] - b.z; if (Math.abs(u) > b.r || Math.abs(v) > b.r) continue; const i = u * b.c - v * b.s, j = u * b.s + v * b.c, q = b.R4, a = q[2] / 2 + 0.75 - Math.abs(i), e = q[3] / 2 + 0.75 - Math.abs(j); if (a <= 0 || e <= 0 || b.keep) continue; if (a < e) { const m = -Math.sign(i || 1) * a / 2; q[2] = Math.max(0.4, q[2] - a); q[0] += m * b.c; q[1] -= m * b.s; } else { const m = -Math.sign(j || 1) * e / 2; q[3] = Math.max(0.4, q[3] - e); q[0] += m * b.s; q[1] += m * b.c; } b.x = q[0]; b.z = q[1]; } } }
     const kept = rects.filter((b) => b.keep); for (const l of lanes) l.shut = path(l.o).S.some((p) => kept.some((b) => { const u = p[0] - b.x, v = p[1] - b.z; return Math.abs(u * b.c - v * b.s) < b.R4[2] / 2 + 0.7 && Math.abs(u * b.s + v * b.c) < b.R4[3] / 2 + 0.7; })); // 駅の建物の中を通る道は、人の道に入れない
+    for (const l of lanes) if (/foo|pat/.test(l.k) && l.o.some((p) => SHOPS.some((s) => inside(s, p[0], p[1], 0.7)))) l.shut = true; // 店の中は通さない
     for (const b of houses) b.R = b.R.filter((q, i) => !i || Math.min(q[2], q[3]) > 1.3); }
-  const box4 = ([x, z, w, d], yaw) => { const M = X.put(x, 0, z, yaw); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const q = M(a * w / 2, 0, b * d / 2); return [q[0], q[2]]; }); }, plats = shapes(DATA.plat.map((q) => [ring(q)])), built = shapes(houses.flatMap((h) => h.R.map((r) => [box4(r, h.yaw)])));
+  const box4 = ([x, z, w, d], yaw) => { const M = X.put(x, 0, z, yaw); return [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const q = M(a * w / 2, 0, b * d / 2); return [q[0], q[2]]; }); }, plats = shapes(DATA.plat.map((q) => [ring(q)])), built = shapes(houses.flatMap((h) => h.R.map((r) => [box4(r, h.yaw)])).concat(SHOPS.map((s) => [plot(s)])));
   const free = (x, z, m) => !built.has(x, z) && built.dist(x, z) > m && !river.has(x, z) && river.dist(x, z) > m && at(x, z) > 0.5;
   if (magic && st < 2) { F.fc = K.mix(S.use[12], S.road, st ? 0.3 : 0.6); for (const r of old.roads) drape(F, land, triangles(r.map(ring)), 0.022); F.fc = null; } // 昔の道のあと
   wet.fc = S.road; for (const r of roads) drape(wet, land, triangles(r), 0.05); // 雨上がりのぬれた道（空と灯が映る）
@@ -225,9 +227,12 @@ export function place(morning, DATA = HERE, st = null) {
   // 波うちぎわ：海と砂の境目の点
   const shore = []; for (let z = -400; z < 380; z += 4) { for (let x = 535; x > 20; x -= 1) if (at(x, z) > 0.02) { let k = x; if (at(x - 8, z) > 0.2) shore.push([k, z]); break; } }
 
+  // 駅前の店：もとの町の色や形のさいころは使わない
+  const T = shops(K, F, mid, D, S, st), lit = []; for (const s of SHOPS) T.build(s, at(s.x, s.z) + 0.1); for (const [o, y0, y1, thin] of T.solids) solid(o, y0, y1, thin); lit.push(...T.lamps.map((l) => [...l, 0.62])); lamps.push(...T.lamps); // 4つめは強さ：昼は弱く
+  motes.push(...T.magic); for (const q of T.live) lives.push(live(q.id, q.name, ['shop'], [q.at[0], q.at[2]], [q.look[0], q.look[2]], { cap: 3 }));
   for (const f of [F, mid, D, wet]) f.done();
 
-  return { mode: 'run', P, air, leaf: K.leaf, pal: C, W, rides: magic ? floats : morning ? [] : [{ kind: 'scooter', ...spots.bike }], frame: F, wet, mid, fine: D, once: 1, land, net: N, lights, lamps: day ? [] : lamps, props: P.props, start, gate, meet, water: 0, sound: magic ? 'tria' : morning ? 'home' : 'real', stage: st, spots, lives, box: [-404, -364, 519, 324], center: [40, 4, -20], span: 420, credit: '3D都市モデル（Project PLATEAU）を加工・© OpenStreetMap contributors',
+  return { mode: 'run', P, air, leaf: K.leaf, pal: C, W, rides: magic ? floats : morning ? [] : [{ kind: 'scooter', ...spots.bike }], frame: F, wet, mid, fine: D, once: 1, land, net: N, lights, lamps: day ? lit : lamps, props: P.props, start, gate, meet, water: 0, sound: magic ? 'tria' : morning ? 'home' : 'real', stage: st, spots, lives, box: [-404, -364, 519, 324], center: [40, 4, -20], span: 420, credit: '3D都市モデル（Project PLATEAU）を加工・© OpenStreetMap contributors',
     bound: (p) => { const x = Math.max(BOUND[0], Math.min(BOUND[2], p.x)), z = Math.max(BOUND[1], Math.min(BOUND[3], p.z)); if (x === p.x && z === p.z) return; p.x = x; p.z = z; p.y = Math.max(p.y, at(x, z)); },
     places: [['駅', sSta], ['神社', sShr], ['学校', sSch], ['砂浜', sea], ['松林', safe(250, 20)], ['交差点', safe(-203, -178)], ['川ぞい', safe(-20, -238)], ['ふみ切り', safe(-88, 108)], ['田んぼ', safe(-330, 40)], ['家なみ', onto(92, -255)]].map(([name, o]) => ({ name, x: o.x, z: o.z, at: [o.x, o.z], r: 26, h: 14 })),
     draw(L, t, C2, U) {
