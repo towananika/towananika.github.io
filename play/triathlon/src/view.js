@@ -6,9 +6,10 @@ import { echoView } from './echo-draw.js';
 import { rideView } from './ride-draw.js';
 import { dust } from './dust.js';
 import { shadows } from './map/shadow.js';
-import { quick } from './quick.js';
+import { quick, perf } from './quick.js';
 
 export function view(canvas) {
+  if (new URLSearchParams(location.search).has('perf')) perf(canvas);
   const gl = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }), sc = new T.Scene(), cam = new T.PerspectiveCamera(55, 1, 0.08, 900); gl.autoClear = true; cam.layers.enable(1); // 1＝線と空（影を落とさない）
   const cast = shadows(gl, sc), lamps = U.uLamp.value; let cheap = 0, turn = 0; // 影：動かない物は焼いておく（map/shadow.js）。cheap＝重い端末で、動く物の影を3コマに1回にする
   gl.debug.checkShaderErrors = DEV;
@@ -34,11 +35,9 @@ export function view(canvas) {
   const p3 = new T.Vector3();
   function draw(G, S, t, dt) { if (warming) return; marks(G, t); if (one) { post.visible = bits.visible = false; if (!DEV) shadow({ x: 0, y: 0, z: 0 }, none); gl.render(sc, cam); return; } cur.tick(t, dt, cam, S.lit, !!S.over, G.space.time); rides.tick(t, dt, hero, cam); waves.tick(cam); puffs.tick(dt); if (!DEV) { near(G.w, G.b); shadow(G.b, cur.fixed); } gl.render(sc, cam); }
   // 描く部品（シェーダー）を、画面を止めずに裏で作る。できるまで draw は何も描かない
-  const Qk = quick(gl, sc, cam); let rich = false; const people = () => [hero, ...crew, friend, one].filter(Boolean);
-  // くわしい塗り：遊び始めて少したってから、画面にいる人の分を1人ずつ
-  async function enrich() { if (rich) return; rich = true; try { for (const h of people()) await Qk.rich(h.root); } catch (e) { console.warn(e); } rich = false; }
+  const Qk = quick(); const people = () => [hero, ...crew, friend, one].filter(Boolean);
   const soon = () => { if (!DEV) for (const h of people()) Qk.soon(h.root); };
   let warming = 0; function warm(o) { soon(); const all = !o; if (all) warming++; return Promise.race([o ? gl.compileAsync(o, cam, sc) : gl.compileAsync(sc, cam), new Promise((r) => setTimeout(r, 12000))]).catch(() => {}).then(() => { if (all) warming--; }); }
   const size = (W, H, dpr) => { ratio = Math.min(dpr, window.devicePixelRatio || 1); gl.setPixelRatio(ratio); gl.setSize(W, H, false); cam.aspect = W / H; U.uRes.value.set(W / 2, H / 2); U.uPx.value = 0.62; };
-  return { gl, cam, puff: puffs.puff, world, base, light, meet, setHero, pick, draw, size, warm, soon, enrich, cheap: (v) => { cheap = v; } };
+  return { gl, cam, puff: puffs.puff, world, base, light, meet, setHero, pick, draw, size, warm, soon, cheap: (v) => { cheap = v; } };
 }

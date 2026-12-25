@@ -208,14 +208,13 @@ function draw(dt) {
 
 // 重い端末では、細かさを下げる
 // 重い端末では、絵の細かさを自動で下げ、動く物の影も休ませる。次に開いた時は、その軽さから始める
-let ease = Math.min(3, S0.easy | 0), richT = 8; const paces = []; const fit = () => { V.cheap(ease > 1); V.size(innerWidth, innerHeight, [1.6, 1.1, 0.8, 0.6][ease]); };
+let ease = Math.min(3, S0.easy | 0); const paces = []; const fit = () => { V.cheap(ease > 1); V.size(innerWidth, innerHeight, [1.6, 1.1, 0.8, 0.6][ease]); };
 // 0.5秒ごとの「まん中の1コマ」で決める（読みこみの時の、1回だけの引っかかりでは下げない）。2回続けて重ければ1段下げ、20秒ずっと余裕があれば1段もどす
-let bad = 0, good = 0; function pace(real, dt) {
-  if ((richT -= dt) < 0) { richT = 6; if (ease < 2) V.enrich(); }
+let bad = 0, good = 0; function pace(real) {
   paces.push(real); let s = 0; for (const v of paces) s += v; if (s < 600 || paces.length < 4) return; const m = paces.sort((a, b) => a - b)[paces.length >> 1]; paces.length = 0;
   if (m > 26) { good = 0; if (++bad > 2 && ease < 3) { ease++; bad = 0; S0.easy = ease; save(); fit(); } } else { bad = 0; if (m < 18 && ++good > 35 && ease > 0) { ease--; good = 0; S0.easy = ease; save(); fit(); } }
 }
-function frame(now) { requestAnimationFrame(frame); const real = now - last, dt = Math.min(0.05, real / 1000); last = now; if (document.hidden || !G) return; pace(real, dt); tick(dt); draw(dt); }
+function frame(now) { requestAnimationFrame(frame); const real = now - last, dt = Math.min(0.05, real / 1000); last = now; if (document.hidden || !G) return; pace(real); tick(dt); draw(dt); }
 
 $('worlds').innerHTML = Object.entries(WORLDS).map(([k, w]) => `<button data-v="${k}"><b>${w[0]}</b><span>${w[1]}</span></button>`).join('');
 $('top').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b || mode !== 'top') return; if (!ready) return; if (b.parentNode.id === 'tabs') { if (S0.tab === b.dataset.v) return; tab(b.dataset.v); save(); $('lead').textContent = LEAD[S0.tab]; paint(); build(put); return; } if (S0.world === b.dataset.v) return; S0.world = b.dataset.v; save(); paint(); build(put); });
