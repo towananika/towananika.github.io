@@ -70,6 +70,6 @@ const add = () => { V.setHero(men[S0.who], Object.values(men).filter((h) => h !=
 (async () => {
   W.day = town(true); $('credit').textContent = W.day.credit; W.base = { bg: W.day.pal.bg.slice(), top: W.day.pal.top.slice() }; W.L = V.base(W.day); if (!['nagi', 'ren', 'kaya'].includes(S0.who)) S0.who = 'nagi'; const old = S0.town; delete S0.town; start(Q.has('seed') ? null : old);
   $('people').innerHTML = L.all.map((p) => `<button data-v="${p.id}"><b>${p.D.name}</b><span></span></button>`).join('');
-  try { K = await cast('frame.bin?v=16'); } catch (e) { $('msg').textContent = 'キャラを読めませんでした。開き直してください'; console.error(e); return; }
+  try { K = await cast('frame.bin?v=17'); } catch (e) { $('msg').textContent = 'キャラを読めませんでした。開き直してください'; console.error(e); return; }
   for (const p of L.all) men[p.id] = K.make(p.id); G.w = W.day; turn(dark(hourOf(L.min))); add(); $('msg').hidden = true; $('head').hidden = $('panel').hidden = false; press(); panel(); size(); new ResizeObserver(size).observe($('panel')); C.reset(eye()); window.__ready = true; if (Q.has('still')) { run(0); draw(1 / 60); } else requestAnimationFrame((n) => { last = n; frame(n); }); setTimeout(() => { W.night = W.night || town(false); }, 4000); // 夜の町は、見始めてから作っておく
 })();

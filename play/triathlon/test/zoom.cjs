@@ -5,7 +5,7 @@ const ok = (n, v, x) => { if (!v) bad++; console.log(v ? 'OK' : 'NG', n, x === u
   const TYPE = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript' }, sv = http.createServer((q, s) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); s.end(d); }); }); await new Promise((r) => sv.listen(0, r));
   const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   for (const [n, o] of [['pc', { viewport: { width: 1280, height: 720 } }], ['sp', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
-    const cx = await br.newContext(o), p = await cx.newPage(), W = o.viewport.width, H = o.viewport.height; let errs = 0; p.on('pageerror', (e) => { errs++; console.log(e.message); });
+    const cx = await br.newContext({ locale: 'ja-JP', ...o }), p = await cx.newPage(), W = o.viewport.width, H = o.viewport.height; let errs = 0; p.on('pageerror', (e) => { errs++; console.log(e.message); });
     await p.goto(`http://localhost:${sv.address().port}/play/triathlon/index.html?still`); await p.waitForFunction('window.__tri', null, { timeout: 120000 });
     const step = (k = 40) => p.evaluate((k) => { for (let i = 0; i < k; i++) __tri.tick(1 / 60); __tri.draw(1 / 60); }, k), shot = async (k) => { await step(2); if (out) await p.screenshot({ path: `${out}/${n}-${k}.png` }); }, calm = () => p.waitForTimeout(1100);
     // 顔が、画面のどこにあるか（−1〜1）と、目までの距離
