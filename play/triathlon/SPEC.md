@@ -13,6 +13,7 @@
 ## 担当とファイル（重ならないように分ける）
 | 担当 | ファイル |
 |---|---|
+| 顔の筋肉で表情を動かす仕組みと、見るページ | `kao.html` `kao.js` `src/kao.js` `src/muscle/` `tools/build-kao.cjs`（魅力の研究のスレッド） |
 | 組み立て（画面・操作・カメラ・物理・遊び） | `index.html` `worlds.js`（できあがり。ここだけが作る） `src/main.js` `src/view.js` `src/camera.js` `src/input.js` `src/space.js` `src/sim.js` `src/rules.js` `src/phys.js` `src/draw.js` `src/sound.js` `src/auto.js` `test/` `tools/build.cjs` `tools/test.cjs` `vendor/`（Rapier） `card.webp` `SPEC.md` |
 | 3Dキャラ | `src/hero.js` `src/poses.js` `src/asa.js` `frame.bin` `tools/bake-hero.cjs` `tools/frame.mjs` `src/motion/` `src/who-new.js` `src/chara.js` `chara.html` `chara.js` `tools/build-chara.cjs` `tools/body-fit.js` `tools/motion-check.js` |
 | 3Dマップ | `src/place.js` `src/place/`（実在の場所の町と、同じ地形に建て直した町。`frame.js` は面の列を速くためる Frame、`shops.js` は駅前の通りの架空の店（本質・プレミアム・個性的の3つの型、中に入れる、`lives` に `shop`）、`homes.js` は住まいの型、`trees.js` は木の型、`clouds.js` は空の形の表、`paddy.js` は田の水・土手・あぜ、`far.js` は遠くの山と町の外の家なみ、`fan.js` は3つの時期、`plan.js` と`data.js` は道具が作った表で、手で直さない。使う画面には `w.credit` を必ず出す） `src/real.js` `src/tria.js` `src/athlon.js` `src/map/`（`scene.js` は町を描く所。`air.js` 空、`leaf.js` 近くの葉、`turf.js` 地面の色のむらと、見る人のまわりの草・稲・足元のかげ） `map.html` `map.js`（町を歩いて見るページ。`tools/map.cjs` で作る） `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
@@ -76,6 +77,11 @@
 - いっしょに歩く人（`src/crew.js`）：体は1人ずつ `G.space.join` で同じ物理に入れ、意志は `src/live/mate.js` の `mind`。`together` が見える物をわたして動かし、`swap` で動かす人を替え、`ask` で頼む。はなれすぎたら、画面に入らない足あとの上へ出す。夜はトライアだけに出る。
 - 世界の側で要る物：`w.lights` は3つ、`w.meet = { x, y, z, yaw }`（朝の駅で相手が立つ所）、`w.start`、`w.gate`。地形を差しかえても、これがあれば動く。
 - 確かめ：`node tools/test.cjs /tmp/b`（決まりと、灯をまわる自動プレイ）、`node test/night.cjs`（始まりから朝まで、PC幅とスマホ幅の画面）、`node test/ride-page.cjs`（乗り物の画面）、`node test/voice.cjs`（声）、`node test/pick.cjs`（選ぶ画面と、いっしょに歩く所）。
+
+## 寄る・引くと、跳ぶ
+- 寄る・引くは `src/zoom.js` を使う。`zoom(canvas, { read, write, min, max })` だけで、スクロール・2本指・＋−0のキー・「もとの距離」が付く。ページの側に、自分の wheel や2本指の処理を書かない。
+- 重力は、どの町も 9.8。跳ぶ高さは大人の実測（その場 0.34m、走って 0.42m）に、体の力の差をかける（`src/sim.js` の LEAP）。世界ごとに変える時は `w.leap`（倍率）。
+- 0.42m までの段は歩いてのぼる。1.35m までの段は、跳ぶボタンで手をかけて上がる。確かめは `test/jump.mjs`。
 
 ## AIL
 ```

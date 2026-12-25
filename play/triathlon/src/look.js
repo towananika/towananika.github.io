@@ -3,7 +3,7 @@ import * as T from 'three';
 import { uniforms as U } from './draw.js';
 import { cast } from './hero.js';
 import { closet } from './wear/dress.js';
-import { HERO } from './wear/looks.js';
+import { HERO, NAME } from './wear/looks.js';
 
 const $ = (i) => document.getElementById(i), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const VIEW = { front: [0, 0.03, 0], side: [-0.62, 0.03, 0], back: [Math.PI, 0.03, 0], face: [-0.25, 0.02, 1] };
@@ -21,7 +21,7 @@ U.uSun.value.set(0.5, 0.72, 0.62).normalize(); U.uSunC.value.set(0.5, 0.46, 0.38
 
 // 1人を読んで、主役の服を着せる
 async function load(id) {
-  const [K, C] = await Promise.all([cast('frame.bin?v=14'), closet('wear-hero.bin?v=2')]), h = K.make(id), ink = [0.14, 0.2, 0.29];
+  const [K, C] = await Promise.all([cast('frame.bin?v=16'), closet('wear-hero.bin?v=3')]), h = K.make(id), ink = [0.14, 0.2, 0.29];
   h.makeup('bare'); h.look.uInk.value.setRGB(...ink); h.look.uTint.value = 1; h.look.uMus.value = 0;
   h.w = C.dress(h, HERO[id].at(-1), { px: innerWidth < 800 ? 700 : 900 }); now = h; sc.add(h.root); for (let i = 0; i < 90; i++) step(1 / 60);
 }
@@ -43,4 +43,7 @@ $('views').addEventListener('click', (e) => { const b = e.target.closest('button
   cv.addEventListener('keydown', (e) => { const d = { ArrowLeft: -0.15, ArrowRight: 0.15 }[e.key]; if (d) { st.to = null; st.yaw += d; seen(''); e.preventDefault(); } }); }
 function frame(n) { if (!st.still) requestAnimationFrame(frame); const dt = Math.min(0.05, (n - last) / 1000 || 0); last = n; if (document.hidden || !now) return; if (st.to) { const a = 1 - Math.exp(-dt * 9), [y, p, k] = st.to; st.yaw += (y - st.yaw) * a; st.pitch += (p - st.pitch) * a; st.near += (k - st.near) * a; } step(dt); draw(); }
 window.__v = { st, step, draw, VIEW, get now() { return now; } };
-load('nagi').then(() => { $('msg').hidden = true; draw(); requestAnimationFrame((n) => { last = n; frame(n); }); }).catch((e) => { console.error(e); $('msg').textContent = '読みこめませんでした。開き直してください'; });
+const who = HERO[new URLSearchParams(location.search).get('who')] ? new URLSearchParams(location.search).get('who') : 'nagi';
+$('name').textContent = document.title = NAME[who] + '　' + HERO[who].at(-1).n; $('cv').setAttribute('aria-label', NAME[who] + 'の3D。引くと回り、つまむと大きくなります');
+for (const a of $('who').children) if (a.dataset.v === who) a.setAttribute('aria-current', 'page');
+load(who).then(() => { $('msg').hidden = true; draw(); requestAnimationFrame((n) => { last = n; frame(n); }); }).catch((e) => { console.error(e); $('msg').textContent = '読みこめませんでした。開き直してください'; });

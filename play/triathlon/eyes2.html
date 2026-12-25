@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>瞳の2回目の見本 | トライアスロン（試作）</title>
+<meta name="description" content="ゲーム「トライアスロン」の3人の瞳を、視線とまばたきを動かして見るページ。">
+<meta name="theme-color" content="#f7fafa">
+<style>
+:root{color-scheme:light;--ink:#16324a;--paper:#f7fafa;--key:#d8452b;--line:#b9cbd4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-wrap:anywhere}
+button{border:0;background:none;color:inherit;font:inherit;min-height:48px;padding:4px 8px;cursor:pointer}
+button:focus-visible,#cv:focus-visible,a:focus-visible{outline:3px solid var(--key);outline-offset:-3px}
+a{color:#0b6a8f}
+#stage{position:relative;height:min(64vh,640px);background:linear-gradient(#8fc3e2,#cfe6ef 60%,#f3f6f1)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}
+#msg{position:absolute;inset:45% 0 auto;text-align:center;margin:0}
+#mini{position:absolute;right:8px;bottom:8px;margin:0;text-align:center;font-size:11px;background:#fff;border-radius:8px;padding:4px}
+#tiny{display:block;width:64px;height:64px;border-radius:4px}
+#pick{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;border-bottom:1px solid var(--line);text-align:center}
+#pick button{font-size:26px;min-height:72px}
+#what{font-size:22px;font-weight:700;line-height:1.3;margin:8px 0 0}
+#nth{margin:0 0 8px;font-size:14px}
+nav{display:flex;border-bottom:1px solid var(--line)}
+nav button{flex:1;border-right:1px solid #d5e0e4}
+nav button:last-child{border-right:0}
+nav [aria-pressed=true]{box-shadow:inset 0 -4px var(--ink)}
+main{max-width:760px;margin:0 auto;padding:12px 16px 60px}
+h2{font-size:19px;margin:32px 0 8px;border-bottom:2px solid #2f8f83;padding-bottom:4px}
+h3{font-size:16px;margin:18px 0 4px}
+#say{font-weight:700;margin:4px 0}
+#how,#small{margin:4px 0}
+ol,ul{padding:0;margin:0;list-style:none}
+li{margin:0 0 6px}
+#list button,.c li{display:block;width:100%;text-align:left;background:#fff;border-radius:10px;padding:8px 12px}
+#list span{display:block;font-size:14px;font-weight:500}
+small{font-size:13px;color:#5a6a72}
+.tools{display:flex;gap:8px;margin:12px 0}.tools button{flex:1;background:#fff;border-radius:10px}.tools [aria-pressed=true]{background:var(--ink);color:#fff}
+</style></head><body>
+<nav id="who" aria-label="キャラ"><button data-v="nagi">ネセマ</button><button data-v="ren">ビモナ</button><button data-v="kaya">カピマ</button></nav>
+<div id="stage"><canvas id="cv" tabindex="0" aria-label="キャラの顔の3D。横に引くと回ります"></canvas><p id="msg" role="status">読みこんでいます</p></div>
+<nav id="ver" aria-label="くらべる"><button data-v="1">1回目</button><button data-v="2">2回目</button></nav>
+<nav id="views" aria-label="見る所"><button data-v="eye">目</button><button data-v="face">顔</button></nav>
+<main>
+<p id="say"></p>
+<div class="tools"><button id="light" aria-pressed="true">光を動かす</button></div>
+<p>顔を横に引くと、瞳の奥行きが分かります。まばたきと視線は自動で動きます。</p>
+<h2>2回目で足したこと</h2>
+<ul class="c">
+<li><b>奥行き</b>：見る向きで、瞳の中が少しずれます。</li>
+<li><b>まぶたの影</b>：瞳と白目の上側が暗くなります。</li>
+<li><b>白目の陰</b>：目じりと目がしらを少し暗くします。</li>
+<li><b>うるみ</b>：下まぶたのきわに細い明かりを足します。</li>
+<li><b>光</b>：光の点が動き、反対側に光が集まります。</li>
+</ul>
+<p><small>まつげの形は、まだ変えていません。ゲーム本体には入れていません。</small></p>
+<h2>研究で分かったこと</h2>
+<ul class="c">
+<li><b>瞳のふちの濃さ</b>：2011年の<a href="https://psychologytoday.com/intl/blog/attraction-evolved/201711/why-the-eyes-are-so-central-human-attraction">実験の紹介</a>では、ふちが濃い顔が好まれました。2024年の<a href="https://link.springer.com/article/10.1007/s40806-024-00413-3">女性149人が男性の顔を見た研究</a>では、魅力の差はありませんでした。ふちは、形をはっきりさせる道具として使います。</li>
+<li><b>白目</b>：<a href="https://psychologytoday.com/intl/blog/attraction-evolved/201711/why-the-eyes-are-so-central-human-attraction">赤い白目より白い白目</a>のほうが、健康で楽しそうに見られます。陰は付けても、赤や黄には寄せません。</li>
+<li><b>見つめる長さ</b>：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4968459">428人の調べ</a>で、心地よい長さは平均およそ3.3秒でした。</li>
+<li><b>目の動き</b>：<a href="https://www.cis.upenn.edu/~badler/papers/EyesAlive.pdf">小さく速い目の動き</a>は、約9割が15度より小さく、上下と左右が多く、ななめは少なめです。</li>
+<li><b>まばたき</b>：<a href="https://la.disneyresearch.com/wp-content/uploads/Modeling-and-Animating-Eye-Blinks-Paper.pdf">閉じるのは速く、開くのはゆっくり</a>が自然に見えます。いまのゲームはこの形です。</li>
+<li><b>不自然な揺れ</b>：<a href="https://www.uni-bamberg.de/fileadmin/cg/publications/canales23/Canales23_Gaze.pdf">ノイズのある目の動き</a>は、動かないより悪く見られました。</li>
+<li><b>東アジアの目</b>：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4536060">二重でない人は約半分</a>です。一重を直すべき形とは扱いません。</li>
+</ul>
+<p><a href="eyes.html">1回目の8種を見る</a></p>
+<p><a href="./">ゲームへもどる</a></p>
+</main>
+<script src="eyes2.js?v=1"></script>
+</body></html>
