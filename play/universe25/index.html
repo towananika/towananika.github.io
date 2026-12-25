@@ -3,301 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="ネズミの楽園の実験「ユニバース25」を、最後の記録（27匹）からシミュレーションで続ける。若いネズミを入れたら、出口をつくったら、助かる？">
-<meta name="theme-color" content="#16182a">
-<title>ユニバース25のつづき | とわなにか</title>
-<style>
-:root{--bg:#16182a;--panel:#212440;--tile:#2b2f52;--line:#3c4170;--ink:#f4f5ff;--sub:#aab0d6;--acc:#ffb86b;--acc-ink:#2b1700;
-  --norm:#ffb86b;--alone:#eef1ff;--old:#7f86b5;--pup:#ff7fa8;
-  --f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-[hidden]{display:none!important}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.7 var(--f)}
-button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
-a{color:var(--acc)}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1080px;margin:0 auto;padding:14px 16px 56px}
-.back{font-size:13px;color:var(--sub);text-decoration:none}
-h1{font-size:25px;line-height:1.35;margin:6px 0 4px}
-h2{font-size:18px;margin:34px 0 6px}
-p{margin:6px 0}
-.lead{color:var(--sub);max-width:46em}
-.main{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}
-@media(min-width:900px){.main{grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:22px;align-items:start}}
-.pen{position:relative}
-.pen canvas{display:block;width:100%;aspect-ratio:1;border-radius:14px;background:#0f1120}
-.head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px;gap:10px}
-.big{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-.big small{font-size:15px;font-weight:400;color:var(--sub);margin-left:3px}
-.day{text-align:right;color:var(--sub);font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums}
-.day b{color:var(--ink);font-size:16px}
-.leg{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin:8px 0 0;padding:0;list-style:none;font-size:13px;color:var(--sub)}
-.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
-.leg b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
-.verdict{position:absolute;left:10%;right:10%;top:50%;transform:translateY(-50%);background:rgba(22,24,42,.94);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:center}
-.verdict b{display:block;font-size:20px;line-height:1.4}
-.verdict span{font-size:13.5px;color:var(--sub);display:block;margin-top:4px}
-.q{font-size:14px;font-weight:700;margin:14px 0 6px}
-.q:first-child{margin-top:0}
-.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.seg.two{grid-template-columns:1fr 1fr}
-.seg button,.acts button{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:8px 6px;font-size:13px;line-height:1.4;min-height:44px}
-.seg button small,.acts button small{display:block;color:var(--sub);font-size:12px}
-.seg.four{grid-template-columns:repeat(4,1fr)}@media(max-width:520px){.seg.four{grid-template-columns:1fr 1fr}}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.acts button{text-align:left;padding:9px 11px}
-[aria-pressed=true]{background:var(--acc)!important;border-color:var(--acc)!important;color:var(--acc-ink)}
-[aria-pressed=true] small{color:var(--acc-ink)!important}
-.go{display:flex;gap:8px;margin-top:14px}
-.go .run{flex:1;background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:12px;padding:12px;font-size:16px}
-.go .spd{border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:13px;min-width:92px}
-.odds{margin-top:12px;background:var(--panel);border-radius:12px;padding:11px 13px;font-size:14px}
-.odds b{font-size:16px}
-.chart{position:relative;margin-top:16px}
-.chart canvas{display:block;width:100%;height:210px;touch-action:pan-y}
-.tip{position:absolute;pointer-events:none;background:var(--tile);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:12.5px;line-height:1.5;white-space:nowrap}
-.key{font-size:12.5px;color:var(--sub);display:flex;flex-wrap:wrap;gap:2px 14px}
-.key i{display:inline-block;vertical-align:middle;margin-right:5px;width:16px;height:2px}
-.key i.dot{width:8px;height:8px;border-radius:50%}
-.scroll{overflow-x:auto}
-table{border-collapse:separate;border-spacing:3px;width:100%;font-size:13.5px}
-th{font-weight:600;color:var(--sub);text-align:left;padding:4px 6px;font-size:12.5px;line-height:1.4}
-thead th{text-align:center}
-td{text-align:center;border-radius:8px;padding:7px 4px;background:var(--panel);line-height:1.35;font-variant-numeric:tabular-nums}
-td b{display:block;font-size:15px}
-td small{color:inherit;opacity:.85;font-size:11.5px}
-td.yes{background:#1f5a4b}td.mid{background:#5b5024}
-.txt{max-width:46em}
-.txt li{margin:5px 0}
-.txt ul{padding-left:1.2em;margin:6px 0}
-details{margin:10px 0;max-width:46em}
-summary{cursor:pointer;font-weight:700}
-.small{font-size:12.5px;color:var(--sub)}
-</style>
+<meta name="description" content="ネズミの楽園の実験「ユニバース25」の部屋で、ネズミを1匹ずつ生かす。人口の増え方も滅び方も決めない。1匹をえらぶと、その子の気持ちと一生が見える。">
+<meta name="theme-color" content="#dfe5e8">
+<title>ユニバース25：1匹ずつ生きる | とわなにか</title>
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-<div class="wrap">
+<header class="wrap top">
   <a class="back" href="../">← あそび場</a>
-  <h1>ユニバース25のつづき</h1>
-  <p class="lead">エサも水も無限のネズミの楽園は、8匹から2,200匹に増え、そのあと子が育たなくなりました。論文に残る最後の数は<strong style="color:var(--ink)">メス23匹・オス4匹</strong>。そこから先を動かします。</p>
+  <h1>ユニバース25</h1>
+  <p>決めたのは、ネズミ1匹の体と感じ方だけ。何匹に増えるか、滅びるかは決めていません。エサも水も巣もある2.57mの部屋に8匹を入れて、あとは生きるのを見ています。</p>
+</header>
 
-  <div class="main">
-    <div>
-      <div class="head">
-        <div class="big"><span id="n">27</span><small>匹</small></div>
-        <div class="day"><b id="day"></b><br><span id="date"></span></div>
-      </div>
-      <div class="pen"><canvas id="pen" role="img" aria-label="ネズミの部屋を上から見た絵"></canvas>
-        <div class="verdict" id="verdict" hidden aria-live="polite"></div></div>
-      <ul class="leg">
-        <li><i style="background:var(--norm)"></i>ふつうに育った <b id="k0"></b></li>
-        <li id="kAlone"><i style="background:var(--alone)"></i>ひきこもり <b id="k1"></b></li>
-        <li><i style="background:var(--old)"></i>子を産めない年 <b id="k2"></b></li>
-        <li><i style="background:var(--pup)"></i>子ども <b id="k3"></b></li>
-      </ul>
-      <p class="small" id="scale" hidden></p>
-      <div class="odds" id="odds"></div>
+<main class="wrap stage">
+  <section class="room" aria-label="部屋">
+    <div class="pen" id="penBox">
+      <canvas id="pen" role="img" aria-label="ネズミの部屋を上から見た絵。まわりの4つの帯は、壁をたおして開いた巣箱"></canvas>
+      <div class="hud l"><b id="day">Day 0</b><span id="clock"></span></div>
+      <div class="hud r"><b><span id="n">8</span>匹</b><span id="pups"></span></div>
+      <button class="cam" id="cam" type="button"></button>
+      <p class="load" id="load" hidden>部屋をひらいています</p>
     </div>
+    <div class="bar" id="speeds" role="group" aria-label="時間の速さ"></div>
+    <p class="lab" id="jumpLab">この日へとぶ</p>
+    <div class="bar scroll" id="jumps" role="group" aria-labelledby="jumpLab"></div>
+  </section>
 
-    <div>
-      <p class="q">いつから続ける？</p>
-      <div class="seg four" id="starts"></div>
-      <p class="q">もしも（いくつでも選べる）</p>
-      <div class="acts" id="acts"></div>
-      <p class="q">滅びた原因は？</p>
-      <div class="seg two" id="causes">
-        <button data-c="social" aria-pressed="true">育ち方がこわれた<small>実験した人の考え</small></button>
-        <button data-c="germ" aria-pressed="false">病気がたまった<small>批判する人の考え</small></button>
-      </div>
-      <div class="go"><button class="run" id="run">▶ つづきを動かす</button><button class="spd" id="spd" aria-label="速さを変える"></button></div>
-      <div class="chart"><canvas id="ch" role="img" aria-label="匹数のうつりかわり"></canvas><div class="tip" id="tip" hidden></div></div>
-      <div class="key"><span><i class="dot" style="background:var(--ink)"></i>本当の記録</span><span><i style="background:var(--old)"></i>計算（これまで）</span><span><i style="background:var(--acc)"></i>計算（つづき）</span></div>
-    </div>
-  </div>
+  <section class="who" id="who" aria-label="えらんだネズミ">
+    <div class="name"><h2 id="wName"></h2><p id="wSub"></p></div>
+    <p class="now" id="wNow"></p>
+    <dl class="feel" id="wFeel"></dl>
+    <div class="ties" id="wTies"></div>
+    <div class="mindwrap"><button type="button" class="tgl" id="mind" aria-pressed="false">この子の心の地図を部屋に重ねる</button><p class="hint" id="mindKey" hidden><i class="own"></i>自分の場所と感じる　<i class="fear"></i>こわい</p></div>
+    <h3>これまでの一生</h3>
+    <ol class="life" id="wLife"></ol>
+    <button type="button" class="btn" id="other">ほかの子を見る</button>
+  </section>
+</main>
 
-  <h2>いつ、何をすれば助かった？</h2>
-  <p class="txt" id="tblLead"></p>
-  <div class="scroll"><table id="tbl"></table></div>
-  <p class="small">数字は、同じ条件で<span id="tn"></span>回ずつ動かして、約8年（3,000日）あとも子が育っていた割合。下の小さい日は、いなくなった日のまん中。</p>
+<section class="wrap">
+  <h2>みんなのくらしぶり</h2>
+  <p>役わりは決めていません。くらし方をあとから見て、名前をつけただけです。えらぶと、その子たちだけが明るくなります。</p>
+  <div class="kinds" id="kinds"></div>
+  <button type="button" class="tgl" id="scent" aria-pressed="false">オスのにおいの地図を重ねる</button>
+</section>
 
-  <h2>わかったこと</h2>
-  <ul class="txt" id="found"></ul>
+<section class="wrap">
+  <h2>匹数</h2>
+  <div class="chart"><canvas id="ch" role="img" aria-label="匹数のうつりかわり"></canvas><div class="tip" id="tip" hidden></div></div>
+  <p class="key"><span><i class="me"></i>いま見ている部屋</span><span><i class="oth"></i>ほかの部屋（計算）</span><span><i class="rec"></i>本当の実験の記録</span></p>
+  <h3>もしも</h3>
+  <div class="ifs"><button type="button" class="btn" id="exit" aria-pressed="false">出口をあける</button><button type="button" class="btn" id="young">よそで育った若い4組を入れる</button><button type="button" class="btn" id="blank">みんなの「育ち」を消す</button></div>
+  <p class="hint" id="ifNote" role="status"></p>
+</section>
 
-  <h2>どこまで本当？</h2>
-  <div class="txt">
-    <p>ここで見えるのは「このルールなら、こうなる」であって、<strong>本当のつづきの証明ではありません</strong>。ネズミの話を人間にそのままあてはめることもできません。</p>
-    <ul>
-      <li><strong>記録から取った数</strong>：匹数、メスとオスの数、子を産めなくなる年（約560日）、役割を持てるおとなの数（150匹）、巣箱の数。</li>
-      <li><strong>こちらで決めた数</strong>：妊娠のしやすさ、こみ具合で子育てがこわれる強さ、死にやすさ。記録の曲線に合うように決めました。「出口」や「部屋4倍」のききめも、このルールの上での話です。記録に同じくらい合う数の組を4とおり試しても、Day 560 の出口のほかは同じ結論でした。</li>
-      <li><strong>合わせるのに使っていない記録で確かめた</strong>：実験の後半に小さな群れを新しい部屋へ移しても、ほとんど元にもどらなかったと論文にあります。Day 900 の16匹で試すと、「育ち方」の計算では40回中0回しかもどらず、記録どおり。「病気」の計算では40回とももどってしまい、記録と合いません。</li>
-      <li><strong>合っていないところ</strong>：Day 1444 のメスの割合は記録82%に対し計算はほぼ100%、Day 1331 の平均の年は記録776日に対し約930日。オスの死に方や、いつ多く生まれたかは、まだ記録とずれています。</li>
-    </ul>
-    <details><summary>実験そのものへの疑問</summary>
-      <p>くわしい記録はほとんど公開されておらず、同じ結果を別の人が出した例も見つかっていません。似た高密度の実験（Kessler 1966）では、滅びずに安定したと報告されています。部屋は4〜8週間ごとに掃除され、サルモネラなどの菌は出なかったと論文にありますが、ほかの病気をくわしく調べた記録はありません。</p></details>
-    <details><summary>出典</summary>
-      <ul>
-        <li>Calhoun JB (1973) Death Squared. <i>Proc R Soc Med</i> 66:80–88. <a href="https://doi.org/10.1177/00359157730661P202">doi:10.1177/00359157730661P202</a>（<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1644264/">PMC</a>）。グラフの点のうち8つは、図2から読んだおよその数。</li>
-        <li>批判と、ほかの実験のまとめ：<a href="https://gwern.net/mouse-utopia">Gwern, Mouse Utopia</a></li>
-      </ul></details>
-  </div>
-</div>
-<script src="sim.js"></script>
-<script src="table.js"></script>
-<script>
-(function(){
-'use strict';
-var $=function(i){return document.getElementById(i)},U=window.U25,T=window.U25_TABLE;
-var STARTS=[[315,'のびがにぶる','620匹'],[560,'いちばん多い','2,200匹'],[736,'子が育たない','2,056匹'],[1588,'最後の記録','27匹']];
-var ACTS=[['young','若いネズミを8匹','よそで育った4組'],['space','部屋を4倍に','こみ具合がへる'],['exit','出口をつくる','居場所のない若者が出ていける'],['clean','こまめに掃除','病気がたまりにくい']];
-var SPD=[['ゆっくり',12],['ふつう',80],['はやい',400]];
-var SEED={social:28,germ:58},COL=['#ffb86b','#eef1ff','#7f86b5','#ff7fa8'];
-var st={start:1588,cause:'social',act:{},spd:1},sim,past,fut,running=false,ended=false,acc=0,last=0,runNo=0;
-var calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-var D0=Date.UTC(1968,6,9);
-function fmt(n){return Math.round(n).toLocaleString('ja-JP')}
-function date(d){var t=new Date(D0+d*864e5);return t.getUTCFullYear()+'年'+(t.getUTCMonth()+1)+'月'}
-function key(){return ACTS.reduce(function(k,a,i){return k+(st.act[a[0]]?1<<i:0)},0)}
-
-// ---- 準備：Day 0 から選んだ日まで計算しておく
-function prepare(){
-  running=false;ended=false;fut=[];past=[];
-  var s=new U.Sim(SEED[st.cause],st.cause);
-  while(s.day<st.start){s.step();if(s.day%6===0)past.push([s.day,s.N])}
-  if(st.start===1588)s.fitEnd();
-  past.push([s.day,s.N]);base=s;reset();
-}
-var base;
-function reset(){sim=base.clone(1+Math.floor(Math.random()*1e9));fut=[[sim.day,sim.N]];ended=false;running=false;$('verdict').hidden=true;ui();place(true);info();draw();chart()}
-function begin(){
-  if(ended||fut.length>1)reset();
-  sim.act(st.act);fut=[[sim.day,sim.N]];running=true;runNo++;acc=0;ui();
-}
-function finish(alive){
-  running=false;ended=true;var v=$('verdict'),d=sim.day-st.start,b=document.createElement('b'),s=document.createElement('span');
-  var peak=fut.reduce(function(m,x){return Math.max(m,x[1])},0),n0=fut[0][1];
-  if(alive){b.textContent='生きのこった';s.textContent='約8年たっても'+fmt(sim.N)+'匹。子も育っています。'}
-  else{b.textContent='Day '+fmt(sim.day)+' 絶滅';s.textContent=(peak>n0*3&&peak>300?'いちど'+fmt(peak)+'匹まで増えて、また滅びました。':'')+'続けてから'+(d<400?Math.round(d/30)+'か月':'約'+(d/365).toFixed(1)+'年')+'（'+date(sim.day)+'）'}
-  v.replaceChildren(b,s);v.hidden=false;ui();
-}
-
-// ---- ネズミの絵
-var pen=$('pen'),g=pen.getContext('2d'),W=0,spr=[];
-function size(){
-  var dpr=Math.min(2,window.devicePixelRatio||1),r=pen.getBoundingClientRect();W=r.width;pen.width=pen.height=Math.round(W*dpr);g.setTransform(dpr,0,0,dpr,0,0);
-  spr=COL.map(function(c,i){var z=i===3?.62:1,k=document.createElement('canvas');k.width=k.height=48;var q=k.getContext('2d');q.translate(24,24);q.scale(z*2,z*2);q.fillStyle=c;q.strokeStyle=c;
-    q.lineWidth=.9;q.beginPath();q.moveTo(-5,0);q.quadraticCurveTo(-8,3,-11,0);q.stroke();
-    q.beginPath();q.ellipse(0,0,5.4,3.1,0,0,7);q.fill();q.beginPath();q.ellipse(5,0,2.8,2.1,0,0,7);q.fill();q.beginPath();q.arc(3.6,-2.1,1.3,0,7);q.arc(3.6,2.1,1.3,0,7);q.fill();return k});
-}
-function kind(m){var a=sim.day-m.born;return a<45?3:a>=U.FIX.menopause?2:m.s<.3?1:0}
-// 居場所：ふつうは壁の巣箱のそば、ひきこもりは床のまん中（論文の記述）
-function home(m,k){
-  var h=m.id+1|0;h=Math.imul(h^h>>>16,0x45d9f3b);h=Math.imul(h^h>>>15,0x2c1b3c6d);h=(h^h>>>16)>>>0;var u=(h%1000)/1000,v=((h>>>10)%1000)/1000;
-  if(k===1){var an=u*6.283,r=Math.sqrt(v)*.13,o=m.id%5*1.2566;return[.5+Math.cos(o)*.15+Math.cos(an)*r,.5+Math.sin(o)*.15+Math.sin(an)*r]}
-  if(k===2)return[.12+u*.76,.12+v*.76];
-  var c=m.id%16,side=c>>2,w=((h>>>20)%100)/100,t=.09+((c%4)+.5+(u+w-1)*.75)/4*.82,o=.08+v*v*.3;
-  return side===0?[t,o]:side===1?[1-o,t]:side===2?[t,1-o]:[o,t];
-}
-function place(){sim.mice.forEach(function(m){if(!m.x){var h=home(m,kind(m));m.x=h[0];m.y=h[1];m.t=Math.random()*6.28;m.hx=m.x;m.hy=m.y;m.k=-1}})}
-function draw(){
-  g.clearRect(0,0,W,W);
-  var big=sim.space>1,i,j;
-  g.fillStyle='#181b30';g.fillRect(W*.055,W*.055,W*.89,W*.89);
-  // 巣箱（1つの壁に4部屋×4列×4段）とエサ箱
-  var n=big?32:16;
-  for(i=0;i<4;i++)for(j=0;j<n;j++){var t=W*(.06+(j+.12)/n*.88),w=W*.88/n*.76;g.fillStyle='#343a66';
-    if(i===0)g.fillRect(t,W*.015,w,W*.03);else if(i===1)g.fillRect(W*.955,t,W*.03,w);else if(i===2)g.fillRect(t,W*.955,w,W*.03);else g.fillRect(W*.015,t,W*.03,w)}
-  if(sim.exit){g.fillStyle='#ffb86b';g.fillRect(W*.44,W*.95,W*.12,W*.045);g.fillStyle='#2b1700';g.font='700 '+Math.max(10,W*.028)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('出口',W*.5,W*.973)}
-  var ms=sim.mice,step=Math.max(1,Math.ceil(ms.length/2600)),sc=W/480*(big?.62:1)*(ms.length<120?1.35:.78),z=24*sc;
-  for(i=0;i<ms.length;i++){var m=ms[i];if(m.id%step)continue;g.save();g.translate(m.x*W,m.y*W);g.rotate(m.t);g.drawImage(spr[m.k<0?kind(m):m.k],-z/2*1,-z/2,z,z);g.restore()}
-  $('scale').hidden=step===1;if(step>1)$('scale').textContent='多いので、絵の1匹が約'+step+'匹ぶん。';
-}
-function move(dt){
-  for(var i=0,ms=sim.mice;i<ms.length;i++){var m=ms[i],k=kind(m);
-    if(k!==m.k){m.k=k;var h=home(m,k);m.bx=h[0];m.by=h[1];m.hx=h[0];m.hy=h[1]}
-    if(Math.random()<dt*(k===1?.08:k===2?.25:.7)){var r=k===1?.03:.09;m.hx=Math.min(.93,Math.max(.07,m.bx+(Math.random()-.5)*2*r));m.hy=Math.min(.93,Math.max(.07,m.by+(Math.random()-.5)*2*r))}
-    var dx=m.hx-m.x,dy=m.hy-m.y,q=Math.hypot(dx,dy);if(q>.004){var v=Math.min(q,dt*(k===1?.03:k===2?.05:.13)*(running?4:1));m.x+=dx/q*v;m.y+=dy/q*v;m.t=Math.atan2(dy,dx)}}
-}
-function info(){
-  var c=[0,0,0,0];sim.mice.forEach(function(m){c[kind(m)]++});
-  $('n').textContent=fmt(sim.mice.length?sim.N:0);$('day').textContent='Day '+fmt(sim.day);$('date').textContent=date(sim.day);
-  c.forEach(function(x,i){$('k'+i).textContent=fmt(x)});$('kAlone').hidden=st.cause==='germ';
-}
-function loop(t){
-  var dt=Math.min(.05,(t-last)/1000||0);last=t;
-  if(running){acc+=dt*SPD[st.spd][1];var t0=performance.now();
-    while(acc>=1&&running){acc--;sim.step();if(sim.day%6===0||!sim.mice.length)fut.push([sim.day,sim.N]);
-      if(!sim.mice.length)finish(false);else if(sim.day>=st.start+T.after)finish(sim.stats().fertile>0&&sim.lastGood>sim.day-60);
-      if(performance.now()-t0>24){acc=0;break}}
-    place();info();chart()}
-  if(!calm||running){move(dt);draw()}
-  requestAnimationFrame(loop);
-}
-
-// ---- グラフ
-var ch=$('ch'),q=ch.getContext('2d'),box={};
-function chart(){
-  var dpr=Math.min(2,window.devicePixelRatio||1),w=ch.clientWidth,h=ch.clientHeight;if(ch.width!==Math.round(w*dpr)){ch.width=Math.round(w*dpr);ch.height=Math.round(h*dpr)}
-  q.setTransform(dpr,0,0,dpr,0,0);q.clearRect(0,0,w,h);
-  var x1=Math.max(2000,sim.day*1.04),ym=2400;past.concat(fut).forEach(function(p){if(p[1]>ym)ym=p[1]});ym*=1.06;
-  var L=46,R=w-8,Tp=14,B=h-24,X=function(d){return L+d/x1*(R-L)},Y=function(n){return B-n/ym*(B-Tp)};box={L:L,R:R,x1:x1,X:X,Y:Y};
-  q.font='12px sans-serif';q.fillStyle='#aab0d6';q.strokeStyle='#2f3459';q.lineWidth=1;q.textBaseline='middle';q.textAlign='right';
-  var sy=ym<3500?1000:ym<9000?2000:5000;for(var y=0;y<=ym;y+=sy){q.beginPath();q.moveTo(L,Y(y));q.lineTo(R,Y(y));q.stroke();q.fillText(fmt(y),L-6,Y(y))}
-  q.textAlign='center';q.textBaseline='top';var sx=x1<2600?500:1000;for(var d=0;d<=x1;d+=sx)q.fillText(d?fmt(d):'Day 0',Math.min(R-14,Math.max(X(d),L+12)),B+7);
-  function line(a,c){q.beginPath();a.forEach(function(p,i){q[i?'lineTo':'moveTo'](X(p[0]),Y(p[1]))});q.strokeStyle=c;q.lineWidth=2;q.lineJoin='round';q.stroke()}
-  q.strokeStyle='#5b62a0';q.setLineDash([3,3]);q.beginPath();q.moveTo(X(st.start),Tp);q.lineTo(X(st.start),B);q.stroke();q.setLineDash([]);
-  q.fillStyle='#aab0d6';q.textAlign=X(st.start)>w*.6?'right':'left';q.textBaseline='top';q.fillText('ここから',X(st.start)+(X(st.start)>w*.6?-5:5),0);
-  line(past,'#7f86b5');if(fut.length>1)line(fut,'#ffb86b');
-  U.RECORD.forEach(function(r){q.beginPath();q.arc(X(r[0]),Y(r[1]),4,0,7);q.fillStyle='#f4f5ff';q.fill();q.lineWidth=2;q.strokeStyle='#16182a';q.stroke()});
-}
-function tip(e){
-  var r=ch.getBoundingClientRect(),x=e.clientX-r.left;if(x<box.L||x>box.R){$('tip').hidden=true;return}
-  var d=(x-box.L)/(box.R-box.L)*box.x1,a=d<=st.start?past:fut,b=null;a.forEach(function(p){if(!b||Math.abs(p[0]-d)<Math.abs(b[0]-d))b=p});
-  if(!b||Math.abs(b[0]-d)>box.x1*.03){$('tip').hidden=true;return}
-  var rec=null;U.RECORD.forEach(function(p){if(Math.abs(p[0]-d)<box.x1*.012&&(!rec||Math.abs(p[0]-d)<Math.abs(rec[0]-d)))rec=p});
-  var t=$('tip');t.textContent=rec?'Day '+fmt(rec[0])+'　記録 '+(rec[2]==='g'?'約':'')+fmt(rec[1])+'匹':'Day '+fmt(b[0])+'　計算 '+fmt(b[1])+'匹';t.hidden=false;
-  t.style.top='16px';t.style.left=Math.max(0,Math.min(r.width-t.offsetWidth,x-t.offsetWidth/2))+'px';
-}
-ch.addEventListener('pointermove',tip);ch.addEventListener('pointerdown',tip);ch.addEventListener('pointerleave',function(){$('tip').hidden=true});
-
-// ---- 表と文
-function cell(k,s){return T.t[st.cause+s][k]}
-function ui(){
-  [].forEach.call($('starts').children,function(b){b.setAttribute('aria-pressed',+b.dataset.s===st.start)});
-  [].forEach.call($('acts').children,function(b){b.setAttribute('aria-pressed',!!st.act[b.dataset.a])});
-  [].forEach.call($('causes').children,function(b){b.setAttribute('aria-pressed',b.dataset.c===st.cause)});
-  $('run').textContent=running?'■ とめて最初から':ended?'↻ もう1回（結果は毎回少し変わる）':'▶ つづきを動かす';$('spd').textContent='速さ：'+SPD[st.spd][0];
-  var c=cell(key(),st.start),o=$('odds'),b=document.createElement('b');o.replaceChildren();
-  if(ended){b.textContent='生きのこるのは '+c[0]+'%';o.append(b,document.createElement('br'),T.n+'回動かした結果。'+(c[0]<100&&c[1]?'滅びる時は Day '+fmt(c[1])+' ごろ（'+fmt(c[2])+'〜'+fmt(c[3])+'）。':'')+(c[0]>0&&c[4]?'生きのこると'+fmt(c[4])+'匹くらい。':''))}
-  else{b.textContent='助かると思う？';o.append(b,document.createElement('br'),'予想してから動かしてみてください。終わると、'+T.n+'回動かした結果も出ます。')}
-}
-var ROWS=[[0,'何もしない'],[1,'若いネズミ'],[2,'部屋を4倍'],[4,'出口'],[5,'出口＋若いネズミ'],[8,'掃除']];
-function table(){
-  var t=$('tbl'),h='<thead><tr><th></th>'+STARTS.map(function(s){return'<th scope="col">Day '+fmt(s[0])+'<br>'+s[1]+'</th>'}).join('')+'</tr></thead><tbody>';
-  ROWS.forEach(function(r){h+='<tr><th scope="row">'+r[1]+'</th>'+STARTS.map(function(s){var c=cell(r[0],s[0]);return'<td class="'+(c[0]>=80?'yes':c[0]>=10?'mid':'')+'"><b>'+c[0]+'%</b><small>'+(c[0]<50&&c[1]?'Day '+fmt(c[1]):c[4]?fmt(c[4])+'匹':'')+'</small></td>'}).join('')+'</tr>'});
-  t.innerHTML=h+'</tbody>';$('tn').textContent=T.n;
-  $('tblLead').textContent=st.cause==='social'?'「育ち方がこわれた」と考えた場合。上のボタンで「病気」に切りかえられます。':'「病気がたまった」と考えた場合。上のボタンで「育ち方」に切りかえられます。';
-}
-function found(){
-  var S=function(k,s){return T.t['social'+s][k]},G=function(k,s){return T.t['germ'+s][k]},a=[];
-  a.push(['そのまま続けると、'+date(S(0,1588)[1])+'ごろに絶滅。','最後の27匹は、いちばん若くても987日をこえていて、子を産める年（約560日まで）をとっくに過ぎています。環境をよくしても、もう間に合いません。論文では「最後のオスは1973年5月23日に死ぬ」と予想していました。']);
-  a.push(['若いネズミを入れると復活する。でも、また滅びる。','同じ部屋・同じルールなので、'+fmt(S(1,1588)[5])+'匹ほどまで増えて、Day '+fmt(S(1,1588)[1])+'ごろに同じ終わり方をします。部屋を4倍にしても、もっと大きく増えてから滅びるだけでした。']);
-  a.push(['効いたのは、広さより「出口」。','元の実験には、居場所のない若者が出ていく道がありませんでした。増え方がにぶり始めた Day 315 なら'+S(4,315)[0]+'%助かるのに、Day 736 では'+S(4,736)[0]+'%。子育てを知るおとなが残っているうちが勝負です。境目の Day 560 は、こちらで決めた数しだいで1割〜10割と大きくゆれるので、はっきり言えません。最後の27匹からでも、若いネズミと出口を組み合わせると'+S(5,1588)[0]+'%生きのこりました。']);
-  a.push(['原因が病気なら、答えが変わる。','掃除だけで、Day 736 でも'+G(8,736)[0]+'%助かります。どちらの考えでも「増えて、滅びた」曲線は同じように作れるので、曲線だけでは原因を決められません。']);
-  $('found').innerHTML=a.map(function(x){return'<li><strong>'+x[0]+'</strong> '+x[1]+'</li>'}).join('');
-}
-
-$('starts').innerHTML=STARTS.map(function(s){return'<button data-s="'+s[0]+'"><small>Day '+fmt(s[0])+'</small>'+s[1]+'<small>'+s[2]+'</small></button>'}).join('');
-$('acts').innerHTML=ACTS.map(function(a){return'<button data-a="'+a[0]+'">'+a[1]+'<small>'+a[2]+'</small></button>'}).join('');
-$('starts').addEventListener('click',function(e){var b=e.target.closest('button');if(b){st.start=+b.dataset.s;prepare()}});
-$('acts').addEventListener('click',function(e){var b=e.target.closest('button');if(b){st.act[b.dataset.a]=!st.act[b.dataset.a];reset()}});
-$('causes').addEventListener('click',function(e){var b=e.target.closest('button');if(b){st.cause=b.dataset.c;prepare();table()}});
-$('run').addEventListener('click',function(){if(running)reset();else{begin();if(innerWidth<900)document.querySelector('.head').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'})}});
-$('spd').addEventListener('click',function(){st.spd=(st.spd+1)%SPD.length;ui()});
-addEventListener('resize',function(){size();draw();chart()});
-size();prepare();table();found();requestAnimationFrame(loop);
-window.__u25={st:st,get sim(){return sim},get ended(){return ended}};
-})();
-</script>
+<section class="wrap read" id="result"></section>
+<script src="life.js?v=2"></script>
+<script src="runs.js?v=2"></script>
+<script src="text.js?v=2"></script>
+<script src="ui.js?v=3"></script>
 </body>
 </html>

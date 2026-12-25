@@ -1,5 +1,5 @@
 // 記録に合う数をさがす（作るときだけ使う）: node play/tools/universe25-fit.js social|germ [回数]
-const U = require('../universe25/sim.js');
+const U = require('../universe25/v1/sim.js');
 const cause = process.argv[2] || 'social', iters = +(process.argv[3] || 400), S = +(process.argv[4] || 1);
 const keys = Object.keys(U.P[cause]), move = process.argv[5] ? process.argv[5].split(',') : keys; // 5番目：動かす数だけ選ぶ
 function score(p, seeds, cut) {
