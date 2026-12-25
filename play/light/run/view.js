@@ -27,6 +27,8 @@
 
   function create(st) {
     const F = root.LightJoints, S = root.LightStride, C = root.LightCourse; let L = 420, R = null, o = null, M = [], t = 0, fs = 0, shot = null, shotT = 0, lamps = [], camS = null, merge = 0, winT = 0, calm = false, cuts = [], steps = null;
+    // 応援の人の形：0 待つ（手を前で合わせる）、1 両手を上げる、2 片手を上げてふる
+    if (st.crowd) st.crowd((id, k) => { const r2 = S.create(GAIT[id], 1); S.stand(r2, 0); r2.f.L.z = 0.03; r2.f.R.z = -0.03; r2.f.L.b = r2.f.R.b = 2; r2.px = 0; const q = S.pose(r2, {}), UP = { aL: [0.42, 0.86, 0.22], fL: [0.12, 0.98, 0.1], aR: [-0.42, 0.86, 0.22], fR: [-0.12, 0.98, 0.1] }, LOW = { aL: [0.22, -0.88, 0.32], fL: [-0.42, 0.42, 0.78], aR: [-0.22, -0.88, 0.32], fR: [0.42, 0.42, 0.78] }; for (const n in UP) q[n] = (k === 1 || (k === 2 && n[1] === 'R') ? UP : LOW)[n]; for (const e of ['L', 'R']) { const x = e === 'L' ? 0.05 : -0.05; q['t' + e] = [x, -1, 0.03]; q['s' + e] = [x * 0.4, -1, -0.02]; } q.sp = [0, 1, 0.02]; q.ch = [0, 1, 0]; q.hd = [0, 1, 0.02]; return F.joints({ q, yaw: 0, lo: q.lo, bank: 0 }, [0, 0, 0]); });
     const V = { get me() { return fs; }, get shot() { return shot && shot.n; }, recut() { shot = null; }, onStep: null, onCut: null, slow: 1, set onBreath(f) { V0.onBreath = f; },
       // もう1つのレースの絵をはさむ（決まった瞬間のスロー）。pop で、もとの場面へもどる
       push(race) { const s = { R, o, L, M, t, fs, shot, shotT, lamps, camS, merge, winT, cuts, lead: V.lead, mid: V.mid, tail: V.tail }; V.saved = s; V.load(race); },
