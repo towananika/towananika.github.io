@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="光の駅伝の町を、9人のだれかとゆっくり歩く。勝ち負けも、終わりの時間もない。">
+<meta name="theme-color" content="#2b6cb0">
+<title>町をさんぽ（試作） | 光の駅伝 | あそび場</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#9fd0f5;color:#fff;font:16px/1.7 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}#cv:active{cursor:grabbing}
+#fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .9s}.night #fade{background:#0a0d22}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ffd34f;outline-offset:2px}
+.hud{position:fixed;left:0;right:0;bottom:0;padding:0 16px calc(env(safe-area-inset-bottom) + 18px);display:flex;justify-content:center;gap:10px;pointer-events:none}.hud button{pointer-events:auto;min-height:48px;padding:0 22px;border-radius:24px;background:#0d2f55b8;font-weight:700}.night .hud button{background:#1a1d42c8}
+#say{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font-size:14px;text-shadow:0 1px 6px #0b2f60;pointer-events:none;transition:opacity .8s}
+#top{position:fixed;inset:0;overflow:auto;display:flex;background:linear-gradient(#0b3f7e00 30%,#0a3468cc 56%,#0a2f60f5 78%)}.night #top{background:linear-gradient(#0a0d2200 30%,#0a0d22d0 56%,#0a0d22f5 78%)}
+.in{width:100%;max-width:520px;margin:auto auto 0;padding:42vh 16px calc(env(safe-area-inset-bottom) + 16px)}h1{font-size:26px;line-height:1.3;margin:0}.in>p{margin:2px 0 12px;font-size:14px;color:#e6efff}
+fieldset{border:0;margin:0 0 12px;padding:0}legend{font-size:13px;color:#cfe0f7;padding:0;margin:0 0 4px}.ch{display:flex;flex-wrap:wrap;gap:6px}.ch button{flex:1 1 auto;min-height:44px;padding:0 6px;white-space:nowrap;border-radius:12px;background:#ffffff26;font-size:15px}.ch button[aria-pressed=true]{background:#fff;color:#0d2f55;font-weight:700}#who button{flex:1 0 17%}#who i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.go{width:100%;min-height:54px;border-radius:27px;background:#ff8a3d;color:#2a1200;font-weight:700;font-size:18px}.go:disabled{background:#ffffff40;color:#fff}
+.cr{margin:14px 0 0;font-size:11px;line-height:1.6;color:#cfe0f7}.in a{color:#fff;font-size:13px}
+[hidden]{display:none!important}@media (min-aspect-ratio:1/1){#top{background:linear-gradient(90deg,#0a3468ee 34%,#0a346800 66%)}.night #top{background:linear-gradient(90deg,#0a0d22ee 34%,#0a0d2200 66%)}.in{margin:auto auto auto 4vw;max-width:400px;padding-top:16px}}@media (max-height:640px) and (max-aspect-ratio:1/1){.in{padding-top:34vh}#top{background:linear-gradient(#0b3f7e00 26%,#0a3468dd 44%,#0a2f60f5 70%)}.night #top{background:linear-gradient(#0a0d2200 26%,#0a0d22dd 44%,#0a0d22f5 70%)}}
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="町を歩く絵。指で引くと、まわりを見られます"></canvas>
+<p id="say" role="status"></p>
+<div class="hud" id="hud" hidden><button id="stop">止まる</button><button id="back">おわる</button><button id="snd">音あり</button></div>
+<section id="top"><div class="in"><h1>町をさんぽ</h1><p>だれかと、ゆっくり歩くだけの時間です。</p>
+<fieldset><legend>町</legend><div class="ch" id="town"></div></fieldset>
+<fieldset><legend>時間</legend><div class="ch" id="time"><button data-v="1">雨上がりの昼</button><button data-v="0">灯のともる夜</button></div></fieldset>
+<fieldset><legend>いっしょに歩く子</legend><div class="ch" id="who"></div></fieldset>
+<button class="go" id="go" disabled>もうすぐ歩けます</button>
+<p class="cr"><a href="../">← 光の駅伝</a><br>町の形：Contains modified Copernicus Sentinel data 2025／produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved を加工して作成。実在の町の再現ではありません。The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p></div></section>
+<div id="fade"></div>
+<script src="../run/joints.js"></script><script src="../run/stand.js"></script><script src="../run/course.js"></script><script src="../run/pack.js"></script><script src="../run/weight.js"></script><script src="../run/sound.js"></script><script src="gait.js"></script><script src="walk.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (i) => document.getElementById(i), KEY = 'play-light-walk-v1', C = window.LightCourse, K = window.LightPack, W = window.LightWalk, NAME = { coco: 'ココ', sora: 'ソラ', yuna: 'ユナ', rina: 'リナ', toki: 'トキ', mata: 'メイ', kagami: 'カノ', biri: 'ニコ', sumi: 'スミ' };
+  let S = { town: 'isle', day: 1, who: 'coco', sound: true }; try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) {}
+  const Q = new URLSearchParams(location.search); if (Q.get('town')) S.town = Q.get('town'); if (Q.get('sky')) S.day = Q.get('sky') === 'night' ? 0 : 1; if (Q.get('who')) S.who = Q.get('who');
+  if (!W.TOWNS.includes(S.town)) S.town = W.TOWNS[0]; if (!NAME[S.who]) S.who = 'coco'; S.day = S.day ? 1 : 0;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+  $('town').innerHTML = W.TOWNS.map((t) => `<button data-v="${t}">${C.REAL[t].n}</button>`).join(''); $('who').innerHTML = K.WHO.map((w) => `<button data-v="${w[0]}" style="--c:${K.COLOR[w[0]]}"><i></i>${NAME[w[0]]}</button>`).join('');
+  const paint = () => { for (const [id, k] of [['town', 'town'], ['time', 'day'], ['who', 'who']]) for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === String(S[k])); document.body.classList.toggle('night', !S.day); $('snd').textContent = S.sound ? '音あり' : '音なし'; };
+  // ---- 音：休む時の曲を小さく、町の音、足音
+  let ac = null, out = null, snd = null, amb = '';
+  const audio = () => { if (!S.sound) return; try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = 0.9; out.connect(ac.destination); } ac.resume(); if (!snd) { snd = LightSound.create(ac, out); amb = ''; LightSound.load(['se', 'song-rest']).catch(() => {}); snd.song('rest', 3); } } catch (e) { ac = null; } };
+  const hush = () => { if (snd) { snd.stop(1); snd = null; } };
+  // ---- 進める
+  let A = null, mode = 'load', last = 0, sayT = 0, ema = 0, seen = 0, lv = 0; const LV = [{ d: 2, bloom: 1, refl: 1, aa: 4, sh: 2048 }, { d: 1.6, bloom: 1, refl: 1, aa: 2, sh: 2048 }, { d: 1.35, bloom: 1, refl: 0, aa: 2, sh: 2048 }, { d: 1.1, bloom: 0, refl: 0, aa: 0, sh: 1024 }, { d: 0.8, bloom: 0, refl: 0, aa: 0, sh: 1024 }];
+  const fit = () => { if (!A) return; const q = LV[lv]; A.st.size(innerWidth, innerHeight, Math.min(q.d, devicePixelRatio || 1, Math.sqrt(3.2e6 / (innerWidth * innerHeight))), { bloom: !!q.bloom, refl: !!q.refl, aa: q.aa, sh: q.sh, flow: false }); };
+  const say = (t) => { $('say').textContent = t; $('say').style.opacity = 1; sayT = 5; };
+  const load = () => { A.load(S.town, S.day, S.who, lv > 2); paint(); };
+  function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000), real = now - last; last = now; if (mode === 'load' || document.hidden) return;
+    if (seen++ > 20 && real < 200) { ema = ema ? ema + (real - ema) * 0.04 : real; if (ema > 30 && lv < 4 && seen > 90) { lv++; seen = 0; ema = 0; fit(); } } // 重い端末では、1段ずつ軽くする
+    if (sayT > 0 && (sayT -= dt) <= 0) $('say').style.opacity = 0; A.step(dt); if (snd) { if (A.hit) snd.step(0, 0.10, 0); if (A.amb !== amb) { amb = A.amb; snd.amb(amb, 2.5); } } A.draw(dt); }
+  $('top').addEventListener('click', (e) => { const b = e.target.closest('.ch button'); if (!b || mode === 'load') return; const k = { town: 'town', time: 'day', who: 'who' }[b.parentNode.id], v = k === 'day' ? +b.dataset.v : b.dataset.v; if (S[k] === v) return; S[k] = v; save(); $('fade').style.transitionDuration = '.2s'; $('fade').style.opacity = 1; setTimeout(() => { load(); $('fade').style.opacity = 0; }, 220); });
+  $('go').addEventListener('click', () => { audio(); mode = 'walk'; $('top').hidden = true; $('hud').hidden = false; A.start(); $('stop').textContent = '止まる'; say(matchMedia('(pointer:coarse)').matches ? '指で引くと、まわりを見られます' : '絵を引くと、まわりを見られます'); $('stop').focus({ preventScroll: true }); });
+  $('stop').addEventListener('click', () => { A.walking = !A.walking; $('stop').textContent = A.walking ? '止まる' : '歩く'; });
+  $('back').addEventListener('click', () => { hush(); mode = 'top'; A.meet(); $('top').hidden = false; $('hud').hidden = true; $('say').style.opacity = 0; $('go').focus({ preventScroll: true }); });
+  $('snd').addEventListener('click', () => { S.sound = !S.sound; save(); paint(); if (S.sound) audio(); else hush(); });
+  // 指で引いて、まわりを見る
+  let p = null; $('cv').addEventListener('pointerdown', (e) => { if (mode !== 'walk') return; p = [e.clientX, e.clientY]; $('cv').setPointerCapture(e.pointerId); }); $('cv').addEventListener('pointermove', (e) => { if (!p) return; const k = 3.2 / Math.min(innerWidth, 700); A.look((e.clientX - p[0]) * k, (e.clientY - p[1]) * k); p = [e.clientX, e.clientY]; }); for (const n of ['pointerup', 'pointercancel']) $('cv').addEventListener(n, () => { p = null; });
+  addEventListener('keydown', (e) => { if (mode !== 'walk') return; const k = { ArrowLeft: [0.12, 0], ArrowRight: [-0.12, 0], ArrowUp: [0, 0.06], ArrowDown: [0, -0.06] }[e.key]; if (k) { A.look(...k); e.preventDefault(); } });
+  addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { last = performance.now(); if (ac) { if (document.hidden) ac.suspend(); else if (S.sound) ac.resume(); } });
+  paint(); (async () => { try { const m = await import('../run/race.js'), st = await m.stage($('cv'), '../run/chara/lite.bin?v=20261225s1', () => {}); A = W.create(st); window.__walk = A; fit(); load(); A.onEnd = (f) => { $('fade').style.transitionDuration = '.9s'; $('fade').style.opacity = 1; setTimeout(() => { f(); $('fade').style.opacity = 0; }, 950); }; mode = 'top'; $('go').disabled = false; $('go').textContent = '歩く'; last = performance.now(); if (!Q.has('still')) requestAnimationFrame(frame); } catch (e) { $('go').textContent = 'この端末では、3Dの絵を出せませんでした'; console.error(e); } })();
+})();
+</script>
+</body>
+</html>
