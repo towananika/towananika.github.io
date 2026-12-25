@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="眠ると、もう1つの町にいる。自転車でまわって灯をともし、朝の駅へ行く3Dゲームの試作。">
+<meta name="description" content="眠ると、もう1つの町にいる。歩いて灯をともし、朝の駅へ行く3Dゲームの試作。">
 <meta name="theme-color" content="#111a38">
 <title>トライアスロン（試作） | あそび場</title>
 <style>
@@ -22,7 +22,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offse
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:1.5px solid var(--line);pointer-events:none}#stick b{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--glass)}
 #act{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 28px);width:92px;height:92px;border-radius:50%;background:var(--glass);border-color:var(--ink);font-weight:700;font-size:15px;touch-action:none}
 #ride{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 134px);min-width:92px;min-height:48px;padding:0 14px;background:var(--lamp);color:#1a1208;border:0;font-weight:800;font-size:16px}#ride kbd{display:none;font:inherit;opacity:.7;margin-left:6px}
-@media (hover:hover) and (pointer:fine){#act{display:none}#ride{bottom:28px}#ride kbd{display:inline}}
+@media (hover:hover) and (pointer:fine){#act{display:none}#crew{bottom:92px}#ride{bottom:28px}#ride kbd{display:inline}}
 #top{position:fixed;inset:0;overflow:auto;display:flex;background:linear-gradient(transparent 24%,var(--bg) 64%)}
 .in{width:100%;max-width:520px;margin:auto auto 0;padding:34vh 16px calc(env(safe-area-inset-bottom) + 16px)}
 h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
@@ -30,18 +30,26 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 .lab{margin:0 0 4px;font-size:13px}
 #worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-bottom:14px}
 #worlds button{min-height:72px;padding:8px 6px;display:grid;align-content:center;justify-items:center;line-height:1.35;background:var(--glass)}#worlds b{font-size:17px}#worlds span{font-size:12px}
-#who{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:14px}#who button{min-height:44px;padding:0;font-size:13px;background:var(--glass)}
+#team{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:60px;margin-bottom:14px;padding:8px 14px;text-align:left;background:var(--glass)}#team b{display:block;font-size:17px}#team span{font-size:12px}#team i{font-style:normal;font-size:14px;white-space:nowrap}
+#crew{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 196px);display:grid;gap:6px;width:92px}#crew button{min-height:44px;padding:0 8px;background:var(--glass);font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none}
+#note{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:24px;overflow:auto;background:#0f1a36;color:#eef4ff}#note>div{max-width:460px}#note h2{margin:0 0 12px;font-size:24px}#note p{margin:0 0 14px;line-height:1.8}#nok{min-height:52px;width:100%;margin-top:8px;background:none;color:inherit;border:1.5px solid rgb(238 244 255/.5);font-weight:700}
+#pick{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;color:#1d2b3a;pointer-events:none;overflow:auto;--ink:#1d2b3a;--bg:#fff;--line:rgb(29 43 58/.35)}#pick button{color:inherit;border-color:var(--line);background:#fff}#pick [aria-pressed=true]{color:#fff}
+#ph{display:flex;align-items:center;gap:14px;padding:calc(env(safe-area-inset-top) + 12px) 16px 0}#ph h2{margin:0;font-size:20px}#ph button{min-height:44px;padding:0 14px}#ph>*,#pp{pointer-events:auto}
+#pp{padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);background:#fff;border-top:1.5px solid var(--line)}#pinfo h3{margin:0;font-size:24px;line-height:1.3}#pinfo h3 small{margin-left:10px;font-size:13px;font-weight:400}#pinfo dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin:6px 0 10px;font-size:15px;line-height:1.55;min-height:76px}#pinfo dt{font-size:13px;line-height:23px}#pinfo dd{margin:0}
+#padd{width:100%;min-height:48px;font-weight:700}#padd:disabled{opacity:.75}
+#pgrid{display:grid;gap:6px;margin:12px 0 0}#pgrid button{min-height:44px;padding:4px 2px;font-size:14px;line-height:1.3;position:relative}#pgrid small{display:block;font-size:11px;font-weight:400}#pgrid button[aria-current=true]{outline:3px solid #f26a12;outline-offset:-1px}
+#pmsg{min-height:20px;margin:6px 0;font-size:13px;line-height:20px}#pick #pgo{width:100%;min-height:56px;border:0;background:#f7a13a;color:#1a1208;font-weight:800;font-size:18px}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg);border-color:var(--ink);font-weight:700}
 #go{width:100%;min-height:56px;border:0;background:var(--lamp);color:#1a1208;font-weight:800;font-size:18px}#go:disabled{opacity:.6}
 .cr{margin:10px 0 0;font-size:12px}.cr a{color:inherit;display:inline-block;padding:8px 0}
 [hidden]{display:none!important}
 #tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:14px}#tabs button{min-height:44px;font-size:15px;background:var(--glass)}#tabs button+button{border-left:0}
-#cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}#cast button{min-height:60px;padding:6px;line-height:1.35;background:var(--glass)}#cast b{display:block;font-size:17px}#cast span{font-size:12px}#cast button:disabled{cursor:default;opacity:.7}
 .set{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.set button{flex:1 1 auto;min-height:44px;padding:6px 12px;font-size:14px;background:var(--glass)}
 #talk{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 20px);width:min(640px,calc(100% - 24px));min-height:112px;padding:14px 18px 34px;text-align:left;background:var(--glass);line-height:1.6;font-size:17px;border-color:var(--ink)}#talk b{display:block;font-size:14px;margin-bottom:2px}#talk i{position:absolute;right:16px;bottom:8px;font-style:normal;font-size:13px}
 #fade{position:fixed;inset:0;z-index:1;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .45s}#fade.on{opacity:1}
 #card{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:rgb(6 10 26/.55);padding:16px}#card>div{width:min(440px,100%);padding:22px 20px;background:var(--bg);border:1.5px solid var(--line)}#card h2{margin:0 0 8px;font-size:22px;line-height:1.4}#card p{margin:0 0 12px;line-height:1.7}#card .mail{padding:10px 14px;border:1.5px solid var(--line)}#card .mail b{display:block;font-size:13px}#card button{display:block;width:100%;min-height:52px;margin-top:8px;padding:8px 12px;font-weight:700}#card button span{display:block;font-size:12px;font-weight:400}#card button.main{background:var(--lamp);color:#1a1208;border-color:var(--lamp)}#card button:disabled{opacity:.6;cursor:default}
-@media (min-aspect-ratio:1/1){#top{background:linear-gradient(90deg,var(--bg) 30%,transparent 62%)}.in{margin:auto auto auto 5vw;max-width:420px;padding-top:16px}}
+@media (max-aspect-ratio:1/1) and (max-height:700px){#pgrid.many{grid-auto-flow:column;grid-auto-columns:76px;grid-template-columns:none!important;overflow-x:auto;padding:3px}#pinfo dl{font-size:14px;margin:2px 0 6px;min-height:0}#pp{padding-top:8px}#pmsg{margin:2px 0}}
+@media (min-aspect-ratio:1/1){#pick{width:min(460px,46vw);background:#fff;justify-content:flex-start;gap:20px;border-right:1.5px solid var(--line)}#pp{border:0;margin:auto 0}#top{background:linear-gradient(90deg,var(--bg) 30%,transparent 62%)}.in{margin:auto auto auto 5vw;max-width:420px;padding-top:16px}}
 @media (prefers-reduced-motion:reduce){#say,#fade{transition:none}}
 </style>
 </head>
@@ -56,16 +64,20 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 <button id="talk" hidden><b></b><span></span><i>つぎへ</i></button>
 <div id="fade" aria-hidden="true"></div>
 <div id="card" role="dialog" aria-modal="true" aria-labelledby="ct" hidden><div></div></div>
+<section id="note" hidden aria-labelledby="nt"><div><h2 id="nt">18歳以上推奨</h2><p>戦争のあとの世界と、登場人物の悩みをえがく作品です。このあとのシーズンで、激しい戦い、怖い場面、死や別れをえがきます。性的な内容はありません。</p><p>この年齢は、制作者が決めた目安です。審査を受けた区分ではありません。</p><button id="nok">すすむ</button></div></section>
+<div id="crew" role="group" aria-label="動かす人" hidden></div>
+<section id="pick" hidden aria-labelledby="pt"><div id="ph"><button id="pback">もどる</button><h2 id="pt">だれと行く？</h2></div>
+<div id="pp"><div id="pinfo" aria-live="polite"></div><button id="padd"></button><div id="pgrid" role="group" aria-label="キャラ"></div><p id="pmsg" role="status"></p><button id="pgo"></button></div></section>
 <section id="top"><div class="in">
 <h1>トライアスロン</h1>
 <p id="lead"></p>
 <div id="tabs" role="group" aria-label="遊び方"><button data-v="night">夜をはじめる</button><button data-v="free">自由に見て回る</button></div>
-<div id="pnight"><p class="lab" id="lh">主人公</p><div id="cast" role="group" aria-labelledby="lh"></div><div class="set"><button id="limit"></button><button id="vo"></button><button id="again" hidden>はじめから</button></div></div>
-<div id="pfree"><p class="lab" id="lw">世界</p><div id="worlds" role="group" aria-labelledby="lw"></div>
-<p class="lab" id="lc">動かす人</p><div id="who" role="group" aria-labelledby="lc"></div></div>
+<div id="pfree"><p class="lab" id="lw">世界</p><div id="worlds" role="group" aria-labelledby="lw"></div></div>
+<button id="team"></button>
+<div class="set"><button id="limit"></button><button id="vo"></button><button id="again" hidden>はじめから</button></div>
 <button id="go" disabled>読みこみ中…</button>
-<p class="cr"><a href="../">あそび場へ</a>　物理：<a href="vendor/rapier-LICENSE.txt">Rapier（Apache-2.0）</a><br><span id="piano"></span><br>ナギの声は、AIで作った架空の声です</p>
+<p class="cr">18歳以上推奨<br><a href="../">あそび場へ</a>　物理：<a href="vendor/rapier-LICENSE.txt">Rapier（Apache-2.0）</a><br><span id="piano"></span><br>せりふの声は、AIで作った架空の声です</p>
 </div></section>
-<script src="worlds.js?v=7"></script>
+<script src="worlds.js?v=8"></script>
 </body>
 </html>

@@ -19,7 +19,7 @@ import { BONES3, FLESH, MOVE, HAIR, GAIT3, BIKE3, SWIM3, STAND, HEAD } from './m
 import { bikeLines, LINES } from './motion/bike-lines.js';
 import { Live, DEV, LIGHT, uniforms as SCENE } from './draw.js';
 import { leap } from './poses.js';
-import { sit } from './ride-pose.js';
+import { sit, deck } from './ride-pose.js';
 import { alive } from './alive.js';
 import { isNew, toon, outline, makeup, skinOf } from './toon.js';
 
@@ -61,7 +61,7 @@ function person(K, id, info) {
   const g = m.body.geometry.toNonIndexed(), P = g.attributes.position, n = P.count, SI = g.attributes.si.array, SW = g.attributes.sw.array, NO = g.attributes.normal.array, mu = g.attributes.mu.array, lo = m.U.uLo.value, sz = m.U.uSz.value, cm = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) { let k = 0; for (let j = 1; j < 4; j++) if (SW[i * 4 + j] > SW[i * 4 + k]) k = j; const x = lo.x + P.getX(i) * sz.x, y = lo.y + P.getY(i) * sz.y, z = lo.z + P.getZ(i) * sz.z, hair = g.attributes.sway.array[i] > 0, [a, w] = hair ? [0, 0] : MU.where(x, y, z, NO[i * 3 + 2] / 127, NO[i * 3 + 1] / 127, BONES[SI[i * 4 + k]]); cm[i * 3] = i % 3; cm[i * 3 + 1] = a + (x < 0 ? MU.N : 0); cm[i * 3 + 2] = w; if (a === 8 && w > 0) { mu[i * 4] = (x > 0 ? 0 : 4) + 3; mu[i * 4 + 1] = Math.round(w * 127); } }
   g.setAttribute('cm', new T.BufferAttribute(cm, 3)); g.deleteAttribute('line');
-  const src = m.body.material, NEW = isNew(id) ? toon(id, src, look, MU.N * 2, HEAD[id] || 0.9) : null, mat = NEW ? NEW.mat : new T.ShaderMaterial({ uniforms: Object.assign({}, src.uniforms, SCENE, look), side: T.DoubleSide, fragmentShader: FACE,
+  const src = m.body.material, NEW = isNew(id) ? toon(id, src, look, MU.N * 2, HEAD[id] || 0.9, clamp(0.5 + (made.muL - 1) * 0.9 + (1 - made.fat) * 0.5, 0.2, 1.1)) : null, mat = NEW ? NEW.mat : new T.ShaderMaterial({ uniforms: Object.assign({}, src.uniforms, SCENE, look), side: T.DoubleSide, fragmentShader: FACE,
     vertexShader: `attribute vec3 cm;uniform float uAct[${MU.N * 2}];varying vec3 vB;varying float vSash,vEye,vAct,vSkin,vHair,vBare;` + src.vertexShader.replace(/void main\(\)\{/, 'void main(){vB=vec3(cm.x<.5?1.:0.,abs(cm.x-1.)<.5?1.:0.,cm.x>1.5?1.:0.);vAct=cm.z*uAct[int(cm.y+.5)];vSash=step(.2,glow)*step(glow,.3);vHair=step(.004,sway);vBare=step(distance(shade,vec3(.941,.69,.643)),.03);{vec3 q=vec3(0.,1.38627,-.02471)+(uLo+position*uSz-vec3(0.,1.38627,-.02471))*' + (0.9 / (HEAD[id] || 0.9)).toFixed(4) + ';vSkin=step(sway,.01)*smoothstep(1.36,1.375,q.y)*step(q.y,1.53)*step(0.,q.z);vEye=step(sway,.01)*step(' + (HEAD[id] ? '.036' : '.055') + ',q.z)*step(' + (HEAD[id] ? '1.392' : '1.41') + ',q.y)*step(q.y,1.476)*step(abs(q.x),.08);}') });
   const body = new T.Mesh(g, mat); body.frustumCulled = false; root.add(body); if (NEW) root.add(outline(m.line, {}, HEAD[id] || 0.9)); const live = NEW ? alive(id, id.charCodeAt(0) + id.length) : null;
   const bikeMat = { color: new T.Color(1, 1, 1) }, wheel = new Live(LINES); root.add(wheel.mesh); wheel.mesh.visible = false; const c0 = new T.Color();
@@ -87,12 +87,12 @@ function person(K, id, info) {
     // s = { mode:'run'|'bike'|'swim', x, y, z, yaw, v, vy, air, slope, bank, pitch, tilt, dash, coast, joy, surf }。surf 1＝水面のクロール（はぶくと、もぐって泳ぐ）
     set(s, t, dt) {
       hit = ''; const yaw = s.yaw, fx = Math.sin(yaw), fz = Math.cos(yaw), at = [s.x, s.y, s.z]; air += ((s.air ? 1 : 0) - air) * (1 - Math.exp(-dt / 0.07)); if ((blink -= dt) < -0.14) blink = 2 + Math.random() * 3;
-      const o = { dt, wind: [0, 0, 0], blink: blink < 0 ? 1 : 0, lid: blink < 0 ? 1 : 0, smile: s.joy ? 0.7 : 0.15, mouth: 0, ef: 0 }; wheel.mesh.visible = s.mode === 'bike';
+      const o = { dt, wind: [0, 0, 0], blink: blink < 0 ? 1 : 0, lid: blink < 0 ? 1 : 0, smile: s.joy ? 0.7 : 0.15, mouth: 0, ef: 0 }; wheel.mesh.visible = s.mode === 'bike' && !s.ride;
       // 視線・まばたき・表情・息。s.feel＝感じた時の反応（alive.js の FEEL）、s.look＝見る先（世界の場所）
       if (live) { let to = null; if (s.look) { const h = m.bone('head', v3), dx = s.look[0] - h.x, dy = s.look[1] - h.y - 0.06, dz = s.look[2] - h.z, a = Math.atan2(dx * Math.cos(yaw) - dz * Math.sin(yaw), dx * Math.sin(yaw) + dz * Math.cos(yaw)); to = [clamp(a, -0.95, 0.95), clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.4, 0.4)]; }
         const A = live.step(dt, s.feel, to, s.v > 0.5 ? 1 : 0), F = A.f, U = NEW.U; o.blink = o.lid = Math.max(A.blink, 0.42 * F.squint); o.smile = Math.max(A.smile, s.joy ? 0.85 : 0); o.bb = A.breath * 1.1; const ex = clamp((A.x - A.hx) * 1.5, -1, 1), ey = clamp((A.y - A.hy) * 2.4, -1, 1); U.uGaze.value.set(0.0046 * ex, 0.0030 * ey, -0.007 * clamp(o.blink * 2 - 1, 0, 1)); U.uFace.value.set(F.brow - 0.35 * F.squint + 0.06 * A.breath, F.knit + 0.3 * F.squint, F.squint + 0.5 * o.smile, F.sad); }
-      if (s.ride && s.ride.kind === 'scooter') { // 乗り物にすわる（ride-pose.js）
-        o.wind = [-fx * s.v * 0.035, 0.012 * s.v, -fz * s.v * 0.035]; fit(sit(C, size, s), at, o, s.ride.hands); MU.rest(ms, dt);
+      if (s.ride) { // 乗り物：スクーターにすわる、浮き舟に立つ（ride-pose.js）
+        const go = s.go || 0; o.wind = [-fx * go * 0.035, 0.012 * go, -fz * go * 0.035]; if (s.ride.kind === 'scooter') fit(sit(C, size, s), at, o, s.ride.hands); else fit(deck(C, size, s), at, o); MU.rest(ms, dt);
       } else if (s.mode === 'bike') {
         // 上りで重い時は立ちこぎ、強くこぐ時はエアロ
         const slope = Math.tan(clamp(s.tilt || 0, -1, 1)), climb = !s.coast && !s.air && !s.dash && slope > (up.k > 0.5 ? 0.04 : 0.08) && s.v < 9 && s.v > 0.8 ? 1 : 0; up.k = climb; B.step(rb, { v: s.v, lean: s.dash ? 1 : 0, stand: climb, coast: s.coast, air: s.air }, dt);
