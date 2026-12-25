@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="光の駅伝：リナを育てる。3日間の練習と眠りを選んで、坂の町の1500mを走る。負けた理由を1つずつ直して、同じ道をもう一度。">
+<meta name="theme-color" content="#0f3f77">
+<title>リナを育てる（見本） | 光の駅伝 | あそび場</title>
+<!-- 2026-12-25 ひびき「選んだ子を育てる」（カード）、2026-12-23「育成をよそ見すれば負ける。でも、間違いを治して改善しつづければ、きっとできることを」。形・数字・せりふは Claude の案。
+     しくみ：grow.js（計算。試しは node play/tools/run-grow-sim.js）＋ この画面 ＋ 中で開く ../run/（3Dとレース。LightGrowHost が入口）。
+     決まり：走っている間は文字も操作もなし。毎日来なくても損をしない。負けても責めない。無理をさせるほど得、にしない。記録は localStorage play-light-grow-v1（この端末だけ）。 -->
+<style>
+:root{--ink:#f7f9ff;--sub:#c6dbf2;--acc:#ffd98a;--acc-ink:#2b1d00;--pan:#0a2f60;--tile:#1d5291;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f3f77;color:var(--ink);font:400 15px/1.55 var(--f)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#fr{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
+#sh{position:fixed;inset:0;background:#0f3f77;opacity:1;transition:opacity .35s;pointer-events:none;display:grid;place-items:center;text-align:center;font-size:16px}#sh.on{opacity:1}#sh.off{opacity:0}#sh.nt{background:#0a0d22}
+#top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 4px) 16px 0;font-size:13px;text-shadow:0 1px 4px #0b2f60,0 0 8px #0b2f60}body::before{content:'';position:fixed;left:0;right:0;top:0;height:120px;background:linear-gradient(#0b3f7e99,#0b3f7e00);pointer-events:none;z-index:1}body.run::before{display:none}#top,#days,.pn,#cap{z-index:2}#sh{z-index:3}#top a,#top button{color:#fff;text-decoration:none;padding:12px 0}
+#days{position:fixed;left:16px;top:calc(env(safe-area-inset-top) + 48px);text-shadow:0 1px 6px #0b2f60;pointer-events:none}#days b{display:block;font-size:17px;line-height:1.35}#days i{display:inline-block;width:11px;height:11px;border-radius:50%;border:2px solid #fff;margin:7px 7px 0 0;vertical-align:-1px}#days i.d{background:#fff}#days i.n{border-color:var(--acc);background:var(--acc)}#days em{font-style:normal;font-size:12.5px}
+.pn{position:fixed;left:0;right:0;bottom:0;padding:70px 16px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(#0a2f6000,#0a2f60d9 24%,#0a2f60f7 60%)}.nt .pn,.nt #cap{background:linear-gradient(#0a0d2200,#0a0d22d9 24%,#0a0d22f7 60%)}.nt{--tile:#2a3163;--sub:#b9c1e6}
+.pn>div{max-width:460px;margin:0 auto}
+.say{margin:0 0 2px;font-size:19px;font-weight:700;line-height:1.45;text-shadow:0 1px 8px #0a2f60}.st{margin:0 0 10px;font-size:13.5px;color:var(--sub)}
+.memo{margin:0 0 10px;font-size:13.5px;border-left:3px solid var(--acc);padding:1px 0 1px 10px}
+.ac{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ac button{background:var(--tile);border-radius:14px;padding:9px 12px 11px;text-align:left;min-height:66px;border:2px solid transparent}.ac button:active{border-color:var(--acc)}.ac b{display:block;font-size:15.5px;line-height:1.35}.ac small{display:block;font-size:12px;color:var(--sub);line-height:1.4}
+.ac .sl{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#16406f;min-height:54px}.nt .ac .sl{background:#1c2250}
+.br{display:block;position:relative;height:5px;border-radius:5px;background:#ffffff2b;margin:7px 0 0;overflow:hidden}.br u,.br s{position:absolute;top:0;bottom:0;left:0;background:#fff}.br s{background:#ffd98a}
+.btn{display:block;width:100%;background:var(--acc);color:var(--acc-ink);font-weight:700;border-radius:16px;padding:14px;font-size:17px}.btn:disabled{opacity:.55}.btn.s{background:none;color:#fff;font-weight:400;font-size:13.5px;padding:12px 0 2px}
+.pl{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 0 12px}.pl button{word-break:keep-all;background:var(--tile);border-radius:12px;min-height:52px;font-size:13px;line-height:1.35;border:2px solid transparent}.pl small{display:block;font-size:11.5px;color:var(--sub)}.pl button[aria-pressed=true]{border-color:var(--acc);font-weight:700}
+h2{margin:0 0 2px;font-size:26px;line-height:1.3}.big{text-wrap:balance;font-size:15px;margin:0 0 10px}.hs{display:flex;align-items:flex-end;gap:6px;margin:0 0 14px;height:66px}.hs span{flex:1;max-width:46px;text-align:center;font-size:12px;line-height:1.3;color:var(--sub);font-variant-numeric:tabular-nums}.hs i{display:block;border-radius:5px 5px 2px 2px;background:#ffffff59;margin:0 0 3px}.hs span:last-child{color:#fff;font-weight:700}.hs span:last-child i{background:var(--acc)}
+#cap{position:fixed;left:0;right:0;bottom:0;padding:80px 22px calc(env(safe-area-inset-bottom) + 30px);background:linear-gradient(#0a2f6000,#0a2f60d9 60%);text-align:center;font-size:18px;font-weight:700;line-height:1.55;text-wrap:balance;border:0;width:100%;cursor:pointer}#cap small{display:block;font-weight:400;font-size:13px;color:#dcebfa;margin-top:3px}
+@media (max-height:640px) and (max-aspect-ratio:1/1){.ac button{min-height:56px;padding:6px 10px 8px}.say{font-size:17px}.memo,.st{margin-bottom:7px}.pn{padding-top:44px}}
+@media (min-aspect-ratio:1/1){.pn{right:auto;top:0;width:min(47vw,520px);padding:56px 40px 20px max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:flex-end;overflow:auto;background:linear-gradient(90deg,#0a2f60ee 60%,#0a2f6000)}.nt .pn{background:linear-gradient(90deg,#0a0d22ee 60%,#0a0d2200)}.pn>div{margin:0;width:100%}#days{left:auto;right:18px;text-align:right}#days i{margin:7px 0 0 7px}}
+@media (min-aspect-ratio:1/1) and (max-height:480px){.pn{padding-top:36px;padding-bottom:10px;justify-content:flex-start}.ac button{min-height:46px;padding:4px 10px 6px}.ac small{display:none}.ac .sl{min-height:42px}.say{font-size:16px}.st,.memo{margin-bottom:5px;font-size:12.5px}h2{font-size:21px}.hs{height:44px;margin-bottom:8px}.btn{padding:10px}#top{padding-top:0}}
+@media (prefers-reduced-motion:reduce){#sh{transition:none}}
+</style>
+</head>
+<body>
+<iframe id="fr" title="坂の町を走る3Dの画面" allow="autoplay"></iframe>
+<button id="cap" hidden></button>
+<div id="days" hidden></div>
+<section class="pn" id="pTrain" hidden><div><p class="say" id="tSay" aria-live="polite"></p><p class="st" id="tSt"></p><p class="memo" id="tMemo" hidden></p><div class="ac" id="acts"></div></div></section>
+<section class="pn" id="pPrep" hidden><div><p class="say" id="pSay"></p><p class="st" id="pSt"></p><div class="pl" id="plans" role="group" aria-label="作戦"></div><button class="btn" id="run">坂の町を走る</button></div></section>
+<section class="pn" id="pRes" hidden><div><h2 id="rT"></h2><p class="big" id="rS"></p><div class="hs" id="rH"></div><button class="btn" id="rGo"></button><button class="btn s" id="rNew" hidden>はじめから、もう一度育てる</button></div></section>
+<nav id="top" hidden><a href="../">← 光の駅伝</a><button id="snd"></button></nav>
+<div id="sh" role="status">準備しています</div>
+<script src="../run/course.js"></script><script src="../run/pack.js"></script><script src="grow.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (i) => document.getElementById(i), KEY = 'play-light-grow-v1', ME = 3, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const K = window.LightPack, CH = window.LightGrow.CH; let W = null, run = null, D = null; // D＝記録 { v, g, plan, hist:[着順], why:{k,...}, prev:前のレースに出た力, won, n:何人目か }
+  const NAME = { coco: 'ココ', sora: 'ソラ', yuna: 'ユナ', rina: 'リナ', toki: 'トキ', mata: 'メイ', kagami: 'カノ', biri: 'ニコ', sumi: 'スミ' };
+  const ACT = { hill: ['坂を走る', '上りで、おいていかれない'], speed: ['速く走る', '短く、全力で'], long: ['長く走る', '最後まで、力をのこす'], group: ['みんなで走る', '人の中でも、あわてない'], sleep: ['よく眠る', '疲れがぬけて、練習が力になる'] };
+  // リナの返事（案）。ふつうの日と、前のレースで分かった所を直す日
+  const RE = { hill: ['坂か。……うん、行く', '坂。わたしも、そこだと思ってた'], speed: ['全力？　……見ないでよ', 'うん。もう少し、速くなりたい'], long: ['川まで行って、帰ってくる', '最後まで、もつようにする'], group: ['ココたちも、来るの？', '人の中、苦手なんだ。……やってみる'], sleep: ['うん。今日は、早く寝る', 'ちゃんと、休む'] };
+  const FEEL = (g) => { const t = g.tired; return t > 74 ? ['……ごめん。今日は、動けないかも', '足が、とても重い'] : t > 58 ? ['だいじょうぶ。……たぶん', '足が重い。目も、眠そう'] : t > 42 ? ['ちょっと、足が重いかな', '疲れが、のこっている'] : !g.slept ? ['ゆうべ、あんまり眠れなかった', '少しだけ、眠そう'] : t > 24 ? ['おはよう。今日、なにする？', '体は、ふつう'] : ['今日は、足が軽い', 'よく眠れた']; };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
+  const fresh = (n) => ({ v: 1, n: n || 0, g: window.LightGrow.make('rina'), plan: 'late', hist: [], why: null, prev: null, won: 0 });
+  // 乱数：同じ日を開きなおしても、同じ夜になる
+  const rnd = () => K.rng((D.n * 977 + D.g.race * 31 + D.g.day) * 131 + 17 + D.g.log.length);
+  const shade = async (on, t, nt) => { const s = $('sh'); s.textContent = t || ''; s.classList.toggle('nt', !!nt); s.className = s.className.replace(/\bon\b|\boff\b/g, '') + (on ? ' on' : ' off'); await wait(on ? 370 : 60); };
+  const only = (id) => { for (const p of ['pTrain', 'pPrep', 'pRes']) $(p).hidden = p !== id; $('days').hidden = id !== 'pTrain' && id !== 'pPrep'; $('cap').hidden = true; $('top').hidden = !id; };
+
+  // ---- ../run/ との入口。race＝つぎに見せる町と相手、me＝リナの力、top＝向きあう画面になった、tick＝走っていない間の毎コマ、done＝レースが終わった
+  let phase = 'train', onTop = null, clip = null, last = null;
+  window.LightGrowHost = { brief: true, // brief＝レースは、見どころだけの見せ方から（run が用意したら効く）
+    race: () => ({ fav: ME, seed: CH.seed(D.g.race, D.n) - 9, town: CH.town, road: CH.road, day: phase === 'race' ? 0 : 1, field: K.field(CH.rivals) }),
+    me: () => window.LightGrow.entry(D.g, D.plan),
+    top() { document.body.classList.remove('run'); document.body.classList.toggle('nt', phase === 'race'); if (onTop) { const f = onTop; onTop = null; f(); } else if (last !== 'boot') prep(); },
+    tick(dt) { if (clip) clip.tick(dt); },
+    done: (race) => result(race) };
+  try { const x = JSON.parse(localStorage.getItem(KEY)); if (x && x.v === 1 && x.g && x.g.s) D = x; } catch (e) {} D = D || fresh(); if (D.g.day >= window.LightGrow.G.days) phase = 'race';
+  function boot() { const f = $('fr'); last = 'boot'; f.src = '../run/'; const id = setInterval(() => { const w = f.contentWindow, d = f.contentDocument, b = d && d.getElementById('go'); if (b && /%|3D/.test(b.textContent)) $('sh').textContent = b.textContent; }, 200);
+    f.addEventListener('load', () => { W = f.contentWindow; }, { once: true }); return () => clearInterval(id); }
+
+  // ---- 立ち姿：疲れているほど、頭と背中が前へ落ち、腕が下がる。文字を読まなくても分かるように
+  function posture() { const S = W.LightStand, J = W.LightJoints, j0 = S.joints, s0 = S.smile, nz = (v) => { const n = Math.hypot(...v); return v.map((x) => x / n); };
+    const Q = { sp: [0, 1, 0], ch: [0, .999, -.04], hd: [-.021, .992, -.121], pt: 0, tw: .03, pdrop: 0, hy: -.05, aL: [.721, -.689, -.072], fL: [-.375, -.796, .474], tL: [.163, -.985, -.051], sL: [.152, -.982, -.109], dL: [.182, -.02, .983], eL: [.182, -.02, .983], pL: 0, aR: [-.72, -.688, -.09], fR: [.388, -.796, .464], tR: [-.163, -.985, -.051], sR: [-.152, -.982, -.109], dR: [-.182, -.02, .983], eR: [-.182, -.02, .983], pR: 0 }; // stand.js のリナ
+    const tired = () => D ? clamp((D.g.tired - 34) / 40, 0, 1) : 0;
+    S.joints = (id, yaw, b) => { const k = id === 'rina' ? tired() : 0; if (!k) return j0(id, yaw, b); const m = (a, c) => nz(a.map((v, i) => v + (c[i] - v) * k)), q = Object.assign({}, Q, { sp: m(Q.sp, [0, .99, .14]), ch: m(Q.ch, [.02, .94, .34]), hd: m(Q.hd, [.1, .86, .5]), aL: m(Q.aL, [.2, -.97, .1]), fL: m(Q.fL, [.02, -.97, .24]), aR: m(Q.aR, [-.2, -.97, .1]), fR: m(Q.fR, [-.02, -.97, .24]), br: .3 * (b || 0) * (1 + k) }); q.ch[2] -= .02 * (b || 0) * (1 + k); return J.joints({ q, yaw: yaw || 0, bank: 0 }, [0, 0, 0]); };
+    S.smile = (id) => s0(id) - (id === 'rina' ? 1.1 * tired() : 0); }
+
+  // ---- 短い場面：練習の1こまと、負けた場所の見返し。同じ町・同じ3Dの中で、カメラだけ借りる
+  const say = (t, s) => { const c = $('cap'); c.textContent = ''; for (const x of t.split(/(?<=、)/)) { const e = document.createElement('span'); e.textContent = x; e.style.display = 'inline-block'; c.append(e); } if (s) { const e = document.createElement('small'); e.textContent = s; c.append(e); } c.hidden = !t; };
+  // 練習：[はじまる場所(m), はじめの速さ, めざす速さ, 力の出し方, カメラ2つ, いっしょに走る子]
+  const SPOT = { hill: [132, 5.0, 5.9, .55, ['quarter', 'chase'], []], speed: [395, 1.5, 7.7, .15, ['quarter', 'side'], []], long: [772, 4.7, 4.9, .05, ['chase', 'side'], []], group: [1012, 5.2, 5.3, .1, ['quarter', 'side'], [[0, .9, .5], [2, -.7, 1.3], [1, -1.7, .1]]] };
+  function play(o, secs, move, cams) { const V = run.V; return new Promise((end) => { let t = 0, n = -1; V.meet = -1; V.sig = 4; V.load({ o, course: run.race.course, keep: true }); V.snap(); V.setCut(() => { const i = Math.min(cams.length - 1, Math.floor(t / secs * cams.length)); if (i !== n) { n = i; V.cut(cams[i], V.men[ME]); } }); const stop = () => { if (!clip) return; clip = null; $('cap').onclick = null; end(); };
+      clip = { tick(dt) { t += dt; move(dt, t); if (t > secs) stop(); } }; $('cap').onclick = () => { if (t > .7) stop(); }; }); }
+  function practice(a) { const [s, v0, v1, pain, cams, mates] = SPOT[a], o = K.create(1, run.race.run, run.race.course), me = o.A[ME]; o.t = 9; for (const x of o.A) { x.x = s - 110 - x.k; x.v = v0; x.lat = 0; } const go = [[me, 0, 0], ...mates.map(([k, d, l]) => [o.A[k], d, l])]; const near = run.race.course.camSide(s) * .8; go.forEach(([x, d, l], i) => { x.x = s + d; x.lat = i ? near - Math.sign(near) * (.4 + l) : mates.length ? near : 0; /* リナは、カメラの側 */ x.v = v0; x.pain = i ? .1 : pain; x.rk = i + 1; }); o.order = [me, ...o.A.filter((x) => x !== me)];
+    return play(o, 5.6, (dt) => { for (const x of o.A) { x.a = clamp((v1 - x.v) / 1.3, -2, 4); x.v += x.a * dt; x.x += x.v * dt; } }, cams); }
+  // 練習の日は、リナ1人で立つ（ほかの子は、画面の外）
+  const alone = () => { const o = K.create(1, run.race.run, run.race.course); for (const a of o.A) a.lat = a.k === ME ? 0 : 60 + a.k; return o; };
+  // 練習の日の町には、応援の人がいない（レースの夜だけ集まる）。町は toTop のたびに建て直されるので、そのあとに外す
+  function quiet() { const st = run.st, G = st.world && st.world.G; if (G) for (const m of G.children.filter((m) => m.material === st.K.folkM)) { G.remove(m); m.geometry.dispose(); } }
+  async function back() { await shade(1); const V = run.V; say(''); V.load({ o: phase === 'train' ? alone() : run.race.o, course: run.race.course, keep: true }); V.fav = V.meet = ME; V.sig = 0; V.snap(); V.setCut(() => { if (V.shot !== 'meet') V.cut('meet'); }); }
+
+  // ---- 練習の3日
+  function train() { phase = 'train'; const g = D.g, f = FEEL(g), left = window.LightGrow.G.days - g.day; if (left <= 0) return toRace(); $('days').innerHTML = `<b>レースまで<br>あと${left}日</b><em>坂の町　${g.race + 1}回目</em><br>${[0, 1, 2].map((i) => `<i class="${i < g.day ? 'd' : i === g.day ? 'n' : ''}"></i>`).join('')}`; $('tSay').textContent = `「${f[0]}」`; $('tSt').textContent = f[1]; $('tMemo').hidden = !D.why; if (D.why) $('tMemo').textContent = 'この前のレース：' + D.why.memo;
+    $('acts').innerHTML = [...window.LightGrow.ACTS, 'sleep'].map((a) => { const b = a !== 'sleep' && window.LightGrow.bar(g, a); return a === 'sleep' ? `<button class="sl" data-a="sleep"><b>${ACT[a][0]}</b><small>${ACT[a][1]}</small></button>` : `<button data-a="${a}"><b>${ACT[a][0]}</b><small>${ACT[a][1]}</small><span class="br"><s style="width:${(b[0] + b[1]) * 100}%"></s><u style="width:${b[0] * 100}%"></u></span></button>`; }).join(''); only('pTrain'); }
+  let busy = 0; async function morning() { quiet(); await back(); train(); await wait(250); shade(0); }
+  async function day(a) { if (busy) return; busy = 1; W.__run.wake(); const g = D.g, note = g.note, o = window.LightGrow.act(g, a, rnd()); save(); only(null); await shade(1);
+    if (o.a !== 'sleep') { const p = practice(o.a); say(`「${o.tired > 58 ? 'いいけど……足、重いよ' : RE[o.a][+(note === o.a)]}」`); await shade(0); await p; }
+    say(''); await shade(1, o.no ? '「ごめん。今日は、眠らせて」' : o.a === 'sleep' ? `「${RE.sleep[g.log.length % 2]}」` : '', 1); if (o.a === 'sleep') await wait(1700); await back(); if (g.day >= window.LightGrow.G.days) { busy = 0; return toRace(); } train(); await shade(0); busy = 0; }
+  $('acts').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) day(b.dataset.a); });
+
+  // ---- レースの夜：作戦をえらんで、あとは見守る
+  async function toRace() { phase = 'race'; await shade(1, '', 1); onTop = async () => { prep(); await wait(300); shade(0); }; run.toTop(true); }
+  function prep() { phase = 'race'; const f = FEEL(D.g), w = K.WHO[ME]; $('days').innerHTML = `<b>レースの夜</b><em>坂の町　${D.g.race + 1}回目</em>`; $('pSay').textContent = D.hist.length ? '「同じ道だね。……行ってくる」' : '「うん。……行ってくる」'; $('pSt').textContent = `${f[1]}。走り出したら、見守るだけ`; plans(); only('pPrep'); document.body.classList.add('nt');
+    function plans() { $('plans').innerHTML = K.PK.map((p) => `<button data-p="${p}" aria-pressed="${D.plan === p}">${K.PLAN[p]}<small>${p === w[1] ? '得意' : p === w[2] ? '苦手' : 'ふつう'}</small></button>`).join(''); }
+    $('plans').onclick = (e) => { const b = e.target.closest('button'); if (b) { D.plan = b.dataset.p; save(); plans(); } }; }
+  $('run').addEventListener('click', () => { only(null); document.body.classList.add('run'); W.__run.start(); W.focus(); });
+
+  // ---- 結果：前の自分とくらべる → 負けた場所を、もう一度見る → 練習へ
+  let lost = null;
+  function result(race) { const G = window.LightGrow, g = D.g, o = race.o, me = o.A[ME], win = me.place === 1, seed = race.seed + 9, c = race.course; phase = 'res'; document.body.classList.remove('run'); D.hist.push(me.place); let old = null; if (D.prev) { const x = race.run.slice(); x[ME] = D.prev; old = K.play(seed, x, c).A[ME]; }
+    const now = G.entry(g, D.plan); lost = null; $('rGo').disabled = true; $('rGo').textContent = win ? '「……もう一回、走っていい？」' : 'どこで負けたか、見る';
+    $('rT').textContent = win ? 'リナが、1着' : `リナは、${me.place}着`; const d = old ? old.fin - me.fin : 0; $('rS').textContent = old ? (d > .15 ? `この前のリナより、${d.toFixed(1)}秒速い` + (old.place > me.place ? `。前のままなら、${old.place}着だった` : '') : 'この前と、同じくらいの走りだった') : win ? 'はじめてのレースで、いちばん先に着いた' : `1着とは${(me.fin - o.order[0].fin).toFixed(1)}秒の差。ここから、はじまる`;
+    $('rH').innerHTML = D.hist.slice(-7).map((p) => `<span><i style="height:${8 + (9 - p) * 4.6}px"></i>${p}着</span>`).join(''); $('rNew').hidden = !win; only('pRes'); setTimeout(() => { if (!win) lost = reason(race, seed); D.prev = now; D.why = lost && { k: lost.k, memo: lost.memo }; const r = rnd(); if (win) D.won = g.race + 1; else G.raced(g, r, lost.k); save(); $('rGo').disabled = false; $('rGo').focus({ preventScroll: true }); }, 60); } // 理由さがしは8レース分の計算。先に着順を出してから
+  // 本当の理由を、走りの中でさがす：直した時とくらべて、いちばん差がついた125mと、そこで起きたこと
+  function reason(race, seed) { const G = window.LightGrow, c = race.course, L = G.why(D.g, D.plan, seed, race.run, c, ME, 1 / 10), top = L[0], N = c.N, P = c.PART, split = (o, k) => { const x = [], rk = []; let i = 0; while (!o.end && o.t < 600) { o.step(1 / 10); while (i <= N && o.A[k].x >= i * P) { x.push(o.t); rk.push(o.A[k].rk); i++; } } return { x, rk }; }, x2 = race.run.slice(); x2[ME] = top.k === 'plan' ? G.entry(D.g, top.p) : top.k === 'sleep' ? G.entry(D.g, D.plan, { fresh: 1 }) : G.entry(D.g, D.plan, { add: G.gain(D.g, top.k) });
+    const a = split(K.create(seed, race.run, c), ME), b = split(K.create(seed, x2, c), ME); let best = null; for (let i = 1; i < N; i++) { if (c.parts[i] === 'tunnel' || (top.k === 'hill' && c.parts[i] !== 'hill') || (top.k === 'long' && i < 7)) continue; const w = (a.x[i + 1] - a.x[i]) - (b.x[i + 1] - b.x[i]) + Math.max(0, a.rk[i + 1] - a.rk[i]) * .12; if (!best || w > best.w) best = { i, w }; }
+    const i = best.i, down = a.rk[i + 1] - a.rk[i], where = { hill: '坂', river: '川ぞい', bridge: '橋', curve: 'カーブ', town: i > N - 2 ? '最後の直線' : '店の前' }[c.parts[i]] || '道', what = down > 0 ? `${down}人に抜かれた` : a.rk[i] > 1 ? '前の子が、はなれていった' : '追いつかれた';
+    const WHY = { hill: ['坂が、まだ苦手だった', '坂で、足が進まなかった'], speed: ['みんなの速さに、足がついていかなかった', '足の速さが、たりなかった'], long: ['ここで、力がなくなった', '最後まで、力がもたなかった'], group: ['人の中で、力を使いすぎた', '人の中で、あわててしまった'], sleep: ['はじめから、体が重かった。疲れが、のこっていた', '疲れたまま、走ってしまった'], plan: [`「${K.PLAN[top.p]}」なら、${top.o.A[ME].place}着だった`, `作戦は「${K.PLAN[top.p]}」が合っていた`] }[top.k];
+    return { k: top.k, s: i * P, cap: `${where}で、${what}`, sub: WHY[0], memo: WHY[1], d: top.d, run: race.run, seed }; }
+  async function see() { const c = run.race.course, o = K.create(lost.seed, lost.run, c), s = lost.s + 45; await shade(1, '', 1); only(null); $('top').hidden = true; await wait(30); while (o.A[ME].x < s && o.t < 500) o.step(1 / 60); let acc = 0; const p = play(o, 7, (dt) => { acc += dt * .8; while (acc > 0) { const d = Math.min(1 / 60, acc); acc -= d; o.step(d); } }, ['quarter', 'chase']); await wait(120); await shade(0); say(lost.cap, lost.sub); await p; phase = 'train'; say(''); await shade(1); onTop = morning; run.toTop(true); }
+  $('rGo').addEventListener('click', async () => { if (busy) return; if (lost) { busy = 1; await see(); busy = 0; } else { D.g.race++; D.g.day = 0; D.why = null; save(); await shade(1); phase = 'train'; onTop = morning; run.toTop(true); } });
+  $('rNew').addEventListener('click', async () => { D = fresh((D.n || 0) + 1); save(); await shade(1); phase = 'train'; onTop = morning; run.toTop(true); });
+  const lab = () => { const b = $('fr').contentDocument.querySelector('.snd'); $('snd').textContent = b ? b.textContent : ''; }; $('snd').addEventListener('click', () => { $('fr').contentDocument.querySelector('.snd').click(); lab(); });
+
+  const stop = boot(); (async () => {
+    while (!W || !W.__run || !W.__run.V || W.__run.mode !== 'top') { const b = $('fr').contentDocument.getElementById('go'); if (b && /出せません/.test(b.textContent)) { stop(); $('sh').textContent = b.textContent; return; } await wait(80); }
+    run = W.__run; stop(); last = null; posture(); lab(); onTop = async () => { if (phase === 'race') { prep(); await wait(250); shade(0); } else morning(); }; run.toTop(true); })();
+  window.__grow = { get D() { return D; }, set D(x) { D = x; }, get lost() { return lost; }, get clip() { return clip; }, get phase() { return phase; }, get run() { return run; } };
+})();
+</script>
+</body>
+</html>
