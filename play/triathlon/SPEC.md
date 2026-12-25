@@ -16,6 +16,7 @@
 | 組み立て（画面・操作・カメラ・物理・遊び） | `index.html` `worlds.js`（できあがり。ここだけが作る） `src/main.js` `src/view.js` `src/camera.js` `src/input.js` `src/space.js` `src/sim.js` `src/rules.js` `src/phys.js` `src/draw.js` `src/sound.js` `src/auto.js` `test/` `tools/build.cjs` `tools/test.cjs` `vendor/`（Rapier） `card.webp` `SPEC.md` |
 | 3Dキャラ | `src/hero.js` `src/poses.js` `src/asa.js` `frame.bin` `tools/bake-hero.cjs` `tools/frame.mjs` `src/motion/` `src/who-new.js` `src/chara.js` `chara.html` `chara.js` `tools/build-chara.cjs` `tools/body-fit.js` `tools/motion-check.js` |
 | 3Dマップ | `src/real.js` `src/tria.js` `src/athlon.js` `src/map/` `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
+| 乗り物 | `src/ride.js` `src/ride-draw.js` `src/ride-pose.js` `test/ride.mjs` `test/ride-page.cjs` `tools/ride-test.cjs` |
 | 曲 | `music/`（使う画面には `CREDIT` を必ず出す） |
 
 ほかの担当のファイルを変えたい時は、変えずに担当へ伝える。`worlds.js` は組み立てだけが作りなおす。
@@ -40,6 +41,13 @@
 - 1コマを約1/120秒に分ける。地面は高さの表のまま、かべは箱・円柱。人は足もとを0.42mうかせた筒で、ばねで立つ（段はのぼれる）
 - 人は約200N（体重×脚の力で変わる）までしか押せない。だから軽い箱は動き、80kgの箱は動かない。6kgより軽くて低い物は、はさまったらまたぐ
 - 水では、しずんだ分だけ浮く。`tools/test.cjs` が、落ちる速さ・すべる坂・浮く深さなどを式の値とくらべる
+
+## 乗り物（`src/ride.js`、2026-12-25 本人「乗り物追加。」。種類・速さ・決まりは Claude の案）
+- 電動スクーター（現実、約30km/h、段と階段は登れない）と、浮き舟（トライア、自転車ごと乗り、水の上も渡れる、約27km/h）。寸法と力は `KINDS`、色は `ride-draw.js` の `PAINT`
+- 置いてある時は、`P.props` のただの重い物。乗ると `S.drive` が人の計算のかわりに動く。車輪のばね、タイヤの横の力、モーターの力で動かす
+- 置き場所は、地図が `w.rides = [{ kind, x, z, yaw }]` を返せばそれ。なければ道のわきの平らな所を自分でさがす
+- 「のる」「おりる」はボタンかキー F。止まってから降りる。乗ったままでは、灯はともらず、門もくぐれない
+- 確かめ：`node tools/ride-test.cjs /tmp/b`（動き）、`node test/ride-page.cjs`（画面）
 
 ## 完了の条件
 1. スマホ幅とPC幅で、3つの世界に入り、好きな向きへ動け、まわりを見られる。JSエラーと横はみ出しは0
