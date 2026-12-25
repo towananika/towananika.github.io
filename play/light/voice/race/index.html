@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="光の駅伝：走る子の声と息。レース前のひとこと、走る息、抜いた時・抜かれた時、ゴールのあとの息、勝ち負けのせりふを聞くページ。">
+<meta name="theme-color" content="#0d0f1f">
+<meta name="robots" content="noindex">
+<title>走る声と息 | 光の駅伝</title>
+<!-- 2026-12-24 本人「声開発も」。声は仮の案（../ の A/B の返事待ち）。鳴らす部品は voice.js（ゲームにそのままつなげる形）、作り方は play/CLAUDE.md -->
+<style>
+:root{--bg:#0d0f1f;--panel:#181b33;--tile:#222645;--line:#353a66;--ink:#f4f5ff;--sub:#a9afd6;--acc:#ffd36b;--f:"Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 0,#1b1f45 0,var(--bg) 60%);color:var(--ink);font:400 16px/1.8 var(--f);overflow-x:clip}
+a{color:var(--acc)}
+.wrap{max-width:720px;margin:0 auto;padding:12px 16px 60px}
+.top{display:flex;justify-content:space-between;gap:8px;font-size:13px}
+.top a{color:var(--sub);text-decoration:none}
+h1{font-size:clamp(24px,5vw,32px);margin:22px 0 4px;text-align:center;letter-spacing:.06em}
+.lead{color:var(--sub);text-align:center;margin:0 0 16px}
+h2{font-size:19px;margin:28px 0 6px}
+p{margin:0 0 10px}
+.small{font-size:13px;color:var(--sub)}
+button{font:inherit;color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#who{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#who button{background:var(--tile);border:2px solid transparent;border-radius:14px;padding:8px 4px 6px;line-height:1.4}
+#who button[aria-pressed=true]{border-color:var(--acc)}
+#who img{display:block;width:min(100%,96px);aspect-ratio:1;object-fit:cover;border-radius:50%;margin:0 auto 4px}
+.race{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big button{min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#2b1d00;font-weight:700}
+.big button.on{background:#fff}
+#road{height:6px;border-radius:9px;background:var(--tile);margin:14px 0 10px;overflow:hidden}
+#road i{display:block;height:100%;width:0;background:var(--acc)}
+#now{min-height:3.6em;margin:0;text-align:center}
+#now b{display:block;color:var(--acc);font-size:14px}
+.row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.play{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#4a5099;font-size:15px}
+.play.on{background:var(--acc);color:#2b1d00}
+#clips h3{margin:14px 0 2px;font-size:14px;color:var(--sub);font-weight:700}
+details{border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin:24px 0;background:#141731;font-size:14px}
+summary{cursor:pointer;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">← キャラの声</a><a href="../../run/">走るゲーム →</a></div>
+  <h1>走る声と息</h1>
+  <p class="lead">1レースを、声だけで聞く（約40秒）</p>
+  <div id="who" role="group" aria-label="だれの声を聞く？"></div>
+  <section class="race">
+    <div class="big"><button type="button" id="win">勝つレース</button><button type="button" id="lose">負けるレース</button></div>
+    <div id="road"><i></i></div>
+    <p id="now" aria-live="polite"><span class="small">レース前 → 走る息 → 抜く → 抜かれる → 最後の直線 → ゴール → 息が静かになる</span></p>
+  </section>
+  <h2>1つずつ聞く</h2>
+  <div id="clips"></div>
+  <details><summary>作り方と、まだのこと</summary>
+    <p>声はAIで作った下書きです（Qwen3-TTS）。実在の人の声には似せていません。どの声にするかは、まだ仮です。<a href="../">キャラの声</a>のページで変えられます。</p>
+    <p>息は、だれでも自由に使える本物の録音（CC0、FSD50K / Freesound の <a href="https://freesound.org/s/245596/">245596</a>・<a href="https://freesound.org/s/202271/">202271</a>）から作り、子ごとに高さ・長さ・強さを変えました。</p>
+    <p>走る間の声は短く、応援している子だけが、実況がだまっている時に言います。画面に文字は出しません。まだゲームには入っていません。</p>
+    <p>声だけを機械に聞きとらせると、平均94〜98%が元のせりふと合いました（44本）。走る間の声は、ふだんより高く強くしています。まん中の高さは、リナ249→281Hz、ユナ214→226Hz、ココ242→326Hz、ソラ184→213Hz。耳での確かめは、まだです。</p>
+  </details>
+</div>
+<script src="voice.js?v=1"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (i) => document.getElementById(i), NAME = { rina: 'リナ', yuna: 'ユナ', koko: 'ココ', sora: 'ソラ' }, SC = [['pre', 'レース前'], ['go', '抜いた時'], ['back', '抜かれた時'], ['last', '最後の直線'], ['win', '勝った時'], ['lose', '負けた時']];
+  const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  let who = 'rina', ac = null, c = null, T = [], onB = null, L = null, bar = 0, run = 0;
+  const say = (b, x) => { $('now').textContent = ''; if (b) $('now').append(mk('b', null, b)); $('now').append(document.createTextNode(x || '')); };
+  function stop() { run++; T.forEach(clearTimeout); T = []; cancelAnimationFrame(bar); if (c) c.stop(0.12); c = null; if (onB) onB.classList.remove('on'); onB = null; $('road').firstChild.style.width = 0; }
+  // 1回の再生：押したボタンをもう一度押すと止まる
+  async function begin(b, f) {
+    const same = onB === b; stop(); if (same) { say('', ''); return; } const id = run; onB = b; b.classList.add('on');
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); const w = who;
+    try { await LightVoice.load(w); } catch (e) { if (id === run) { stop(); say('', '音を読めませんでした。もう一度押してください。'); } return; }
+    if (id !== run) return; c = LightVoice.create(ac, ac.destination, w); const end = f(ac.currentTime + 0.12); T.push(setTimeout(() => { if (id === run) stop(); }, (end - ac.currentTime) * 1000 + 250));
+  }
+  function foot(at, k) { // 足音（このページだけの見本。ゲームでは効果音の足音を使う）
+    const n = Math.floor(ac.sampleRate * 0.09), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / n * 6);
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'lowpass'; f.frequency.value = 520; g.gain.value = 0.17 * k; s.connect(f); f.connect(g); g.connect(c.master); s.start(at);
+  }
+  // 1レース。予定をぜんぶ先に並べる（息の1回＝足4歩、つかれると3歩。view.js と同じ）
+  function race(won, t0) {
+    const E = [], at = (t, b, x) => E.push([t, b, x]), v = tabOf(); let t = t0;
+    const d0 = c.say('pre', t, v.next('pre')); at(t, 'レース前', v.text('pre')); t += d0 + 1.1;
+    const s = t, RUN = 19; at(s, 'スタート', '');
+    const step = (x) => 1 / (3.05 + 0.35 * Math.max(0, (x - 13) / 6)); let q = s, nb = s; const said = { go: 0, back: 0, last: 0 }, plan = { go: 5, back: 10, last: 14.6 }, name = { go: '抜いた', back: '抜かれた', last: '最後の直線' };
+    while (q < s + RUN) { const u = (q - s) / RUN, k = Math.min(1, (q - s) / 1.5); foot(q, 0.75 + 0.35 * u); if (q >= nb - 0.02) { const h = (0.3 + 0.65 * u) * (0.4 + 0.6 * k), n = u > 0.7 ? 3 : 4, cyc = n * step(q - s);
+        const sc = Object.keys(plan).find((x) => !said[x] && q - s >= plan[x]); if (sc) { said[sc] = 1; const d = c.say(sc, q, v.next(sc)); at(q, name[sc], v.text(sc)); nb = q + d; } else { c.breath(true, h, q); c.breath(false, h, q + cyc * 0.47); nb = q + cyc; } }
+      q += step(q - s); }
+    for (let j = 0; j < 5; j++) { foot(q, 0.8 - j * 0.14); q += 0.36 + j * 0.07; }
+    at(s + RUN, 'ゴール', ''); const g = c.goal(won, 6.5, s + RUN + 0.1); at(g.at, won ? '1着' : '4着', g.text); at(g.at + g.dur + 0.4, '', '息が、静かになっていく');
+    const id = run, all = g.end - t0; E.forEach(([x, b, y]) => T.push(setTimeout(() => { if (id === run) say(b, y); }, Math.max(0, (x - ac.currentTime) * 1000))));
+    const draw = () => { if (id !== run) return; $('road').firstChild.style.width = Math.min(100, Math.max(0, (ac.currentTime - t0) / all * 100)) + '%'; bar = requestAnimationFrame(draw); }; draw(); return g.end;
+  }
+  const turn = {}; // 押すたびに、ちがうせりふにする
+  function tabOf() { const D = L[who], used = {}; return { next(sc) { const K = Object.keys(D).filter((k) => k.replace(/\d+$/, '') === sc), id = who + sc; turn[id] = ((turn[id] == null ? -1 : turn[id]) + 1) % K.length; return (used[sc] = K[turn[id]]); }, text: (sc) => D[used[sc]] ? D[used[sc]][2] : '' }; }
+  function clips() {
+    const box = $('clips'); box.textContent = ''; const row = (label, f) => { const r = mk('div', 'row'), b = mk('button', 'play', '▶'); b.type = 'button'; b.setAttribute('aria-label', label + 'を聞く'); b.addEventListener('click', () => begin(b, f)); r.append(b, mk('span', null, label)); box.append(r); };
+    for (const [k, n] of SC) { box.append(mk('h3', null, n)); Object.keys(L[who]).filter((x) => x.replace(/\d+$/, '') === k).forEach((x) => row(L[who][x][2], (t) => t + c.say(k, t, x))); }
+    box.append(mk('h3', null, '息')); const cyc = (h, p, m) => (t) => { for (let i = 0; i < m; i++) { c.breath(true, h, t); c.breath(false, h, t + p * 0.47); t += p; } return t; };
+    row('走る息（はじめ）', cyc(0.35, 1.3, 5)); row('走る息（最後の直線）', cyc(1, 0.9, 7)); row('ゴールのあと、静かになるまで', (t) => c.rest(t));
+  }
+  LightVoice.WHO.forEach((w) => { const b = mk('button'), i = mk('img'); b.type = 'button'; i.src = '../audio/v4/' + w + '.jpg'; i.alt = ''; i.width = i.height = 96; b.append(i, NAME[w]); b.setAttribute('aria-pressed', w === who); b.addEventListener('click', () => { stop(); say('', ''); who = w; [...$('who').children].forEach((x) => x.setAttribute('aria-pressed', x === b)); if (L) clips(); LightVoice.load(w).catch(() => {}); }); $('who').append(b); });
+  $('win').addEventListener('click', (e) => begin(e.currentTarget, (t) => race(true, t))); $('lose').addEventListener('click', (e) => begin(e.currentTarget, (t) => race(false, t)));
+  LightVoice.lines().then((x) => { L = x; clips(); LightVoice.load(who).catch(() => {}); }).catch(() => say('', '音の一覧を読めませんでした。ページを開きなおしてください。'));
+})();
+</script>
+</body>
+</html>
