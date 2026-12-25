@@ -60,12 +60,13 @@ textarea{width:100%;min-height:60px;background:var(--tile);border:1px solid var(
     <p>ネズミの楽園の実験を、最後の27匹から続ける。若いネズミ・出口・広い部屋、何をすれば助かる？</p>
     <span class="tag">ためす</span>
   </a>
-  <a class="game" href="life/">
+  <!-- 非表示（2026-12-25 本人）：LIFE・bmw・ともしび。hidden を外すともどる。ページとセーブはそのまま -->
+  <a class="game" href="life/" hidden>
     <h2>LIFE<small>人生を生きる</small></h2>
     <p>ランダムな国と家に生まれ、選びながら一生を歩く。最後に自分の物差しで振り返る。</p>
     <span class="tag" id="lifeTag">あそぶ</span>
   </a>
-  <a class="game" href="city/">
+  <a class="game" href="city/" hidden>
     <h2>bmw<small>Bus Metro Walk</small></h2>
     <p>道路を引くと町が育つ。車1台ずつの渋滞を、信号・道・2車線で流す都市づくり。</p>
     <span class="tag">あそぶ</span>
@@ -85,14 +86,14 @@ textarea{width:100%;min-height:60px;background:var(--tile);border:1px solid var(
     <p>何もない世界から、生命と文明が生まれるのを眺め、ときどき手を入れる。</p>
     <span class="tag">準備中</span>
   </div>
-  <a class="game" href="opus/">
+  <a class="game" href="opus/" hidden>
     <h2>ともしび<small>TRIATHLON・Opus案</small></h2>
     <p>戦後30年の本物の地球で、歩いた場所だけ地図になり、癖のあるAIたちと町に灯をともす。Opusが独自に考えた企画書。</p>
     <span class="tag">企画を読む</span>
   </a>
 
   <section class="rate" id="rate-life">
-    <h3><select id="which" style="font:inherit;background:var(--tile);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:2px 6px"><option value="life">LIFE</option><option value="light">ひかりのこ</option></select> を評価する（100点）</h3>
+    <h3><select id="which" style="font:inherit;background:var(--tile);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:2px 6px"><option value="light">ひかりのこ</option></select> を評価する（100点）</h3>
     <p class="small">遊んだあとに、1〜5で押す。ジャンルが好きかどうかと、作りの良し悪しは分けて考える。記録はこの端末だけに残る。</p>
     <div id="rows"></div>
     <div class="total" id="total">— 点</div>
@@ -123,6 +124,7 @@ $('saveRate').onclick=()=>{
   try{ localStorage.setItem(KEY,JSON.stringify(db)); }catch(e){}
   $('memo').value=''; for(const k in cur) delete cur[k]; draw(); $('total').textContent=`記録しました（${p}点）`;
 };
+if(new URLSearchParams(location.search).get('rate')==='life') $('which').add(new Option('LIFE','life',true,true)); // LIFE は非表示。LIFE のページから来た時だけ出す
 $('which').onchange=draw;
 try{ const sv=JSON.parse(localStorage.getItem('play-life-v1')); if(sv&&sv.cur&&!sv.cur.dead) $('lifeTag').textContent=`つづきから（${sv.cur.age}歳）`; }catch(e){}
 draw();
