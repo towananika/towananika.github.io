@@ -106,8 +106,8 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
 
   // ---- 音：曲（bgm.js）、場面の曲・町の音・応援・足音・合図（sound.js）、実況（call.js）、応援する子の息と声（voice.js）、風
   let ac = null, out = null, sfx = null, noise = null, mus = null, bed = null, call = null, menu = null, snd = null, voice = null, told = 0, passT = -9;
-  // 応援する子のひとこと（どれも案。0 にすると言わない）：pre＝走る前（2回に1回。言う時は、実況の前おきを言わない）、run＝走る間（抜いた・最後の直線。本人「走るときチャットのようなことは不要」なので 0）、end＝ゴールのあと。息は、いつも聞こえる
-  const TALK = { pre: 1, run: 0, end: 1 }, PRE = { rina: ['pre1', 'pre2'], yuna: ['pre1'], koko: ['pre2'], sora: ['pre2'] }; // PRE＝号砲までに言いおわる長さのもの
+  // 応援する子のひとこと（どれも案。0 にすると言わない）：pre＝走る前（2回に1回。言う時は、実況の前おきを言わない）、run＝走る間（抜いた・最後の直線。本人「走るときチャットのようなことは不要」なので 0）、end＝ゴールのあと。breath＝走る息とゴール後の荒い息の音：0（本人 2026-12-25「呼吸は、マイクがあるわけではないので、ないのが自然かも」。体の息の動きはそのまま）
+  const TALK = { pre: 1, run: 0, end: 1, breath: 0 }, PRE = { rina: ['pre1', 'pre2'], yuna: ['pre1'], koko: ['pre2'], sora: ['pre2'] }; // PRE＝号砲までに言いおわる長さのもの
   const AMB = (k) => k === 'river' || k === 'bridge' || k === 'tunnel' ? k : k === 'hill' || k === 'down' ? (race.day ? 'hill' : 'night') : 'station', VO = (i) => ({ coco: 'koko' })[K.WHO[i][0]] || K.WHO[i][0];
   const se = (k, o) => { const q = snd || menu; if (q && S.sound) q.se(k, o); };
   // 応援する子が、ひとこと言う。実況が話している間は言わない。息の大きさは距離で変わるので、言う前に元へもどす
@@ -164,7 +164,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
     V.step(dt, 1); }
   // 応援する子の追いぬきの音。ゴールのあと：荒い息 → 実況の話が終わったら、ひとこと。結果の曲は、息と話のじゃまにならないように小さく入って、だんだん大きく
   let evN = 0, resT = 0; function evs() { const o = race.o, f = o.A[S.fav]; for (; evN < o.ev.length; evN++) { const e = o.ev[evN]; if (e.k === 'over' && e.t > o.t - 0.2 && !o.n && o.t > 8 && o.t - passT > 4) { if (e.i === S.fav) { passT = o.t; se('pass' + (1 + evN % 3), { gain: 0.6 }); if (TALK.run) say('go'); } } }
-    if (f.fin && told < 2) { told = 2; if (voice) { voice.rest(); voice.master.gain.setTargetAtTime(0.8, ac.currentTime, 0.3); } } if (TALK.end && told === 2 && call && call.turn && say(f.place === 1 ? 'win' : 'lose')) told = 3;
+    if (f.fin && told < 2) { told = 2; if (voice && TALK.breath) { voice.rest(); voice.master.gain.setTargetAtTime(0.8, ac.currentTime, 0.3); } } if (TALK.end && told === 2 && call && call.turn && say(f.place === 1 ? 'win' : 'lose')) told = 3;
     if (endT && !resT && f.fin && clock - endT > 3.6) { resT = 1; menuSong(f.place === 1 ? 'win' : 'home', 1.5); if (menu) { const g = menu.bus.song.gain, t = ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(0.12, t); g.setValueAtTime(0.12, t + 8); g.linearRampToValueAtTime(0.42, t + 14); } } }
   // 決まった瞬間：1着の子が、さいごに先頭になった所。ずっと先頭なら、いちばん追いつかれそうだった所。計算の1歩ずつの長さを記録して、同じレースをもう1度計算して見せる
   let log = [], ld = null, rp = null;
@@ -214,7 +214,7 @@ h1{font-size:31px;line-height:1.2;margin:0 0 4px;letter-spacing:.05em}
   addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { last = performance.now(); if (ac) { if (document.hidden) ac.suspend(); else if (S.sound) ac.resume(); } });
   for (const e of ['pointerup', 'keyup']) addEventListener(e, () => setTimeout(wake, 0));
   newRace(); setPack(); draw();
-  (async () => { const m = await import('./race.js'); st = await m.stage($('cv'), 'chara/lite.bin', (k) => { $('go').textContent = `準備しています ${Math.round(k * 100)}%`; }); fit(); V = window.LightView.create(st); V.onStep = step; V.onBreath = breath; V.load({ o: race.o, course: race.course, low: lv > 2, day: race.day }); toTop(false); $('go').disabled = false; $('go').textContent = '走る'; last = performance.now(); raf = requestAnimationFrame(frame); if (window.LightBgm && S.sound) setTimeout(() => LightBgm.load().catch(() => {}).then(() => window.LightCall && LightCall.load()).catch(() => {}).then(() => window.LightSound && LightSound.load(['se'])).catch(() => {}).then(() => window.LightVoice && LightVoice.load(VO(S.fav))).catch(() => {}), 1200); })().catch((e) => { console.error(e); $('fade').style.opacity = 0; $('go').textContent = 'この端末では、3Dの画面を出せませんでした'; });
+  (async () => { const m = await import('./race.js'); st = await m.stage($('cv'), 'chara/lite.bin', (k) => { $('go').textContent = `準備しています ${Math.round(k * 100)}%`; }); fit(); V = window.LightView.create(st); V.onStep = step; V.onBreath = TALK.breath ? breath : null; V.load({ o: race.o, course: race.course, low: lv > 2, day: race.day }); toTop(false); $('go').disabled = false; $('go').textContent = '走る'; last = performance.now(); raf = requestAnimationFrame(frame); if (window.LightBgm && S.sound) setTimeout(() => LightBgm.load().catch(() => {}).then(() => window.LightCall && LightCall.load()).catch(() => {}).then(() => window.LightSound && LightSound.load(['se'])).catch(() => {}).then(() => window.LightVoice && LightVoice.load(VO(S.fav))).catch(() => {}), 1200); })().catch((e) => { console.error(e); $('fade').style.opacity = 0; $('go').textContent = 'この端末では、3Dの画面を出せませんでした'; });
   window.__run = { get race() { return race; }, get V() { return V; }, get st() { return st; }, get mode() { return mode; }, get au() { return { ac, out, menu, snd, voice, mus, told, resT }; }, get call() { return call; }, get lv() { return lv; }, get ema() { return ema; } };
 })();
 </script>
