@@ -1,6 +1,6 @@
 // アサ：このゲームの主役（25歳。名前と見た目は案）。体の土台は光の駅伝の chara/（VRM の体と、髪・服を計算で作るしくみ）を借り、見た目だけをここで決める
 // 直したら node tools/bake-hero.cjs で hero.bin を焼き直す（ゲームは hero.bin だけを読む）
-import { WHO } from '../../../../play/light/run/chara/who-src.js';
+import { WHO } from '../../light/run/chara/who-src.js';
 import * as T from 'three';
 
 const put = (m, p, r, s) => { m.position.set(...p); if (r) m.rotation.set(...r); if (s) m.scale.set(...s); m.updateMatrix(); return m; };
@@ -31,6 +31,6 @@ WHO.asa = {
     RING.forEach((c, i) => stick('head', put(solid(new T.TorusGeometry(0.0235 - i * 0.0008, 0.0062, 8, 26), c), [0, 1.569 + i * 0.0035, -0.147 - i * 0.0105], [0.33, 0, 0])));
     const col = (r0, r1, h, c, y) => { const g = new T.CylinderGeometry(r1, r0, h, 32, 1, true, 0.34, Math.PI * 2 - 0.68); stick('upperChest', put(solid(g, c, { side: 1 }), [0, y, -0.022], [0.2, 0, 0], [1.1, 1, 1])); }; col(0.077, 0.071, 0.056, '#2d6f9c', 1.306); col(0.0735, 0.0675, 0.054, '#dfe9f4', 1.306); }
 };
-export { cast } from '../../../../play/light/run/chara/cast-src.js';
-export { BONES } from '../../../../play/light/run/chara/lite-src.js';
+export { cast } from '../../light/run/chara/cast-src.js';
+export { BONES } from '../../light/run/chara/lite-src.js';
 export { WHO, T as THREE };

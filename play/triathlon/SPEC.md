@@ -38,7 +38,7 @@
 
 ## AIL
 ```
-ail@0.4 doc:triathlon/play/worlds/SPEC asof:2026-12-25
+ail@0.4 doc:play/triathlon/SPEC asof:2026-12-25
 claim: 決定 = 3D空間・自由移動・線だけから・3世界・キャラは光の駅伝 | src: 本人 2026-12-25 | conf: high
 claim: 未定 = 世界の順番・つながり・アスロンの意味・主人公 | src: 引き渡しまとめ §2 | conf: high
 claim: 担当 = 組み立て|キャラ|マップ をファイルで分ける; worlds.js は組み立てだけ | src: この SPEC | conf: high
