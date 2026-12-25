@@ -10,6 +10,7 @@ import * as NIGHT from './night.js';
 import { SCRIPT, HEROES, morning, late } from './story.js';
 import { prepare, find, away, NEAR } from './find.js';
 import { dawnSky } from './sky.js';
+import { ambient } from '../amb/amb.js';
 import { nearby, toggle } from './ride.js';
 import { NAME, PICK, PEOPLE, TOWN } from './people.js';
 import { gather, together, swap, ask } from './crew.js';
@@ -43,6 +44,8 @@ const show = (s, n) => { $('say').textContent = s; $('say').style.opacity = 1; s
 let vo = null; const texts = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(texts) : []), SCENES = { real: ['start', 'real'], tria: ['tria', 'hint', 'home'], home: ['home', 'meet', 'words', 'reply'] };
 function speak() { if (!snd.ac) return; if (!vo) vo = voice(snd.ac, snd.out, { dir: 'voice/', duck: (v) => { snd.duck(v); if (fld) fld.duck(v); } }); vo.set(S0.sound && S0.voice); vo.ahead(G.id, []); if (N) for (const id of [N.who, SCRIPT[N.who].partner]) vo.ahead(id, SCENES[N.at].flatMap((k) => texts(SCRIPT[N.who][k]))); }
 // 録音の足音と、まわりの音（夜の虫、朝の鳥）
+let amb = null, ambW = null; // 環境の音（録音）。w.amb＝{ now: { hour, rain, wet, wind, work }, put(a) }
+function nature() { if (ambW && ambW !== G.w) { amb.stop(0.6); amb = ambW = null; } if (!snd.ac || !S0.sound || !G.w.amb) return; if (!amb) { amb = ambient(snd.ac, snd.out, { dir: 'amb/' }); ambW = G.w; G.w.amb.put(amb); } amb.update({ x: G.b.x, z: G.b.z, fx: Math.sin(C.yaw), fz: Math.cos(C.yaw) }, G.w.amb.now); }
 let fld = null; const AROUND = { real: 'night', home: 'hill' }; function around() { if (!snd.ac) return; if (!fld) fld = field(snd.ac, snd.out); fld.place(S0.sound ? AROUND[G.w.sound] || null : null, 3); }
 const foot = (b) => { const g = G.w.P.ground; if (!fld || !fld.step(b.v, { wet: !!g && g(b.x, b.z) === 'wet' })) snd.step(b.v); };
 const quietly = () => { if (vo) vo.hush(); };
@@ -130,7 +133,7 @@ const wide = () => mode === 'pick' && innerWidth >= innerHeight, Z = zoom($('cv'
 const coarse = () => (matchMedia('(pointer:coarse)').matches ? 1 : 0), hud = (on) => { for (const i of ['bar', 'chips', 'act']) $(i).hidden = !on; $('ride').hidden = $('wake').hidden = true; if (on) faces(); else $('crew').hidden = true; };
 function play() { hush(); const back = mode === 'card'; mode = 'play'; document.body.className = 'play'; $('top').hidden = true; hud(true); $('act').textContent = actName(); document.activeElement.blur(); if (back) return; C.reset(G.b); if (N && N.at === 'tria' && !S.lit.length) { say(QUEST.TEXT.start[0], 3.5); then(HELP[G.b.mode][coarse()], 6); } else say(N && N.at === 'home' ? `駅で、${NAME[SCRIPT[N.who].partner]}が待っている` : HELP[G.b.mode][coarse()], 7); if (N && N.at !== 'real' && !S.lit.length) { const s = SCRIPT[N.who][N.at]; if (N.at === 'home') for (const x of s.wake) then(x, 4); then(s.enter, 5); if (G.echo && !N.seen) { N.seen = true; then('物に近づくと押せる。押した力は、少しおくれて、もう一度とどく', 6); } } }
 function title(msg) { mode = 'top'; inp.calm(); quietly(); part(); document.body.className = ''; $('top').hidden = false; hud(false); $('say').style.opacity = 0; sayQ = []; $('lead').textContent = msg || LEAD[S0.tab]; snd.stop && snd.on && quiet(); put(); paint(); $('go').focus({ preventScroll: true }); }
-const quiet = () => { try { snd.stop(); if (fld) fld.stop(); } catch (e) { /* まだ鳴らしていない */ } };
+const quiet = () => { try { snd.stop(); if (amb) { amb.stop(0.6); amb = ambW = null; } if (fld) fld.stop(); } catch (e) { /* まだ鳴らしていない */ } };
 
 // 乗り物：近くにいる時だけ「のる」、乗っている間は「おりる」。キーは F
 const actName = () => G.ride ? G.ride.K.act : G.b.mode === 'swim' ? '強くかく' : 'とぶ', aboard = () => { if (mode === 'play') toggle(G); }; let close = null;
@@ -216,7 +219,7 @@ let bad = 0, good = 0, wait0 = 3000, need0 = 12, up = false; function pace(real)
   paces.push(real); let s = 0; for (const v of paces) s += v; if (s < 600 || paces.length < 4) return; const m = paces.sort((a, b) => a - b)[paces.length >> 1]; paces.length = 0; const to = (v) => { ease = v; S0.lite = ease; save(); fit(); };
   if (m > 26) { good = 0; if (++bad > 2 && ease < 3) { bad = 0; if (up) need0 = Math.min(200, need0 * 2); up = false; to(ease + 1); } } else { bad = 0; if (m < 18 && ++good > need0 && ease > 0) { good = 0; up = true; to(ease - 1); } }
 }
-function frame(now) { requestAnimationFrame(frame); const real = now - last, dt = Math.min(0.05, real / 1000); last = now; if (document.hidden || !G) return; pace(real); tick(dt); draw(dt); }
+function frame(now) { requestAnimationFrame(frame); const real = now - last, dt = Math.min(0.05, real / 1000); last = now; if (document.hidden || !G) return; pace(real); tick(dt); draw(dt); if (mode === 'play') nature(); }
 
 $('worlds').innerHTML = Object.entries(WORLDS).map(([k, w]) => `<button data-v="${k}"><b>${w[0]}</b><span>${w[1]}</span></button>`).join('');
 $('top').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b || mode !== 'top') return; if (!ready) return; if (b.parentNode.id === 'tabs') { if (S0.tab === b.dataset.v) return; tab(b.dataset.v); save(); $('lead').textContent = LEAD[S0.tab]; paint(); build(put); return; } if (S0.world === b.dataset.v) return; S0.world = b.dataset.v; save(); paint(); build(put); });
@@ -242,6 +245,6 @@ function first() { for (const e of ['pointerdown', 'keydown']) removeEventListen
     await pause(); if (!S0.sound) snd.set(false); put(); bar(0.74); await pause(); pose(hero, G.b, 0, 1 / 60); await pause(); const mate = !swift && N && !friend && cast1(SCRIPT[N.who].partner); if (mate) V.meet(mate); await Promise.all([step(paintP, 0.1), step(V.warm(), 0.1)]); if (mate) V.meet(null);
   } catch (e) { sorry('読みこめませんでした。開き直してください'); console.error(e); return; }
   setTimeout(() => need([...cast0(), ...HEROES]).catch(() => {}), 2500);
-  ready = true; mode = 'top'; paint(); window.__tri = { V, C, inp, tick, draw, play, title, snd, get G() { return G; }, get S() { return S; }, get mode() { return mode; }, get N() { return N; }, get friend() { return friend; }, get vo() { return vo; }, pick, to, come };
+  ready = true; mode = 'top'; paint(); window.__tri = { V, C, inp, tick, draw, play, title, snd, get G() { return G; }, get S() { return S; }, get mode() { return mode; }, get N() { return N; }, get friend() { return friend; }, nature, get amb() { return amb; }, get vo() { return vo; }, pick, to, come };
   for (const e of ['pointerdown', 'keydown']) addEventListener(e, first, true); if (swift) { keep(); play(); } else $('top').hidden = false; tick(1 / 60); draw(1 / 60); $('cv').className = 'on'; $('load').hidden = true; if (!Q.has('still')) requestAnimationFrame((n) => { last = n; frame(n); });
 })();

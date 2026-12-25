@@ -18,12 +18,15 @@ export const dry = (x, z) => Number.isFinite(x) && Number.isFinite(z) && x > BAS
 // 押した所が水の上なら、いちばん近い陸へ
 export function shore(x, z) { if (!Number.isFinite(x) || !Number.isFinite(z)) return CAMP; x = clamp(x, BASE.x0 + EDGE + 1, X1 - EDGE - 1); z = clamp(z, BASE.z0 + EDGE + 1, Z1 - EDGE - 1); for (let r = 0; r < 400; r += 4) for (let i = 0; i < (r ? 24 : 1); i++) { const a = i / 24 * 6.2832, u = x + Math.sin(a) * r, v = z + Math.cos(a) * r; if (dry(u, v)) return [u, v]; } return CAMP; }
 
+// 海ぎわの点。波の音は、聞く人からいちばん近い所で鳴る
+let EDGES = null; const edges = () => { if (EDGES) return EDGES; EDGES = []; for (let x = BASE.x0; x < X1; x += 10) for (let z = BASE.z0; z < Z1; z += 10) if (high(x, z) < 0 && [[10, 0], [-10, 0], [0, 10], [0, -10]].some(([a, b]) => high(x + a, z + b) >= 0)) EDGES.push([x, z]); return EDGES; };
+export const seaside = (x, z) => { let d = 1e9, p = [x, z + 1e4]; for (const q of edges()) { const e = (q[0] - x) ** 2 + (q[1] - z) ** 2; if (e < d) { d = e; p = q; } } return p; };
 export function start(spot, add) {
   const [sx, sz] = spot ? shore(...spot) : shore(...CAMP), F = new Frame(), D = new Frame(), land = field(BASE.x0, BASE.z0, X1, Z1, 5, (x, z) => { const h = high(x, z); return water(x, z) ? Math.min(h, -0.6) : h; }), at = land.at, P = create({ g: 9.8, drag: 0.01, at });
   F.wire = false;
   skin(F, land, () => true, (x, z, h) => tint(shade(h), 0.05 * Math.sin(x * 0.07) * Math.cos(z * 0.08) + 0.04 * Math.sin(h * 0.8)));
   for (let x = BASE.x0 - 400; x < X1 + 400; x += 50) for (let z = BASE.z0 - 400; z < Z1 + 400; z += 50) X.fan(F, [[x, 0, z], [x, 0, z + 50], [x + 50, 0, z + 50], [x + 50, 0, z]], S.sea, 7);
-  const w = { slow: true, mode: 'run', P, pal: C, frame: F, fine: D, land, lights: [], props: P.props, start: { x: sx, y: at(sx, sz), z: sz, yaw: 0 }, gate: { x: 0, y: -999, z: 0, yaw: 0, r: 3.4, hide: true }, water: 0, sound: 'tria', center: [sx, 8, sz], span: 240, credit: CREDIT, places: [],
+  const w = { slow: true, mode: 'run', P, pal: C, frame: F, fine: D, land, lights: [], props: P.props, start: { x: sx, y: at(sx, sz), z: sz, yaw: 0 }, gate: { x: 0, y: -999, z: 0, yaw: 0, r: 3.4, hide: true }, water: 0, sound: 'start', amb: { now: { hour: 16, rain: 0, wet: 0, wind: 0.35, work: false }, put(a) { a.put('sea', seaside); a.put('fire', 1e6, 1e6); /* 場所のない音はどこでも鳴るので、火のない時は遠くへ */ for (const f of w.fires || []) a.put('fire', f.x, f.z); } }, center: [sx, 8, sz], span: 240, credit: CREDIT, places: [],
     bound: (p) => { p.x = clamp(p.x, BASE.x0 + EDGE, X1 - EDGE); p.z = clamp(p.z, BASE.z0 + EDGE, Z1 - EDGE); } };
   if (add) add(w, { F, D, P, at }); w.props = P.props; return w;
 }
