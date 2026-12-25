@@ -1,4 +1,4 @@
-// アサ：このゲームの主役（25歳。名前と見た目は案）。体の土台は光の駅伝の chara/（VRM の体と、髪・服を計算で作るしくみ）を借り、見た目だけをここで決める
+// アサ：このゲームの主役（大人。名前と見た目は案）。体の土台は光の駅伝の chara/（VRM の体と、髪・服を計算で作るしくみ）を借り、見た目だけをここで決める
 // 直したら node tools/bake-hero.cjs で hero.bin を焼き直す（ゲームは hero.bin だけを読む）
 import { WHO } from '../../light/run/chara/who-src.js';
 import { NEW } from './who-new.js';
