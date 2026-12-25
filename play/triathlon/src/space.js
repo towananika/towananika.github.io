@@ -42,7 +42,7 @@ export function space(R, P, mode, start, water) {
   const over = new Set(), group = (o, g) => { for (let i = 0; i < o.body.numColliders(); i++) o.body.collider(i).setCollisionGroups(g); };
   function stuck(o, v, want, d, h) { if (o.mass > 6 || o.half > 0.45) return; const a = (v.x * want.x + v.z * want.z) / d; if (!(S.time - o.seen < 0.05)) { o.v0 = a; o.jam = 0; } o.seen = S.time; if ((o.jam += h) < 0.1) return; if (a < d * 0.8 && a - o.v0 < 0.1) { o.over = 0.7; over.add(o); group(o, grp(2, 7)); } o.v0 = a; o.jam = 0; }
   // 目からカメラまでの間に、大きな動く物があれば、その手前まで（0〜1）
-  const big = (c) => { const o = c.parent() && own.get(c.parent().handle); return !!o && o.half > 0.38; };
+  const big = (c) => { const o = c.parent() && own.get(c.parent().handle); return !!o && o !== S.seat && o.half > 0.38; };
   S.sight = (A, E) => { const d = { x: E[0] - A[0], y: E[1] - A[1], z: E[2] - A[2] }, r = W.castRay(new R.Ray({ x: A[0], y: A[1], z: A[2] }, d), 1, true, undefined, undefined, undefined, me, big); return r ? Math.max(0.12, r.timeOfImpact - 0.08) : 1; };
   // 水にうく：物を8つに分けて、しずんだ分だけ上へ押す。だから、かたむいた箱は平らにもどる
   function float(o, h) { const q = o.body, t = q.translation(), [X, Y, Z] = P.basis({ rot: Object.values(q.rotation()) }), hx = (o.r || o.hx) / 2, hy = (o.r || o.hy) / 2, hz = (o.r || o.hz) / 2, e = Math.abs(X[1]) * hx + Math.abs(Y[1]) * hy + Math.abs(Z[1]) * hz; for (let i = 0; i < 8; i++) { const a = i & 1 ? hx : -hx, b = i & 2 ? hy : -hy, c = i & 4 ? hz : -hz, p = { x: t.x + X[0] * a + Y[0] * b + Z[0] * c, y: t.y + X[1] * a + Y[1] * b + Z[1] * c, z: t.z + X[2] * a + Y[2] * b + Z[2] * c }, k = clamp((water - p.y + e) / (2 * e), 0, 1); if (!k) continue; const u = q.velocityAtPoint(p), m = o.mass / 8, w = k * o.vol / 8 * 1000 * P.g, j = Math.min(0.12, 9 * h * Math.sqrt(k)); q.applyImpulseAtPoint({ x: -u.x * m * j * 0.2, y: Math.min(w, m * P.g * 8) * h - u.y * m * j, z: -u.z * m * j * 0.2 }, p, true); } }
@@ -51,8 +51,9 @@ export function space(R, P, mode, start, water) {
   S.go = (b, want, dt) => {
     const n = Math.max(1, Math.round(dt / H)), h = dt / n, ev = { land: 0, hit: 0 }; W.timestep = h; S.push = 0;
     for (let i = 0; i < n; i++) {
-      const p = me.translation(), v = me.linvel(); let vx = v.x, vy = v.y, vz = v.z; const d = Math.hypot(want.x, want.z), hold = d > 0.1 ? facing(want.x / d, want.z / d) : null; S.touch = hold; if (hold && !swim) stuck(hold, v, want, d, h); for (const o of over) if ((o.over -= h) <= 0) { over.delete(o); group(o, THING); } const lim = B.push / B.mass * h;
-      if (swim) { if (want.kick && !i) { vx += want.kick[0]; vy += want.kick[1]; vz += want.kick[2]; } const e = 1 - Math.exp(-h * want.soft); let ax = (want.x - vx) * e, ay = (want.y - vy) * e, az = (want.z - vz) * e; if (hold) { const l = Math.hypot(ax, ay, az), k = l > lim ? lim / l : 1; ax *= k; ay *= k; az *= k; S.push = Math.min(l, lim) / h * B.mass; } vx += ax; vy += ay; vz += az; }
+      const p = me.translation(), v = me.linvel(); let vx = v.x, vy = v.y, vz = v.z; const d = S.drive ? 0 : Math.hypot(want.x, want.z), hold = d > 0.1 ? facing(want.x / d, want.z / d) : null; S.touch = hold; if (hold && !swim) stuck(hold, v, want, d, h); for (const o of over) if ((o.over -= h) <= 0) { over.delete(o); group(o, THING); } const lim = B.push / B.mass * h;
+      if (S.drive) S.drive(h); // 乗り物に乗っている間（ride.js）は、人の体は計算しない
+      else if (swim) { if (want.kick && !i) { vx += want.kick[0]; vy += want.kick[1]; vz += want.kick[2]; } const e = 1 - Math.exp(-h * want.soft); let ax = (want.x - vx) * e, ay = (want.y - vy) * e, az = (want.z - vz) * e; if (hold) { const l = Math.hypot(ax, ay, az), k = l > lim ? lim / l : 1; ax *= k; ay *= k; az *= k; S.push = Math.min(l, lim) / h * B.mass; } vx += ax; vy += ay; vz += az; }
       else {
         S.off -= h; if (want.up && !i) { if (S.on) S.on.body.applyImpulseAtPoint({ x: 0, y: -B.mass * want.up, z: 0 }, { x: p.x, y: p.y - up, z: p.z }, true); vy = want.up + Math.max(0, vy * 0.6); S.ground = false; S.on = null; S.off = 0.12; }
         const feet = p.y - up; let f = probe(p, S.ground ? B.stick : 0.03); if (S.off > 0 && f && f.y < feet + 0.08) f = null; let fx = 0, fz = 0;
@@ -62,7 +63,7 @@ export function space(R, P, mode, start, water) {
           const climb = clamp(-(f.n.x * (vx - fx) + f.n.z * (vz - fz)) / f.n.y, -12, 12), a = clamp((f.y - feet) * 900 + (climb + fy - vy) * 60, mode === 'bike' ? -P.g : -90, 160); vy += a * h; if (f.b) f.o.applyImpulseAtPoint({ x: 0, y: -B.mass * clamp(a + P.g, 0, 30) * h, z: 0 }, { x: p.x, y: f.y, z: p.z }, true);
         } else { S.ground = false; S.on = null; S.n = { x: 0, y: 1, z: 0 }; vy -= P.g * h; if (want.cut && vy > 1.6) vy -= 14 * h; }
         let ax = want.x + fx - vx, az = want.z + fz - vz; const l = Math.hypot(ax, az), most = hold ? Math.min(lim, want.acc * h) : (S.ground ? want.acc : want.air) * h, k = l > most ? most / l : 1; if (hold) S.push = Math.min(l, most) / h * B.mass; vx += ax * k; vz += az * k; }
-      me.setLinvel({ x: vx, y: vy, z: vz }, true); if (S.on && S.on.body) S.on.body.wakeUp();
+      if (!S.drive) me.setLinvel({ x: vx, y: vy, z: vz }, true); if (S.on && S.on.body) S.on.body.wakeUp();
       for (const e of movers) { const m = e[0](S.time + h), o = e[1]; if (!m || !o) { if (o) W.removeRigidBody(o); e[1] = m ? mover(m) : null; continue; } o.setNextKinematicTranslation({ x: m.x, y: m.y + m.hy, z: m.z }); o.setNextKinematicRotation(turn(m.yaw || 0)); }
       for (const o of P.props) { const q = o.body; if (q.isSleeping()) continue; if (!swim && water != null) { if (q.translation().y - o.R < water) float(o, h); } o.was = q.linvel(); }
       W.step(); S.time += h;
@@ -75,6 +76,7 @@ export function space(R, P, mode, start, water) {
   S.back = (o) => { const { c, rot } = o.home; o.c = c.slice(); o.rot = rot.slice(); o.body.setTranslation({ x: c[0], y: c[1], z: c[2] }, true); o.body.setRotation({ x: rot[0], y: rot[1], z: rot[2], w: rot[3] }, true); o.body.setLinvel({ x: 0, y: 0, z: 0 }, true); o.body.setAngvel({ x: 0, y: 0, z: 0 }, true); };
   // 人の体に合わせる。mass＝体重（kg）、power＝体重あたりの脚の力（ふつうの人が1）。自転車は、体重に10kgを足す
   S.body = (o) => { B.mass = o.mass + (mode === 'bike' ? 10 : 0); B.push = BODY[mode].push * o.mass * o.power / 55; trunk.setMass(B.mass); };
+  S.mass = () => B.mass;
   S.free = () => { for (const o of P.props) o.body = null; W.free(); };
   return S;
 }

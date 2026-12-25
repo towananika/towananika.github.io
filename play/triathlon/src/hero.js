@@ -19,6 +19,7 @@ import { BONES3, FLESH, MOVE, HAIR, GAIT3, BIKE3, SWIM3, STAND, HEAD } from './m
 import { bikeLines, LINES } from './motion/bike-lines.js';
 import { Live, DEV, LIGHT, uniforms as SCENE } from './draw.js';
 import { leap } from './poses.js';
+import { sit } from './ride-pose.js';
 
 const J = window.LightJoints, G = window.LightGait, R = window.LightStride, ST = window.LightStand, W = window.LightWeight, LP = window.LightPeople, C = window.TriCore, B = window.TriBike, S = window.TriSwim, BODY = window.TriBody, MU = window.TriMuscle;
 const GAIT = { ...GAIT9, ...GAIT3 }, RIDE = { ...RIDE9, ...BIKE3 }, SWIM = { ...SWIM9, ...SWIM3 };
@@ -85,7 +86,9 @@ function person(K, id, info) {
     set(s, t, dt) {
       hit = ''; const yaw = s.yaw, fx = Math.sin(yaw), fz = Math.cos(yaw), at = [s.x, s.y, s.z]; air += ((s.air ? 1 : 0) - air) * (1 - Math.exp(-dt / 0.07)); if ((blink -= dt) < -0.14) blink = 2 + Math.random() * 3;
       const o = { dt, wind: [0, 0, 0], blink: blink < 0 ? 1 : 0, lid: blink < 0 ? 1 : 0, smile: s.joy ? 0.7 : 0.15, mouth: 0, ef: 0 }; wheel.mesh.visible = s.mode === 'bike';
-      if (s.mode === 'bike') {
+      if (s.ride && s.ride.kind === 'scooter') { // 乗り物にすわる（ride-pose.js）
+        o.wind = [-fx * s.v * 0.035, 0.012 * s.v, -fz * s.v * 0.035]; fit(sit(C, size, s), at, o, s.ride.hands); MU.rest(ms, dt);
+      } else if (s.mode === 'bike') {
         // 上りで重い時は立ちこぎ、強くこぐ時はエアロ
         const slope = Math.tan(clamp(s.tilt || 0, -1, 1)), climb = !s.coast && !s.air && !s.dash && slope > (up.k > 0.5 ? 0.04 : 0.08) && s.v < 9 && s.v > 0.8 ? 1 : 0; up.k = climb; B.step(rb, { v: s.v, lean: s.dash ? 1 : 0, stand: climb, coast: s.coast, air: s.air }, dt);
         const q = B.pose(rb), pl = { yaw, bank: s.bank || 0, slope }, Q = B.body(rb, q, { unit: 1, at: [0, 0, 0], ...pl }), E = B.parts(rb, { at, ...pl }); o.wind = [-fx * s.v * 0.035, 0.012 * s.v, -fz * s.v * 0.035];
