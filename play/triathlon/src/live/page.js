@@ -62,6 +62,6 @@ let scene = null; const add = () => { scene = men[S0.who].root.parent; for (cons
 (async () => {
   W.day = real(true); W.night = real(false); for (const w of [W.day, W.night]) { w.lights = []; w.gate = { ...w.gate, hide: true }; } W.base = { bg: W.day.pal.bg.slice(), top: W.day.pal.top.slice() }; W.L = W.day.pal.light; if (!['nagi', 'ren', 'kaya'].includes(S0.who)) S0.who = 'nagi'; const old = S0.town; delete S0.town; start(Q.has('seed') ? null : old);
   $('people').innerHTML = L.all.map((p) => `<button data-v="${p.id}"><b>${p.D.name}</b><span></span></button>`).join('');
-  try { K = await cast('frame.bin?v=5'); } catch (e) { $('msg').textContent = 'キャラを読めませんでした。開き直してください'; console.error(e); return; }
+  try { K = await cast('frame.bin?v=11'); } catch (e) { $('msg').textContent = 'キャラを読めませんでした。開き直してください'; console.error(e); return; }
   for (const p of L.all) men[p.id] = K.make(p.id); G.w = W.day; turn(dark(hourOf(L.min))); V.setHero(men[S0.who]); add(); $('msg').hidden = true; $('head').hidden = $('panel').hidden = false; press(); panel(); size(); new ResizeObserver(size).observe($('panel')); C.reset(eye()); window.__ready = true; if (Q.has('still')) { run(0); draw(1 / 60); } else requestAnimationFrame((n) => { last = n; frame(n); });
 })();

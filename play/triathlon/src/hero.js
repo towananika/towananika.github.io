@@ -15,17 +15,17 @@ import './motion/muscle.js';
 import './motion/bike.js';
 import './motion/swim.js';
 import { GAIT as GAIT9, BIKE as RIDE9, SWIM as SWIM9 } from './motion/style.js';
-import { BONES3, FLESH, MOVE, HAIR, GAIT3, BIKE3, SWIM3, STAND, HEAD } from './motion/people-new.js';
+import { BONES3, FLESH, MOVE, HAIR, GAIT3, BIKE3, SWIM3, STAND, HOLD, HEAD } from './motion/people-new.js';
 import { bikeLines, LINES } from './motion/bike-lines.js';
 import { Live, DEV, LIGHT, uniforms as SCENE } from './draw.js';
 import { leap } from './poses.js';
 import { sit, deck } from './ride-pose.js';
 import { alive } from './alive.js';
-import { isNew, toon, outline, makeup, skinOf } from './toon.js';
+import { isNew, toon, outline, through, makeup, skinOf } from './toon.js';
 
 const J = window.LightJoints, G = window.LightGait, R = window.LightStride, ST = window.LightStand, W = window.LightWeight, LP = window.LightPeople, C = window.TriCore, B = window.TriBike, S = window.TriSwim, BODY = window.TriBody, MU = window.TriMuscle;
 const GAIT = { ...GAIT9, ...GAIT3 }, RIDE = { ...RIDE9, ...BIKE3 }, SWIM = { ...SWIM9, ...SWIM3 };
-const { clamp, mix, ss, soft, sub, add, len, reach } = C, LONG = { rina: 1.6, yuna: 1.2, kagami: 1.3, asa: 1.6, ...HAIR }, SIDES = [['L', 'left', 1], ['R', 'right', -1]];
+const { clamp, mix, ss, soft, sub, add, len, reach, norm, lerp } = C, LONG = { rina: 1.6, yuna: 1.2, kagami: 1.3, asa: 1.6, ...HAIR }, SIDES = [['L', 'left', 1], ['R', 'right', -1]];
 const blend = (A, B, k) => { if (k <= 0) return A; if (k >= 1) return B; const o = {}; for (const n in B) { const a = A[n], b = B[n]; o[n] = a == null ? b : typeof b === 'number' ? mix(a, b, k) : b.map((x, i) => mix(a[i], x, k)); } return o; };
 
 // 9人の太さを、骨・筋肉・脂肪の量から計算した数に入れかえる。骨の長さは、光の駅伝の表のまま
@@ -38,7 +38,7 @@ export async function cast(url) { const K = await lite(url), body = {}; for (con
 
 // 線と薄い面。画面の中で三角が小さくなるほど線をうすくして、遠い時に線だけで黒くつぶれないようにする
 // 立ち姿。新しいキャラの立ち方は people-new.js、9人は光の駅伝の stand.js
-const stand = (id, yaw, b, t, A) => { if (!STAND[id]) return ST.joints(id === 'asa' ? 'rina' : id, yaw, b, t); const p = LP.sway(STAND[id], id, t), q = Object.assign({}, p, { ch: [p.ch[0], p.ch[1], p.ch[2] - 0.012 * b], br: 0.25 * b }); if (A) { const w = Math.sin(t * 0.37) * 0.6 + Math.sin(t * 0.83 + 1) * 0.4, k = A.f.shrug; q.ch = [p.ch[0] - 0.012 * w, p.ch[1], p.ch[2] - 0.016 * A.breath + 0.05 * k]; q.sp = [p.sp[0] + 0.010 * w, p.sp[1], p.sp[2]]; q.pdrop = p.pdrop * (1 + 0.25 * w); q.hy = p.hy + A.hx; q.hd = [p.hd[0] + 0.012 * w + 0.03 * A.hx, p.hd[1], p.hd[2] - A.hy * 0.8 + 0.06 * k]; q.br = 0.35 * A.breath + 0.9 * k; for (const n of ['aL', 'aR', 'fL', 'fR']) q[n] = [p[n][0] * (1 + 0.05 * A.breath - 0.35 * k), p[n][1], p[n][2] + 0.012 * w + (n[0] === 'f' ? 0.12 : 0.05) * k]; } return J.joints({ q, yaw, bank: 0 }, [0, 0, 0]); };
+const stand = (id, yaw, b, t, A, hold) => { if (!STAND[id]) return ST.joints(id === 'asa' ? 'rina' : id, yaw, b, t); const p = LP.sway(hold && HOLD[id] ? Object.assign({}, STAND[id], HOLD[id]) : STAND[id], id, t), q = Object.assign({}, p, { ch: [p.ch[0], p.ch[1], p.ch[2] - 0.012 * b], br: 0.25 * b }); if (A) { const w = Math.sin(t * 0.37) * 0.6 + Math.sin(t * 0.83 + 1) * 0.4, k = A.f.shrug; q.ch = [p.ch[0] - 0.012 * w, p.ch[1], p.ch[2] - 0.016 * A.breath + 0.05 * k]; q.sp = [p.sp[0] + 0.010 * w, p.sp[1], p.sp[2]]; q.pdrop = p.pdrop * (1 + 0.25 * w); q.hy = p.hy + A.hx; q.hd = [p.hd[0] + 0.012 * w + 0.03 * A.hx, p.hd[1], p.hd[2] - A.hy * 0.8 + 0.06 * k]; q.br = 0.35 * A.breath + 0.9 * k; for (const n of hold ? ['aL', 'fL'] : ['aL', 'aR', 'fL', 'fR']) q[n] = [p[n][0] * (1 + 0.05 * A.breath - 0.35 * k), p[n][1], p[n][2] + 0.012 * w + (n[0] === 'f' ? 0.12 : 0.05) * k]; } return J.joints({ q, yaw, bank: 0 }, [0, 0, 0]); };
 
 // ふつうの画面：線を出さず、肌・髪・服の色のついた面と、町と同じ光・影（draw.js の LIGHT）で見せる（2026-12-25 本人「ワイヤフレームは 開発モードにのみ表示して」「フレームでキャラをみせることを非表示にする」）。?dev の時だけ、下の線の絵になる
 const SOLID = `vec4 t=texture2D(map,vU);if(t.a<.45)discard;vec3 n=normalize(vN),v=normalize(cameraPosition-vP),b=t.rgb;if(dot(n,v)<-.15)n=-n;
@@ -55,6 +55,9 @@ float a=uMus*vAct;c=mix(c,uHot,min(1.,a*1.25));f=mix(f,uHot,a*.62);gl_FragColor=
 // 1歩の長さの直し。stride.js は800mの選手に合わせてあり、ゆっくり走る時は1歩が長すぎる（歩数が少なすぎる）。2・3・4・5m/秒の1歩を、Hamner 2013 の実測 0.75・1.07・1.35・1.50m に合わせる
 const STEP = [[2, 0.75], [3, 1.07], [4, 1.35], [5, 1.5], [6.5, 1.93]], short = (v) => { v = clamp(v, 2, 6.5); let i = 0; while (i < STEP.length - 2 && v > STEP[i + 1][0]) i++; const [a, p] = STEP[i], [b, q] = STEP[i + 1]; return Math.min(1, mix(p, q, (v - a) / (b - a)) / R.stepLen(v)); };
 
+// 物を右手に持って歩く・走る時：右腕のふりを小さくし、ひじを曲げて、手を腰の横の前に置く
+const carry = (q) => { q.aR = norm(lerp(q.aR, [-0.34, -0.90, -0.26], 0.68)); q.fR = norm(lerp(q.fR, [-0.16, -0.30, 0.94], 0.68)); return q; };
+
 function person(K, id, info) {
   const m = K.make(id), size = m.h, root = new T.Group(), act = new Float32Array(MU.N * 2), look = { uInk: { value: new T.Color(1, 1, 1) }, uBg: SCENE.uBg, uTint: { value: 1 }, uW: { value: 1.1 }, uFace: { value: 0.32 }, uMus: { value: 0 }, uHot: { value: new T.Color(1, 0.36, 0.12) }, uAct: { value: act } }, made = flesh(id);
   // 三角形ごとに、どの角か（線を引くため）と、どの筋肉の上かを持たせる
@@ -63,7 +66,7 @@ function person(K, id, info) {
   g.setAttribute('cm', new T.BufferAttribute(cm, 3)); g.deleteAttribute('line');
   const src = m.body.material, NEW = isNew(id) ? toon(id, src, look, MU.N * 2, HEAD[id] || 0.9, clamp(0.5 + (made.muL - 1) * 0.9 + (1 - made.fat) * 0.5, 0.2, 1.1)) : null, mat = NEW ? NEW.mat : new T.ShaderMaterial({ uniforms: Object.assign({}, src.uniforms, SCENE, look), side: T.DoubleSide, fragmentShader: FACE,
     vertexShader: `attribute vec3 cm;uniform float uAct[${MU.N * 2}];varying vec3 vB;varying float vSash,vEye,vAct,vSkin,vHair,vBare;` + src.vertexShader.replace(/void main\(\)\{/, 'void main(){vB=vec3(cm.x<.5?1.:0.,abs(cm.x-1.)<.5?1.:0.,cm.x>1.5?1.:0.);vAct=cm.z*uAct[int(cm.y+.5)];vSash=step(.2,glow)*step(glow,.3);vHair=step(.004,sway);vBare=step(distance(shade,vec3(.941,.69,.643)),.03);{vec3 q=vec3(0.,1.38627,-.02471)+(uLo+position*uSz-vec3(0.,1.38627,-.02471))*' + (0.9 / (HEAD[id] || 0.9)).toFixed(4) + ';vSkin=step(sway,.01)*smoothstep(1.36,1.375,q.y)*step(q.y,1.53)*step(0.,q.z);vEye=step(sway,.01)*step(' + (HEAD[id] ? '.036' : '.055') + ',q.z)*step(' + (HEAD[id] ? '1.392' : '1.41') + ',q.y)*step(q.y,1.476)*step(abs(q.x),.08);}') });
-  const body = new T.Mesh(g, mat); body.frustumCulled = false; root.add(body); if (NEW) root.add(outline(m.line, {}, HEAD[id] || 0.9)); const live = NEW ? alive(id, id.charCodeAt(0) + id.length) : null;
+  const body = new T.Mesh(g, mat); body.frustumCulled = false; root.add(body); if (NEW) root.add(outline(m.line, {}, HEAD[id] || 0.9, NEW.U.uNape.value, NEW.U), through(g, NEW)); const live = NEW ? alive(id, id.charCodeAt(0) + id.length) : null;
   const bikeMat = { color: new T.Color(1, 1, 1) }, wheel = new Live(LINES); root.add(wheel.mesh); wheel.mesh.visible = false; const c0 = new T.Color();
 
   const gw = G.create({}, size), gr = R.create(GAIT[id] || {}, size), wt = W.create(LONG[id], LP.get(id, 'wear')), ms = MU.create(), rb = B.create(RIDE[id], size), rs = S.create(SWIM[id], size), len0 = gr.st.len || 1; R.stand(gr, 0); R.go(gr);
@@ -90,7 +93,7 @@ function person(K, id, info) {
       const o = { dt, wind: [0, 0, 0], blink: blink < 0 ? 1 : 0, lid: blink < 0 ? 1 : 0, smile: s.joy ? 0.7 : 0.15, mouth: 0, ef: 0 }; wheel.mesh.visible = s.mode === 'bike' && !s.ride;
       // 視線・まばたき・表情・息。s.feel＝感じた時の反応（alive.js の FEEL）、s.look＝見る先（世界の場所）
       if (live) { let to = null; if (s.look) { const h = m.bone('head', v3), dx = s.look[0] - h.x, dy = s.look[1] - h.y - 0.06, dz = s.look[2] - h.z, a = Math.atan2(dx * Math.cos(yaw) - dz * Math.sin(yaw), dx * Math.sin(yaw) + dz * Math.cos(yaw)); to = [clamp(a, -0.95, 0.95), clamp(Math.atan2(dy, Math.hypot(dx, dz)), -0.4, 0.4)]; }
-        const A = live.step(dt, s.feel, to, s.v > 0.5 ? 1 : 0), F = A.f, U = NEW.U; o.blink = o.lid = Math.max(A.blink, 0.42 * F.squint); o.smile = Math.max(A.smile, s.joy ? 0.85 : 0); o.bb = A.breath * 1.1; const ex = clamp((A.x - A.hx) * 1.5, -1, 1), ey = clamp((A.y - A.hy) * 2.4, -1, 1); U.uGaze.value.set(0.0046 * ex, 0.0030 * ey, -0.007 * clamp(o.blink * 2 - 1, 0, 1)); U.uFace.value.set(F.brow - 0.35 * F.squint + 0.06 * A.breath, F.knit + 0.3 * F.squint, F.squint + 0.5 * o.smile, F.sad); }
+        const A = live.step(dt, s.feel, to, s.v > 0.5 ? 1 : 0), F = A.f, U = NEW.U; o.blink = o.lid = Math.max(A.blink, 0.42 * F.squint); o.smile = Math.max(A.smile, s.joy ? 0.85 : 0); o.bb = A.breath * 1.1; const ex = clamp((A.x - A.hx) * 1.5, -1, 1), ey = clamp((A.y - A.hy) * 2.4, -1, 1); U.uGrip.value = s.hold ? 1 : 0; U.uOpen.value = clamp((o.smile - 0.3) * 4, 0, 1); U.uGaze.value.set(0.0046 * ex, 0.0030 * ey, -0.007 * clamp(o.blink * 2 - 1, 0, 1)); U.uFace.value.set(F.brow - 0.35 * F.squint + 0.06 * A.breath, F.knit + 0.3 * F.squint, F.squint + 0.5 * o.smile, F.sad); }
       if (s.ride) { // 乗り物：スクーターにすわる、浮き舟に立つ（ride-pose.js）
         const go = s.go || 0; o.wind = [-fx * go * 0.035, 0.012 * go, -fz * go * 0.035]; if (s.ride.kind === 'scooter') fit(sit(C, size, s), at, o, s.ride.hands); else fit(deck(C, size, s), at, o); MU.rest(ms, dt);
       } else if (s.mode === 'bike') {
@@ -103,8 +106,8 @@ function person(K, id, info) {
         o.wind = [-fx * s.v * 0.05 + fz * w, 0.07 * (1 - go) - (s.vy || 0) * 0.05, -fz * s.v * 0.05 - fx * w]; fit(Q, at, o); MU.rest(ms, dt);
       } else {
         const v = s.v, run = ss((v - 1.9) / 0.9), a = dt ? (v - vOld) / dt : 0; vOld = v; G.step(gw, Math.min(v, 2.4), dt, s.slope || 0); gr.st.len = len0 * short(Math.max(v, 2.2)); R.step(gr, { v: Math.max(v, 2.2), a: clamp(s.acc == null ? a : s.acc, -5, 5), slope: s.slope || 0 }, dt); if (!s.air && v > 0.4) hit = v > 2.2 ? gr.hit : gw.hit;
-        let q = run < 1 ? O(G.pose(gw, Math.sin(t * 1.7) * 0.4), yaw) : null; if (run > 0) { const p = R.pose(gr, { dig: clamp((v - 4.5) / 3.5, 0, 0.55) }); if (s.air) gr.load = 0; W.body(wt, gr, p, dt); const r = O(p, yaw, s.bank); q = q ? blend(q, r, run) : r; }
-        const idle = clamp(1 - v / 0.5, 0, 1); if (idle > 0) q = blend(q, stand(id, yaw, Math.sin(t * 1.7), t, live), idle); if (air > 0.01) q = blend(q, O(leap(s.vy || 0, t), yaw), ss(air));
+        const held = s.hold ? carry : (p) => p; let q = run < 1 ? O(held(G.pose(gw, Math.sin(t * 1.7) * 0.4)), yaw) : null; if (run > 0) { const p = R.pose(gr, { dig: clamp((v - 4.5) / 3.5, 0, 0.55) }); if (s.air) gr.load = 0; W.body(wt, gr, p, dt); const r = O(held(p), yaw, s.bank); q = q ? blend(q, r, run) : r; }
+        const idle = clamp(1 - v / 0.5, 0, 1); if (idle > 0) q = blend(q, stand(id, yaw, Math.sin(t * 1.7), t, live, s.hold), idle); if (air > 0.01) q = blend(q, O(leap(s.vy || 0, t), yaw), ss(air));
         if (s.air || run <= 0) MU.rest(ms, dt); else MU.step(ms, gr, dt, { acc: s.acc || 0, slope: s.slope || 0 });
         const keep = gr.v; gr.v = v / size; W.soft(wt, gr, q, yaw, dt); gr.v = keep; SIDES.forEach(([k], i) => { const A = ms.act[k], M = wt.mu, b = W.P.bulge; M[i * 4][0] = b[0] * A[1] * made.muL; M[i * 4 + 1][0] = b[1] * A[2] * made.muL; M[i * 4 + 2][0] = b[2] * A[3] * made.muL; M[i * 4 + 3][0] = 0.006 * A[8] * made.muU; }); o.weight = wt; m.set(q, at, o);
       }

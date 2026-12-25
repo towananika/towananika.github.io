@@ -1,7 +1,7 @@
 // 着せるしくみ：const C = await closet('wear.bin')、const w = C.dress(h, look)（h＝hero.js の make(id) の人）。毎コマ h.set(…) のあとに w.step(dt, { v, yaw })。w.off() でもとの服へ
 // 体は変えない：もとの服の三角形をかくし、同じ骨の数（uB）で動く服を足すだけ。体型（people-new.js）を変えても、そのままついてくる
 import * as T from 'three';
-import { clothMat } from './cloth.js'; import { paint } from './art.js'; import { check } from './looks.js';
+import { clothMat } from './cloth.js'; import { paint } from './art.js'; import { check } from './looks.js'; import { NOFIG } from '../figure.js';
 const LOWN = /^slim$/;
 const TON = [0.941, 0.69, 0.643];
 export async function closet(url) {
@@ -17,7 +17,7 @@ export async function closet(url) {
     // もとの服と、首から下の肌をかくす（手は残す）
     const hid = h.root.children.filter((m) => m.isMesh && m.geometry.attributes.shade).map((m) => { const g = m.geometry, A = g.attributes, old = g.index, n = old ? old.count : A.position.count, at = old ? (i) => old.getX(i) : (i) => i, ix = [], band = (i, y) => look.band === 0 && y > 1.4 && [[0.776, 0.757, 0.737], [0.706, 0.255, 0.251]].some((c) => Math.hypot(...c.map((v, k) => A.shade.getComponent(i, k) - v)) < 0.03); /* はちまきを外す時 */ // 体と、輪郭線（ある人だけ）
       for (let k = 0; k < n; k += 3) { const i = at(k), x = Math.abs(S.uLo.value.x + A.position.getX(i) * S.uSz.value.x), y = S.uLo.value.y + A.position.getY(i) * S.uSz.value.y, hair = A.sway.getX(i) > 0 || Math.abs(A.shade.getZ(i) - 0.353) < 0.004, sk = Math.hypot(...TON.map((v, k) => A.shade.getComponent(i, k) - v)) < 0.03; if (band(i, y)) continue; if (hair || y > 1.355 || (sk && (x > 0.53 || (x < 0.075 && y > 1.308)))) ix.push(i, at(k + 1), at(k + 2)); } g.setIndex(ix); return [g, old]; });
-    const J = Array.from({ length: 6 }, () => new T.Vector3()), ARM = Array.from({ length: 6 }, () => new T.Vector3()), U = { uB: S.uB, uBr: S.uBr, uH: S.uH, uAt: S.uAt, uSway: { value: new T.Vector3() }, uHip: { value: new T.Vector3() }, uHang: { value: [new T.Vector3(0, -1, 0), new T.Vector3(0, -1, 0)] }, uJ: { value: J }, uArm: { value: ARM } };
+    const J = Array.from({ length: 6 }, () => new T.Vector3()), ARM = Array.from({ length: 6 }, () => new T.Vector3()), U = { uB: S.uB, uFig: S.uFig || NOFIG(), uBr: S.uBr, uH: S.uH, uAt: S.uAt, uSway: { value: new T.Vector3() }, uHip: { value: new T.Vector3() }, uHang: { value: [new T.Vector3(0, -1, 0), new T.Vector3(0, -1, 0)] }, uJ: { value: J }, uArm: { value: ARM } };
     const flat1 = (() => { const c = document.createElement('canvas'); c.width = c.height = 4; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 4, 4); return c; })();
     function put(name, s, m) { const G0 = G[name]; if (!G0) throw new Error('服がない ' + name); let g = G0.make(); const t = new T.CanvasTexture(s ? paint(G0.h, s, Math.min(s.px || px, 2048 / Math.max(...G0.h.size))) : flat1); t.colorSpace = T.NoColorSpace; t.flipY = false; t.anisotropy = 8; const ink = look.line && !(m.alpha < 1) ? look.line : 0, mats = clothMat(U, G0.h, t, { toon: look.toon, ...m }).concat(ink ? clothMat(U, G0.h, t, { ...m, edge: ink }) : []), L = mats.map((q, i) => { const e = new T.Mesh(g, q); e.frustumCulled = false; e.renderOrder = m.alpha < 1 ? 20 + i : 0; root.add(e); return e; }); made.push({ name, L, t, g }); return L; }
     const same = (L, g) => L.forEach((e) => (e.geometry = g));
