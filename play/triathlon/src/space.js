@@ -12,7 +12,7 @@ export const BODY = {
 };
 
 export function space(R, P, mode, start, water) {
-  const B = BODY[mode], W = new R.World({ x: 0, y: -P.g, z: 0 }), Min = R.CoefficientCombineRule.Min, own = new Map(), swim = mode === 'swim'; W.timestep = H;
+  const B = { ...BODY[mode] }, W = new R.World({ x: 0, y: -P.g, z: 0 }), Min = R.CoefficientCombineRule.Min, own = new Map(), swim = mode === 'swim'; W.timestep = H;
   // すべりにくさ・はね返りは、小さい方を使う。地面とかべは 1 なので、物の値がそのまま効く
   const skin = (c, f, e) => c.setFriction(f).setRestitution(e).setFrictionCombineRule(Min).setRestitutionCombineRule(Min), fix = (c) => W.createCollider(skin(c, 1, 1).setCollisionGroups(LAND)), turn = (y) => ({ x: 0, y: Math.sin(y / 2), z: 0, w: Math.cos(y / 2) });
 
@@ -55,8 +55,8 @@ export function space(R, P, mode, start, water) {
       if (swim) { if (want.kick && !i) { vx += want.kick[0]; vy += want.kick[1]; vz += want.kick[2]; } const e = 1 - Math.exp(-h * want.soft); let ax = (want.x - vx) * e, ay = (want.y - vy) * e, az = (want.z - vz) * e; if (hold) { const l = Math.hypot(ax, ay, az), k = l > lim ? lim / l : 1; ax *= k; ay *= k; az *= k; S.push = Math.min(l, lim) / h * B.mass; } vx += ax; vy += ay; vz += az; }
       else {
         S.off -= h; if (want.up && !i) { if (S.on) S.on.body.applyImpulseAtPoint({ x: 0, y: -B.mass * want.up, z: 0 }, { x: p.x, y: p.y - up, z: p.z }, true); vy = want.up + Math.max(0, vy * 0.6); S.ground = false; S.on = null; S.off = 0.12; }
-        const f = S.off > 0 ? null : probe(p, S.ground ? B.stick : 0.03), feet = p.y - up; let fx = 0, fz = 0;
-        if (f && (S.ground || vx * f.n.x + vy * f.n.y + vz * f.n.z <= 0.5) && f.n.y > 0.35) {
+        const feet = p.y - up; let f = probe(p, S.ground ? B.stick : 0.03); if (S.off > 0 && f && f.y < feet + 0.08) f = null; let fx = 0, fz = 0;
+        if (f && (S.ground || vy <= 0.5 + Math.max(0, -(f.n.x * vx + f.n.z * vz) / f.n.y)) && f.n.y > 0.35) { // 上り坂では、地面の上がる速さより速く上がっている間だけ、空中
           if (!S.ground) { ev.land = Math.max(ev.land, -vy); if (f.b) { f.o.applyImpulseAtPoint({ x: 0, y: B.mass * Math.min(0, vy), z: 0 }, { x: p.x, y: f.y, z: p.z }, true); } S.ground = true; vy = 0; }
           S.n = f.n; S.on = f.b; let fy = 0; if (f.o && !f.o.isFixed()) { const u = f.o.velocityAtPoint({ x: p.x, y: f.y, z: p.z }); fx = u.x; fy = u.y; fz = u.z; }
           const climb = clamp(-(f.n.x * (vx - fx) + f.n.z * (vz - fz)) / f.n.y, -12, 12), a = clamp((f.y - feet) * 900 + (climb + fy - vy) * 60, mode === 'bike' ? -P.g : -90, 160); vy += a * h; if (f.b) f.o.applyImpulseAtPoint({ x: 0, y: -B.mass * clamp(a + P.g, 0, 30) * h, z: 0 }, { x: p.x, y: f.y, z: p.z }, true);
@@ -73,6 +73,8 @@ export function space(R, P, mode, start, water) {
   const read = (b) => { const p = me.translation(), v = me.linvel(); b.x = p.x; b.y = p.y - up; b.z = p.z; b.vx = v.x; b.vy = v.y; b.vz = v.z; b.air = !swim && !S.ground; };
   S.move = (b, stop) => { me.setTranslation({ x: b.x, y: b.y + up, z: b.z }, true); if (stop) { me.setLinvel({ x: 0, y: 0, z: 0 }, true); S.ground = false; S.off = 0; S.on = null; } };
   S.back = (o) => { const { c, rot } = o.home; o.c = c.slice(); o.rot = rot.slice(); o.body.setTranslation({ x: c[0], y: c[1], z: c[2] }, true); o.body.setRotation({ x: rot[0], y: rot[1], z: rot[2], w: rot[3] }, true); o.body.setLinvel({ x: 0, y: 0, z: 0 }, true); o.body.setAngvel({ x: 0, y: 0, z: 0 }, true); };
+  // 人の体に合わせる。mass＝体重（kg）、power＝体重あたりの脚の力（ふつうの人が1）。自転車は、体重に10kgを足す
+  S.body = (o) => { B.mass = o.mass + (mode === 'bike' ? 10 : 0); B.push = BODY[mode].push * o.mass * o.power / 55; trunk.setMass(B.mass); };
   S.free = () => { for (const o of P.props) o.body = null; W.free(); };
   return S;
 }

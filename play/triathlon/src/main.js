@@ -3,7 +3,7 @@ import { view } from './view.js';
 import { camera } from './camera.js';
 import { input } from './input.js';
 import { cast } from './hero.js';
-import { enter, step, next } from './sim.js';
+import { enter, step, next, wear as suit } from './sim.js';
 import { from } from './rules.js';
 import { sound } from './sound.js';
 import { CREDIT } from '../music/music.js';
@@ -11,7 +11,7 @@ import { CREDIT } from '../music/music.js';
 const RAPIER = 'vendor/rapier.js'; let RA = null; // 物理エンジン（Rapier 0.21.0、Apache-2.0）
 const $ = (i) => document.getElementById(i), KEY = 'triathlon-worlds-v1', css = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`, wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const WORLDS = { real: ['現実', '町を走る', 'とぶ'], tria: ['トライア', '島を自転車でこぐ', 'とぶ'], athlon: ['アスロン', '海を泳ぐ', '強くかく'] };
-const NAME = { rina: 'リナ', coco: 'ココ', sora: 'ソラ', yuna: 'ユナ', toki: 'トキ', mata: 'メイ', kagami: 'カノ', biri: 'ニコ', sumi: 'スミ' };
+const NAME = { rina: 'リナ', coco: 'ココ', sora: 'ソラ', yuna: 'ユナ', toki: 'トキ', mata: 'メイ', kagami: 'カノ', biri: 'ニコ', sumi: 'スミ', nagi: 'ナギ', ren: 'レン', kaya: 'カヤ' };
 const HELP = { run: ['WASD か矢印で走る。スペースでとぶ。引くと、まわりを見る', '左を引くと走る。右を引くと、まわりを見る'], bike: ['WASD か矢印でこぐ。スペースでとぶ。引くと、まわりを見る', '左を引くとこぐ。右を引くと、まわりを見る'], swim: ['見ている方へ泳ぐ。引くと向きがかわり、E で上、Q で下', '左を引くと、見ている方へ泳ぐ。右を引くと、向きがかわる'] };
 const Q = new URLSearchParams(location.search), C = camera(), snd = sound(); let S0 = { world: 'real', who: 'rina', sound: true }; try { Object.assign(S0, JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { /* こわれた記録は使わない */ } if (Q.get('world')) S0.world = Q.get('world'); if (!WORLDS[S0.world]) S0.world = 'real'; if (!NAME[S0.who]) S0.who = 'rina'; const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S0)); } catch (e) { /* 保存できなくても遊べる */ } };
 
@@ -19,8 +19,8 @@ let V = null, K = null, G = null, S = null, hero = null, mode = 'load', t = 0, l
 const say = (s, n) => { $('say').textContent = s; $('say').style.opacity = 1; sayT = n || 3; };
 const paint = () => { for (const [id, k] of [['worlds', 'world'], ['who', 'who']]) for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === S0[k]); $('snd').textContent = S0.sound ? '音あり' : '音なし'; };
 function skin(p) { const r = document.documentElement; r.style.setProperty('--bg', css(p.bg)); r.style.setProperty('--ink', p.day ? '#1d2b3a' : '#eef4ff'); r.style.setProperty('--lamp', css(p.lamp)); r.style.setProperty('--glass', p.day ? 'rgb(255 255 255/.78)' : 'rgb(8 14 34/.66)'); r.style.setProperty('--line', p.day ? 'rgb(29 43 58/.35)' : 'rgb(238 244 255/.35)'); document.querySelector('meta[name=theme-color]').content = css(p.bg); }
-function put() { if (G) G.space.free(); S = from(S0.world); G = enter(S0.world, RA); V.reset(); V.world(G); skin(G.w.pal); C.reset(G.b); $('dots').innerHTML = G.w.lights.map(() => '<i></i>').join(''); dots(); }
-function wear() { hero = heroes[S0.who] || (heroes[S0.who] = K.make(S0.who)); V.setHero(hero); }
+function put() { if (G) G.space.free(); S = from(S0.world); G = enter(S0.world, RA); if (hero) suit(G, hero.body); V.world(G); skin(G.w.pal); C.reset(G.b); $('dots').innerHTML = G.w.lights.map(() => '<i></i>').join(''); dots(); }
+function wear() { hero = heroes[S0.who] || (heroes[S0.who] = K.make(S0.who)); V.setHero(hero); if (G) suit(G, hero.body); }
 const dots = () => { [...$('dots').children].forEach((e, i) => { e.className = i < S.lit.length ? 'on' : ''; }); $('dots').setAttribute('aria-label', `ともした灯 ${S.lit.length} / ${G.w.lights.length}`); };
 
 const inp = input({ canvas: $('cv'), stick: $('stick'), button: $('act'), on: () => mode === 'play', look: (a, b) => C.look(a, b) });
@@ -44,5 +44,5 @@ addEventListener('keydown', (e) => { if (e.code === 'Escape' && mode === 'play')
 
 $('piano').textContent = CREDIT;
 (async () => { paint(); try { V = view($('cv')); } catch (e) { $('go').textContent = 'この端末では、3Dの絵を出せませんでした'; return; }
-  try { const [k, r] = await Promise.all([cast('frame.bin?v=1'), import(new URL(RAPIER, location.href).href)]); K = k; RA = r.default; await RA.init(); } catch (e) { $('go').textContent = '読みこめませんでした。開き直してください'; console.error(e); return; }
+  try { const [k, r] = await Promise.all([cast('frame.bin?v=2'), import(new URL(RAPIER, location.href).href)]); K = k; RA = r.default; await RA.init(); } catch (e) { $('go').textContent = '読みこめませんでした。開き直してください'; console.error(e); return; }
   if (!S0.sound) snd.set(false); fit(); put(); wear(); mode = 'top'; $('go').disabled = false; $('go').textContent = 'この世界へ入る'; window.__tri = { V, C, inp, tick, draw, play, title, snd, get G() { return G; }, get S() { return S; }, get mode() { return mode; } }; if (Q.has('still')) { tick(1 / 60); draw(1 / 60); } else requestAnimationFrame((n) => { last = n; frame(n); }); })();
