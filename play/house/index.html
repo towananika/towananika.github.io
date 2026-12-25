@@ -114,7 +114,7 @@ svg .sn{fill:#ffc53d;fill-opacity:.85}
 #heat{display:grid;grid-template-columns:2.6em repeat(14,minmax(0,1fr));gap:2px;margin-top:12px;font-size:12px;color:var(--sub);align-items:center;font-variant-numeric:tabular-nums}
 #heat .h{text-align:left}#heat button{height:22px;border-radius:3px;background:color-mix(in srgb,#d98200 calc(var(--v)*100%),#fff6e0)}#heat .n{background:#dfe3e6}
 .key{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-top:8px;align-items:center}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.key .g{width:64px;background:linear-gradient(90deg,#fff6e0,#d98200)}
-table{width:100%;border-collapse:collapse;font-size:13.8px;margin-top:12px;line-height:1.55}th{font-weight:500;color:var(--sub);text-align:left;font-size:12.8px}td,th{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}#sunTb td:not(:first-child),#sunTb th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;padding-right:2px}
+table{width:100%;border-collapse:collapse;font-size:13.8px;margin-top:12px;line-height:1.55}th{font-weight:500;color:var(--sub);text-align:left;font-size:12.8px}td,th{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}#sunTb td:not(:first-child),#sunTb th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums;padding-right:2px}#hidden th:first-child{width:5.6em}
 h3{font-size:15px;font-weight:600;margin-top:24px}.main5{list-style:none;padding:0;margin:10px 0 0}.main5 li{padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.7}.main5 b{font-weight:600;display:block}
 .note{font-size:13.5px;color:var(--sub)}.note li{margin-top:4px}ul.note{padding-left:1.2em}
 @media(max-width:899px){[data-mode=walk][data-big] #stage{height:100svh}}
@@ -172,11 +172,12 @@ h3{font-size:15px;font-weight:600;margin-top:24px}.main5{list-style:none;padding
     <section><h2>4つを同じ物差しで</h2><div id="cmp"></div>
       <p class="note" style="margin-top:12px">日だまりは、冬至の晴れた日、8時から17時の平均。夏至はのきが切り、「ひなたの家」で冬の8%になる。その8%はおもに寝室の東の窓の朝日。</p><p style="margin-top:12px">「ひなたの家」と「まとまる家」でまよったら、日当たりと自分の部屋なら「ひなたの家」。外にふれる面は11%多いが、冬の日で入る熱も多く、同じ厚さのかべと窓なら、暖めるのに要る熱はほぼ同じという見こみ（大まかな計算）。いちばん小さく、家の中で歩く距離も短くしたいなら「まとまる家」。</p></section>
     <section><h2>1日の流れ</h2><p class="sub">部屋の数ではなく、動く順番から間取りを決めた。</p><button class="go" id="day">1日をたどって歩く</button><details style="border:0"><summary><b style="font-weight:500;color:var(--acc);font-size:14.5px">場面の一覧をひらく</b></summary><ol id="flow"></ol></details></section>
+    <section><h2>目に見えない所</h2><p class="sub">体に効く順では、間取りの線より、かべの中・床の下・空気のほうが先。上の5つは、建てたあとでは直しにくい。</p><table id="hidden"></table><p class="note" style="margin-top:8px">この造りにすると、寒い日の暖房に要る力は、すき間の多いふつうの造りより約4割へる見こみ（中20℃・外−2℃、日ざしは入れないおおまかな計算）。表の数字は、建てる前に、造る会社と確かめる。</p></section>
     <section><h2>手入れの表</h2><p class="sub">形を四角にし、屋根を2面にし、水を使う所を1か所に集めて、手入れの数をへらした。</p><table id="care"></table><p class="note" style="margin-top:8px">年数は、住まいの維持管理の手引きの目安。使う材料と、海や雪の近さで変わる。床・庭の回数は見こみ。<a href="https://www.kawasho-k.co.jp/pdf/100011950.pdf" target="_blank" rel="noopener">手引き</a>　<a href="https://www.mitsubishielectric.co.jp/ldm/ventilationfan/maintenance/detail_14.html" target="_blank" rel="noopener">換気の機械の手入れ</a></p></section>
     <section><h2>さわるところ</h2><p class="sub">見た目より先に、足のうら・手・はだにふれる物を選ぶ。変えると立体も変わる。</p><div id="mats"></div><h3>天井</h3><div class="chips" id="ceils"><button data-v="flat">平らな白</button><button data-v="slope">ななめの木</button></div></section>
     <section><h2>なぜ体にやさしいのか</h2><p class="sub" style="margin-bottom:10px">丸の数は、研究の確かさ。この家そのもので健康が変わると確かめたわけではない。</p><div id="why"></div></section>
     <section><h2>庭とまわり</h2><div class="chips" id="garden"></div><div class="chips" id="places"></div></section>
-    <section><h2>まだ決めていないこと</h2><ul class="note"><li>柱と土台の計算、地面の強さ、その土地の建築の決まりは、建築士に見てもらう必要がある。</li><li>かべの厚さと窓の種類で、冬のあたたかさは大きく変わる。</li><li>手ざわりは画面では分からない。床と布は、見本をさわってから決める。</li></ul></section>
+    <section><h2>まだ決めていないこと</h2><ul class="note"><li>柱と土台の計算、地面の強さ、その土地の建築の決まりは、建築士に見てもらう必要がある。</li><li>かべの厚さと窓の種類で、冬のあたたかさは大きく変わる。</li><li>はじめての場所では、だれでも落ちつかないことがある。若い人の実験では、眠りの浅さは2回目の夜には消えた（<a href="https://doi.org/10.1016/j.cub.2016.02.063" target="_blank" rel="noopener">2016</a>）。似た広さの平屋に2泊してから決めたい。</li><li>手ざわりは画面では分からない。床と布は、見本をさわってから決める。</li></ul></section>
     <p class="note" style="margin-top:34px"><a href="../">あそび場へもどる</a></p>
   </main>
 </div>

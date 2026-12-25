@@ -9,7 +9,7 @@ import { drawPlan } from './plan2d.js';
 import { WHY } from './evidence.js';
 import { sunPos, riseSet, SHINE } from './sun.js';
 import { patch, enters, up as sunUp, heat } from './rays.js';
-import { CARE } from './care.js';
+import { CARE, HIDDEN } from './care.js';
 
 if (!document.getElementById('app')) throw 'measure only';
 const $ = id => document.getElementById(id), KEY = 'play-house-v3', root = $('app');
@@ -175,6 +175,7 @@ $('garden').innerHTML = TG.map(([k, n]) => `<button data-k="${k}">${n}</button>`
 $('garden').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; if (k === 'solar') S.solar = !S.solar; else S.g[k] = !S.g[k]; marks(); save(); if (W) busy(() => rebuild('house')); };
 $('places').innerHTML = Object.entries(PLACES).map(([k, v]) => `<button data-v="${k}">${v.name}</button>`).join('');
 $('places').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.place = b.dataset.v; marks(); save(); if (W) busy(() => rebuild('all')); };
+$('hidden').innerHTML = '<tr><th>どこ</th><th>決めること</th><th>わけ</th></tr>' + HIDDEN.map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`).join('');
 $('why').innerHTML = WHY.map(w => `<details><summary><b>${w.t}</b><em class="c${w.c}">${['', 'まだ弱い', 'ほどほど', '強い'][w.c]}</em><span>${w.do}</span></summary><p>${w.ev}</p><p class="lim">${w.lim}</p><p class="src">${w.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</p></details>`).join('');
 function marks() {
   const on = (q, v) => { for (const b of $(q).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === v); }; on('tabs', PLANS[S.plan].of || S.plan); on('two', S.plan === 'd2' ? 'd2' : 'd'); on('desks', S.plan); $('desks').hidden = $('deskT').hidden = !PLANS[S.plan].main || S.plan === 'd2'; on('ceils', S.ceil); $('man').setAttribute('aria-pressed', !!S.man); on('season', S.season); on('months', '' + S.month); on('turns', '' + S.turn); on('hills', S.hill); on('sunR', room); on('places', S.place);

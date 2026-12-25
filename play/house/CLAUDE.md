@@ -7,7 +7,7 @@
 - **公開ページに書かない**：個人のこと（名前・金額・場所・暮らしの事情）。日ざしの計算は「北緯35度の例」とだけ書く。
 - 直すのは `src/`。`house.js` は組み立てずみの1ファイルなので手で直さない。
   - `plans.js` 間取りの正本（平面図も立体も歩ける所もここから）。`FLOW` 1日の流れ、`m` 測った値。
-  - `house.js` かべ・屋根・窓、`furniture.js` 家具、`life.js` 暮らしの物（机・いす・食事・くつ・人かげ）、`indoor.js` 部屋の光（窓から見える空の広さを先に計算）、`land.js` 景色・庭、`sun.js` 本当の太陽の動き（月ごとの21日）と天気、`rays.js` 日だまり・窓から入る熱・机の明るさ、`care.js` 手入れの表、`walk.js` 歩ける所と道さがし、`plan2d.js` 平面図、`evidence.js` 根拠と確かさ、`app.js` 画面、`tex.js` 模様。
+  - `house.js` かべ・屋根・窓、`furniture.js` 家具、`life.js` 暮らしの物（机・いす・食事・くつ・人かげ）、`indoor.js` 部屋の光（窓から見える空の広さを先に計算）、`land.js` 景色・庭、`sun.js` 本当の太陽の動き（月ごとの21日）と天気、`rays.js` 日だまり・窓から入る熱・机の明るさ、`care.js` 手入れの表と「目に見えない所」（`HIDDEN`：断熱・すき間・床の下・換気）、`walk.js` 歩ける所と道さがし、`plan2d.js` 平面図、`evidence.js` 根拠と確かさ、`app.js` 画面、`tex.js` 模様。
 - 組み立て：別のフォルダで `npm i three esbuild` →
   `NODE_PATH=<そのフォルダ>/node_modules <そのフォルダ>/node_modules/.bin/esbuild play/house/src/app.js --bundle --minify --format=iife --outfile=play/house/house.js`
 - 間取りを変えたら `node play/house/tools/measure.mjs` で測りなおし、`plans.js` の `m` を書きかえる。日ざしは `node play/house/tools/sun.mjs d,a`。全部の行き先へ歩けるかは、`NaN`/`null` が出ないことで分かる。
@@ -23,6 +23,8 @@ num: 冬至・家ぜんぶの床の日だまり(8〜17時平均) = d 13.1 / a 7.
 num: 1日の動き = d 55 / a 51 / b 71 / c 66 m; 外にふれる面積 = d 198 / a 178 / b 227 / c 209 ㎡; 掃除する床 = d 38 / a 33 / b 43 / c 39 ㎡ | src: tools/measure.mjs 2026-12-25 | conf: high
 num: 冬至の寝室の朝日 = 開けた土地 7:45、東に15度の山 9:10 | src: rays.js enters 2026-12-25 | conf: high
 claim: d の机は「かべを背に部屋を見わたす」。画面に直の日 = 0（各月21日・晴れ）; かべ向き 12月1.5時間; 庭向きは画面のうしろ±20度の41度が窓。弱点 = 窓が右で、右手のかげが出やすい | src: tools/desk.mjs、OSHA computer workstation | conf: mid
+claim: 間取りより、断熱・すき間・換気・床の下を先に決める。暖房に要る力は約4割へる見こみ（中20℃・外−2℃、日ざしなしの粗い計算） | src: 健康な家の研究調べ 2026-12-25（表は src/care.js HIDDEN） | conf: mid
+claim: 高い天井が体によい証拠はない。「高い天井で試験の点が下がる」論文(2024)は取り下げ、使わない | src: 10.1016/j.jenvp.2024.102367 | conf: high
 claim: 2列の四角い形（52.9㎡）も試してやめた（寝室の冬の日だまりが約1/10） | src: 2026-12-25 計算 | conf: high
 claim: 健康への効きめはこの家では測っていない（根拠は一般の研究） | src: src/evidence.js | conf: high
 ```
