@@ -45,3 +45,8 @@ export function shapes(list, cell = 12) {
   const dist = (x, z) => { const c = at(x, z); let d = 6; if (c) for (const [A, B] of c[1]) { const dx = B[0] - A[0], dz = B[1] - A[1], k = Math.max(0, Math.min(1, ((x - A[0]) * dx + (z - A[1]) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - A[0] - dx * k, z - A[1] - dz * k)); } return has(x, z) ? -d : d; };
   return { has, dist };
 }
+// 線の集まり：(x, z) からいちばん近い線までの距離。reach より遠ければ reach
+export function lines(list, reach) {
+  const M = new Map(), cell = 8, f = (v) => Math.floor(v / cell); for (const S of list) for (let n = 1; n < S.length; n++) { const A = S[n - 1], B = S[n]; for (let i = f(Math.min(A[0], B[0]) - reach); i <= f(Math.max(A[0], B[0]) + reach); i++) for (let j = f(Math.min(A[1], B[1]) - reach); j <= f(Math.max(A[1], B[1]) + reach); j++) { const k = i * 4096 + j, q = M.get(k); if (q) q.push(A, B); else M.set(k, [A, B]); } }
+  return (x, z) => { const q = M.get(f(x) * 4096 + f(z)); let m = reach * reach; if (q) for (let i = 0; i < q.length; i += 2) { const A = q[i], B = q[i + 1], dx = B[0] - A[0], dz = B[1] - A[1], k = Math.max(0, Math.min(1, ((x - A[0]) * dx + (z - A[1]) * dz) / (dx * dx + dz * dz || 1))); m = Math.min(m, (x - A[0] - dx * k) ** 2 + (z - A[1] - dz * k) ** 2); } return Math.sqrt(m); };
+}

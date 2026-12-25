@@ -12,8 +12,11 @@ const TAU = Math.PI * 2, mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 // Frame を、縦横 CELL m のマスごとの Frame に分ける。空（組5）と水面（組7）は分けない
 function split(F, CELL = 56) {
   const M = new Map(), get = (g, x, z) => { const k = g === 5 || g === 7 ? 'all' + g : Math.floor(x / CELL) + ',' + Math.floor(z / CELL); let f = M.get(k); if (!f) { f = new Frame(); f.box3 = new T.Box3(); f.all = k[0] === 'a'; f.sky = g === 5; M.set(k, f); } return f; }, v = new T.Vector3();
-  const { p, pg, a, b, c, g } = F, tint = Object.keys(F).filter((k) => k !== 'p' && !['a', 'b', 'c'].includes(k) && Array.isArray(F[k]) && p.length && F[k].length === p.length); // 面の色の列
-  for (let i = 0; i < pg.length; i += 3) { const o = i * 3, f = get(pg[i], (p[o] + p[o + 3] + p[o + 6]) / 3, (p[o + 2] + p[o + 5] + p[o + 8]) / 3); for (let k = 0; k < 9; k++) f.p.push(p[o + k]); for (const n of tint) for (let k = 0; k < 9; k++) f[n].push(F[n][o + k]); f.pg.push(pg[i], pg[i], pg[i]); for (let k = 0; k < 9; k += 3) f.box3.expandByPoint(v.set(p[o + k], p[o + k + 1], p[o + k + 2])); }
+  const { p, pg, a, b, c, g } = F, tint = Object.keys(F).filter((k) => !['p', 'a', 'b', 'c'].includes(k) && (Array.isArray(F[k]) || F[k] instanceof Float32Array) && p.length && F[k].length === p.length); // 面の色の列
+  // 面は、先に数えてから入れる（列をのばしながら入れるより速い）
+  const n = pg.length / 3, to = new Array(n); for (let i = 0; i < n; i++) { const o = i * 9, f = to[i] = get(pg[i * 3], (p[o] + p[o + 3] + p[o + 6]) / 3, (p[o + 2] + p[o + 5] + p[o + 8]) / 3); f.n = (f.n || 0) + 1; }
+  for (const f of M.values()) { f.p = new Float32Array(f.n * 9); f.pg = new Float32Array(f.n * 3); for (const k of tint) f[k] = new Float32Array(f.n * 9); f.n = 0; }
+  for (let i = 0; i < n; i++) { const f = to[i], o = i * 9, m = f.n++ * 9, q = f.p, { min, max } = f.box3; for (let k = 0; k < 9; k++) q[m + k] = p[o + k]; for (const e of tint) { const A = F[e], B = f[e]; for (let k = 0; k < 9; k++) B[m + k] = A[o + k]; } f.pg[m / 3] = f.pg[m / 3 + 1] = f.pg[m / 3 + 2] = pg[i * 3]; for (let k = 0; k < 9; k += 3) { const x = p[o + k], y = p[o + k + 1], z = p[o + k + 2]; if (x < min.x) min.x = x; if (x > max.x) max.x = x; if (y < min.y) min.y = y; if (y > max.y) max.y = y; if (z < min.z) min.z = z; if (z > max.z) max.z = z; } }
   for (let i = 0; i < a.length; i += 3) { const n = i / 3 * 2, f = get(g[n], (a[i] + b[i]) / 2, (a[i + 2] + b[i + 2]) / 2); f.a.push(a[i], a[i + 1], a[i + 2]); f.b.push(b[i], b[i + 1], b[i + 2]); f.c.push(c[i], c[i + 1], c[i + 2]); f.g.push(g[n], g[n + 1]); f.box3.expandByPoint(v.set(a[i], a[i + 1], a[i + 2])).expandByPoint(v.set(b[i], b[i + 1], b[i + 2])); }
   return [...M.values()];
 }

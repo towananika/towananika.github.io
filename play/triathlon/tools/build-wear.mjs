@@ -1,4 +1,5 @@
 // 服と靴の形を作って wear.bin にまとめる：node tools/build-wear.mjs /tmp/b [名前,…]（meshoptimizer を入れたフォルダ）
+// 大人の夏の服（resort.html）は別のファイル：OUT=resort.bin node tools/build-wear.mjs /tmp/b feet,arms,legs,ankles,chest,strappy,<resort.mjs の名前,…>
 // 形は tools/wear/closet.mjs。色と柄は動かす時に src/wear/art.js が描くので、ここには入らない
 import fs from 'node:fs'; import os from 'node:os'; import { Worker, isMainThread, parentPort } from 'node:worker_threads'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setup } from './wear/make.mjs'; import { CLOSET, SHOES, SKIN } from './wear/closet.mjs'; import { HERO, HERO_SHOES } from './wear/hero.mjs'; import { RESORT, RESORT_SHOES } from './wear/resort.mjs'; import { limbs } from './wear/limbs.mjs';

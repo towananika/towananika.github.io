@@ -21,7 +21,7 @@ import { Live, DEV, LIGHT, uniforms as SCENE } from './draw.js';
 import { leap } from './poses.js';
 import { sit, deck } from './ride-pose.js';
 import { alive } from './alive.js';
-import { isNew, toon, outline, through, makeup, skinOf } from './toon.js';
+import { isNew, toon, outline, through, makeup, skinOf, lensOf } from './toon.js';
 
 const J = window.LightJoints, G = window.LightGait, R = window.LightStride, ST = window.LightStand, W = window.LightWeight, LP = window.LightPeople, C = window.TriCore, B = window.TriBike, S = window.TriSwim, BODY = window.TriBody, MU = window.TriMuscle;
 const GAIT = { ...GAIT9, ...GAIT3 }, RIDE = { ...RIDE9, ...BIKE3 }, SWIM = { ...SWIM9, ...SWIM3 };
@@ -84,7 +84,7 @@ function person(K, id, info) {
   // 自転車を、その人の体に合わせる：またがった形を2つ（ハンドルの上・エアロ）作って、肩の場所と腕の長さを測る
   { const F = [0, 1].map((lean) => { const r = B.create({}, size); for (let i = 0; i < 90; i++) B.step(r, { v: 9, lean }, 0.05); const Q = B.body(r, B.pose(r), { unit: 1, at: [0, 0, 0] }); fit(Q, [0, 0, 0], { dt: 0 }); const L = pt('leftUpperArm'), Rr = pt('rightUpperArm'), el = pt('leftLowerArm'), ha = pt('leftHand'); return { sh: [(L[0] - Rr[0]) / 2 / size, ((L[1] + Rr[1]) / 2 - B.GEOM.bb) / size, (L[2] + Rr[2]) / 2 / size], ua: len(sub(el, L)) / size, fa: len(sub(ha, el)) / size }; }); B.tune(rb, F[0].sh, F[1].sh, F[0].ua, F[0].fa); }
 
-  return { id, root, look, bikeMat, dressy: !!NEW, makeup: (name) => NEW && makeup(NEW.U, id, name), skin: (name) => NEW && skinOf(NEW.U, id, name), body: info, act: ms.act, bike: rb, run: gr,
+  return { id, root, look, bikeMat, dressy: !!NEW, makeup: (name) => NEW && makeup(NEW.U, id, name), skin: (name) => NEW && skinOf(NEW.U, id, name), lens: (name) => NEW && lensOf(NEW.U, name), body: info, act: ms.act, bike: rb, run: gr,
     get hit() { return hit; }, get stroke() { return rs.ph; },
     head: () => m.bone('head'), bone: (n) => m.bone(n),
     // s = { mode:'run'|'bike'|'swim', x, y, z, yaw, v, vy, air, slope, bank, pitch, tilt, dash, coast, joy, surf }。surf 1＝水面のクロール（はぶくと、もぐって泳ぐ）
