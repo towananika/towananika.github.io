@@ -22,9 +22,12 @@
   const AMAX = 5.4, REACH = (TH + SH) * 0.997, BMAX = 64; // この加速（m/秒²）で acc = 1
 
   // 「位置について」と「用意」。足は線の手前に着いたまま、体重だけが前足へうつる。px＝腰が前へ出る長さ
+  // スタートの姿勢（本人 2026-12-25「スタートの姿勢について調べて。」）。1500mは立ったままのスタートで、「位置について」の次は、みんなが止まったら、すぐ号砲（「用意」はない。400mまでの短い競走とちがう）。
+  // [0] 線のすぐ後ろで、静かにまっすぐ立つ。[1] 構え：足は前後に約45cm、ひざを少し曲げ、体を前へ、重さの2/3ほどを前の足に。前の足と反対の腕を前へ、もう片方は後ろへ（NYRR の Standing Start の教え方）
+  // 1人ずつの小さなちがいは STYLE の rd（sp・ch＝前への傾き、hd＝目線（＋は下）、arm・el＝腕の開き、Y＝腰の高さ）
   const ZF = 0.17, ZB = -0.27, READY = [
-    { px: 0, Y: 0.84, sp: 7, ch: 9, hd: 4, bL: 2, bR: 22, tw: 0.05, pt: -0.04, arm: { aL: [-12, 0.2, 62], aR: [2, 0.2, 58] } },
-    { px: 0.11, Y: 0.735, sp: 43, ch: 47, hd: 20, bL: 7, bR: 40, tw: 0.2, pt: -0.12, arm: { aL: [-56, 0.2, 92], aR: [42, 0.14, 88] } }];
+    { px: 0, Y: 0.845, sp: 2, ch: 3, hd: 2, bL: 2, bR: 16, tw: 0.04, pt: -0.02, arm: { aL: [-5, 0.15, 24], aR: [1, 0.15, 26] } },
+    { px: 0.11, Y: 0.748, sp: 36, ch: 41, hd: 15, bL: 7, bR: 40, tw: 0.2, pt: -0.12, arm: { aL: [-56, 0.2, 92], aR: [42, 0.14, 88] } }];
 
   function create(style, size) { return { ph: 0.5, acc: 0, v: 0, sd: 0.3, SL: 0.62, st: Object.assign({}, STYLE, style), size: size || 1, n: 0, hit: '', set: 0, on: false, t: 0, slope: 0, tired: 0, load: 1, CL: 0, leap: null, pre: 0, abs: 0, did: -1, f: { L: { z: ZF, b: 2, g: true }, R: { z: ZB, b: 22, g: true } } }; }
   function stand(r, k) { const A = READY[0], B = READY[1], e = ss(k), px = mix(A.px, B.px, e); r.on = false; r.set = e; r.f.L.z = ZF - px; r.f.R.z = ZB - px; r.slope = 0; r.load = 1; r.f.L.b = mix(A.bL, B.bL, e); r.f.R.b = mix(A.bR, B.bR, e); r.px = px * r.size; }
@@ -65,7 +68,7 @@
   // いまの姿勢。m：tired 0〜1（つかれ）、slope（坂。上りが＋）、dig 0〜1（どれだけ力を出しているか）、turn（曲がり）、br −1〜1（息。＋で吸う）
   // 全力（dig）：前へ倒れ、ひざと腕が大きく振れる。力が残っていない子（tired）は、ひざが上がらず、頭と肩がゆれ、腕が体の前で横へ流れる
   function pose(r, m) {
-    m = m || {}; const st = r.st, v = r.v, acc = Math.max(0, r.acc), brake = Math.max(0, -r.acc), T = m.tired || 0, dg = r.on ? m.dig || 0 : 0, pw = dg * (1 - T * 0.28), dv = drive(r), X = r.on ? ss((dg - 0.62) / 0.34) * (1 - T * 0.25) * (1 - 0.6 * dv) : 0, /* 全力のしるし。本人 2026-12-25「もっと現実的からちょっとした全力走りがわかるように」＝現実の値を土台に、うで・ひざ・けりだけ1〜2割強める。傾きは強めない */ br = m.br || 0, slope = r.slope, sd = r.sd, run = clamp(v / 6.5, 0, 1.1), ph = cyc(r.ph), L0 = READY[0], L1 = READY[1], S = (k) => mix(L0[k], L1[k], r.set), g = r.on ? ss(r.t / 0.42) : 0;
+    m = m || {}; const st = r.st, v = r.v, acc = Math.max(0, r.acc), brake = Math.max(0, -r.acc), T = m.tired || 0, dg = r.on ? m.dig || 0 : 0, pw = dg * (1 - T * 0.28), dv = drive(r), X = r.on ? ss((dg - 0.62) / 0.34) * (1 - T * 0.25) * (1 - 0.6 * dv) : 0, /* 全力のしるし。本人 2026-12-25「もっと現実的からちょっとした全力走りがわかるように」＝現実の値を土台に、うで・ひざ・けりだけ1〜2割強める。傾きは強めない */ br = m.br || 0, slope = r.slope, sd = r.sd, run = clamp(v / 6.5, 0, 1.1), ph = cyc(r.ph), L0 = READY[0], L1 = READY[1], rd = st.rd || {}, S = (k) => mix(L0[k], L1[k] + (rd[k] || 0), r.set), g = r.on ? ss(r.t / 0.42) : 0;
     const tw2 = Math.cos(TAU * 2 * ph), amp = r.on ? clamp(0.35 + v / 4, 0, 1) : 0;
     let sp = lean(v * r.size, r.acc * AMAX * r.size, m.wind == null ? v * r.size : m.wind, slope) + st.lean + 15 * dv + 2.2 * tw2 * run, ch = sp * 0.93 - 3 * tw2 * run + T * 4 + pw * 1.5 - br * 2.2, hd = Math.min(sp * 0.42, 22) - 4 + T * 2.5 * (1 + Math.sin(TAU * 2 * ph) * 0.8) - br * 1.5 * (dg + T) + st.head;
     let pt = 0.17 * amp * st.twist * Math.cos(TAU * (ph - 0.8)) * (1 + acc * 0.5 + pw * 0.2), tw = -pt * (1.75 + 0.95 * pw + 0.45 * X + 0.4 * T);
@@ -106,7 +109,7 @@
     q.br = br * 0.9 + T * 0.7 + dg * 0.25; q.lo = -Y; q.sp = [lat, Math.cos(sp * D), Math.sin(sp * D)]; q.ch = [-lat * 0.7 + (m.turn || 0), Math.cos(ch * D), Math.sin(ch * D)]; q.hd = [lat * 0.3 + Math.sin(TAU * ph) * (0.03 * T + 0.05 * T * dg), Math.cos(hd * D), Math.sin(hd * D)];
     return q;
   }
-  const S0 = (r, s) => READY[0].arm['a' + s].map((x, i) => mix(x, READY[1].arm['a' + s][i], r.set));
+  const S0 = (r, s) => READY[0].arm['a' + s].map((x, i) => mix(x, READY[1].arm['a' + s][i] + (r.st.rd && i !== 1 ? (i ? r.st.rd.el || 0 : (s === 'L' ? -1 : 1) * (r.st.rd.arm || 0)) : 0), r.set));
   root.LightStride = { create, stand, go, step, pose, STYLE, AMAX, stepLen, contact, lean };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.LightStride;
 })(typeof window !== 'undefined' ? window : globalThis);
