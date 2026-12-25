@@ -4,7 +4,7 @@
 import { real } from './real.js';
 import { tria } from './tria.js';
 import { athlon } from './athlon.js';
-import { light, open } from './rules.js';
+import { light, open, need } from './rules.js';
 import { space } from './space.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), turn = (a, b) => { let d = (b - a) % 6.283185; if (d > 3.141593) d -= 6.283185; if (d < -3.141593) d += 6.283185; return d; };
@@ -52,9 +52,10 @@ function swim(G, i, dt) {
 
 const MOVE = { run, bike, swim };
 export function step(G, S, i, dt) {
-  if (G.over) return; const b = G.b, w = G.w; G.t += dt; MOVE[b.mode](G, i, dt); b.joy = Math.max(0, b.joy - dt);
-  w.lights.forEach((l, n) => { if (S.lit.includes(n)) return; const d = l.float ? Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) : Math.abs(l.y - b.y) < 2.5 ? Math.hypot(l.x - b.x, l.z - b.z) : 99; if (d < REACH[b.mode] && light(S, n)) { b.joy = 2.5; say(G, 'light', n); if (open(S)) say(G, 'open'); } });
-  const g = w.gate, d = Math.hypot(g.x - b.x, g.up ? g.y - b.y : 0, g.z - b.z); if (d < g.r * 0.9 && Math.abs(g.y - b.y) < 4) { if (open(S)) { G.over = true; say(G, 'gate'); } else if (!G.near) { G.near = true; say(G, 'shut', w.lights.length - S.lit.length); } } else if (d > g.r + 3) G.near = false;
+  const b = G.b, w = G.w; G.t += dt; MOVE[b.mode](G, i, dt); b.joy = Math.max(0, b.joy - dt); if (G.over) return;
+  w.lights.forEach((l, n) => { if (S.lit.includes(n) || l.awake === false) return; const d = l.float ? Math.hypot(l.x - b.x, l.y - b.y, l.z - b.z) : Math.abs(l.y - b.y) < 2.5 ? Math.hypot(l.x - b.x, l.z - b.z) : 99; if (d < REACH[b.mode] && light(S, n)) { b.joy = 2.5; say(G, 'light', n); if (S.lit.length === need(S)) say(G, 'open'); } });
+  const g = w.gate, d = Math.hypot(g.x - b.x, g.up ? g.y - b.y : 0, g.z - b.z); if (d < g.r * 0.9 && Math.abs(g.y - b.y) < 4) { if (open(S)) { G.over = true; say(G, 'gate'); } else if (!G.near) { G.near = true; say(G, 'shut', need(S) - S.lit.length); } } else if (d > g.r + 3) G.near = false;
 }
 // 次に行く所（矢印と距離）：近い灯、なければ門
-export function next(G, S) { let o = null, bd = 1e9; G.w.lights.forEach((l, n) => { if (S.lit.includes(n)) return; const d = Math.hypot(l.x - G.b.x, l.z - G.b.z); if (d < bd) { bd = d; o = { x: l.x, y: l.y + (l.float ? 0 : 1.2), z: l.z, n }; } }); const g = G.w.gate; return o || { x: g.x, y: g.y + (g.up ? 0 : 1.6), z: g.z, n: -1 }; }
+export function next(G, S) { let o = null, bd = 1e9; G.w.lights.forEach((l, n) => { if (S.lit.includes(n)) return; const d = Math.hypot(l.x - G.b.x, l.z - G.b.z); if (d < bd) { bd = d; o = { x: l.x, y: l.y + (l.float ? 0 : 1.2), z: l.z, n }; } }); return o || exit(G); }
+export function exit(G) { const g = G.w.gate; return { x: g.x, y: g.y + (g.up ? 0 : 1.6), z: g.z, n: -1 }; }

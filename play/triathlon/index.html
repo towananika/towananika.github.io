@@ -16,7 +16,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--lamp);outline-offse
 #bar{position:fixed;inset:calc(env(safe-area-inset-top) + 10px) 12px auto;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
 #bar button{pointer-events:auto;min-height:44px;padding:0 14px;background:var(--glass);font-size:14px}
 #dots{display:flex;gap:10px}#dots i{width:12px;height:12px;border:1.5px solid var(--ink);transform:rotate(45deg)}#dots i.on{background:var(--lamp);border-color:var(--lamp)}
-#near{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 62px);display:flex;align-items:center;gap:6px;padding:2px 12px 2px 8px;background:var(--glass);font-size:14px;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}#near svg{width:24px;height:24px}
+#chips{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 62px);display:flex;gap:6px;pointer-events:none}
+.chip{display:flex;align-items:center;gap:6px;padding:2px 12px 2px 8px;background:var(--glass);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}.chip svg{width:24px;height:24px}
 #say{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);margin:0;top:calc(env(safe-area-inset-top) + 104px);padding:6px 14px;background:var(--glass);text-align:center;font-weight:700;pointer-events:none;opacity:0;transition:opacity .4s}
 #stick{position:fixed;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:1.5px solid var(--line);pointer-events:none}#stick b{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--glass)}
 #act{position:fixed;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 28px);width:92px;height:92px;border-radius:50%;background:var(--glass);border-color:var(--ink);font-weight:700;font-size:15px;touch-action:none}
@@ -32,25 +33,37 @@ h1{margin:0;font-size:clamp(32px,9vw,46px);line-height:1.2;font-weight:800}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg);border-color:var(--ink);font-weight:700}
 #go{width:100%;min-height:56px;border:0;background:var(--lamp);color:#1a1208;font-weight:800;font-size:18px}#go:disabled{opacity:.6}
 .cr{margin:10px 0 0;font-size:12px}.cr a{color:inherit;display:inline-block;padding:8px 0}
+[hidden]{display:none!important}
+#tabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:14px}#tabs button{min-height:44px;font-size:15px;background:var(--glass)}#tabs button+button{border-left:0}
+#cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}#cast button{min-height:60px;padding:6px;line-height:1.35;background:var(--glass)}#cast b{display:block;font-size:17px}#cast span{font-size:12px}#cast button:disabled{cursor:default;opacity:.7}
+.set{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.set button{flex:1 1 auto;min-height:44px;padding:6px 12px;font-size:14px;background:var(--glass)}
+#talk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 20px);width:min(640px,calc(100% - 24px));min-height:112px;padding:14px 18px 34px;text-align:left;background:var(--glass);line-height:1.6;font-size:17px;border-color:var(--ink)}#talk b{display:block;font-size:14px;margin-bottom:2px}#talk i{position:absolute;right:16px;bottom:8px;font-style:normal;font-size:13px}
+#fade{position:fixed;inset:0;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .45s}#fade.on{opacity:1}
+#card{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;background:rgb(6 10 26/.55);padding:16px}#card>div{width:min(440px,100%);padding:22px 20px;background:var(--bg);border:1.5px solid var(--line)}#card h2{margin:0 0 8px;font-size:22px;line-height:1.4}#card p{margin:0 0 12px;line-height:1.7}#card .mail{padding:10px 14px;border:1.5px solid var(--line)}#card .mail b{display:block;font-size:13px}#card button{display:block;width:100%;min-height:52px;margin-top:8px;padding:8px 12px;font-weight:700}#card button span{display:block;font-size:12px;font-weight:400}#card button.main{background:var(--lamp);color:#1a1208;border-color:var(--lamp)}#card button:disabled{opacity:.6;cursor:default}
 @media (min-aspect-ratio:1/1){#top{background:linear-gradient(90deg,var(--bg) 30%,transparent 62%)}.in{margin:auto auto auto 5vw;max-width:420px;padding-top:16px}}
-@media (prefers-reduced-motion:reduce){#say{transition:none}}
+@media (prefers-reduced-motion:reduce){#say,#fade{transition:none}}
 </style>
 </head>
 <body>
 <canvas id="cv" aria-label="3Dの世界。キーか、画面の左がわを引いて動きます"></canvas>
 <div id="bar" hidden><button id="back">世界をえらぶ</button><div id="dots" role="img"></div><button id="snd">音あり</button></div>
-<div id="near" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path id="arw" d="M0-9 6 7 0 3-6 7Z" fill="currentColor"/></svg><span id="dist"></span></div>
+<div id="chips" hidden><span class="chip" id="near" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-9 6 7 0 3-6 7Z" fill="currentColor"/></svg><span></span></span><span class="chip" id="door" hidden><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-9 6 7 0 3-6 7Z" fill="currentColor"/></svg><span></span></span></div>
 <p id="say" role="status"></p>
 <div id="stick" hidden><b></b></div>
 <button id="act" hidden>とぶ</button>
+<button id="talk" hidden><b></b><span></span><i>つぎへ</i></button>
+<div id="fade" aria-hidden="true"></div>
+<div id="card" role="dialog" aria-modal="true" aria-labelledby="ct" hidden><div></div></div>
 <section id="top"><div class="in">
 <h1>トライアスロン</h1>
-<p id="lead" data-v="物にさわれる3つの世界を、自由に動きまわる。">物にさわれる3つの世界を、自由に動きまわる。</p>
-<p class="lab" id="lw">世界</p><div id="worlds" role="group" aria-labelledby="lw"></div>
-<p class="lab" id="lc">動かす人</p><div id="who" role="group" aria-labelledby="lc"></div>
+<p id="lead"></p>
+<div id="tabs" role="group" aria-label="遊び方"><button data-v="night">夜をはじめる</button><button data-v="free">自由に見て回る</button></div>
+<div id="pnight"><p class="lab" id="lh">主人公</p><div id="cast" role="group" aria-labelledby="lh"></div><div class="set"><button id="limit"></button><button id="again" hidden>はじめから</button></div></div>
+<div id="pfree"><p class="lab" id="lw">世界</p><div id="worlds" role="group" aria-labelledby="lw"></div>
+<p class="lab" id="lc">動かす人</p><div id="who" role="group" aria-labelledby="lc"></div></div>
 <button id="go" disabled>読みこみ中…</button>
 <p class="cr"><a href="../">あそび場へ</a>　物理：<a href="vendor/rapier-LICENSE.txt">Rapier（Apache-2.0）</a><br><span id="piano"></span></p>
 </div></section>
-<script src="worlds.js?v=3"></script>
+<script src="worlds.js?v=4"></script>
 </body>
 </html>
