@@ -15,7 +15,7 @@
 |---|---|
 | 組み立て（画面・操作・カメラ・物理・遊び） | `index.html` `worlds.js`（できあがり。ここだけが作る） `src/main.js` `src/view.js` `src/camera.js` `src/input.js` `src/space.js` `src/sim.js` `src/rules.js` `src/phys.js` `src/draw.js` `src/sound.js` `src/auto.js` `test/` `tools/build.cjs` `tools/test.cjs` `vendor/`（Rapier） `card.webp` `SPEC.md` |
 | 3Dキャラ | `src/hero.js` `src/poses.js` `src/asa.js` `frame.bin` `tools/bake-hero.cjs` `tools/frame.mjs` `src/motion/` `src/who-new.js` `src/chara.js` `chara.html` `chara.js` `tools/build-chara.cjs` `tools/body-fit.js` `tools/motion-check.js` |
-| 3Dマップ | `src/real.js` `src/tria.js` `src/athlon.js` `src/map/` `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
+| 3Dマップ | `src/place.js` `src/place/`（実在の場所の町と、同じ地形に建て直した町。`homes.js` は住まいの型、`fan.js` は3つの時期、`plan.js` と`data.js` は道具が作った表で、手で直さない。使う画面には `w.credit` を必ず出す） `src/real.js` `src/tria.js` `src/athlon.js` `src/map/` `test/map.mjs` `tools/map.cjs` `tools/map-check.cjs` |
 | 乗り物 | `src/ride.js` `src/ride-draw.js` `src/ride-pose.js` `test/ride.mjs` `test/ride-page.cjs` `tools/ride-test.cjs` |
 | いっしょに歩く人の意志・町の暮らし | `src/live/` `live.html` `live.js` `tools/live-check.cjs` `tools/build-live.cjs` |
 | 服 | `src/wear/` `wear.html` `wear.js` `wear.bin` `tools/wear/` `tools/build-wear.mjs` `tools/build-wear-page.cjs` |
@@ -66,6 +66,7 @@
 - 流れ：夜の駅の会話 → 暗い画面で眠る → 夢の町（灯が3つ）→ 目がさめて、朝の駅。灯が1つともると朝の駅が開き、のこりは寄り道。時間が進むのは夢の中だけ。
 - `src/night.js`＝決まり（一晩の長さは `LONG`、朝の駅を開ける灯の数は `NEED`）。`src/find.js`＝人ごとの灯の見つけ方（`HOW`）。`src/script/<id>.js`＝台本。`src/story.js`＝台本から場面の行を出す（`HEROES`・`SCRIPT` に足すと選べる）。`src/sky.js`＝残り時間を見せる空の明るさ。`src/people.js`＝人の名前と、町の人の役。
 - ふつうの画面に出す世界は、現実とトライアの2つ。ほかは開発の時だけ `?dev` で開く。
+- 現実と朝の駅は、実在の場所を公開データから写した町（`src/place.js`）。画面の左下に、いつも出典（`w.credit`）を出す。これはデータの使用条件なので消さない。地名は画面に出さない。自由に見て回る時の現実には、光の灯と門を置かない。
 - ナギの見つけ方：灯のそばを通りすぎて少し離れると、うしろで色がつく。もどってさわるとともる。
 - ナギの魔法（`src/echo.js`、絵は `src/echo-draw.js`）：物を押すと、3秒おくれて、もう一度同じ向きに力が届く。重い物は1回では動かず、おくれて届く力と自分の力を合わせると動く。数はファイルの始めの `E`。
 - 台本の形：`partner`、`start`、`hint`、`real = { gate }`（眠る前のひとこと）、`tria = { enter, wake[3], lit[3], chat[3], open }`、`home = { wake, enter }`、`meet`、`words`、`reply = { few, many, all }`（灯が1つ・2つ・3つ）、`late`（間に合わない朝ごとに1つ）、`end`。`start` は、相手の最後の行の2つあとから、暗い画面になる。形と字数は `test/night.mjs` が見る。
