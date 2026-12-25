@@ -1,11 +1,11 @@
 // 着せるしくみ：const C = await closet('wear.bin')、const w = C.dress(h, look)（h＝hero.js の make(id) の人）。毎コマ h.set(…) のあとに w.step(dt, { v, yaw })。w.off() でもとの服へ
 // 体は変えない：もとの服の三角形をかくし、同じ骨の数（uB）で動く服を足すだけ。体型（people-new.js）を変えても、そのままついてくる
 import * as T from 'three';
-import { clothMat } from './cloth.js'; import { paint } from './art.js'; import { check } from './looks.js'; import { NOFIG } from '../figure.js';
+import { clothMat } from './cloth.js'; import { paint } from './art.js'; import { check } from './looks.js'; import { NOFIG } from '../figure.js'; import { open } from '../pack.js';
 const LOWN = /^slim$/;
 const TON = [0.941, 0.69, 0.643];
 export async function closet(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error('wear.bin ' + r.status); let raw = new Uint8Array(await r.arrayBuffer()); if (raw[0] === 31 && raw[1] === 139) raw = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const raw = await open(url);
   const hl = new DataView(raw.buffer).getUint32(0, true), heads = JSON.parse(new TextDecoder().decode(raw.subarray(4, 4 + hl))), base = 4 + hl, G = {};
   for (const h of heads) G[h.name] = { h, make() { if (this.g) return this.g; const b = raw.slice(base + h.at, base + h.at + h.bin).buffer, g = new T.BufferGeometry(), n = h.n; let at = 0; const take = (C, k) => { const a = new C(b, at, k); at += a.byteLength; return a; }; g.setIndex(new T.BufferAttribute(take(Uint16Array, h.ni), 1)); for (const [k, C, s, nm] of [['position', Uint16Array, 3, 1], ['uv', Uint16Array, 2, 1], ['normal', Int8Array, 3, 1], ['si', Uint8Array, 4, 0], ['sw', Uint8Array, 4, 1], ['ex', Uint8Array, 3, 1]]) g.setAttribute(k, new T.BufferAttribute(take(C, n * s), s, !!nm)); return (this.g = g); } };
   // 肌の色：その人の首と手の絵から

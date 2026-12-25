@@ -9,6 +9,7 @@ import '../../light/run/people.js';
 import '../../light/run/weight.js';
 import '../../light/walk/gait.js';
 import { lite, BONES } from '../../light/run/chara/lite-src.js';
+import { open } from './pack.js';
 import './motion/core.js';
 import './motion/body.js';
 import './motion/muscle.js';
@@ -35,7 +36,11 @@ for (const id in BONES3) { LP.TABLE[id] = { body: { ...BONES3[id] }, ...MOVE[id]
 const flesh = (id) => Object.assign({}, LP.get(id, 'body'), BODY.BASE, BODY.MADE[id]);
 export function shape(id, b) { const w = Object.assign(flesh(id), b || {}); Object.assign(LP.TABLE[id].body, w, BODY.girths(w)); return BODY.body(w); } // b＝変えたい量だけ。このあとに make した体から変わる
 
-export async function cast(url) { const K = await lite(url), body = {}; for (const id of K.ids) body[id] = shape(id); return { ids: K.ids, body: (id) => body[id], flesh, shape: (id, b) => (body[id] = shape(id, b)), make: (id) => person(K, id, body[id]) }; }
+// url＝frame.bin（全員）か cast.pk.bin（選べる3人だけ。小さくまとめた物）。あとから more('town.pk.bin') で人を足せる。has(id)＝もう読んであるか
+export async function cast(url) {
+  const local = async (u) => URL.createObjectURL(new Blob([await open(u)])), a = await local(url), K = await lite(a), body = {}, ids = [...K.ids]; URL.revokeObjectURL(a); for (const id of ids) body[id] = shape(id);
+  return { ids, body: (id) => body[id], flesh, has: (id) => K.has(id), more: async (u) => { const b = await local(u); try { for (const h of await K.add(b)) { body[h.id] = shape(h.id); if (!ids.includes(h.id)) ids.push(h.id); } } finally { URL.revokeObjectURL(b); } }, shape: (id, b) => (body[id] = shape(id, b)), make: (id) => person(K, id, body[id]) };
+}
 
 // 線と薄い面。画面の中で三角が小さくなるほど線をうすくして、遠い時に線だけで黒くつぶれないようにする
 // 立ち姿。新しいキャラの立ち方は people-new.js、9人は光の駅伝の stand.js

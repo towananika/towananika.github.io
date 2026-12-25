@@ -21,7 +21,7 @@ U.uSun.value.set(0.5, 0.72, 0.62).normalize(); U.uSunC.value.set(0.5, 0.46, 0.38
 
 // 1人を読んで、主役の服を着せる
 async function load(id) {
-  const [K, C] = await Promise.all([cast('frame.bin?v=16'), closet('wear-hero.bin?v=3')]), h = K.make(id), ink = [0.14, 0.2, 0.29];
+  const [K, C] = await Promise.all([cast('cast.pk.bin?v=16'), closet('wear-hero.pk.bin?v=3')]), h = K.make(id), ink = [0.14, 0.2, 0.29];
   h.makeup('bare'); h.look.uInk.value.setRGB(...ink); h.look.uTint.value = 1; h.look.uMus.value = 0;
   h.w = C.dress(h, HERO[id].at(-1), { px: innerWidth < 800 ? 700 : 900 }); now = h; sc.add(h.root); for (let i = 0; i < 90; i++) step(1 / 60);
 }
