@@ -44,5 +44,5 @@ addEventListener('keydown', (e) => { if (e.code === 'Escape' && mode === 'play')
 
 $('piano').textContent = CREDIT;
 (async () => { paint(); try { V = view($('cv')); } catch (e) { $('go').textContent = 'この端末では、3Dの絵を出せませんでした'; return; }
-  try { const [k, r] = await Promise.all([cast('frame.bin?v=2'), import(new URL(RAPIER, location.href).href)]); K = k; RA = r.default; await RA.init(); } catch (e) { $('go').textContent = '読みこめませんでした。開き直してください'; console.error(e); return; }
+  try { const [k, r] = await Promise.all([cast('frame.bin?v=3'), import(new URL(RAPIER, location.href).href)]); K = k; RA = r.default; await RA.init(); } catch (e) { $('go').textContent = '読みこめませんでした。開き直してください'; console.error(e); return; }
   if (!S0.sound) snd.set(false); fit(); put(); wear(); mode = 'top'; $('go').disabled = false; $('go').textContent = 'この世界へ入る'; window.__tri = { V, C, inp, tick, draw, play, title, snd, get G() { return G; }, get S() { return S; }, get mode() { return mode; } }; if (Q.has('still')) { tick(1 / 60); draw(1 / 60); } else requestAnimationFrame((n) => { last = n; frame(n); }); })();
