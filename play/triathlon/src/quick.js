@@ -4,7 +4,7 @@
 import * as T from 'three';
 const lite = new WeakMap(), KEY = /#ifn?def LITE/, heavy = (m) => m.isShaderMaterial && !(m.defines && m.defines.LITE) && (KEY.test(m.fragmentShader) || KEY.test(m.vertexShader));
 function light(m) { let l = lite.get(m); if (!l) { l = new T.ShaderMaterial({ vertexShader: m.vertexShader, fragmentShader: m.fragmentShader, defines: { LITE: 1 }, side: m.side, transparent: m.transparent, depthWrite: m.depthWrite, depthTest: m.depthTest, depthFunc: m.depthFunc, colorWrite: m.colorWrite }); l.uniforms = m.uniforms; lite.set(m, l); } return l; }
-export const quick = () => ({ soon(o) { o.traverse((q) => { if (!q.isMesh) return; if (q.userData.late) q.visible = false; else if (!Array.isArray(q.material) && heavy(q.material)) q.material = light(q.material); }); } });
+export const quick = () => ({ soon(o) { const out = []; /* 隠すだけでは、描く準備に数えられて待ち時間になるので、外す */ o.traverse((q) => { if (!q.isMesh) return; if (q.userData.late) out.push(q); else if (!Array.isArray(q.material) && heavy(q.material)) q.material = light(q.material); }); for (const q of out) q.removeFromParent(); } });
 // ?perf：はじめて開いた人と同じ条件にして（シェーダーのためおきを使わせない）、30ミリ秒より長く止まった所を window.__perf に残す
 export function perf(canvas) {
   const g = canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false, depth: true }), P = Object.getPrototypeOf(g), log = window.__perf = [], salt = `#define SALT_${Date.now()} 1\n`, src = P.shaderSource, names = new WeakMap(); let cur = null;
