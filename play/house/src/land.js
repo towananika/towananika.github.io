@@ -1,4 +1,6 @@
 // 景色：空・太陽・土地・水・木・草・まわりの家
+import { sunPos } from './sun.js';
+import { up } from './rays.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tex, rng, leafTex, waveNormal, softDot } from './tex.js';
@@ -30,16 +32,16 @@ export function groundAt(place, x, z) {
 
 // ---- 季節の色 ----
 export const SEASON = {
-  spring: { name: '春', grass: ['#b3bd8a', '#a0b078'], hill: ['#8d9f76', '#a5b188'], tree: '#a5b981', cherry: '#f6d5da', maple: '#a9bd68', decl: 6, crop: '#9dbb62' },
-  summer: { name: '夏', grass: ['#a9b881', '#94a86d'], hill: ['#74906a', '#8ba077'], tree: '#8aa86c', cherry: '#86a468', maple: '#93ae70', decl: 21, crop: '#a3b574' },
-  autumn: { name: '秋', grass: ['#b9ad6b', '#a39a58'], hill: ['#8a8a50', '#b0894f'], tree: '#c39a4c', cherry: '#c4714a', maple: '#c8503a', decl: -9, crop: '#d3b45a' },
-  winter: { name: '冬', grass: ['#c9c3a4', '#d9d6c4'], hill: ['#8b8c78', '#b3b1a0'], tree: null, cherry: null, maple: null, decl: -22, crop: '#cbbf9c' },
+  spring: { name: '春', grass: ['#b3bd8a', '#a0b078'], hill: ['#8d9f76', '#a5b188'], tree: '#a5b981', cherry: '#f6d5da', maple: '#a9bd68', month: 3, crop: '#9dbb62' },
+  summer: { name: '夏', grass: ['#a9b881', '#94a86d'], hill: ['#74906a', '#8ba077'], tree: '#8aa86c', cherry: '#86a468', maple: '#93ae70', month: 6, crop: '#a3b574' },
+  autumn: { name: '秋', grass: ['#b9ad6b', '#a39a58'], hill: ['#8a8a50', '#b0894f'], tree: '#c39a4c', cherry: '#c4714a', maple: '#c8503a', month: 9, crop: '#d3b45a' },
+  winter: { name: '冬', grass: ['#c9c3a4', '#d9d6c4'], hill: ['#8b8c78', '#b3b1a0'], tree: null, cherry: null, maple: null, month: 12, crop: '#cbbf9c' },
 };
 
-// ---- 空と太陽（北緯35.5度の本当の太陽の動き） ----
+// ---- 空と太陽（本当の太陽の動き。sun.js） ----
 const KEY = [ // 太陽の高さ, 天頂, 地平, 太陽の色, 太陽の強さ, 空の明るさ
   [-14, '#0a1432', '#1b2747', '#9fb6e8', .4, .15], [-6, '#1c3163', '#676687', '#9fb6e8', .22, .3], [-1, '#3d679f', '#e8ab8d', '#ff9a63', .25, .55], [4, '#5a94d0', '#f8d9b4', '#ffbd86', 1.9, .85], [12, '#5a9cdd', '#e6eff2', '#ffe2c2', 2.9, 1.05], [28, '#4a92dc', '#d6e8f3', '#fff3e2', 3.4, 1.14], [70, '#4389d6', '#cbe2f1', '#fffaf2', 3.6, 1.18]];
-export function sunAt(hour, season) { const la = 35.5 * Math.PI / 180, de = SEASON[season].decl * Math.PI / 180, H = (hour - 12.5) * 15 * Math.PI / 180; const el = Math.asin(Math.sin(la) * Math.sin(de) + Math.cos(la) * Math.cos(de) * Math.cos(H)); const e = -Math.cos(de) * Math.sin(H), n = Math.sin(de) * Math.cos(la) - Math.cos(de) * Math.cos(H) * Math.sin(la); return { dir: new V(e, Math.sin(el), -n).normalize(), el: el * 180 / Math.PI }; }
+export function sunAt(S) { const s = sunPos(S.hour, S.month || SEASON[S.season].month, S.turn || 0); return { dir: new V(s.d[0], s.d[2], -s.d[1]).normalize(), el: s.el, hid: s.el > 0 && !up(s, S.hill) }; }
 const c1 = new THREE.Color(), c2 = new THREE.Color();
 export function skyKey(el) { let i = 0; while (i < KEY.length - 2 && el > KEY[i + 1][0]) i++; const a = KEY[i], b = KEY[i + 1], t = Math.min(1, Math.max(0, (el - a[0]) / (b[0] - a[0]))), col = k => c1.set(a[k]).lerp(c2.set(b[k]), t).clone(); return { zen: col(1), hor: col(2), sun: col(3), int: mix(a[4], b[4], t), amb: mix(a[5], b[5], t) }; }
 
@@ -175,7 +177,7 @@ export function buildGarden(S, H, Kit, mats, P) {
   const block = (a, b, c, d) => keep.push([a, b, c, d]); for (const [x, n, a, b] of P.found) block(x - .25, n - .25, x + a + .25, n + b + .25); for (const d of P.deck) block(...d);
   const flag = (x, n, ww, d, ry) => { K.box(x, n, ww, d, .05, -.03, 'stone', null, { abs: 1, r: .02, ry }); block(x - ww / 2, n - d / 2, x + ww / 2, n + d / 2); };
   // 玄関までの平らな道と、車2台の場所（家の西）
-  const en = P.spots.outside[1]; for (let i = 0; i < 13; i++) flag(-.62 - i * .92, en, .88, 1.25, 0);
+  const en = P.spots.outside[1]; const p0 = P.path ?? -.62; for (let x = p0; x > -11.9; x -= .92) flag(x, en, .88, 1.25, 0);
   K.box(-8.9, en - 3.6, 5.3, 5.3, .05, -.02, 'found', null, { abs: 1 }); block(-11.6, en - 6.3, -6.2, en - .9); const cn = [en - 2.3, en - 4.9];
   const solid = (a, b, c, d) => K.obst.push([a - 3.75, 3.3 - d, c - 3.75, 3.3 - b]); if (S.cars) car(K, -8.9, cn[0], '#eceeee'), solid(-11.1, cn[0] - .9, -6.7, cn[0] + .9); if (S.cars > 1) car(K, -8.9, cn[1], '#a9b4bb'), solid(-11.1, cn[1] - .9, -6.7, cn[1] + .9);
   const bl = { flowers: [], crops: [] };
