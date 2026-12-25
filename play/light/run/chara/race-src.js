@@ -5,7 +5,7 @@ import { kit, build, LAMP, LAMP0, NL } from './world-src.js';
 import { mix, clamp, rgb, puddle } from './art-src.js';
 
 const FLOW = 1 / 42; // 流れの長さ＝シャッターの開いている時間（秒）
-const MAN = 8, TV = Array.from({ length: MAN }, () => [1, 0.69, 0.23]); // 走る人の数
+const MAN = 9, TV = Array.from({ length: MAN }, () => [1, 0.69, 0.23]); // 走る人の数
 
 export async function stage(canvas, url, onProgress) {
   const gl = new T.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!window.__keep }); gl.outputColorSpace = T.LinearSRGBColorSpace; gl.autoClear = false; gl.info.autoReset = false;
@@ -63,7 +63,7 @@ export async function stage(canvas, url, onProgress) {
   const DAY = [[0.10, 0.36, 0.84], [0.36, 0.67, 0.97], [0.86, 0.95, 1.0]];
   // 応援の人の絵：8人の体を、3つの形（待つ・両手を上げる・片手をふる）× 8つの向きで1枚の絵に焼き、札にして何百人もならべる（本人「応援するキャラは、メインキャラの複製でもよい」）。poses(id, k) → 関節
   function crowd(poses) { const D = q.sh && q.sh < 2048 ? 0.5 : 1, CW = 128 * D, CH = 240 * D, X = 16, Y = 12, mk = (n) => { const t = new T.WebGLRenderTarget(CW * X * n, CH * Y * n, { depthBuffer: true, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter }); t.texture.anisotropy = 4; t.texture.generateMipmaps = false; return t; }, A = mk(1), B = mk(0.5), tm = new T.WebGLRenderTarget(CW * 8, CH, { depthBuffer: true, generateMipmaps: false, samples: 4 }), cp = fx('uniform sampler2D t;varying vec2 vU;void main(){gl_FragColor=texture2D(t,vU);}', { t: { value: tm.texture } }), sc = new T.Scene(), oc = new T.OrthographicCamera(-0.6, 0.6, 2.2, -0.05, 0.1, 10), old = gl.getClearColor(new T.Color()), oa = gl.getClearAlpha(); gl.setClearColor(0, 0); const sf = [LIGHT.uFl.value]; LIGHT.uFl.value = 1;
-    for (const t of [A, B]) { gl.setRenderTarget(t); gl.clear(); } bodies.ids.forEach((id, i) => { const b = bodies.make(id), m0 = bodies.skin(b, 0, 0), m1 = bodies.skin(b, 0, 0.006), m2 = bodies.skin(b, 1, 0), me = new T.Mesh(b.body.geometry, m0), ln = new T.Mesh(b.line.geometry, m1); me.frustumCulled = ln.frustumCulled = false; sc.add(me, ln);
+    for (const t of [A, B]) { gl.setRenderTarget(t); gl.clear(); } bodies.ids.slice(0, 8).forEach((id, i) => { const b = bodies.make(id), m0 = bodies.skin(b, 0, 0), m1 = bodies.skin(b, 0, 0.006), m2 = bodies.skin(b, 1, 0), me = new T.Mesh(b.body.geometry, m0), ln = new T.Mesh(b.line.geometry, m1); me.frustumCulled = ln.frustumCulled = false; sc.add(me, ln);
       for (let k = 0; k < 3; k++) { b.set(poses(id, k), [0, 0, 0], { mouth: k ? 0.8 : 0.1, smile: 1, dt: 0 }); b.U.uSw.value.set(0, 0, 0); const row = i * 3 + k, last = row === 23; for (const [t, m, L, z] of [[A, m0, 1, 1], [B, m2, 0, 0.5]]) { me.material = m; ln.visible = !!L; tm.viewport.set(0, 0, CW * 8, CH); gl.setRenderTarget(tm); gl.clear(); for (let v = 0; v < 8; v++) { const a = v / 8 * Math.PI * 2; oc.position.set(Math.sin(a) * 4, 0, Math.cos(a) * 4); oc.lookAt(0, 0, 0); oc.updateMatrixWorld(); tm.viewport.set(v * CW, 0, CW, CH); gl.setRenderTarget(tm); gl.render(sc, oc); }
         t.viewport.set((row % 2) * CW * 8 * z, Math.floor(row / 2) * CH * z, CW * 8 * z, CH * z); if (last) t.texture.generateMipmaps = true; pass(cp, t); } }
       sc.remove(me, ln); m0.dispose(); m1.dispose(); m2.dispose(); }); tm.dispose(); cp.dispose(); LIGHT.uFl.value = sf[0]; gl.setRenderTarget(null); gl.setClearColor(old, oa); U.crA.value = A.texture; U.crB.value = B.texture; }

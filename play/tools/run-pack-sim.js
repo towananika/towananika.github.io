@@ -24,8 +24,8 @@ function show(all) {
   console.log('全員が自分で決めた時の1着', K.WHO.map((w) => w[0] + ' ' + pc(q.who[w[0]], n) + '%').join('・'), '　作戦', K.PK.map((k) => K.PLAN[k] + ' ' + pc(q.plan[k], n) + '%').join('・'));
   for (const t of C.TOWNS) console.log('　町ごとの1着 ' + t + '：' + K.WHO.map((w) => w[0] + ' ' + pc(q.town[t + ' ' + w[0]], n / C.TOWNS.length)).join('・'));
   let ok = true; const need = (c, t) => { if (!c) { ok = false; console.log('  × ' + t); } }, fit = out['適性に合わせる'], fixed = Math.max(out['いつも 逃げる'], out['いつも 待つ'], out['いつも 追いこむ']), sh = K.WHO.map((w) => pc(q.who[w[0]], n));
-  need(fit - fixed >= 1.5, 'いつも同じ作戦でも勝ててしまう'); need(fit >= 13 && fit <= 20, '考えた時の勝ちやすさが目安から外れた'); need(out['適性＋ステータス+10'] >= fit + 15, '力をつけても、勝ちやすくならない'); need(out['でたらめ'] >= 6, 'でたらめだと、ほとんど勝てない');
-  need(Math.min(...sh) >= 8 && Math.max(...sh) <= 17, '勝つ子がかたよっている'); need(q.sec / n > SEC[0] && q.last / n < SEC[1], '時間が目安から外れた');
+  need(fit - fixed >= 1.5, 'いつも同じ作戦でも勝ててしまう'); need(fit >= 11.5 && fit <= 18, '考えた時の勝ちやすさが目安から外れた'); need(out['適性＋ステータス+10'] >= fit + 15, '力をつけても、勝ちやすくならない'); need(out['でたらめ'] >= 5.5, 'でたらめだと、ほとんど勝てない');
+  need(Math.min(...sh) >= 7 && Math.max(...sh) <= 15, '勝つ子がかたよっている'); need(q.sec / n > SEC[0] && q.last / n < SEC[1], '時間が目安から外れた');
   console.log(ok ? 'OK' : 'だめな所あり'); process.exitCode = ok ? 0 : 1; }
 if (process.env.PART) { const [a, b] = process.env.PART.split('/').map(Number); process.send(part(a, b)); process.disconnect(); }
 else { const J = Math.max(1, Math.min(4, os.cpus().length)), all = []; for (let j = 0; j < J; j++) fork(__filename, [N], { env: Object.assign({}, process.env, { PART: j + '/' + J }) }).on('message', (m) => { all.push(m); if (all.length === J) show(all); }); }
