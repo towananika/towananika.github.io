@@ -38,7 +38,7 @@ export const tria = (st = 0) => place(false, T3.table(st), st);
 export function place(morning, DATA = HERE, st = null) {
   const magic = st != null, old = magic ? DATA.old : null;
   const day = !!morning, C = Object.fromEntries(Object.entries(magic ? T3.PAL[st] : PAL[day ? 'dawn' : 'night']).map(([k, v]) => [k, typeof v === 'string' ? rgb(v) : v])), S = C.S = tone(day, st), R = mulberry(23), F = new Frame(), mid = new Frame(), D = new Frame(), wet = new Frame();
-  C.light = magic ? T3.LIGHT[st] : day ? { sun: [0.74, 0.5, -0.3], c: [0.72, 0.62, 0.44], sky: [0.7, 0.82, 0.98], gnd: [0.6, 0.64, 0.66] } : { sun: [0.45, 0.75, 0.3], c: [0.42, 0.48, 0.6], sky: [0.62, 0.68, 0.8], gnd: [0.38, 0.41, 0.49] }; C.reach = day ? 640 : 430; C.mid = 190; C.fine = 70; C.cell = 112;
+  C.light = magic ? T3.LIGHT[st] : day ? { sun: [0.74, 0.5, -0.3], c: [0.68, 0.58, 0.41], sky: [0.64, 0.76, 0.92], gnd: [0.6, 0.64, 0.66] } : { sun: [0.45, 0.75, 0.3], c: [0.42, 0.48, 0.6], sky: [0.62, 0.68, 0.8], gnd: [0.38, 0.41, 0.49] }; C.reach = day ? 640 : 430; C.mid = 190; C.fine = 70; C.cell = 112;
   const { land, use: use0 } = decode(DATA), use = magic ? T3.ground(use0, land, DATA.areas, shapes, ring) : use0, at = land.at, P = create({ g: magic ? 7 : 9.8, drag: 0.02, at }), K = kit(F, D, S, R, mid), lamps = [];
   const solid = (o, y0, y1, thin) => P.solid(Object.assign({ yaw: 0, y0, y1 }, o, thin ? { thin: 1 } : {})), put = (x, z, yaw, up) => X.put(x, at(x, z) + (up || 0), z, yaw || 0), v3 = (x, z, up) => [x, at(x, z) + (up || 0), z];
 
