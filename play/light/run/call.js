@@ -2,10 +2,11 @@
    個人戦：8人を1人ずつ、名前で呼ぶ（2026-12-25 本人「チームではなく個人戦にする。ベンチマークはやはりウマ娘」。トキ・メイ・カノ・ニコは仮の名前）。実況＝駅前の店の人（女の人、call-a）。起きたことを言う。解説＝店の常連（男の人、call-why）。なぜそうなったかを短く返す。最後の200mは、短い実況をつづける。
    せりふは mp3 に1本でならび、json に { 鍵: [始まり, 長さ, せりふ] } がある（解説の鍵は、読んだあと頭に w- が付く）。作り方と決まり：play/CLAUDE.md、聞くページ：call.html
      LightCall.load()                先に読んでおく（指でさわる前でもよい）。Promise
-     const c = LightCall.create(ac, out)   1回のレースに1つ。読めていない間は、だまっている
+     const c = LightCall.create(ac, out, { hold: () => voice.talking })   1回のレースに1つ。読めていない間は、だまっている。hold（なくてもよい）が true の間は、走る子の声（../voice/race/voice.js）が終わるまで待つ。号砲・最後の200mで先頭が変わった時・1着とその子の話は待たない
      c.under         曲をここへつなぐと、話す間だけ曲が下がる（LightBgm.create(ac, c.under)）
      c.step(o, course)   pack.js の o と道を、1コマに1回（時間をとばす間は呼ばない。とばしたあとは o.skip = { t, from, to } を入れておく）。いつ何を言うかは中で決める
      c.done          終わりの話まで言ったか
+     c.turn          ゴールのあと、応援した子がひとこと言ってよい時（1着なら勝った子の話のあと、ほかは着順とねぎらいのあと）
      c.stop(秒)      終わり。1秒以上なら、話しかけの話と、その返事は最後まで言う。短ければ、すぐ消す
    いつ何を言うかは LightCall.brain（音なし・node でも動く。試し：node play/tools/call-sim.js） */
 (function (root) {
@@ -24,10 +25,10 @@
   const GAPS = [[0, 1.5], [3, 4], [5, 6.5], [8, 9], [10, 12.5], [15, 18]]; // 差の言い方と、その上の境目（m）
 
   const keep = (a, z) => a.plan !== 'lead' && a.rk > 1 && a.tank > z.m + 0.02, used = (a, z) => less(a, z) && (a.id !== 'rina' || a.s.gu >= 50);
-  // len(鍵)＝長さ（秒）。step(o, course, now) が { k: 鍵, cut: 前の話を切るか, re: つづけて言う鍵の配列 } か null を返す。now は音の時計。o.fav＝応援する子（0〜7。なくてもよい）
+  // len(鍵)＝長さ（秒）。step(o, course, now) が { k: 鍵, cut: 前の話を切るか, re: つづけて言う鍵の配列 } か null を返す。now は音の時計。hold＝走る子が話している。o.fav＝応援する子（0〜7。なくてもよい）
   const pause = (k) => /^(rk|pl)-/.test(k) ? 0 : k.startsWith('n-') ? 0.05 : R.back;
   function brain(len) {
-    const said = new Set(); let hist = [], free = 0, n = 0, lead = null, early = null, leadT = 0, told = null, part = -1, partT = 0, at = 0, solo = 0, gaps = 0, kept = null, keptRk = 9, paid = false, marks = 0, draft = Math.random() < 0.65, roll = Math.random() < 0.75, ease = Math.random() < 0.6, goalT = 0, sung = 0, pre = null, skip = null, back = false, todo = [], finLead = null;
+    const said = new Set(); let hist = [], free = 0, n = 0, lead = null, early = null, leadT = 0, told = null, part = -1, partT = 0, at = 0, solo = 0, gaps = 0, kept = null, keptRk = 9, paid = false, marks = 0, draft = Math.random() < 0.65, roll = Math.random() < 0.75, ease = Math.random() < 0.6, goalT = 0, sung = 0, won1 = false, pre = null, skip = null, back = false, todo = [], finLead = null;
     const has = (h) => [...said].some((k) => k.startsWith(h)), fresh = (k) => !said.has(k) && !prev.has(k), any = (a) => { a = a.filter(len); const b = a.filter((k) => !prev.has(k)); return pick(b.length ? b : a); }, three = (h, m) => any(Array.from({ length: m }, (_, i) => h + (i + 1)));
     const span = (k, re) => len(k) + (re || []).reduce((s, q) => s + pause(q) + len(q), 0);
     const say = (k, now, cut, re) => { re = (re || []).filter(Boolean); [k, ...re].forEach((q) => said.add(q)); free = now + span(k, re); return { k, cut: !!cut, re }; };
@@ -36,15 +37,15 @@
       if (a.id === kept && a.rk < keptRk && !paid && id === a.id && h !== 'me') { const w = any(['w-told-1', 'w-told-2']); if (can(w)) { paid = true; return w; } }
       let set = ease && !has('w-breath-') && (id === 'tunnel' || /^skip-\d/.test(k)) ? all('breath-1', 'breath-2') : h === 'at' ? two(id) : k === 'skip-hill' ? two('climb') : k === 'skip-down' ? two('fall') : WHY[h === 'skip' ? (id === a.id ? 'front' : '') : h] || []; if (!told && z.u < 0.1 && (h === 'lead' || h === 'front')) set = set.concat(WHY.open);
       const c = set.filter(([w, ok]) => { w = 'w-' + w; return fresh(w) && ok(a, z) && can(w); }); return c.length && (sure || Math.random() < (z.u < 0.7 ? 0.4 : 0.8)) ? 'w-' + pick(c)[0] : null; };
-    function step(o, course, now) {
+    function step(o, course, now, hold) {
       const T = o.t, top = o.order[0], sec = o.order[1], L = course.L, N = o.A.length, v = Math.max(4, top.v); if (sung === 3) return null;
-      if (T <= 0) { if (pre === null) pre = now; if (n || pre < 0 || now - pre < 0.3) return null; pre = -1; return say(three('pre-', 2), now); } // ならんだ所で一言。号砲まで、だまる
+      if (T <= 0) { if (pre === null) pre = now; if (n || pre < 0 || now - pre < 0.3) return null; pre = -1; return hold ? null : say(three('pre-', 2), now); } // ならんだ所で一言。号砲まで、だまる
       const us = o.A, name = top.id, fav = us[o.fav];
       if (o.n && !goalT) { goalT = now; return say('goal-' + name, now, true); }
       if (goalT) { // 着いたあと：勝った子のこと → なぜ勝てたか。応援した子が2着より後なら、その子の着順とねぎらい。いなければ、8人みんなへ
         if (now < free + 0.5) return null; const w8 = (c) => { c = c.filter(Boolean).map((k) => 'w-' + k).filter(len); const d = c.filter(fresh); return c.length && pick((d.length ? d : c).slice(0, 2)); }, ease2 = Math.random() < 0.45 && any(['after-1', 'after-2', 'w-after-1']);
-        if (!sung) { if (!sec.fin && now < goalT + 5) return null; sung = 1; return say('won-' + name, now, false, [w8([sec.fin && sec.fin - top.fin < 0.7 && 'lost-close', name === kept && 'won-told', top.plan === 'lead' && early === name && 'won-lead', top.plan === 'follow' && 'won-follow', top.plan === 'late' && 'won-late'])]); }
-        if (fav && fav !== top ? !fav.fin : us.some((a) => !a.fin)) return null; sung = 3; prev = said;
+        if (!sung) { if (!sec.fin && now < goalT + 5) return null; sung = 1; won1 = fav === top; return say('won-' + name, now, false, [w8([sec.fin && sec.fin - top.fin < 0.7 && 'lost-close', name === kept && 'won-told', top.plan === 'lead' && early === name && 'won-lead', top.plan === 'follow' && 'won-follow', top.plan === 'late' && 'won-late'])]); }
+        if (hold || (fav && fav !== top ? !fav.fin : us.some((a) => !a.fin))) return null; sung = 3; prev = said;
         return fav && fav !== top ? say('n-' + fav.id, now, false, ['pl-' + fav.place, three('lose-', 2), w8(['lost-1', 'lost-2'])]) : say(three('end-', 2), now, false, [ease2]); }
       if (o.skip && o.skip !== skip) { skip = o.skip; back = true; hist = []; lead = null; todo = []; } // 時間をとばして、いま画面にもどった
       if (top.id !== lead) { leadT = lead ? T : T - 9; lead = top.id; }
@@ -53,6 +54,7 @@
       if (!early && top.x > 90) early = top.id;
       const left = L - top.x, gap = top.x - sec.x, eta = left / v, fits = (k, s) => s > len(k) + 0.35, tk = o.A.map((a) => a.tank).sort((a, b) => a - b), z = { u: top.x / L, m: (tk[N / 2 - 1] + tk[N / 2]) / 2, id: course.kindAt(x) };
       if (!n) { if (T < R.first) return null; n++; return say(three('start-', 3), now); }
+      if (hold && !(marks && finLead && lead !== finLead)) return null; // 走る子の声が終わるまで待つ
       // 話してよい残りの秒数：画面に出ている区間の終わりまで（とばす間に少しかかってよい）。「残り400」「残り200」「最後の直線」の前は、あけておく
       const E = ((course.show || [[0, 9999]]).find(([a, b]) => x >= a - 9 && x < b) || [0, 0])[1]; if (!E) return null; let room = E < L ? (E - x) / v + R.over : (left - R.last) / v; for (const m of [400, 200]) if (left > m && left - m < 110) room = Math.min(room, (left - m) / v);
       // 2番手と差。すぐうしろなら「すぐうしろに」、はなれていれば「2番手は」と差
@@ -94,13 +96,14 @@
       // 最後の200m：短い声を、終わりへ向けて間をつめながら。どれも、その瞬間に本当のことだけ。1つのことは1回
       function finish() {
         if (now < free + (left > R.last ? 0.6 : left > 60 ? 0.4 : 0.22)) return null; const go = (k, re) => { finLead = finLead || lead; if (k === 'p1-' + name) finLead = lead; const a = o.A.find((a) => a.id === kept), w = any(['w-told-1', 'w-told-2']); if (a && !paid && a.rk < keptRk && /^(p1|p2|pass)-/.test(k) && k.endsWith('-' + kept) && marks === 2 && (left - R.last) / v > len(k) + R.back + len(w) + 0.35) { paid = true; re = [w]; } return say(k, now, false, re); }, can = (k) => k && len(k) && !said.has(k) && fits(k, eta);
-        if (marks === 1) { marks = 2; const k = three('two-', 2); if (left > 178 && can(k)) return go(k); }
-        if (marks === 2 && left < R.last) { marks = 3; const k = three('last-', 2); if (left > 106 && can(k)) return go(k); }
-        if (left < 101 && left > 92 && can('m100-1')) return go('m100-1'); if (left < 51 && left > 43 && can('m50-1')) return go('m50-1');
+        if (marks === 1 && !hold) { marks = 2; const k = three('two-', 2); if (left > 178 && can(k)) return go(k); }
+        if (marks === 2 && left < R.last && !hold) { marks = 3; const k = three('last-', 2); if (left > 106 && can(k)) return go(k); }
+        if (!hold && left < 101 && left > 92 && can('m100-1')) return go('m100-1'); if (!hold && left < 51 && left > 43 && can('m50-1')) return go('m50-1');
         const q = hist.length > 3 ? hist[hist.length - 4] : null, same = q && q.top === top && q.sec === sec, wait = marks === 2 && (left - R.last) / v, fit = (k) => can(k) && (!wait || fits(k, wait));
         const c = [];
         if (finLead && lead !== finLead && T - leadT > 5) finLead = lead; // 言いそびれた
         if (finLead && lead !== finLead) { if (T - leadT < 0.25) return null; if (fit('pass-' + name)) { finLead = lead; said.add('p1-' + name); return go('pass-' + name); } }
+        if (hold) return null;
         if (left < 60 && gap < 0.7) c.push('close-1', 'close-2');
         c.push('p1-' + name); if (gap > 8) c.push('run-' + name);
         if (same && q.gap - gap > 0.45 && gap > 0.8 && gap < 8) c.push('gain-' + sec.id);
@@ -110,7 +113,7 @@
         const k = c.find(fit); return k ? go(k) : null;
       }
     }
-    return { step, said, get done() { return sung === 3; } };
+    return { step, said, get done() { return sung === 3; }, get turn() { return sung === 3 || (sung === 1 && won1); } };
   }
 
   // ---- 音
@@ -124,7 +127,8 @@
   }
   function load() { return wait || (wait = read().then((d) => (tab = d)).catch((e) => { wait = null; throw e; })); }
 
-  function create(ac, out) {
+  function create(ac, out, opt) {
+    const hold = (opt && opt.hold) || (() => false);
     const to = out || ac.destination, master = ac.createGain(), under = ac.createGain(); master.gain.value = 1; master.connect(to); under.connect(to);
     const B = brain((k) => tab && tab[k] ? tab[k][1] : 0); let cur = [], dead = false; if (!tab) load().catch(() => {});
     const quiet = (t, d) => { under.gain.cancelScheduledValues(t); under.gain.setTargetAtTime(0.5, t, 0.07); under.gain.setTargetAtTime(1, t + d, 0.35); };
@@ -132,8 +136,8 @@
     function voice(k, t) { const [b, d, , buf] = tab[k], s = ac.createBufferSource(), g = ac.createGain(), v = { k, s, g, t }; s.buffer = buf; s.connect(g); g.connect(master); s.start(t, b, d); cur.push(v); s.onended = () => { g.disconnect(); cur = cur.filter((x) => x !== v); }; return d; }
     function play(k, cut, re) { if (cut) hush(0.08); const t = ac.currentTime + (cut ? 0.06 : 0.02); let d = voice(k, t); for (const q of re || []) if (tab[q]) { d += pause(q); d += voice(q, t + d); } quiet(t, d); }
     return {
-      master, under, say: (k) => { if (tab && tab[k]) play(k, true); }, get now() { const v = cur.filter((x) => x.t <= ac.currentTime).pop(); return v ? v.k : null; }, get busy() { return cur.length > 0; }, get said() { return [...B.said]; }, get done() { return B.done; }, // done＝終わりの話まで言った
-      step(o, course) { if (dead || !tab || ac.state !== 'running') return; const q = B.step(o, course, ac.currentTime); if (q && tab[q.k]) play(q.k, q.cut, q.re); },
+      master, under, say: (k) => { if (tab && tab[k]) play(k, true); }, get now() { const v = cur.filter((x) => x.t <= ac.currentTime).pop(); return v ? v.k : null; }, get busy() { return cur.length > 0; }, get said() { return [...B.said]; }, get done() { return B.done; }, get turn() { return !cur.length && B.turn; }, // done＝終わりの話まで言った
+      step(o, course) { if (dead || !tab || ac.state !== 'running') return; const q = B.step(o, course, ac.currentTime, hold()); if (q && tab[q.k]) play(q.k, q.cut, q.re); },
       stop(f) { if (dead) return; dead = true; if (!(f >= 1)) hush(f || 0.3); setTimeout(() => { master.disconnect(); under.disconnect(); }, 14000); }
     };
   }
