@@ -1,11 +1,12 @@
 // キャラを見るページ（chara.html）。えらんだ1人か、ならべた全員を、立つ・歩く・走る・こぐ・泳ぐで動かす。体型の量（骨・筋肉・脂肪）を変えると、太さと重さと脚の力が計算しなおされる
+import { STAND } from './motion/people-new.js';
 import * as T from 'three';
 import { Live, DEV, uniforms as U } from './draw.js';
 import { cast } from './hero.js';
 
 const $ = (i) => document.getElementById(i), Q = new URLSearchParams(location.search), TAU = Math.PI * 2, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), css = (c) => `rgb(${c.map((v) => Math.round(v * 255)).join(' ')})`, hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 export const NAME = { rina: 'リナ', coco: 'ココ', sora: 'ソラ', yuna: 'ユナ', toki: 'トキ', mata: 'メイ', kagami: 'カノ', biri: 'ニコ', sumi: 'スミ', chika: 'チカ', aki: 'アキ', mio: 'ミオ', saki: 'サキ', tomo: 'トモ', nagi: 'ネセマ', ren: 'ビモナ', kaya: 'カピマ', shino: 'シノ', ritsu: 'リツ', maki: 'マキ', taku: 'タク', sou: 'ソウ', kai: 'カイ' };
-// 背景は、3つの世界の色（real.js・tria.js・athlon.js の pal と同じ組）
+// 背景は、世界の色（各世界の pal と同じ組）。まだ見せない物は ?dev の時だけ
 const PAL = { real: { n: '現実', bg: '#111a38', ink: '#8fa4e8', lamp: '#ffc878', hero: '#fff1de' }, tria: { n: 'トライア', bg: '#eef9f1', ink: '#2f8f5e', lamp: '#ff7a1a', hero: '#23324a', day: 1 }, athlon: { n: 'アスロン', bg: '#062b4a', ink: '#5fc6ec', lamp: '#ffe08a', hero: '#eafcff' } };
 const ACT = { stand: ['立つ', 'run', 0], walk: ['歩く', 'run', 1.4], run: ['走る', 'run', 5], bike: ['こぐ', 'bike', 8.5], swim: ['泳ぐ', 'swim', 1.5], dive: ['もぐる', 'swim', 2.4] };
 const TUNE = { H: ['身長', 145, 195, 1, 'cm'], muU: ['上半身の筋肉', 0.6, 1.8, 0.02], muL: ['脚の筋肉', 0.6, 1.8, 0.02], fat: ['脂肪', 0.4, 2.2, 0.02], low: ['脂肪のつく所', -0.8, 0.8, 0.02] };
@@ -15,7 +16,7 @@ const MOOD = { '': ['ふつう', null], sun: ['まぶしい', { squint: 0.9, kni
 const say = (k, v) => k === 'H' ? `${Math.round(v)}cm` : k === 'low' ? (v < -0.12 ? 'おなか・腕' : v > 0.12 ? '腰・脚' : '全体') : `${Math.round(v * 100)}%`;
 
 const ONLY = Q.get('only') && Q.get('only').split(',').filter((i) => NAME[i]); // ?all&only=nagi,ren,kaya で、その人たちだけならべる
-const st = { who: Q.get('who') || 'rina', act: Q.get('act') || 'run', world: Q.get('world') || 'real', all: Q.has('all'), mus: Q.has('mus'), slow: Q.has('slow'), near: Q.has('near'), make: Q.get('make') || 'bare', skin: Q.get('skin') || '', mood: '' }; if (!ACT[st.act]) st.act = 'run'; if (!PAL[st.world]) st.world = 'real';
+const st = { who: Q.get('who') || 'rina', act: Q.get('act') || 'run', world: Q.get('world') || 'real', all: Q.has('all'), mus: Q.has('mus'), slow: Q.has('slow'), near: Q.has('near'), make: Q.get('make') || 'bare', skin: Q.get('skin') || '', mood: '' }; if (!DEV) { delete PAL.athlon; delete ACT.bike; } if (!ACT[st.act]) st.act = 'run'; if (!PAL[st.world]) st.world = 'real';
 let K = null, men = [], t = 0, dist = 0, yaw = +(Q.get('yaw') || 0.75), pitch = +(Q.get('pitch') || 0.1), zoom = 1, last = 0, box = [1, 1]; const own = {};
 const gl = new T.WebGLRenderer({ canvas: $('cv'), antialias: true, preserveDrawingBuffer: Q.has('still') }), sc = new T.Scene(), cam = new T.PerspectiveCamera(26, 1, 0.05, 80), floor = new Live(700); sc.add(floor.mesh); sc.background = new T.Color(); cam.layers.enable(1); // 1＝線の層
 // 足もとの、やわらかい影（1人に1つ）
@@ -50,4 +51,4 @@ $('tune').addEventListener('input', (e) => { const k = e.target.id.slice(2); own
 { const P = new Map(); let d0 = 0; const cv = $('cv'); cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture(e.pointerId); P.set(e.pointerId, [e.clientX, e.clientY]); d0 = 0; }); cv.addEventListener('pointermove', (e) => { const p = P.get(e.pointerId); if (!p) return; if (P.size === 1) { yaw -= (e.clientX - p[0]) * 0.008; pitch = clamp(pitch + (e.clientY - p[1]) * 0.006, -0.5, 1.4); } p[0] = e.clientX; p[1] = e.clientY; if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d0) zoom = clamp(zoom * d0 / d, 0.3, 2); d0 = d; } }); for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, (e) => { P.delete(e.pointerId); d0 = 0; }); cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom = clamp(zoom * Math.exp(e.deltaY * 0.001), 0.3, 2); }, { passive: false }); addEventListener('keydown', (e) => { if (/INPUT/.test(e.target.tagName)) return; if (e.key === 'ArrowLeft') yaw -= 0.1; else if (e.key === 'ArrowRight') yaw += 0.1; }); }
 addEventListener('resize', size); new ResizeObserver(size).observe($('panel'));
 function frame(now) { requestAnimationFrame(frame); const dt = Math.min(0.05, (now - last) / 1000); last = now; if (document.hidden) return; pose(dt * (st.slow ? 0.2 : 1)); draw(); }
-(async () => { size(); buttons(); try { K = await cast('frame.bin?v=6'); } catch (e) { $('msg').textContent = 'キャラを読めませんでした。開き直してください'; console.error(e); return; } $('msg').hidden = true; for (const b of [...$('who').children]) if (b.dataset.v !== 'all' && !K.ids.includes(b.dataset.v)) b.remove(); if (!K.ids.includes(st.who)) { st.who = 'rina'; buttons(); } dress(); window.__ch = { st, sc, floor, pose, draw, dress, buttons, paint, get men() { return men; }, K, cam: (a, b, z) => { yaw = a; pitch = b; zoom = z || 1; } }; if (Q.has('still')) draw(); else requestAnimationFrame((n) => { last = n; frame(n); }); })();
+(async () => { size(); buttons(); try { K = await cast('frame.bin?v=7'); } catch (e) { $('msg').textContent = 'キャラを読めませんでした。開き直してください'; console.error(e); return; } $('msg').hidden = true; for (const b of [...$('who').children]) if (b.dataset.v !== 'all' && !K.ids.includes(b.dataset.v)) b.remove(); if (!K.ids.includes(st.who)) { st.who = 'rina'; buttons(); } dress(); window.__ch = { st, STAND, sc, floor, pose, draw, dress, buttons, paint, get men() { return men; }, K, cam: (a, b, z) => { yaw = a; pitch = b; zoom = z || 1; } }; if (Q.has('still')) draw(); else requestAnimationFrame((n) => { last = n; frame(n); }); })();
