@@ -52,7 +52,7 @@ export function space(R, P, mode, start, water) {
   // 水にうく：物を8つに分けて、しずんだ分だけ上へ押す。だから、かたむいた箱は平らにもどる
   function float(o, h) { const q = o.body, t = q.translation(), [X, Y, Z] = P.basis({ rot: Object.values(q.rotation()) }), hx = (o.r || o.hx) / 2, hy = (o.r || o.hy) / 2, hz = (o.r || o.hz) / 2, e = Math.abs(X[1]) * hx + Math.abs(Y[1]) * hy + Math.abs(Z[1]) * hz; for (let i = 0; i < 8; i++) { const a = i & 1 ? hx : -hx, b = i & 2 ? hy : -hy, c = i & 4 ? hz : -hz, p = { x: t.x + X[0] * a + Y[0] * b + Z[0] * c, y: t.y + X[1] * a + Y[1] * b + Z[1] * c, z: t.z + X[2] * a + Y[2] * b + Z[2] * c }, k = clamp((water - p.y + e) / (2 * e), 0, 1); if (!k) continue; const u = q.velocityAtPoint(p), m = o.mass / 8, w = k * o.vol / 8 * 1000 * P.g, j = Math.min(0.12, 9 * h * Math.sqrt(k)); q.applyImpulseAtPoint({ x: -u.x * m * j * 0.2, y: Math.min(w, m * P.g * 8) * h - u.y * m * j, z: -u.z * m * j * 0.2 }, p, true); } }
 
-  // want = { x, y, z 行きたい速さ, acc 速さを変える力（m/秒²）, up 上へとぶ速さ（とぶコマだけ）, cut とび上がりをへらす, soft（泳ぐ）なめらかさ, kick }
+  // want = { x, y, z 行きたい速さ, acc 速さを変える力（m/秒²）, up 上へとぶ速さ（とぶコマだけ）, rise ふちに手をかけて、体を持ち上げる速さ（その間は落ちない）, soft（泳ぐ）なめらかさ, kick }
   // 1コマの前半：足もとと進む先を見て、速さを決める。i は細かいコマの番号
   S.before = (want, i, h) => {
       const ev = S.ev, p = me.translation(), v = me.linvel(); let vx = v.x, vy = v.y, vz = v.z; const d = S.drive ? 0 : Math.hypot(want.x, want.z), hold = d > 0.1 ? facing(want.x / d, want.z / d) : null; S.touch = hold; if (hold && !swim) stuck(hold, v, want, d, h); for (const o of over) if ((o.over -= h) <= 0) { over.delete(o); group(o, THING); } const lim = B.push / B.mass * h;
@@ -60,12 +60,12 @@ export function space(R, P, mode, start, water) {
       else if (swim) { if (want.kick && !i) { vx += want.kick[0]; vy += want.kick[1]; vz += want.kick[2]; } const e = 1 - Math.exp(-h * want.soft); let ax = (want.x - vx) * e, ay = (want.y - vy) * e, az = (want.z - vz) * e; if (hold) { const l = Math.hypot(ax, ay, az), k = l > lim ? lim / l : 1; ax *= k; ay *= k; az *= k; S.push = Math.min(l, lim) / h * B.mass; } vx += ax; vy += ay; vz += az; }
       else {
         S.off -= h; if (want.up && !i) { if (S.on) S.on.body.applyImpulseAtPoint({ x: 0, y: -B.mass * want.up, z: 0 }, { x: p.x, y: p.y - up, z: p.z }, true); vy = want.up + Math.max(0, vy * 0.6); S.ground = false; S.on = null; S.off = 0.12; }
-        const feet = p.y - up; let f = probe(p, S.ground ? B.stick : 0.03); if (S.off > 0 && f && f.y < feet + 0.08) f = null; let fx = 0, fz = 0;
+        if (want.rise) { S.ground = false; S.on = null; S.off = 0.05; } const feet = p.y - up; let f = probe(p, S.ground ? B.stick : 0.03); if (S.off > 0 && f && f.y < feet + 0.08) f = null; let fx = 0, fz = 0;
         if (f && (S.ground || vy <= 0.5 + Math.max(0, -(f.n.x * vx + f.n.z * vz) / f.n.y)) && f.n.y > 0.35) { // 上り坂では、地面の上がる速さより速く上がっている間だけ、空中
           if (!S.ground) { ev.land = Math.max(ev.land, -vy); if (f.b) { f.o.applyImpulseAtPoint({ x: 0, y: B.mass * Math.min(0, vy), z: 0 }, { x: p.x, y: f.y, z: p.z }, true); } S.ground = true; vy = 0; }
           S.n = f.n; S.on = f.b; let fy = 0; if (f.o && !f.o.isFixed()) { const u = f.o.velocityAtPoint({ x: p.x, y: f.y, z: p.z }); fx = u.x; fy = u.y; fz = u.z; }
           const climb = clamp(-(f.n.x * (vx - fx) + f.n.z * (vz - fz)) / f.n.y, -12, 12), a = clamp((f.y - feet) * 900 + (climb + fy - vy) * 60, mode === 'bike' ? -P.g : -90, 160); vy += a * h; if (f.b) f.o.applyImpulseAtPoint({ x: 0, y: -B.mass * clamp(a + P.g, 0, 30) * h, z: 0 }, { x: p.x, y: f.y, z: p.z }, true);
-        } else { S.ground = false; S.on = null; S.n = { x: 0, y: 1, z: 0 }; vy -= P.g * h; if (want.cut && vy > 1.6) vy -= 14 * h; }
+        } else { S.ground = false; S.on = null; S.n = { x: 0, y: 1, z: 0 }; vy -= P.g * h; if (want.rise) vy = want.rise; }
         let ax = want.x + fx - vx, az = want.z + fz - vz; const l = Math.hypot(ax, az), most = hold ? Math.min(lim, want.acc * h) : (S.ground ? want.acc : want.air) * h, k = l > most ? most / l : 1; if (hold) S.push = Math.min(l, most) / h * B.mass; vx += ax * k; vz += az * k; }
       if (!S.drive) me.setLinvel({ x: vx, y: vy, z: vz }, true); if (S.on && S.on.body) S.on.body.wakeUp();
       S.last = hold && !swim && hold.mass <= 6 ? { hold, d, vx, vy, vz, lim, x: want.x / d, z: want.z / d } : null; };

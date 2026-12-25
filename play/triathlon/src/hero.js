@@ -19,7 +19,7 @@ import { GAIT as GAIT9, BIKE as RIDE9, SWIM as SWIM9 } from './motion/style.js';
 import { BONES3, FLESH, MOVE, HAIR, GAIT3, BIKE3, SWIM3, STAND, HOLD, HEAD } from './motion/people-new.js';
 import { bikeLines, LINES } from './motion/bike-lines.js';
 import { Live, DEV, LIGHT, uniforms as SCENE } from './draw.js';
-import { leap } from './poses.js';
+import { leap, squat, climb } from './poses.js';
 import { sit, deck } from './ride-pose.js';
 import { alive } from './alive.js';
 import { isNew, toon, outline, through, makeup, skinOf, lensOf, cosme, care } from './toon.js';
@@ -110,7 +110,7 @@ function person(K, id, info) {
       } else {
         const v = s.v, run = ss((v - 1.9) / 0.9), a = dt ? (v - vOld) / dt : 0; vOld = v; G.step(gw, Math.min(v, 2.4), dt, s.slope || 0); gr.st.len = len0 * short(Math.max(v, 2.2)); R.step(gr, { v: Math.max(v, 2.2), a: clamp(s.acc == null ? a : s.acc, -5, 5), slope: s.slope || 0 }, dt); if (!s.air && v > 0.4) hit = v > 2.2 ? gr.hit : gw.hit;
         const held = s.hold ? carry : (p) => p; let q = run < 1 ? O(held(G.pose(gw, Math.sin(t * 1.7) * 0.4)), yaw) : null; if (run > 0) { const p = R.pose(gr, { dig: clamp((v - 4.5) / 3.5, 0, 0.55) }); if (s.air) gr.load = 0; W.body(wt, gr, p, dt); const r = O(held(p), yaw, s.bank); q = q ? blend(q, r, run) : r; }
-        const idle = clamp(1 - v / 0.5, 0, 1); if (idle > 0) q = blend(q, stand(id, yaw, Math.sin(t * 1.7), t, live, s.hold), idle); if (air > 0.01) q = blend(q, O(leap(s.vy || 0, t), yaw), ss(air));
+        const idle = clamp(1 - v / 0.5, 0, 1); if (idle > 0) q = blend(q, stand(id, yaw, Math.sin(t * 1.7), t, live, s.hold), idle); if (air > 0.01) q = blend(q, O(s.climb ? climb(clamp((s.y - s.climb.from) / Math.max(0.3, s.climb.y - s.climb.from), 0, 1)) : leap(s.vy || 0, t), yaw), ss(air)); if (s.squat) q = blend(q, O(squat(s.squat, s.load ? 1 : -1), yaw), clamp(s.squat * 3, 0, 1));
         if (s.air || run <= 0) MU.rest(ms, dt); else MU.step(ms, gr, dt, { acc: s.acc || 0, slope: s.slope || 0 });
         const keep = gr.v; gr.v = v / size; W.soft(wt, gr, q, yaw, dt); gr.v = keep; SIDES.forEach(([k], i) => { const A = ms.act[k], M = wt.mu, b = W.P.bulge; M[i * 4][0] = b[0] * A[1] * made.muL; M[i * 4 + 1][0] = b[1] * A[2] * made.muL; M[i * 4 + 2][0] = b[2] * A[3] * made.muL; M[i * 4 + 3][0] = 0.006 * A[8] * made.muU; }); o.weight = wt; m.set(q, at, o);
       }

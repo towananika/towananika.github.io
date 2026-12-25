@@ -124,7 +124,7 @@ function rides() { const o = nearby(G), r = G.ride, s = r ? (r.off ? '止まる�
 const EV = {
   ride: (o) => { snd.jump(); then(o.ride === 'scooter' ? '引いた方へ進む。階段はのぼれない' : '引いた方へ進む。浮き舟は、水の上も渡れる', 4); }, noexit: () => say('ここでは、おりる所がない', 3), walk: () => then('灯は、おりて自分の足でともす', 4), notme: () => then(`この灯は、${NAME[G.star]}がともす`, 3),
   light: (n) => { dots(); snd.lamp(S.lit.length); if (!N) { say(`灯がともった。のこり${G.w.lights.length - S.lit.length}つ`); return; } then(SCRIPT[N.who].tria.lit[n], 4); after = { n, open: NIGHT.unlock(N) }; keep(); },
-  open: () => { if (!N) say('灯がともって、門が開いた。のこりの灯は寄り道', 5); }, shut: () => say('門は、まだ閉じている。灯を1つともすと開く'), splash: () => { snd.swish(); say('海に落ちた。さっきの場所へもどる', 2); }, push: (v) => { snd.bump(v.no ? 9 : 4); if (v.no && near !== 'heavy') { near = 'heavy'; then('重い。おくれて届く力と、いっしょに押せれば', 4); } }, echo: (v) => (v.both ? snd.gate() : snd.ring()), jump: () => snd.jump(), land: (v) => snd.land(v), bump: (v) => snd.bump(v), swish: () => snd.swish(), ring: () => snd.ring(), 
+  open: () => { if (!N) say('灯がともって、門が開いた。のこりの灯は寄り道', 5); }, shut: () => say('門は、まだ閉じている。灯を1つともすと開く'), splash: () => { snd.swish(); say('海に落ちた。さっきの場所へもどる', 2); }, push: (v) => { snd.bump(v.no ? 9 : 4); if (v.no && near !== 'heavy') { near = 'heavy'; then('重い。おくれて届く力と、いっしょに押せれば', 4); } }, echo: (v) => (v.both ? snd.gate() : snd.ring()), jump: () => snd.jump(), land: (v) => { snd.land(v); const b = G.b, g = G.w.P.ground, wet = !!g && g(b.x, b.z) === 'wet'; if (fld) fld.step(v + 2, { wet, gain: 1.2 }); V.puff(b.x, b.y, b.z, v, wet); }, bump: (v) => snd.bump(v), swish: () => snd.swish(), ring: () => snd.ring(),
   gate: () => { snd.gate(); if (N) { if (N.at === 'home') reunion(); else { const k = NIGHT.after(N.at); travel(k); } return; } mode = 'end'; setTimeout(() => title('門をくぐった。つぎは、どの世界へ行く？'), 1400); } };
 // 選ぶ画面：1人ずつ3Dで見て、1〜3人を決める。夜は、台本のある人が主役（先頭）になる
 let who = 'nagi', spin = 0.35;
@@ -196,5 +196,5 @@ addEventListener('keydown', (e) => { if (e.code === 'Escape' && mode === 'play')
 
 $('piano').textContent = CREDIT;
 (async () => { tab(S0.tab); $('lead').textContent = LEAD[S0.tab]; paint(); try { V = view($('cv')); } catch (e) { $('go').textContent = 'この端末では、3Dの絵を出せませんでした'; return; }
-  try { const [k, r] = await Promise.all([cast('frame.bin?v=14'), import(new URL(RAPIER, location.href).href)]); K = k; RA = r.default; await RA.init(); } catch (e) { $('go').textContent = '読みこめませんでした。開き直してください'; console.error(e); return; }
+  try { const [k, r] = await Promise.all([cast('frame.bin?v=16'), import(new URL(RAPIER, location.href).href)]); K = k; RA = r.default; await RA.init(); } catch (e) { $('go').textContent = '読みこめませんでした。開き直してください'; console.error(e); return; }
   if (!S0.sound) snd.set(false); fit(); put(); mode = 'top'; $('go').disabled = false; paint(); window.__tri = { V, C, inp, tick, draw, play, title, snd, get G() { return G; }, get S() { return S; }, get mode() { return mode; }, get N() { return N; }, get friend() { return friend; }, get vo() { return vo; }, pick, to, come }; if (Q.has('still')) { tick(1 / 60); draw(1 / 60); } else requestAnimationFrame((n) => { last = n; frame(n); }); })();
