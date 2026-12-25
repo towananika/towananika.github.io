@@ -12,5 +12,5 @@ export function input(o) {
   addEventListener('keydown', (e) => { if (!o.on() || e.ctrlKey || e.metaKey || e.altKey) return; const k = KEYS[e.code]; if (!k || (k === 'act' && e.target.closest && e.target.closest('button'))) return; key[k] = 1; e.preventDefault(); }); addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) key[k] = 0; });
   const calm = () => { for (const k in key) key[k] = 0; act = 0; for (const id of [...P.keys()]) off({ pointerId: id }); }; addEventListener('blur', calm); document.addEventListener('visibilitychange', calm);
   // x 右、y 前（長さ 0〜1）、up 上下（泳ぐ時）、turn 見まわす、hold ボタン
-  return { calm, key, st, read() { let x = st.x + (key.d ? 1 : 0) - (key.a ? 1 : 0), y = st.y + (key.w ? 1 : 0) - (key.s ? 1 : 0); let l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; l = 1; } if (l < 0.12) x = y = 0; const m = key.slow ? 0.3 : 1; return { x: x * m, y: y * m, qe: (key.e ? 1 : 0) - (key.q ? 1 : 0), hold: !!(key.act || act) }; } };
+  return { calm, key, st, drop: (id) => off({ pointerId: id }), read() { let x = st.x + (key.d ? 1 : 0) - (key.a ? 1 : 0), y = st.y + (key.w ? 1 : 0) - (key.s ? 1 : 0); let l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; l = 1; } if (l < 0.12) x = y = 0; const m = key.slow ? 0.3 : 1; return { x: x * m, y: y * m, qe: (key.e ? 1 : 0) - (key.q ? 1 : 0), hold: !!(key.act || act) }; } };
 }
