@@ -38,6 +38,7 @@ for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, (e) => { 
 cv.addEventListener('contextmenu', (e) => e.preventDefault());
 cv.addEventListener('wheel', (e) => { e.preventDefault(); if (want) zoom = clamp(zoom * Math.exp(e.deltaY * 0.001), 0.25, 1.5); else dist = clamp(dist * Math.exp(e.deltaY * 0.001), 2.4, 14); }, { passive: false });
 { const j = $('#jump'); j.addEventListener('pointerdown', (e) => { jump = true; j.setPointerCapture(e.pointerId); }); for (const n of ['pointerup', 'pointercancel']) j.addEventListener(n, () => { jump = false; }); }
+if (new URLSearchParams(location.search).has('dev')) $('[data-w=athlon]').hidden = false;
 document.querySelectorAll('[data-w]').forEach((b) => b.addEventListener('click', () => { go(b.dataset.w); b.blur(); })); $('#time').addEventListener('click', (e) => { go(k === 'home' ? 'real' : 'home'); e.target.blur(); }); $('#over').addEventListener('click', (e) => { view(want ? 0 : 1); e.target.blur(); });
 const hint = () => $('#hint').classList.add('off');
 

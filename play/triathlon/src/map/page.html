@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>トライアスロンの3Dマップ</title>
-<meta name="claude:search" content="トライアスロン 3Dマップ 現実 トライア アスロン 歩ける地図 ワイヤーフレーム">
+<meta name="claude:search" content="トライアスロン 3Dマップ 現実 トライア 歩ける地図 ワイヤーフレーム">
 <style>
 :root{--bg:#111a38;--fg:#eaf0ff;--line:rgba(234,240,255,.38);--plate:rgba(8,13,34,.62);--on:#ffc878;--onfg:#1a1430}
 :root[data-day="1"]{--fg:#23304a;--line:rgba(35,48,74,.34);--plate:rgba(255,255,255,.72);--on:#23304a;--onfg:#fff}
@@ -34,7 +34,7 @@ nav>div{display:flex;gap:6px;pointer-events:auto}
 <body>
 <canvas aria-label="トライアスロンの3つの世界の地図"></canvas>
 <div id="labels"></div>
-<nav aria-label="世界"><div><button type="button" data-w="real">現実</button><button type="button" data-w="tria">トライア</button><button type="button" data-w="athlon">アスロン</button></div><div><button type="button" id="time">朝にする</button><button type="button" id="over">見わたす</button></div></nav>
+<nav aria-label="世界"><div><button type="button" data-w="real">現実</button><button type="button" data-w="tria">トライア</button><button type="button" data-w="athlon" hidden>アスロン</button></div><div><button type="button" id="time">朝にする</button><button type="button" id="over">見わたす</button></div></nav>
 <div id="here" aria-live="polite"></div>
 <div id="hint"><span class="mouse">WASDで動く、ドラッグで見まわす、スペースで跳ぶ</span><span class="touch">左を引いて動く、右を引いて見まわす</span></div>
 <div id="credit"></div>
