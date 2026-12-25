@@ -37,7 +37,7 @@ export function view(canvas) {
   // 描く部品（シェーダー）を、画面を止めずに裏で作る。できるまで draw は何も描かない
   const Qk = quick(); const people = () => [hero, ...crew, friend, one].filter(Boolean);
   const soon = () => { if (!DEV) for (const h of people()) Qk.soon(h.root); };
-  let warming = 0; function warm(o) { soon(); const all = !o; if (all) warming++; return Promise.race([o ? gl.compileAsync(o, cam, sc) : gl.compileAsync(sc, cam), new Promise((r) => setTimeout(r, 12000))]).catch(() => {}).then(() => { if (all) warming--; }); }
+  let warming = 0; function warm(o) { if (o && !DEV) Qk.soon(o); soon(); const all = !o; if (all) warming++; return Promise.race([o ? gl.compileAsync(o, cam, sc) : gl.compileAsync(sc, cam), new Promise((r) => setTimeout(r, 12000))]).catch(() => {}).then(() => { if (all) warming--; }); }
   const size = (W, H, dpr) => { ratio = Math.min(dpr, window.devicePixelRatio || 1); gl.setPixelRatio(ratio); gl.setSize(W, H, false); cam.aspect = W / H; U.uRes.value.set(W / 2, H / 2); U.uPx.value = 0.62; };
   return { gl, cam, puff: puffs.puff, world, base, light, meet, setHero, pick, draw, size, warm, soon, cheap: (v) => { cheap = v; } };
 }

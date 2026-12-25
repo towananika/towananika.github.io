@@ -48,7 +48,7 @@ const quietly = () => { if (vo) vo.hush(); };
 const press = (id, v) => { for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === v); };
 const LEAD = { night: QUEST.TEXT.lead0[0], free: '物にさわれる世界を、自由に動きまわる。' };
 function paint() {
-  press('worlds', S0.world); press('tabs', S0.tab); $('snd').textContent = S0.sound ? '音あり' : '音なし'; $('vo').textContent = S0.voice ? '声あり' : '声なし'; $('vo').setAttribute('aria-pressed', S0.voice); $('limit').hidden = $('again').hidden = !N; $('pfree').hidden = !!N; const L = team(); $('team').innerHTML = `<span><b>${L.map((k) => NAME[k]).join('、')}</b>${L.length < 2 ? '1人で行く' : N ? `主役は${NAME[L[0]]}` : 'いっしょに歩く'}</span><i>キャラを選ぶ</i>`; $('back').textContent = N ? '行き先' : '世界をえらぶ'; if (mode !== 'load') $('go').textContent = go();
+  press('worlds', S0.world); press('tabs', S0.tab); $('snd').textContent = S0.sound ? '音あり' : '音なし'; $('vo').textContent = S0.voice ? '声あり' : '声なし'; $('vo').setAttribute('aria-pressed', S0.voice); $('limit').hidden = $('again').hidden = !N; $('pfree').hidden = !!N; const L = team(); $('team').innerHTML = `<span><b>${L.map((k) => NAME[k]).join('、')}</b>${L.length < 2 ? '1人で行く' : N ? `主役は${NAME[L[0]]}` : 'いっしょに歩く'}</span><i>キャラを選ぶ</i>`; $('back').textContent = N ? 'メニュー' : '世界をえらぶ'; if (mode !== 'load') $('go').textContent = go();
   if (N) { $('limit').textContent = N.limit ? `朝の期限：あり（${NIGHT.LONG / 60}分で朝）` : '朝の期限：なし（朝は来ない）'; $('limit').setAttribute('aria-pressed', !N.limit); $('again').hidden = !NIGHT.count(N) && N.night === 1; $('again').textContent = 'はじめから'; }
 }
 const go = () => !N ? 'この世界へ入る' : N.end ? '次の夜へ' : NIGHT.count(N) || N.night > 1 || N.t > 5 ? `${N.night}つめの夜のつづきから` : '夜をはじめる';
@@ -109,7 +109,7 @@ function card(title, html, list) { mode = 'card'; inp.calm(); const box = $('car
 // 夜
 const travel = (k) => { NIGHT.go(N, k); keep(); cut(() => { put(); play(); }); };
 const PLACE = { tria: '夢の町', home: '朝の駅' };
-function where() { card('行き先', '', [['ここにもどる', '', play], ...Object.keys(PLACE).filter((k) => k !== N.at && N.at !== 'home').map((k) => { const on = N.open.includes(k); return [PLACE[k], !on ? '灯を1つともすと、目をさませる' : `目をさまして、${NAME[SCRIPT[N.who].partner]}に会う`, () => travel(k), on]; }), [S0.voice ? '声を消す' : '声を出す', '', () => { $('vo').click(); where(); }], ['題の画面へ', 'ここまでの灯は残る', () => title()]]); }
+function where() { card('メニュー', '', [['ここにもどる', '', play], ...Object.keys(PLACE).filter((k) => k !== N.at && N.at !== 'home').map((k) => { const on = N.open.includes(k); return [PLACE[k], !on ? '灯を1つともすと、目をさませる' : `目をさまして、${NAME[SCRIPT[N.who].partner]}に会う`, () => travel(k), on]; }), ...(N.skip && N.at === 'tria' ? [['はじまりの駅の話を聞く', '眠る前の、ビモナとの話'.replace('ビモナ', NAME[SCRIPT[N.who].partner]), () => cut(() => { N.at = 'real'; N.skip = false; put(); begin(); })]] : []), ['キャラを選ぶ', '', () => { title(); pick(); }], [S0.voice ? '声を消す' : '声を出す', '', () => { $('vo').click(); where(); }], ...(window.TriLang ? [[TriLang.lang === 'en' ? '日本語' : 'English', '', () => $('lang').click()]] : []), ['題の画面へ', 'ここまでの灯は残る', () => title()]]); }
 function begin() {
   if (N.end) NIGHT.next(N); keep(); if (N.at !== 'real') { put(); play(); if (N.at === 'tria' && N.night > 1) say(`${N.night}つめの夜`, 3); then(HELP[G.b.mode][coarse()], 6); return; }
   // はじまり：夜の駅で話す → 暗くなって、ふとんの中 → 夢の町へ
@@ -117,7 +117,7 @@ function begin() {
   talk([...s.start, { who: N.who, text: s.real.gate }], () => { part(); NIGHT.go(N, 'tria'); keep(); $('fade').className = 'on'; setTimeout(() => { put(); play(); clear(); }, 60); }, (i) => { if (i === last + 2) { mode = 'dark'; $('fade').className = 'on'; setTimeout(part, 480); } });
 }
 function scene(p, yaw) { meet(p, yaw); const b = G.b; b.yaw = face(b, p); const m = G.w.meet, side = m && Math.cos(b.yaw - 1.25 - m.yaw) < Math.cos(b.yaw + 1.25 - m.yaw) ? -1.25 : 1.25; C.reset(b); C.yaw = b.yaw + side; C.pitch = 0.04; C.talk = 1; C.span = Math.hypot(b.x - p.x, b.z - p.z); C.mid = { x: (b.x + p.x) / 2, y: p.y, z: (b.z + p.z) / 2 }; $('top').hidden = true; document.body.className = 'play'; }
-const hush = () => { if (S0.sound) { snd.start(); snd.world(G.w.sound); } speak(); around(); };
+const hush = () => { if (S0.sound && ready) { snd.start(); snd.world(G.w.sound); } speak(); around(); };
 function reunion() { const s = SCRIPT[N.who], g = G.w.gate; scene(g, face(g, G.b)); talk(morning(N), () => { NIGHT.finish(N); keep(); const n = NIGHT.count(N), all = n >= NIGHT.MOST; const to = s.partner; card('朝になった', `<p>${s.end}</p><p>届けた言葉 ${n}つ</p>`, [all ? [`つぎは、${NAME[to]}の夜へ`, '', () => { S0.team = [to, ...S0.team.filter((v) => v !== to)].slice(0, MANY); tab('night'); save(); if (N.end) NIGHT.next(N); build(() => { put(); launch(); }); }] : ['次の夜へ', 'のこりの灯をさがす。いまの灯は残る', () => { NIGHT.next(N); travel('tria'); }], ...(all && N.found.length < QUEST.FIND.total ? [['もう一度、夢の町へ', '町に残った、小さな光をさがす', () => { NIGHT.next(N); travel('tria'); }]] : []), ['題の画面へ', '', () => title()]]); }); }
 function tooLate() { const r = late(N), n = NIGHT.count(N); NIGHT.next(N); keep(); hud(false); card('朝になった', `<p>寝坊した。始発は、もう出たあと。</p><p class="mail"><b>${NAME[r.who]}から</b>${r.text}</p><p>${n ? `ともした灯${n}つは、そのまま残っている。` : 'また、夢の続きへ。'}</p>`, [[`${N.night}つめの夜へ`, '', () => travel('tria')], ['題の画面へ', '', () => title()]]); }
 
@@ -218,24 +218,28 @@ function frame(now) { requestAnimationFrame(frame); const real = now - last, dt 
 
 $('worlds').innerHTML = Object.entries(WORLDS).map(([k, w]) => `<button data-v="${k}"><b>${w[0]}</b><span>${w[1]}</span></button>`).join('');
 $('top').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (!b || mode !== 'top') return; if (!ready) return; if (b.parentNode.id === 'tabs') { if (S0.tab === b.dataset.v) return; tab(b.dataset.v); save(); $('lead').textContent = LEAD[S0.tab]; paint(); build(put); return; } if (S0.world === b.dataset.v) return; S0.world = b.dataset.v; save(); paint(); build(put); });
-$('go').addEventListener('click', () => { snd.start(); if (!ready) { want = true; bar(done0); return; } if (mode === 'top') { if (cast0().every(has)) launch(); else build(launch); } }); $('back').addEventListener('click', () => (N ? where() : title()));
+$('go').addEventListener('click', () => { snd.start(); if (mode === 'top') { if (cast0().every(has)) launch(); else build(launch); } }); $('back').addEventListener('click', () => (N ? where() : title()));
 $('vo').addEventListener('click', () => { S0.voice = !S0.voice; save(); paint(); if (vo) vo.set(S0.sound && S0.voice); });
 $('limit').addEventListener('click', () => { N.limit = !N.limit; keep(); paint(); }); $('again').addEventListener('click', (e) => { if (e.target.dataset.sure) { delete e.target.dataset.sure; const l = N.limit; N = NIGHT.fresh(N.who); N.limit = l; keep(); put(); paint(); } else { paint(); e.target.dataset.sure = 1; e.target.textContent = '灯を全部消して、はじめから？'; } });
  $('snd').addEventListener('click', () => { S0.sound = !S0.sound; save(); paint(); snd.set(S0.sound); if (S0.sound) snd.world(G.w.sound); speak(); around(); $('snd').blur(); });
 addEventListener('keydown', (e) => { if (e.code === 'Escape' && mode === 'play') { if (N) where(); else title(); } }); addEventListener('resize', () => V && fit()); document.addEventListener('visibilitychange', () => snd.hide(document.hidden));
 
 $('piano').textContent = CREDIT;
-// 起動：題とボタンはすぐ出し、裏で読む。先に「はじめる」を押した人は、そろったところで始まる。進み具合はボタンに出す
-let ready = false, want = false, done0 = 0; const bar = (v) => { done0 = v; const e = $('go'); e.style.setProperty('--p', `${Math.round(v * 100)}%`); e.className = 'wait'; e.textContent = want ? `準備しています ${Math.round(v * 100)}%` : go(); };
-const pause = () => new Promise((r) => setTimeout(r, 0));
+// 起動：すぐ町に立つ（本人 2026-12-25「最初にすぐ世界に入る。」）。題の画面・キャラ選択・設定は「行き先」から開く。?title は、題の画面から（確かめ用）
+// 人の塗りの準備は時間がかかるので、町の組み立てと同時に進める。進み具合は、絵の上に1行で出す
+let ready = false, done0 = 0; const swift = !Q.has('title'), pause = () => new Promise((r) => setTimeout(r, 0));
+const bar = (v) => { done0 = v; $('load').style.setProperty('--p', `${Math.round(v * 100)}%`); $('load').firstElementChild.textContent = `町へ向かっています ${Math.round(v * 100)}%`; };
+// 音は、はじめの操作のあとに鳴らす。歩き出した人の数も、ここで数える（share.js）
+function first() { for (const e of ['pointerdown', 'keydown']) removeEventListener(e, first, true); if (mode === 'play') hush(); else snd.start(); if (window.playStart) window.playStart(); }
 (async () => {
-  tab(S0.tab); $('lead').textContent = LEAD[S0.tab]; mode = 'boot'; paint(); $('go').disabled = false; bar(0.04); try { V = view($('cv')); } catch (e) { $('go').disabled = true; $('go').textContent = 'この端末では、3Dの絵を出せませんでした'; return; }
+  tab(S0.tab); if (swift && N && N.at === 'real') { NIGHT.go(N, 'tria'); N.skip = true; } $('lead').textContent = LEAD[S0.tab]; mode = 'boot'; paint(); bar(0.04); const sorry = (s) => { $('load').className = 'ng'; $('load').firstElementChild.textContent = s; }; try { V = view($('cv')); } catch (e) { sorry('この端末では、3Dの絵を出せませんでした'); return; }
   const step = (p, v) => p.then((r) => { bar(Math.min(1, done0 + v)); return r; });
   try {
-    const robeP = step(wardrobe().catch(() => null), 0.14), first = team()[0], [k, r] = await Promise.all([step(cast(body(first)), 0.16), step(import(new URL(RAPIER, location.href).href).then(async (m) => { await m.default.init(); return m; }), 0.26)]); K = k; RA = r.default; await Promise.all([need(cast0()), robeP]);
-    await pause(); if (!S0.sound) snd.set(false); fit(); put(); bar(0.8); await pause(); pose(hero, G.b, 0, 1 / 60); const mate = N && !friend && cast1(SCRIPT[N.who].partner); if (mate) V.meet(mate); await V.warm(); if (mate) V.meet(null);
-  } catch (e) { $('go').disabled = true; $('go').textContent = '読みこめませんでした。開き直してください'; console.error(e); return; }
-  setTimeout(() => need(HEROES).catch(() => {}), 1500);
-  mode = 'top'; ready = true; $('go').className = ''; paint(); $('cv').className = 'on'; window.__tri = { V, C, inp, tick, draw, play, title, snd, get G() { return G; }, get S() { return S; }, get mode() { return mode; }, get N() { return N; }, get friend() { return friend; }, get vo() { return vo; }, pick, to, come };
-  if (Q.has('still')) { tick(1 / 60); draw(1 / 60); } if (want) launch(); if (!Q.has('still')) requestAnimationFrame((n) => { last = n; frame(n); });
+    const id = team()[0], robeP = step(wardrobe().catch(() => null), 0.14), phys = step(import(new URL(RAPIER, location.href).href).then(async (m) => { await m.default.init(); return m; }), 0.24); fit();
+    K = await step(cast(body(id)), 0.14); await robeP; const h = cast1(id); h.robed = !!robe[id]; clothe(h, h.robed); await pause(); const paintP = V.warm(h.root); RA = (await phys).default; if (!swift || team().length > 1) await need(swift ? team() : cast0());
+    await pause(); if (!S0.sound) snd.set(false); put(); bar(0.74); await pause(); pose(hero, G.b, 0, 1 / 60); await pause(); const mate = !swift && N && !friend && cast1(SCRIPT[N.who].partner); if (mate) V.meet(mate); await Promise.all([step(paintP, 0.1), step(V.warm(), 0.1)]); if (mate) V.meet(null);
+  } catch (e) { sorry('読みこめませんでした。開き直してください'); console.error(e); return; }
+  setTimeout(() => need([...cast0(), ...HEROES]).catch(() => {}), 2500);
+  ready = true; mode = 'top'; paint(); window.__tri = { V, C, inp, tick, draw, play, title, snd, get G() { return G; }, get S() { return S; }, get mode() { return mode; }, get N() { return N; }, get friend() { return friend; }, get vo() { return vo; }, pick, to, come };
+  for (const e of ['pointerdown', 'keydown']) addEventListener(e, first, true); if (swift) { keep(); play(); } else $('top').hidden = false; tick(1 / 60); draw(1 / 60); $('cv').className = 'on'; $('load').hidden = true; if (!Q.has('still')) requestAnimationFrame((n) => { last = n; frame(n); });
 })();
