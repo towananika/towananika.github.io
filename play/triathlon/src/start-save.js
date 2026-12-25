@@ -10,7 +10,7 @@ export function town(g, hour) {
   const kept = g.step > 5 ? g.got || {} : {}, W = { hour, people: g.step > 12 ? 6 : 5, site: null, built: [], src: {} };
   for (const m in HEAP) W.src[m] = { left: HEAP[m] - (kept[m] || g.step > 8 ? NEED[m] : 0) };
   if (g.step < 6) return W;
-  const b = { p: LOT[g.place], k: 'home', fix: [...(g.place === 'wall' ? ['keep'] : []), ...(g.shape === 'small' ? ['small'] : [])], roof: ROOF[g.roof], need: NEED, of: { haul: SUM, raise: RAISE }, t: 0, e: DONE };
+  const b = { p: LOT[g.place], k: 'home', fix: [...(g.place === 'wall' ? ['keep'] : []), ...(g.shape === 'small' ? ['small'] : []), ...Object.values(g.fix)], shape: g.shape, roof: ROOF[g.roof], need: NEED, of: { haul: SUM, raise: RAISE }, t: 0, e: DONE };
   if (g.step > 10) W.built.push(b); else W.site = { ...b, haul: g.step > 8 ? 0 : SUM - Object.keys(NEED).reduce((s, m) => s + (kept[m] ? NEED[m] : 0), 0), raise: g.step > 9 ? RAISE * 0.45 : RAISE };
   return W;
 }
