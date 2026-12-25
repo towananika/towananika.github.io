@@ -23,7 +23,7 @@ addEventListener('resize', size);
 
 // 光：世界ごとの太陽（月）と、近い街灯6つ
 function light(w) { const L = w.pal.light; for (const [u, v] of [['uSun', L.sun], ['uSunC', L.c], ['uSkyC', L.sky], ['uGndC', L.gnd]]) U[u].value.set(...v); U.uSun.value.normalize(); }
-function lamps(w, b) { const q = (w.lamps || []).map((l) => [Math.hypot(l[0] - b.x, l[2] - b.z), l]).sort((a, c) => a[0] - c[0]); U.uLamp.value.forEach((v, i) => { const e = q[i]; if (e) v.set(...e[1], 1.1 * clamp((70 - e[0]) / 15, 0, 1)); else v.set(0, -999, 0, 0); }); }
+function lamps(w, b) { const q = (w.lamps || []).map((l) => [Math.hypot(l[0] - b.x, l[2] - b.z), l]).sort((a, c) => a[0] - c[0]); U.uLamp.value.forEach((v, i) => { const e = q[i]; if (e) v.set(e[1][0], e[1][1], e[1][2], (e[1][3] || 1.1) * clamp((70 - e[0]) / 15, 0, 1)); else v.set(0, -999, 0, 0); }); }
 export function go(name) {
   if (st) { st.dispose(); G.space.free(); } k = name; G = enter(k, RA); S = { i: ['real', 'tria', 'athlon', 'home'].indexOf(k.replace(/\d/, '')), lit: [], times: {}, t: 0, done: false }; st = stage(G.w); scene.add(st.root); light(G.w); dress(); yaw = G.b.yaw; pitch = 0.14; pan = [0, 0]; place = ''; $('#here').classList.remove('on'); fy = null;
   document.documentElement.dataset.day = G.w.pal.day ? 1 : 0; document.documentElement.style.setProperty('--bg', `rgb(${G.w.pal.bg.map((v) => v * 255 | 0)})`);
@@ -66,5 +66,5 @@ export function frame(dt) {
   else { let n = ''; for (const { p } of labels) if (Math.hypot(p.x - b.x, p.z - b.z) < (p.r || 18) && (p.y == null || !sw || Math.abs(p.y - b.y) < 16)) { n = p.name; break; } if (n !== place) { place = n; $('#here').textContent = n; $('#here').classList.toggle('on', !!n); } }
 }
 export const debug = { R, scene, cam, get G() { return G; }, get S() { return S; }, get st() { return st; }, set(o) { if (o.yaw != null) yaw = o.yaw; if (o.pitch != null) pitch = o.pitch; if (o.dist) dist = o.dist; if (o.over != null) { view(o.over); over = o.over; } if (o.spin != null) spin = o.spin; if (o.tilt != null) tilt = o.tilt; if (o.zoom) zoom = o.zoom; if (o.lit) S.lit = o.lit; if (o.at) warp({ at: o.at, y: o.y, yaw: o.yaw }); if (o.t) t = o.t; clear = 1; fy = null; } };
-if (!LINE) cast('frame.bin?v=11').then((K) => { man = K.make('nagi'); scene.add(man.root); dress(); }).catch((e) => console.error(e)); // 体が読めなくても、町は歩ける
+if (!LINE) cast('frame.bin?v=12').then((K) => { man = K.make('nagi'); scene.add(man.root); dress(); }).catch((e) => console.error(e)); // 体が読めなくても、町は歩ける
 size(); RA.init().then(() => { $('#load').remove(); go(Q.get('w') || 'home'); view(0); if (Q.has('test')) window.MAP = { go, frame, debug }; else { let last = performance.now(); R.setAnimationLoop((n) => { const dt = Math.min(0.05, (n - last) / 1000); last = n; if (dt > 0) frame(dt); }); } }).catch((e) => { console.error(e.stack); if ($('#load')) $('#load').textContent = '読みこめませんでした。開き直してください'; console.error(e); });
