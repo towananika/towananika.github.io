@@ -1,8 +1,10 @@
 // 暮らしで使う場所。地図が w.lives を返せば、それを使う（この表は、いまの町のための仮の物）
 // { id, name, tags, at: [x, z] 立つ所, look: [x, z] 見る先, seat すわる所か, cap いっしょに使える人数, loop 泳ぐ時に回る点, via 道から場所までの通り道 }
 'use strict';
+import { PEOPLE } from './people.js';
+const house = (id) => PEOPLE[id].name + 'の家';
 const REAL = [
-  { id: 'nagi', name: 'ナギの家', tags: ['home'], road: ['naka', 62, 1] }, { id: 'ren', name: 'レンの家', tags: ['home'], road: ['eki', 62, 1] }, { id: 'kaya', name: 'カヤの家', tags: ['home'], road: ['ue', 52, 1] },
+  { id: 'nagi', name: house('nagi'), tags: ['home'], road: ['naka', 62, 1] }, { id: 'ren', name: house('ren'), tags: ['home'], road: ['eki', 62, 1] }, { id: 'kaya', name: house('kaya'), tags: ['home'], road: ['ue', 52, 1] },
   { id: 'shop', name: '駅前の棚', tags: ['shop'], road: ['ekimae', 22, 1], cap: 4 },
   { id: 'station', name: '駅', tags: ['station', 'read', 'meet'], at: [146, 207], look: [146, 214], cap: 4 },
   { id: 'bench', name: '駅前のベンチ', tags: ['sit', 'meet'], at: [156, 206.5], look: [156, 200], seat: true, cap: 3 },
