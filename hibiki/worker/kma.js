@@ -31,7 +31,7 @@ export function parseNow(html, now = Date.now()) {
   const at = s.match(/<span>(\d\d)\.(\d\d)\.\(.\) (\d\d:\d\d)<\/span>/), t = num(g(/class="tmp">(-?[\d.]+)/));
   if (!at || t === null) return null;
   let year = +kst(now).slice(0, 4); if (at[1] === "12" && kst(now).slice(5, 7) === "01") year--;
-  return { time: `${year}-${at[1]}-${at[2]}T${at[3]}`, t, feel: num(g(/체감\((-?[\d.]+)/)), hum: num(g(/ic-hm">.*?class="val">(-?[\d.]+)/)), wind: num(g(/ic-wind">.*?class="val">[^\d<]*([\d.]+)/)), rain: num(g(/ic-rn">.*?class="val">(-?[\d.]+)/)) };
+  return { time: `${year}-${at[1]}-${at[2]}T${at[3]}`, t, feel: num(g(/체감\((-?[\d.]+)/)), hum: num(g(/ic-hm">.*?class="val">(-?[\d.]+)/)), wind: num(g(/ic-wind">.*?class="val">[^\d<]*([\d.]+)/)), rain: num(g(/ic-rn">.*?class="val">(-?[\d.]+)/)), pm25: num(g(/\(PM2\.5\)<\/small>.*?class="air-lvv">([\d.]+)</)), pm10: num(g(/\(PM10\)<\/small>.*?class="air-lvv">([\d.]+)</)), rise: g(/일출<\/span> ?<span>(\d\d:\d\d)/) || null, set: g(/일몰<\/span> ?<span>(\d\d:\d\d)/) || null };
 }
 export function parsePast(html) {
   const days = [], s = flat(html);
@@ -49,22 +49,29 @@ export function parsePast(html) {
   }));
   return days;
 }
-// 無人の観測所の1時間ごとの表（数日分）→ { 日付: [気温…] }
+// 無人の観測所の1時間ごとの表（数日分）→ { 日付: [{hr,t}…] }
 export function parseAws(html) {
   const out = {};
-  for (const m of flat(html).matchAll(/stn_tm_select\(\d+,(\d{4})(\d\d)(\d\d)\d{4}\);'>[^<]*<\/a><\/td>(.*?)<\/tr>/g)) {
-    const v = num(([...m[4].matchAll(/<td[^>]*>(.*?)<\/td>/g)][6] || [])[1]), d = m[1] + "-" + m[2] + "-" + m[3];
-    if (v !== null && v > -50) (out[d] = out[d] || []).push(v);
+  for (const m of flat(html).matchAll(/stn_tm_select\(\d+,(\d{4})(\d\d)(\d\d)(\d\d)\d\d\);'>[^<]*<\/a><\/td>(.*?)<\/tr>/g)) {
+    const v = num(([...m[5].matchAll(/<td[^>]*>(.*?)<\/td>/g)][6] || [])[1]), d = m[1] + "-" + m[2] + "-" + m[3];
+    if (v !== null && v > -50) (out[d] = out[d] || []).push({ hr: +m[4], t: v });
   }
   return out;
+}
+const awsPage = (stn, d) => `https://www.weather.go.kr/cgi-bin/aws/nph-aws_txt_min_cal_test?${d.replace(/-/g, "")}2300&0&MINDB_60M&${stn}&m&K`;
+const range = (v) => ({ min: Math.min(...v.map((x) => x.t)), max: Math.max(...v.map((x) => x.t)) });
+// きのうの時間ごとの気温（観測した値）
+async function yesterday(stn, read) {
+  const date = new Date(Date.now() + 9 * 36e5 - 864e5).toISOString().slice(0, 10), v = (parseAws(await read(awsPage(stn, date), 3600))[date] || []).sort((a, b) => a.hr - b.hr);
+  return v.length < 20 ? null : { date, ...range(v), hours: v };
 }
 // 今月の過ぎた日の最低・最高（1時間ごとの値から）。1ページに数日分あるので、2日おきに読む
 async function awsMonth(stn, read) {
   const now = new Date(Date.now() + 9 * 36e5), month = now.toISOString().slice(0, 8), last = now.getUTCDate() - 1, ends = [];
   for (let d = last; d > 0; d -= 2) ends.push(month + pad(d));
-  const pages = await Promise.all(ends.map((d) => read(`https://www.weather.go.kr/cgi-bin/aws/nph-aws_txt_min_cal_test?${d.replace(/-/g, "")}2300&0&MINDB_60M&${stn}&m&K`, 86400).then(parseAws).catch(() => ({})))), all = Object.assign({}, ...pages);
+  const pages = await Promise.all(ends.map((d) => read(awsPage(stn, d), 86400).then(parseAws).catch(() => ({})))), all = Object.assign({}, ...pages);
   // 24時間のうち20回より少ない日は、最低・最高が正しくないので出さない
-  return Object.keys(all).filter((d) => d.startsWith(month) && d <= month + pad(last)).sort().map((d) => ({ d, v: pages.map((p) => p[d] || []).sort((a, b) => b.length - a.length)[0] })).filter((x) => x.v.length >= 20).map((x) => ({ date: x.d, min: Math.min(...x.v), max: Math.max(...x.v) }));
+  return Object.keys(all).filter((d) => d.startsWith(month) && d <= month + pad(last)).sort().map((d) => ({ d, v: pages.map((p) => p[d] || []).sort((a, b) => b.length - a.length)[0] })).filter((x) => x.v.length >= 20).map((x) => ({ date: x.d, ...range(x.v) }));
 }
 export async function kma(params, get = fetch) {
   const read = async (path, ttl) => { const r = await get(path.startsWith("https:") ? path : BASE + path, { headers: UA, signal: AbortSignal.timeout(12000), cf: { cacheTtl: ttl, cacheEverything: true } }); if (!r.ok) throw new Error("upstream " + r.status); return r.text(); };
@@ -78,7 +85,9 @@ export async function kma(params, get = fetch) {
     if (!h || !h.hours.length || !days.length) throw new Error("format");
     return { source: "kma", issued: h.issued, now: parseNow(n), hours: h.hours, days };
   }
-  if (/^[4-9]\d\d$/.test(stn)) return { source: "kma", days: await awsMonth(stn, read) };
-  if (/^\d{2,3}$/.test(stn)) return { source: "kma", days: parsePast(await need(`observation/land/past-obs/obs-by-day.do?stn=${stn}&obs=1`, 3600)) };
+  if (/^\d{2,3}$/.test(stn)) {
+    const [days, y] = await Promise.all([/^[4-9]\d\d$/.test(stn) ? awsMonth(stn, read) : need(`observation/land/past-obs/obs-by-day.do?stn=${stn}&obs=1`, 3600).then(parsePast), yesterday(stn, read).catch(() => null)]);
+    return { source: "kma", days, yesterday: y };
+  }
   return null;
 }

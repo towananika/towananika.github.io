@@ -102,7 +102,7 @@ function fromKma(j) {
     var sum = 0, min = d.min; h.time.forEach(function (t, i) { if (t.slice(0, 10) !== d.date) return; sum += h.precipitation[i]; if (!ok(min) || h.temperature_2m[i] < min) min = h.temperature_2m[i]; });
     D.time.push(d.date); D.temperature_2m_min.push(min); D.temperature_2m_max.push(d.max); D.precipitation_sum.push(sum); D.precipitation_probability_max.push(Math.max(d.popAm || 0, d.popPm || 0));
   });
-  var cur = pick(h, 0); if (j.now) cur.time = j.now.time;
+  var cur = pick(h, 0); if (j.now) { cur.time = j.now.time; ['pm25', 'pm10', 'rise', 'set'].forEach(function (k) { cur[k] = j.now[k]; }); }
   return { source: '韓国 気象庁', kma: true, current: cur, hourly: h, daily: D };
 }
 // 予備の元：ノルウェー気象研究所（MET Norway）。韓国・日本の時間（+9）
