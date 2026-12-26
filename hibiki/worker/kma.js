@@ -49,8 +49,25 @@ export function parsePast(html) {
   }));
   return days;
 }
+// 無人の観測所の1時間ごとの表（数日分）→ { 日付: [気温…] }
+export function parseAws(html) {
+  const out = {};
+  for (const m of flat(html).matchAll(/stn_tm_select\(\d+,(\d{4})(\d\d)(\d\d)\d{4}\);'>[^<]*<\/a><\/td>(.*?)<\/tr>/g)) {
+    const v = num(([...m[4].matchAll(/<td[^>]*>(.*?)<\/td>/g)][6] || [])[1]), d = m[1] + "-" + m[2] + "-" + m[3];
+    if (v !== null && v > -50) (out[d] = out[d] || []).push(v);
+  }
+  return out;
+}
+// 今月の過ぎた日の最低・最高（1時間ごとの値から）。1ページに数日分あるので、2日おきに読む
+async function awsMonth(stn, read) {
+  const now = new Date(Date.now() + 9 * 36e5), month = now.toISOString().slice(0, 8), last = now.getUTCDate() - 1, ends = [];
+  for (let d = last; d > 0; d -= 2) ends.push(month + pad(d));
+  const pages = await Promise.all(ends.map((d) => read(`https://www.weather.go.kr/cgi-bin/aws/nph-aws_txt_min_cal_test?${d.replace(/-/g, "")}2300&0&MINDB_60M&${stn}&m&K`, 86400).then(parseAws).catch(() => ({})))), all = Object.assign({}, ...pages);
+  // 24時間のうち20回より少ない日は、最低・最高が正しくないので出さない
+  return Object.keys(all).filter((d) => d.startsWith(month) && d <= month + pad(last)).sort().map((d) => ({ d, v: pages.map((p) => p[d] || []).sort((a, b) => b.length - a.length)[0] })).filter((x) => x.v.length >= 20).map((x) => ({ date: x.d, min: Math.min(...x.v), max: Math.max(...x.v) }));
+}
 export async function kma(params, get = fetch) {
-  const read = async (path, ttl) => { const r = await get(BASE + path, { headers: UA, signal: AbortSignal.timeout(12000), cf: { cacheTtl: ttl, cacheEverything: true } }); if (!r.ok) throw new Error("upstream " + r.status); return r.text(); };
+  const read = async (path, ttl) => { const r = await get(path.startsWith("https:") ? path : BASE + path, { headers: UA, signal: AbortSignal.timeout(12000), cf: { cacheTtl: ttl, cacheEverything: true } }); if (!r.ok) throw new Error("upstream " + r.status); return r.text(); };
   // 気象庁のページは、たまに1回目だけ失敗するので、1回だけやり直す
   const need = (path, ttl) => read(path, ttl).catch(() => read(path, ttl));
   const code = params.get("code") || "", stn = params.get("stn") || "";
@@ -61,6 +78,7 @@ export async function kma(params, get = fetch) {
     if (!h || !h.hours.length || !days.length) throw new Error("format");
     return { source: "kma", issued: h.issued, now: parseNow(n), hours: h.hours, days };
   }
+  if (/^[4-9]\d\d$/.test(stn)) return { source: "kma", days: await awsMonth(stn, read) };
   if (/^\d{2,3}$/.test(stn)) return { source: "kma", days: parsePast(await need(`observation/land/past-obs/obs-by-day.do?stn=${stn}&obs=1`, 3600)) };
   return null;
 }

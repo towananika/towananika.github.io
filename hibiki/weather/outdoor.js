@@ -1,4 +1,4 @@
-// 気温の色・体への悪さ・着る物の計算。ページ（weather.js）と、前の日の知らせ（tools/outdoor-check.mjs）が同じものを使う
+// 気温の色・体への負担・着る物の計算。ページ（weather.js）と、前の日の知らせ（tools/outdoor-check.mjs）が同じものを使う
 // 主役は韓国 気象庁の気温。体感は気象庁の式で出して小さく添える
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.HibikiOutdoor = make(); })(typeof self !== 'undefined' ? self : this, function () {
 'use strict';
@@ -7,21 +7,21 @@ function ok(n) { return typeof n === 'number' && Number.isFinite(n); }
 // 気温の7色（以上）。色の意味は季節・日で変えない。寒い→暑いで明るさが順に暗くなる（色が見分けにくくても順番が分かる）
 // 区切りの根拠：28・31・33℃＝疾病管理庁の熱中症の分析（27.7／31.1／33.3℃で増え方が変わる）、0℃＝水が凍る。-7℃と15℃はこのサイトの目安
 var BANDS = [
-  { from: -99, id: 'b1', color: '#ffffff', ink: '#1b1412', name: '痛いほど寒い', short: '痛い', range: '-7℃以下', why: '指先や耳が冷えて痛みやすい。寒さで血圧も上がりやすい。-12℃は寒波注意報の目安' },
-  { from: -6.5, id: 'b2', color: '#c3e2f6', ink: '#1b1412', name: 'とても寒い', short: '寒い', range: '-6〜0℃', why: '水が凍る気温。道ですべりやすい' },
-  { from: 0.5, id: 'b3', color: '#7fb3e8', ink: '#1b1412', name: '肌寒い', short: '冷える', range: '1〜14℃', why: '冷えると血管がちぢむ。重ね着で守れる' },
-  { from: 14.5, id: 'b4', color: '#5ba66f', ink: '#1b1412', name: 'ちょうどいい', short: '快適', range: '15〜27℃', why: '気温による体の負担は小さめ' },
-  { from: 27.5, id: 'b5', color: '#cf6a10', ink: '#1b1412', name: '暑い', short: '暑い', range: '28〜30℃', why: '28℃ごろから熱中症の人が増えはじめる' },
-  { from: 30.5, id: 'b6', color: '#a3211c', ink: '#ffffff', name: 'とても暑い', short: '猛暑', range: '31〜32℃', why: '31℃ごろから、熱中症の増え方が約3倍になる' },
-  { from: 32.5, id: 'b7', color: '#17110f', ink: '#ffffff', name: '危ない暑さ', short: '危険', range: '33℃以上', why: '33℃をこえると熱中症が急に増える' }
+  { from: -99, id: 'b1', color: '#fffdf8', ink: '#1b1412', name: '凍える', short: '凍える', say: '凍える寒さ', range: '-7℃以下', why: '指や耳が痛みやすい。血圧も上がりやすい' },
+  { from: -6.5, id: 'b2', color: '#cfe1ea', ink: '#1b1412', name: '寒い', short: '寒い', say: '寒い日', range: '-6〜0℃', why: '水が凍り、道ですべりやすい' },
+  { from: 0.5, id: 'b3', color: '#8fb0cf', ink: '#1b1412', name: '肌寒い', short: '肌寒い', say: '肌寒い日', range: '1〜14℃', why: '体が冷えると、血管がちぢむ' },
+  { from: 14.5, id: 'b4', color: '#7fa27a', ink: '#1b1412', name: '心地よい', short: '心地よい', say: '心地よい日', range: '15〜27℃', why: '気温による負担は小さい' },
+  { from: 27.5, id: 'b5', color: '#c98146', ink: '#1b1412', name: '暑い', short: '暑い', say: '暑い日', range: '28〜30℃', why: '熱中症が増えはじめる' },
+  { from: 30.5, id: 'b6', color: '#9c4034', ink: '#ffffff', name: '猛暑', short: '猛暑', say: '猛暑の日', range: '31〜32℃', why: '熱中症の増え方が約3倍になる' },
+  { from: 32.5, id: 'b7', color: '#2a2321', ink: '#ffffff', name: '危険な暑さ', short: '危険', say: '危険な暑さ', range: '33℃以上', why: '熱中症が急に増える' }
 ];
 function band(t) { var b = null; if (ok(t)) BANDS.forEach(function (x) { if (t >= x.from) b = x; }); return b; }
 // 1日を1つの色にする時の気温：最低と最高のうち、20℃から遠いほう（体にきついほう）
 function main(min, max) { return !ok(min) ? max : !ok(max) ? min : Math.abs(min - 20) >= Math.abs(max - 20) ? min : max; }
-// 着る物の一言（目安）
+// 着る物（目安）。名詞だけ
 function wear(t) {
-  return !ok(t) ? '' : t <= -6.5 ? '厚いダウン・手袋・マフラー・帽子' : t < 4.5 ? 'ダウンか厚いコート・手袋・マフラー' : t < 9.5 ? 'コート・セーター' : t < 14.5 ? 'ジャケットかニット'
-    : t < 19.5 ? '長そで＋うすい上着' : t < 24.5 ? '長そで1枚' : t < 27.5 ? '半そで' : t < 32.5 ? 'うすい半そで・帽子・水' : 'うすい半そで・帽子・水。日かげを通る';
+  return !ok(t) ? '' : t <= -6.5 ? '厚いダウン、手袋、マフラー、帽子' : t < 4.5 ? '厚いコート、手袋、マフラー' : t < 9.5 ? 'コート、セーター' : t < 14.5 ? '上着、セーター'
+    : t < 19.5 ? '長そで、うすい上着' : t < 24.5 ? '長そで' : t < 27.5 ? '半そで' : 'うすい半そで、帽子、水';
 }
 
 // 気象庁の体感温度の式：10〜4月は気温と風（10℃以下・風1.3m/s以上）、5〜9月は気温と湿度
@@ -43,10 +43,12 @@ function lines(records) {
   return { n: (records || []).length, pain: avg(['pain', 'worst']), worst: avg(['worst']) };
 }
 
-var LEVELS = [{ name: 'ふつう', stay: '時間は気にしなくてよい' }, { name: '少し注意', stay: '1時間ごとに屋内で休む' }, { name: '注意', stay: '30分くらいまで' }, { name: 'かなり悪い', stay: '15分くらいまで' }, { name: '出ないほうがいい', stay: '外に出ない' }];
-// 今日どうするかの一言（いちばん上に大きく出す）
-function todo(level, t) { return ['ふつうに出かけてよい', t >= 24 ? '水を持って出かける' : 'あたたかくして出かける', '外は短めにする', 'できれば家にいる', '今日は外に出ない'][level]; }
-var TIPS = { '寒さ': '耳・首・手をかくす', '暑さ': '水を飲んで、日かげを歩く', '空気の汚れ': 'KF94などのマスク。帰ったら手と顔を洗う', '強い風': '看板や木の近くを歩かない', '道の凍結': 'すべらない靴で、手をポケットから出す', '雪': 'すべらない靴と、ぬれない上着', '雨': '体をぬらさない。ぬれたらすぐ着がえる', '雷': '屋内に入る。木の下に立たない', '霧': '明るい色の服。車に気をつける' };
+// 言葉の決まり（2026-12-26 本人「天気の言葉表現をととのえる」）：気温は BANDS の7語、体への負担は LEVELS の5語だけ。することは「〜する」の形
+var LEVELS = [{ name: 'なし' }, { name: '少し' }, { name: '中くらい' }, { name: '大きい' }, { name: 'とても大きい' }];
+var TIPS = { '寒さ': '耳、首、手をかくす', '暑さ': '水を飲み、日かげを歩く', '空気の汚れ': 'マスクをする', '強い風': '看板や木からはなれる', '道の凍結': 'すべらない靴をはく', '雪': 'すべらない靴をはく', '雨': '傘を持つ', '雷': '屋内に入る', '霧': '車に気をつける' };
+var FIRST = { '寒さ': 'あたたかく着る', '暑さ': '水を持つ' };
+// いちばん上の一言：気温の言葉。すること1つ。
+function todo(x, t) { var b = band(t), k = x.why && x.why[0]; return (b ? b.say + '。' : '') + (x.level === 0 ? '外出に向く' : x.level === 1 ? FIRST[k] || TIPS[k] : ['外は短めに', '家で過ごす', '外に出ない'][x.level - 2]) + '。'; }
 function snowy(c) { return (c >= 71 && c <= 77) || c === 85 || c === 86 || c === 66; }
 function rainy(c) { return (c >= 51 && c <= 65) || c === 67 || (c >= 80 && c <= 82) || c >= 95; }
 function step(v, list) { if (!ok(v)) return 0; for (var i = list.length - 1; i >= 0; i--) if (v >= list[i][0]) return list[i][1]; return 0; }
@@ -55,7 +57,7 @@ function icy(h, i) {
   for (var j = Math.max(0, i - 12); j <= i; j++) if ((h.precipitation && h.precipitation[j] >= .1) || snowy(h.weather_code && h.weather_code[j])) return true;
   return false;
 }
-// その時間の体への悪さ（0〜4）と理由。線のもと：気象庁の特報（寒波 -12/-15℃・猛暑 体感33/35/38℃・強風 14/21m/s・大雨）、PM の等級と警報。間の線はこのサイトの目安
+// その時間の体への負担（0〜4）と理由。線のもと：気象庁の特報（寒波 -12/-15℃・猛暑 体感33/35/38℃・強風 14/21m/s・大雨）、PM の等級と警報。間の線はこのサイトの目安
 function hour(h, i, L) {
   L = L || {};
   var at = function (k) { return h[k] ? h[k][i] : undefined; }, t = at('temperature_2m'), c = at('weather_code'), p = at('precipitation'), f = feel(t, at('wind_speed_10m'), at('relative_humidity_2m'), Number(h.time[i].slice(5, 7))), r = ok(t) ? Math.round(t) : null, x = {};
