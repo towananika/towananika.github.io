@@ -7,9 +7,9 @@ function ok(n) { return typeof n === 'number' && Number.isFinite(n); }
 // 気温の7色（以上）。色の意味は季節・日で変えない。寒い→暑いで明るさが順に暗くなる（色が見分けにくくても順番が分かる）
 // 区切りの根拠：28・31・33℃＝疾病管理庁の熱中症の分析（27.7／31.1／33.3℃で増え方が変わる）、0℃＝水が凍る。-7℃と15℃はこのサイトの目安
 var BANDS = [
-  { from: -99, id: 'b1', color: '#fffdf8', ink: '#1b1412', name: '凍える', short: '凍える', say: '凍える寒さ', range: '-7℃以下', why: '指や耳が痛みやすい。血圧も上がりやすい' },
-  { from: -6.5, id: 'b2', color: '#cfe1ea', ink: '#1b1412', name: '寒い', short: '寒い', say: '寒い日', range: '-6〜0℃', why: '水が凍り、道ですべりやすい' },
-  { from: 0.5, id: 'b3', color: '#8fb0cf', ink: '#1b1412', name: '肌寒い', short: '肌寒い', say: '肌寒い日', range: '1〜14℃', why: '体が冷えると、血管がちぢむ' },
+  { from: -99, id: 'b1', color: '#3d3791', ink: '#ffffff', name: '凍える', short: '凍える', say: '凍える寒さ', range: '-7℃以下', why: '指や耳が痛みやすい。血圧も上がりやすい' },
+  { from: -6.5, id: 'b2', color: '#3b77b7', ink: '#ffffff', name: '寒い', short: '寒い', say: '寒い日', range: '-6〜0℃', why: '水が凍り、道ですべりやすい' },
+  { from: 0.5, id: 'b3', color: '#a8d3e6', ink: '#1b1412', name: '肌寒い', short: '肌寒い', say: '肌寒い日', range: '1〜14℃', why: '体が冷えると、血管がちぢむ' },
   { from: 14.5, id: 'b4', color: '#7fa27a', ink: '#1b1412', name: '心地よい', short: '心地よい', say: '心地よい日', range: '15〜27℃', why: '気温による負担は小さい' },
   { from: 27.5, id: 'b5', color: '#c98146', ink: '#1b1412', name: '暑い', short: '暑い', say: '暑い日', range: '28〜30℃', why: '熱中症が増えはじめる' },
   { from: 30.5, id: 'b6', color: '#9c4034', ink: '#ffffff', name: '猛暑', short: '猛暑', say: '猛暑の日', range: '31〜32℃', why: '熱中症の増え方が約3倍になる' },
