@@ -8371,9 +8371,77 @@
       "followers": 33,
       "following": 31,
       "source": "auto"
+    },
+    {
+      "date": "2026-12-27",
+      "channel": "hiyoko",
+      "platform": "TT",
+      "followers": 200,
+      "hearts": 2411,
+      "videos": 232,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-27",
+      "channel": "hiyoko",
+      "platform": "X",
+      "followers": 419,
+      "following": 327,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-27",
+      "channel": "hiyoko",
+      "platform": "YT",
+      "followers": 114,
+      "videos": 247,
+      "views": 71570,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-27",
+      "channel": "nacha",
+      "platform": "TT",
+      "followers": 55,
+      "hearts": 3722,
+      "videos": 172,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-27",
+      "channel": "nacha",
+      "platform": "YT",
+      "followers": 33,
+      "videos": 172,
+      "views": 23210,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-27",
+      "channel": "reel",
+      "platform": "X",
+      "followers": 775,
+      "following": 827,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-27",
+      "channel": "ret",
+      "platform": "X",
+      "followers": 371,
+      "following": 2153,
+      "source": "auto"
+    },
+    {
+      "date": "2026-12-27",
+      "channel": "yuyu",
+      "platform": "X",
+      "followers": 33,
+      "following": 31,
+      "source": "auto"
     }
   ],
-  "updated": "2026-12-26T02:25:39.590881+00:00",
+  "updated": "2026-12-26T16:25:03.166986+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -8383,11 +8451,11 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-26T11:21:17+09:00",
-    "ok": 9,
+    "ran": "2026-12-27T01:21:10+09:00",
+    "ok": 8,
     "failed": [
       "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "nacha X: この7日の投稿の数が取れなかった（フォロワーは記録）",
+      "nacha X: 取れなかった（api.fxtwitter.com HTTP Error 404: Not Found; api.fxtwitter.com HTTP Error 404: Not Found; api.vxtwitter.com HTTP Error 500: Internal Server Error）",
       "reel X: この7日の投稿の数が取れなかった（フォロワーは記録）",
       "yuyu X: この7日の投稿の数が取れなかった（フォロワーは記録）",
       "ret X: この7日の投稿の数が取れなかった（フォロワーは記録）"
