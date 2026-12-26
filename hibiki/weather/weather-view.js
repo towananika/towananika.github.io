@@ -8,17 +8,15 @@ function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.cl
 function svg(tag, attrs, text) { var n = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (text !== undefined) n.textContent = text; return n; }
 function dots(level) { var d = el('span', 'wx-dots'); d.setAttribute('aria-hidden', 'true'); for (var i = 0; i < 5; i++) d.append(el('i', i <= level ? 'on' : '')); return d; }
 function paint(node, b) { if (b) { node.classList.add('wx-paint'); node.style.setProperty('--b', b.color); node.style.setProperty('--bi', b.ink); } return node; }
-// 着る物の絵（自作の線画、48×48）。読み上げは名前で
+// 忘れやすい物の絵（自作の線画、48×48）。読み上げは名前で
 var WEAR = {
-  down: 'M17 8q7 5 14 0l9 6 4 20-7 2-2-10v15H13V26l-2 10-7-2 4-20ZM24 11v30M13 20h22M13 27h22M13 34h22', coat: 'M18 6l-9 6-4 20 6 2 3-11-2 21h24l-2-21 3 11 6-2-4-20-9-6-6 10ZM24 16v28M28 25v.1M28 32v.1',
-  jacket: 'M18 8l-9 5-4 20 6 2 3-11v16h20V24l3 11 6-2-4-20-9-5-6 6ZM24 14v26M17 31h3M28 31h3', sweater: 'M17 9q7 5 14 0l8 5 5 19-6 2-4-11v16H14V24l-4 11-6-2 5-19ZM14 35h20M14 24l5 4 5-4 5 4 5-4', long: 'M17 9q7 6 14 0l8 5 5 19-6 2-4-11v16H14V24l-4 11-6-2 5-19Z', short: 'M17 9q7 6 14 0l11 6-4 9-4-2v18H14V22l-4 2-4-9Z',
   gloves: 'M14 42V31L7 24q-2-4 2-4l6 5V11q0-5 4-5 3 0 3 4 1-4 4-4t4 5q1-3 4-2 3 1 3 5v16l-4 7v5ZM14 36h19', scarf: 'M9 15a15 8 0 1 0 30 0a15 8 0 1 0-30 0ZM16 15q8 5 16 0M25 23v19h10V20M25 36h10M28 42v3M32 42v3', knit: 'M9 32q0-20 15-20t15 20ZM7 32h34v8H7ZM18 15q-3 8-2 17M30 15q3 8 2 17M24 12v20M24 4a4 4 0 1 0 .1 0', hat: 'M14 29q0-17 10-17t10 17M14 25q10 4 20 0M14 28Q4 30 4 34q20 8 40 0 0-4-10-6',
   water: 'M19 5h10v6H19ZM19 11q-5 4-5 9v21q0 3 3 3h14q3 0 3-3V20q0-5-5-9M14 25h20M14 34h20', umbrella: 'M5 25Q7 8 24 8t19 17q-5-4-9 0-5-4-10 0-5-4-10 0-4-4-9 0ZM24 5v3M24 25v13q0 5 4 5t4-5', mask: 'M12 17q12-6 24 0v13q-12 12-24 0ZM12 19q-9-2-8 5t9 4M36 19q9-2 8 5t-9 4M17 23h14M17 28h14'
 };
-var WEARS = { '厚いダウン': 'down', '厚いコート': 'coat', 'コート': 'coat', '上着': 'jacket', 'うすい上着': 'jacket', 'セーター': 'sweater', '長そで': 'long', '半そで': 'short', 'うすい半そで': 'short', '手袋': 'gloves', 'マフラー': 'scarf', '水': 'water', '傘': 'umbrella', 'マスク': 'mask' };
+var WEARS = { '手袋': 'gloves', 'マフラー': 'scarf', '水': 'water', '傘': 'umbrella', 'マスク': 'mask' };
 function windIcon() { var s = svg('svg', { viewBox: '0 0 48 48', 'aria-hidden': 'true' }); s.append(svg('path', { d: 'M4 18h25q7 0 7-6t-6-6q-5 0-6 5M4 26h34q7 0 7 6t-6 6q-5 0-6-5M4 34h16q6 0 6 5t-5 5q-4 0-5-4' })); return s; }
 function wearIcons(names) {
-  var row = el('div', 'wx-wear'); row.setAttribute('role', 'img'); row.setAttribute('aria-label', '着る物・持つ物：' + names.join('、'));
+  var row = el('div', 'wx-wear'); row.setAttribute('role', 'img'); row.setAttribute('aria-label', '持つ物：' + names.join('、'));
   names.forEach(function (w) { var s = svg('svg', { viewBox: '0 0 48 48' }); s.append(svg('title', {}, w), svg('path', { d: WEAR[w === '帽子' ? (names.indexOf('手袋') >= 0 ? 'knit' : 'hat') : WEARS[w]] })); row.append(s); }); return row;
 }
 // 土曜は青、日曜は赤。曜日と日付の文字だけに使う（気温の色と混ぜない）
@@ -26,22 +24,29 @@ function dow(date) { var k = new Date(date + 'T00:00Z').getUTCDay(); return k ==
 function deg(v) { return Math.round(v) + '°'; }
 // 縦＝気温の線1本。点の色は気温の色、数字は点の上。目もりは0℃の線だけ
 // points=[{x: 0〜1, t, num: 数字を出すか, dot: 点を出すか}]
-function curve(label, H, points, foot) {
-  var W = 340, v = points.map(function (p) { return p.t; }), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), room = Math.max(0, 8 - (hi - lo)) / 2; lo -= room; hi += room;
+function curve(label, H, points, foot, W) {
+  W = W || 340; var v = points.map(function (p) { return p.t; }), band = ok(points[0].min), lo = Math.min.apply(null, band ? v.concat(points.map(function (p) { return p.min; })) : v), hi = Math.max.apply(null, v), room = Math.max(0, 8 - (hi - lo)) / 2; lo -= room; hi += room;
   var y = function (t) { return 30 + (hi - t) / (hi - lo) * (H - 30 - foot); }, x = function (p) { return p.x * W; }, s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': label }); s.classList.add('wx-chart');
-  if (lo < 0 && hi > 0) s.append(svg('line', { x1: 0, x2: W, y1: y(0), y2: y(0), 'class': 'wx-c-zero' }), svg('text', Math.abs(v[0]) > Math.abs(v[v.length - 1]) ? { x: 0, y: y(0) - 4, 'class': 'wx-c-day' } : { x: W, y: y(0) - 4, 'text-anchor': 'end', 'class': 'wx-c-day' }, '0℃'));
+  if (band) grid(); else if (lo < 0 && hi > 0) s.append(svg('line', { x1: 0, x2: W, y1: y(0), y2: y(0), 'class': 'wx-c-zero' }), svg('text', Math.abs(v[0]) > Math.abs(v[v.length - 1]) ? { x: 0, y: y(0) - 4, 'class': 'wx-c-day' } : { x: W, y: y(0) - 4, 'text-anchor': 'end', 'class': 'wx-c-day' }, '0℃'));
+  // 横線は、感じ方が変わる境目（BANDS の区切り）だけ。右の端に、その間の言葉を書く
+  function grid() {
+    R.BANDS.forEach(function (c, i) { var top = i + 1 < R.BANDS.length ? Math.min(hi, R.BANDS[i + 1].from) : hi, low = Math.max(lo, c.from), mid = (y(top) + y(low)) / 2;
+      if (c.from > lo && c.from < hi) s.append(svg('line', { x1: 0, x2: W, y1: y(c.from), y2: y(c.from), 'class': 'wx-c-grid' }));
+      if (y(low) - y(top) >= 15) s.append(svg('text', { x: W, y: mid + 5, 'text-anchor': 'end', 'class': 'wx-c-word' }, c.short)); });
+  }
+  if (band) s.prepend(svg('path', { 'class': 'wx-c-band', d: 'M' + points.map(function (p) { return x(p).toFixed(1) + ' ' + y(p.t).toFixed(1); }).concat(points.slice().reverse().map(function (p) { return x(p).toFixed(1) + ' ' + y(p.min).toFixed(1); })).join('L') + 'Z' }));
   s.append(svg('path', { d: points.map(function (p, i) { return (i ? 'L' : 'M') + x(p).toFixed(1) + ' ' + y(p.t).toFixed(1); }).join(''), 'class': 'wx-c-line' }));
-  points.forEach(function (p) { if (p.dot) s.append(svg('circle', { cx: x(p), cy: y(p.t), r: 7, fill: R.band(p.t).color, 'class': 'wx-c-dot' })); if (p.num) s.append(svg('text', { x: x(p), y: y(p.t) - 14, 'text-anchor': 'middle', 'class': 'wx-c-num' }, deg(p.t))); });
+  points.forEach(function (p) { if (band) s.append(svg('text', { x: x(p), y: y(p.min) + 17, 'text-anchor': 'middle', 'class': 'wx-c-low' }, deg(p.min))); if (p.dot) s.append(svg('circle', { cx: x(p), cy: y(p.t), r: 7, fill: R.band(p.t).color, 'class': 'wx-c-dot' })); if (p.num) s.append(svg('text', { x: x(p), y: y(p.t) - 14, 'text-anchor': 'middle', 'class': 'wx-c-num' }, deg(p.t))); });
   return s;
 }
-// 1週間の昼の気温：上は線（点の上に数字）、下は曜日・色の線・言葉。同じ列にそろえる。days=[{date,week,label,min,max,level,far,past}]
+// 1週間の気温：線は昼（最高、大きい数字）、うすい帯の下の端は朝（最低、小さい数字）、下は曜日と色の線。同じ列にそろえる。days=[{date,week,label,min,max,level,far,past}]
 function week(o) {
-  var H = 118, n = o.days.length, at = function (i) { return (i + .5) / n; }, box = el('div', 'wx-week'), s = curve(o.label, H, o.days.map(function (d, i) { return { x: at(i), t: d.max, num: true, dot: true }; }), 12), row = el('div', 'wx-tiles');
+  var W = window.innerWidth >= 800 ? 648 : 340, P = W - 50, H = 170, n = o.days.length, at = function (i) { return (i + .5) / n * P / W; }, box = el('div', 'wx-week'), s = curve(o.label, H, o.days.map(function (d, i) { return { x: at(i), t: d.max, min: d.min, num: true, dot: true }; }), 24, W), row = el('div', 'wx-tiles');
   o.days.forEach(function (d, i) {
-    var c = R.band(d.max), on = d.date === o.selected, pick = function () { o.onPick(d.date); }, hit = svg('rect', { x: i / n * 340, y: 0, width: 340 / n, height: H, 'class': 'wx-c-hit' + (on ? ' sel' : '') }), b = el('button', 'wx-tile' + (d.week === '今日' ? ' today' : '') + (on ? ' sel' : ''));
-    hit.addEventListener('click', pick); s.append(hit); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', say(d)); b.append(el('span', 'wx-dow' + dow(d.date) + (d.past ? ' ago' : ''), d.week), paint(el('i'), c), el('span', '', c.short === '心地よい' ? '心地\u200bよい' : c.short)); b.addEventListener('click', pick); row.append(b);
+    var c = R.band(d.max), on = d.date === o.selected, pick = function () { o.onPick(d.date); }, hit = svg('rect', { x: i / n * P, y: 0, width: P / n, height: H, 'class': 'wx-c-hit' + (on ? ' sel' : '') }), b = el('button', 'wx-tile' + (d.week === '今日' ? ' today' : '') + (on ? ' sel' : ''));
+    hit.addEventListener('click', pick); s.append(hit); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', say(d)); b.append(el('span', 'wx-dow' + dow(d.date) + (d.past ? ' ago' : ''), d.week), paint(el('i'), c)); b.addEventListener('click', pick); row.append(b);
   });
-  box.append(s, row); return box;
+  row.style.marginRight = 50 / W * 100 + '%'; box.append(s, row); return box;
 }
 function say(d) { return d.label + ' ' + R.band(d.max).name + ' 昼' + Math.round(d.max) + '度 朝' + Math.round(d.min) + '度' + (d.past ? ' 観測した値' : ' 体への負担 ' + R.LEVELS[d.level].name + (d.far ? ' 先の予報' : '')); }
 // 1日の時間ごとの気温。hours=[{hr,t,f}]。数字は、いちばん高い所と低い所だけ
@@ -109,13 +114,13 @@ function frost(W, H, t) {
 function sky(n, until) {
   var s = sceneOf(n), box = document.querySelector('.wx-sky'), key = 'wx-sky ' + s.kind + ' ' + s.time;
   if (!box) { box = el('div'); box.setAttribute('aria-hidden', 'true'); document.body.prepend(box); }
-  document.body.style.setProperty('--sky-ink', css(s.ink)); document.body.style.setProperty('--sky-back', css(mix(s.top, s.low, .5))); box.style.setProperty('--top', css(s.top)); box.style.setProperty('--low', css(s.low)); box.style.height = until > 200 ? Math.round(until + 56) + 'px' : '';
+  document.body.style.setProperty('--sky-ink', css(s.ink)); document.body.style.setProperty('--sky-back', css(mix(s.top, s.low, .5))); box.style.setProperty('--top', css(s.top)); box.style.setProperty('--low', css(s.low)); box.style.height = until > 100 ? Math.round(until + 56) + 'px' : '';
   var cold = R.band(n.temperature_2m).id === 'b1', W = document.documentElement.clientWidth; if (cold) key += ' cold';
-  var old = box.querySelector('.frost'), H = Math.max(390, Math.round(until + 56)); if (old) old.remove(); if (cold) box.append(frost(W, H, n.temperature_2m));
+  var old = box.querySelector('.frost'), H = Math.round(Math.max(150, until) + 56); if (old) old.remove(); if (cold) box.append(frost(W, H, n.temperature_2m));
   if (box.className === key) return; box.className = key; box.querySelectorAll('i').forEach(function (e) { e.remove(); });
   function add(cls, style) { var e = el('i', cls); e.style.cssText = style || ''; box.prepend(e); }
   function many(cls, count, high) { for (var i = 0; i < count; i++) add(cls, 'left:' + (i * 61.8 + 5).toFixed(1) % 100 + '%;top:' + (i * 75.48 % 100 * high / 100).toFixed(1) + '%;--d:-' + (i * 1.37 % 9).toFixed(2) + 's;--z:' + (.6 + (i * 7 % 10) / 12).toFixed(2)); }
-  if (s.kind === 'clear' || s.kind === 'fair') { if (s.time === 'night') { many('star', s.kind === 'clear' ? 34 : 14, 92); add('moon'); } else add('sun', 'left:' + Math.round(50 + s.day * 34) + '%;top:' + Math.round(42 - Math.sin(Math.PI * s.day) * 20) + 'px'); }
+  if (s.kind === 'clear' || s.kind === 'fair') { if (s.time === 'night') { many('star', s.kind === 'clear' ? 34 : 14, 92); add('moon'); } else add('sun', 'left:' + Math.round(74 + s.day * 10) + '%;top:' + Math.round(52 - Math.sin(Math.PI * s.day) * 26) + 'px'); }
   if (s.kind !== 'clear') { add('cloud', 'right:6%;top:52px;--z:1'); if (s.kind !== 'fair') { add('cloud', 'right:44%;top:18px;--z:.8'); add('cloud', 'right:-8%;top:8px;--z:1.25'); } }
   if (s.kind === 'rain') many('drop', 30, 100); if (s.kind === 'snow') many('flake', 34, 100);
 }
