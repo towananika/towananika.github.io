@@ -63,7 +63,7 @@ function render() {
   D.time.forEach(function (date, q) { var k = dayDiff(date, today), min = D.temperature_2m_min[q], max = D.temperature_2m_max[q]; if (k < 0 || k > 6 || !ok(min) || !ok(max)) return; var x = R.day(h, date, L, n.time) || { level: now.level, why: now.why }; x.date = date; x.k = k; x.min = min; x.max = max; x.pop = D.precipitation_probability_max[q]; x.far = k >= 3; days[date] = x; week.push(x); });
   var first = days[today] || now; if (now.level > first.level) first = { level: now.level, why: now.why, better: first.better };
   if (mini) { content.replaceChildren(miniCard(n, first)); return; }
-  // 昨日との差は、並んだ四角と同じ数字（昼の気温）で出す
+  // 昨日との差は、並んだ列と同じ数字（昼の気温）で出す
   var gap = y && week[0] && week[0].k === 0 ? Math.round(week[0].max) - Math.round(y.max) : null;
   V.sky(n);
   function name(date) { var k = dayDiff(date, today); return k === 0 ? '今日' : k === 1 ? '明日' : k === -1 ? 'きのう' : Number(date.slice(5, 7)) + '月' + Number(date.slice(8)) + '日（' + weekday(date) + '）'; }
@@ -113,7 +113,7 @@ function home() {
   var box = el('details', 'wx-more'), ol = el('ol'); box.append(el('summary', '', 'ホーム画面に置く')); ['Chrome：右上の「⋮」→「ホーム画面に追加」', 'サムスンのブラウザ：右下の「≡」→「ページを追加」→「ホーム画面」', '「追加」を押すと「天気」のアイコンができる'].forEach(function (t) { ol.append(el('li', '', t)); }); box.append(ol); return box;
 }
 function about() {
-  var box = el('details', 'wx-more'), p = el('p', 'wx-sub', '出どころ：'); box.append(el('summary', '', '色と負担の決め方'), el('p', 'wx-sub', '色は気温だけで決め、意味は1年じゅう変えません。寒いほど明るく、暑いほど暗い順なので、色が見分けにくくても順番が分かります。1日の色は、昼の気温（最高気温）の色です。朝の気温は最低気温です。28・31・33℃は疾病管理庁の熱中症の分析、-12℃・33℃（体感）などは気象庁の特報の基準、空気は韓国の PM の等級から（いまの値は気象庁のページの実測、先の値は Open-Meteo の予想）。-7℃と15℃の区切りと着る物は、このサイトの目安です。体感は気象庁の式（冬は気温と風、夏は気温と湿度）。医療の判断ではありません。体調が悪い時は、負担が「なし」でも無理をしないでください。'));
+  var box = el('details', 'wx-more'), p = el('p', 'wx-sub', '出どころ：'); box.append(el('summary', '', '色と負担の決め方'), el('p', 'wx-sub', '色は気温だけで決め、意味は1年じゅう変えません。「心地よい」から離れるほど、寒い側は濃い青、暑い側は濃い赤と黒になります。色が見分けにくい時は、数字と言葉で分かります。1日の色は、昼の気温（最高気温）の色です。朝の気温は最低気温です。28・31・33℃は疾病管理庁の熱中症の分析、-12℃・33℃（体感）などは気象庁の特報の基準、空気は韓国の PM の等級から（いまの値は気象庁のページの実測、先の値は Open-Meteo の予想）。-7℃と15℃の区切りと着る物は、このサイトの目安です。体感は気象庁の式（冬は気温と風、夏は気温と湿度）。医療の判断ではありません。体調が悪い時は、負担が「なし」でも無理をしないでください。'));
   [['気象庁 特報の基準', 'https://www.weather.go.kr/w/forecast/guide/standard.do'], ['気象庁 体感温度の式', 'https://data.kma.go.kr/climate/windChill/selectWindChillChart.do?pgmNo=111'], ['気象庁 寒波の注意', 'https://www.weather.go.kr/w/hazard/coldwave/safety-guide.do'], ['疾病管理庁 熱中症の分析', 'https://www.kdca.go.kr/bbs/kdca/42/215368/artclView.do'], ['疾病管理庁 冬の血圧', 'https://www.kdca.go.kr/bbs/kdca/42/215075/artclView.do']].forEach(function (x, i) { if (i) p.append('・'); var a = el('a', '', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; p.append(a); }); box.append(p); return box;
 }
 sel.addEventListener('change', function () { try { localStorage.setItem(CITY, sel.value); } catch (e) {} load(); }); refresh.addEventListener('click', load);

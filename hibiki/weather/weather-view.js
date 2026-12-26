@@ -29,7 +29,7 @@ function week(o) {
   return s;
 }
 function say(d) { return d.label + ' ' + R.band(d.max).name + ' 昼' + Math.round(d.max) + '度 朝' + Math.round(d.min) + '度' + (d.past ? ' 観測した値' : ' 体への負担 ' + R.LEVELS[d.level].name + (d.far ? ' 先の予報' : '')); }
-// ひと目の1週間：曜日・色の四角（中に昼の気温）・短い言葉だけ
+// ひと目の1週間：曜日・昼の気温・色の線・短い言葉だけ
 function tiles(o) {
   var row = el('div', 'wx-tiles');
   o.days.forEach(function (d) { var c = R.band(d.max), b = el('button', 'wx-tile' + (d.week === '今日' ? ' today' : '') + (d.date === o.selected ? ' sel' : '')); b.type = 'button'; b.setAttribute('aria-pressed', String(d.date === o.selected)); b.setAttribute('aria-label', say(d)); b.append(el('span', '', d.week), paint(el('b', '', deg(d.max)), c), el('span', '', c.short === '心地よい' ? '心地\u200bよい' : c.short)); b.addEventListener('click', function () { o.onPick(d.date); }); row.append(b); });
