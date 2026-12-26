@@ -44,14 +44,15 @@ function load() {
 }
 function link(text) { var a = el('a', '', text); a.href = root.dataset.href || 'weather/'; return a; }
 
-// 一言は文の切れ目で折り返す
-function says(tag, text) { var e = el(tag); text.split(/(?<=。)/).forEach(function (w) { e.append(el('span', 'wx-say', w)); }); return e; }
 function levelLine(x) { var p = el('p', 'wx-level'); p.append('体への負担 ', V.dots(x.level), ' ' + R.LEVELS[x.level].name); return p; }
-function miniCard(n, x) { var b = R.band(n.temperature_2m), a = V.paint(link(''), b), t = el('span', 'wx-mini-text'); a.className += ' wx-mini'; t.append(el('small', '', '天気'), says('strong', R.todo(x, n.temperature_2m))); a.append(t, el('b', '', deg(n.temperature_2m)), el('span', 'wx-mini-go', '›')); return a; }
-// いちばん上の答え：今日どうするか・いつ出るか・何を着るか
+function miniCard(n, x) { var b = R.band(n.temperature_2m), a = V.paint(link(''), b), t = el('span', 'wx-mini-text'); a.className += ' wx-mini'; t.append(el('small', '', '天気'), el('strong', '', (R.band(n.temperature_2m) || {}).name || '')); a.append(t, el('b', '', deg(n.temperature_2m)), el('span', 'wx-mini-go', '›')); return a; }
+// いちばん上：読まずに見て分かる形。気温・言葉1つ・きのうとの差・着る物の絵（説明の文は置かない）
 function answer(n, x, gap) {
-  var t = n.temperature_2m, box = el('section', 'wx-now'), head = el('div', 'wx-now-head'); head.append(el('span', '', 'いま ' + V.sceneOf(n).word), el('b', '', deg(t))); box.append(says('h2', R.todo(x, t))); if (ok(gap)) box.append(el('p', '', !gap ? '昼はきのうと同じ' : '昼はきのうより' + Math.abs(gap) + '℃' + (gap < 0 ? (t < 20 ? '寒い' : '涼しい') : t < 20 ? '暖かい' : '暑い'))); box.append(head);
-  box.append(el('p', '', '着る物：' + R.wear(t))); return box;
+  var t = n.temperature_2m, b = R.band(t), why = x.why || [], box = el('section', 'wx-now'), num = el('b', '', Math.round(t) + '°'), h = el('h2', '', b ? b.name : '');
+  num.setAttribute('aria-label', 'いま ' + Math.round(t) + '度、' + V.sceneOf(n).word); box.append(num, h);
+  if (x.level >= 3 && ['雷', '強い風'].indexOf(why[0]) >= 0) h.append('、' + why[0]); // 気温の色でも絵でも伝わらない危険だけ、言葉を足す
+  if (ok(gap)) box.append(el('p', '', '昼はきのう' + (gap ? 'より' + (gap < 0 ? '↓' : '↑') + Math.abs(gap) + '°' : 'と同じ')));
+  var list = R.wear(t).split('、').filter(Boolean); if (why.indexOf('雨') >= 0 || why.indexOf('雪') >= 0) list.push('傘'); if (why.indexOf('空気の汚れ') >= 0) list.push('マスク'); box.append(V.wearIcons(list)); return box;
 }
 function render() {
   var d = data, h = d.hourly, n = d.current, D = d.daily, c = cities[sel.value], today = n.time.slice(0, 10), L = R.lines(memo), i = Math.max(0, h.time.findIndex(function (t) { return t.slice(0, 13) === n.time.slice(0, 13); })), days = {}, week = [];
