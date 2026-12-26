@@ -8,6 +8,18 @@ function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.cl
 function svg(tag, attrs, text) { var n = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (text !== undefined) n.textContent = text; return n; }
 function dots(level) { var d = el('span', 'wx-dots'); d.setAttribute('aria-hidden', 'true'); for (var i = 0; i < 5; i++) d.append(el('i', i <= level ? 'on' : '')); return d; }
 function paint(node, b) { if (b) { node.classList.add('wx-paint'); node.style.setProperty('--b', b.color); node.style.setProperty('--bi', b.ink); } return node; }
+// 着る物の絵（自作の線画、48×48）。読み上げは名前で
+var WEAR = {
+  down: 'M17 8q7 5 14 0l9 6 4 20-7 2-2-10v15H13V26l-2 10-7-2 4-20ZM24 11v30M13 20h22M13 27h22M13 34h22', coat: 'M18 6l-9 6-4 20 6 2 3-11-2 21h24l-2-21 3 11 6-2-4-20-9-6-6 10ZM24 16v28M28 25v.1M28 32v.1',
+  jacket: 'M18 8l-9 5-4 20 6 2 3-11v16h20V24l3 11 6-2-4-20-9-5-6 6ZM24 14v26M17 31h3M28 31h3', sweater: 'M17 9q7 5 14 0l8 5 5 19-6 2-4-11v16H14V24l-4 11-6-2 5-19ZM14 35h20M14 24l5 4 5-4 5 4 5-4', long: 'M17 9q7 6 14 0l8 5 5 19-6 2-4-11v16H14V24l-4 11-6-2 5-19Z', short: 'M17 9q7 6 14 0l11 6-4 9-4-2v18H14V22l-4 2-4-9Z',
+  gloves: 'M14 42V31L7 24q-2-4 2-4l6 5V11q0-5 4-5 3 0 3 4 1-4 4-4t4 5q1-3 4-2 3 1 3 5v16l-4 7v5ZM14 36h19', scarf: 'M9 15a15 8 0 1 0 30 0a15 8 0 1 0-30 0ZM16 15q8 5 16 0M25 23v19h10V20M25 36h10M28 42v3M32 42v3', knit: 'M9 32q0-20 15-20t15 20ZM7 32h34v8H7ZM18 15q-3 8-2 17M30 15q3 8 2 17M24 12v20M24 4a4 4 0 1 0 .1 0', hat: 'M14 29q0-17 10-17t10 17M14 25q10 4 20 0M14 28Q4 30 4 34q20 8 40 0 0-4-10-6',
+  water: 'M19 5h10v6H19ZM19 11q-5 4-5 9v21q0 3 3 3h14q3 0 3-3V20q0-5-5-9M14 25h20M14 34h20', umbrella: 'M5 25Q7 8 24 8t19 17q-5-4-9 0-5-4-10 0-5-4-10 0-4-4-9 0ZM24 5v3M24 25v13q0 5 4 5t4-5', mask: 'M12 17q12-6 24 0v13q-12 12-24 0ZM12 19q-9-2-8 5t9 4M36 19q9-2 8 5t-9 4M17 23h14M17 28h14'
+};
+var WEARS = { '厚いダウン': 'down', '厚いコート': 'coat', 'コート': 'coat', '上着': 'jacket', 'うすい上着': 'jacket', 'セーター': 'sweater', '長そで': 'long', '半そで': 'short', 'うすい半そで': 'short', '手袋': 'gloves', 'マフラー': 'scarf', '水': 'water', '傘': 'umbrella', 'マスク': 'mask' };
+function wearIcons(names) {
+  var row = el('div', 'wx-wear'); row.setAttribute('role', 'img'); row.setAttribute('aria-label', '着る物・持つ物：' + names.join('、'));
+  names.forEach(function (w) { var s = svg('svg', { viewBox: '0 0 48 48' }); s.append(svg('title', {}, w), svg('path', { d: WEAR[w === '帽子' ? (names.indexOf('手袋') >= 0 ? 'knit' : 'hat') : WEARS[w]] })); row.append(s); }); return row;
+}
 function deg(v) { return Math.round(v) + '°'; }
 // 縦＝気温の線1本。点の色は気温の色、数字は点の上。目もりは0℃の線だけ
 // points=[{x: 0〜1, t, num: 数字を出すか, dot: 点を出すか}]
@@ -104,5 +116,5 @@ function sky(n, until) {
   if (s.kind !== 'clear') { add('cloud', 'right:6%;top:52px;--z:1'); if (s.kind !== 'fair') { add('cloud', 'right:44%;top:18px;--z:.8'); add('cloud', 'right:-8%;top:8px;--z:1.25'); } }
   if (s.kind === 'rain') many('drop', 30, 100); if (s.kind === 'snow') many('flake', 34, 100);
 }
-root.HibikiWeatherView = { sky: sky, sceneOf: sceneOf, el: el, dots: dots, paint: paint, week: week, hourly: hourly, legend: legend, calendar: calendar };
+root.HibikiWeatherView = { wearIcons: wearIcons, sky: sky, sceneOf: sceneOf, el: el, dots: dots, paint: paint, week: week, hourly: hourly, legend: legend, calendar: calendar };
 })(window);
