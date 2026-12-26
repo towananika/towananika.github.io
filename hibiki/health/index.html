@@ -82,6 +82,8 @@
   <div class="top"><a class="brand" href="../">← ひびき</a><span class="date" id="date"></span></div>
   <h1>健康</h1>
 
+  <section class="simple-weather" data-weather id="weather-details" aria-label="天気と体"></section>
+
   <section class="card bd" aria-label="いまの体">
     <div class="bd-top">
       <div class="bd-ring"><svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="38" fill="none" stroke="var(--border)" stroke-width="8"/><circle id="bdArc" cx="44" cy="44" r="38" fill="none" stroke="var(--sage)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 44 44)"/></svg><b id="bdScore">—</b></div>
@@ -103,8 +105,6 @@
     <p class="tr-ins" id="insight"></p>
     <details class="later"><summary>あとで足せるもの</summary><p>スマホの歩数（Samsung Health の書き出し）、体重計、スマートウォッチの睡眠・心拍。記録は日ごとに同じ形で残すので、機器が来たら列を足すだけでつながります。</p></details>
   </section>
-
-  <details class="health-fold" id="weather-details"><summary>天気・7日間の予報 <span>気温・風・雨・時間別</span></summary><section class="simple-weather" data-weather id="weather-forecast" aria-label="天気予報"></section></details>
 
   <section class="card">
     <p class="label"><span>ひびきへ</span></p>
@@ -344,6 +344,7 @@ fetch("https://api.open-meteo.com/v1/forecast?latitude=37.526&longitude=126.896&
   .catch(function () { document.getElementById("bdAir").textContent = ""; });
 render();
 </script>
+<script src="../weather/outdoor.js"></script>
 <script src="../weather/weather.js"></script>
 <script>
 if (window.HibikiSync) HibikiSync.open("allergy").then(function (A) {
