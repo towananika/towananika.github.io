@@ -46,10 +46,10 @@ function link(text) { var a = el('a', '', text); a.href = root.dataset.href || '
 
 function levelLine(x) { var p = el('p', 'wx-level'); p.append('体への負担 ', V.dots(x.level), ' ' + R.LEVELS[x.level].name); return p; }
 function miniCard(n, x) { var b = R.band(n.temperature_2m), a = V.paint(link(''), b), t = el('span', 'wx-mini-text'); a.className += ' wx-mini'; t.append(el('small', '', '天気'), el('strong', '', (R.band(n.temperature_2m) || {}).name || '')); a.append(t, el('b', '', deg(n.temperature_2m)), el('span', 'wx-mini-go', '›')); return a; }
-// いちばん上は2つだけ：大きい気温と言葉1つ。ほかは押した先（今日のくわしい説明）へ
-function answer(n, x, open) {
+// いちばん上は2つだけ：大きい気温と言葉1つ（今日降る日だけ、その下に1行）。ほかは押した先（今日のくわしい説明）へ
+function answer(n, x, rain, open) {
   var t = n.temperature_2m, b = R.band(t), why = x.why || [], box = el('button', 'wx-now'), danger = x.level >= 3 && ['雷', '強い風'].indexOf(why[0]) >= 0 ? '、' + why[0] : ''; // 色でも背景でも伝わらない危険だけ、言葉を足す
-  box.type = 'button'; box.append(el('b', '', Math.round(t) + '°'), el('span', '', (b ? b.name : '') + danger)); box.setAttribute('aria-label', 'いま ' + Math.round(t) + '度、' + (b ? b.name : '') + danger + '、' + V.sceneOf(n).word + '。今日のくわしい説明を開く'); box.addEventListener('click', open); return box;
+  box.type = 'button'; box.append(el('b', '', Math.round(t) + '°'), el('span', '', (b ? b.name : '') + danger)); if (rain) box.append(el('small', '', rain)); box.setAttribute('aria-label', 'いま ' + Math.round(t) + '度、' + (b ? b.name : '') + danger + '、' + V.sceneOf(n).word + (rain ? '。' + rain : '') + '。今日のくわしい説明を開く'); box.addEventListener('click', open); return box;
 }
 function render() {
   var d = data, h = d.hourly, n = d.current, D = d.daily, c = cities[sel.value], today = n.time.slice(0, 10), L = R.lines(memo), i = Math.max(0, h.time.findIndex(function (t) { return t.slice(0, 13) === n.time.slice(0, 13); })), days = {}, week = [];
@@ -74,7 +74,7 @@ function render() {
   var cal = V.calendar({ days: days, month: state.month, today: today, selected: state.pick, first: state.past && state.past.length ? state.past[0].date : today, last: week[week.length - 1].date, onPick: pick('cal'), onMonth: function (m) { state.month = m; again('cal'); } }); cal.dataset.at = 'cal';
   // カレンダーは畳んでおく（2026-12-26 本人）
   var fold = el('details', 'wx-more'); fold.open = !!state.calOpen; fold.append(el('summary', '', 'カレンダー'), cal); info('cal').forEach(function (e) { fold.append(e); }); fold.addEventListener('toggle', function () { state.calOpen = fold.open; });
-  var parts = [answer(n, first, function () { pick('top')(today); }), el('h2', 'wx-first', '1週間の気温'), fig].concat(info('top'), rainPart(h, i, week, today), V.legend(week), fold, about(), home()); content.replaceChildren.apply(content, parts); paintSky();
+  var parts = [answer(n, first, rainToday(h, i, n), function () { pick('top')(today); }), el('h2', 'wx-first', '1週間の気温'), fig].concat(info('top'), rainPart(h, i, week, today), V.legend(week), fold, about(), home()); content.replaceChildren.apply(content, parts); paintSky();
   source.replaceChildren((d.kma ? '気温：韓国 気象庁' : '気象庁の値ではありません（' + d.source + '）') + '、' + c.name + '、' + Number(n.time.slice(5, 7)) + '月' + Number(n.time.slice(8, 10)) + '日 ' + n.time.slice(11, 16)); if (c.note && d.kma) source.append(el('br'), c.note);
 }
 // 描き直しても、押した場所が動かないようにする
@@ -109,6 +109,12 @@ function wetOf(h, x) {
   return kind ? { kind: kind, level: level } : x.pop >= 60 ? { kind: x.max < 2 ? 'snow' : 'rain', level: 0 } : null;
 }
 function levelAt(h, i, kind) { return R.wetLevel(kind, h.precipitation[i], h.snowfall ? h.snowfall[i] : 0); }
+// 今日降る日だけ「18時から雪」、降っている時は「19時に雪がやむ」
+function rainToday(h, i, n) {
+  var word = { rain: '雨', snow: '雪' }, now = word[V.sceneOf(n).kind], j = i + 1, k, day = n.time.slice(0, 10);
+  for (; j < h.time.length && h.time[j].slice(0, 10) === day; j++) { k = word[V.kindOf(h.weather_code[j])]; if (now ? !k : k) return Number(h.time[j].slice(11, 13)) + '時' + (now ? 'に' + now + 'がやむ' : 'から' + k); }
+  return now ? '夜まで' + now : '';
+}
 // 雨の部分：つぎに降る1回ぶん（降らない時は出さない）。3時間までの切れ目はつづきとみる
 function rainPart(h, i, week, today) {
   var wet = function (j) { var k = V.kindOf(h.weather_code[j]); return (k === 'rain' || k === 'snow') && !(h.est && h.est[j]) ? k : ''; }, a = i, name = function (d) { var k = dayDiff(d, today); return k === 0 ? '今日' : k === 1 ? '明日' : weekday(d) + '曜'; }, box = el('section', 'wx-rain'), later, z, j, max = 0, peak = -1, snow = false, list = [], word, text;
