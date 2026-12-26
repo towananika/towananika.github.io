@@ -21,18 +21,16 @@ function frame(o, vals, H, top, bottom) {
   R.BANDS.slice().reverse().forEach(function (b, i, all) { var z = i ? all[i - 1].from : hi, a = Math.max(lo, b.from); z = Math.min(hi, z); if (z <= a) return; g.append(svg('stop', { offset: (hi - z) / (hi - lo), 'stop-color': b.color }), svg('stop', { offset: (hi - a) / (hi - lo), 'stop-color': b.color })); if (y(a) - y(z) >= 14) s.append(svg('text', { x: 82, y: (y(a) + y(z)) / 2 + 4, 'text-anchor': 'end', 'class': 'wx-c-band' }, b.name)); });
   s.append(g, svg('rect', { x: 86, y: top, width: 8, height: H - top - bottom, rx: 4, fill: 'url(#' + id + ')', 'class': 'wx-c-edge' }));
   for (var v = lo; v <= hi; v += (hi - lo > 30 ? 10 : 5)) s.append(svg('line', { x1: L, x2: W, y1: y(v), y2: y(v), 'class': v === 0 ? 'wx-c-zero' : 'wx-c-grid' }), svg('text', { x: W - 1, y: y(v) - 3, 'text-anchor': 'end', 'class': 'wx-c-tick' }, v + '℃'));
-  if (ok(o.pain) && o.pain > lo && o.pain < hi) s.append(svg('line', { x1: L, x2: W, y1: y(o.pain), y2: y(o.pain), 'class': 'wx-c-pain' }));
   return { s: s, y: y, W: W, L: L, fill: 'url(#' + id + ')', lo: lo, hi: hi };
 }
-// days=[{date,label,min,max,level,word,far,changed}]
+// days=[{date,week,label,min,max,level,far}]
 function week(o) {
   var style = o.style || STYLE; if (style === 'tiles') return tiles(o);
   var vals = []; o.days.forEach(function (d) { vals.push(d.min, d.max); });
-  var H = 270, f = frame(o, vals, H, 40, 26), step = (f.W - f.L - 26) / o.days.length, x = function (i) { return f.L + 4 + step * (i + .5); };
+  var H = 270, f = frame(o, vals, H, 24, 26), step = (f.W - f.L - 26) / o.days.length, x = function (i) { return f.L + 4 + step * (i + .5); };
   o.days.forEach(function (d, i) {
     if (d.date === o.selected) f.s.append(svg('rect', { x: x(i) - step / 2, y: 1, width: step, height: H - 2, rx: 7, 'class': 'wx-c-sel' }));
-    f.s.append(svg('text', { x: x(i), y: 14, 'text-anchor': 'middle', 'class': 'wx-c-word' }, d.word), svg('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'class': 'wx-c-day' }, d.label));
-    if (d.changed) f.s.append(svg('text', { x: x(i), y: 28, 'text-anchor': 'middle', 'class': 'wx-c-tick' }, '変わった'));
+    f.s.append(svg('text', { x: x(i), y: H - 8, 'text-anchor': 'middle', 'class': 'wx-c-day' }, d.label));
     if (style === 'bars') f.s.append(svg('rect', { x: x(i) - 7, y: f.y(d.max), width: 14, height: Math.max(10, f.y(d.min) - f.y(d.max)), rx: 7, fill: f.fill, 'class': 'wx-c-edge' + (d.far ? ' far' : '') }));
   });
   if (style === 'line') ['max', 'min'].forEach(function (k) { f.s.append(svg('path', { d: o.days.map(function (d, i) { return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + f.y(d[k]).toFixed(1); }).join(''), 'class': k === 'max' ? 'wx-c-line' : 'wx-c-line low' })); o.days.forEach(function (d, i) { f.s.append(svg('circle', { cx: x(i), cy: f.y(d[k]), r: 6, fill: R.band(d[k]).color, 'class': 'wx-c-edge' + (d.far ? ' far' : '') })); }); });
@@ -57,14 +55,12 @@ function hourly(o) {
   o.hours.forEach(function (h) { var hit = svg('rect', { x: x(h) - step / 2, y: 0, width: step, height: H, 'class': 'wx-c-hit' }), read = function () { cursor.setAttribute('x1', x(h)); cursor.setAttribute('x2', x(h)); cursor.setAttribute('visibility', 'visible'); o.onRead(h); }; hit.addEventListener('pointerenter', read); hit.addEventListener('click', read); f.s.append(hit); });
   return f.s;
 }
-// 色の説明：この1週間に出る色だけ。全部は「ほかの色も見る」で開く
+// 色の意味と体への理由。この1週間に出る色を先に、ほかの色はその下に
 function legend(days) {
-  var used = {}; days.forEach(function (d) { R.BANDS.forEach(function (b, i) { var z = i + 1 < R.BANDS.length ? R.BANDS[i + 1].from : 99; if (d.max >= b.from && d.min < z) used[b.id] = 1; }); });
-  function item(b) { var li = el('li'), chip = paint(el('i'), b), t = el('div'); t.append(el('b', '', b.name + '（' + b.range + '）'), el('span', '', b.why)); li.append(chip, t); return li; }
-  var box = el('div', 'wx-legend'), now = el('ul'), all = el('ul'), more = el('details', 'wx-more'); R.BANDS.forEach(function (b) { (used[b.id] ? now : all).append(item(b)); });
-  more.append(el('summary', '', 'ほかの色も見る'), all); box.append(el('h4', '', 'この1週間に出る色'), now, more); return box;
+  var used = {}, box = el('details', 'wx-more wx-legend'); box.append(el('summary', '', '色の意味')); days.forEach(function (d) { R.BANDS.forEach(function (b, i) { var z = i + 1 < R.BANDS.length ? R.BANDS[i + 1].from : 99; if (d.max >= b.from && d.min < z) used[b.id] = 1; }); });
+  [['この1週間に出る色', true], ['ほかの色', false]].forEach(function (g) { var ul = el('ul'); R.BANDS.forEach(function (b) { if (!!used[b.id] !== g[1]) return; var li = el('li'), t = el('div'); t.append(el('b', '', b.name + '（' + b.range + '）'), el('span', '', b.why)); li.append(paint(el('i'), b), t); ul.append(li); }); if (ul.children.length) box.append(el('h4', '', g[0]), ul); }); return box;
 }
-// o.days[日付]={min,max,level,name,feels,far,changed,swing,dirty}
+// o.days[日付]={min,max,far}。気温と色だけ
 function calendar(o) {
   var box = el('div', 'wx-cal'), head = el('div', 'wx-cal-head'), y = Number(o.month.slice(0, 4)), m = Number(o.month.slice(5, 7));
   function other(n) { return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7); }
@@ -74,12 +70,9 @@ function calendar(o) {
   var start = new Date(Date.UTC(y, m - 1, 1)); start.setUTCDate(1 - start.getUTCDay());
   for (var i = 0; i < 42; i++) { var d = new Date(start.getTime() + i * 864e5), date = d.toISOString().slice(0, 10); if (i >= 28 && i % 7 === 0 && date.slice(0, 7) > o.month) break; grid.append(cell(d, date)); }
   function cell(d, date) {
-    var x = o.days[date], has = x && ok(x.max), past = date < o.today, b = el(x ? 'button' : 'span', 'wx-cal-d' + (date.slice(0, 7) !== o.month ? ' out' : '') + (date === o.today ? ' today' : '') + (date === o.selected ? ' sel' : '') + (x ? '' : ' none') + (x && x.far ? ' far' : ''));
+    var x = o.days[date], c = x && R.band(x.max), b = paint(el(x ? 'button' : 'span', 'wx-cal-d' + (date.slice(0, 7) !== o.month ? ' out' : '') + (date === o.today ? ' today' : '') + (date === o.selected ? ' sel' : '') + (x ? '' : ' none') + (x && x.far ? ' far' : '')), c);
     b.append(el('span', 'n', String(d.getUTCDate()))); if (!x) return b;
-    var c = has ? R.band(x.max) : null, mark = (x.changed ? '変' : '') + (x.swing ? '差' : '') + (x.dirty ? '空' : ''), f = x.feels[x.feels.length - 1]; b.type = 'button'; paint(b, c);
-    if (has) b.append(el('b', '', deg(x.max)), el('b', '', deg(x.min)), el('span', 'w', c.short));
-    b.append(past || !has ? el('span', 'f', f ? '「' + f.short + '」' : '') : dots(x.level)); if (mark) b.append(el('span', 'm', mark));
-    b.setAttribute('aria-label', d.getUTCDate() + '日' + (has ? ' ' + c.name + ' 最高' + Math.round(x.max) + '度 最低' + Math.round(x.min) + '度' : '') + (f ? ' 感じ方 ' + f.name : '') + (past || !has ? '' : ' 体への悪さ ' + x.name)); b.setAttribute('aria-pressed', String(date === o.selected)); b.addEventListener('click', function () { o.onPick(date); }); return b;
+    b.type = 'button'; b.append(el('b', '', deg(x.max)), el('span', '', deg(x.min))); b.setAttribute('aria-label', d.getUTCDate() + '日 ' + c.name + ' 昼' + Math.round(x.max) + '度 朝' + Math.round(x.min) + '度'); b.setAttribute('aria-pressed', String(date === o.selected)); b.addEventListener('click', function () { o.onPick(date); }); return b;
   }
   box.append(grid); return box;
 }
