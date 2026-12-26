@@ -7,9 +7,9 @@ function ok(n) { return typeof n === 'number' && Number.isFinite(n); }
 // 気温の7色（以上）。色の意味は季節・日で変えない。寒い→暑いで明るさが順に暗くなる（色が見分けにくくても順番が分かる）
 // 区切りの根拠：28・31・33℃＝疾病管理庁の熱中症の分析（27.7／31.1／33.3℃で増え方が変わる）、0℃＝水が凍る。-7℃と15℃はこのサイトの目安
 var BANDS = [
-  { from: -99, id: 'b1', color: '#ffffff', ink: '#1b1412', name: '痛いほど寒い', short: '激寒', range: '-7℃以下', why: '指先や耳が冷えて痛みやすい。寒さで血圧も上がりやすい。-12℃は寒波注意報の目安' },
+  { from: -99, id: 'b1', color: '#ffffff', ink: '#1b1412', name: '痛いほど寒い', short: '痛い', range: '-7℃以下', why: '指先や耳が冷えて痛みやすい。寒さで血圧も上がりやすい。-12℃は寒波注意報の目安' },
   { from: -6.5, id: 'b2', color: '#c3e2f6', ink: '#1b1412', name: 'とても寒い', short: '寒い', range: '-6〜0℃', why: '水が凍る気温。道ですべりやすい' },
-  { from: 0.5, id: 'b3', color: '#7fb3e8', ink: '#1b1412', name: '肌寒い', short: '肌寒', range: '1〜14℃', why: '冷えると血管がちぢむ。重ね着で守れる' },
+  { from: 0.5, id: 'b3', color: '#7fb3e8', ink: '#1b1412', name: '肌寒い', short: '冷える', range: '1〜14℃', why: '冷えると血管がちぢむ。重ね着で守れる' },
   { from: 14.5, id: 'b4', color: '#5ba66f', ink: '#1b1412', name: 'ちょうどいい', short: '快適', range: '15〜27℃', why: '気温による体の負担は小さめ' },
   { from: 27.5, id: 'b5', color: '#cf6a10', ink: '#1b1412', name: '暑い', short: '暑い', range: '28〜30℃', why: '28℃ごろから熱中症の人が増えはじめる' },
   { from: 30.5, id: 'b6', color: '#a3211c', ink: '#ffffff', name: 'とても暑い', short: '猛暑', range: '31〜32℃', why: '31℃ごろから、熱中症の増え方が約3倍になる' },
@@ -44,6 +44,8 @@ function lines(records) {
 }
 
 var LEVELS = [{ name: 'ふつう', stay: '時間は気にしなくてよい' }, { name: '少し注意', stay: '1時間ごとに屋内で休む' }, { name: '注意', stay: '30分くらいまで' }, { name: 'かなり悪い', stay: '15分くらいまで' }, { name: '出ないほうがいい', stay: '外に出ない' }];
+// 今日どうするかの一言（いちばん上に大きく出す）
+function todo(level, t) { return ['ふつうに出かけてよい', t >= 24 ? '水を持って出かける' : 'あたたかくして出かける', '外は短めにする', 'できれば家にいる', '今日は外に出ない'][level]; }
 var TIPS = { '寒さ': '耳・首・手をかくす', '暑さ': '水を飲んで、日かげを歩く', '空気の汚れ': 'KF94などのマスク。帰ったら手と顔を洗う', '強い風': '看板や木の近くを歩かない', '道の凍結': 'すべらない靴で、手をポケットから出す', '雪': 'すべらない靴と、ぬれない上着', '雨': '体をぬらさない。ぬれたらすぐ着がえる', '雷': '屋内に入る。木の下に立たない', '霧': '明るい色の服。車に気をつける' };
 function snowy(c) { return (c >= 71 && c <= 77) || c === 85 || c === 86 || c === 66; }
 function rainy(c) { return (c >= 51 && c <= 65) || c === 67 || (c >= 80 && c <= 82) || c >= 95; }
@@ -57,7 +59,7 @@ function icy(h, i) {
 function hour(h, i, L) {
   L = L || {};
   var at = function (k) { return h[k] ? h[k][i] : undefined; }, t = at('temperature_2m'), c = at('weather_code'), p = at('precipitation'), f = feel(t, at('wind_speed_10m'), at('relative_humidity_2m'), Number(h.time[i].slice(5, 7))), r = ok(t) ? Math.round(t) : null, x = {};
-  x['寒さ'] = Math.max(r === null ? 0 : step(-r, [[0, 1], [12, 2], [15, 3]]), ok(f) ? step(-Math.round(f), [[28, 4]]) : 0, ok(L.pain) && t <= L.pain ? 2 : 0, ok(L.worst) && t <= L.worst ? 3 : 0);
+  x['寒さ'] = Math.max(r === null ? 0 : step(-r, [[0, 1], [7, 2], [15, 3]]), ok(f) ? step(-Math.round(f), [[28, 4]]) : 0, ok(L.pain) && t <= L.pain ? 2 : 0, ok(L.worst) && t <= L.worst ? 3 : 0);
   x['暑さ'] = Math.max(step(r, [[28, 1], [31, 2], [33, 3], [39, 4]]), step(ok(f) ? Math.round(f) : null, [[31, 1], [33, 2], [35, 3], [38, 4]]));
   x['空気の汚れ'] = Math.max(step(at('pm2_5'), [[36, 2], [76, 3], [150, 4]]), step(at('pm10'), [[81, 2], [151, 3], [300, 4]]));
   x['強い風'] = Math.max(step(at('wind_speed_10m'), [[9, 1], [14, 3], [21, 4]]), step(at('wind_gusts_10m'), [[20, 3], [26, 4]]));
@@ -115,5 +117,5 @@ function fromMet(j) {
   var now = iso(Date.now()).slice(0, 13), z = Math.max(0, h.time.findIndex(function (t) { return t.slice(0, 13) === now; }));
   return { source: 'MET Norway', kma: false, current: pick(h, z), hourly: h, daily: D };
 }
-return { BANDS: BANDS, FEEL: FEEL, LEVELS: LEVELS, TIPS: TIPS, band: band, main: main, wear: wear, feel: feel, lines: lines, hour: hour, day: day, fromKma: fromKma, fromMet: fromMet };
+return { BANDS: BANDS, FEEL: FEEL, LEVELS: LEVELS, TIPS: TIPS, band: band, main: main, wear: wear, todo: todo, feel: feel, lines: lines, hour: hour, day: day, fromKma: fromKma, fromMet: fromMet };
 });

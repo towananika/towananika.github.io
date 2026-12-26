@@ -51,14 +51,16 @@ export function parsePast(html) {
 }
 export async function kma(params, get = fetch) {
   const read = async (path, ttl) => { const r = await get(BASE + path, { headers: UA, signal: AbortSignal.timeout(12000), cf: { cacheTtl: ttl, cacheEverything: true } }); if (!r.ok) throw new Error("upstream " + r.status); return r.text(); };
+  // 気象庁のページは、たまに1回目だけ失敗するので、1回だけやり直す
+  const need = (path, ttl) => read(path, ttl).catch(() => read(path, ttl));
   const code = params.get("code") || "", stn = params.get("stn") || "";
   if (/^\d{10}$/.test(code)) {
     const q = `code=${code}&unit=m%2Fs`;
-    const [x, d, n] = await Promise.all([read("rss/dfs/hr1-forecast.do?zone=" + code, 600), read("wnuri-fct2021/main/digital-forecast.do?" + q + "&hr1=Y", 600), read("wnuri-fct2021/main/current-weather.do?" + q + "&aws=N", 300).catch(() => "")]);
+    const [x, d, n] = await Promise.all([need("rss/dfs/hr1-forecast.do?zone=" + code, 600), need("wnuri-fct2021/main/digital-forecast.do?" + q + "&hr1=Y", 600), read("wnuri-fct2021/main/current-weather.do?" + q + "&aws=N", 300).catch(() => "")]);
     const h = parseHours(x), days = parseDays(d);
     if (!h || !h.hours.length || !days.length) throw new Error("format");
     return { source: "kma", issued: h.issued, now: parseNow(n), hours: h.hours, days };
   }
-  if (/^\d{2,3}$/.test(stn)) return { source: "kma", days: parsePast(await read(`observation/land/past-obs/obs-by-day.do?stn=${stn}&obs=1`, 3600)) };
+  if (/^\d{2,3}$/.test(stn)) return { source: "kma", days: parsePast(await need(`observation/land/past-obs/obs-by-day.do?stn=${stn}&obs=1`, 3600)) };
   return null;
 }
