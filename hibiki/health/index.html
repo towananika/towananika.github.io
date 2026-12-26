@@ -75,6 +75,7 @@
   .later{margin-top:10px;font-size:13px;color:var(--muted)}.later summary{cursor:pointer;color:var(--sage)}.later p{margin:6px 0 0;line-height:1.7}
   @media(max-width:360px){.bd-tiles{grid-template-columns:repeat(3,1fr)}.ch button{padding:7px 10px}}
 </style>
+<script>if (/^#weather-(details|forecast)$/.test(location.hash)) location.replace("weather/"); // 前のリンク（2026-12-26 に別ページへ）</script>
 <link rel="stylesheet" href="../weather/weather.css">
 </head>
 <body>
@@ -82,7 +83,7 @@
   <div class="top"><a class="brand" href="../">← ひびき</a><span class="date" id="date"></span></div>
   <h1>健康</h1>
 
-  <section class="simple-weather" data-weather id="weather-details" aria-label="天気と体"></section>
+  <section class="simple-weather" data-weather="mini" data-href="weather/" aria-label="いまの天気"></section>
 
   <section class="card bd" aria-label="いまの体">
     <div class="bd-top">
@@ -335,16 +336,17 @@ document.addEventListener("click", function (e) {
   if (c) { sel = c.dataset.day; render(); }
 });
 
-// 外の空気（永登浦・いま）。Open-Meteo、キーなし。
-fetch("https://api.open-meteo.com/v1/forecast?latitude=37.526&longitude=126.896&current=temperature_2m,relative_humidity_2m&timezone=Asia%2FSeoul")
-  .then(function (r) { return r.json(); })
-  .then(function (j) { air = { h: Math.round(j.current.relative_humidity_2m), t: Math.round(j.current.temperature_2m) };
-    document.getElementById("bdAir").textContent = "外 " + air.t + "℃・湿度 " + air.h + "%（永登浦・いま）" + (air.h < 35 ? "　乾燥" : "");
-    renderBoard(); })
-  .catch(function () { document.getElementById("bdAir").textContent = ""; });
+// 外の空気。上の天気（weather.js）が読んだ値を使う。場所の名前は公開のコードに書かない
+document.addEventListener("hibiki-weather", function (e) {
+  var w = e.detail; if (typeof w.t !== "number" || typeof w.h !== "number") return;
+  air = { h: Math.round(w.h), t: Math.round(w.t) };
+  document.getElementById("bdAir").textContent = "外 " + air.t + "℃・湿度 " + air.h + "%（" + w.name + "・いま）" + (air.h < 35 ? "　乾燥" : "");
+  renderBoard();
+});
 render();
 </script>
 <script src="../weather/outdoor.js"></script>
+<script src="../weather/weather-view.js"></script>
 <script src="../weather/weather.js"></script>
 <script>
 if (window.HibikiSync) HibikiSync.open("allergy").then(function (A) {

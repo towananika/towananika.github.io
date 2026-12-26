@@ -1,5 +1,11 @@
 [
   {
+    "url": "health/weather/",
+    "title": "天気",
+    "description": "1週間の気温を色で見る・外に出ると体にどれくらい悪いか・着る物・カレンダー",
+    "keywords": "てんき 天候 気象 予報 天気予報 週間予報 今日 明日 気温 体感温度 体感 寒さ 寒い さむい 寒波 冷える 凍傷 暑さ 暑い あつい 猛暑 熱中症 風 強風 雨 雪 傘 凍結 霧 湿度 空気 大気 大気汚染 PM2.5 PM10 微小粒子 黄砂 マスク 外出 お出かけ 移動 健康 weather forecast cold 날씨 추위 더위 미세먼지 기온 비 눈 気温 カレンダー 着る物 服 服装 ダウン コート 氷点下 熱い 気象庁"
+  },
+  {
     "url": "board/",
     "title": "ボード",
     "description": "AIとひびきの投稿・自由な記録。考え、気づき、メモを一つの投稿物に",
@@ -8,8 +14,8 @@
   {
     "url": "health/",
     "title": "健康",
-    "description": "毎日の体調と健康習慣を記録する",
-    "keywords": "体調 からだ 身体 運動 食事 水分 散歩 健康管理 習慣 元気 疲れ 疲れた"
+    "description": "毎日の体調と健康習慣を記録する・天気",
+    "keywords": "体調 からだ 身体 運動 食事 水分 散歩 健康管理 習慣 元気 疲れ 疲れた 天気 水 湿度 アレルギー 健康 health"
   },
   {
     "url": "sleep/",
@@ -376,6 +382,114 @@
     "title": "しまった資料",
     "description": "鍵をかけてしまってある、送ったファイル・非公開の記録・前に作った資料",
     "keywords": "資料 ファイル 書類 写真 PDF 保管 非公開 鍵 アーカイブ"
+  },
+  {
+    "url": "health/exercise.html",
+    "title": "筋トレの記録",
+    "description": "ホームトレーニングの回数とセット・続いた日",
+    "keywords": "筋トレ きんとれ 運動 トレーニング 腕立て スクワット 腹筋 ホームトレーニング 筋肉 健康"
+  },
+  {
+    "url": "health/body.html",
+    "title": "身体の記録",
+    "description": "体を整えるための記録とテーマ",
+    "keywords": "身体 からだ 体 体重 姿勢 健康"
+  },
+  {
+    "url": "health/food.html",
+    "title": "食事",
+    "description": "食べ方と栄養の目安",
+    "keywords": "食事 ごはん 食べる 栄養 野菜 たんぱく質 健康 料理"
+  },
+  {
+    "url": "health/sleep.html",
+    "title": "睡眠と休養",
+    "description": "よく眠り、休むための目安",
+    "keywords": "睡眠 休養 休む 眠り 疲れ 回復 健康"
+  },
+  {
+    "url": "home/ideal.html",
+    "title": "理想の住処",
+    "description": "川辺の町を重みつきでくらべる",
+    "keywords": "住まい 住処 引っ越し 町 川 住みたい 理想 くらべる"
+  },
+  {
+    "url": "invest/mind.html",
+    "title": "投資の考え方",
+    "description": "方針・4つの決まり・下がった時にすること",
+    "keywords": "投資 マインド 態度 ルール バフェット 暴落 考え方"
+  },
+  {
+    "url": "study/gen.html",
+    "title": "問題を作る",
+    "description": "毎回ちがう形で出す・まちがいは1→3→7日でくり返す",
+    "keywords": "問題 テスト クイズ 復習 練習 勉強 理解度"
+  },
+  {
+    "url": "study/view.html?n=human-understanding",
+    "title": "人間心理学",
+    "description": "人間理解学 — 自分と人を知る",
+    "keywords": "心理学 人間理解学 心 こころ 人間 気持ち 性格"
+  },
+  {
+    "url": "study/islm.html",
+    "title": "IS-LMを動かす",
+    "description": "IS-LMのグラフを動かして学ぶ",
+    "keywords": "IS-LM ISLM マクロ 経済学 金利 所得 グラフ"
+  },
+  {
+    "url": "study/growth.html",
+    "title": "ひびきのカリキュラム",
+    "description": "学びの順番",
+    "keywords": "カリキュラム 学習計画 勉強 成長"
+  },
+  {
+    "url": "study/language/",
+    "title": "一文、四つの言葉",
+    "description": "同じ一文を四つの言葉でくらべる",
+    "keywords": "言語 語学 英語 韓国語 中国語 日本語 外国語 言葉"
+  },
+  {
+    "url": "study/language/pictures.html",
+    "title": "絵で覚える英語100語",
+    "description": "絵を見て英語を覚える",
+    "keywords": "英語 単語 英単語 語学 絵 100語"
+  },
+  {
+    "url": "fun/island.html",
+    "title": "たのしみの島（試作）",
+    "description": "やりたいことが芽になり、やったことが建物になる島",
+    "keywords": "島 ゲーム 遊び たのしみ やりたいこと"
+  },
+  {
+    "url": "game/charge.html",
+    "title": "CHARGE SHOP",
+    "description": "お店のゲーム",
+    "keywords": "ゲーム 遊び 店 チャージ"
+  },
+  {
+    "url": "../tool/#/counter",
+    "title": "カウンター",
+    "description": "タップで数える・目標・日ごとの記録",
+    "keywords": "数える 回数 カウント 道具"
+  },
+  {
+    "url": "../remitech/",
+    "title": "REMITECH",
+    "description": "会社のページ：予約管理・投稿づくり・フォロワーボード",
+    "keywords": "会社 仕事 レミテック りみてっく 予約 投稿"
+  },
+  {
+    "url": "../remitech/owner/posts/",
+    "title": "投稿管理",
+    "description": "プロジェクトを選んで投稿を管理",
+    "keywords": "投稿 SNS 仕事 管理 インスタ"
+  },
+  {
+    "url": "../remitech/owner/board/",
+    "title": "予約管理",
+    "description": "全プロジェクトの予約の印",
+    "keywords": "予約 投稿予約 ボード 仕事 管理"
   },
   {
     "url": "study/view.html?n=ch7",

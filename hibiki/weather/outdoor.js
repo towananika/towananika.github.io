@@ -1,73 +1,119 @@
-// 外に出ると体にどれくらい悪いか（5段階）の計算。ページ（weather.js）と、前の日の知らせ（tools/outdoor-check.mjs）が同じものを使う
-// 段階の線のもと：韓国 気象庁の特報の基準（寒波 -12/-15℃・猛暑 33/35/38℃・強風 14/21m/s）、環境省の PM の等級（PM2.5 36/76・PM10 81/151）と警報（150/300）、
-// カナダ政府の体感温度の段階（0/-10/-28）。間をうめる線（31℃・風9m/s・雨・凍結・雪・もや・霧）と「外にいる時間」はこのサイトの目安
-(function(root,make){if(typeof module==='object'&&module.exports)module.exports=make();else root.HibikiOutdoor=make()})(typeof self!=='undefined'?self:this,function(){
+// 気温の色・体への悪さ・着る物の計算。ページ（weather.js）と、前の日の知らせ（tools/outdoor-check.mjs）が同じものを使う
+// 主役は韓国 気象庁の気温。体感は気象庁の式で出して小さく添える
+(function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.HibikiOutdoor = make(); })(typeof self !== 'undefined' ? self : this, function () {
 'use strict';
-var KMH=40; // 走る速さの想定（時速）
-function ok(n){return typeof n==='number'&&Number.isFinite(n)}
-// 走る風を入れた体感：カナダの Wind Chill の式（気温10℃以下）。10℃より上は、ふつうの体感をそのまま
-function chill(t,kmh){if(kmh<5)return t;var v=Math.pow(kmh,.16);return Math.min(t,13.12+.6215*t-11.37*v+.3965*t*v)}
-function ride(t,wind,app){if(!ok(t))return null;if(t>10)return ok(app)?app:t;return chill(t,Math.sqrt(KMH*KMH+Math.pow((ok(wind)?wind:0)*3.6,2)))}
-// 本人の感じ方（立っている時の体感）。lo〜hi＝その感じ方にあたる体感。式がその外なら足りない分をずれとして平均（新しい20件、-10℃まで）。厳しいほうにだけ動かす
-var FEEL=[{id:'ok',name:'平気',lo:6,hi:99},{id:'cool',name:'ひんやり',lo:1,hi:5},{id:'cold',name:'寒い',lo:-9,hi:0},{id:'pain',name:'痛い',lo:-19,hi:-10},{id:'worst',name:'死ぬほど寒い',lo:-99,hi:-20}];
-function shift(records){
-var list=(records||[]).filter(function(x){return x&&ok(x.t)&&FEEL.some(function(k){return k.id===x.feel})}).sort(function(a,b){return String(a.at)<String(b.at)?-1:1}).slice(-20);
-if(!list.length)return {n:0,by:0};
-var sum=list.reduce(function(s,x){var k=FEEL.filter(function(y){return y.id===x.feel})[0],f=ok(x.app)?x.app:chill(x.t,(x.w||0)*3.6);return s+(f<k.lo?k.lo-f:f>k.hi?k.hi-f:0)},0);
-return {n:list.length,by:Math.max(-10,Math.min(0,sum/list.length))}}
-// ずれは体感5℃以下で全部、15℃で0
-function felt(f,s){return ok(f)?f+s.by*(f<=5?1:f>=15?0:(15-f)/10):f}
-function snowy(c){return (c>=71&&c<=77)||c===85||c===86}
-function rainy(c){return (c>=51&&c<=67)||(c>=80&&c<=82)||c>=95}
-var LEVELS=[{name:'ふつう',stay:'時間は気にしなくてよい'},{name:'少し注意',stay:'1時間ごとに屋内で休む'},{name:'注意',stay:'30分くらいまで'},{name:'かなり悪い',stay:'15分くらいまで'},{name:'出ないほうがいい',stay:'外に出ない'}];
-var TIPS={'寒さ':'耳・首・手をかくして、薄い服を重ねる','暑さ':'水を飲んで、日かげを歩く','空気の汚れ':'KF94などのマスク。帰ったら手と顔を洗う','強い風':'看板や木の近くを歩かない','道の凍結':'すべらない靴で、手をポケットから出す','雪':'すべらない靴と、ぬれない上着','雨':'体をぬらさない。ぬれたらすぐ着がえる','雷':'屋内に入る。木の下に立たない','霧':'明るい色の服。車に気をつける'};
-function step(v,lines){if(!ok(v))return 0;for(var i=lines.length-1;i>=0;i--)if(v>=lines[i][0])return lines[i][1];return 0}
-function wetIce(h,i){var t=h.temperature_2m[i];if(!ok(t)||t>2)return false;if(h.snow_depth&&h.snow_depth[i]>=.01)return true;for(var j=Math.max(0,i-12);j<=i;j++)if((h.precipitation&&h.precipitation[j]>=.1)||snowy(h.weather_code&&h.weather_code[j]))return true;return false}
-// その時間の段階と、理由（悪い順）
-function hour(h,i,s){
-var at=function(k){return h[k]?h[k][i]:undefined},t=at('temperature_2m'),a=at('apparent_temperature'),c=at('weather_code'),p=at('precipitation'),f=felt(a,s),x={};
-var r=ok(f)?Math.round(f):null,b=ok(a)?Math.round(a):null;
-x['寒さ']=Math.max(r===null?0:step(-r,[[0,1],[10,2],[20,3],[28,3]]),b===null?0:step(-b,[[28,4]]),step(ok(t)?-t:null,[[12,2],[15,3]]));
-x['暑さ']=Math.max(step(b,[[31,1],[33,2],[35,3],[38,4]]),step(t,[[39,4]]));
-x['空気の汚れ']=Math.max(step(at('pm2_5'),[[36,2],[76,3],[150,4]]),step(at('pm10'),[[81,2],[151,3],[300,4]]));
-x['強い風']=Math.max(step(at('wind_speed_10m'),[[9,1],[14,3],[21,4]]),step(at('wind_gusts_10m'),[[20,3],[26,4]]));
-x['道の凍結']=wetIce(h,i)?2:0;
-x['雷']=c>=95?3:0;
-x['雪']=c===75||c===86?3:snowy(c)?2:0;
-x['雨']=snowy(c)?0:Math.max(rainy(c)&&c<95?1:0,step(p,[[3,2],[20,3],[30,4]]));
-x['霧']=(c>=45&&c<=48)||at('visibility')<1000?1:0;
-var why=Object.keys(x).filter(function(k){return x[k]>0}).sort(function(m,n){return x[n]-x[m]});
-return {level:why.length?x[why[0]]:0,why:why,at:x,f:f}}
-// スクーターに乗らないほうがいい理由（空なら乗れる）
-function scooter(h,i){
-var at=function(k){return h[k]?h[k][i]:undefined},c=at('weather_code'),f=ride(at('temperature_2m'),at('wind_speed_10m'),at('apparent_temperature')),out=[];
-if(c>=95)out.push('雷');if(snowy(c)||at('snowfall')>0)out.push('雪');else if(rainy(c)||at('precipitation')>=.1||at('precipitation_probability')>=60)out.push('雨');
-if(wetIce(h,i))out.push('道の凍結');if(ok(f)&&Math.round(f)<=-15)out.push('寒さ');if(at('wind_speed_10m')>=8||at('wind_gusts_10m')>=14)out.push('強い風');
-if((c>=45&&c<=48)||at('visibility')<1000)out.push('霧');if(at('pm2_5')>=76||at('pm10')>=151)out.push('空気の汚れ');return out}
+function ok(n) { return typeof n === 'number' && Number.isFinite(n); }
+
+// 気温の7色（以上）。色の意味は季節・日で変えない。寒い→暑いで明るさが順に暗くなる（色が見分けにくくても順番が分かる）
+// 区切りの根拠：28・31・33℃＝疾病管理庁の熱中症の分析（27.7／31.1／33.3℃で増え方が変わる）、0℃＝水が凍る。-7℃と15℃はこのサイトの目安
+var BANDS = [
+  { from: -99, id: 'b1', color: '#ffffff', ink: '#1b1412', name: '痛いほど寒い', short: '激寒', range: '-7℃以下', why: '指先や耳が冷えて痛みやすい。寒さで血圧も上がりやすい。-12℃は寒波注意報の目安' },
+  { from: -6.5, id: 'b2', color: '#c3e2f6', ink: '#1b1412', name: 'とても寒い', short: '寒い', range: '-6〜0℃', why: '水が凍る気温。道ですべりやすい' },
+  { from: 0.5, id: 'b3', color: '#7fb3e8', ink: '#1b1412', name: '肌寒い', short: '肌寒', range: '1〜14℃', why: '冷えると血管がちぢむ。重ね着で守れる' },
+  { from: 14.5, id: 'b4', color: '#5ba66f', ink: '#1b1412', name: 'ちょうどいい', short: '快適', range: '15〜27℃', why: '気温による体の負担は小さめ' },
+  { from: 27.5, id: 'b5', color: '#cf6a10', ink: '#1b1412', name: '暑い', short: '暑い', range: '28〜30℃', why: '28℃ごろから熱中症の人が増えはじめる' },
+  { from: 30.5, id: 'b6', color: '#a3211c', ink: '#ffffff', name: 'とても暑い', short: '猛暑', range: '31〜32℃', why: '31℃ごろから、熱中症の増え方が約3倍になる' },
+  { from: 32.5, id: 'b7', color: '#17110f', ink: '#ffffff', name: '危ない暑さ', short: '危険', range: '33℃以上', why: '33℃をこえると熱中症が急に増える' }
+];
+function band(t) { var b = null; if (ok(t)) BANDS.forEach(function (x) { if (t >= x.from) b = x; }); return b; }
+// 1日を1つの色にする時の気温：最低と最高のうち、20℃から遠いほう（体にきついほう）
+function main(min, max) { return !ok(min) ? max : !ok(max) ? min : Math.abs(min - 20) >= Math.abs(max - 20) ? min : max; }
+// 着る物の一言（目安）
+function wear(t) {
+  return !ok(t) ? '' : t <= -6.5 ? '厚いダウン・手袋・マフラー・帽子' : t < 4.5 ? 'ダウンか厚いコート・手袋・マフラー' : t < 9.5 ? 'コート・セーター' : t < 14.5 ? 'ジャケットかニット'
+    : t < 19.5 ? '長そで＋うすい上着' : t < 24.5 ? '長そで1枚' : t < 27.5 ? '半そで' : t < 32.5 ? 'うすい半そで・帽子・水' : 'うすい半そで・帽子・水。日かげを通る';
+}
+
+// 気象庁の体感温度の式：10〜4月は気温と風（10℃以下・風1.3m/s以上）、5〜9月は気温と湿度
+function chill(t, kmh) { var v = Math.pow(kmh, .16); return 13.12 + .6215 * t - 11.37 * v + .3965 * v * t; }
+function feel(t, wind, hum, month) {
+  if (!ok(t)) return null;
+  if (month >= 5 && month <= 9) {
+    if (!ok(hum)) return t;
+    var tw = t * Math.atan(.151977 * Math.sqrt(hum + 8.313659)) + Math.atan(t + hum) - Math.atan(hum - 1.67633) + .00391838 * Math.pow(hum, 1.5) * Math.atan(.023101 * hum) - 4.686035;
+    return -.2442 + .55399 * tw + .45535 * t - .0022 * tw * tw + .00278 * tw * t + 3;
+  }
+  return t <= 10 && wind >= 1.3 ? Math.min(t, chill(t, wind * 3.6)) : t;
+}
+
+// 本人の感じ方の記録 → 「痛い」「死ぬほど寒い」と感じた気温の線（新しい10件の平均、0℃まで）。厳しいほうにだけ使う
+var FEEL = [{ id: 'ok', name: '平気' }, { id: 'cool', name: 'ひんやり' }, { id: 'cold', name: '寒い' }, { id: 'pain', name: '痛い' }, { id: 'worst', name: '死ぬほど寒い' }, { id: 'hot', name: '暑い' }, { id: 'worsthot', name: '死ぬほど暑い' }];
+function lines(records) {
+  function avg(ids) { var v = (records || []).filter(function (x) { return x && ids.indexOf(x.feel) >= 0 && ok(x.t); }).sort(function (a, b) { return String(a.at) < String(b.at) ? -1 : 1; }).slice(-10).map(function (x) { return x.t; }); return v.length ? Math.min(0, v.reduce(function (s, n) { return s + n; }, 0) / v.length) : null; }
+  return { n: (records || []).length, pain: avg(['pain', 'worst']), worst: avg(['worst']) };
+}
+
+var LEVELS = [{ name: 'ふつう', stay: '時間は気にしなくてよい' }, { name: '少し注意', stay: '1時間ごとに屋内で休む' }, { name: '注意', stay: '30分くらいまで' }, { name: 'かなり悪い', stay: '15分くらいまで' }, { name: '出ないほうがいい', stay: '外に出ない' }];
+var TIPS = { '寒さ': '耳・首・手をかくす', '暑さ': '水を飲んで、日かげを歩く', '空気の汚れ': 'KF94などのマスク。帰ったら手と顔を洗う', '強い風': '看板や木の近くを歩かない', '道の凍結': 'すべらない靴で、手をポケットから出す', '雪': 'すべらない靴と、ぬれない上着', '雨': '体をぬらさない。ぬれたらすぐ着がえる', '雷': '屋内に入る。木の下に立たない', '霧': '明るい色の服。車に気をつける' };
+function snowy(c) { return (c >= 71 && c <= 77) || c === 85 || c === 86 || c === 66; }
+function rainy(c) { return (c >= 51 && c <= 65) || c === 67 || (c >= 80 && c <= 82) || c >= 95; }
+function step(v, list) { if (!ok(v)) return 0; for (var i = list.length - 1; i >= 0; i--) if (v >= list[i][0]) return list[i][1]; return 0; }
+function icy(h, i) {
+  var t = h.temperature_2m[i]; if (!ok(t) || t > 2) return false; if (h.snow_depth && h.snow_depth[i] >= .01) return true;
+  for (var j = Math.max(0, i - 12); j <= i; j++) if ((h.precipitation && h.precipitation[j] >= .1) || snowy(h.weather_code && h.weather_code[j])) return true;
+  return false;
+}
+// その時間の体への悪さ（0〜4）と理由。線のもと：気象庁の特報（寒波 -12/-15℃・猛暑 体感33/35/38℃・強風 14/21m/s・大雨）、PM の等級と警報。間の線はこのサイトの目安
+function hour(h, i, L) {
+  L = L || {};
+  var at = function (k) { return h[k] ? h[k][i] : undefined; }, t = at('temperature_2m'), c = at('weather_code'), p = at('precipitation'), f = feel(t, at('wind_speed_10m'), at('relative_humidity_2m'), Number(h.time[i].slice(5, 7))), r = ok(t) ? Math.round(t) : null, x = {};
+  x['寒さ'] = Math.max(r === null ? 0 : step(-r, [[0, 1], [12, 2], [15, 3]]), ok(f) ? step(-Math.round(f), [[28, 4]]) : 0, ok(L.pain) && t <= L.pain ? 2 : 0, ok(L.worst) && t <= L.worst ? 3 : 0);
+  x['暑さ'] = Math.max(step(r, [[28, 1], [31, 2], [33, 3], [39, 4]]), step(ok(f) ? Math.round(f) : null, [[31, 1], [33, 2], [35, 3], [38, 4]]));
+  x['空気の汚れ'] = Math.max(step(at('pm2_5'), [[36, 2], [76, 3], [150, 4]]), step(at('pm10'), [[81, 2], [151, 3], [300, 4]]));
+  x['強い風'] = Math.max(step(at('wind_speed_10m'), [[9, 1], [14, 3], [21, 4]]), step(at('wind_gusts_10m'), [[20, 3], [26, 4]]));
+  x['道の凍結'] = icy(h, i) ? 2 : 0;
+  x['雷'] = c >= 95 ? 3 : 0;
+  x['雪'] = c === 75 || c === 86 ? 3 : snowy(c) ? 2 : 0;
+  x['雨'] = snowy(c) ? 0 : Math.max(rainy(c) && c < 95 ? 1 : 0, step(p, [[3, 2], [20, 3], [30, 4]]));
+  x['霧'] = (c >= 45 && c <= 48) || at('visibility') < 1000 ? 1 : 0;
+  var why = Object.keys(x).filter(function (k) { return x[k] > 0; }).sort(function (m, n) { return x[n] - x[m]; });
+  return { level: why.length ? x[why[0]] : 0, why: why, at: x, t: t, f: f };
+}
+function spans(list) { var out = []; list.forEach(function (x) { var l = out[out.length - 1]; if (l && l[1] === x.hr - 1) l[1] = x.hr; else out.push([x.hr, x.hr]); }); return out.map(function (x) { return x[0] + (x[0] === x[1] ? '' : '〜' + x[1]) + '時'; }).join('・'); }
 // 1日（8〜20時、from より後）。段階は「3時間以上つづく、いちばん悪い段階」（1〜2時間だけの悪さでは決めない）
-function day(h,date,s,from){
-var list=[];(h.time||[]).forEach(function(t,i){if(t.slice(0,10)!==date||(from&&t.slice(0,13)<from.slice(0,13)))return;var hr=Number(t.slice(11,13));if(hr<8||hr>20||!ok(h.temperature_2m[i]))return;var x=hour(h,i,s);x.hr=hr;x.ride=scooter(h,i);list.push(x)});
-if(!list.length)return null;
-var sorted=list.map(function(x){return x.level}).sort(function(a,b){return b-a}),level=sorted[Math.min(2,sorted.length-1)],low=sorted[sorted.length-1],why={};
-list.forEach(function(x){x.why.forEach(function(k){why[k]=(why[k]||0)+Math.pow(4,Math.min(x.at[k],level))})});
-var better=list.filter(function(x){return x.level===low}),bad=list.filter(function(x){return x.level>=level}),best=better.slice().sort(function(a,b){return Math.abs(a.f-20)-Math.abs(b.f-20)||a.hr-b.hr})[0];
-var rideWhy={};list.forEach(function(x){x.ride.forEach(function(k){rideWhy[k]=(rideWhy[k]||0)+1})});var no=list.filter(function(x){return x.ride.length}).length,by=function(o){return Object.keys(o).sort(function(a,b){return o[b]-o[a]})};
-return {date:date,level:level,name:LEVELS[level].name,why:level?by(why):[],best:{hr:best.hr,f:best.f,level:low},better:low<level?spans(better):'',bad:spans(bad),
-scooter:{kind:!no?'go':no*2>list.length?'stop':'care',why:by(rideWhy),good:spans(list.filter(function(x){return !x.ride.length}))}}}
-function spans(list){var out=[];list.forEach(function(x){var l=out[out.length-1];if(l&&l[1]===x.hr-1)l[1]=x.hr;else out.push([x.hr,x.hr])});return out.map(function(x){return x[0]+(x[0]===x[1]?'':'〜'+x[1])+'時'}).join('・')}
-// 2つめの天気の元：ノルウェー気象研究所（MET Norway）の予報を Open-Meteo と同じ形にする。韓国・日本の時間（+9）
-var MET=[['thunder',95],['heavysnow',75],['lightsnow',71],['snow',73],['sleet',66],['heavyrain',65],['lightrain',61],['rain',63],['fog',45],['partlycloudy',2],['cloudy',3],['fair',1],['clearsky',0]];
-function metCode(s){s=s||'';for(var i=0;i<MET.length;i++)if(s.indexOf(MET[i][0])>=0)return MET[i][1];return null}
-function fromMet(j){
-var iso=function(ms){return new Date(ms+324e5).toISOString().slice(0,16)},ts=j.properties.timeseries,h={time:[],temperature_2m:[],apparent_temperature:[],relative_humidity_2m:[],precipitation:[],precipitation_probability:[],weather_code:[],wind_speed_10m:[]};
-ts.forEach(function(x,k){var a=Date.parse(x.time),next=ts[k+1],b=next?Date.parse(next.time):a+36e5,n=Math.max(1,Math.round((b-a)/36e5)),d=x.data.instant.details,e=next?next.data.instant.details:d,one=x.data.next_1_hours,six=x.data.next_6_hours,blk=one||six||x.data.next_12_hours||{};
-for(var q=0;q<n;q++){var m=function(key){return d[key]+(e[key]-d[key])*q/n},t=m('air_temperature'),w=m('wind_speed');
-h.time.push(iso(a+q*36e5));h.temperature_2m.push(t);h.wind_speed_10m.push(w);h.relative_humidity_2m.push(m('relative_humidity'));h.apparent_temperature.push(t<=10?chill(t,w*3.6):t);
-var pr=blk.details&&blk.details.precipitation_amount;h.precipitation.push(ok(pr)?pr/(one?1:6):0);h.precipitation_probability.push(null);h.weather_code.push(metCode(blk.summary&&blk.summary.symbol_code))}});
-var D={time:[],temperature_2m_max:[],temperature_2m_min:[],weather_code:[],sunrise:[],sunset:[],precipitation_probability_max:[],precipitation_sum:[],wind_speed_10m_max:[]};
-h.time.forEach(function(t,i){var k=D.time.indexOf(t.slice(0,10));if(k<0){k=D.time.push(t.slice(0,10))-1;D.temperature_2m_max.push(-99);D.temperature_2m_min.push(99);D.weather_code.push(null);D.sunrise.push('');D.sunset.push('');D.precipitation_probability_max.push(null);D.precipitation_sum.push(0);D.wind_speed_10m_max.push(0)}
-D.temperature_2m_max[k]=Math.max(D.temperature_2m_max[k],h.temperature_2m[i]);D.temperature_2m_min[k]=Math.min(D.temperature_2m_min[k],h.temperature_2m[i]);D.precipitation_sum[k]+=h.precipitation[i];D.wind_speed_10m_max[k]=Math.max(D.wind_speed_10m_max[k],h.wind_speed_10m[i])});
-var now=iso(Date.now()).slice(0,13),z=h.time.findIndex(function(t){return t.slice(0,13)===now});if(z<0)z=0;
-var cur={time:h.time[z]};['temperature_2m','apparent_temperature','relative_humidity_2m','precipitation','weather_code','wind_speed_10m'].forEach(function(k){cur[k]=h[k][z]});
-return {source:'MET Norway',current:cur,hourly:h,daily:D}}
-return {KMH:KMH,FEEL:FEEL,ride:ride,shift:shift,felt:felt,LEVELS:LEVELS,TIPS:TIPS,hour:hour,scooter:scooter,day:day,fromMet:fromMet}});
+function day(h, date, L, from) {
+  var list = []; (h.time || []).forEach(function (t, i) { if (t.slice(0, 10) !== date || (from && t.slice(0, 13) < from.slice(0, 13))) return; var hr = Number(t.slice(11, 13)); if (hr < 8 || hr > 20 || !ok(h.temperature_2m[i])) return; var x = hour(h, i, L); x.hr = hr; list.push(x); });
+  if (!list.length) return null;
+  var by = function (o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }); }, sorted = list.map(function (x) { return x.level; }).sort(function (a, b) { return b - a; }), level = sorted[Math.min(2, sorted.length - 1)], low = sorted[sorted.length - 1], why = {};
+  list.forEach(function (x) { x.why.forEach(function (k) { why[k] = (why[k] || 0) + Math.pow(4, Math.min(x.at[k], level)); }); });
+  var better = list.filter(function (x) { return x.level === low; }), best = better.slice().sort(function (a, b) { return Math.abs(a.t - 20) - Math.abs(b.t - 20) || a.hr - b.hr; })[0];
+  return { date: date, level: level, name: LEVELS[level].name, why: level ? by(why) : [], best: { hr: best.hr, t: best.t, f: best.f, level: low }, better: low < level ? spans(better) : '', bad: spans(list.filter(function (x) { return x.level >= level; })),
+    dirty: list.some(function (x) { return x.at['空気の汚れ'] >= 2; }), slippery: list.some(function (x) { return x.at['道の凍結'] || x.at['雪']; }) };
+}
+
+// ---- 天気の元を同じ形にそろえる：{ source, kma, current, hourly, daily } ----
+function shell() { return { time: [], temperature_2m: [], relative_humidity_2m: [], precipitation: [], precipitation_probability: [], weather_code: [], wind_speed_10m: [], est: [] }; }
+function push(h, time, t, hum, p, pp, c, w, est) { h.time.push(time); h.temperature_2m.push(t); h.relative_humidity_2m.push(hum); h.precipitation.push(p); h.precipitation_probability.push(pp); h.weather_code.push(c); h.wind_speed_10m.push(w); h.est.push(!!est); }
+function pick(h, i) { var c = { time: h.time[i] }; ['temperature_2m', 'relative_humidity_2m', 'precipitation', 'weather_code', 'wind_speed_10m'].forEach(function (k) { c[k] = h[k][i]; }); return c; }
+function word(s) { return /눈/.test(s) ? (/비/.test(s) ? 66 : 73) : /비|소나기/.test(s) ? 63 : /흐림|구름/.test(s) ? 3 : 0; }
+// 気象庁（worker/kma.js の形）。時間ごとの予報は5日まで。その先の日は最低・最高から時間の形を作る（est）
+function fromKma(j) {
+  var h = shell(), D = { time: [], temperature_2m_min: [], temperature_2m_max: [], precipitation_sum: [], precipitation_probability_max: [] }, seen = {};
+  if (j.now) { var first = j.hours[0], z = j.now.time.slice(0, 13) + ':00'; if (first && z < first.time) { push(h, z, j.now.t, j.now.hum, j.now.rain || 0, first.pop, code(first), j.now.wind); seen[z] = 1; } }
+  function code(x) { return x.pty === 3 || (x.snow > 0 && x.pty !== 2) ? (x.snow >= 3 ? 75 : 73) : x.pty === 2 ? 66 : x.pty === 4 ? 80 : x.pty === 1 ? (x.rain < 1 ? 61 : 63) : x.sky >= 3 ? 3 : 0; }
+  j.hours.forEach(function (x) { if (!seen[x.time]) push(h, x.time, x.t, x.hum, x.rain || 0, x.pop, code(x), x.wind); });
+  var end = h.time[h.time.length - 1];
+  j.days.forEach(function (d) {
+    for (var q = 0; q < 24; q++) { var time = d.date + 'T' + ('0' + q).slice(-2) + ':00'; if (time <= end || !ok(d.min)) continue; var k = q <= 6 ? (6 - q) / 15 : q <= 15 ? (q - 6) / 9 : 1 - (q - 15) / 15; push(h, time, d.min + (d.max - d.min) * (1 - Math.cos(Math.PI * k)) / 2, null, 0, q < 12 ? d.popAm : d.popPm, word(q < 12 ? d.am : d.pm), 2, true); }
+    var sum = 0, min = d.min; h.time.forEach(function (t, i) { if (t.slice(0, 10) !== d.date) return; sum += h.precipitation[i]; if (!ok(min) || h.temperature_2m[i] < min) min = h.temperature_2m[i]; });
+    D.time.push(d.date); D.temperature_2m_min.push(min); D.temperature_2m_max.push(d.max); D.precipitation_sum.push(sum); D.precipitation_probability_max.push(Math.max(d.popAm || 0, d.popPm || 0));
+  });
+  var cur = pick(h, 0); if (j.now) cur.time = j.now.time;
+  return { source: '韓国 気象庁', kma: true, current: cur, hourly: h, daily: D };
+}
+// 予備の元：ノルウェー気象研究所（MET Norway）。韓国・日本の時間（+9）
+var MET = [['thunder', 95], ['heavysnow', 75], ['snow', 73], ['sleet', 66], ['heavyrain', 65], ['lightrain', 61], ['rain', 63], ['fog', 45], ['partlycloudy', 2], ['cloudy', 3], ['fair', 1], ['clearsky', 0]];
+function metCode(s) { for (var i = 0; i < MET.length; i++) if ((s || '').indexOf(MET[i][0]) >= 0) return MET[i][1]; return null; }
+function fromMet(j) {
+  var iso = function (ms) { return new Date(ms + 324e5).toISOString().slice(0, 16); }, ts = j.properties.timeseries, h = shell();
+  ts.forEach(function (x, k) {
+    var a = Date.parse(x.time), next = ts[k + 1], n = next ? Math.max(1, Math.round((Date.parse(next.time) - a) / 36e5)) : 1, d = x.data.instant.details, e = next ? next.data.instant.details : d, one = x.data.next_1_hours, blk = one || x.data.next_6_hours || x.data.next_12_hours || {}, pr = blk.details && blk.details.precipitation_amount;
+    for (var q = 0; q < n; q++) { var m = function (key) { return d[key] + (e[key] - d[key]) * q / n; }; push(h, iso(a + q * 36e5), m('air_temperature'), m('relative_humidity'), ok(pr) ? pr / (one ? 1 : 6) : 0, null, metCode(blk.summary && blk.summary.symbol_code), m('wind_speed')); }
+  });
+  var D = { time: [], temperature_2m_max: [], temperature_2m_min: [], precipitation_sum: [], precipitation_probability_max: [] };
+  h.time.forEach(function (t, i) { var k = D.time.indexOf(t.slice(0, 10)), v = h.temperature_2m[i]; if (k < 0) { k = D.time.push(t.slice(0, 10)) - 1; D.temperature_2m_max.push(v); D.temperature_2m_min.push(v); D.precipitation_sum.push(0); D.precipitation_probability_max.push(null); } D.temperature_2m_max[k] = Math.max(D.temperature_2m_max[k], v); D.temperature_2m_min[k] = Math.min(D.temperature_2m_min[k], v); D.precipitation_sum[k] += h.precipitation[i]; });
+  var now = iso(Date.now()).slice(0, 13), z = Math.max(0, h.time.findIndex(function (t) { return t.slice(0, 13) === now; }));
+  return { source: 'MET Norway', kma: false, current: pick(h, z), hourly: h, daily: D };
+}
+return { BANDS: BANDS, FEEL: FEEL, LEVELS: LEVELS, TIPS: TIPS, band: band, main: main, wear: wear, feel: feel, lines: lines, hour: hour, day: day, fromKma: fromKma, fromMet: fromMet };
+});
