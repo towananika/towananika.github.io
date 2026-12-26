@@ -52,6 +52,9 @@ function todo(x, t) { var b = band(t), k = x.why && x.why[0]; return (b ? b.say 
 function snowy(c) { return (c >= 71 && c <= 77) || c === 85 || c === 86 || c === 66; }
 function rainy(c) { return (c >= 51 && c <= 65) || c === 67 || (c >= 80 && c <= 82) || c >= 95; }
 function step(v, list) { if (!ok(v)) return 0; for (var i = list.length - 1; i >= 0; i--) if (v >= list[i][0]) return list[i][1]; return 0; }
+// 降り方の段階。0＝量の予報がない、1〜3。境目は気象庁の用語の説明（1時間の量）：雨 弱い<3mm・ふつう<15mm・強い、雪 ふつう<1cm・多い
+var WET = { rain: ['', '弱い', 'ふつう', '強い'], snow: ['', 'ふつう', '', '多い'] };
+function wetLevel(kind, mm, cm) { return kind === 'snow' ? (cm >= 1 ? 3 : cm > 0 || mm > 0 ? 1 : 0) : mm >= 15 ? 3 : mm >= 3 ? 2 : mm > 0 ? 1 : 0; }
 function icy(h, i) {
   var t = h.temperature_2m[i]; if (!ok(t) || t > 2) return false; if (h.snow_depth && h.snow_depth[i] >= .01) return true;
   for (var j = Math.max(0, i - 12); j <= i; j++) if ((h.precipitation && h.precipitation[j] >= .1) || snowy(h.weather_code && h.weather_code[j])) return true;
@@ -92,10 +95,10 @@ function pick(h, i) { var c = { time: h.time[i] }; ['temperature_2m', 'relative_
 function word(s) { return /눈/.test(s) ? (/비/.test(s) ? 66 : 73) : /비|소나기/.test(s) ? 63 : /흐림|구름/.test(s) ? 3 : 0; }
 // 気象庁（worker/kma.js の形）。時間ごとの予報は5日まで。その先の日は最低・最高から時間の形を作る（est）
 function fromKma(j) {
-  var h = shell(), D = { time: [], temperature_2m_min: [], temperature_2m_max: [], precipitation_sum: [], precipitation_probability_max: [] }, seen = {};
-  if (j.now) { var first = j.hours[0], z = j.now.time.slice(0, 13) + ':00'; if (first && z < first.time) { push(h, z, j.now.t, j.now.hum, j.now.rain || 0, first.pop, code(first), j.now.wind); seen[z] = 1; } }
+  var h = shell(); h.snowfall = []; var D = { time: [], temperature_2m_min: [], temperature_2m_max: [], precipitation_sum: [], precipitation_probability_max: [] }, seen = {};
+  if (j.now) { var first = j.hours[0], z = j.now.time.slice(0, 13) + ':00'; if (first && z < first.time) { push(h, z, j.now.t, j.now.hum, j.now.rain || 0, first.pop, code(first), j.now.wind); h.snowfall.push(0); seen[z] = 1; } }
   function code(x) { return x.pty === 3 || (x.snow > 0 && x.pty !== 2) ? (x.snow >= 3 ? 75 : 73) : x.pty === 2 ? 66 : x.pty === 4 ? 80 : x.pty === 1 ? (x.rain < 1 ? 61 : 63) : x.sky >= 4 ? 3 : x.sky === 3 ? 2 : 0; }
-  j.hours.forEach(function (x) { if (!seen[x.time]) push(h, x.time, x.t, x.hum, x.rain || 0, x.pop, code(x), x.wind); });
+  j.hours.forEach(function (x) { if (seen[x.time]) return; push(h, x.time, x.t, x.hum, x.rain || 0, x.pop, code(x), x.wind); h.snowfall.push(x.snow || 0); });
   var end = h.time[h.time.length - 1];
   j.days.forEach(function (d) {
     for (var q = 0; q < 24; q++) { var time = d.date + 'T' + ('0' + q).slice(-2) + ':00'; if (time <= end || !ok(d.min)) continue; var k = q <= 6 ? (6 - q) / 15 : q <= 15 ? (q - 6) / 9 : 1 - (q - 15) / 15; push(h, time, d.min + (d.max - d.min) * (1 - Math.cos(Math.PI * k)) / 2, null, 0, q < 12 ? d.popAm : d.popPm, word(q < 12 ? d.am : d.pm), 2, true); }
@@ -119,5 +122,5 @@ function fromMet(j) {
   var now = iso(Date.now()).slice(0, 13), z = Math.max(0, h.time.findIndex(function (t) { return t.slice(0, 13) === now; }));
   return { source: 'MET Norway', kma: false, current: pick(h, z), hourly: h, daily: D };
 }
-return { BANDS: BANDS, FEEL: FEEL, LEVELS: LEVELS, TIPS: TIPS, band: band, main: main, wear: wear, todo: todo, feel: feel, lines: lines, hour: hour, day: day, fromKma: fromKma, fromMet: fromMet };
+return { WET: WET, wetLevel: wetLevel, BANDS: BANDS, FEEL: FEEL, LEVELS: LEVELS, TIPS: TIPS, band: band, main: main, wear: wear, todo: todo, feel: feel, lines: lines, hour: hour, day: day, fromKma: fromKma, fromMet: fromMet };
 });
