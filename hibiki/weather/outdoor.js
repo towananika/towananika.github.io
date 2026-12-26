@@ -7,13 +7,13 @@ function ok(n) { return typeof n === 'number' && Number.isFinite(n); }
 // 気温の7色（以上）。色の意味は季節・日で変えない。寒い→暑いで明るさが順に暗くなる（色が見分けにくくても順番が分かる）
 // 区切りの根拠：28・31・33℃＝疾病管理庁の熱中症の分析（27.7／31.1／33.3℃で増え方が変わる）、0℃＝水が凍る。-7℃と15℃はこのサイトの目安
 var BANDS = [
-  { from: -99, id: 'b1', color: '#3d3791', ink: '#ffffff', name: '凍える', short: '凍える', say: '凍える寒さ', range: '-7℃以下', why: '指や耳が痛みやすい。血圧も上がりやすい' },
-  { from: -6.5, id: 'b2', color: '#3b77b7', ink: '#ffffff', name: '寒い', short: '寒い', say: '寒い日', range: '-6〜0℃', why: '水が凍り、道ですべりやすい' },
-  { from: 0.5, id: 'b3', color: '#a8d3e6', ink: '#1b1412', name: '肌寒い', short: '肌寒い', say: '肌寒い日', range: '1〜14℃', why: '体が冷えると、血管がちぢむ' },
-  { from: 14.5, id: 'b4', color: '#7fa27a', ink: '#1b1412', name: '心地よい', short: '心地よい', say: '心地よい日', range: '15〜27℃', why: '気温による負担は小さい' },
-  { from: 27.5, id: 'b5', color: '#c98146', ink: '#1b1412', name: '暑い', short: '暑い', say: '暑い日', range: '28〜30℃', why: '熱中症が増えはじめる' },
-  { from: 30.5, id: 'b6', color: '#9c4034', ink: '#ffffff', name: '猛暑', short: '猛暑', say: '猛暑の日', range: '31〜32℃', why: '熱中症の増え方が約3倍になる' },
-  { from: 32.5, id: 'b7', color: '#2a2321', ink: '#ffffff', name: '危険な暑さ', short: '危険', say: '危険な暑さ', range: '33℃以上', why: '熱中症が急に増える' }
+  { from: -99, id: 'b1', color: '#3a2db8', ink: '#ffffff', name: '凍える', short: '凍える', say: '凍える寒さ', range: '-7℃以下', why: '指や耳が痛みやすい。血圧も上がりやすい' },
+  { from: -6.5, id: 'b2', color: '#1c72d8', ink: '#ffffff', name: '寒い', short: '寒い', say: '寒い日', range: '-6〜0℃', why: '水が凍り、道ですべりやすい' },
+  { from: 0.5, id: 'b3', color: '#86d4f5', ink: '#1b1412', name: '肌寒い', short: '肌寒い', say: '肌寒い日', range: '1〜14℃', why: '体が冷えると、血管がちぢむ' },
+  { from: 14.5, id: 'b4', color: '#8fd694', ink: '#1b1412', name: '心地よい', short: '心地よい', say: '心地よい日', range: '15〜27℃', why: '気温による負担は小さい' },
+  { from: 27.5, id: 'b5', color: '#ffa229', ink: '#1b1412', name: '暑い', short: '暑い', say: '暑い日', range: '28〜30℃', why: '熱中症が増えはじめる' },
+  { from: 30.5, id: 'b6', color: '#d9300f', ink: '#ffffff', name: '猛暑', short: '猛暑', say: '猛暑の日', range: '31〜32℃', why: '熱中症の増え方が約3倍になる' },
+  { from: 32.5, id: 'b7', color: '#1d0a0a', ink: '#ffffff', name: '危険な暑さ', short: '危険', say: '危険な暑さ', range: '33℃以上', why: '熱中症が急に増える' }
 ];
 function band(t) { var b = null; if (ok(t)) BANDS.forEach(function (x) { if (t >= x.from) b = x; }); return b; }
 // 1日を1つの色にする時の気温：最低と最高のうち、20℃から遠いほう（体にきついほう）
@@ -94,7 +94,7 @@ function word(s) { return /눈/.test(s) ? (/비/.test(s) ? 66 : 73) : /비|소�
 function fromKma(j) {
   var h = shell(), D = { time: [], temperature_2m_min: [], temperature_2m_max: [], precipitation_sum: [], precipitation_probability_max: [] }, seen = {};
   if (j.now) { var first = j.hours[0], z = j.now.time.slice(0, 13) + ':00'; if (first && z < first.time) { push(h, z, j.now.t, j.now.hum, j.now.rain || 0, first.pop, code(first), j.now.wind); seen[z] = 1; } }
-  function code(x) { return x.pty === 3 || (x.snow > 0 && x.pty !== 2) ? (x.snow >= 3 ? 75 : 73) : x.pty === 2 ? 66 : x.pty === 4 ? 80 : x.pty === 1 ? (x.rain < 1 ? 61 : 63) : x.sky >= 3 ? 3 : 0; }
+  function code(x) { return x.pty === 3 || (x.snow > 0 && x.pty !== 2) ? (x.snow >= 3 ? 75 : 73) : x.pty === 2 ? 66 : x.pty === 4 ? 80 : x.pty === 1 ? (x.rain < 1 ? 61 : 63) : x.sky >= 4 ? 3 : x.sky === 3 ? 2 : 0; }
   j.hours.forEach(function (x) { if (!seen[x.time]) push(h, x.time, x.t, x.hum, x.rain || 0, x.pop, code(x), x.wind); });
   var end = h.time[h.time.length - 1];
   j.days.forEach(function (d) {
