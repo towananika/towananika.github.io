@@ -46,20 +46,10 @@ function link(text) { var a = el('a', '', text); a.href = root.dataset.href || '
 
 function levelLine(x) { var p = el('p', 'wx-level'); p.append('体への負担 ', V.dots(x.level), ' ' + R.LEVELS[x.level].name); return p; }
 function miniCard(n, x) { var b = R.band(n.temperature_2m), a = V.paint(link(''), b), t = el('span', 'wx-mini-text'); a.className += ' wx-mini'; t.append(el('small', '', '天気'), el('strong', '', (R.band(n.temperature_2m) || {}).name || '')); a.append(t, el('b', '', deg(n.temperature_2m)), el('span', 'wx-mini-go', '›')); return a; }
-// いちばん上：読まずに見て分かる形。気温・言葉1つ・きのうとの差・忘れやすい物の絵（説明の文は置かない）
-function answer(n, x, gap, day) {
-  var t = n.temperature_2m, b = R.band(t), why = x.why || [], box = el('section', 'wx-now'), num = el('b', '', Math.round(t) + '°'), h = el('h2', '', b ? b.name : '');
-  num.setAttribute('aria-label', 'いま ' + Math.round(t) + '度、' + V.sceneOf(n).word); box.append(num, h);
-  if (x.level >= 3 && ['雷', '強い風'].indexOf(why[0]) >= 0) h.append('、' + why[0]); // 気温の色でも絵でも伝わらない危険だけ、言葉を足す
-  var line = el('div', 'wx-line'), sub = el('p', 'wx-line'), f = R.feel(t, n.wind_speed_10m, n.relative_humidity_2m, Number(n.time.slice(5, 7)));
-  h.replaceWith(line); line.append(h);
-  if (day && ok(day.min) && ok(day.max)) { var r = el('span', 'wx-range', Math.round(day.min) + '°〜' + Math.round(day.max) + '°'); r.setAttribute('aria-label', '今日は' + Math.round(day.min) + '度から' + Math.round(day.max) + '度'); line.append(r); }
-  if (ok(gap)) sub.append(el('span', '', '昼はきのう' + (gap ? 'より' + (gap < 0 ? '↓' : '↑') + Math.abs(gap) + '°' : 'と同じ')));
-  // 風で体感が5℃以上低い時だけ出す（気象庁の冬の式。主役の数字と色は気温のまま）
-  if (ok(f) && t <= 10 && Math.round(t) - Math.round(f) >= 5) { var w = el('span', 'wx-wind'); w.setAttribute('aria-label', '風で、体には' + Math.round(f) + '度に感じる'); w.append(V.windIcon(), '風で ' + Math.round(f) + '°'); sub.append(w); }
-  box.append(sub);
-  // 絵は、忘れやすい物が要る日だけ小さく（服は寒さが伝われば自分で選べる。くわしくは日を押した先）
-  var list = R.wear(t).split('、').filter(function (w) { return ['手袋', 'マフラー', '帽子', '水'].indexOf(w) >= 0; }); if (why.indexOf('雨') >= 0 || why.indexOf('雪') >= 0) list.push('傘'); if (why.indexOf('空気の汚れ') >= 0) list.push('マスク'); if (list.length) box.append(V.wearIcons(list)); return box;
+// いちばん上は2つだけ：大きい気温と言葉1つ。ほかは押した先（今日のくわしい説明）へ
+function answer(n, x, open) {
+  var t = n.temperature_2m, b = R.band(t), why = x.why || [], box = el('button', 'wx-now'), danger = x.level >= 3 && ['雷', '強い風'].indexOf(why[0]) >= 0 ? '、' + why[0] : ''; // 色でも背景でも伝わらない危険だけ、言葉を足す
+  box.type = 'button'; box.append(el('b', '', Math.round(t) + '°'), el('span', '', (b ? b.name : '') + danger)); box.setAttribute('aria-label', 'いま ' + Math.round(t) + '度、' + (b ? b.name : '') + danger + '、' + V.sceneOf(n).word + '。今日のくわしい説明を開く'); box.addEventListener('click', open); return box;
 }
 function render() {
   var d = data, h = d.hourly, n = d.current, D = d.daily, c = cities[sel.value], today = n.time.slice(0, 10), L = R.lines(memo), i = Math.max(0, h.time.findIndex(function (t) { return t.slice(0, 13) === n.time.slice(0, 13); })), days = {}, week = [];
@@ -77,30 +67,32 @@ function render() {
   function short(x) { return x.k === 0 ? '今日' : x.k === 1 ? '明日' : weekday(x.date) + '曜'; }
   function pick(where) { return function (date) { state = Object.assign(state, state.pick === date && state.where === where ? { pick: '', where: '' } : { pick: date, where: where }); again(where); }; }
   // くわしい説明は、押した所のすぐ下に出す（もう一度押すと閉じる）
-  function info(where) { return state.where === where && days[state.pick] ? [dayInfo(days[state.pick], name(state.pick), h, L, state.pick === today ? i : -1, n.rise)] : []; }
+  function info(where) { return state.where === where && days[state.pick] ? [dayInfo(days[state.pick], name(state.pick), h, L, state.pick === today ? i : -1, n.rise, state.pick === today ? [rainWord(h, i, n), ok(gap) ? '昼はきのう' + (gap ? 'より' + Math.abs(gap) + '℃' + (gap < 0 ? '低い' : '高い') : 'と同じ') : ''] : [])] : []; }
   if (!state.month) state.month = today.slice(0, 7);
   // 同じ悪さなら、いちばん楽な時間と昼の気温で比べる
   var usable = week.filter(function (x) { return x.best; }).sort(function (a, b) { return a.level - b.level || a.best.level - b.best.level || Math.abs(a.max - 20) - Math.abs(b.max - 20); }), best = usable[0], bad = usable[usable.length - 1], line = el('p', 'wx-pick');
   if (best) line.append('出かけやすい日 ', el('b', '', best.level >= 3 ? 'なし' : short(best)), el('br')); if (bad && bad !== best && bad.level >= 2) line.append('避けたい日 ', el('b', '', short(bad))); else if (best) line.append('避けたい日 ', el('b', '', 'なし'));
-  var list = week.map(function (x) { return { date: x.date, week: x.k ? weekday(x.date) : '今日', label: x.k === 0 ? '今日' : x.k === 1 ? '明日' : Number(x.date.slice(8)) + '日', min: x.min, max: x.max, level: x.level, far: x.far }; }); if (y) list.unshift({ date: yd, week: 'きのう', label: 'きのう', min: y.min, max: y.max, past: true });
-  var fig = V.week({ label: 'きのうから1週間の昼と朝の気温。縦が気温（℃）', selected: state.pick, onPick: pick('top'), days: list }); fig.dataset.at = 'top';
+  var list = week.map(function (x) { return { date: x.date, week: x.k ? weekday(x.date) : '今日', label: x.k === 0 ? '今日' : x.k === 1 ? '明日' : Number(x.date.slice(8)) + '日', min: x.min, max: x.max, level: x.level, far: x.far, wet: wetOf(h, x) }; }); if (y) list.unshift({ date: yd, week: 'きのう', label: 'きのう', min: y.min, max: y.max, past: true });
+  var fig = V.week({ label: 'きのうから1週間の気温の範囲。縦が気温（℃）', selected: state.pick, onPick: pick('top'), days: list }); fig.dataset.at = 'top';
   var cal = V.calendar({ days: days, month: state.month, today: today, selected: state.pick, first: state.past && state.past.length ? state.past[0].date : today, last: week[week.length - 1].date, onPick: pick('cal'), onMonth: function (m) { state.month = m; again('cal'); } }); cal.dataset.at = 'cal';
-  var parts = [answer(n, first, gap, days[today]), el('h2', 'wx-first', '昼と朝の気温'), fig].concat(info('top'), line, V.legend(week), cal, info('cal'), table(d, h, today), about(), home()); content.replaceChildren.apply(content, parts); paintSky();
+  var parts = [answer(n, first, function () { pick('top')(today); }), el('h2', 'wx-first', '1週間の気温'), fig].concat(info('top'), line, V.legend(week), cal, info('cal'), about(), home()); content.replaceChildren.apply(content, parts); paintSky();
   source.replaceChildren((d.kma ? '気温：韓国 気象庁' : '気象庁の値ではありません（' + d.source + '）') + '、' + c.name + '、' + Number(n.time.slice(5, 7)) + '月' + Number(n.time.slice(8, 10)) + '日 ' + n.time.slice(11, 16)); if (c.note && d.kma) source.append(el('br'), c.note);
 }
 // 描き直しても、押した場所が動かないようにする
 function paintSky() { var a = content.querySelector('.wx-now'); if (data && a) V.sky(data.current, a.getBoundingClientRect().bottom + window.scrollY); }
 var wide = window.innerWidth >= 800; if (!mini) window.addEventListener('resize', function () { if (data && wide !== (wide = window.innerWidth >= 800)) render(); else paintSky(); });
 function again(where) { var q = '[data-at="' + where + '"]', a = content.querySelector(q), y = a && a.getBoundingClientRect().top; render(); var b = content.querySelector(q); if (a && b) window.scrollBy(0, b.getBoundingClientRect().top - y); }
-function dayInfo(x, name, h, L, nowAt, rise) {
+function dayInfo(x, name, h, L, nowAt, rise, extra) {
   var box = el('div', 'wx-day-info'), t = R.main(x.min, x.max), b = R.band(x.max), low = R.band(x.min), head = el('h3'), at = function (k) { return h[k] ? h[k][nowAt] : null; }; box.setAttribute('aria-live', 'polite'); head.append(V.paint(el('i'), b), name + '：' + b.name); box.append(head);
   box.append(el('p', '', '昼 ' + deg(x.max) + '、朝 ' + deg(x.min) + (low.id === 'b1' && low !== b ? '（凍える）' : '')), el('p', '', b.why));
+  (extra || []).forEach(function (t) { if (t) box.append(el('p', '', t)); });
   if (x.hours) lineOf(x.hours);
   if (x.level === undefined) return box;
   if (x.far) box.append(el('p', 'wx-sub', '先の予報なので、変わることがある'));
   box.append(levelLine(x)); if (x.why.length) box.append(el('p', '', '理由：' + x.why.slice(0, 3).join('、'))); var tips = x.why.slice(0, 2).map(function (k) { return R.TIPS[k]; }).filter(function (k, q, all) { return all.indexOf(k) === q; }); if (tips.length) box.append(el('p', '', 'すること：' + tips.join('。')));
   box.append(el('p', '', '着る物：' + R.wear(t) + (x.max - x.min >= 10 ? '（朝と昼の差 ' + Math.round(x.max - x.min) + '℃。重ね着をする）' : '')));
   if (x.best) box.append(el('p', '', 'いちばん楽な時間：' + x.best.hr + '時ごろ（' + deg(x.best.t) + '）'));
+  if (half(h, x.date, '15')) box.append(el('p', '', '天気：' + (half(h, x.date, '09') ? '午前 ' + half(h, x.date, '09') + '、' : '') + '午後 ' + half(h, x.date, '15')));
   if (ok(x.pop) && x.pop >= 30) box.append(el('p', '', '雨・雪の確率：' + x.pop + '%'));
   if (rise) box.append(el('p', '', '日の出：' + Number(rise.slice(0, 2)) + ':' + rise.slice(3) + 'ごろ'));
   if (nowAt >= 0) { var q = R.hour(h, nowAt, L), pm = at('pm2_5'), wind = at('wind_speed_10m'); box.append(el('p', 'wx-sub', 'いま：体感 ' + deg(q.f) + (ok(wind) ? '、風 ' + wind.toFixed(1) + 'm/s' : '') + (ok(pm) ? '、PM2.5 ' + Math.round(pm) + (pm < 16 ? '（よい）' : pm < 36 ? '（ふつう）' : pm < 76 ? '（悪い）' : '（とても悪い）') : ''))); }
@@ -111,9 +103,17 @@ function dayInfo(x, name, h, L, nowAt, rise) {
   return box;
 }
 var WORD = { 0: '晴れ', 1: '晴れ', 2: '晴れ時々くもり', 3: 'くもり', 45: '霧', 48: '霧', 61: '小雨', 63: '雨', 65: '大雨', 66: '雨か雪', 71: '小雪', 73: '雪', 75: '大雪', 80: 'にわか雨', 85: 'にわか雪', 95: '雷雨' };
-function table(d, h, today) {
-  var box = el('details', 'wx-more wx-table'), t = el('table'), hr = el('tr'); box.append(el('summary', '', '1週間の表（天気・雨・気温）')); ['日', '午前', '午後', '雨・雪', '朝 / 昼'].forEach(function (x) { hr.append(el('th', '', x)); }); t.append(hr);
-  d.daily.time.forEach(function (date, i) { var k = dayDiff(date, today); if (k < 0 || k > 6) return; var r = el('tr'), w = function (hh) { var j = h.time.indexOf(date + 'T' + hh + ':00'), c = j < 0 ? null : h.weather_code[j]; return c === null || c === undefined ? '—' : WORD[c] || (c >= 95 ? '雷雨' : c >= 71 && c <= 86 && c !== 80 && c !== 81 && c !== 82 ? '雪' : '雨'); }, p = d.daily.precipitation_probability_max[i]; [Number(date.slice(8)) + '（' + weekday(date) + '）', w('09'), w('15'), ok(p) ? p + '%' : '—', deg(d.daily.temperature_2m_min[i]) + ' / ' + deg(d.daily.temperature_2m_max[i])].forEach(function (x) { r.append(el('td', '', x)); }); t.append(r); }); box.append(t); return box;
+function half(h, date, hh) { var j = h.time.indexOf(date + 'T' + hh + ':00'), c = j < 0 ? null : h.weather_code[j]; return !ok(c) ? '' : WORD[c] || { rain: '雨', snow: '雪' }[V.kindOf(c)] || 'くもり'; }
+// 昼間（7〜21時）に雨か雪の予報がある日、または確率60%以上の日
+function wetOf(h, x) {
+  var got = ''; h.time.forEach(function (t, i) { var hr = Number(t.slice(11, 13)), k = V.kindOf(h.weather_code[i]); if (t.slice(0, 10) !== x.date || hr < 7 || hr > 21) return; if (k === 'snow' || (k === 'rain' && !got)) got = k; });
+  return got || (x.pop >= 60 ? (x.max < 2 ? 'snow' : 'rain') : '');
+}
+// 今日か明日に降る時だけ「15時から雨」、降っている時は「18時にやむ」
+function rainWord(h, i, n) {
+  var wet = function (j) { var k = V.kindOf(h.weather_code[j]); return k === 'rain' ? '雨' : k === 'snow' ? '雪' : ''; }, now = V.sceneOf(n).kind, on = now === 'rain' || now === 'snow', end = new Date(Date.parse(n.time.slice(0, 10)) + 864e5).toISOString().slice(0, 10);
+  for (var j = i + 1; j < h.time.length && h.time[j].slice(0, 10) <= end && !(h.est && h.est[j]); j++) if (on ? !wet(j) : wet(j)) { var at = (h.time[j].slice(0, 10) === end ? '明日' : '') + Number(h.time[j].slice(11, 13)) + '時'; return on ? at + 'に' + (now === 'snow' ? '雪' : '雨') + 'がやむ' : at + 'から' + wet(j); }
+  return '';
 }
 // ホーム画面から1回で開くための手順（もうホーム画面から開いている時は出さない）
 function home() {

@@ -8,47 +8,42 @@ function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.cl
 function svg(tag, attrs, text) { var n = document.createElementNS('http://www.w3.org/2000/svg', tag); Object.keys(attrs || {}).forEach(function (k) { n.setAttribute(k, attrs[k]); }); if (text !== undefined) n.textContent = text; return n; }
 function dots(level) { var d = el('span', 'wx-dots'); d.setAttribute('aria-hidden', 'true'); for (var i = 0; i < 5; i++) d.append(el('i', i <= level ? 'on' : '')); return d; }
 function paint(node, b) { if (b) { node.classList.add('wx-paint'); node.style.setProperty('--b', b.color); node.style.setProperty('--bi', b.ink); } return node; }
-// 忘れやすい物の絵（自作の線画、48×48）。読み上げは名前で
-var WEAR = {
-  gloves: 'M14 42V31L7 24q-2-4 2-4l6 5V11q0-5 4-5 3 0 3 4 1-4 4-4t4 5q1-3 4-2 3 1 3 5v16l-4 7v5ZM14 36h19', scarf: 'M9 15a15 8 0 1 0 30 0a15 8 0 1 0-30 0ZM16 15q8 5 16 0M25 23v19h10V20M25 36h10M28 42v3M32 42v3', knit: 'M9 32q0-20 15-20t15 20ZM7 32h34v8H7ZM18 15q-3 8-2 17M30 15q3 8 2 17M24 12v20M24 4a4 4 0 1 0 .1 0', hat: 'M14 29q0-17 10-17t10 17M14 25q10 4 20 0M14 28Q4 30 4 34q20 8 40 0 0-4-10-6',
-  water: 'M19 5h10v6H19ZM19 11q-5 4-5 9v21q0 3 3 3h14q3 0 3-3V20q0-5-5-9M14 25h20M14 34h20', umbrella: 'M5 25Q7 8 24 8t19 17q-5-4-9 0-5-4-10 0-5-4-10 0-4-4-9 0ZM24 5v3M24 25v13q0 5 4 5t4-5', mask: 'M12 17q12-6 24 0v13q-12 12-24 0ZM12 19q-9-2-8 5t9 4M36 19q9-2 8 5t-9 4M17 23h14M17 28h14'
-};
-var WEARS = { '手袋': 'gloves', 'マフラー': 'scarf', '水': 'water', '傘': 'umbrella', 'マスク': 'mask' };
-function windIcon() { var s = svg('svg', { viewBox: '0 0 48 48', 'aria-hidden': 'true' }); s.append(svg('path', { d: 'M4 18h25q7 0 7-6t-6-6q-5 0-6 5M4 26h34q7 0 7 6t-6 6q-5 0-6-5M4 34h16q6 0 6 5t-5 5q-4 0-5-4' })); return s; }
-function wearIcons(names) {
-  var row = el('div', 'wx-wear'); row.setAttribute('role', 'img'); row.setAttribute('aria-label', '持つ物：' + names.join('、'));
-  names.forEach(function (w) { var s = svg('svg', { viewBox: '0 0 48 48' }); s.append(svg('title', {}, w), svg('path', { d: WEAR[w === '帽子' ? (names.indexOf('手袋') >= 0 ? 'knit' : 'hat') : WEARS[w]] })); row.append(s); }); return row;
-}
 // 土曜は青、日曜は赤。曜日と日付の文字だけに使う（気温の色と混ぜない）
 function dow(date) { var k = new Date(date + 'T00:00Z').getUTCDay(); return k === 0 ? ' sun' : k === 6 ? ' sat' : ''; }
 function deg(v) { return Math.round(v) + '°'; }
-// 縦＝気温の線1本。点の色は気温の色、数字は点の上。目もりは0℃の線だけ
+// 縦＝気温の線1本（時間ごとの気温）。点の色は気温の色、数字は点の上。目もりは0℃の線だけ
 // points=[{x: 0〜1, t, num: 数字を出すか, dot: 点を出すか}]
-function curve(label, H, points, foot, W) {
-  W = W || 340; var v = points.map(function (p) { return p.t; }), band = ok(points[0].min), lo = Math.min.apply(null, band ? v.concat(points.map(function (p) { return p.min; })) : v), hi = Math.max.apply(null, v), room = Math.max(0, 8 - (hi - lo)) / 2; lo -= room; hi += room;
+function curve(label, H, points, foot) {
+  var W = 340, v = points.map(function (p) { return p.t; }), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), room = Math.max(0, 8 - (hi - lo)) / 2; lo -= room; hi += room;
   var y = function (t) { return 30 + (hi - t) / (hi - lo) * (H - 30 - foot); }, x = function (p) { return p.x * W; }, s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': label }); s.classList.add('wx-chart');
-  if (band) grid(); else if (lo < 0 && hi > 0) s.append(svg('line', { x1: 0, x2: W, y1: y(0), y2: y(0), 'class': 'wx-c-zero' }), svg('text', Math.abs(v[0]) > Math.abs(v[v.length - 1]) ? { x: 0, y: y(0) - 4, 'class': 'wx-c-day' } : { x: W, y: y(0) - 4, 'text-anchor': 'end', 'class': 'wx-c-day' }, '0℃'));
-  // 横線は、感じ方が変わる境目（BANDS の区切り）だけ。右の端に、その間の言葉を書く
-  function grid() {
-    R.BANDS.forEach(function (c, i) { var top = i + 1 < R.BANDS.length ? Math.min(hi, R.BANDS[i + 1].from) : hi, low = Math.max(lo, c.from), mid = (y(top) + y(low)) / 2;
-      if (c.from > lo && c.from < hi) s.append(svg('line', { x1: 0, x2: W, y1: y(c.from), y2: y(c.from), 'class': 'wx-c-grid' }));
-      if (y(low) - y(top) >= 15) s.append(svg('text', { x: W, y: mid + 5, 'text-anchor': 'end', 'class': 'wx-c-word' }, c.short)); });
-  }
-  if (band) s.prepend(svg('path', { 'class': 'wx-c-band', d: 'M' + points.map(function (p) { return x(p).toFixed(1) + ' ' + y(p.t).toFixed(1); }).concat(points.slice().reverse().map(function (p) { return x(p).toFixed(1) + ' ' + y(p.min).toFixed(1); })).join('L') + 'Z' }));
+  if (lo < 0 && hi > 0) s.append(svg('line', { x1: 0, x2: W, y1: y(0), y2: y(0), 'class': 'wx-c-zero' }), svg('text', Math.abs(v[0]) > Math.abs(v[v.length - 1]) ? { x: 0, y: y(0) - 4, 'class': 'wx-c-day' } : { x: W, y: y(0) - 4, 'text-anchor': 'end', 'class': 'wx-c-day' }, '0℃'));
   s.append(svg('path', { d: points.map(function (p, i) { return (i ? 'L' : 'M') + x(p).toFixed(1) + ' ' + y(p.t).toFixed(1); }).join(''), 'class': 'wx-c-line' }));
-  points.forEach(function (p) { if (band) s.append(svg('text', { x: x(p), y: y(p.min) + 17, 'text-anchor': 'middle', 'class': 'wx-c-low' }, deg(p.min))); if (p.dot) s.append(svg('circle', { cx: x(p), cy: y(p.t), r: 7, fill: R.band(p.t).color, 'class': 'wx-c-dot' })); if (p.num) s.append(svg('text', { x: x(p), y: y(p.t) - 14, 'text-anchor': 'middle', 'class': 'wx-c-num' }, deg(p.t))); });
+  points.forEach(function (p) { if (p.dot) s.append(svg('circle', { cx: x(p), cy: y(p.t), r: 7, fill: R.band(p.t).color, 'class': 'wx-c-dot' })); if (p.num) s.append(svg('text', { x: x(p), y: y(p.t) - 14, 'text-anchor': 'middle', 'class': 'wx-c-num' }, deg(p.t))); });
   return s;
 }
-// 1週間の気温：線は昼（最高、大きい数字）、うすい帯の下の端は朝（最低、小さい数字）、下は曜日と色の線。同じ列にそろえる。days=[{date,week,label,min,max,level,far,past}]
-function week(o) {
-  var W = window.innerWidth >= 800 ? 648 : 340, P = W - 50, H = 170, n = o.days.length, at = function (i) { return (i + .5) / n * P / W; }, box = el('div', 'wx-week'), s = curve(o.label, H, o.days.map(function (d, i) { return { x: at(i), t: d.max, min: d.min, num: true, dot: true }; }), 24, W), row = el('div', 'wx-tiles');
-  o.days.forEach(function (d, i) {
-    var c = R.band(d.max), on = d.date === o.selected, pick = function () { o.onPick(d.date); }, hit = svg('rect', { x: i / n * P, y: 0, width: P / n, height: H, 'class': 'wx-c-hit' + (on ? ' sel' : '') }), b = el('button', 'wx-tile' + (d.week === '今日' ? ' today' : '') + (on ? ' sel' : ''));
-    hit.addEventListener('click', pick); s.append(hit); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', say(d)); b.append(el('span', 'wx-dow' + dow(d.date) + (d.past ? ' ago' : ''), d.week), paint(el('i'), c)); b.addEventListener('click', pick); row.append(b);
-  });
-  row.style.marginRight = 50 / W * 100 + '%'; box.append(s, row); return box;
+// 雨・雪の印（しずくと結晶。形で見分ける）
+function rainIcon(kind) {
+  var s = svg('svg', { viewBox: '0 0 24 24', 'class': 'wx-ico ' + kind, 'aria-hidden': 'true' });
+  s.append(svg('path', { d: kind === 'snow' ? 'M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M9.500 3.500L12 6l2.500-2.500M9.500 20.500L12 18l2.500 2.500M3.500 10.500L7 9.500 6.200 6M20.500 10.500L17 9.500l.8-3.500M3.500 13.500L7 14.500 6.200 18M20.500 13.500L17 14.500l.8 3.500' : 'M12 2.500C9 7 5.500 11 5.500 15a6.500 6.500 0 0 0 13 0C18.500 11 15 7 12 2.500Z' })); return s;
 }
-function say(d) { return d.label + ' ' + R.band(d.max).name + ' 昼' + Math.round(d.max) + '度 朝' + Math.round(d.min) + '度' + (d.past ? ' 観測した値' : ' 体への負担 ' + R.LEVELS[d.level].name + (d.far ? ' 先の予報' : '')); }
+// 1週間の気温（2026-12-26 本人が案A＝縦の棒を選び、「シンプルさをなくすのでは」で減らした）：棒の上の端＝昼（最高、数字）、下の端＝朝（最低、数字は押した先）、色＝感じ方
+// 棒の下は曜日と、降る日だけ印1つ。ほかの物は足さず、押した先（weather.js の dayInfo）へ。days=[{date,week,label,min,max,level,far,past,wet}]
+function week(o) {
+  var W = window.innerWidth >= 800 ? 648 : 340, H = 180, n = o.days.length, box = el('div', 'wx-week'), row = el('div', 'wx-tiles'), s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': o.label }), defs = svg('defs'); s.classList.add('wx-chart'); s.append(defs);
+  var lo = Math.min.apply(null, o.days.map(function (d) { return d.min; })), hi = Math.max.apply(null, o.days.map(function (d) { return d.max; })), room = Math.max(0, 8 - (hi - lo)) / 2; lo -= room; hi += room;
+  var y = function (t) { return 26 + (hi - t) / (hi - lo) * (H - 32); };
+  o.days.forEach(function (d, i) {
+    var on = d.date === o.selected, today = d.week === '今日', pick = function () { o.onPick(d.date); }, x = (i + .5) * W / n, w = today ? 26 : 16, y1 = y(d.max), h = Math.max(w, y(d.min) - y1), clip = svg('clipPath', { id: 'wx-bar-' + i }), g = svg('g', { 'clip-path': 'url(#wx-bar-' + i + ')' }), frame = { x: x - w / 2, y: y1, width: w, height: h, rx: w / 2 };
+    clip.append(svg('rect', frame)); defs.append(clip);
+    R.BANDS.forEach(function (c, k) { var top = k + 1 < R.BANDS.length ? y(R.BANDS[k + 1].from) : -999, low = k ? y(c.from) : 999; if (low > y1 && top < y1 + h) g.append(svg('rect', { x: x - w / 2, y: top, width: w, height: low - top, fill: c.color })); });
+    s.append(g, svg('rect', Object.assign({ 'class': 'wx-c-bar' }, frame)), svg('text', { x: x, y: y1 - 8, 'text-anchor': 'middle', 'class': 'wx-c-num' }, deg(d.max))); if (d.past) g.setAttribute('opacity', '.45');
+    var hit = svg('rect', { x: i / n * W, y: 0, width: W / n, height: H, 'class': 'wx-c-hit' + (on ? ' sel' : '') }), b = el('button', 'wx-tile' + (today ? ' today' : '') + (on ? ' sel' : ''));
+    hit.addEventListener('click', pick); s.append(hit); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', say(d)); b.append(el('span', 'wx-dow' + dow(d.date) + (d.past ? ' ago' : ''), d.week)); if (d.wet) b.append(rainIcon(d.wet)); b.addEventListener('click', pick); row.append(b);
+  });
+  box.append(s, row); return box;
+}
+var KIND = { clear: '快晴', fair: '晴れ', cloud: 'くもり', rain: '雨', snow: '雪' };
+function say(d) { return d.label + ' ' + R.band(d.max).name + ' 昼' + Math.round(d.max) + '度 朝' + Math.round(d.min) + '度' + (d.wet ? ' ' + KIND[d.wet] : '') + (d.past ? ' 観測した値' : ' 体への負担 ' + R.LEVELS[d.level].name + (d.far ? ' 先の予報' : '')); }
 // 1日の時間ごとの気温。hours=[{hr,t,f}]。数字は、いちばん高い所と低い所だけ
 function hourly(o) {
   var H = 150, at = function (h) { return .03 + (h.hr + .5) / 24 * .9; }, v = o.hours.map(function (h) { return h.t; }), top = v.indexOf(Math.max.apply(null, v)), low = v.indexOf(Math.min.apply(null, v)), s = curve(o.label, H, o.hours.map(function (h, i) { var on = i === top || i === low; return { x: at(h), t: h.t, num: on, dot: on }; }), 40), cursor = svg('line', { y1: 16, y2: H - 24, 'class': 'wx-c-cursor', visibility: 'hidden' }); s.append(cursor);
@@ -83,9 +78,10 @@ function css(c) { return 'rgb(' + c.map(Math.round).join(',') + ')'; }
 function light(c) { var l = c.map(function (v) { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; }
 function contrast(a, b) { var x = light(a), y = light(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
 function minutes(hm) { return Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5)); }
+function kindOf(c) { return (c >= 71 && c <= 77) || c === 85 || c === 86 || c === 66 ? 'snow' : c >= 51 ? 'rain' : c >= 3 ? 'cloud' : c >= 1 ? 'fair' : 'clear'; }
 function sceneOf(n) {
   var c = n.weather_code, m = minutes(n.time.slice(11, 16)), rise = minutes(n.rise || '06:30'), set = minutes(n.set || '18:30'), wet = n.precipitation > 0;
-  var kind = (c >= 71 && c <= 77) || c === 85 || c === 86 || c === 66 || (wet && n.temperature_2m < 1) ? 'snow' : c >= 51 || wet ? 'rain' : c >= 3 ? 'cloud' : c >= 1 ? 'fair' : 'clear';
+  var kind = kindOf(c); if (wet && kind !== 'snow') kind = n.temperature_2m < 1 ? 'snow' : 'rain';
   var time = m < rise - 40 || m >= set + 35 ? 'night' : m < rise + 50 ? 'dawn' : m >= set - 60 ? 'dusk' : 'day', base = rgb(R.band(n.temperature_2m).color), white = [255, 255, 255], top, low;
   if (time === 'night') { top = mix(base, [8, 10, 34], .72); low = mix(base, [14, 16, 48], .42); }
   else if (time === 'dawn') { top = mix(base, [60, 60, 120], .25); low = mix(base, [255, 190, 150], .6); }
@@ -96,7 +92,7 @@ function sceneOf(n) {
   // 文字は白か黒の読みやすいほう。比が7に届くまで（屋外でも読めるように）、地の色を少しずつ寄せる
   var dark = [27, 20, 18], ink = light(top) + light(low) > .62 ? dark : white, away = ink === white ? [0, 0, 0] : white;
   for (var i = 0; i < 40 && Math.min(contrast(ink, top), contrast(ink, low)) < 7; i++) { if (contrast(ink, top) < 7) top = mix(top, away, .05); if (contrast(ink, low) < 7) low = mix(low, away, .05); }
-  return { kind: kind, time: time, word: c >= 45 && c <= 48 ? '霧' : { clear: '快晴', fair: '晴れ', cloud: 'くもり', rain: '雨', snow: '雪' }[kind], top: top, low: low, ink: ink, day: Math.min(1, Math.max(0, (m - rise) / (set - rise))), contrast: Math.min(contrast(ink, top), contrast(ink, low)) };
+  return { kind: kind, time: time, word: c >= 45 && c <= 48 ? '霧' : KIND[kind], top: top, low: low, ink: ink, day: Math.min(1, Math.max(0, (m - rise) / (set - rise))), contrast: Math.min(contrast(ink, top), contrast(ink, low)) };
 }
 // 凍える時だけ、ふちに窓の霜。寒いほど長く伸びる（-7℃で0、-17℃で1）。文字のある所（左右16pxより内側）には、上の右すみのほかは出さない
 function frost(W, H, t) {
@@ -120,9 +116,9 @@ function sky(n, until) {
   if (box.className === key) return; box.className = key; box.querySelectorAll('i').forEach(function (e) { e.remove(); });
   function add(cls, style) { var e = el('i', cls); e.style.cssText = style || ''; box.prepend(e); }
   function many(cls, count, high) { for (var i = 0; i < count; i++) add(cls, 'left:' + (i * 61.8 + 5).toFixed(1) % 100 + '%;top:' + (i * 75.48 % 100 * high / 100).toFixed(1) + '%;--d:-' + (i * 1.37 % 9).toFixed(2) + 's;--z:' + (.6 + (i * 7 % 10) / 12).toFixed(2)); }
-  if (s.kind === 'clear' || s.kind === 'fair') { if (s.time === 'night') { many('star', s.kind === 'clear' ? 34 : 14, 92); add('moon'); } else add('sun', 'left:' + Math.round(74 + s.day * 10) + '%;top:' + Math.round(52 - Math.sin(Math.PI * s.day) * 26) + 'px'); }
+  if (s.kind === 'clear' || s.kind === 'fair') { if (s.time === 'night') { many('star', s.kind === 'clear' ? 34 : 14, 92); add('moon'); } else add('sun', 'left:' + Math.round(80 + s.day * 12) + '%;top:' + Math.round(34 - Math.sin(Math.PI * s.day) * 26) + 'px'); }
   if (s.kind !== 'clear') { add('cloud', 'right:6%;top:52px;--z:1'); if (s.kind !== 'fair') { add('cloud', 'right:44%;top:18px;--z:.8'); add('cloud', 'right:-8%;top:8px;--z:1.25'); } }
   if (s.kind === 'rain') many('drop', 30, 100); if (s.kind === 'snow') many('flake', 34, 100);
 }
-root.HibikiWeatherView = { wearIcons: wearIcons, windIcon: windIcon, sky: sky, sceneOf: sceneOf, el: el, dots: dots, paint: paint, week: week, hourly: hourly, legend: legend, calendar: calendar };
+root.HibikiWeatherView = { kindOf: kindOf, sky: sky, sceneOf: sceneOf, el: el, dots: dots, paint: paint, week: week, hourly: hourly, legend: legend, calendar: calendar };
 })(window);
