@@ -122,10 +122,12 @@ function sky(n, until) {
   var old = box.querySelector('.frost'), H = Math.round(Math.max(150, until) + 56); if (old) old.remove(); if (cold) box.append(frost(W, H, n.temperature_2m));
   if (box.className === key) return; box.className = key; box.querySelectorAll('i').forEach(function (e) { e.remove(); });
   function add(cls, style) { var e = el('i', cls); e.style.cssText = style || ''; box.prepend(e); }
-  function many(cls, count, high) { for (var i = 0; i < count; i++) add(cls, 'left:' + (i * 61.8 + 5).toFixed(1) % 100 + '%;top:' + (i * 75.48 % 100 * high / 100).toFixed(1) + '%;--d:-' + (i * 1.37 % 9).toFixed(2) + 's;--z:' + (.6 + (i * 7 % 10) / 12).toFixed(2)); }
-  if (s.kind === 'clear' || s.kind === 'fair') { if (s.time === 'night') { many('star', s.kind === 'clear' ? 34 : 14, 92); add('moon'); } else add('sun', 'left:' + Math.round(80 + s.day * 12) + '%;top:' + Math.round(34 - Math.sin(Math.PI * s.day) * 26) + 'px'); }
-  if (s.kind !== 'clear') { add('cloud', 'right:6%;top:52px;--z:1'); if (s.kind !== 'fair') { add('cloud', 'right:44%;top:18px;--z:.8'); add('cloud', 'right:-8%;top:8px;--z:1.25'); } }
-  if (s.kind === 'rain') many('drop', 30, 100); if (s.kind === 'snow') many('flake', 34, 100);
+  // 数字と文字のうしろ（まん中の左右150px）は無地にする
+  var side = Math.max(4, 50 - 15000 / W);
+  function many(cls, count, high) { for (var i = 0; i < count; i++) { var u = (i * 61.8 + 5) % 100 / 100 * side * 2; add(cls, 'left:' + (u < side ? u : 100 - side * 2 + u).toFixed(1) + '%;top:' + (i * 75.48 % 100 * high / 100).toFixed(1) + '%;--d:-' + (i * 1.37 % 9).toFixed(2) + 's;--z:' + (.6 + (i * 7 % 10) / 12).toFixed(2)); } }
+  if (s.kind === 'clear' || s.kind === 'fair') { if (s.time === 'night') { many('star', s.kind === 'clear' ? 22 : 10, 92); add('moon'); } else add('sun', 'left:' + Math.round(90 + s.day * 4) + '%;top:' + Math.round(34 - Math.sin(Math.PI * s.day) * 26) + 'px'); }
+  if (s.kind !== 'clear') { add('cloud', 'right:-62px;top:62px;--z:1'); if (s.kind !== 'fair') { add('cloud', 'left:-58px;top:96px;--z:.9'); add('cloud', 'right:-34px;top:4px;--z:.9'); } }
+  if (s.kind === 'rain') many('drop', 18, 100); if (s.kind === 'snow') many('flake', 20, 100);
 }
 root.HibikiWeatherView = { kindOf: kindOf, rainBars: rainBars, sky: sky, sceneOf: sceneOf, el: el, dots: dots, paint: paint, week: week, hourly: hourly, legend: legend, calendar: calendar };
 })(window);
