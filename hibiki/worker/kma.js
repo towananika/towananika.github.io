@@ -1,0 +1,64 @@
+// 韓国 気象庁（날씨누리 weather.go.kr）の公開ページから、予報・いま・過ぎた日の気温を読む中継（2026-12-26）
+// 気象庁のページはブラウザからじかに読めない（CORS なし）ので、ここで読んで小さい JSON にする。鍵はいらない。記録は残さない。
+//   GET /wx?code=<洞の番号10桁>          → { issued, now, hours, days }
+//   GET /wx?stn=<観測所>                 → { days:[{date,min,max}] }（今月の過ぎた日の観測。ページが今月しか返さないので、前の月は読めない）
+const BASE = "https://www.weather.go.kr/w/";
+const UA = { "User-Agent": "Mozilla/5.0 (compatible; weather-relay/1.0)" };
+const num = (v) => { const n = parseFloat(String(v ?? "").replace("−", "-")); return Number.isFinite(n) && n > -90 ? n : null; };
+const flat = (s) => s.replace(/\s+/g, " ");
+const pad = (n) => String(n).padStart(2, "0");
+const kst = (ms) => new Date(ms + 9 * 36e5).toISOString();
+
+export function parseHours(xml) {
+  const tm = (xml.match(/<tm>(\d{12})<\/tm>/) || [])[1];
+  if (!tm) return null;
+  const base = Date.UTC(+tm.slice(0, 4), +tm.slice(4, 6) - 1, +tm.slice(6, 8));
+  const hours = [...flat(xml).matchAll(/<data seq="\d+">(.*?)<\/data>/g)].map((m) => {
+    const g = (k) => num((m[1].match(new RegExp("<" + k + ">([^<]*)<")) || [])[1]);
+    return { time: new Date(base + g("day") * 864e5 + g("hour") * 36e5).toISOString().slice(0, 16), t: g("temp"), wind: g("ws"), hum: g("reh"), rain: g("pcp"), snow: g("sno"), pop: g("pop"), pty: g("pty"), sky: g("sky") };
+  });
+  return { issued: `${tm.slice(0, 4)}-${tm.slice(4, 6)}-${tm.slice(6, 8)}T${tm.slice(8, 10)}:${tm.slice(10)}`, hours };
+}
+export function parseDays(html) {
+  return flat(html).split('class="dfs-daily-slide"').slice(1).map((s) => {
+    const g = (re) => (s.match(re) || [])[1];
+    return { date: g(/data-date="([\d-]+)"/), min: num(g(/최저 : <\/strong><span>(-?[\d.]+)/)), max: num(g(/최고 : <\/strong><span>(-?[\d.]+)/)),
+      am: g(/title="오전 날씨 ([^"]+)"/) || "", pm: g(/title="오후 날씨 ([^"]+)"/) || "", popAm: num(g(/오전 강수확률<\/strong><span>(\d+)/)), popPm: num(g(/오후 강수확률<\/strong><span>(\d+)/)) };
+  }).filter((d) => d.date && d.max !== null);
+}
+export function parseNow(html, now = Date.now()) {
+  const s = flat(html), g = (re) => (s.match(re) || [])[1];
+  const at = s.match(/<span>(\d\d)\.(\d\d)\.\(.\) (\d\d:\d\d)<\/span>/), t = num(g(/class="tmp">(-?[\d.]+)/));
+  if (!at || t === null) return null;
+  let year = +kst(now).slice(0, 4); if (at[1] === "12" && kst(now).slice(5, 7) === "01") year--;
+  return { time: `${year}-${at[1]}-${at[2]}T${at[3]}`, t, feel: num(g(/체감\((-?[\d.]+)/)), hum: num(g(/ic-hm">.*?class="val">(-?[\d.]+)/)), wind: num(g(/ic-wind">.*?class="val">[^\d<]*([\d.]+)/)), rain: num(g(/ic-rn">.*?class="val">(-?[\d.]+)/)) };
+}
+export function parsePast(html) {
+  const days = [], s = flat(html);
+  const pick = (id) => (((s.split('id="' + id + '"')[1] || "").split("</select>")[0]).match(/value="(\d+)" selected/) || [])[1];
+  const y = pick("select-yy"), m = pick("select-mm");
+  if (!y || !m) return days;
+  const month = y + "-" + pad(m);
+  // 日にちの行のすぐ下の行に値がある（7列）
+  const rows = [...s.matchAll(/<tr>(.*?)<\/tr>/g)].map((r) => [...r[1].matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((c) => c[1]));
+  rows.forEach((row, i) => row.forEach((c, k) => {
+    const d = (c.match(/<span>(\d{1,2})일<\/span>/) || [])[1], v = d && rows[i + 1] && rows[i + 1][k];
+    if (!v) return;
+    const max = num((v.match(/최고기온:(-?[\d.]+)/) || [])[1]), min = num((v.match(/최저기온:(-?[\d.]+)/) || [])[1]);
+    if (max !== null && min !== null) days.push({ date: month + "-" + pad(d), min, max });
+  }));
+  return days;
+}
+export async function kma(params, get = fetch) {
+  const read = async (path, ttl) => { const r = await get(BASE + path, { headers: UA, signal: AbortSignal.timeout(12000), cf: { cacheTtl: ttl, cacheEverything: true } }); if (!r.ok) throw new Error("upstream " + r.status); return r.text(); };
+  const code = params.get("code") || "", stn = params.get("stn") || "";
+  if (/^\d{10}$/.test(code)) {
+    const q = `code=${code}&unit=m%2Fs`;
+    const [x, d, n] = await Promise.all([read("rss/dfs/hr1-forecast.do?zone=" + code, 600), read("wnuri-fct2021/main/digital-forecast.do?" + q + "&hr1=Y", 600), read("wnuri-fct2021/main/current-weather.do?" + q + "&aws=N", 300).catch(() => "")]);
+    const h = parseHours(x), days = parseDays(d);
+    if (!h || !h.hours.length || !days.length) throw new Error("format");
+    return { source: "kma", issued: h.issued, now: parseNow(n), hours: h.hours, days };
+  }
+  if (/^\d{2,3}$/.test(stn)) return { source: "kma", days: parsePast(await read(`observation/land/past-obs/obs-by-day.do?stn=${stn}&obs=1`, 3600)) };
+  return null;
+}

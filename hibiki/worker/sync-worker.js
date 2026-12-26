@@ -21,6 +21,7 @@
 // YUYU 管理資料: /yuyu/doc /yuyu/put /yuyu/mark（ログイン＋オーナーだけ。くわしくは yuyu.js、2026-11-30）
 // とわなにか全メンバーの名簿: /people/seen /people/list /people/role（people.js、2026-12-04）
 // ゲームを開いた・はじめた数: /play/hit /play/stats（名前も IP も持たない。くわしくは play-count.js、2026-12-25）
+// 韓国 気象庁の気温の中継: /wx（鍵なし・記録なし。くわしくは kma.js、2026-12-26）
 // AUTOAI の数と存在証明: /autoai/hit /autoai/stats /autoai/data/<file> /autoai/stamp /autoai/stamps（くわしくは autoai.js、2026-12-12）
 // HIYOKO 社内資料: /hiyoko/doc /hiyoko/list /hiyoko/member /hiyoko/put /hiyoko/pause（会員管理 2026-12-04）（ログイン＋許可リスト。くわしくは hiyoko.js、2026-11-20）
 //   X の数字（CSVを管理ページで取り込み）: /hiyoko/x_put /x_data（hiyoko-x.js、2026-12-04）
@@ -44,6 +45,7 @@ import { ugHandle } from "./hiyoko-ug.js";
 import { peopleHandle } from "./people.js";
 import { autoaiHandle, FILES as AUTOAI_FILES } from "./autoai.js";
 import { playCount } from "./play-count.js";
+import { kma } from "./kma.js";
 
 const ALLOWED = ["https://towananika.github.io", "http://localhost:8899", "http://127.0.0.1:8899"];
 const MAX_BODY = 512 * 1024;
@@ -99,6 +101,7 @@ export default {
     if (url.pathname.startsWith("/ai/") && request.method === "POST") return ai(url.pathname.slice(4), request, env, origin);
     if (url.pathname.startsWith("/autoai/")) return autoai(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/play/")) return play(url, request, env, origin);
+    if (url.pathname === "/wx" && request.method === "GET") return wx(url, origin);
     if (url.pathname === "/price" && request.method === "GET") return json(await prices(url.searchParams.get("s") || ""), 200, origin);
     if (url.pathname === "/search" && request.method === "GET") return json(await search(url.searchParams.get("q") || ""), 200, origin);
     if (url.pathname === "/pull" && request.method === "GET") {
@@ -297,6 +300,14 @@ async function play(url, request, env, origin) {
   try { b = JSON.parse((await request.text()).slice(0, 200)) || {}; } catch (e) {}
   const out = await box.playCount("hit", { g: b.g, e: b.e, ua: request.headers.get("User-Agent") || "" });
   return json(out, out.error ? 400 : 200, origin);
+}
+
+// 韓国 気象庁の気温（kma.js）
+async function wx(url, origin) {
+  try {
+    const out = await kma(url.searchParams);
+    return out ? json(out, 200, origin) : json({ error: "query" }, 400, origin);
+  } catch (e) { return json({ error: "upstream" }, 502, origin); }
 }
 
 // AUTOAI：数えるだけ（名前も IP も持たない）。データは Pages から取って返す（2026-12-12）

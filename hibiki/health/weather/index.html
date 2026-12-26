@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>天気 — 健康</title>
+<script src="../../sync.js"></script>
+<meta name="theme-color" content="#5f7358">
+<link rel="icon" href="../../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../weather/weather.css">
+<style>
+:root{--bg:#f5f1e9;--surface:#fbf9f4;--border:#e2dac8;--text:#2b2924;--muted:#6b6355;--sage:#5f7358;--blue:#52708e}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1a16;--surface:#242119;--border:#38332a;--text:#ede8dd;--muted:#b8ae9a;--sage:#9db394;--blue:#8fb0cf}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.7}main{max-width:480px;margin:auto;padding:24px 16px 56px}.back{color:var(--sage);text-decoration:none;font-size:14px;font-weight:600}h1{font-size:27px;margin:12px 0 0}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../">← 健康</a>
+<h1>天気</h1>
+<div class="simple-weather" data-weather="page"></div>
+</main>
+<script src="../../weather/outdoor.js"></script>
+<script src="../../weather/weather-view.js"></script>
+<script src="../../weather/weather.js"></script>
+</body>
+</html>
