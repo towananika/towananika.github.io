@@ -51,6 +51,9 @@ function answer(n, x, gap) {
   var t = n.temperature_2m, b = R.band(t), why = x.why || [], box = el('section', 'wx-now'), num = el('b', '', Math.round(t) + '°'), h = el('h2', '', b ? b.name : '');
   num.setAttribute('aria-label', 'いま ' + Math.round(t) + '度、' + V.sceneOf(n).word); box.append(num, h);
   if (x.level >= 3 && ['雷', '強い風'].indexOf(why[0]) >= 0) h.append('、' + why[0]); // 気温の色でも絵でも伝わらない危険だけ、言葉を足す
+  // 風で体感が5℃以上低い時だけ出す（気象庁の冬の式。主役の数字と色は気温のまま）
+  var f = R.feel(t, n.wind_speed_10m, n.relative_humidity_2m, Number(n.time.slice(5, 7)));
+  if (ok(f) && t <= 10 && Math.round(t) - Math.round(f) >= 5) { var w = el('p', 'wx-wind'); w.setAttribute('aria-label', '風で、体には' + Math.round(f) + '度に感じる'); w.append(V.windIcon(), '風で ' + Math.round(f) + '°'); box.append(w); }
   if (ok(gap)) box.append(el('p', '', '昼はきのう' + (gap ? 'より' + (gap < 0 ? '↓' : '↑') + Math.abs(gap) + '°' : 'と同じ')));
   var list = R.wear(t).split('、').filter(Boolean); if (why.indexOf('雨') >= 0 || why.indexOf('雪') >= 0) list.push('傘'); if (why.indexOf('空気の汚れ') >= 0) list.push('マスク'); box.append(V.wearIcons(list)); return box;
 }

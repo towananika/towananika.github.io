@@ -16,10 +16,13 @@ var WEAR = {
   water: 'M19 5h10v6H19ZM19 11q-5 4-5 9v21q0 3 3 3h14q3 0 3-3V20q0-5-5-9M14 25h20M14 34h20', umbrella: 'M5 25Q7 8 24 8t19 17q-5-4-9 0-5-4-10 0-5-4-10 0-4-4-9 0ZM24 5v3M24 25v13q0 5 4 5t4-5', mask: 'M12 17q12-6 24 0v13q-12 12-24 0ZM12 19q-9-2-8 5t9 4M36 19q9-2 8 5t-9 4M17 23h14M17 28h14'
 };
 var WEARS = { '厚いダウン': 'down', '厚いコート': 'coat', 'コート': 'coat', '上着': 'jacket', 'うすい上着': 'jacket', 'セーター': 'sweater', '長そで': 'long', '半そで': 'short', 'うすい半そで': 'short', '手袋': 'gloves', 'マフラー': 'scarf', '水': 'water', '傘': 'umbrella', 'マスク': 'mask' };
+function windIcon() { var s = svg('svg', { viewBox: '0 0 48 48', 'aria-hidden': 'true' }); s.append(svg('path', { d: 'M4 18h25q7 0 7-6t-6-6q-5 0-6 5M4 26h34q7 0 7 6t-6 6q-5 0-6-5M4 34h16q6 0 6 5t-5 5q-4 0-5-4' })); return s; }
 function wearIcons(names) {
   var row = el('div', 'wx-wear'); row.setAttribute('role', 'img'); row.setAttribute('aria-label', '着る物・持つ物：' + names.join('、'));
   names.forEach(function (w) { var s = svg('svg', { viewBox: '0 0 48 48' }); s.append(svg('title', {}, w), svg('path', { d: WEAR[w === '帽子' ? (names.indexOf('手袋') >= 0 ? 'knit' : 'hat') : WEARS[w]] })); row.append(s); }); return row;
 }
+// 土曜は青、日曜は赤。曜日と日付の文字だけに使う（気温の色と混ぜない）
+function dow(date) { var k = new Date(date + 'T00:00Z').getUTCDay(); return k === 0 ? ' sun' : k === 6 ? ' sat' : ''; }
 function deg(v) { return Math.round(v) + '°'; }
 // 縦＝気温の線1本。点の色は気温の色、数字は点の上。目もりは0℃の線だけ
 // points=[{x: 0〜1, t, num: 数字を出すか, dot: 点を出すか}]
@@ -36,7 +39,7 @@ function week(o) {
   var H = 118, n = o.days.length, at = function (i) { return (i + .5) / n; }, box = el('div', 'wx-week'), s = curve(o.label, H, o.days.map(function (d, i) { return { x: at(i), t: d.max, num: true, dot: true }; }), 12), row = el('div', 'wx-tiles');
   o.days.forEach(function (d, i) {
     var c = R.band(d.max), on = d.date === o.selected, pick = function () { o.onPick(d.date); }, hit = svg('rect', { x: i / n * 340, y: 0, width: 340 / n, height: H, 'class': 'wx-c-hit' + (on ? ' sel' : '') }), b = el('button', 'wx-tile' + (d.week === '今日' ? ' today' : '') + (on ? ' sel' : ''));
-    hit.addEventListener('click', pick); s.append(hit); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', say(d)); b.append(el('span', '', d.week), paint(el('i'), c), el('span', '', c.short === '心地よい' ? '心地\u200bよい' : c.short)); b.addEventListener('click', pick); row.append(b);
+    hit.addEventListener('click', pick); s.append(hit); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', say(d)); b.append(el('span', 'wx-dow' + dow(d.date) + (d.past ? ' ago' : ''), d.week), paint(el('i'), c), el('span', '', c.short === '心地よい' ? '心地\u200bよい' : c.short)); b.addEventListener('click', pick); row.append(b);
   });
   box.append(s, row); return box;
 }
@@ -58,12 +61,12 @@ function calendar(o) {
   function other(n) { return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7); }
   function nav(text, label, to, on) { var b = el('button', '', text); b.type = 'button'; b.setAttribute('aria-label', label); b.disabled = !on; b.addEventListener('click', function () { o.onMonth(to); }); return b; }
   head.append(nav('‹', '前の月', other(-1), other(-1) >= o.first.slice(0, 7)), el('h3', '', y + '年' + m + '月'), nav('›', '次の月', other(1), other(1) <= o.last.slice(0, 7))); box.append(head);
-  var grid = el('div', 'wx-cal-grid'); ['日', '月', '火', '水', '木', '金', '土'].forEach(function (w) { grid.append(el('span', 'wx-cal-w', w)); });
+  var grid = el('div', 'wx-cal-grid'); ['日', '月', '火', '水', '木', '金', '土'].forEach(function (w, i) { grid.append(el('span', 'wx-cal-w' + (i ? i === 6 ? ' sat' : '' : ' sun'), w)); });
   var start = new Date(Date.UTC(y, m - 1, 1)); start.setUTCDate(1 - start.getUTCDay());
   for (var i = 0; i < 42; i++) { var d = new Date(start.getTime() + i * 864e5), date = d.toISOString().slice(0, 10); if (i >= 28 && i % 7 === 0 && date.slice(0, 7) > o.month) break; grid.append(cell(d, date)); }
   function cell(d, date) {
     var x = o.days[date], c = x && R.band(x.max), b = paint(el(x ? 'button' : 'span', 'wx-cal-d' + (date.slice(0, 7) !== o.month ? ' out' : '') + (date === o.today ? ' today' : '') + (date === o.selected ? ' sel' : '') + (x ? '' : ' none')), c);
-    b.append(el('span', 'n', String(d.getUTCDate()))); if (!x) return b;
+    b.append(el('span', 'n' + dow(date), String(d.getUTCDate()))); if (!x) return b;
     b.type = 'button'; b.append(el('b', '', deg(x.max)), el('span', '', deg(x.min))); b.setAttribute('aria-label', d.getUTCDate() + '日 ' + c.name + ' 昼' + Math.round(x.max) + '度 朝' + Math.round(x.min) + '度'); b.setAttribute('aria-pressed', String(date === o.selected)); b.addEventListener('click', function () { o.onPick(date); }); return b;
   }
   box.append(grid); return box;
@@ -85,9 +88,9 @@ function sceneOf(n) {
   else if (base[0] < 40 && base[2] < 20) { top = base; low = [150, 26, 6]; } // 危険な暑さ：黒から赤い熱
   else { top = base; low = mix(base, white, light(base) > .3 ? .35 : .12); }
   if (kind === 'cloud' || kind === 'rain' || kind === 'snow') { var gray = kind === 'snow' ? [190, 205, 220] : [120, 130, 142], k = kind === 'rain' ? .34 : .26; if (time === 'night') gray = mix(gray, [10, 12, 30], .6); top = mix(top, gray, k); low = mix(low, gray, k); }
-  // 文字は白か黒の読みやすいほう。比が4.5に届くまで、地の色を少しずつ寄せる
+  // 文字は白か黒の読みやすいほう。比が7に届くまで（屋外でも読めるように）、地の色を少しずつ寄せる
   var dark = [27, 20, 18], ink = light(top) + light(low) > .62 ? dark : white, away = ink === white ? [0, 0, 0] : white;
-  for (var i = 0; i < 40 && Math.min(contrast(ink, top), contrast(ink, low)) < 4.6; i++) { if (contrast(ink, top) < 4.6) top = mix(top, away, .05); if (contrast(ink, low) < 4.6) low = mix(low, away, .05); }
+  for (var i = 0; i < 40 && Math.min(contrast(ink, top), contrast(ink, low)) < 7; i++) { if (contrast(ink, top) < 7) top = mix(top, away, .05); if (contrast(ink, low) < 7) low = mix(low, away, .05); }
   return { kind: kind, time: time, word: c >= 45 && c <= 48 ? '霧' : { clear: '快晴', fair: '晴れ', cloud: 'くもり', rain: '雨', snow: '雪' }[kind], top: top, low: low, ink: ink, day: Math.min(1, Math.max(0, (m - rise) / (set - rise))), contrast: Math.min(contrast(ink, top), contrast(ink, low)) };
 }
 // 凍える時だけ、ふちに窓の霜。寒いほど長く伸びる（-7℃で0、-17℃で1）。文字のある所（左右16pxより内側）には、上の右すみのほかは出さない
@@ -106,7 +109,7 @@ function frost(W, H, t) {
 function sky(n, until) {
   var s = sceneOf(n), box = document.querySelector('.wx-sky'), key = 'wx-sky ' + s.kind + ' ' + s.time;
   if (!box) { box = el('div'); box.setAttribute('aria-hidden', 'true'); document.body.prepend(box); }
-  document.body.style.setProperty('--sky-ink', css(s.ink)); box.style.setProperty('--top', css(s.top)); box.style.setProperty('--low', css(s.low)); box.style.height = until > 200 ? Math.round(until + 56) + 'px' : '';
+  document.body.style.setProperty('--sky-ink', css(s.ink)); document.body.style.setProperty('--sky-back', css(mix(s.top, s.low, .5))); box.style.setProperty('--top', css(s.top)); box.style.setProperty('--low', css(s.low)); box.style.height = until > 200 ? Math.round(until + 56) + 'px' : '';
   var cold = R.band(n.temperature_2m).id === 'b1', W = document.documentElement.clientWidth; if (cold) key += ' cold';
   var old = box.querySelector('.frost'), H = Math.max(390, Math.round(until + 56)); if (old) old.remove(); if (cold) box.append(frost(W, H, n.temperature_2m));
   if (box.className === key) return; box.className = key; box.querySelectorAll('i').forEach(function (e) { e.remove(); });
@@ -116,5 +119,5 @@ function sky(n, until) {
   if (s.kind !== 'clear') { add('cloud', 'right:6%;top:52px;--z:1'); if (s.kind !== 'fair') { add('cloud', 'right:44%;top:18px;--z:.8'); add('cloud', 'right:-8%;top:8px;--z:1.25'); } }
   if (s.kind === 'rain') many('drop', 30, 100); if (s.kind === 'snow') many('flake', 34, 100);
 }
-root.HibikiWeatherView = { wearIcons: wearIcons, sky: sky, sceneOf: sceneOf, el: el, dots: dots, paint: paint, week: week, hourly: hourly, legend: legend, calendar: calendar };
+root.HibikiWeatherView = { wearIcons: wearIcons, windIcon: windIcon, sky: sky, sceneOf: sceneOf, el: el, dots: dots, paint: paint, week: week, hourly: hourly, legend: legend, calendar: calendar };
 })(window);
