@@ -46,16 +46,20 @@ function link(text) { var a = el('a', '', text); a.href = root.dataset.href || '
 
 function levelLine(x) { var p = el('p', 'wx-level'); p.append('体への負担 ', V.dots(x.level), ' ' + R.LEVELS[x.level].name); return p; }
 function miniCard(n, x) { var b = R.band(n.temperature_2m), a = V.paint(link(''), b), t = el('span', 'wx-mini-text'); a.className += ' wx-mini'; t.append(el('small', '', '天気'), el('strong', '', (R.band(n.temperature_2m) || {}).name || '')); a.append(t, el('b', '', deg(n.temperature_2m)), el('span', 'wx-mini-go', '›')); return a; }
-// いちばん上：読まずに見て分かる形。気温・言葉1つ・きのうとの差・着る物の絵（説明の文は置かない）
-function answer(n, x, gap) {
+// いちばん上：読まずに見て分かる形。気温・言葉1つ・きのうとの差・忘れやすい物の絵（説明の文は置かない）
+function answer(n, x, gap, day) {
   var t = n.temperature_2m, b = R.band(t), why = x.why || [], box = el('section', 'wx-now'), num = el('b', '', Math.round(t) + '°'), h = el('h2', '', b ? b.name : '');
   num.setAttribute('aria-label', 'いま ' + Math.round(t) + '度、' + V.sceneOf(n).word); box.append(num, h);
   if (x.level >= 3 && ['雷', '強い風'].indexOf(why[0]) >= 0) h.append('、' + why[0]); // 気温の色でも絵でも伝わらない危険だけ、言葉を足す
+  var line = el('div', 'wx-line'), sub = el('p', 'wx-line'), f = R.feel(t, n.wind_speed_10m, n.relative_humidity_2m, Number(n.time.slice(5, 7)));
+  h.replaceWith(line); line.append(h);
+  if (day && ok(day.min) && ok(day.max)) { var r = el('span', 'wx-range', Math.round(day.min) + '°〜' + Math.round(day.max) + '°'); r.setAttribute('aria-label', '今日は' + Math.round(day.min) + '度から' + Math.round(day.max) + '度'); line.append(r); }
+  if (ok(gap)) sub.append(el('span', '', '昼はきのう' + (gap ? 'より' + (gap < 0 ? '↓' : '↑') + Math.abs(gap) + '°' : 'と同じ')));
   // 風で体感が5℃以上低い時だけ出す（気象庁の冬の式。主役の数字と色は気温のまま）
-  var f = R.feel(t, n.wind_speed_10m, n.relative_humidity_2m, Number(n.time.slice(5, 7)));
-  if (ok(f) && t <= 10 && Math.round(t) - Math.round(f) >= 5) { var w = el('p', 'wx-wind'); w.setAttribute('aria-label', '風で、体には' + Math.round(f) + '度に感じる'); w.append(V.windIcon(), '風で ' + Math.round(f) + '°'); box.append(w); }
-  if (ok(gap)) box.append(el('p', '', '昼はきのう' + (gap ? 'より' + (gap < 0 ? '↓' : '↑') + Math.abs(gap) + '°' : 'と同じ')));
-  var list = R.wear(t).split('、').filter(Boolean); if (why.indexOf('雨') >= 0 || why.indexOf('雪') >= 0) list.push('傘'); if (why.indexOf('空気の汚れ') >= 0) list.push('マスク'); box.append(V.wearIcons(list)); return box;
+  if (ok(f) && t <= 10 && Math.round(t) - Math.round(f) >= 5) { var w = el('span', 'wx-wind'); w.setAttribute('aria-label', '風で、体には' + Math.round(f) + '度に感じる'); w.append(V.windIcon(), '風で ' + Math.round(f) + '°'); sub.append(w); }
+  box.append(sub);
+  // 絵は、忘れやすい物が要る日だけ小さく（服は寒さが伝われば自分で選べる。くわしくは日を押した先）
+  var list = R.wear(t).split('、').filter(function (w) { return ['手袋', 'マフラー', '帽子', '水'].indexOf(w) >= 0; }); if (why.indexOf('雨') >= 0 || why.indexOf('雪') >= 0) list.push('傘'); if (why.indexOf('空気の汚れ') >= 0) list.push('マスク'); if (list.length) box.append(V.wearIcons(list)); return box;
 }
 function render() {
   var d = data, h = d.hourly, n = d.current, D = d.daily, c = cities[sel.value], today = n.time.slice(0, 10), L = R.lines(memo), i = Math.max(0, h.time.findIndex(function (t) { return t.slice(0, 13) === n.time.slice(0, 13); })), days = {}, week = [];
@@ -79,14 +83,14 @@ function render() {
   var usable = week.filter(function (x) { return x.best; }).sort(function (a, b) { return a.level - b.level || a.best.level - b.best.level || Math.abs(a.max - 20) - Math.abs(b.max - 20); }), best = usable[0], bad = usable[usable.length - 1], line = el('p', 'wx-pick');
   if (best) line.append('出かけやすい日 ', el('b', '', best.level >= 3 ? 'なし' : short(best)), el('br')); if (bad && bad !== best && bad.level >= 2) line.append('避けたい日 ', el('b', '', short(bad))); else if (best) line.append('避けたい日 ', el('b', '', 'なし'));
   var list = week.map(function (x) { return { date: x.date, week: x.k ? weekday(x.date) : '今日', label: x.k === 0 ? '今日' : x.k === 1 ? '明日' : Number(x.date.slice(8)) + '日', min: x.min, max: x.max, level: x.level, far: x.far }; }); if (y) list.unshift({ date: yd, week: 'きのう', label: 'きのう', min: y.min, max: y.max, past: true });
-  var fig = V.week({ label: 'きのうから1週間の昼の気温。縦が気温（℃）', selected: state.pick, onPick: pick('top'), days: list }); fig.dataset.at = 'top';
+  var fig = V.week({ label: 'きのうから1週間の昼と朝の気温。縦が気温（℃）', selected: state.pick, onPick: pick('top'), days: list }); fig.dataset.at = 'top';
   var cal = V.calendar({ days: days, month: state.month, today: today, selected: state.pick, first: state.past && state.past.length ? state.past[0].date : today, last: week[week.length - 1].date, onPick: pick('cal'), onMonth: function (m) { state.month = m; again('cal'); } }); cal.dataset.at = 'cal';
-  var parts = [answer(n, first, gap), el('h2', 'wx-first', '昼の気温'), fig].concat(info('top'), line, V.legend(week), cal, info('cal'), table(d, h, today), about(), home()); content.replaceChildren.apply(content, parts); paintSky();
+  var parts = [answer(n, first, gap, days[today]), el('h2', 'wx-first', '昼と朝の気温'), fig].concat(info('top'), line, V.legend(week), cal, info('cal'), table(d, h, today), about(), home()); content.replaceChildren.apply(content, parts); paintSky();
   source.replaceChildren((d.kma ? '気温：韓国 気象庁' : '気象庁の値ではありません（' + d.source + '）') + '、' + c.name + '、' + Number(n.time.slice(5, 7)) + '月' + Number(n.time.slice(8, 10)) + '日 ' + n.time.slice(11, 16)); if (c.note && d.kma) source.append(el('br'), c.note);
 }
 // 描き直しても、押した場所が動かないようにする
 function paintSky() { var a = content.querySelector('.wx-now'); if (data && a) V.sky(data.current, a.getBoundingClientRect().bottom + window.scrollY); }
-if (!mini) window.addEventListener('resize', paintSky);
+var wide = window.innerWidth >= 800; if (!mini) window.addEventListener('resize', function () { if (data && wide !== (wide = window.innerWidth >= 800)) render(); else paintSky(); });
 function again(where) { var q = '[data-at="' + where + '"]', a = content.querySelector(q), y = a && a.getBoundingClientRect().top; render(); var b = content.querySelector(q); if (a && b) window.scrollBy(0, b.getBoundingClientRect().top - y); }
 function dayInfo(x, name, h, L, nowAt, rise) {
   var box = el('div', 'wx-day-info'), t = R.main(x.min, x.max), b = R.band(x.max), low = R.band(x.min), head = el('h3'), at = function (k) { return h[k] ? h[k][nowAt] : null; }; box.setAttribute('aria-live', 'polite'); head.append(V.paint(el('i'), b), name + '：' + b.name); box.append(head);
@@ -117,7 +121,7 @@ function home() {
   var box = el('details', 'wx-more'), ol = el('ol'); box.append(el('summary', '', 'ホーム画面に置く')); ['Chrome：右上の「⋮」→「ホーム画面に追加」', 'サムスンのブラウザ：右下の「≡」→「ページを追加」→「ホーム画面」', '「追加」を押すと「天気」のアイコンができる'].forEach(function (t) { ol.append(el('li', '', t)); }); box.append(ol); return box;
 }
 function about() {
-  var box = el('details', 'wx-more'), p = el('p', 'wx-sub', '出どころ：'); box.append(el('summary', '', '色と負担の決め方'), el('p', 'wx-sub', '色は気温だけで決め、意味は1年じゅう変えません。「心地よい」から離れるほど、寒い側は濃い青、暑い側は濃い赤と黒になります。色が見分けにくい時は、数字と言葉で分かります。1日の色は、昼の気温（最高気温）の色です。朝の気温は最低気温です。28・31・33℃は疾病管理庁の熱中症の分析、-12℃・33℃（体感）などは気象庁の特報の基準、空気は韓国の PM の等級から（いまの値は気象庁のページの実測、先の値は Open-Meteo の予想）。-7℃と15℃の区切りと着る物は、このサイトの目安です。体感は気象庁の式（冬は気温と風、夏は気温と湿度）。医療の判断ではありません。体調が悪い時は、負担が「なし」でも無理をしないでください。'));
+  var box = el('details', 'wx-more'), p = el('p', 'wx-sub', '出どころ：'); box.append(el('summary', '', '色と負担の決め方'), el('p', 'wx-sub', '色は気温だけで決め、意味は1年じゅう変えません。「心地よい」から離れるほど、寒い側は濃い青、暑い側は濃い赤と黒になります。色が見分けにくい時は、数字と言葉で分かります。1日の色は、昼の気温（最高気温）の色です。朝の気温は最低気温です。28・31・33℃は疾病管理庁の熱中症の分析、-12℃・33℃（体感）などは気象庁の特報の基準、空気は韓国の PM の等級から（いまの値は気象庁のページの実測、先の値は Open-Meteo の予想）。-7・8・15℃の区切り（人の感じ方の境目）と着る物は、このサイトの目安です。体感は気象庁の式（冬は気温と風、夏は気温と湿度）。医療の判断ではありません。体調が悪い時は、負担が「なし」でも無理をしないでください。'));
   [['気象庁 特報の基準', 'https://www.weather.go.kr/w/forecast/guide/standard.do'], ['気象庁 体感温度の式', 'https://data.kma.go.kr/climate/windChill/selectWindChillChart.do?pgmNo=111'], ['気象庁 寒波の注意', 'https://www.weather.go.kr/w/hazard/coldwave/safety-guide.do'], ['疾病管理庁 熱中症の分析', 'https://www.kdca.go.kr/bbs/kdca/42/215368/artclView.do'], ['疾病管理庁 冬の血圧', 'https://www.kdca.go.kr/bbs/kdca/42/215075/artclView.do']].forEach(function (x, i) { if (i) p.append('・'); var a = el('a', '', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; p.append(a); }); box.append(p); return box;
 }
 sel.addEventListener('change', function () { try { localStorage.setItem(CITY, sel.value); } catch (e) {} load(); }); refresh.addEventListener('click', load);
