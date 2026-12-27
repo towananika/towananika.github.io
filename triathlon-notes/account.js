@@ -2,7 +2,7 @@
 // ほかのページやゲームからの使い方：
 //   <div data-tri-account></div> と <script type="module" src="/triathlon-notes/account.js"></script>
 //   色は文字の色を受けつぐ。置き場所がなければ <main> の先頭に入る。
-//   import { user, onUser, token, login, logout } from '/triathlon-notes/account.js' でも使える。
+//   import { user, onUser, token, role, login, logout } from '/triathlon-notes/account.js' でも使える。
 // ここで分かるのは「だれか」だけ。見せてよいかどうかは、必ず token() を受けたサーバーが決める。
 const later = ms => new Promise(r => setTimeout(r, ms));
 const ready = import('/triathlon/login/auth.js?v=0.29').then(async () => {
@@ -17,6 +17,15 @@ export const user = async () => { await ready; return window.TRI_USER; };
 export const onUser = f => { document.addEventListener('tri-user', e => f(e.detail)); if (window.TRI_USER !== undefined) f(window.TRI_USER); };
 /** サーバーへ送る、本人だと証明する札 */
 export const token = async () => { await ready; return window.triToken(); };
+let asked;
+/** サーバーが確かめた段階。'owner'（オーナー）、'admin'（管理者）、''（ほかの人、ログインなし、確かめられない時）。リンクを出すかどうかだけに使う。中身は、サーバーが渡す鍵で守る */
+export const role = () => asked ||= (async () => {
+  try {
+    if (!await user()) return '';
+    const r = await fetch('https://hibiki-sync.jaykim-can.workers.dev/notes/keys', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await token() }, body: '{}' });
+    return (await r.json()).level || '';
+  } catch (e) { return ''; }
+})();
 export const login = () => { location.href = '/login/?next=' + encodeURIComponent(location.pathname + location.search + location.hash); };
 export const logout = async () => {
   await ready; await window.triLogout();
