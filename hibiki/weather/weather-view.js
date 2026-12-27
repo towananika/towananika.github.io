@@ -144,7 +144,7 @@ function sky(n, until) {
   // いまの日差し：太陽の高さ（n.alt）と雲の量（0〜1）から。雲が多いほど弱い（1 - .75 × 雲^3.4）
   var cover = ok(n.cloud) ? n.cloud / 10 : { clear: .05, fair: n.weather_code >= 2 ? .65 : .35 }[s.kind]; if (cover === undefined) cover = 1;
   var alt = ok(n.alt) ? n.alt : 30, shine = night ? 0 : Math.max(.12, Math.min(1, Math.sin(Math.max(0, alt) * Math.PI / 180) * 1.35 + .15)) * (1 - .75 * Math.pow(cover, 3.4)), lowSun = Math.max(0, Math.min(1, 1 - (alt - 3) / 17)), sunColor = mix([255, 246, 214], [255, 170, 92], lowSun);
-  sunX += Math.max(-26, Math.min(26, ((ok(n.az) ? n.az : 180) - 180) * .4)); // 東は左、西は右
+  if (!night) sunX += Math.max(-26, Math.min(26, ((ok(n.az) ? n.az : 180) - 180) * .4)); // 東は左、西は右
   function rnd() { seed = seed * 16807 % 2147483647; return seed / 2147483647; }
   function put(tag, a) { out.append(svg(tag, a)); }
   function fade(id, stops, round) { g = svg(round ? 'radialGradient' : 'linearGradient', round ? { id: id } : { id: id, x1: 0, y1: 0, x2: 0, y2: 1 }); stops.forEach(function (q) { g.append(svg('stop', { offset: q[0], 'stop-color': css(q[1]), 'stop-opacity': q[2] === undefined ? 1 : q[2] })); }); defs.append(g); return 'url(#' + id + ')'; }
