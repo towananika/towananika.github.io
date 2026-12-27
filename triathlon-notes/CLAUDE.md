@@ -4,11 +4,11 @@
 
 - **このリポジトリに置くのは、入れ物と暗号文だけ。** 元の文章、絵、ページの一覧と題名、合言葉、鍵、だれかのメールアドレスを、ファイル・コミット・PRの説明に書かない（公開で、履歴も残る。ブランチに push しただけでも読める）。
 - **元の置き場所**：共有フォルダ `/mnt/project-files/triathlon-web/`。`admin/`＝管理者以上が見るもの、`private/`＝オーナーだけが見るもの。BGMのページは `/mnt/project-files/bgm/page/`。
-- **直し方**：元を直して `NOTES_PASS='合言葉' node triathlon-notes/tools/build.mjs /mnt/project-files/triathlon-web /mnt/project-files/bgm/page`。変わったものだけ暗号化し直し、入れ物も作る。`<名前>/index.html` と `enc/` は手で直さない。新しいページは `pages.json` に足す。
+- **直し方**：元を直して `node /mnt/project-files/triathlon-web/admin/design/build.mjs`（部門のページと見た目もここ。くわしくは同じ場所の README.md）、そのあと `NOTES_PASS='合言葉' node triathlon-notes/tools/build.mjs /mnt/project-files/triathlon-web /mnt/project-files/bgm/page`。変わったものだけ暗号化し直し、入れ物も作る。`<名前>/index.html` と `enc/` は手で直さない。新しいページは、管理者のものは `design/lib.mjs` の `PAGES`、オーナーのものは `private/pages.json` に足す（`dept` で部門に分かれる）。
 - **段階**：一般と関係者は開けない（関係者が何を見られるかは、本人がまだ決めていない）。管理者は `admin/` のページ、オーナーは全部。役割は会員管理（`/hiyoko/mgt/members/` の「とわなにか全体」、プロジェクト `triathlon-game`）で、オーナーだけが変えられる。前からある `triathlon` は九つの光の役割で、別。
 - **守り方**：`hibiki/worker/notes.js` が、共通ログインの札と役割を毎回確かめて、段階に合う鍵だけを渡す。画面の上だけの判定で開けない。開けない人には、どのページも同じ「ページが見つかりません」を出す。オーナーの鍵は合言葉から作り、サーバーが使えない時は、アドレスに `#key` を付けると合言葉で開ける。管理者の鍵は、オーナーが開いた時に画面がサーバーへ渡す。
 - 管理者を外したあとは、サーバーが鍵を渡さない。前に鍵を写し取られた心配がある時は、`enc/k.bin` を消して作り直すと、管理者の鍵が新しくなる（そのあとオーナーが1回開く）。
-- 絵、音、動画は、`src` に相対アドレスで書けば自動で暗号文に置きかわる。スクリプトから入れる時は `data-src` に書く。`notes.css`・`copy.js` などは公開のままなので、中に設定の言葉を書かない。
+- 絵、音、動画は、`src` に相対アドレスで書けば自動で暗号文に置きかわる。スクリプトから入れる時は `data-src` に書く。`notes.css`（入れ物の形だけ）・`copy.js` などは公開のままなので、中に設定の言葉を書かない。
 - **ログインの表示**は `account.js`。`role()` で、サーバーが確かめた段階が分かる（リンクを出すかどうかに使う）。統合ログイン（`/login/`、`/triathlon/login/auth.js`）は変えずに使う。
 - 引用（`>`）にコピーのボタンを付けるページは `copy: 1`。図は `::fig 名前.svg | 説明`。
 - 確かめ方：`check-page` スキル。ログインの代わりを置いて、ログインなし、一般、関係者、管理者、オーナーの5通りで開く。

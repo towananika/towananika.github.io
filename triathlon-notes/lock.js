@@ -16,17 +16,19 @@
 
   const TYPE = { mp3: 'audio/mpeg', mp4: 'video/mp4', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
   const show = async ({ key, buf }, keys) => {
-    const { html, files } = JSON.parse(new TextDecoder().decode(buf)), urls = {};
-    const url = f => urls[f] ||= open(key, files[f]).then(b => URL.createObjectURL(new Blob([b], { type: TYPE[f.split('.').pop()] || 'image/jpeg' }))).catch(e => { delete urls[f]; throw e; });
+    const { html, files } = JSON.parse(new TextDecoder().decode(buf)), urls = {}, shared = keys.admin && await imp(keys.admin);
+    const part = f => open(files[f][0] === 'a' ? shared : key, files[f]); // 名前が a で始まる絵は、管理者の鍵で開く
+    const url = f => urls[f] ||= part(f).then(b => URL.createObjectURL(new Blob([b], { type: TYPE[f.split('.').pop()] || 'image/jpeg' }))).catch(e => { delete urls[f]; throw e; });
     // 中のページが使う絵、音、動画は、近くまで来た時に1つずつ復号して渡す
     window.__notes = { hook() {
-      window.fetch = async (u, o) => files[u] ? new Response(await open(key, files[u])) : realFetch(u, o);
+      window.fetch = async (u, o) => files[u] ? new Response(await part(u)) : realFetch(u, o);
       const fill = async a => {
         const f = a.dataset.src;
         try { const u = await url(f); if (a.dataset.src === f) a.src = u; return true; }
         catch (e) { if (!a.matches('img')) a.insertAdjacentText('afterend', '読みこめませんでした。開き直してください。'); }
       };
-      const near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { near.unobserve(e.target); fill(e.target); } }, { rootMargin: '600px' });
+      // 絵がまだない時は高さが0で、切りぬきの外に出ることがあるので、入れている箱のほうを見張る
+      const wait = new Map(), near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { near.unobserve(e.target); wait.get(e.target)?.forEach(fill); wait.delete(e.target); } }, { rootMargin: '600px' });
       const take = a => {
         if (!files[a.dataset.src]) return;
         if (a.matches('video')) { // 動画は重いので、押した時だけ読む
@@ -34,15 +36,17 @@
           b.onclick = async () => { b.disabled = true; b.textContent = '読みこんでいます'; if (await fill(a)) { a.controls = true; a.play().catch(() => {}); } b.remove(); };
           a.after(b); return;
         }
-        near.unobserve(a); near.observe(a);
+        const box = a.parentElement; if (!box) return; // まだページに入っていない
+        if (wait.has(box)) wait.get(box).add(a); else wait.set(box, new Set([a]));
+        near.unobserve(box); near.observe(box);
       };
       new MutationObserver(ms => { for (const m of ms) if (m.type === 'attributes') take(m.target); else for (const n of m.addedNodes) if (n.nodeType === 1) { if (n.matches('[data-src]')) take(n); n.querySelectorAll('[data-src]').forEach(take); } })
         .observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-src'] });
     } };
     const at = location.hash; document.open(); document.write(html); document.close();
     (await account).mount();
-    // 入口には、オーナーの時だけ続きの一覧を足す
-    if (page === 'home') { const more = document.getElementById('more'), l = more && await tryOpen(keys.owner, 'list'); if (l) more.innerHTML = new TextDecoder().decode(l.buf); }
+    // 一覧の場所（#more）があるページには、オーナーの時だけ続きの一覧を足す
+    { const more = document.getElementById('more'), l = more && await tryOpen(keys.owner, 'list'); if (l) more.innerHTML = new TextDecoder().decode(l.buf); }
     if (at) document.getElementById(decodeURIComponent(at.slice(1)))?.scrollIntoView();
   };
 
