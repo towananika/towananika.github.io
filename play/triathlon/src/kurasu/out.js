@@ -1,0 +1,3 @@
+// 物の外へ押し出す。L＝[{ x, z, hx, hz, yaw, y0, y1 }]、y＝足もとの高さ、r＝体の半分のはば。返り＝[x, z, ぶつかったか]
+'use strict';
+export function out(L, x, z, r, y) { let hit = false; for (const s of L) { if (y != null && (y > s.y1 || y + 1.5 < s.y0)) continue; const c = Math.cos(s.yaw || 0), e = Math.sin(s.yaw || 0), X = x - s.x, Z = z - s.z, u = X * c - Z * e, v = X * e + Z * c, a = s.hx + r, d = s.hz + r; if (Math.abs(u) >= a || Math.abs(v) >= d) continue; hit = true; const side = a - Math.abs(u) < d - Math.abs(v), U = side ? (u < 0 ? -a : a) : u, V = side ? v : v < 0 ? -d : d; x = s.x + U * c + V * e; z = s.z - U * e + V * c; } return [x, z, hit]; }
