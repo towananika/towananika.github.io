@@ -11,7 +11,7 @@ for (const p of PAGES) if (p.lock) put(p.id, `${head(p.t + ' | トライアス�
 <form id="f"><label for="k">合言葉</label><input id="k" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
 <label class="c"><input id="show" type="checkbox"> 文字を見せる</label><label class="c"><input id="keep" type="checkbox"> この端末でおぼえておく</label>
 <button>開く</button><p id="s" role="status"></p></form><noscript><p>JavaScriptを使える設定にしてください。</p></noscript></main>
-<script src="../lock.js?v=1" data-page="${p.id}"></script></body></html>
+<script src="../lock.js?v=2" data-page="${p.id}"></script></body></html>
 `);
 const G = [...new Set(PAGES.map(p => p.g))];
 writeFileSync(new URL('index.html', N), `${head('トライアスロンの資料', '')}</head><body><main class="top"><h1>トライアスロンの資料</h1>

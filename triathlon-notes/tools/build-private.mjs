@@ -21,7 +21,7 @@ for (const p of PAGES.filter(p => p.lock)) {
     html = readFileSync(`${bgm}/index.html`, 'utf8').replace(/<meta name="claude:search"[^>]*>\n?/, '<meta name="robots" content="noindex">\n')
       .replace('<head>', '<head><script>window.__notes.hook()</script>').replace(/(<audio [^>]*?) src="/g, '$1 data-src="')
       .replace('<main>', '<main><p><a href="../" style="color:inherit">トライアスロンの資料へ</a></p>');
-    let i = 0; for (const f of readdirSync(bgm).filter(f => /\.(mp3|json)$/.test(f) && html.includes(f.replace(/\.mp3$/, ''))).sort()) { files[f] = 'm' + ++i; await seal(files[f], readFileSync(`${bgm}/${f}`)); }
+    let i = 0; for (const f of readdirSync(bgm, { recursive: true }).filter(f => /\.(mp3|json)$/.test(f) && html.includes(f.replace(/\.mp3$/, ''))).sort()) { files[f] = 'm' + ++i; await seal(files[f], readFileSync(`${bgm}/${f}`)); }
   } else {
     html = docPage(p, readFileSync(`${src}/${p.id}.md`, 'utf8'), figs)
       .replace(/<img src="([^"]+)"/g, (_, f) => `<img src="data:image/jpeg;base64,${readFileSync(`${src}/${f}`).toString('base64')}"`);
