@@ -9,13 +9,13 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#85633f">
+<meta name="theme-color" content="#eef3ec">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
-          --wood:#85633f; --sage:#5f7358; --blue:#52708e; --red:#a8553f; }
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44;
+          --wood:#66411c; --sage:#275138; --blue:#2a4a66; --red:#793329; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
-            --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --red:#e08b70; }
+    :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb;
+            --wood:#d3b78f; --sage:#a3cbab; --blue:#a3c3dc; --red:#e8ab9c; }
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
@@ -33,29 +33,29 @@
   .meter i { display:block; height:100%; width:0; background:var(--sage); transition:width .4s; }
   canvas { display:block; width:100%; touch-action:none; cursor:pointer; margin-top:8px; border-radius:12px; }
   .tools { display:grid; grid-template-columns:repeat(6,1fr); gap:6px; margin-top:8px; }
-  .tool { font:inherit; font-size:12px; line-height:1.3; padding:6px 2px; border-radius:12px; border:1px solid var(--border);
+  .tool { white-space:nowrap; font:inherit; font-size:13px; line-height:1.3; padding:6px 2px; border-radius:12px; border:1px solid var(--border);
           background:var(--bg); color:var(--text); cursor:pointer; text-align:center; }
   .tool b { display:block; font-size:20px; }
-  .tool small { color:var(--muted); font-size:12px; }
-  .tool[aria-pressed="true"] { border-color:var(--wood); background:var(--wood); color:#fff; }
-  .tool[aria-pressed="true"] small { color:#fff; }
+  .tool small { color:var(--muted); font-size:13px; }
+  .tool[aria-pressed="true"] { border-color:var(--sage); background:var(--sage); color:var(--surface); }
+  .tool[aria-pressed="true"] small { color:var(--surface,#fff); }
   .tool:disabled { opacity:.4; cursor:default; }
   .row { display:flex; gap:8px; align-items:center; justify-content:space-between; margin-top:8px; }
   .btn { font:inherit; font-size:13px; padding:7px 12px; border-radius:99px; border:1px solid var(--wood); background:none; color:var(--wood); cursor:pointer; }
-  .btn.fill { background:var(--wood); color:#fff; }
+  .btn.fill { background:var(--sage); color:var(--surface); }
   [hidden] { display:none !important; }
   .row .btn { white-space:nowrap; }
-  #hint { font-size:12px; text-align:center; flex:1; }
+  #hint { font-size:13px; text-align:center; flex:1; }
   #msg { min-height:3.2em; font-size:14px; line-height:1.6; margin-top:8px; }
   #msg small { display:block; color:var(--muted); font-size:13px; }
   .muted { color:var(--muted); font-size:13px; line-height:1.7; }
   .react { display:flex; gap:8px; margin-top:8px; }
   .react button { flex:1; font:inherit; font-size:14px; padding:10px 4px; border-radius:14px; border:1px solid var(--border); background:var(--bg); color:var(--text); cursor:pointer; }
   .react button b { display:block; font-size:24px; }
-  .react button[aria-pressed="true"] { border-color:var(--wood); background:var(--wood); color:#fff; }
+  .react button[aria-pressed="true"] { border-color:var(--sage); background:var(--sage); color:var(--surface); }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
   .chips button { font:inherit; font-size:13px; padding:6px 10px; border-radius:99px; border:1px solid var(--border); background:var(--bg); color:var(--text); cursor:pointer; }
-  .chips button[aria-pressed="true"] { border-color:var(--sage); background:var(--sage); color:#fff; }
+  .chips button[aria-pressed="true"] { border-color:var(--sage); background:var(--sage); color:var(--surface); }
   textarea { width:100%; font:inherit; font-size:13px; margin-top:8px; padding:8px; border-radius:10px; border:1px solid var(--border); background:var(--bg); color:var(--text); }
   a { color:var(--wood); }
   h2 { font-size:16px; margin:0; }
@@ -245,7 +245,7 @@ function building(c, x, y, s) {
   } else if (c.k === "shop") {
     B(cx, cy, 0.74 * s, 0.6 * s, z, 0.55 * s, "#7aa6cf");
     B(cx, cy + 0.06, 0.82 * s, 0.7 * s, z + 0.4 * s, 0.08 * s, "#f2f2f2");
-    B(cx, cy, 0.74 * s, 0.6 * s, z + 0.55 * s, 0.06 * s, "#52708e");
+    B(cx, cy, 0.74 * s, 0.6 * s, z + 0.55 * s, 0.06 * s, "#2a4a66");
   } else if (c.k === "park") {
     B(cx, cy, 0.9, 0.9, z, 0.03, "#7fbf6a");
     [[-0.2, -0.18], [0.2, 0.15], [-0.15, 0.22]].forEach(function (o, i) {
@@ -254,7 +254,7 @@ function building(c, x, y, s) {
     });
   } else if (c.k === "school") {
     B(cx, cy, 0.82 * s, 0.66 * s, z, 0.9 * s, "#ead9a0");
-    B(cx, cy, 0.86 * s, 0.7 * s, z + 0.9 * s, 0.08 * s, "#85633f");
+    B(cx, cy, 0.86 * s, 0.7 * s, z + 0.9 * s, 0.08 * s, "#66411c");
     B(cx + 0.25, cy - 0.2, 0.04, 0.04, z + 0.98 * s, 0.45 * s, "#555");
     B(cx + 0.31, cy - 0.2, 0.12, 0.03, z + 1.3 * s, 0.12 * s, "#c0392b");
   }
@@ -293,7 +293,7 @@ function draw(now) {
       var bob = Math.sin(now / 400 + x + y + i) * 0.04;
       B(x + 0.5 + (i - (c.b - 1) / 2) * 0.3, y + 0.5, 0.26, 0.26, G + roofTop(c) + 0.15 + bob, 0.2, "#a7794b");
     }
-    if (c.k === "house" && !nearRoad(x, y)) { var q = P(x + 0.5, y + 0.5, G + 1.1); ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#a8553f"; ctx.fillText("？", q[0], q[1]); }
+    if (c.k === "house" && !nearRoad(x, y)) { var q = P(x + 0.5, y + 0.5, G + 1.1); ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#793329"; ctx.fillText("？", q[0], q[1]); }
     if (S.done && c.k === "house") { var l = P(x + 0.5, y + 0.5, G + 1.25 + Math.sin(now / 300 + x) * 0.05); ctx.fillStyle = "#ffcf5a"; ctx.beginPath(); ctx.arc(l[0], l[1], 3.5, 0, 7); ctx.fill(); }
   }
   // 小さな動き
@@ -303,7 +303,7 @@ function draw(now) {
     if (f.kind === "drop") {
       var zz = G + top + 0.35 - Math.min(1, t / 20) * (top + 0.1); ctx.globalAlpha = Math.max(0, 1 - t / 45);
       B(f.x + 0.85, f.y + 0.5, 0.2, 0.2, Math.max(G, zz), 0.2, "#a7794b");
-      var tp = P(f.x + 0.5, f.y + 0.5, G + top + 0.6); ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#85633f"; ctx.fillText("ほどけた", tp[0], tp[1] - t * 0.3); ctx.globalAlpha = 1;
+      var tp = P(f.x + 0.5, f.y + 0.5, G + top + 0.6); ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.fillStyle = "#66411c"; ctx.fillText("ほどけた", tp[0], tp[1] - t * 0.3); ctx.globalAlpha = 1;
     }
   });
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -319,10 +319,10 @@ function drawBanner() {
     var a = i / 64 * Math.PI * 2 + (i % 3) * 0.02, r1 = (0.2 + (i * 37 % 10) / 50) * W * (1.4 - 0.4 * k), r2 = W;
     ctx.lineWidth = 1 + (i % 4) * 0.6; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1 * 0.7); ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2 * 0.7); ctx.stroke();
   }
-  ctx.textAlign = "center"; ctx.fillStyle = "#2b2924";
+  ctx.textAlign = "center"; ctx.fillStyle = "#24302a";
   var fs = Math.round(W * 0.085 * (1.3 - 0.3 * k)); ctx.font = "900 " + fs + "px sans-serif";
   ctx.lineWidth = 6; ctx.strokeStyle = "#fff"; ctx.strokeText(b.t, cx, cy); ctx.fillText(b.t, cx, cy);
-  ctx.font = "600 14px sans-serif"; ctx.fillStyle = "#6b6355"; ctx.fillText(b.s, cx, cy + fs * 0.9);
+  ctx.font = "600 14px sans-serif"; ctx.fillStyle = "#3f4b44"; ctx.fillText(b.s, cx, cy + fs * 0.9);
   ctx.restore();
 }
 
@@ -421,7 +421,7 @@ document.getElementById("reset").onclick = function () { mp.hidden = !mp.hidden;
 function walk() {
   var roads = []; each(function (c, x, y) { if (c.k === "road") roads.push([x, y]); });
   var want = Math.min(24, Math.floor(S.pop / 2));
-  while (walkers.length < want && roads.length) { var r = roads[Math.floor(Math.random() * roads.length)]; walkers.push({ x: r[0] + 0.5, y: r[1] + 0.5, tx: r[0] + 0.5, ty: r[1] + 0.5, c: ["#c46a4e", "#52708e", "#5f7358", "#85633f", "#b07aa1"][walkers.length % 5] }); }
+  while (walkers.length < want && roads.length) { var r = roads[Math.floor(Math.random() * roads.length)]; walkers.push({ x: r[0] + 0.5, y: r[1] + 0.5, tx: r[0] + 0.5, ty: r[1] + 0.5, c: ["#c46a4e", "#2a4a66", "#275138", "#66411c", "#b07aa1"][walkers.length % 5] }); }
   walkers.length = Math.min(walkers.length, want);
   walkers.forEach(function (w) {
     var dx = w.tx - w.x, dy = w.ty - w.y;

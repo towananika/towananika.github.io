@@ -7,46 +7,46 @@
 <title>資格プラン — とわなにか</title>
 <script src="../sync.js"></script>
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
-          --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#52708e; --blue-soft:#dde6ee; }
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44;
+          --wood:#66411c; --wood-soft:#ece5d6; --sage:#275138; --sage-soft:#d9e8da; --red:#793329; --red-soft:#f2e2dd; --blue:#2a4a66; --blue-soft:#dce7ee; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
-            --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#e08b70; --red-soft:#3a2620; --blue:#8fb0cf; --blue-soft:#222d37; }
+    :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb;
+            --wood:#d3b78f; --wood-soft:#342d20; --sage:#a3cbab; --sage-soft:#243629; --red:#e8ab9c; --red-soft:#3b2723; --blue:#a3c3dc; --blue-soft:#203040; }
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); line-height:1.6;
          font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
   main { max-width:480px; margin:0 auto; padding:24px 16px 48px; }
-  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  a.back { color:var(--sage); font-size:14px; text-decoration:none; }
   h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:16px; margin:0 0 10px; }
   .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
   .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:14px; }
-  .hero { background:var(--wood); border-color:var(--wood); color:#fff; }
+  .hero { background:var(--sage); border-color:var(--sage); color:var(--surface); }
   .hero small { font-size:13px; opacity:.85; } .hero b { display:block; font-size:19px; margin:2px 0 8px; }
   .meter { height:10px; border-radius:5px; background:rgba(255,255,255,.3); overflow:hidden; } .meter i { display:block; height:100%; background:#fff; }
   .hero p { margin:6px 0 0; font-size:13px; opacity:.9; }
   .road { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; text-align:center; }
   .road div { border-radius:12px; padding:8px 4px; background:var(--wood-soft); }
-  .road small { display:block; font-size:12px; color:var(--muted); } .road b { font-size:13px; }
+  .road small { display:block; font-size:13px; color:var(--muted); } .road b { font-size:13px; }
   .road div.done { background:var(--sage-soft); } .road div.done b { color:var(--sage); }
   .ex-h { display:flex; align-items:center; gap:10px; }
   .ex-h i { flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:var(--wood-soft); color:var(--wood); font-style:normal; font-weight:800; }
   .ex-h b { font-size:17px; } .ex-h small { display:block; font-size:13px; color:var(--muted); line-height:1.3; }
   .ex-h em { margin-left:auto; font-style:normal; font-size:13px; font-weight:700; color:var(--sage); white-space:nowrap; }
   .facts { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin:12px 0 8px; text-align:center; }
-  .facts div { background:var(--bg); border-radius:10px; padding:6px 4px; } .facts small { display:block; font-size:12px; color:var(--muted); } .facts b { font-size:14px; }
+  .facts div { background:var(--bg); border-radius:10px; padding:6px 4px; } .facts small { display:block; font-size:13px; color:var(--muted); } .facts b { font-size:14px; }
   .when { font-size:13px; background:var(--blue-soft); border-radius:10px; padding:8px 10px; margin:0 0 6px; }
   .when b { color:var(--blue); }
   .mat { font-size:13px; color:var(--muted); margin:0 0 4px; }
   .chk { display:flex; gap:10px; align-items:center; padding:8px 0; border-top:1px solid var(--border); font-size:15px; cursor:pointer; }
   .chk input { width:20px; height:20px; accent-color:var(--sage); flex:none; } .chk.on span { color:var(--muted); text-decoration:line-through; }
-  .chk small { margin-left:auto; font-size:12px; color:var(--muted); white-space:nowrap; }
+  .chk small { margin-left:auto; font-size:13px; color:var(--muted); white-space:nowrap; }
   .later { display:grid; gap:10px; } .later div { background:var(--bg); border-radius:12px; padding:10px 12px; }
   .later b { font-size:15px; } .later p { margin:2px 0 0; font-size:13px; } .later small { color:var(--muted); font-size:13px; }
   .sum { display:grid; grid-template-columns:1fr auto; gap:4px 10px; font-size:14px; } .sum b { text-align:right; font-variant-numeric:tabular-nums; }
   .sum .t { border-top:1px solid var(--border); padding-top:6px; font-weight:700; }
   .note { color:var(--muted); font-size:13px; margin:10px 0 0; }
-  .src { font-size:12px; color:var(--muted); } .src a { color:var(--muted); }
+  .src { font-size:13px; color:var(--muted); } .src a { color:var(--muted); }
   .got { border-color:var(--sage); } .got .ex-h i { background:var(--sage-soft); color:var(--sage); }
   .due { font-size:13px; background:var(--red-soft); border-radius:10px; padding:8px 10px; margin:0 0 6px; } .due b { color:var(--red); }
   .foot { text-align:center; } .foot button { border:0; background:none; color:var(--muted); font-size:13px; text-decoration:underline; cursor:pointer; }

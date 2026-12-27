@@ -12,7 +12,7 @@ export function drawTicketChart(tickets,currency,combine,dayValid,freeWithin=0){
  if(!tickets.length){note.textContent='券を登録すると時間別の費用を表示します。';return;}
  const max=Math.max(1,...values)*1.1,left=64,right=w-12,top=15,bottom=203;
  const x=m=>left+m/720*(right-left),y=p=>bottom-p/max*(bottom-top);
- const dark=matchMedia('(prefers-color-scheme:dark)').matches;ctx.font='12px system-ui';ctx.fillStyle=dark?'#edf1ed':'#2b2924';
+ const dark=matchMedia('(prefers-color-scheme:dark)').matches;ctx.font='12px system-ui';ctx.fillStyle=dark?'#edf1ed':'#24302a';
  for(let i=0;i<=4;i++){const amount=max*i/4;ctx.strokeStyle=dark?'#536056':'#d5d1c7';ctx.beginPath();ctx.moveTo(left,y(amount));ctx.lineTo(right,y(amount));ctx.stroke();ctx.fillText(Math.round(amount).toLocaleString('ja-JP'),2,y(amount)+4);}
  for(const hours of [0,3,6,9,12])ctx.fillText(`${hours}h`,x(hours*60)-8,226);
  ctx.strokeStyle=dark?'#8ac6b4':'#31755f';ctx.lineWidth=2.5;ctx.beginPath();let last=null;

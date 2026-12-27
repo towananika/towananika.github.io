@@ -9,13 +9,13 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#5f7358">
+<meta name="theme-color" content="#eef3ec">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
-          --wood:#85633f; --sage:#5f7358; --sage-soft:#e2e8dd; --blue:#52708e; --red:#a8553f; }
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44;
+          --wood:#66411c; --sage:#275138; --sage-soft:#d9e8da; --blue:#2a4a66; --red:#793329; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
-            --wood:#c99f74; --sage:#9db394; --sage-soft:#26301f; --blue:#8fb0cf; --red:#e08b70; }
+    :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb;
+            --wood:#d3b78f; --sage:#a3cbab; --sage-soft:#243629; --blue:#a3c3dc; --red:#e8ab9c; }
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
@@ -41,7 +41,7 @@
 
   .week { display:grid; gap:10px; }
   .wr { display:grid; grid-template-columns:56px repeat(7,1fr); align-items:center; gap:4px; font-size:13px; }
-  .wr.head span { text-align:center; font-size:12px; color:var(--muted); }
+  .wr.head span { text-align:center; font-size:13px; color:var(--muted); }
   .dot { width:20px; height:20px; border-radius:50%; margin:0 auto; background:var(--border); }
   .dot.on { background:var(--sage); }
 
@@ -61,7 +61,7 @@
   .ck.on .box::after { content:""; width:10px; height:5px; border:2px solid var(--surface); border-top:0; border-right:0; transform:rotate(-45deg) translate(1px,-1px); }
   .ck.on b { text-decoration:line-through; color:var(--muted); }
   .ck b { font-size:15px; display:block; } .ck small { font-size:13px; color:var(--muted); }
-  .key { font-size:12px; font-weight:700; color:var(--surface); background:var(--red); border-radius:999px; padding:1px 7px; margin-left:6px; vertical-align:2px; }
+  .key { white-space:nowrap; font-size:13px; font-weight:700; color:var(--surface); background:var(--red); border-radius:999px; padding:1px 7px; margin-left:6px; vertical-align:2px; }
   .big { font-size:34px; font-weight:700; font-variant-numeric:tabular-nums; margin:0; }
   .big small { font-size:15px; color:var(--muted); font-weight:500; margin-left:4px; }
   .stack { display:flex; height:14px; border-radius:999px; overflow:hidden; background:var(--border); margin:12px 0; }

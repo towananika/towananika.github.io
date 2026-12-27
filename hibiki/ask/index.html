@@ -7,13 +7,13 @@
 <title>質問ノート — とわなにか</title>
 <script src="../sync.js"></script>
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44; --wood:#66411c; --wood-soft:#ece5d6; --sage:#275138; --sage-soft:#d9e8da; --red:#793329; --red-soft:#f2e2dd; --blue:#2a4a66; --blue-soft:#dce7ee; --shadow:0 1px 2px rgba(36,48,42,.05),0 16px 40px rgba(36,48,42,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb; --wood:#d3b78f; --wood-soft:#342d20; --sage:#a3cbab; --sage-soft:#243629; --red:#e8ab9c; --red-soft:#3b2723; --blue:#a3c3dc; --blue-soft:#203040; --shadow:none; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.6; font-size:16px; }
   main { max-width:480px; margin:0 auto; padding:24px 16px 64px; }
   a { color:var(--blue); }
-  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  a.back { color:var(--sage); font-size:14px; text-decoration:none; }
   h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:17px; margin:0 0 8px; }
   .lead { color:var(--muted); font-size:14px; margin:0 0 16px; }
   .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:var(--shadow); }
@@ -26,14 +26,14 @@
   .meter i { display:block; height:100%; background:var(--sage); }
   .note { color:var(--muted); font-size:13px; }
   button { white-space:nowrap; font:inherit; cursor:pointer; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); padding:6px 14px; font-size:14px; }
-  button.main { background:var(--wood); color:#fff; border-color:var(--wood); }
+  button.main { background:var(--sage); color:var(--surface); border-color:var(--sage); }
   button.del { color:var(--red); }
   textarea, input, select { font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px 12px; width:100%; }
   textarea { resize:vertical; min-height:84px; }
   label.f { display:block; font-size:13px; color:var(--muted); margin:10px 0 4px; }
   .themes { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
   .themes button { flex:none; padding:4px 12px; font-size:13px; }
-  .themes button[aria-pressed="true"] { background:var(--wood); color:#fff; border-color:var(--wood); }
+  .themes button[aria-pressed="true"] { background:var(--sage); color:var(--surface); border-color:var(--sage); }
   .hints { display:grid; gap:6px; }
   .hint { text-align:left; white-space:normal; border-radius:12px; padding:8px 12px; background:var(--wood-soft); border-color:transparent; font-size:14px; }
   .acts { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px; }
@@ -47,11 +47,11 @@
   .q:first-child { border-top:0; padding-top:0; }
   .q .top { display:flex; gap:8px; align-items:baseline; justify-content:space-between; }
   .q .qt { font-weight:600; word-break:break-word; white-space:pre-wrap; }
-  .tag { display:inline-block; white-space:nowrap; font-size:12px; border-radius:999px; padding:0 8px; background:var(--blue-soft); color:var(--blue); }
+  .tag { display:inline-block; white-space:nowrap; font-size:13px; border-radius:999px; padding:0 8px; background:var(--blue-soft); color:var(--blue); }
   .tag.done { background:var(--sage-soft); color:var(--sage); } .tag.wait { background:var(--wood-soft); color:var(--wood); }
   .meta { font-size:13px; color:var(--muted); margin-top:2px; }
   .box { margin-top:8px; border-radius:12px; padding:8px 12px; font-size:14px; white-space:pre-wrap; word-break:break-word; }
-  .box b { display:block; font-size:12px; color:var(--muted); font-weight:600; }
+  .box b { display:block; font-size:13px; color:var(--muted); font-weight:600; }
   .box.a { background:var(--blue-soft); } .box.k { background:var(--sage-soft); } .box.n { background:var(--wood-soft); }
   .q .acts { margin-top:8px; } .q .acts button { padding:3px 12px; font-size:13px; }
   form.edit { margin-top:8px; padding:12px; border-radius:12px; background:var(--wood-soft); }

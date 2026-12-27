@@ -8,13 +8,13 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="practice.css">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#52708e">
+<meta name="theme-color" content="#eef3ec">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
-          --wood:#85633f; --sage:#5f7358; --blue:#52708e; --blue-soft:#e0e7ee; --red:#a8553f; }
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44;
+          --wood:#66411c; --sage:#275138; --blue:#2a4a66; --blue-soft:#dce7ee; --red:#793329; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
-            --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --blue-soft:#1f2a35; --red:#e08b70; }
+    :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb;
+            --wood:#d3b78f; --sage:#a3cbab; --blue:#a3c3dc; --blue-soft:#203040; --red:#e8ab9c; }
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); line-height:1.7;
@@ -74,14 +74,14 @@
   .tl b { margin-right:6px; font-variant-numeric:tabular-nums; } .tl small { display:block; color:var(--muted); font-size:calc(14px*var(--k,1)); }
   .eq { display:flex; justify-content:center; align-items:center; gap:6px; flex-wrap:wrap; font-weight:700; margin:12px 0; }
   .eq span { padding:6px 12px; border-radius:999px; background:var(--bg); }
-  .eq span:nth-of-type(1) { background:var(--blue); color:#fbf8f2; } .eq span:nth-of-type(2) { background:var(--sage); color:#fbf8f2; }
+  .eq span:nth-of-type(1) { background:var(--blue); color:#f9fbf7; } .eq span:nth-of-type(2) { background:var(--sage); color:#f9fbf7; }
   .eq i { font-style:normal; color:var(--muted); }
   .flow { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:10px 0; font-size:calc(16px*var(--k,1)); }
   .flow span { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:5px 10px; } .flow i { font-style:normal; color:var(--muted); }
   /* 会話・要点カード・穴うめ（2026-11-13） */
   .talk { display:grid; gap:10px; margin:12px 0; }
   .talk .m { display:flex; gap:8px; align-items:flex-start; }
-  .talk .m .av { flex:0 0 auto; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700; font-size:14px; background:var(--c,var(--blue)); }
+  .talk .m .av { flex:0 0 auto; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:var(--surface,#fff); font-weight:700; font-size:14px; background:var(--c,var(--blue)); }
   .talk .m .bub { min-width:0; background:var(--bg); border:1px solid var(--border); border-radius:4px 14px 14px 14px; padding:7px 11px; font-size:calc(16px*var(--k,1)); line-height:1.7; overflow-wrap:anywhere; }
   .talk .m .bub small { display:block; color:var(--c,var(--blue)); font-weight:700; font-size:calc(12px*var(--k,1)); }
   .kcard { border:2px solid var(--sage); border-radius:14px; padding:8px 14px 8px; margin:12px 0; background:var(--card,transparent); }
@@ -122,13 +122,13 @@
   .game .what { font-size:calc(19px*var(--k,1)); font-weight:700; margin:6px 0; } .game .from { font-size:calc(13px*var(--k,1)); color:var(--muted); }
   .game .ch4 { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:8px 0; }
   .game .ch4 button { border:1px solid var(--border); background:var(--bg); color:var(--text); font:inherit; font-size:calc(15px*var(--k,1)); padding:10px 6px; border-radius:12px; cursor:pointer; }
-  .game .ch4 button.ok { background:var(--sage); border-color:var(--sage); color:#fbf8f2; } .game .ch4 button.ng { border-color:var(--red); }
+  .game .ch4 button.ok { background:var(--sage); border-color:var(--sage); color:#f9fbf7; } .game .ch4 button.ng { border-color:var(--red); }
   .game .why { background:var(--bg); border-radius:12px; padding:8px 12px; font-size:calc(15px*var(--k,1)); }
-  .game .nx { margin-top:8px; border:0; border-radius:999px; background:var(--wood); color:#fbf8f2; font:inherit; font-weight:700; padding:7px 16px; cursor:pointer; }
+  .game .nx { margin-top:8px; border:0; border-radius:999px; background:var(--wood); color:#f9fbf7; font:inherit; font-weight:700; padding:7px 16px; cursor:pointer; }
   .err { color:var(--muted); text-align:center; margin-top:40px; }
   /* 目にやさしく（2026-10-31）：純白・純黒をさけ、まぶしさをおさえ、行間をひろく */
-  :root { --bg:#ece6da; --surface:#f5f0e6; --border:#d9cfbc; --text:#36322b; --muted:#766e5f; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1d1b17; --surface:#25221d; --border:#3a352c; --text:#d8d1c3; --muted:#9a917e; } }
+  :root { --bg:#e6ece3; --surface:#f1f5ef; --border:#c8d3c6; --text:#2c3631; --muted:#414c46; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#181d1a; --surface:#1f2622; --border:#36403a; --text:#cfd8d1; --muted:#adb8b0; } }
   body { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
   body { line-height:1.9; letter-spacing:.02em; }
   #doc p, #doc li { line-height:1.9; }
