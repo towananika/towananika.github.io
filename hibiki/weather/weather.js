@@ -5,7 +5,7 @@
 var R = window.HibikiOutdoor, V = window.HibikiWeatherView, el = V.el, RELAY = 'https://hibiki-sync.jaykim-can.workers.dev/wx?';
 // 公開のコードに書く地域は市まで。本人の場所は暗号の private/weather-place.json（開けた端末だけ、いちばん上に出る）
 var cities = { seoul: { name: 'ソウル', lat: 37.5665, lon: 126.978, code: '1114055000', stn: '108' }, busan: { name: '釜山', lat: 35.1796, lon: 129.0756, code: '2611051000', stn: '159' }, tokyo: { name: '東京', lat: 35.6762, lon: 139.6503 }, osaka: { name: '大阪', lat: 34.6937, lon: 135.5023 } };
-var CITY = 'hibiki-weather-city-v2', LOOK = 'hibiki-weather-look-v1', memo = [], redraws = [], places = [];
+var CITY = 'hibiki-weather-city-v2', LOOK = 'hibiki-weather-look-v1', LAST = 'hibiki-weather-last-v1', HOUR = 36e5, OLD = 57e4, memo = [], redraws = [], places = [];
 function ok(n) { return typeof n === 'number' && Number.isFinite(n); }
 function deg(n) { return ok(n) ? Math.round(n) + '℃' : '—'; }
 function saved() { try { return localStorage.getItem(CITY) || ''; } catch (e) { return ''; } }
@@ -17,32 +17,41 @@ function openSealed(name) { try { return Promise.resolve(window.HibikiSync && Hi
 var ready = Promise.race([openSealed('weather-place').then(function (x) { if (x && ok(x.lat) && ok(x.lon) && x.name) { cities.home = x; places.forEach(function (f) { f(); }); } }), new Promise(function (r) { setTimeout(r, 2500); })]);
 
 document.querySelectorAll('[data-weather]').forEach(function (root) {
-var mini = root.dataset.weather === 'mini', content = el('div', 'weather-content'), sel = el('select'), refresh = el('button', '', '更新'), source = el('p', 'weather-source');
-refresh.type = 'button'; sel.setAttribute('aria-label', '予報の地域'); content.setAttribute('aria-live', 'polite'); content.textContent = '予報を読み込んでいます…';
+var mini = root.dataset.weather === 'mini', content = el('div', 'weather-content'), sel = el('select'), busy = false, meaning = el('div'), where = el('p', 'wx-sub'), source = el('p', 'weather-source');
+sel.setAttribute('aria-label', '予報の地域'); content.setAttribute('aria-live', 'polite'); content.textContent = '予報を読み込んでいます…';
 Object.keys(cities).forEach(function (k) { var o = el('option', '', cities[k].name); o.value = k; if (k === 'home') sel.prepend(o); else sel.append(o); });
 sel.value = cities[saved()] ? saved() : 'seoul';
 if (!mini) { var kept = ''; try { kept = localStorage.getItem(LOOK); } catch (e) {} V.setLook(kept); }
-if (mini) root.append(content); else { var bottom = el('div', 'weather-bottom'); bottom.append(source, refresh); root.append(content, bottom); settings(); }
-var started = false, counter = 0, ctrl, loadedAt = 0, data = null, state = { pick: '', where: '', month: '', past: null };
+if (mini) root.append(content); else { var bottom = el('div', 'weather-bottom'); bottom.append(source); root.append(content, bottom); settings(); }
+var started = false, retry = 0, calm = 0, later = 0, counter = 0, ctrl, loadedAt = 0, data = null, state = { pick: '', where: '', month: '', past: null };
 places.push(function () { var o = el('option', '', cities.home.name); o.value = 'home'; sel.prepend(o); if (!saved() || saved() === 'home') { sel.value = 'home'; if (started) load(); } });
 redraws.push(function () { if (data) render(); });
 
 // quiet＝開いたままの画面の読み直し。いまの表示と押した所をそのまま残し、取れなければ前の値のまま次を待つ
+// 開いた時は、持っている値（この端末 → 中継）を先に出し、裏で最新を取って、なめらかに入れかえる。1時間より古い値は出さない（2026-12-27 本人）
+function last(key, value) { try { if (value) localStorage.setItem(LAST, JSON.stringify(value)); else { var x = JSON.parse(localStorage.getItem(LAST) || 'null'); return x && x.key === key && Date.now() - x.at < HOUR && x.at <= Date.now() && x.data.current.time.slice(0, 10) === nowIn().slice(0, 10) ? x : null; } } catch (e) {} return null; }
+function keep() { if (data && !mini) last('', { key: sel.value + (cities[sel.value].code || ''), at: loadedAt, data: data, past: state.past, yesterday: state.yesterday }); }
+// 新しい値に入れかえる。急に変えず、1秒ほどで移る（動きを減らす設定の人には、すぐ）
+function swap(fresh) {
+  var c = cities[sel.value], sun = R.sun(nowIn().slice(0, 10), c.lat, c.lon); data.current.rise = data.current.rise || sun.rise; data.current.set = data.current.set || sun.set;
+  var move = !fresh && !mini && V.shift && V.shift(content); render(); if (move) { move(); calm = Date.now() + 1100; } keep();
+}
+function soon() { clearTimeout(later); later = setTimeout(function () { if (data) { render(); keep(); } }, Math.max(0, calm - Date.now())); }
 function load(quiet) {
-  var id = ++counter, c = cities[sel.value]; if (ctrl) ctrl.abort(); ctrl = new AbortController(); var own = ctrl, timer = setTimeout(function () { own.abort(); }, 25000);
-  refresh.disabled = true; if (!quiet) { data = null; state = { pick: '', where: '', month: '', past: null }; content.textContent = '予報を読み込んでいます…'; }
+  var id = ++counter, c = cities[sel.value], again2 = false; if (ctrl) ctrl.abort(); ctrl = new AbortController(); var own = ctrl, timer = setTimeout(function () { own.abort(); }, 25000);
+  busy = true; clearTimeout(retry); if (!quiet) { data = null; state = { pick: '', where: '', month: '', past: null }; var had = last(sel.value + (c.code || '')); if (had) { data = had.data; loadedAt = had.at; state.past = had.past || null; state.yesterday = had.yesterday; swap(true); if (Date.now() - loadedAt < OLD && (had.past || mini || !c.stn)) { clearTimeout(timer); busy = false; return; } quiet = true; } else content.textContent = '予報を読み込んでいます…'; }
   function json(u) { return fetch(u, { signal: own.signal, cache: 'no-store' }).then(function (r) { if (!r.ok) throw Error('network'); return r.json(); }); }
   function spare() {
     return json('https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon + '&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,visibility,snowfall,snow_depth&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=7')
       .then(function (d) { if (!d.current || !d.hourly || !d.daily) throw Error('missing'); d.source = 'Open-Meteo'; return d; })
       .catch(function (e) { if (own.signal.aborted) throw e; return json('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=' + c.lat.toFixed(2) + '&lon=' + c.lon.toFixed(2)).then(R.fromMet); });
   }
-  (c.code ? json(RELAY + 'code=' + c.code).then(R.fromKma).catch(function (e) { if (own.signal.aborted) throw e; return spare(); }) : spare()).then(function (d) {
-    if (id !== counter) return; if (d.current.time.slice(0, 10) !== nowIn().slice(0, 10)) throw Error('stale');
-    data = d; loadedAt = Date.now(); render();
-    json('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + c.lat + '&longitude=' + c.lon + '&hourly=pm2_5,pm10&timezone=Asia%2FSeoul&forecast_days=5').then(function (a) { if (id !== counter || !a.hourly) return; ['pm2_5', 'pm10'].forEach(function (k) { d.hourly[k] = d.hourly.time.map(function (t) { return a.hourly[k][a.hourly.time.indexOf(t)]; }); }); render(); }).catch(function () {});
-    if (!mini && c.stn) json(RELAY + 'stn=' + c.stn).then(function (p) { if (id !== counter || !p.days) return; state.past = p.days; state.yesterday = p.yesterday; render(); }).catch(function () {});
-  }).catch(function (e) { if (id !== counter || (quiet && data && Date.now() - loadedAt < 36e5)) return; loadedAt = 0; data = null; content.textContent = e && e.message === 'stale' ? '届いた予報の日付が今日とずれています。少し待って「更新」を押してください。' : '予報を取得できません。通信を確かめて「更新」を押してください。'; if (mini) content.append(' ', link('天気のページをひらく')); }).finally(function () { clearTimeout(timer); if (id === counter) refresh.disabled = false; });
+  (c.code ? json(RELAY + 'code=' + c.code + (quiet ? '&new=1' : '')).then(function (j) { var d = R.fromKma(j); d.age = j.age || 0; return d; }).catch(function (e) { if (own.signal.aborted) throw e; return spare(); }) : spare()).then(function (d) {
+    if (id !== counter) return; if (d.current.time.slice(0, 10) !== nowIn().slice(0, 10)) { if (d.age && !quiet) { again2 = true; return; } throw Error('stale'); }
+    var fresh = !data; data = d; loadedAt = Date.now() - (d.age || 0) * 1000; again2 = Date.now() - loadedAt > OLD; swap(fresh);
+    json('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + c.lat + '&longitude=' + c.lon + '&hourly=pm2_5,pm10&timezone=Asia%2FSeoul&forecast_days=5').then(function (a) { if (id !== counter || !a.hourly) return; ['pm2_5', 'pm10'].forEach(function (k) { d.hourly[k] = d.hourly.time.map(function (t) { return a.hourly[k][a.hourly.time.indexOf(t)]; }); }); soon(); }).catch(function () {});
+    if (!mini && c.stn) json(RELAY + 'stn=' + c.stn).then(function (p) { if (id !== counter || !p.days) return; state.past = p.days; state.yesterday = p.yesterday; soon(); }).catch(function () {});
+  }).catch(function (e) { if (id !== counter || (quiet && data && Date.now() - loadedAt < 36e5)) return; loadedAt = 0; data = null; content.textContent = e && e.message === 'stale' ? '今日の予報を待っています。自動で読み直します。' : '予報を取得できません。つながったら、自動で読み直します。'; if (mini) content.append(' ', link('天気のページをひらく')); retry = setTimeout(check, 1e4); }).finally(function () { clearTimeout(timer); if (id === counter) { busy = false; if (again2) load(true); } });
 }
 function link(text) { var a = el('a', '', text); a.href = root.dataset.href || 'weather/'; return a; }
 
@@ -50,7 +59,7 @@ function miniCard(n, x) { var b = R.band(n.temperature_2m), a = V.paint(link('')
 // いちばん上は2つだけ：大きい気温と言葉1つ（今日降る日だけ、その下に1行）。ほかは押した先（今日のくわしい説明）へ
 function answer(n, x, note, open) {
   var t = n.temperature_2m, b = R.band(t), why = x.why || [], box = el('button', 'wx-now'), danger = x.level >= 3 && ['雷', '強い風'].indexOf(why[0]) >= 0 ? '、' + why[0] : ''; // 色でも背景でも伝わらない危険だけ、言葉を足す
-  var num = el('b', '', String(Math.round(t)).replace('-', '−')); num.append(el('i', '', '°')); box.type = 'button'; box.append(num, el('span', '', (b ? b.name : '') + danger)); if (note) box.append(el('small', '', note)); box.setAttribute('aria-label', 'いま ' + Math.round(t) + '度、' + (b ? b.name : '') + danger + '、' + V.sceneOf(n).word + (note ? '。' + note : '') + '。今日のくわしい説明を開く'); box.addEventListener('click', open); return box;
+  var num = el('b', '', String(Math.round(t)).replace('-', '−')); num.append(el('i', '', '°')); box.type = 'button'; box.append(num, el('span', '', (b ? b.name : '') + danger)); var line = el('small'); note.forEach(function (x) { var one = el('em'); one.append(V.mark(/雪/.test(x) ? 'snow' : /雨/.test(x) ? 'rain' : 'wind'), el('u', '', x)); line.append(one); }); if (note.length) box.append(line); box.setAttribute('aria-label', 'いま ' + Math.round(t) + '度、' + (b ? b.name : '') + danger + '、' + V.sceneOf(n).word + (note.length ? '。' + note.join('。') : '') + '。今日のくわしい説明を開く'); box.addEventListener('click', open); return box;
 }
 function render() {
   var d = data, h = d.hourly, n = d.current, D = d.daily, c = cities[sel.value], today = n.time.slice(0, 10), L = R.lines(memo), i = Math.max(0, h.time.findIndex(function (t) { return t.slice(0, 13) === n.time.slice(0, 13); })), days = {}, week = [];
@@ -76,10 +85,15 @@ function render() {
   var cal = V.calendar({ days: days, month: state.month, today: today, selected: state.pick, first: state.past && state.past.length ? state.past[0].date : today, last: week[week.length - 1].date, onPick: pick('cal'), onMonth: function (m) { state.month = m; again('cal'); } }); cal.dataset.at = 'cal';
   // カレンダーは畳んでおく（2026-12-26 本人）
   var fold = el('details', 'wx-more'); fold.open = !!state.calOpen; fold.append(el('summary', '', 'カレンダー'), cal); info('cal').forEach(function (e) { fold.append(e); }); fold.addEventListener('toggle', function () { state.calOpen = fold.open; });
-  var colors = V.legend(week); colors.append(about());
+  meaning.replaceChildren(V.legend(week));
+  // 日の出・日の入り：上がる太陽と下がる太陽に時刻だけ。点は、いまの太陽の進み（2026-12-27 本人）
+  function mins(t) { return Number(t.slice(0, 2)) * 60 + Number(t.slice(3)); }
+  var sunRow = el('p', 'wx-sun'), track = el('i'), part = (mins(n.time.slice(11, 16)) - mins(n.rise)) / (mins(n.set) - mins(n.rise)), dot = el('b'); sunRow.setAttribute('role', 'img'); sunRow.setAttribute('aria-label', '日の出 ' + n.rise + '、日の入り ' + n.set); dot.style.left = part * 100 + '%'; if (part >= 0 && part <= 1) track.append(dot);
+  sunRow.append(V.mark('up'), n.rise.replace(/^0/, ''), track, n.set.replace(/^0/, ''), V.mark('down'));
   var first2 = el('h2', 'wx-hide', '1週間の気温。日を押すとくわしく');
-  var parts = [answer(n, first, [rainToday(h, i, n), painful(h, i, L)].filter(Boolean).join('、'), function () { pick('top')(today); }), first2, fig].concat(info('top'), rainPart(h, i, week, today), fold, colors); content.replaceChildren.apply(content, parts); paintSky();
-  source.replaceChildren((d.kma ? '気温：韓国 気象庁' : '気象庁の値ではありません（' + d.source + '）') + '、' + c.name + '、' + Number(n.time.slice(5, 7)) + '月' + Number(n.time.slice(8, 10)) + '日 ' + n.time.slice(11, 16)); if (c.note && d.kma) source.append(el('br'), c.note);
+  var parts = [answer(n, first, [rainToday(h, i, n), painful(h, i, L)].filter(Boolean), function () { pick('top')(today); }), sunRow, first2, fig].concat(info('top'), rainPart(h, i, week, today), fold); content.replaceChildren.apply(content, parts); paintSky();
+  // 出どころは短い1行だけ。場所・観測所の説明は「開発」の中（2026-12-27 本人）
+  source.textContent = (d.kma ? '韓国 気象庁 ' : '気象庁が取れないため ' + d.source + ' ') + n.time.slice(11, 16); where.textContent = c.name + '、' + Number(n.time.slice(5, 7)) + '月' + Number(n.time.slice(8, 10)) + '日 ' + n.time.slice(11, 16) + (c.note && d.kma ? '。' + c.note : '');
 }
 // 描き直しても、押した場所が動かないようにする
 function paintSky() { var a = content.querySelector('.wx-now'); if (data && a) V.sky(data.current, a.getBoundingClientRect().bottom + window.scrollY); }
@@ -130,16 +144,20 @@ function rainToday(h, i, n) {
   for (; j < h.time.length && h.time[j].slice(0, 10) === day; j++) { k = word[V.kindOf(h.weather_code[j])]; if (now ? !k : k) return Number(h.time[j].slice(11, 13)) + '時' + (now ? 'に' + now + 'がやむ' : 'から' + k); }
   return now ? '夜まで' + now : '';
 }
-// 風で寒さがきつい時だけ「風が強く、痛い寒さ」。記録から決めた線があればそれを、なければ -7℃以下で風5m/s以上
-function painful(h, i, L) { var t = h.temperature_2m[i], w = h.wind_speed_10m[i]; return ok(t) && ok(w) && t <= (L && ok(L.pain) ? L.pain : -6.5) && w >= (L && L.wind || 5) ? '風が強く、痛い寒さ' : ''; }
+// 風で寒さがきつい時だけ「風で痛い寒さ」。記録から決めた線があればそれを、なければ -7℃以下で風5m/s以上
+function painful(h, i, L) { var t = h.temperature_2m[i], w = h.wind_speed_10m[i]; return ok(t) && ok(w) && t <= (L && ok(L.pain) ? L.pain : -6.5) && w >= (L && L.wind || 5) ? '風で痛い寒さ' : ''; }
 // 設定（2026-12-27 本人「設定ボタンをもうけて」）：右上の歯車から開く。見た目・地域・ホーム画面に置く。選んだ物はこの端末に残る
 function settings() {
   var open = el('button', 'wx-gear'), box = el('dialog', 'wx-settings'), head = el('div', 'wx-info-head'), close = el('button', '', '×'), row = el('div', 'wx-looks'), area = el('label', 'wx-area');
   open.type = close.type = 'button'; open.setAttribute('aria-label', '設定'); open.title = '設定'; close.setAttribute('aria-label', '閉じる'); box.setAttribute('aria-label', '設定');
   open.append(V.gear()); head.append(el('h2', '', '設定'), close); area.append(el('span', '', '地域'), sel);
-  V.LOOKS.forEach(function (x) { var b = el('button', 'wx-look ' + x.id); b.type = 'button'; b.append(el('i'), el('span', '', x.name)); b.addEventListener('click', function () { try { localStorage.setItem(LOOK, x.id); } catch (e) {} V.setLook(x.id); mark(); if (data) render(); }); row.append(b); });
-  function mark() { V.LOOKS.forEach(function (x, k) { row.children[k].setAttribute('aria-pressed', String(document.body.dataset.look === x.id)); }); }
-  mark(); box.append(head, el('h3', '', '見た目'), row, area, home());
+  V.LOOKS.forEach(function (x) { var b = el('button', 'wx-look ' + x.id); b.type = 'button'; b.append(el('i'), el('span', '', x.name)); b.addEventListener('click', function () { try { localStorage.setItem(LOOK, x.id); } catch (e) {} V.setLook(x.id); chosen(); if (data) render(); }); row.append(b); });
+  function chosen() { V.LOOKS.forEach(function (x, k) { row.children[k].setAttribute('aria-pressed', String(document.body.dataset.look === x.id)); }); }
+  // 奥の「開発」：色の根拠・基準・出どころ・更新の間隔。ふだんは見えない（2026-12-27 本人）。本人の場所や感じ方は書かない
+  var dev = el('div', 'wx-dev'), into = el('button', 'wx-into', '開発'), back = el('button', 'wx-into back', '設定にもどる'), front = el('div'); dev.hidden = true; into.type = back.type = 'button';
+  function turn(on) { front.hidden = on; dev.hidden = !on; box.scrollTop = 0; if (on && !dev.children.length) dev.append(back, meaning, el('h3', '', 'いま出している値'), where, devPage()); (on ? back : into).focus(); } into.addEventListener('click', function () { turn(true); }); back.addEventListener('click', function () { turn(false); });
+  var signs = el('details', 'wx-more'); signs.append(el('summary', '', '印の意味'), marks());
+  chosen(); front.append(el('h3', '', '見た目'), row, area, signs, home(), into); box.append(head, front, dev);
   open.addEventListener('click', function () { box.showModal(); }); close.addEventListener('click', function () { box.close(); }); box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
   root.append(open, box);
 }
@@ -159,15 +177,29 @@ function home() {
   if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone || !window.matchMedia('(pointer: coarse)').matches) return '';
   var box = el('details', 'wx-more'), ol = el('ol'); box.append(el('summary', '', 'ホーム画面に置く')); ['Chrome：右上の「⋮」→「ホーム画面に追加」', 'サムスンのブラウザ：右下の「≡」→「ページを追加」→「ホーム画面」', '「追加」を押すと「天気」のアイコンができる'].forEach(function (t) { ol.append(el('li', '', t)); }); box.append(ol); return box;
 }
-function about() {
-  var box = el('div', 'wx-about'), p = el('p', 'wx-sub', '出どころ：'); box.append(el('h4', '', '決め方'), el('p', 'wx-sub', '雪と雨の印は、その日に降る量です。1つ＝少し（雪1cm未満、雨10mm未満）、2つ＝ふつう、3つ＝多い（雪5cm以上、雨30mm以上）。ふちだけの印は、降りそうだが量の予報がまだない日です。'), el('p', 'wx-sub', '色は気温だけで決め、意味は1年じゅう変えません。「心地よい」から離れるほど、寒い側は濃い青、暑い側は濃い赤と黒になります。色が見分けにくい時は、数字と言葉で分かります。1日の色は、昼の気温（最高気温）の色です。朝の気温は最低気温です。28・31・33℃は疾病管理庁の熱中症の分析、-12℃・33℃（体感）などは気象庁の特報の基準、空気は韓国の PM の等級から（いまの値は気象庁のページの実測、先の値は Open-Meteo の予想）。-7・8・15℃の区切り（人の感じ方の境目）と着る物は、このサイトの目安です。体感は気象庁の式（冬は気温と風、夏は気温と湿度）。医療の判断ではありません。体調が悪い時は、負担が「なし」でも無理をしないでください。'));
-  [['気象庁 特報の基準', 'https://www.weather.go.kr/w/forecast/guide/standard.do'], ['気象庁 体感温度の式', 'https://data.kma.go.kr/climate/windChill/selectWindChillChart.do?pgmNo=111'], ['気象庁 寒波の注意', 'https://www.weather.go.kr/w/hazard/coldwave/safety-guide.do'], ['疾病管理庁 熱中症の分析', 'https://www.kdca.go.kr/bbs/kdca/42/215368/artclView.do'], ['疾病管理庁 冬の血圧', 'https://www.kdca.go.kr/bbs/kdca/42/215075/artclView.do']].forEach(function (x, i) { if (i) p.append('・'); var a = el('a', '', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; p.append(a); }); box.append(p); return box;
+// 開発のページ。根拠は 強い・弱い・文化で変わる に分けて書く。文を直す時は出どころも確かめる
+function devPage() {
+  var box = el('div'), Q = 'https://doi.org/';
+  function part(title, list) { box.append(el('h3', '', title)); var ul = el('ul'); list.forEach(function (x) { var li = el('li', '', x[0]); (x[1] || []).forEach(function (a, i) { li.append(i ? '、' : '（'); var e = el('a', '', a[0]); e.href = a[1]; e.target = '_blank'; e.rel = 'noopener'; li.append(e); }); if (x[1]) li.append('）'); ul.append(li); }); box.append(ul); }
+  var jma = ['気象庁（日本）の配色指針', 'https://www.jma.go.jp/jma/kishou/info/colorguide/HPColorGuide_202007.pdf'], nws = ['米国 HeatRisk', 'https://www.weather.gov/media/aly/FactSheets/Understanding-HeatRisk.pdf'], cra = ['Crameri 2020', Q + '10.1038/s41467-020-19160-7'], ho = ['Ho 2014', Q + '10.1371/journal.pone.0091854'], koe = ['Koenderink 2024', Q + '10.1167/jov.24.7.5'];
+  part('色：根拠がしっかりしている', [['赤と橙は暑い、青は寒いと、すばやく結びつく', [ho]], ['寒いほど濃い青、暑いほど橙から赤。気象機関も同じ並び', [jma]], ['明るい地では、濃い色ほど「多い・強い」と読まれやすい', [['Sibrel 2020', Q + '10.1167/jov.20.12.7']]], ['色だけに頼らない。男性の約8%は色の見え方が違うので、数字・棒の高さ・言葉も使う', [cra]], ['いちばん危険な暑さは赤紫。米国と日本の気象機関も、赤の上に置く', [nws, jma]]]);
+  part('色：根拠が弱い、このサイトの判断', [['凍える＝青紫。「冷たい」の中心は青緑で、紫と冷たさの結びつきは弱い。濃い青のさらに先の段階として使い、言葉も付ける', [koe]], ['心地よい＝緑。危険が少ない印としての習慣で、緑が体によいという意味ではない', [nws]], ['7つの区切りのうち、-7・8・15℃は人の感じ方の目安']]);
+  part('色：人と文化で変わる', [['30人の調査で、約3分の1は、色の暖かさ・冷たさの感じ方が共通の型に合わなかった', [koe]], ['赤を「いちばん暑い」と読むのは多くの人に共通。年上のバングラデシュ系の人は、色を危険の順に使わなかった（28人の聞きとり）', [['Tang 2015', Q + '10.1371/currents.dis.775c310222d5829cb29b7a414370ca50']]]]);
+  part('色にできないこと', [['画面の色で体は暖まらない。赤い照明と青い照明で、温度の感じ分けは変わらなかった（26人、要旨で確認）', [['Battistel 2024', Q + '10.1038/s41598-024-71784-7']]], ['色で健康がよくなるとは書かない。夜は画面を暗めにするほうが眠りによい', [['Brown 2022', Q + '10.1371/journal.pbio.3001571']]]]);
+  part('見え方', [['文字と背景の明るさの比は7以上'], ['隣どうしの色が、赤と緑を見分けにくい型でも分かれるように計算で選んだ。まれな青黄の型では、肌寒いと心地よいが近い'], ['1日の色は、棒の高さと同じ気温の色。昼＝最高、朝＝最低']]);
+  part('判定の基準', [['暑さ 28・31・33℃：熱中症が増える気温', [['疾病管理庁の分析', 'https://www.kdca.go.kr/bbs/kdca/42/215368/artclView.do']]], ['体への負担：寒波・猛暑・強風・大雨の特報の基準', [['韓国 気象庁', 'https://www.weather.go.kr/w/forecast/guide/standard.do']]], ['体感：冬は気温と風、夏は気温と湿度', [['韓国 気象庁の式', 'https://data.kma.go.kr/climate/windChill/selectWindChillChart.do?pgmNo=111']]], ['寒い時の注意', [['韓国 気象庁', 'https://www.weather.go.kr/w/hazard/coldwave/safety-guide.do'], ['疾病管理庁', 'https://www.kdca.go.kr/bbs/kdca/42/215075/artclView.do']]], ['空気は韓国の PM の等級。着る物はこのサイトの目安'], ['雪5cmは大雪注意報の量。ほかの量の境目はこのサイトの目安'], ['医療の判断ではない。体調が悪い時は、負担が「なし」でも無理をしない']]);
+  part('データ', [['いまの気温・湿度・風：韓国 気象庁の観測'], ['更新：見ている間は10分ごと。開いた時は、1時間以内に取った値を先に出し、最新が届いたら入れかえる。だれが見たかは記録しない'], ['予報：韓国 気象庁。取れない時は Open-Meteo、その次に MET Norway'], ['先の空気：Open-Meteo'], ['文字：Figtree、Hanken Grotesk、Barlow、Zen Kaku Gothic New（OFL）']]);
+  return box;
 }
-sel.addEventListener('change', function () { try { localStorage.setItem(CITY, sel.value); } catch (e) {} load(); }); refresh.addEventListener('click', function () { load(); });
+// 印の意味（設定の中）
+function marks() {
+  var box = el('ul', 'wx-key'); [[['snow'], '少し：雪1cm未満、雨10mm未満'], [['snow', 'snow'], 'ふつう'], [['snow', 'snow', 'snow'], '多い：雪5cm以上、雨30mm以上'], [['snow maybe'], '降りそう。量の予報はまだない'], [['wind'], '風。空の線が多いほど強い']].forEach(function (x) { var li = el('li'), m = el('span', 'wx-marks'); x[0].forEach(function (k) { m.append(V.mark(k)); }); li.append(m, el('span', '', x[1])); box.append(li); }); return box;
+}
+sel.addEventListener('change', function () { try { localStorage.setItem(CITY, sel.value); } catch (e) {} load(); });
 ready.then(function () { started = true; load(); });
 // 開いたままの画面でも古い予報を残さない：10分たつか日付が変わったら読み直す（気象庁の実測は10分ごと）
-function check() { if (started && document.visibilityState === 'visible' && !refresh.disabled && (!data || Date.now() - loadedAt > 57e4 || nowIn().slice(0, 10) !== data.current.time.slice(0, 10))) load(!!data && nowIn().slice(0, 10) === data.current.time.slice(0, 10)); }
-document.addEventListener('visibilitychange', check); window.addEventListener('pageshow', function (e) { if (e.persisted) check(); }); setInterval(check, 6e4);
+function check() { if (started && document.visibilityState === 'visible' && !busy && (!data || Date.now() - loadedAt > OLD || nowIn().slice(0, 10) !== data.current.time.slice(0, 10))) load(!!data && Date.now() - loadedAt < HOUR && nowIn().slice(0, 10) === data.current.time.slice(0, 10)); }
+document.addEventListener('visibilitychange', check); window.addEventListener('pageshow', function (e) { if (e.persisted) check(); }); setInterval(check, 6e4); window.addEventListener('online', check);
 });
 // 本人がチャットで言った寒さの感じ方（非公開のメモの写し）。段階をきびしくするのにだけ使い、画面には出さない
 openSealed('weather-feel').then(function (x) { if (x && Array.isArray(x.records)) { memo = x.records; redraws.forEach(function (f) { f(); }); } });
