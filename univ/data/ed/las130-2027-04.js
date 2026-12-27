@@ -1117,3 +1117,9 @@ TW_EDR('las130', '2027-04', {
 
 // 研究・出典の暗記だけの問いを、考えれば答えられる問いに（2026-12-21 ひびき「覚えてないと答えられないものは良いものではない。問いから学べることがないから」）
 TW_EDR('las130', '2027-04', {"las130u13":{"0":["A spot on a city map becomes, for you, \"the café where I always studied for exams\". Which idea from geography describes this change?","Space becomes place through experience and meaning.",["A postal code turns a space into a place.","Drawing it on an official map with a name turns a space into a place.","A new highway turns it into a place."],"Yi-Fu Tuan argued that space becomes place as we pause in it and give it meaning; a map can locate a spot, but only experience makes it a place."]}}, {"las130u13":{"0":["町の地図の上の1つの点が、あなたにとって「いつも試験勉強をしたカフェ」になる。この変化を表す地理学の考えは？","空間は、経験と意味によって場所になる。",["郵便番号が、空間を場所に変える。","公式の地図に名前をつけてかくと、空間が場所に変わる。","新しい高速道路が、そこを場所にする。"],"トゥアンは、人が立ち止まって意味を与えると空間は場所になると論じた。地図は地点を示せるが、場所にするのは経験だけ。"]}});
+// 国や社会の統計・議員の数を覚えるだけの問いを、考える問いに（2026-12-27 本人がカードで「統計と議員の数を直す」）。数字は「なぜ」に回す
+TW_EDR('las130', '2027-04', {
+  "las130u9": {"3":["More than half of South Korea's people live in a small part of its land around Seoul. A town far away loses its young people. Which plan best uses the idea of push and pull?","Create good jobs and services there, so there is less reason to leave",["Put up signs that ask young people to be loyal to their home town","Build a faster road to Seoul, so that moving there becomes easier","Count the people more often, so that the numbers become correct"],"The capital region holds over half the people on about 12 percent of the land. People move because of what pushes them out and what pulls them in, so a plan has to change those reasons."]}
+}, {
+  "las130u9": {"3":["韓国では、人口の半分以上が、ソウルのまわりのせまい土地に住む。遠くの町からは若い人がへっている。人をおし出す力と引きつける力の考えを、いちばんよく使った計画は？","町によい仕事とサービスをつくり、出ていく理由をへらす",["ふるさとを大事にするよう、若い人によびかける看板を立てる","ソウルへの道をもっと速くして、引っ越しをしやすくする","人口をもっとひんぱんに数えて、正確な数字を出す"],"首都圏は国土の約12%に人口の半分以上が住む。人は、おし出す理由と引きつける理由で動く。だから、その理由のほうを変える計画が要る。"]}
+});
