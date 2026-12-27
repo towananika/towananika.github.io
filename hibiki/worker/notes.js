@@ -2,18 +2,19 @@
 // 2026-12-27 本人「オーナーとしてログインした私には見せられるようにして」「この開発ページは管理者以上の権限でみれる。会員管理で、一般、関係者、管理者、オーナーなどある。」
 // 共通ログインの札（Authorization: Bearer）で本人を確かめ、段階に合う鍵だけを渡す。役割は会員管理（people.js、プロジェクト "triathlon-game"）のもの。
 // 鍵はこの箱（Durable Object "notes"）だけに置き、公開リポジトリには置かない。
-//   POST /notes/keys                       → { level, keys: { owner?, admin? } }  管理者は admin だけ、オーナーは両方。関係者と一般は forbidden
-//   POST /notes/put  { key, for? }         → { ok, at }    オーナーだけ。for は "admin" か "owner"（なければ owner）。画面が、本当に開けた鍵だけを送る
+//   POST /notes/keys                       → { level, keys: { owner?, admin?, member? } }  関係者は member、管理者は admin と member、オーナーは全部。一般は forbidden
+//   POST /notes/put  { key, for? }         → { ok, at }    オーナーだけ。for は "member"、"admin"、"owner"（なければ owner）。画面が、本当に開けた鍵だけを送る
 //   POST /notes/key                        → { key, at }   オーナーだけ（前の画面のため。まだなければ { error: "none" }）
+// 関係者が見られるのは「絵、キャラ、声だけ」（2026-12-27 本人の答え）。
 // 鍵は64けた。オーナーの鍵は合言葉から作ったもの（合言葉そのものは来ない）。
-const KEY = /^[0-9a-f]{64}$/, BOX = { owner: "key", admin: "key:admin" };
+const KEY = /^[0-9a-f]{64}$/, BOX = { owner: "key", admin: "key:admin", member: "key:member" }, SEES = { owner: ["owner", "admin", "member"], admin: ["admin", "member"], member: ["member"] };
 
 // who: { owner: bool, role: "admin" | "member" | "" }
 export async function notesHandle(storage, action, input = {}, who = {}, now = Date.now()) {
-  const level = who.owner === true ? "owner" : who.role === "admin" ? "admin" : "";
+  const level = who.owner === true ? "owner" : who.role === "admin" || who.role === "member" ? who.role : "";
   if (action === "keys" && level) {
     const keys = {};
-    for (const n of level === "owner" ? ["owner", "admin"] : ["admin"]) { const v = await storage.get(BOX[n]); if (v) keys[n] = v.key; }
+    for (const n of SEES[level]) { const v = await storage.get(BOX[n]); if (v) keys[n] = v.key; }
     return { level, keys };
   }
   if (level !== "owner") return { error: "forbidden" };
