@@ -390,6 +390,30 @@
     "keywords": "資料 ファイル 書類 写真 PDF 保管 非公開 鍵 アーカイブ"
   },
   {
+    "url": "health/record.html",
+    "title": "くわしい記録（健康）",
+    "description": "からだのサイン・湿度・食事まで、その日の体調を記録",
+    "keywords": "体調 記録 サイン 頭痛 肩こり だるい 乾燥 静電気 湿度 食事 歩いた 夢 健康"
+  },
+  {
+    "url": "health/trend.html",
+    "title": "14日の流れ（健康）",
+    "description": "調子・元気・睡眠・水・歩くの14日の流れ",
+    "keywords": "体調 流れ グラフ 推移 調子 元気 つながり 健康"
+  },
+  {
+    "url": "health/allergy.html",
+    "title": "アレルギー検査",
+    "description": "2024年2月の検査。108項目",
+    "keywords": "アレルギー 検査 花粉 食物 IgE 健康"
+  },
+  {
+    "url": "health/guide.html",
+    "title": "体の目安",
+    "description": "睡眠・歩く・運動・水・食べる量の目安",
+    "keywords": "目安 睡眠時間 歩数 運動 水 腹八分 健康"
+  },
+  {
     "url": "health/exercise.html",
     "title": "筋トレの記録",
     "description": "ホームトレーニングの回数とセット・続いた日",

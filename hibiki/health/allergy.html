@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アレルギー検査 — 健康</title>
+<meta name="description" content="2024年2月のアレルギー検査">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script src="../sync.js"></script>
+<meta name="theme-color" content="#eef3ec">
+<link rel="stylesheet" href="health.css">
+</head>
+<body>
+<main>
+  <div class="top"><a class="brand" href="./">← 健康</a></div>
+  <h1>アレルギー検査</h1>
+
+  <p class="note">2024年2月・108項目</p>
+  <section class="card al" id="al"><p class="note">ログインした端末で見られます。</p></section>
+</main>
+<script>
+if (window.HibikiSync) HibikiSync.open("allergy").then(function (A) {
+  if (!A) return;
+  var all = [];
+  A.groups.forEach(function (g) { g[1].forEach(function (x) { all.push(x); }); });
+  var top = all.slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6);
+  var max = A.cut / 0.7;
+  document.getElementById("al").innerHTML =
+    '<div class="al-ok"><b>すべて陰性</b><small>108項目、どれも反応なし<br>採血 ' + A.drawn.replace(/-/g, "/") + '</small></div>' +
+    '<h3>高めの6つ（赤い線＝0.35から反応あり）</h3>' +
+    top.map(function (x) { return '<div class="al-bar"><span>' + x[0] + '</span><i><u style="width:' + (x[1] / max * 100) + '%"></u></i><span>' + x[1].toFixed(2) + '</span></div>'; }).join("") +
+    '<h3>ぜんぶの値（IU/mL）</h3>' +
+    A.groups.map(function (g) { return '<details><summary>' + g[0] + '（' + g[1].length + '）</summary><p>' + g[1].map(function (x) { return x[0] + ' ' + x[1].toFixed(2); }).join("、") + '</p></details>'; }).join("") +
+    '<p class="note">ふるい分けの検査です。症状が出たら病院でくわしく調べます。</p>';
+});
+</script>
+</body>
+</html>
