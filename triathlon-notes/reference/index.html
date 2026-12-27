@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>トライアスロン開発の参考</title>
+<meta name="description" content="3Dゲーム「トライアスロン」を作るときに見返す参考ページ。日本・韓国・中国・台湾の1〜18歳の身長と体重を男女別に1歳ごとに並べ、年齢を選ぶと4つの国・地域の値を比べられる。出典と注意点、ゲームの方針もまとめた資料。プールの青を背景に子どもの背くらべの絵が並ぶ。">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1a26);--ink:light-dark(#10222f,#eaf3f9);--sub:light-dark(#4b6170,#a9bfcd);--line:light-dark(#d3dfe6,#2a3f4f);--pool:light-dark(#0874b8,#07507f);--red:light-dark(#c23a1e,#ff9076);--soft:light-dark(#e2f2fb,#12293a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.7 "M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(16px,calc((100vw - 1180px)/2))}
+h1{text-wrap:balance;word-break:auto-phrase;font-size:clamp(28px,5vw,46px);line-height:1.15;margin:0 0 8px;font-weight:800}
+h2{font-size:clamp(23px,3vw,30px);line-height:1.3;margin:0 0 14px;font-weight:800}
+h3{font-size:18px;margin:24px 0 6px;font-weight:800}
+p{margin:0 0 12px;max-width:44em}a{color:var(--red);text-underline-offset:3px}
+.scroll{overflow-x:auto}
+#top{background:var(--pool);color:#fff;padding-bottom:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+button{font:inherit;color:inherit}
+.row button{min-height:44px;padding:0 16px;border:2px solid #ffffff80;border-radius:22px;background:none;cursor:pointer}
+.row button[aria-pressed=true]{background:#fff;color:#07507f;border-color:#fff;font-weight:800}
+:focus-visible{outline:3px solid #ff7a59;outline-offset:2px}
+#line{display:grid;grid-template-columns:repeat(18,minmax(48px,1fr));height:292px;min-width:864px;
+ background:linear-gradient(#ffffff59,#ffffff59) 0 72px/100% 2px no-repeat,linear-gradient(#ffffff59,#ffffff59) 0 132px/100% 2px no-repeat,linear-gradient(#ffffff59,#ffffff59) 0 192px/100% 2px no-repeat;position:relative}
+#line button{border:0;background:none;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;cursor:pointer;height:292px;color:#fff}
+#line b{font-size:13px;line-height:1.4}#line i{font-style:normal;height:40px;line-height:40px;font-size:15px;width:100%;text-align:center}
+#line svg{display:block;fill:#a9d8f5}#line svg .cap{fill:#0b1c28}
+#line [aria-pressed=true]{background:#ffffff26}#line [aria-pressed=true] svg{fill:#fff}
+#line [aria-pressed=true] i{background:#fff;color:#07507f;font-weight:800}
+.note{font-size:14px;color:var(--sub)}#top .note{color:#fff;margin:12px 0 0}
+#pick{background:var(--soft)}
+#pick table{max-width:720px}#pick td{font-size:clamp(17px,2.6vw,22px);font-weight:800}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);white-space:nowrap}th{font-size:14px;color:var(--sub)}td.name,th.name{font-weight:800}
+tr.on td{background:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:28px 48px}
+ul{margin:0 0 12px;padding-left:1.3em;max-width:46em}li{margin-bottom:8px}
+blockquote{margin:0;font-weight:800;font-size:18px;line-height:1.55}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 48px}dt{color:var(--sub);font-size:14px}dd{margin:0}
+@media(max-width:600px){table{font-size:14px}.scroll .name{position:sticky;left:0;background:var(--bg);padding-right:12px}tr.on .name{background:var(--soft)}}
+</style></head><body><a href="../" style="display:block;padding:10px 16px;background:#13222e;color:#fff">トライアスロンの資料へ</a>
+<header id="top" class="band"><h1>トライアスロン開発の参考</h1>
+<p>キャラの体格と、これまでに決まった方針をここで見返せます。年齢を押すと、下に4つの国・地域の値が出ます。</p>
+<div class="row" id="cs" role="group" aria-label="国・地域"></div><div class="row" id="ss" role="group" aria-label="性別"></div>
+<p class="note">横線は下から50・100・150cm。数字は身長（cm）です。絵の頭と体の比率は飾りで、統計の値ではありません。</p>
+<div class="scroll" id="sc"><div id="line"></div></div></header>
+<section id="pick" class="band"><h2 id="pt"></h2><table><thead><tr><th class="name">国・地域</th><th>男子 cm / kg</th><th>女子 cm / kg</th></tr></thead><tbody id="pb"></tbody></table></section>
+<section class="band"><h2>1〜18歳の身長と体重</h2><p>数字は「身長cm / 体重kg」です。どこも9〜10歳で女子が男子を追い越し、12〜13歳で男子が抜き返します。</p>
+<div class="two" id="full"></div>
+<p class="note" style="margin-top:14px">* 日本は1つの年齢・性別で25〜53人だけの調査なので、ぶれが大きい値です。韓国と台湾はWHOの世界基準で、現地の実測ではありません。</p>
+<div class="two"><div><h3>日本の19〜25歳</h3><p class="note">1歳ごとの公表値があるのは日本だけでした。どの値も29〜58人の調査で、ぶれが大きめです。</p><div class="scroll"><table id="ad"></table></div></div>
+<div><h3>韓国の今の子（2025年、学年別）</h3><p class="note">上の表の韓国は2017年の基準です。最近の実測では、体重がもっと重くなっています。</p><div class="scroll"><table id="kr"></table></div></div></div></section>
+<section class="band" style="background:var(--soft)"><h2>数字を使うときの注意</h2><ul>
+<li><b>国の差は数cmなら決めつけない。</b>日本は実際に測った平均、ほかは成長の基準に使う中央値です。韓国は誕生日の時点の値なので、同じ「10歳」でも日本のほうが半年ほど育った子の平均になります。</li>
+<li><b>古めの値がある。</b>韓国・台湾の値と、中国の7歳以上の体重（2005年、都市部）です。今の子はもっと重い傾向です。</li>
+<li><b>韓国と台湾は転記サイトの値。</b>元の資料を開けなかったため、正確さが要るときは原本で確かめてください。</li>
+<li><b>入っていない地域。</b>香港・マカオ・北朝鮮・モンゴルです。</li></ul>
+<h3>出典</h3><ul>
+<li>日本：<a href="https://www.mext.go.jp/content/20250213-mxt_chousa01-000040132_1.pdf">学校保健統計調査 令和6年度</a>（5〜17歳）、<a href="https://www.mhlw.go.jp/content/001742496.pdf">国民健康・栄養調査 令和6年</a>（ほかの年齢）</li>
+<li>韓国：<a href="https://info-sea-mer115.co.kr/%EB%82%98%EC%9D%B4%EB%B3%84-%ED%8F%89%EA%B7%A0-%ED%82%A4%EC%99%80-%EB%AA%B8%EB%AC%B4%EA%B2%8C-%EC%9A%B0%EB%A6%AC-%EC%95%84%EC%9D%B4%EB%8A%94-%EC%A0%95%EC%83%81%EC%A0%81%EC%9C%BC%EB%A1%9C-%EC%84%B1/">2017年 小児青少年成長図表の転記</a>、<a href="https://jupjupday.kr/growth/grade/">2025年 学生健康検査の転記</a></li>
+<li>中国：<a href="https://www.nhc.gov.cn/wjw/c100311/202211/923e7646561d4b88b72da9097d4da4d5/files/1743494775650_75549.pdf">7歳未満の成長基準 WS/T 423-2022</a>、<a href="https://m.chinacdc.cn/jkyj/yyyjk2/jswj13949/201807/P020240905519507376411.pdf">7〜18歳の身長 WS/T 612-2018</a>、<a href="https://doi.org/10.1371/journal.pone.0059569">7〜18歳の体重（2005年調査の論文）</a></li>
+<li>台湾：<a href="https://www.parenting.com.tw/article/6000856">親子天下の表</a>（元の論文は<a href="https://doi.org/10.1016/S1875-9572(10)60014-9">Chen &amp; Chang 2010</a>、PubMedで確認）</li></ul></section>
+<section class="band"><h2>ゲームの方針</h2><p>「」の中は本人の言葉です（2026年12月27日）。</p><dl>
+<div><dt>目的</dt><dd><blockquote>「３D空間で子どもキャラが世界を冒険する」</blockquote></dd></div>
+<div><dt>キャラの見た目</dt><dd><blockquote>「３Dキャラモデリングを強化して」「ベンチマークは原神、ブルアカ、ウマ娘。」</blockquote></dd></div>
+<div><dt>髪と目の色</dt><dd><blockquote>「普段、ゲームのキャラは髪色、目の色で個性化するけど、トライアスロンではそれをさける。基本、黒髪、黒目にする」</blockquote></dd></div>
+<div><dt>世界の見た目</dt><dd><blockquote>「現実のような美しい世界」</blockquote></dd></div>
+<div><dt>街とキャラ</dt><dd><blockquote>「変化する都市、キャラはAIやユーザーが操作する自己をもつキャラ」</blockquote></dd></div>
+<div><dt>気持ちとストレス</dt><dd><blockquote>「キャラはプレイヤーの行動に反すると行動を拒否または行動はするが、ストレスが溜まる」</blockquote></dd></div>
+<div><dt>キャラの個性</dt><dd><blockquote>「学生・子どもの悩みを一人の個性としてキャラ化する」</blockquote></dd></div></dl>
+<div class="two" style="margin-top:28px"><div><h3>まだ決まっていないこと</h3><ul><li>キャラと世界の3Dデザイン。案を見て本人が選びます。</li><li>複数人が同時に入るオンラインにするか。答えが出るまでは1人用で作っています。</li><li>目標に足す作品。Claudeのおすすめは「風のタクト」「Sky 星を紡ぐ子どもたち」「ブレス オブ ザ ワイルド」「A Short Hike」で、返事はまだです。</li></ul></div>
+<div><h3>Claudeが仮に決めたこと</h3><ul><li>ブラウザで遊ぶ形にする。</li><li>移動は「走る・自転車・泳ぐ」の3つにする。</li><li>サイトに置くときは新しいフォルダを使う。/triathlon/ と /play/triathlon/ は別のゲームが使っています。</li></ul></div></div></section>
+<script>{
+const D={"日本":{"男":[[81.4,10.4,1],[88.3,12.4,1],[96.0,14.2,1],[102.5,16.1,1],[110.6,19.0,0],[116.7,21.4,0],[122.6,24.2,0],[128.5,27.6,0],[134.0,31.2,0],[139.7,35.2,0],[146.0,39.6,0],[154.0,45.3,0],[161.1,50.5,0],[166.1,55.0,0],[168.6,59.0,0],[169.9,60.5,0],[170.8,62.2,0],[170.1,61.1,1],[169.1,59.8,1],[170.1,62.4,1],[170.7,63.4,1],[171.8,66.1,1],[173.1,66.1,1],[172.3,65.3,1],[170.2,66.6,1]],"女":[[76.9,9.7,1],[86.7,11.8,1],[95.9,14.2,1],[102.3,15.6,1],[109.6,18.7,0],[115.8,21.0,0],[121.8,23.7,0],[127.7,26.9,0],[134.1,30.5,0],[141.1,35.0,0],[147.8,40.1,0],[152.3,44.4,0],[155.0,47.5,0],[156.4,49.6,0],[157.1,51.1,0],[157.7,52.0,0],[158.0,52.5,0],[155.5,49.0,1],[158.9,50.5,1],[157.1,50.3,1],[156.1,49.3,1],[156.9,51.0,1],[159.6,51.8,1],[157.6,50.8,1],[156.4,49.3,1]]},"韓国":{"男":[[75.7,9.6,1],[87.1,12.2,1],[96.5,14.7,0],[103.1,16.8,0],[109.6,19.0,0],[115.9,21.3,0],[122.1,24.2,0],[127.9,27.5,0],[133.4,31.3,0],[138.8,34.7,0],[144.7,38.2,0],[151.4,43.1,0],[158.6,48.7,0],[165.0,55.0,0],[169.2,60.1,0],[171.4,63.1,0],[172.6,65.0,0],[173.6,67.0,0]],"女":[[74.0,9.0,1],[85.7,11.5,1],[95.4,14.2,0],[101.9,16.3,0],[108.4,18.4,0],[114.7,20.7,0],[120.8,23.4,0],[126.7,26.6,0],[132.6,30.2,0],[139.1,34.4,0],[145.8,38.7,0],[151.7,43.7,0],[155.9,47.7,0],[158.3,50.5,0],[159.5,52.6,0],[160.0,53.7,0],[160.2,54.1,0],[160.6,54.0,0]]},"中国":{"男":[[76.7,10.1,0],[88.2,12.6,0],[97.5,14.6,0],[104.9,16.7,0],[112.0,19.1,0],[118.8,21.6,0],[125.5,24.1,0],[130.7,27.3,0],[135.8,30.5,0],[140.8,33.7,0],[146.0,37.7,0],[152.2,42.5,0],[160.2,48.1,0],[165.6,53.4,0],[169.0,57.1,0],[170.6,59.4,0],[171.4,60.7,0],[171.4,61.4,0]],"女":[[75.2,9.4,0],[87.0,11.9,0],[96.2,14.1,0],[103.7,16.2,0],[110.8,18.4,0],[117.5,20.7,0],[124.1,22.6,0],[129.3,25.3,0],[134.9,28.2,0],[141.2,31.8,0],[147.4,36.1,0],[152.4,40.8,0],[156.1,44.8,0],[157.8,47.8,0],[158.5,49.8,0],[158.9,50.8,0],[159.2,51.2,0],[160.0,51.4,0]]},"台湾":{"男":[[75.7,9.6,1],[87.8,12.2,1],[96.1,14.3,1],[103.5,16.3,1],[110.0,18.3,1],[115.6,20.9,0],[121.2,23.6,0],[126.8,26.3,0],[131.8,28.8,0],[136.5,31.5,0],[142.0,35.3,0],[148.8,40.3,0],[156.9,46.5,0],[163.7,52.5,0],[167.6,56.5,0],[170.0,59.0,0],[171.5,61.0,0],[172.0,62.5,0]],"女":[[74.0,8.9,1],[86.4,11.5,1],[95.1,13.9,1],[102.7,16.1,1],[109.4,18.2,1],[114.8,20.5,0],[120.3,22.8,0],[125.8,25.4,0],[131.3,28.2,0],[137.5,31.8,0],[144.5,36.9,0],[150.5,41.7,0],[154.5,45.4,0],[156.8,48.1,0],[157.9,49.6,0],[158.7,50.5,0],[159.3,51.0,0],[159.5,51.0,0]]}};
+const K=[['小1',122.4,25.5,120.8,24.1],['小2',128.0,28.9,126.9,27.4],['小3',134.2,34.1,133.0,31.4],['小4',140.4,39.2,139.9,36.6],['小5',146.0,44.5,146.0,40.7],['小6',153.0,50.8,152.5,46.0],['中1',161.4,57.0,157.4,50.7],['中2',167.3,62.8,159.5,53.2],['中3',170.8,66.9,160.6,55.4],['高1',173.0,70.5,161.3,57.1],['高2',173.8,72.4,161.3,57.4],['高3',174.4,73.5,161.8,58.2]];
+const $=i=>document.getElementById(i),C=Object.keys(D),f=x=>x.toFixed(1),v=(d,s)=>f(d[0])+' / '+f(d[1])+(s&&d[2]?'*':'');
+let c='日本',s='男',a=10;
+const fig=(h,n)=>{const H=h*1.2,W=Math.min(46,H*.3),r=H/(4+n*.17)/2,x=W/2,t=r*2+1,hip=H*.56,b=W*.2;
+ return `<svg width="${W}" height="${H}" aria-hidden="true"><circle cx="${x}" cy="${r}" r="${r*.86}"/><path class="cap" d="M${x-r*.9} ${r}a${r*.9} ${r*.9} 0 0 1 ${r*1.8} 0z"/><rect x="${x-b}" y="${t}" width="${b*2}" height="${hip-t+b}" rx="${b*.7}"/><rect x="${x-b}" y="${hip-b}" width="${b*.88}" height="${H-hip+b}" rx="${b*.4}"/><rect x="${x+b*.12}" y="${hip-b}" width="${b*.88}" height="${H-hip+b}" rx="${b*.4}"/><rect x="${x-b*1.75}" y="${t+b*.2}" width="${b*.6}" height="${(hip-t)*1.05}" rx="${b*.3}"/><rect x="${x+b*1.15}" y="${t+b*.2}" width="${b*.6}" height="${(hip-t)*1.05}" rx="${b*.3}"/></svg>`};
+const opt=(id,L,get,set)=>{$(id).innerHTML=L.map(o=>`<button type="button" data-v="${o}" aria-pressed="${o===get()}">${o.length<2?o+'子':o}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset.v);for(const q of $(id).children)q.setAttribute('aria-pressed',q===b);line()}};
+const line=()=>{$('line').innerHTML=D[c][s].slice(0,18).map((d,i)=>`<button type="button" data-a="${i+1}" aria-pressed="${i+1===a}" aria-label="${i+1}歳 ${f(d[0])}cm"><b>${f(d[0])}</b>${fig(d[0],i+1)}<i>${i+1}歳</i></button>`).join('');pick()};
+const pick=()=>{$('pt').textContent=a+'歳の身長と体重';$('pb').innerHTML=C.map(k=>`<tr><td class="name">${k}</td><td>${v(D[k]['男'][a-1],1)}</td><td>${v(D[k]['女'][a-1],1)}</td></tr>`).join('');document.querySelectorAll('#full tbody tr').forEach(r=>r.classList.toggle('on',+r.dataset.a===a))};
+$('line').onclick=e=>{const b=e.target.closest('button');if(!b)return;a=+b.dataset.a;for(const q of $('line').children)q.setAttribute('aria-pressed',q===b);pick()};
+$('full').innerHTML=['男','女'].map(x=>`<div><h3>${x}子</h3><div class="scroll"><table><thead><tr><th class="name">年齢</th>${C.map(k=>`<th>${k}</th>`).join('')}</tr></thead><tbody>${D['日本'][x].slice(0,18).map((_,i)=>`<tr data-a="${i+1}"><td class="name">${i+1}歳</td>${C.map(k=>`<td>${v(D[k][x][i],1)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`).join('');
+const two=(h,R)=>`<thead><tr><th class="name">${h}</th><th>男子</th><th>女子</th></tr></thead><tbody>${R.map(r=>`<tr><td class="name">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody>`;
+$('ad').innerHTML=two('年齢',D['日本']['男'].slice(18).map((d,i)=>[i+19+'歳',v(d),v(D['日本']['女'][i+18])]));
+$('kr').innerHTML=two('学年',K.map(k=>[k[0],f(k[1])+' / '+f(k[2]),f(k[3])+' / '+f(k[4])]));
+opt('cs',C,()=>c,x=>c=x);opt('ss',['男','女'],()=>s,x=>s=x);line();
+$('sc').scrollLeft=48*a-$('sc').clientWidth/2;
+}</script></body></html>

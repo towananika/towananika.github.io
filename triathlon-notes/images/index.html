@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雨上がりの世界イメージ集</title>
+<meta name="description" content="オリジナルのゲーム世界のイメージ画像を見比べて選ぶページ。雨上がりの坂の町の3つの絵柄、直した町、赤・緑・青の3都市、東京・ソウル・上海・台北、暮らし、工房、まだ直っていない土地、黒髪黒目の子どもと学生6人の全身と影。好きな絵に印をつけ、選んだ名前をコピーできる。ムードボード、コンセプトアート集。">
+<meta name="robots" content="noindex">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1a24);--ink:light-dark(#13222e,#eaf2f7);--sub:light-dark(#4b5d6b,#a9bac7);--band:light-dark(#d9eefb,#16303f);--acc:#ffd23e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip;padding-bottom:84px}
+header img{display:block;width:100%;height:min(56vw,62vh);object-fit:cover;object-position:50% 70%}
+.w{max-width:1240px;margin:auto;padding:clamp(24px,4vw,52px) 16px}
+section:nth-of-type(even){background:var(--band)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.15;margin:0 0 12px}h2{font-size:clamp(24px,3vw,32px);line-height:1.3;margin:0 0 8px}h3{font-size:18px;margin:10px 0 2px}
+p{margin:0 0 8px;max-width:44em}.n{color:var(--sub);font-size:14px}
+.g{display:grid;gap:24px;grid-template-columns:repeat(var(--c),minmax(0,1fr));margin-top:20px}
+@media(max-width:760px){.g{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;display:flex;flex-direction:column}figcaption{flex:1}
+.z{border:0;padding:0;background:none;cursor:zoom-in;display:block}.z img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.wide{display:block;width:100%;margin-top:16px}img[src^=chara-]{background:#fff}.z img[src^=chara-]{aspect-ratio:550/751;object-fit:contain}
+button{font:inherit;color:inherit}:focus-visible{outline:3px solid #1c7fc0;outline-offset:2px}
+.k{align-self:flex-start;min-height:44px;padding:6px 18px;border:2px solid var(--ink);border-radius:22px;background:none;cursor:pointer}
+.k[aria-pressed=true]{background:var(--acc);color:#13222e;border-color:var(--acc);font-weight:700}
+footer{position:fixed;inset:auto 0 0;background:#13222e;color:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+footer button{flex:none;min-height:44px;padding:6px 18px;border:0;border-radius:22px;background:var(--acc);color:#13222e;font-weight:700;cursor:pointer}
+#s{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog{border:0;padding:0;background:#000;max-width:96vw}dialog img{display:block;max-width:96vw;max-height:92vh}dialog::backdrop{background:#000c}
+</style></head><body><a href="../" style="display:block;padding:10px 16px;background:#13222e;color:#fff">トライアスロンの資料へ</a>
+<header><img src="style-anime.jpg" alt="雨上がりの朝、海へ下る坂の町"></header>
+<main id="m"><div class="w"><h1>雨上がりの世界</h1><p>好きな絵に印をつけてください。絵の細部はすべて案で、決まった設定ではありません。絵を押すと大きくなります。</p><p class="n">画像はすべてGeminiで生成。</p></div></main>
+<footer><span id="s" role="status">まだ選んでいません</span><button id="c">選んだ名前をコピー</button></footer>
+<dialog id="d"><img id="di" alt=""></dialog>
+<script>
+{
+const S=[
+["絵柄","「明るいアニメ」に決まりました。同じ坂の町を3つの描き方で比べたものです。",3,[
+["style-anime","明るいアニメ","青空がはっきり映る。キャラを重ねやすい。"],
+["style-watercolor","淡い水彩","絵本のように静か。気持ちの話に合う。"],
+["style-real","現実そっくり","湿った空気まで本物に近い。キャラの絵とはなじみにくい。"]]],
+["現実の都市","東アジアの主要都市の、雨上がりです。",2,[
+["city-tokyo","東京","川沿いの遊歩道、青い橋、下町の家並みと白い電波塔。"],
+["city-seoul","ソウル","韓屋の瓦屋根がならぶ石畳の坂と、夕焼けの街。"],
+["city-shanghai","上海","石造りの古い建物と、向こう岸の高層ビル。朝の金色の光。"],
+["city-taipei","台北","屋根つきの歩道、鉢植えとスクーター、雲のかかる緑の山。"]]],
+["トライアの町","戦争のあと、人の手で直した町です。最初の現実の町と同じ、海へ下る坂として描きました。",2,[
+["tria-town","直した坂の町","色の違う瓦、継ぎ足した板とトタン、支え木をした古い大木と若い木。"],
+["life","夕暮れの食堂とパン屋","湯気と明かり、干した傘。荷物を運ぶ小さなロボットがいる。"],
+["workshop","発明家の工房","昔の偉人が生まれて、ものを作る夢を見る場所。窓にはまだ少し雨が残っている。"],
+["unrestored","まだ直っていない土地","見渡すかぎりの草と細い若木、家の土台の石、使われない線路。遠くに小さく町が見える。"]]],
+["3つの都市","レッド、グリーン、ブルーの理想の姿を絵にする試みです。",3,[
+["red","レッド","白い壁に赤い手すり、緑の屋上、路面電車と荷物運びロボット、だれでも立てる大きな階段の広場。"],
+["green","グリーン","同じくらいの家、段々畑、水路、風車、共同の市場。"],
+["blue","ブルー","白い石とガラスの学び舎、海へ続く運河、青い葉の木、水の上に浮く光の輪。"]]],
+["キャラの見本","最初の6人です。性格、名前、服はどれも案で、これから色ごとに男女3人ずつへ広げます。全員が黒髪、黒目です。",3,[
+["chara-yuzu","ユズ（8歳）","大人用の黄色いレインコート。胸に家の鍵と鈴。"],
+["chara-riku","リク（10歳）","ポケットに石、背中に大きな塾かばん。"],
+["chara-haru","ハル（11歳）","オレンジの長い手ぬぐい。今にも走り出しそう。"],
+["chara-mio","ミオ（13歳）","右だけの結び髪と、全部ちがうキーホルダー。"],
+["chara-nagi","ナギ（15歳）","絵の具のついた上着と、背中の大きな画板。"],
+["chara-sora","ソラ（16歳）","祖父の大きなカーディガン、ねぎの入った袋と水とう。"]]]
+];
+const N={},m=document.getElementById('m'),K='ame-world-picks';let p=[];
+try{p=JSON.parse(localStorage.getItem(K))||[]}catch(e){}
+m.insertAdjacentHTML('beforeend',S.map(([h,t,c,a])=>`<section><div class="w"><h2>${h}</h2><p>${t}</p><div class="g" style="--c:${c}">${a.map(([i,n,x])=>{N[i]=n;return `<figure><button class="z" data-z="${i}" aria-label="${n}を大きく見る"><img src="${i}.jpg" alt="${n}"></button><figcaption><h3>${n}</h3><p>${x}</p></figcaption><button class="k" id="k-${i}" data-k="${i}">これがいい</button></figure>`}).join('')}</div></div></section>`).join(''));
+p=p.filter(i=>N[i]);
+const s=document.getElementById('s'),d=document.getElementById('d'),im=document.getElementById('di');
+const txt=()=>p.map(i=>N[i]).join('、');
+const draw=()=>{document.querySelectorAll('.k').forEach(b=>{const o=p.includes(b.dataset.k);b.setAttribute('aria-pressed',o);b.textContent=o?'選びました':'これがいい'});s.textContent=p.length?txt():'まだ選んでいません'};
+m.addEventListener('click',e=>{const k=e.target.closest('.k'),z=e.target.closest('.z');
+if(k){const i=k.dataset.k;p=p.includes(i)?p.filter(x=>x!==i):[...p,i];try{localStorage.setItem(K,JSON.stringify(p))}catch(e){}draw()}
+if(z){im.src=z.dataset.z+'.jpg';im.alt=N[z.dataset.z];d.showModal()}});
+d.addEventListener('click',()=>d.close());
+document.getElementById('c').addEventListener('click',async()=>{if(!p.length){s.textContent='先に絵を選んでください';return}
+const t='選んだイメージ：'+txt();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}
+s.textContent=ok?'コピーしました。チャットに貼ってください':'コピーできませんでした：'+txt()});
+m.insertAdjacentHTML('beforeend','<section style="background:#fff;color:#13222e"><div class="w"><h2>影だけでも見分けられる</h2><p>6人を設計の身長の比で並べ、黒くぬりつぶしました。</p><img class="wide" src="chara-lineup.jpg" alt="6人を身長順に並べた絵"><img class="wide" src="chara-shadow.jpg" alt="6人の影"></div></section>');
+draw();
+}
+</script></body></html>

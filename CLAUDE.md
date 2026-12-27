@@ -18,6 +18,7 @@ towananika の公開サイトはすべてこの1つのリポジトリ（2026-11-
 | `nacha/` | NACHA | `nacha/NACHA_CORE.md` |
 | `hiyoko/` | HIYOKO ファンサイト | `hiyoko/AGENTS.md` |
 | `triathlon/` | 物語とゲーム「九つの光」（仮名。2026-12-27 に「トライアスロン」から改名） | `triathlon/AGENTS.md` |
+| `triathlon-notes/` | 新しいゲーム「トライアスロン」の研究と案の資料（2026-12-27、Claude のアーティファクトから移した）。`triathlon/`・`play/triathlon/` とは別 | `triathlon-notes/CLAUDE.md` |
 | `uso/` | ゲーム「ひとりだけ、うそ」 | `uso/CLAUDE.md` |
 | `nyanya/` | ゲーム「にゃん屋（仮）」 | `nyanya/CLAUDE.md` |
 | `asobi/` | あそびの好みさがし | `asobi/CLAUDE.md` |
