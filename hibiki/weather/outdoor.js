@@ -117,7 +117,9 @@ function fromKma(j) {
     var sum = 0, min = d.min; h.time.forEach(function (t, i) { if (t.slice(0, 10) !== d.date) return; sum += h.precipitation[i]; if (!ok(min) || h.temperature_2m[i] < min) min = h.temperature_2m[i]; });
     D.time.push(d.date); D.temperature_2m_min.push(min); D.temperature_2m_max.push(d.max); D.precipitation_sum.push(sum); D.precipitation_probability_max.push(Math.max(d.popAm || 0, d.popPm || 0)); D.wet_code.push(word((d.popAm || 0) >= (d.popPm || 0) ? d.am : d.pm));
   });
-  var cur = pick(h, 0); if (j.now) { cur.time = j.now.time; ['pm25', 'pm10', 'rise', 'set'].forEach(function (k) { cur[k] = j.now[k]; }); }
+  var cur = pick(h, 0); if (j.now) { cur.time = j.now.time; ['pm25', 'pm10', 'rise', 'set'].forEach(function (k) { cur[k] = j.now[k]; });
+    // 雲の量を観測していれば（0〜10）、いまの空は予報でなく観測で。雨と雪は予報の印を残す
+    if (ok(j.now.cloud)) { cur.cloud = j.now.cloud; if (cur.weather_code <= 3) cur.weather_code = j.now.cloud <= 2 ? 0 : j.now.cloud <= 5 ? 1 : j.now.cloud <= 8 ? 2 : 3; } }
   return { source: '韓国 気象庁', kma: true, current: cur, hourly: h, daily: D };
 }
 // 予備の元：ノルウェー気象研究所（MET Norway）。韓国・日本の時間（+9）
@@ -134,11 +136,16 @@ function fromMet(j) {
   var now = iso(Date.now()).slice(0, 13), z = Math.max(0, h.time.findIndex(function (t) { return t.slice(0, 13) === now; }));
   return { source: 'MET Norway', kma: false, current: pick(h, z), hourly: h, daily: D };
 }
+// 太陽の高さと向き（度）。time は +9 の時計。場所と時刻から計算（誤差は1度より小さい）
+function solar(time, lat, lon) {
+  var r = Math.PI / 180, day = Date.parse(time.slice(0, 16) + 'Z') / 864e5 - 10957.5 - .375, M = (357.529 + .98560028 * day) * r, q = 280.459 + .98564736 * day, L = (q + 1.915 * Math.sin(M) + .02 * Math.sin(2 * M)) * r, e = 23.439 * r, dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / r;
+  var H = ((280.46062 + 360.98564737 * day + lon - ra) % 360 + 540) % 360 - 180, alt = Math.asin(Math.sin(lat * r) * Math.sin(dec) + Math.cos(lat * r) * Math.cos(dec) * Math.cos(H * r)), az = Math.atan2(Math.sin(H * r), Math.cos(H * r) * Math.sin(lat * r) - Math.tan(dec) * Math.cos(lat * r)) / r + 180; return { alt: alt / r, az: az };
+}
 // 日の出・日の入り（時計は +9）。気象庁の値がない時だけ計算で出す。ずれは2分ほど
 function sun(date, lat, lon) {
   var r = Math.PI / 180, day = Date.parse(date + 'T03:00Z') / 864e5 - 10957.5, M = (357.529 + .98560028 * day) * r, L = (280.459 + .98564736 * day + 1.915 * Math.sin(M) + .02 * Math.sin(2 * M)) * r, e = 23.439 * r, dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / r;
   var eq = ((280.459 + .98564736 * day - ra + 180) % 360 + 360) % 360 - 180, noon = 720 - 4 * (lon - 135) - 4 * eq, half = Math.acos((Math.sin(-.833 * r) - Math.sin(lat * r) * Math.sin(dec)) / (Math.cos(lat * r) * Math.cos(dec))) / r * 4;
   function hm(m) { m = Math.round(m); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); } return { rise: hm(noon - half), set: hm(noon + half) };
 }
-return { sun: sun, WET: WET, wetLevel: wetLevel, dayWet: dayWet, DAYWET: DAYWET, BANDS: BANDS, FEEL: FEEL, LEVELS: LEVELS, TIPS: TIPS, band: band, main: main, wear: wear, todo: todo, feel: feel, lines: lines, hour: hour, day: day, fromKma: fromKma, fromMet: fromMet };
+return { solar: solar, sun: sun, WET: WET, wetLevel: wetLevel, dayWet: dayWet, DAYWET: DAYWET, BANDS: BANDS, FEEL: FEEL, LEVELS: LEVELS, TIPS: TIPS, band: band, main: main, wear: wear, todo: todo, feel: feel, lines: lines, hour: hour, day: day, fromKma: fromKma, fromMet: fromMet };
 });

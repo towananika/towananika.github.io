@@ -50,6 +50,12 @@ export function parsePast(html) {
   }));
   return days;
 }
+// 有人の観測所の、いまの雲の量（0〜10）。人か機械が空を見て測った値で、1時間ごと
+export function parseCloud(html, stn) {
+  const row = flat(html).split("<tr>").find((r) => r.includes("&amp;stn=" + stn + '"')), c = row && num(([...row.matchAll(/<td>(.*?)<\/td>/g)][3] || [])[1]);
+  return c !== null && c !== undefined && c >= 0 && c <= 10 ? c : null;
+}
+const SKY = { 11: "108", 26: "159" }; // 市の番号の頭 → 雲を測っている観測所
 // 無人の観測所の1時間ごとの表（数日分）→ { 日付: [{hr,t}…] }
 export function parseAws(html) {
   const out = {};
@@ -86,10 +92,11 @@ export async function kma(params, get = fetch) {
   const code = params.get("code") || "", stn = params.get("stn") || "";
   if (/^\d{10}$/.test(code)) {
     const q = `code=${code}&unit=m%2Fs`;
-    const [x, d, n] = await Promise.all([need("rss/dfs/hr1-forecast.do?zone=" + code, 600), need("wnuri-fct2021/main/digital-forecast.do?" + q + "&hr1=Y", 600), read("wnuri-fct2021/main/current-weather.do?" + q + "&aws=N", 300).catch(() => "")]);
+    const [x, d, n, sky] = await Promise.all([need("rss/dfs/hr1-forecast.do?zone=" + code, 600), need("wnuri-fct2021/main/digital-forecast.do?" + q + "&hr1=Y", 600), read("wnuri-fct2021/main/current-weather.do?" + q + "&aws=N", 300).catch(() => ""), SKY[code.slice(0, 2)] ? read("observation/land/city-obs.do", 600).catch(() => "") : ""]);
     const h = parseHours(x), days = parseDays(d);
     if (!h || !h.hours.length || !days.length) throw new Error("format");
-    return { source: "kma", issued: h.issued, now: parseNow(n), hours: h.hours, days };
+    const here = parseNow(n); if (here) here.cloud = parseCloud(sky, SKY[code.slice(0, 2)]);
+    return { source: "kma", issued: h.issued, now: here, hours: h.hours, days };
   }
   if (/^\d{2,3}$/.test(stn)) {
     const [days, y, today] = await Promise.all([/^[4-9]\d\d$/.test(stn) ? awsMonth(stn, read) : need(`observation/land/past-obs/obs-by-day.do?stn=${stn}&obs=1`, 3600).then(parsePast), yesterday(stn, read).catch(() => null), todaySoFar(stn, read).catch(() => [])]);

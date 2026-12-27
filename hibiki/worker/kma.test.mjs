@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { held, heldStore, kma, parseHours, parseDays, parseNow, parsePast, parseAws } from './kma.js';
+import { held, heldStore, kma, parseHours, parseDays, parseNow, parsePast, parseAws, parseCloud } from './kma.js';
 const xml = '<tm>202612261700</tm><body><data seq="0"> <hour>19</hour> <day>0</day> <temp>-9.0</temp> <sky>1</sky> <pty>0</pty> <pcp>0.0</pcp> <sno>0.0</sno> <pop>0</pop> <ws>2.1</ws> <reh>50</reh> </data><data seq="1"><hour>24</hour><day>0</day><temp>-10.0</temp><sky>4</sky><pty>3</pty><pcp>1.0</pcp><sno>1.0</sno><pop>60</pop><ws>1.0</ws><reh>60</reh></data></body>';
 const days = '<div class="dfs-daily-slide" data-date="2026-12-31" x><span class="wic" title="오전 날씨 흐림">흐림</span><span class="wic" title="오후 날씨 맑음"></span><strong>최저 : </strong><span>-5℃</span><strong>최고 : </strong><span>2℃</span><strong class="hid">오전 강수확률</strong><span>10%</span><strong class="hid">오후 강수확률</strong><span>20%</span></div>';
 const now = '<span>12.26.(토) 17:40</span> <span class="tmp">-8.4<small>℃</small></span><span class="chill">체감(-13.1℃)</span><span class="lbl ic-hm">습도</span><span class="val">35 </span><span class="lbl ic-wind">바람</span><span class="val">북서 2.6 </span><span class="lbl rn-hr1 ic-rn">강수</span><span class="val">- </span>';
@@ -20,3 +20,4 @@ test('持っている値：1時間以内は先に返し、new=1 なら5分で取
   for (let i = 0; i < 60; i++) await go('code=' + (2e9 + i), 9000 + i); assert.equal(m.size, 40);
   assert.deepEqual(await held({ wxHeld: async () => { throw Error('x'); } }, q('stn=108'), load, T), { v: n, age: 0 });
 });
+test('いまの雲の量：その観測所の行だけ、空欄は null', () => { const row = (n, c) => `<tr>\n<td><a href="x?a=1&amp;stn=${n}">x</a></td> <td>맑음</td> <td>20 이상</td> <td>${c}</td> <td>1</td></tr>`, page = row(108, '7') + row(159, '&nbsp;'); assert.equal(parseCloud(page, '108'), 7); assert.equal(parseCloud(page, '159'), null); assert.equal(parseCloud(page, '10'), null); assert.equal(parseCloud('', undefined), null); });

@@ -33,7 +33,7 @@ function last(key, value) { try { if (value) localStorage.setItem(LAST, JSON.str
 function keep() { if (data && !mini) last('', { key: sel.value + (cities[sel.value].code || ''), at: loadedAt, data: data, past: state.past, yesterday: state.yesterday, today: state.today }); }
 // 新しい値に入れかえる。急に変えず、1秒ほどで移る（動きを減らす設定の人には、すぐ）
 function swap(fresh) {
-  var c = cities[sel.value], sun = R.sun(nowIn().slice(0, 10), c.lat, c.lon); data.current.rise = data.current.rise || sun.rise; data.current.set = data.current.set || sun.set;
+  var c = cities[sel.value], sun = R.sun(nowIn().slice(0, 10), c.lat, c.lon); data.current.rise = data.current.rise || sun.rise; data.current.set = data.current.set || sun.set; var high = R.solar(data.current.time, c.lat, c.lon); data.current.alt = high.alt; data.current.az = high.az;
   var move = !fresh && !mini && V.shift && V.shift(content); render(); if (move) { move(); calm = Date.now() + 1100; } keep();
 }
 function soon() { clearTimeout(later); later = setTimeout(function () { if (data) { render(); keep(); } }, Math.max(0, calm - Date.now())); }
@@ -202,6 +202,7 @@ function devPage() {
   part('見え方', [['文字と背景の明るさの比は7以上'], ['隣どうしの色が、赤と緑を見分けにくい型でも分かれるように計算で選んだ。まれな青黄の型では、肌寒いと心地よいが近い'], ['1日の色は、棒の高さと同じ気温の色。昼＝最高、朝＝最低']]);
   part('判定の基準', [['暑さ 28・31・33℃：熱中症が増える気温', [['疾病管理庁の分析', 'https://www.kdca.go.kr/bbs/kdca/42/215368/artclView.do']]], ['体への負担：寒波・猛暑・強風・大雨の特報の基準', [['韓国 気象庁', 'https://www.weather.go.kr/w/forecast/guide/standard.do']]], ['体感：冬は気温と風、夏は気温と湿度', [['韓国 気象庁の式', 'https://data.kma.go.kr/climate/windChill/selectWindChillChart.do?pgmNo=111']]], ['寒い時の注意', [['韓国 気象庁', 'https://www.weather.go.kr/w/hazard/coldwave/safety-guide.do'], ['疾病管理庁', 'https://www.kdca.go.kr/bbs/kdca/42/215075/artclView.do']]], ['空気は韓国の PM の等級。着る物はこのサイトの目安'], ['雪5cmは大雪注意報の量。ほかの量の境目はこのサイトの目安'], ['医療の判断ではない。体調が悪い時は、負担が「なし」でも無理をしない']]);
   part('1時間ごとの気温と日差し', [['過ぎた時間は観測した値、いまから先は予報'], ['日差しはグラフの下の細い帯。黄色が濃いほど日差しが多い見込み。空の予報（快晴1、晴れ0.6、くもり0.15、雨と雪0）に、太陽の高さの目安をかけた計算'], ['測った日射量ではないので、数字は出さない']]);
+  part('空の絵', [['太陽の高さと向き：地域と時刻から計算。低い時は橙、高い時は白い光'], ['雲の量：ソウルと釜山は、気象庁の観測所で1時間ごとに測った値（0〜10）。ほかの地域と、値がない時は予報から'], ['日差しの強さ：太陽の高さと雲の量からの見積もり。測った日射量ではない', [['雲と日射の式 Kasten 1980', Q + '10.1016/0038-092X(80)90391-6']]]]);
   part('データ', [['いまの気温・湿度・風：韓国 気象庁の観測'], ['更新：見ている間は10分ごと。開いた時は、1時間以内に取った値を先に出し、最新が届いたら入れかえる。だれが見たかは記録しない'], ['予報：韓国 気象庁。取れない時は Open-Meteo、その次に MET Norway'], ['先の空気：Open-Meteo'], ['文字：Figtree、Hanken Grotesk、Barlow、Zen Kaku Gothic New（OFL）']]);
   return box;
 }
