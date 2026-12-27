@@ -87,7 +87,7 @@ function render() {
   var fold = el('details', 'wx-more'); fold.open = !!state.calOpen; fold.append(el('summary', '', 'カレンダー'), cal); info('cal').forEach(function (e) { fold.append(e); }); fold.addEventListener('toggle', function () { state.calOpen = fold.open; });
   meaning.replaceChildren(V.legend(week));
   var first2 = el('h2', 'wx-hide', '1週間の気温。日を押すとくわしく');
-  var parts = [answer(n, first, [rainToday(h, i, n), painful(h, i, L)].filter(Boolean), function () { pick('top')(today); }), first2, fig].concat(info('top'), hourStrip(h, i, L, n, today), rainPart(h, i, week, today), fold); content.replaceChildren.apply(content, parts); paintSky();
+  var parts = [answer(n, first, [rainToday(h, i, n, week, today), painful(h, i, L)].filter(Boolean), function () { pick('top')(today); }), first2, fig].concat(info('top'), hourStrip(h, i, n, week, today), fold); content.replaceChildren.apply(content, parts); paintSky();
   // 出どころは短い1行だけ。場所・観測所の説明は「開発」の中（2026-12-27 本人）
   source.textContent = (d.kma ? '韓国 気象庁 ' : '気象庁が取れないため ' + d.source + ' ') + n.time.slice(11, 16); where.textContent = c.name + '、' + Number(n.time.slice(5, 7)) + '月' + Number(n.time.slice(8, 10)) + '日 ' + n.time.slice(11, 16) + (c.note && d.kma ? '。' + c.note : '');
 }
@@ -135,10 +135,9 @@ function wetOf(h, x) {
 function amount(w) { var v = w && w.level ? w.kind === 'snow' && w.cm ? w.cm : w.mm : 0; return v ? (v < 1 ? '1' : '約' + Math.round(v)) + (w.kind === 'snow' && w.cm ? 'cm' : 'mm') + (v < 1 ? '未満' : '') + '（' + R.DAYWET[w.level] + '）' : ''; }
 function levelAt(h, i, kind) { return R.wetLevel(kind, h.precipitation[i], h.snowfall ? h.snowfall[i] : 0); }
 // 今日降る日だけ「18時から雪」、降っている時は「19時に雪がやむ」
-function rainToday(h, i, n) {
-  var word = { rain: '雨', snow: '雪' }, now = word[V.sceneOf(n).kind], j = i + 1, k, day = n.time.slice(0, 10);
-  for (; j < h.time.length && h.time[j].slice(0, 10) === day; j++) { k = word[V.kindOf(h.weather_code[j])]; if (now ? !k : k) return Number(h.time[j].slice(11, 13)) + '時' + (now ? 'に' + now + 'がやむ' : 'から' + k); }
-  return now ? '夜まで' + now : '';
+function rainToday(h, i, n, week, today) {
+  var f = nextWet(h, i, n, week, today), word = f && f.kind === 'snow' ? '雪' : '雨', at = function (q) { return h.time[q] && h.time[q].slice(0, 10) === today ? Number(h.time[q].slice(11, 13)) + '時' : ''; };
+  if (!f || f.from === undefined || !at(f.from)) return ''; return f.from > i ? at(f.from) + 'から' + word : at(f.to + 1) ? at(f.to + 1) + 'に' + word + 'がやむ' : '夜まで' + word;
 }
 // 風で寒さがきつい時だけ「風で痛い寒さ」。記録から決めた線があればそれを、なければ -7℃以下で風5m/s以上
 function painful(h, i, L) { var t = h.temperature_2m[i], w = h.wind_speed_10m[i]; return ok(t) && ok(w) && t <= (L && ok(L.pain) ? L.pain : -6.5) && w >= (L && L.wind || 5) ? '風で痛い寒さ' : ''; }
@@ -157,33 +156,41 @@ function settings() {
   open.addEventListener('click', function () { box.showModal(); }); close.addEventListener('click', function () { box.close(); }); box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
   root.append(open, box);
 }
-// 雨の部分：つぎに降る1回ぶん（降らない時は出さない）。3時間までの切れ目はつづきとみる
-function rainPart(h, i, week, today) {
-  var wet = function (j) { var k = V.kindOf(h.weather_code[j]); return (k === 'rain' || k === 'snow') && !(h.est && h.est[j]) ? k : ''; }, a = i, name = function (d) { var k = dayDiff(d, today); return k === 0 ? '今日' : k === 1 ? '明日' : weekday(d) + '曜'; }, box = el('section', 'wx-rain'), later, z, j, max = 0, peak = -1, snow = false, list = [], word, text;
-  while (a < h.time.length && !wet(a)) a++;
-  if (a >= h.time.length) { later = week.filter(function (x) { return x.k && wetOf(h, x); })[0]; if (!later) return ''; word = wetOf(h, later).kind === 'snow' ? '雪' : '雨'; box.append(el('h2', '', word), el('p', '', name(later.date) + 'に' + word + '。量の予報は、まだ出ていない')); return box; }
-  for (z = j = a; j < h.time.length && j - z <= 3 && j - a < 24; j++) if (wet(j)) z = j;
-  for (j = a; j <= z; j++) { var k = wet(j), l = k ? levelAt(h, j, k) : 0; if (k === 'snow') snow = true; if (l > max) { max = l; peak = j; } list.push({ hr: Number(h.time[j].slice(11, 13)), kind: k, level: l }); }
-  var kind = snow ? 'snow' : 'rain', same = list.every(function (x) { return !x.kind || x.level === max; }), at = function (q) { return Number(h.time[q].slice(11, 13)) + '時'; }; word = snow ? '雪' : '雨';
-  text = (a === i ? 'いま' + word : name(h.time[a].slice(0, 10)) + ' ' + at(a) + 'から' + word) + (max && !same ? '、' + at(peak) + 'が' + (snow ? '多い' : '強い') : max ? '（' + R.WET[kind][max] + '）' : '') + (z + 1 < h.time.length && !(h.est && h.est[z + 1]) && z - a < 23 ? '。' + (h.time[z + 1].slice(0, 10) !== h.time[a].slice(0, 10) ? name(h.time[z + 1].slice(0, 10)) + ' ' : '') + at(z + 1) + 'にやむ' : '');
-  var say = el('p'); text.split(/(?<=。)/).forEach(function (t) { say.append(el('span', '', t)); }); box.append(el('h2', '', word), say, V.rainBars({ label: '時間ごとの' + word + 'の強さ。' + text, hours: list })); return box;
+// その時刻に降る物。いまの時刻だけは、予報でなく観測した天気で見る
+function wetAt(h, j, i, n) { var k = j === i ? V.sceneOf(n).kind : h.est && h.est[j] ? '' : V.kindOf(h.weather_code[j]); return k === 'rain' || k === 'snow' ? k : ''; }
+// 1時間の量：「2cm」「4mm」、1未満は「少し」
+function hourAmount(h, j, kind) { var cm = h.snowfall && h.snowfall[j] || 0, mm = h.precipitation[j] || 0, v = kind === 'snow' ? cm : mm; return v >= 1 ? Math.round(v) + (kind === 'snow' ? 'cm' : 'mm') : cm || mm ? '少し' : ''; }
+// つぎに降る1回：始まり from・終わり to（時刻の番号）と「明日 3時から雪。9時にやむ」。3時間までの切れ目はつづきとみる。降らない時は null
+function nextWet(h, i, n, week, today) {
+  var a = i, z, j, snow = false, later, word, name = function (q) { var d = h.time[q].slice(0, 10), k = dayDiff(d, today); return k === 0 ? '' : dayName(d, today) + ' '; }, at = function (q) { return Number(h.time[q].slice(11, 13)) + '時'; };
+  while (a < h.time.length && !wetAt(h, a, i, n)) a++;
+  if (a >= h.time.length) { later = week.filter(function (x) { return x.k && wetOf(h, x); })[0]; return later ? { kind: wetOf(h, later).kind, text: dayName(later.date, today) + 'に' + (wetOf(h, later).kind === 'snow' ? '雪' : '雨') + '。時刻はまだ出ていない' } : null; }
+  for (z = j = a; j < h.time.length && j - z <= 3 && j - a < 24; j++) if (wetAt(h, j, i, n)) { z = j; if (wetAt(h, j, i, n) === 'snow') snow = true; }
+  word = snow ? '雪' : '雨';
+  return { kind: snow ? 'snow' : 'rain', from: a, to: z, text: (a === i ? 'いま' + word : name(a) + at(a) + 'から' + word) + (z + 1 < h.time.length && !(h.est && h.est[z + 1]) && z - a < 23 ? '。' + (h.time[z + 1].slice(0, 10) !== h.time[a].slice(0, 10) ? name(z + 1) : '') + at(z + 1) + 'にやむ' : '') };
 }
-// 1時間ごと：今日の0時から、いまの24時間先まで。開いた時は、いまの時刻が左（2026-12-27 本人「6こくらい」「絶対時間」）
-function hourStrip(h, i, L, n, today) {
+function dayName(d, today) { var k = dayDiff(d, today); return k === 1 ? '明日' : weekday(d) + '曜'; }
+// 1時間ごと：今日の0時から、いまの24時間先まで（つぎの雪・雨がその先なら、終わるまで。48時間まで）。開いた時は、いまの時刻が左（2026-12-27 本人「6こくらい」「絶対時間」）
+function hourStrip(h, i, n, week, today) {
+  var fall = nextWet(h, i, n, week, today), far = fall && fall.from !== undefined && fall.from - i <= 44 ? Math.min(48, Math.max(24, fall.to + 1 - i)) : 24, start = -1;
   var box = el('section', 'wx-day24'), hours = [], at = Number(n.time.slice(11, 13)), up = Number(n.rise.slice(0, 2)) + n.rise.slice(3) / 60, down = Number(n.set.slice(0, 2)) + n.set.slice(3) / 60, dark = function (hr) { return hr < up || hr > down; };
   if (state.today && state.today.date === today) state.today.hours.forEach(function (x) { if (x.hr < at) hours.push({ hr: x.hr, t: x.t, past: true, night: dark(x.hr) }); });
   var first = hours.length, next = R.sun(new Date(Date.parse(today + 'T00:00Z') + 864e5).toISOString().slice(0, 10), cities[sel.value].lat, cities[sel.value].lon), all = [], first2 = 0, tomorrow = false;
-  for (var j = i; j < h.time.length && j <= i + 24; j++) { if ((h.est && h.est[j]) || !ok(h.temperature_2m[j])) continue; var hr = Number(h.time[j].slice(11, 13)), k = V.kindOf(j === i && n.precipitation === 0 && ok(n.weather_code) ? n.weather_code : h.weather_code[j]); hours.push({ hr: hr, t: h.temperature_2m[j], now: j === i, next: !hr && j > i, night: dark(hr), wet: k === 'rain' || k === 'snow' ? k : '', sun: dark(hr) ? 0 : Math.sqrt(Math.sin(Math.PI * (hr - up) / (down - up))) * ({ clear: 1, fair: .6, cloud: .15 }[k] || 0) }); }
-  if (hours.length - first < 4) return '';
+  for (var j = i; j < h.time.length && j <= i + far; j++) { if ((h.est && h.est[j]) || !ok(h.temperature_2m[j])) continue; var hr = Number(h.time[j].slice(11, 13)), k = j === i ? V.sceneOf(n).kind : V.kindOf(h.weather_code[j]), wet = wetAt(h, j, i, n); hours.push({ hr: hr, t: h.temperature_2m[j], now: j === i, next: !hr && j > i ? dayName(h.time[j].slice(0, 10), today) : '', night: dark(hr), wet: wet, level: wet ? levelAt(h, j, wet) : 0, amount: wet ? hourAmount(h, j, wet) : '', starts: fall && j === fall.from, sun: dark(hr) ? 0 : Math.sqrt(Math.sin(Math.PI * (hr - up) / (down - up))) * ({ clear: 1, fair: .6, cloud: .15 }[k] || 0) }); }
   // 日の出・日の入りを、その時刻の間に入れる（明日の分は計算した明日の時刻）
   hours.forEach(function (x, q) {
     if (x.next) tomorrow = true; var was = hours[q - 1], t = tomorrow ? next : n;
     if (was) [['up', t.rise], ['down', t.set]].forEach(function (e) { var m = Number(e[1].slice(0, 2)) + e[1].slice(3) / 60; if (!x.next && was.hr <= m && m < x.hr) { all.push({ edge: e[0], at: e[1].replace(/^0/, ''), t: (was.t + x.t) / 2, past: x.past }); if (q <= first) first2++; } });
     all.push(x);
   }); hours = all; first += first2;
-  var row = V.strip({ label: '1時間ごとの気温。横に動かせます', hours: hours }), moved = false; box.append(el('h2', '', '1時間ごと'), row);
-  requestAnimationFrame(function () { row.scrollLeft = state.slid === undefined ? first * row.col : state.slid + first * row.col; requestAnimationFrame(function () { moved = true; }); }); // 位置は、いまの時刻から数えて覚える
-  row.addEventListener('scroll', function () { if (moved && row.isConnected) state.slid = row.scrollLeft - first * row.col; }, { passive: true }); return box;
+  // つぎの雪・雨が、見えている所より先の時だけ、その列に「23時から雪」を出す。押すとそこまで動き、見えたら消える
+  var line = ''; if (fall) { hours.forEach(function (x, q) { if (x.starts) start = q; }); line = el(start < 0 ? 'p' : 'button', 'wx-next'); if (start >= 0) line.type = 'button'; line.append(V.mark(fall.kind), el('span', '', fall.text)); if (start >= 0) line.append(el('i', '', '›')); }
+  if (hours.length - first < 4) { if (line) box.append(line); return line ? box : ''; }
+  var row = V.strip({ label: '1時間ごとの気温。横に動かせます', hours: hours }), moved = false; box.append(el('h2', '', '1時間ごと'), row, line);
+  function seen() { if (start >= 0) line.hidden = (start + .6) * row.col < row.scrollLeft + row.clientWidth; }
+  if (start >= 0) line.addEventListener('click', function () { row.scrollTo({ left: (start - 1) * row.col, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  requestAnimationFrame(function () { row.scrollLeft = state.slid === undefined ? first * row.col : state.slid + first * row.col; seen(); requestAnimationFrame(function () { moved = true; }); }); // 位置は、いまの時刻から数えて覚える
+  row.addEventListener('scroll', function () { seen(); if (moved && row.isConnected) state.slid = row.scrollLeft - first * row.col; }, { passive: true }); return box;
 }
 // ホーム画面から1回で開くための手順（もうホーム画面から開いている時と、PCでは出さない）
 function home() {
