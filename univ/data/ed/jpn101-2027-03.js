@@ -470,7 +470,7 @@
         '長時間労働には本当の健康の危険があり、日本の仕事への考え方も変わってきている。'],
       q: [['Why did lifetime employment encourage very long working hours?', 'Workers stayed in one company for life, so loyalty, long hours and evenings with coworkers became the way to show commitment and be promoted', ['Because the law demanded twelve-hour days', 'Because workers were paid only for weekends', 'Because companies had no offices'], 'Security was traded for loyalty and time.'],
         ['A manager says, "My team works 60 hours a week, but they are young, so it is fine." Using the WHO and ILO findings, what is the best reply?', 'Working 55 or more hours a week raises the risk of stroke and heart disease, and the harm builds up over years, so age does not make it safe', ['Young people cannot get sick from work', 'Only physical jobs are risky', '60 hours is the legal minimum'], 'The WHO/ILO study links 55+ hours with higher stroke and heart disease deaths later in life.']],
-      qj: [['終身雇用がとても長い労働時間を生んだのはなぜか。', '1つの会社に一生いるので、忠誠・長時間・同僚との夜のつきあいが、やる気を見せて昇進する方法になったから', ['法律が1日12時間を求めたから', '週末だけ給料が出たから', '会社に事務所がなかったから'], '安定とひきかえに、忠誠と時間をさし出した。'],
+      qj: [['日本の終身雇用が、とても長い労働時間を生んだのはなぜか。', '1つの会社に一生いるので、忠誠・長時間・同僚との夜のつきあいが、やる気を見せて昇進する方法になったから', ['法律が1日12時間を求めたから', '週末だけ給料が出たから', '会社に事務所がなかったから'], '安定とひきかえに、忠誠と時間をさし出した。'],
         ['あるマネージャーが「うちのチームは週60時間働くけど、若いから大丈夫」と言う。WHO と ILO の結果から、いちばんよい返事は？', '週55時間以上働くと脳卒中や心臓病の危険が上がり、害は何年もかけてたまるので、若さで安全にはならない', ['若い人は仕事で病気にならない', '体を使う仕事だけが危ない', '60時間は法律の最低'], 'WHO と ILO の研究は、週55時間以上を、のちの脳卒中と心臓病の死に結びつける。']],
       x: [['Yamauchi and colleagues (2017) report that in 2014, 30.0 percent of men in Japan worked 49 hours or more a week, more than in Western developed countries, and that the same year Japan passed the "Act on Promotion of Preventive Measures against Karoshi." What did that act mainly do?', 'It made preventing overwork deaths a national task: research, awareness (every November), counseling and support', ['It banned all overtime at once', 'It closed companies with long hours', 'It paid workers to retire at 40'], 'The 2014 act built a national framework; the 2019 law added hard limits with penalties.'],
         ['WHO and ILO estimated that long working hours led to 745,000 deaths from stroke and heart disease worldwide in 2016. What does this tell you about karoshi?', 'Overwork deaths are not only a Japanese problem; Japan gave the world a word for a global risk', ['Only Japan has overwork deaths', 'Long hours prevent heart disease', 'The number is falling to zero'], 'The Japanese word named something many countries face.']],
@@ -512,7 +512,7 @@
         '住んで直してくれる人に、地方の空き家をとても安くゆずる町がある。'],
       q: [['Why can a country with crowded cities also have millions of empty houses?', 'Young people move to big cities while rural populations age and shrink, so homes empty out where people leave', ['Because new houses are illegal', 'Because cities have no apartments', 'Because people live in two houses at once'], 'Location matters: crowding and emptiness happen in different places.'],
         ['A rural town has many akiya and few children. Using the lecture, which plan combines more than one solution?', 'Offer cheap houses to young families, welcome foreign workers, use care robots and let older people keep working', ['Tear down all homes and leave', 'Ban people from moving to cities', 'Wait for the birth rate to fix itself'], 'Japan is trying several solutions at once.']],
-      qj: [['混んだ町のある国に、何百万もの空き家もあるのはなぜか。', '若い人が大都市へ移り、地方の人口は年をとって減るので、人が出ていく場所で家が空くから', ['新しい家が違法だから', '町にマンションがないから', '人が同時に2つの家に住むから'], '場所が大事。混雑と空き家は別の場所で起きる。'],
+      qj: [['大都市が混んでいる日本に、何百万もの空き家もあるのはなぜか。', '若い人が大都市へ移り、地方の人口は年をとって減るので、人が出ていく場所で家が空くから', ['新しい家が違法だから', '町にマンションがないから', '人が同時に2つの家に住むから'], '場所が大事。混雑と空き家は別の場所で起きる。'],
         ['ある町に空き家が多く、子どもが少ない。講から、いくつもの解決を組み合わせた案は？', '若い家族に安い家を出し、外国の働き手をむかえ、介護ロボットを使い、お年寄りが働きつづけられるようにする', ['家をすべてこわして出ていく', '都会への引っこしを禁じる', '出生率が自然にもどるのを待つ'], '日本はいくつもの解決を同時にためしている。']],
       x: [['The Statistical Handbook of Japan 2025 says that in 2023 vacant dwellings rose to 9 million, a vacancy rate of 13.8 percent, "the highest-ever ratio." About what share of homes is that?', 'About one in seven', ['About one in two', 'About one in fifty', 'Almost none'], '13.8 percent is close to 1/7 (14.3 percent).'],
         ['The handbook reports that Japan’s natural population change (births minus deaths) turned negative in 2005 for the first time since 1899, apart from wartime years without data. What does this mean for the future even if birth rates rise a little?', 'The population will keep shrinking for decades, because deaths in a large older group exceed births', ['The population will double soon', 'Deaths will stop', 'Nothing will change'], 'Population momentum means a turn takes a long time.']],
@@ -655,10 +655,10 @@ TW_EDR('jpn101', '2027-03', {
   }
 }, {
   "ljp3": {
-    1: ["東京と横浜のあいだに何が開いた？","日本で最初の鉄道",["最初の空港","韓国への橋","女性のための大学"],"日本最初の鉄道は1872年に東京と横浜のあいだに開いた。"]
+    1: ["明治の初めの1872年、東京と横浜のあいだに何が開いた？","日本で最初の鉄道",["最初の空港","韓国への橋","女性のための大学"],"日本最初の鉄道は1872年に東京と横浜のあいだに開いた。"]
   },
   "ljp9": {
-    0: ["鉄道会社は何について謝った？","電車が20秒早く出発したこと",["電車が1日遅れて着いたこと","席のない電車","ストライキ"],"2017年11月、つくばエクスプレスの電車が20秒早く出発し、会社は正式に謝った。"]
+    0: ["つくばエクスプレスの会社は、2017年に何について謝った？","電車が20秒早く出発したこと",["電車が1日遅れて着いたこと","席のない電車","ストライキ"],"2017年11月、つくばエクスプレスの電車が20秒早く出発し、会社は正式に謝った。"]
   }
 });
 

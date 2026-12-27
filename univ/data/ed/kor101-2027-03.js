@@ -48,7 +48,7 @@
         '同じ本に、かしこい人は朝のうちに、ゆっくりな人でも10日で学べるとある。「何年も」はまちがい。'],
       q: [['Why did a phonetic alphabet help ordinary people more than Chinese characters did?', 'It has a small set of letters for sounds, so anyone who speaks Korean can learn to write it quickly', ['It had more letters than Chinese', 'It was only for scholars', 'It replaced spoken Korean with Chinese'], 'Chinese characters need thousands of signs learned over years; an alphabet for sounds needs only a few dozen.'],
         ['A teacher has two weeks to teach adults who cannot read. Using the lecture, what is the best plan?', 'Teach the sound letters of an alphabet like Hangul, which a slow learner can master in about ten days', ['Teach 3,000 Chinese characters first', 'Wait until they are children again', 'Teach only by speaking, never writing'], 'Sejong’s design goal was exactly this: quick literacy for people with little time.']],
-      qj: [['音をあらわす文字が、漢字よりふつうの人を助けたのはなぜか。', '音をあらわす少ない字の組なので、朝鮮語を話す人ならだれでも早く書けるようになる', ['漢字より字が多かったから', '学者だけのものだったから', '話すことばを漢文に置きかえたから'], '漢字は何千もの字を何年もかけて覚える。音の文字なら数十で足りる。'],
+      qj: [['朝鮮の時代、音をあらわすハングルが、漢字よりふつうの人を助けたのはなぜか。', '音をあらわす少ない字の組なので、朝鮮語を話す人ならだれでも早く書けるようになる', ['漢字より字が多かったから', '学者だけのものだったから', '話すことばを漢文に置きかえたから'], '漢字は何千もの字を何年もかけて覚える。音の文字なら数十で足りる。'],
         ['字の読めない大人に2週間で教える先生がいる。講の内容から、いちばんよい計画は？', 'ハングルのような音の文字を教える。ゆっくりな人でも約10日で身につく', ['まず漢字3,000字を教える', '子どもにもどるまで待つ', '話すだけで書くことは教えない'], '世宗の設計の目的はまさにこれ：時間の少ない人がすぐ読み書きできること。']],
       x: [['In 1905 Hulbert wrote that Korean histories "are almost a unit in affirming that the alphabet is drawn from the Sanscrit." The original 1446 Haerye was found in 1940. What does it say about the consonants?', 'They were modeled on the shape of the speech organs (mouth, tongue, throat) when making each sound', ['They were copied letter by letter from Sanskrit', 'They were Chinese characters cut in half', 'They were chosen by drawing lots'], 'Before 1940 writers had to guess the origin; the rediscovered book gave the designers’ own explanation.'],
         ['Hulbert calls King Sejong "but little lower than the great Phoenician" (Cadmus). What is he comparing?', 'Making a new phonetic alphabet that let many people read, as the Phoenician alphabet did', ['Building ships for trade', 'Winning a war against China', 'Writing a long poem'], 'The comparison is about inventing a simple sound-based script.'],
@@ -655,7 +655,7 @@ TW_EDR('kor101', '2027-03', {
     1: ["韓国の公式の年の数え方は、どう変わった？","誕生日から年を数える形に、正式に切りかえた。",["みんな2歳年をとった。","誕生日が禁止された。","年はお正月にだけ数えるようになった。"],"2023年6月から、韓国は公式に誕生日から年をかぞえる（世界のやり方）。"]
   },
   "lko5": {
-    1: ["ユネスコは何を認めた？","キムチをいっしょに作り、分け合う習慣",["ひとつのひみつのレシピ","世界一からい食べ物","キムチの会社"],"ユネスコが登録したのはキムジャン（いっしょに漬けて分ける習慣）で、1つのレシピや商品ではない。"]
+    1: ["韓国のキムジャンについて、ユネスコは何を認めた？","キムチをいっしょに作り、分け合う習慣",["ひとつのひみつのレシピ","世界一からい食べ物","キムチの会社"],"ユネスコが登録したのはキムジャン（いっしょに漬けて分ける習慣）で、1つのレシピや商品ではない。"]
   },
   "lko7": {
     1: ["「パラサイト」は何をなしとげた？","英語以外の映画として、はじめて作品賞をとった。",["はじめて10億回再生された YouTube 動画になった。","音楽チャートで1位になった。","日本ではじめての韓国ドラマになった。"],"2020年、『パラサイト』は英語でない映画として初めてアカデミー作品賞をとった。"]
