@@ -38,3 +38,18 @@ test('役割：プロジェクトごと、オーナーは全プロジェクト�
   assert.deepEqual(await peopleHandle(s, 'role', { email: HIYOKO_OWNER_EMAILS[0], project: 'all', role: '' }, OWNER), { error: 'owner' });
   assert.deepEqual(await peopleHandle(s, 'role', { email: 'a@example.com', project: 'all', role: 'admin' }, { email: 'x@example.com' }), { error: 'forbidden' });
 });
+
+test('mine：1つのプロジェクトの役割だけを返す。登録しただけの人は一般（空）', async () => {
+  const s = store(), P = { project: 'triathlon-game' }, A = { email: 'a@example.com' };
+  await peopleHandle(s, 'seen', { site: 'triathlon-game' }, { ...A, name: 'A' }, 1);
+  assert.deepEqual(await peopleHandle(s, 'mine', P, A), { role: '' });
+  await peopleHandle(s, 'role', { ...A, project: 'triathlon', role: 'admin' }, OWNER);
+  assert.deepEqual(await peopleHandle(s, 'mine', P, A), { role: '' });   // 別のゲームの管理者は、ここでは一般
+  await peopleHandle(s, 'role', { ...A, ...P, role: 'admin' }, OWNER);
+  assert.deepEqual(await peopleHandle(s, 'mine', P, A), { role: 'admin' });
+  assert.deepEqual(await peopleHandle(s, 'role', { ...A, ...P, role: 'admin' }, { ...A }), { error: 'forbidden' });
+  await peopleHandle(s, 'role', { ...A, ...P, role: '' }, OWNER);
+  assert.deepEqual(await peopleHandle(s, 'mine', P, A), { role: '' });
+  for (const who of [{}, { email: '' }, { email: 'constructor' }]) assert.deepEqual(await peopleHandle(s, 'mine', P, who), { role: '' });
+  assert.deepEqual(await peopleHandle(s, 'mine', { project: 'x' }, A), { role: '' });
+});

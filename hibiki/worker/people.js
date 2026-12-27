@@ -6,8 +6,8 @@
 // 置き場は HIYOKO と同じ箱（"hiyoko"）。pp:list = { email: { name, first, last, sites: { site: 最後に来た時刻 } } }、pp:roles = { email: { project: role } }
 import { hiyokoHandle, hiyokoEmail, hiyokoName, HIYOKO_OWNER_EMAILS } from "./hiyoko.js";
 
-export const PEOPLE_SITES = ["hiyoko", "nacha", "remitech", "reel", "yuyu", "triathlon", "hibiki", "lang", "uso", "drive", "tool", "login"];
-export const ROLE_PROJECTS = ["hiyoko", "nacha", "remitech", "reel", "yuyu", "triathlon"];
+export const PEOPLE_SITES = ["hiyoko", "nacha", "remitech", "reel", "yuyu", "triathlon", "hibiki", "lang", "uso", "drive", "tool", "login", "triathlon-game", "triathlon-notes"];
+export const ROLE_PROJECTS = ["hiyoko", "nacha", "remitech", "reel", "yuyu", "triathlon", "triathlon-game"];   // triathlon＝九つの光、triathlon-game＝新しいゲーム「トライアスロン」（2026-12-27）
 const MAX_PEOPLE = 5000;
 
 async function hiyokoRoles(storage) {
@@ -29,6 +29,12 @@ export async function peopleHandle(storage, action, input = {}, who = {}, now = 
     p.last = now; p.sites = { ...p.sites, [site]: now };
     list[who.email] = p; await storage.put("pp:list", list);
     return { ok: true };
+  }
+  // サーバーの中だけで使う（外からは呼べない）：この人の、1つのプロジェクトでの役割。notes.js の判定に使う
+  if (action === "mine") {
+    if (!who.email || !ROLE_PROJECTS.includes(input.project)) return { role: "" };
+    const all = input.project === "hiyoko" ? await hiyokoRoles(storage) : Object.fromEntries(Object.entries((await storage.get("pp:roles")) || {}).map(([e, r]) => [e, r[input.project]]));
+    return { role: (Object.hasOwn(all, who.email) && all[who.email]) || "" };
   }
   if (!who.owner) return { error: "forbidden" };
   const roles = (await storage.get("pp:roles")) || {};

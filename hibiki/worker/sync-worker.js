@@ -19,7 +19,7 @@
 // AI用の確認番号: /ai/issue /ai/read /ai/status /ai/revoke /ai/unlink /ai/forget（くわしくは ai-code.js、2026-11-13）
 //   GET /ai/read?code=1234&ai=名前 は URL を開くだけの AI 用（2026-11-17）
 // YUYU 管理資料: /yuyu/doc /yuyu/put /yuyu/mark（ログイン＋オーナーだけ。くわしくは yuyu.js、2026-11-30）
-// トライアスロンの資料の鍵: /notes/key /notes/put（ログイン＋オーナーだけ。くわしくは notes.js、2026-12-27）
+// トライアスロンの資料の鍵: /notes/keys /notes/key /notes/put（ログイン＋管理者以上。置けるのはオーナーだけ。くわしくは notes.js、2026-12-27）
 // とわなにか全メンバーの名簿: /people/seen /people/list /people/role（people.js、2026-12-04）
 // ゲームを開いた・はじめた数: /play/hit /play/stats（名前も IP も持たない。くわしくは play-count.js、2026-12-25）
 // 韓国 気象庁の気温の中継: /wx（鍵なし・記録なし。くわしくは kma.js、2026-12-26）
@@ -261,9 +261,9 @@ async function yuyu(action, request, env, origin) {
   return res;
 }
 
-// トライアスロンの資料の鍵。札で本人を確かめ、オーナーにだけ渡す。判定は notes.js
+// トライアスロンの資料の鍵。札で本人を確かめ、段階に合う鍵だけ渡す。判定は notes.js
 async function notes(action, request, env, origin) {
-  if (!["key", "put"].includes(action)) return json({ error: "bad" }, 400, origin);
+  if (!["keys", "key", "put"].includes(action)) return json({ error: "bad" }, 400, origin);
   if (!ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
   const guard = env.BOX.get(env.BOX.idFromName("guard"));
   const who = await sha(request.headers.get("CF-Connecting-IP") || "none");
@@ -274,7 +274,10 @@ async function notes(action, request, env, origin) {
   if (text.length > 1024) return json({ error: "too_big" }, 413, origin);
   let b = {}; try { b = text ? JSON.parse(text) : {}; } catch (e) { return json({ error: "bad_json" }, 400, origin); }
   const verified = claims.email_verified === true;
-  const user = { owner: verified && (claims.sub === OWNER.uid || HIYOKO_OWNER_EMAILS.includes(String(claims.email || "").toLowerCase())) };
+  const email = verified ? String(claims.email || "").toLowerCase() : "";
+  const user = { owner: verified && (claims.sub === OWNER.uid || HIYOKO_OWNER_EMAILS.includes(email)), role: "" };
+  // 役割は、会員管理と同じ箱から毎回読む（外すと、次に開いた時から渡さない）
+  if (!user.owner && email) user.role = (await env.BOX.get(env.BOX.idFromName("hiyoko")).hiyoko("pp_mine", { project: "triathlon-game" }, { email })).role;
   const out = await env.BOX.get(env.BOX.idFromName("notes")).notes(action, b || {}, user);
   const res = json(out, out.error === "forbidden" ? 403 : out.error === "none" ? 404 : out.error ? 400 : 200, origin);
   res.headers.set("Cache-Control", "no-store");
