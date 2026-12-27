@@ -70,11 +70,11 @@ function panel(){var p=C.S.ppl.filter(function(x){return x.id===C.S.sel&&x.alive
  '<div class="row">'+sel('c-voice',FOCUS,p.focus)+'<button class="btn sub" id="c-say">と声をかける</button></div><div class="row"><button class="btn sub" id="c-card">一生カードをコピー</button></div><p class="mut" id="c-msg"></p>';
  $('c-ctrl').onchange=function(){var m=act({t:'ctrl',pid:p.id,v:this.value});draw();if(m)$('c-msg').textContent=m};
  if($('c-focus'))$('c-focus').onchange=function(){act({t:'focus',pid:p.id,v:this.value});draw()};
- $('c-card').onclick=function(){var g=group(p.g),mine=C.S.log.filter(function(t){return t.indexOf(p.name)>=0}).slice(-6);var t='【'+p.name+'の一生】\n'+(p.sex==='F'?'女':'男')+'・'+Math.floor(p.age/12)+'歳・'+p.trait+'\n'+g.name+'（'+stage(living(g.id).length)+'）で暮らす。子ども'+p.kids+'人。\n'+mine.join('\n')+'\n― トライアスロン 文明シミュ';copy(t);$('c-msg').textContent='一生カードをコピーしました。'};
+ $('c-card').onclick=function(){var g=group(p.g),mine=C.S.log.filter(function(t){return t.indexOf(p.name)>=0}).slice(-6);var t='【'+p.name+'の一生】\n'+(p.sex==='F'?'女':'男')+'・'+Math.floor(p.age/12)+'歳・'+p.trait+'\n'+g.name+'（'+stage(living(g.id).length)+'）で暮らす。子ども'+p.kids+'人。\n'+mine.join('\n')+'\n― 九つの光 文明シミュ';copy(t);$('c-msg').textContent='一生カードをコピーしました。'};
  $('c-say').onclick=function(){$('c-msg').textContent=act({t:'voice',pid:p.id,v:$('c-voice').value});setTimeout(draw,900)}}
 $('exp').onclick=function(){var t=JSON.stringify({seed:C.S.seed,month:C.S.month,acts:C.S.acts});try{navigator.clipboard.writeText(t)}catch(e){}$('mmsg').textContent='行動 '+C.S.acts.length+'件の記録をコピーしました（'+t.length+'文字）。'};
 $('chk').onclick=function(){$('mmsg').textContent=C.verify()?'検算OK：記録だけから同じ世界になりました。':'検算NG：記録から同じ世界になりませんでした。'};
-$('ch-copy').onclick=function(){copy('【'+((C.S.grp[0]||{}).name||'')+'の年表】\n'+C.S.chron.join('\n')+'\n― トライアスロン 文明シミュ');$('ch-msg').textContent='コピーしました。'};
+$('ch-copy').onclick=function(){copy('【'+((C.S.grp[0]||{}).name||'')+'の年表】\n'+C.S.chron.join('\n')+'\n― 九つの光 文明シミュ');$('ch-msg').textContent='コピーしました。'};
 try{if(!localStorage.getItem('tri-civ-guide'))$('guide').hidden=false}catch(e){}
 $('g-ok').onclick=function(){$('guide').hidden=true;try{localStorage.setItem('tri-civ-guide','1')}catch(e){}};
 $('y1').onclick=function(){year(1)};$('y10').onclick=function(){year(10)};$('reset').onclick=function(){C.init(Date.now()%100000);save();draw()};

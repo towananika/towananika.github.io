@@ -13,7 +13,7 @@ const path = require('node:path');
     const ids = await page.locator('[id]').evaluateAll(items=>items.map(x=>x.id));
     assert.equal(new Set(ids).size,ids.length);
     assert.equal(await page.locator('.keyvisual').count(),1);
-    assert.match(await page.title(),/TRIATHLON/);
+    assert.match(await page.title(),/九つの光/);
     assert.match(await page.locator('#theme').textContent(),/どう親しくなり/);
     assert.match(await page.locator('#world').textContent(),/独自の文明史/);
     assert.match(await page.locator('#world').textContent(),/ソウル/);

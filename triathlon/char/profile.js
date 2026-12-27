@@ -9,13 +9,13 @@
   var id = new URLSearchParams(location.search).get('id');
   var index = id ? list.findIndex(function (c) { return c.id === id; }) : 0;
   if (index < 0) {
-    document.title = 'キャラクターが見つかりません | TRIATHLON';
+    document.title = 'キャラクターが見つかりません | 九つの光';
     main.innerHTML = '<h1>キャラクターが見つかりません</h1><a class="back-link" href="./">キャラクター一覧へ戻る</a>';
     return;
   }
   var c = list[index], n = name(c), intro = window.TRI_INTRODUCTIONS[c.id];
   var text = TEXT[c.id] || {}, persona = (window.TRI_PERSONA || {})[n];
-  document.title = n + ' | TRIATHLON';
+  document.title = n + ' | 九つの光';
   document.querySelector('meta[name="description"]').content = intro.about;
   var friends = list.filter(function (other) { return other.id !== c.id && (text.rel || '').indexOf(name(other)) >= 0; });
   var place = (window.TRI_PLACES || []).find(function (p) { return p.who === n; });

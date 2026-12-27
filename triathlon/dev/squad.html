@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>分隊戦 | TRIATHLON</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>分隊戦 | 九つの光</title>
 <style>
 /* 開発用：5人の分隊どうしの自動戦闘（試作）。遮蔽・制圧射撃・士気・色の相性。数値はすべて仮 */
 :root{--bg:#F3F6F5;--card:#FBFCFC;--fg:#26323A;--mut:#5E6B72;--line:#DCE5E4;--deep:#173A63;--gold:#B08F33;--track:#E6ECEB;--r:#D9707A;--g:#4FAE84;--b:#5B8FD6;--win:#F4EFE4;--wline:#DCD3C2;--wcard:#FAF6EE;--cover:#B9AE98}
@@ -75,7 +75,7 @@ nav.dv{font-size:13px}nav.dv a{color:var(--deep)}
 .blk button{font:inherit;font-size:13px;margin-top:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:4px 10px;cursor:pointer}
 .key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mut)}
 </style><script src="return.js?v=20261101" defer></script></head><body><div class="wrap">
-<header><p class="kick">TRIATHLON · 開発 · 戦闘（仮名世界）</p><h1>分隊戦</h1>
+<header><p class="kick">九つの光 · 開発 · 戦闘（仮名世界）</p><h1>分隊戦</h1>
 <nav class="dv"><a href="./">← 開発トップ</a> · <a href="squad.html">分隊戦</a> · <a href="battle.html">1対1</a> · <a href="skillwin.html">スキルウィンドウ</a> · <a href="stat.html">ステータス</a></nav></header>
 <p class="mut">敵の班長を捕らえたら勝利。60秒で決着しなければ引き分け。数値は試作です。</p>
 <div class="teams"><div class="team" id="tA"></div><div class="team" id="tB"></div></div>
@@ -136,7 +136,7 @@ rollB();ui('A');ui('B');
 // 戦場：x は 0〜W（横）、y は 0〜100（縦、10で1マス）。画面は2Dだが、キャラにとっては高さのある3D空間
 // どの広さでも60秒で終了。HP倍率は使わず、まず短い1戦を試す。
 var FIELD={s:{n:'小',w:12,goal:70},m:{n:'中',w:16,goal:95},l:{n:'大',w:20,goal:120},xl:{n:'特大',w:30,goal:180}},W,LIM,COVER,HILLS,ROCKS,YMIN,YMAX,SEE,HPX=1,FK='s';
-// 戦場＝マップの1升目（トライアスロンの土地、約2km四方）。どの升目も戦場になる。土地の種類・起伏・海ぞいで地形が決まり、同じ升目はいつも同じ地形
+// 戦場＝マップの1升目（九つの光の土地、約2km四方）。どの升目も戦場になる。土地の種類・起伏・海ぞいで地形が決まり、同じ升目はいつも同じ地形
 var LAND=window.TRI_LAND,LR=LAND?atob(LAND.d):'',KN={1:'畑',2:'森',3:'高地',4:'荒れ地',5:'開拓地'},BLK=null;
 function cell(cx,cy){if(cx<0||cy<0||cx>=LAND.nx||cy>=LAND.ny)return 0;return LR.charCodeAt(cy*LAND.nx+cx)}
 function pickBlock(cx,cy){for(var r=0;r<15;r++)for(var dy=-r;dy<=r;dy++)for(var dx=-r;dx<=r;dx++){var v=cell(cx+dx,cy+dy);if(v>>4)return {cx:cx+dx,cy:cy+dy,k:v>>4,sh:v&15}}return null}
