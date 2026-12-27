@@ -1,7 +1,7 @@
 /* 暮らしマップの「財政の豊かさ」（2026-12-03 集計）。
    f = 財政自立度（%：自分の税と収入でまかなえる割合）, y = 年, a = 1 なら記事の幅からの目安
    f5 = 5年の変化（ポイント。ソウルのみ 2019→2024）, o = これから（1 上がりそう / 0 横ばい / -1 下がりそう）, w = 理由
-   出典は value-map.html の「数字の根拠」と /mnt/project-files/hibiki/home/area-evaluation.md */
+   出典は capital-map.html の「数字の根拠」と /mnt/project-files/hibiki/home/area-evaluation.md */
 window.AREA_FIN={"asOf":"2026-12-03",
 "groups":{
  "ソウル特別市":{"label":"ソウル25区","basis":"ソウル市の公表値（2024年）","avg":26.4,"avg5":-1.7},
