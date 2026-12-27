@@ -32,20 +32,22 @@ dialog{border:0;padding:0;background:#000;max-width:96vw}dialog img{display:bloc
 <script>
 {
 const S=[
-["先に描く8人","名前、性格、服はどれも案です。学生と子どもに、家族の大人2人を加えました。このあと、1人に2つの案を並べます。",4,[
+["選ばれた4人","この見た目を基準に、これから三面図と表情を描きます。",4,[
 ["chara-yuzu","ユズ（8歳）","大人用の黄色いレインコート。胸に家の鍵と鈴。"],
-["chara-gio","ジオ（11歳）","大きな塾かばんから、けん玉と紙ひこうきがはみ出す。残り10秒で遊びを終わらせたい。"],
-["chara-mio","ミオ（13歳）","右だけの結び髪と、全部ちがうキーホルダー。"],
-["chara-tsuki","ツキ（14歳）","星もようの裏地のフードと、背中の木の放送機。"],
-["chara-nagi","ナギ（15歳）","絵の具のついた上着と、背中の大きな画板。"],
-["chara-sora","ソラ（16歳）","祖父の大きなカーディガン、ねぎの入った袋と水とう。"],
-["chara-mei","メイ（42歳、ジオの母）","髪に鉛筆2本。問題がとけると、子どもより喜ぶ。"],
-["chara-gen","ゲン（78歳、ソラの祖父）","元は灯台守。冗談を言う前から、自分で笑っている。"]]],
-["ほかの4人","8人のあとに仕上げる子たちの見本です。",4,[
 ["chara-riku","リク（10歳）","ポケットに石、背中に大きな塾かばん。"],
 ["chara-haru","ハル（11歳）","オレンジの長い手ぬぐい。今にも走り出しそう。"],
+["chara-mio","ミオ（13歳）","右だけの結び髪と、全部ちがうキーホルダー。"]]],
+["見比べている案","次に、ジオ、ツキ、ナギ、ソラを2案ずつ並べます。",4,[
+["chara-mio2","ミオ（動きを足した案）","選ばれたミオの結び髪を高くし、かばんを外へ出した案。影で見分けやすい。"],
+["chara-gio","ジオ（11歳）","大きな塾かばんから、けん玉と紙ひこうきがはみ出す。残り10秒で遊びを終わらせたい。"],
+["chara-tsuki","ツキ（14歳）","星もようの裏地のフードと、背中の木の放送機。"],
+["chara-nagi","ナギ（15歳、新しい案）","絵の具のついた上着と、背中の大きな画板。"],
+["chara-sora","ソラ（16歳、新しい案）","祖父の大きなカーディガン、ねぎの入った袋と水とう。"]]],
+["あとで仕上げる4人","家族の大人2人と、ほかの子2人の見本です。",4,[
 ["chara-ren","レン","マントと、自分で運ぶ小さな踏み台。"],
-["chara-koto","コト","うでいっぱいにかかえた紙のたば。"]]],
+["chara-koto","コト","うでいっぱいにかかえた紙のたば。"],
+["chara-mei","メイ（42歳、ジオの母）","髪に鉛筆2本。問題がとけると、子どもより喜ぶ。"],
+["chara-gen","ゲン（78歳、ソラの祖父）","元は灯台守。冗談を言う前から、自分で笑っている。"]]],
 ["絵柄","「明るいアニメ」に決まりました。同じ坂の町を3つの描き方で比べたものです。",3,[
 ["style-anime","明るいアニメ","青空がはっきり映る。キャラを重ねやすい。"],
 ["style-watercolor","淡い水彩","絵本のように静か。気持ちの話に合う。"],
@@ -80,7 +82,7 @@ d.addEventListener('click',()=>d.close());
 document.getElementById('c').addEventListener('click',async()=>{if(!p.length){s.textContent='先に絵を選んでください';return}
 const t='選んだイメージ：'+txt();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(e){}a.remove()}
 s.textContent=ok?'コピーしました。チャットに貼ってください':'コピーできませんでした：'+txt()});
-m.children[1].insertAdjacentHTML('afterend','<section style="background:#fff;color:#13222e"><div class="w"><h2>8人を並べる</h2><p>設計の身長の比で並べ、下は黒くぬりつぶしました。影だけで見分けられるかを確かめる絵です。</p><img class="wide" src="chara-lineup.jpg" alt="8人を並べた絵"><img class="wide" src="chara-shadow.jpg" alt="8人の影"></div></section>');
+m.children[3].insertAdjacentHTML('afterend','<section style="background:#fff;color:#13222e"><div class="w"><h2>8人を並べる</h2><p>設計の身長の比で並べ（ミオは動きを足した案）、下は黒くぬりつぶしました。影だけで見分けられるかを確かめる絵です。</p><img class="wide" src="chara-lineup.jpg" alt="8人を並べた絵"><img class="wide" src="chara-shadow.jpg" alt="8人の影"></div></section>');
 draw();
 }
 </script></body></html>
