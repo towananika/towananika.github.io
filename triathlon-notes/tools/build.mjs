@@ -7,11 +7,12 @@ const figs = Object.fromEntries(readdirSync(new URL('src/', N)).filter(f => f.en
 for (const p of PAGES) if (!p.lock && !p.own) put(p.id, docPage(p, rd(`src/${p.id}.md`), figs));
 // 合言葉のページは入れ物だけ。中身は enc/ の暗号文
 for (const p of PAGES) if (p.lock) put(p.id, `${head(p.t + ' | トライアスロン')}</head><body><main class="lock"><a class="back" href="../">トライアスロンの資料へ</a>
-<h1>${p.t}</h1><p>このページは非公開です。合言葉を入れると開きます。</p>
+<h1>${p.t}</h1><p>このページは非公開です。</p>
+<p id="own" role="status"></p><p><a class="in" id="in" href="/login/" hidden>オーナーとしてログイン</a></p>
 <form id="f"><label for="k">合言葉</label><input id="k" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
 <label class="c"><input id="show" type="checkbox"> 文字を見せる</label><label class="c"><input id="keep" type="checkbox"> この端末でおぼえておく</label>
 <button>開く</button><p id="s" role="status"></p></form><noscript><p>JavaScriptを使える設定にしてください。</p></noscript></main>
-<script src="../lock.js?v=2" data-page="${p.id}"></script></body></html>
+<script src="../lock.js?v=3" data-page="${p.id}"></script></body></html>
 `);
 const G = [...new Set(PAGES.map(p => p.g))];
 writeFileSync(new URL('index.html', N), `${head('トライアスロンの資料', '')}</head><body><main class="top"><h1>トライアスロンの資料</h1>

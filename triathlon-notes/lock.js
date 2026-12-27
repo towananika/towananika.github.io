@@ -1,4 +1,5 @@
-// 合言葉のページを開く。中身（../enc/*.bin）は AES-GCM の暗号文で、鍵は合言葉から PBKDF2 で作る。
+// 非公開のページを開く。鍵は、オーナーのログインを確かめたサーバー（hibiki/worker/notes.js）からもらうか、合言葉から作る。
+// 中身（../enc/*.bin）は AES-GCM の暗号文で、鍵は合言葉から PBKDF2 で作る。
 {
   const page = document.currentScript.dataset.page, $ = i => document.getElementById(i), te = new TextEncoder(), K = 'triathlon-notes-key';
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), un = h => Uint8Array.from(h.match(/../g), x => parseInt(x, 16));
@@ -22,6 +23,40 @@
     const at = location.hash; document.open(); document.write(html); document.close();
     if (at) document.getElementById(decodeURIComponent(at.slice(1)))?.scrollIntoView();
   };
+  // 共通ログイン（/login/）。だれかを決めるのはサーバーで、ここでは札を送るだけ
+  const API = 'https://hibiki-sync.jaykim-can.workers.dev/notes/', REG = 'triathlon-notes-registered';
+  const ask = async (path, body) => {
+    const r = await realFetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await window.triToken() }, body: JSON.stringify(body) });
+    return r.json();
+  };
+  let login; // ログインしている人（いなければ null）
+  const me = () => login ??= (async () => {
+    await import('/triathlon/login/auth.js?v=0.29');
+    for (let i = 0; i < 100 && window.TRI_USER === undefined; i++) await new Promise(r => setTimeout(r, 100));
+    if (window.TRI_USER === undefined) throw Error('net');
+    return window.TRI_USER;
+  })();
+  // 本当に開けた鍵を、ログイン中のオーナーの分としてサーバーに置く（オーナーでなければサーバーが断る）
+  const register = async h => {
+    try {
+      if (localStorage.getItem(REG) === h.slice(0, 8) || !await me()) return;
+      if ((await ask('put', { key: h })).ok) localStorage.setItem(REG, h.slice(0, 8));
+    } catch (e) {}
+  };
+  const byLogin = async () => {
+    const own = t => { $('own').textContent = t; };
+    try {
+      if (!await me()) { own('オーナーは、ログインすると合言葉なしで開けます。'); $('in').hidden = false; return; }
+      own('ログインを確かめています');
+      const o = await ask('key', {});
+      if (o.key) {
+        await show(await imp(un(o.key)));
+        try { sessionStorage.setItem(K, o.key); localStorage.setItem(REG, o.key.slice(0, 8)); } catch (e) {}
+      } else own(o.error === 'none' ? 'ログインできています。最初の1回だけ、合言葉を入れてください。次からは、どの端末でもログインだけで開きます。'
+        : o.error === 'forbidden' ? 'いまのアカウントは、オーナーではありません。合言葉でも開けます。' : 'ログインを確かめられませんでした。合言葉でも開けます。');
+    } catch (e) { own(e.name === 'OperationError' ? '合言葉が変わりました。新しい合言葉を1回だけ入れてください。' : 'ログインを確かめられませんでした。合言葉でも開けます。'); }
+  };
+  $('in').href = '/login/?next=' + encodeURIComponent(location.pathname);
   $('show').onchange = e => { $('k').type = e.target.checked ? 'text' : 'password'; };
   $('f').onsubmit = async e => {
     e.preventDefault(); const b = $('f').querySelector('button'); b.disabled = true; say('開いています');
@@ -31,8 +66,9 @@
       const raw = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: un(conf.salt), iterations: conf.iter }, base, 256);
       const keep = $('keep').checked; await show(await imp(raw));
       try { (keep ? localStorage : sessionStorage).setItem(K, hex(raw)); } catch (e) {}
+      register(hex(raw));
     } catch (x) { b.disabled = false; say(x.name === 'OperationError' ? '合言葉がちがいます。' : '読みこめませんでした。電波を確かめて、もう一度押してください。'); }
   };
   if (!window.crypto?.subtle) say('このブラウザでは開けません。httpsのアドレスで開いてください。');
-  else { const h = store(s => s.getItem(K)); if (h) imp(un(h)).then(show).catch(x => { if (x.name === 'OperationError') store(s => s.removeItem(K)); }); }
+  else { const h = store(s => s.getItem(K)); if (h) imp(un(h)).then(show).then(() => register(h)).catch(x => { if (x.name === 'OperationError') store(s => s.removeItem(K)); byLogin(); }); else byLogin(); }
 }
