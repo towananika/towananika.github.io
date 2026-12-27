@@ -22,7 +22,7 @@ refresh.type = 'button'; sel.setAttribute('aria-label', '予報の地域'); cont
 Object.keys(cities).forEach(function (k) { var o = el('option', '', cities[k].name); o.value = k; if (k === 'home') sel.prepend(o); else sel.append(o); });
 sel.value = cities[saved()] ? saved() : 'seoul';
 if (!mini) { var kept = ''; try { kept = localStorage.getItem(LOOK); } catch (e) {} V.setLook(kept); }
-if (mini) root.append(content); else { var bottom = el('div', 'weather-bottom'); bottom.append(sel, refresh); root.append(content, source, bottom); }
+if (mini) root.append(content); else { var bottom = el('div', 'weather-bottom'); bottom.append(source, refresh); root.append(content, bottom); settings(); }
 var started = false, counter = 0, ctrl, loadedAt = 0, data = null, state = { pick: '', where: '', month: '', past: null };
 places.push(function () { var o = el('option', '', cities.home.name); o.value = 'home'; sel.prepend(o); if (!saved() || saved() === 'home') { sel.value = 'home'; if (started) load(); } });
 redraws.push(function () { if (data) render(); });
@@ -78,7 +78,7 @@ function render() {
   var fold = el('details', 'wx-more'); fold.open = !!state.calOpen; fold.append(el('summary', '', 'カレンダー'), cal); info('cal').forEach(function (e) { fold.append(e); }); fold.addEventListener('toggle', function () { state.calOpen = fold.open; });
   var colors = V.legend(week); colors.append(about());
   var first2 = el('h2', 'wx-hide', '1週間の気温。日を押すとくわしく');
-  var parts = [answer(n, first, [rainToday(h, i, n), painful(h, i, L)].filter(Boolean).join('、'), function () { pick('top')(today); }), first2, fig].concat(info('top'), rainPart(h, i, week, today), fold, colors, home(), looks()); content.replaceChildren.apply(content, parts); paintSky();
+  var parts = [answer(n, first, [rainToday(h, i, n), painful(h, i, L)].filter(Boolean).join('、'), function () { pick('top')(today); }), first2, fig].concat(info('top'), rainPart(h, i, week, today), fold, colors); content.replaceChildren.apply(content, parts); paintSky();
   source.replaceChildren((d.kma ? '気温：韓国 気象庁' : '気象庁の値ではありません（' + d.source + '）') + '、' + c.name + '、' + Number(n.time.slice(5, 7)) + '月' + Number(n.time.slice(8, 10)) + '日 ' + n.time.slice(11, 16)); if (c.note && d.kma) source.append(el('br'), c.note);
 }
 // 描き直しても、押した場所が動かないようにする
@@ -129,11 +129,16 @@ function rainToday(h, i, n) {
 }
 // 風で寒さがきつい時だけ「風が強く、痛い寒さ」。記録から決めた線があればそれを、なければ -7℃以下で風5m/s以上
 function painful(h, i, L) { var t = h.temperature_2m[i], w = h.wind_speed_10m[i]; return ok(t) && ok(w) && t <= (L && ok(L.pain) ? L.pain : -6.5) && w >= (L && L.wind || 5) ? '風が強く、痛い寒さ' : ''; }
-// 見た目を選ぶ（この端末に残す）
-function looks() {
-  var box = el('section', 'wx-looks'), row = el('div'); box.append(el('h2', '', '見た目'), row);
-  V.LOOKS.forEach(function (x) { var b = el('button', 'wx-look ' + x.id), on = document.body.dataset.look === x.id; b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.append(el('i'), el('span', '', x.name)); b.addEventListener('click', function () { try { localStorage.setItem(LOOK, x.id); } catch (e) {} V.setLook(x.id); again('looks'); }); row.append(b); });
-  box.dataset.at = 'looks'; return box;
+// 設定（2026-12-27 本人「設定ボタンをもうけて」）：右上の歯車から開く。見た目・地域・ホーム画面に置く。選んだ物はこの端末に残る
+function settings() {
+  var open = el('button', 'wx-gear'), box = el('dialog', 'wx-settings'), head = el('div', 'wx-info-head'), close = el('button', '', '×'), row = el('div', 'wx-looks'), area = el('label', 'wx-area');
+  open.type = close.type = 'button'; open.setAttribute('aria-label', '設定'); open.title = '設定'; close.setAttribute('aria-label', '閉じる'); box.setAttribute('aria-label', '設定');
+  open.append(V.gear()); head.append(el('h2', '', '設定'), close); area.append(el('span', '', '地域'), sel);
+  V.LOOKS.forEach(function (x) { var b = el('button', 'wx-look ' + x.id); b.type = 'button'; b.append(el('i'), el('span', '', x.name)); b.addEventListener('click', function () { try { localStorage.setItem(LOOK, x.id); } catch (e) {} V.setLook(x.id); mark(); if (data) render(); }); row.append(b); });
+  function mark() { V.LOOKS.forEach(function (x, k) { row.children[k].setAttribute('aria-pressed', String(document.body.dataset.look === x.id)); }); }
+  mark(); box.append(head, el('h3', '', '見た目'), row, area, home());
+  open.addEventListener('click', function () { box.showModal(); }); close.addEventListener('click', function () { box.close(); }); box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+  root.append(open, box);
 }
 // 雨の部分：つぎに降る1回ぶん（降らない時は出さない）。3時間までの切れ目はつづきとみる
 function rainPart(h, i, week, today) {

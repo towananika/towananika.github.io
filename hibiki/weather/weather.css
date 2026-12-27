@@ -46,7 +46,7 @@ body:has(>.wx-sky) :is(.back,h1){color:var(--sky-ink);font-weight:500}
 body[data-look] :is(.back,h1,.wx-now,.wx-tile,.wx-look){font-family:"wx-jp",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
 body[data-look] :is(.wx-now b,.wx-week .wx-c-num){font-family:var(--nf),sans-serif}
 .wx-tile .wx-dow{position:relative;margin-bottom:5px}.wx-tile.main .wx-dow::after{content:"";position:absolute;left:50%;bottom:-3px;width:24px;height:3px;margin-left:-12px;background:currentColor}
-.wx-looks div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}.wx-look{padding:0 0 8px;border:0;border-radius:12px;background:none;color:var(--text);font-size:15px!important;font-weight:500}.wx-look i{display:block;height:76px;margin-bottom:6px;border-radius:12px;border:1px solid var(--edge)}.wx-look[aria-pressed=true] i{outline:3px solid var(--text);outline-offset:2px}.wx-look[aria-pressed=true] span{font-weight:700}
+.wx-looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}.wx-look{padding:0 0 8px;border:0;border-radius:12px;background:none;color:var(--text);font-size:15px!important;font-weight:500}.wx-look i{display:block;height:76px;margin-bottom:6px;border-radius:12px;border:1px solid var(--edge)}.wx-look[aria-pressed=true] i{outline:3px solid var(--text);outline-offset:2px}.wx-look[aria-pressed=true] span{font-weight:700}
 .wx-look.mount i{background:radial-gradient(circle at 74% 38%,#fff3cf 0 8px,transparent 9px),radial-gradient(ellipse 60% 34% at 28% 74%,#466a8d 98%,transparent),radial-gradient(ellipse 60% 30% at 80% 78%,#234463 98%,transparent),linear-gradient(#17426f,#6f97bd 66%,#0e2036 67%)}
 .wx-look.pale i{background:radial-gradient(circle at 76% 20%,#fff,transparent 46%),linear-gradient(#c3d9f4,#f3f7f2)}
 .wx-look.block i{background:linear-gradient(#12509f 0 52%,#f1f5f0 52%)}
@@ -64,3 +64,8 @@ body[data-look=block]{--nf:"wx-bar";--nw:600}body[data-look=block] .wx-now{displ
 body[data-look=block] .wx-week{margin-top:28px}body[data-look=block] .wx-tile.main .wx-dow::after{left:0;width:100%;margin:0}
 @media(max-width:379px){.simple-weather .wx-now span{font-size:28px}body[data-look=mount] .wx-now b{font-size:132px}body[data-look=pale] .wx-now b{font-size:138px}body[data-look=block] .wx-now b{font-size:180px}}
 @media(min-width:800px){.wx-week .wx-c-num{font-size:20px}.wx-week .wx-c-num.main{font-size:25px}}
+/* 設定：右上の歯車。開くと下から（PCはまん中）。後ろの画面が見えるので、選ぶとすぐ分かる */
+main:has(.wx-gear){position:relative}.simple-weather .wx-gear{position:absolute;top:5px;right:6px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--sky-ink,var(--text))}
+.wx-settings{width:100%;max-width:480px;margin:auto auto 0;padding:8px 20px calc(24px + env(safe-area-inset-bottom));border:0;border-radius:20px 20px 0 0;background:var(--bg);color:var(--text);box-shadow:0 0 0 1px var(--edge),0 -8px 40px rgba(0,0,0,.3)}.wx-settings::backdrop{background:rgba(0,0,0,.18)}.simple-weather .wx-settings h2{margin:0}.simple-weather .wx-settings h3{margin:8px 0 0;font-size:16px;font-weight:600}
+.wx-area{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:16px;font-weight:600}
+@media(min-width:800px){.wx-settings{margin:auto;border-radius:20px}}

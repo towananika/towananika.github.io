@@ -139,7 +139,7 @@ function sky(n, until) {
     var darkUi = window.matchMedia('(prefers-color-scheme: dark)').matches, back = darkUi ? [22, 28, 25] : [238, 243, 236], high = mix(base, darkUi ? [14, 18, 24] : white, night ? .62 : .74); if (!sunny) high = mix(high, darkUi ? [40, 46, 52] : [196, 203, 210], .3);
     var ink = darkUi ? toward(base, white, high, 7.2) : toward(toward(base, black, high, 7.2), black, back, 7.2);
     put('rect', { width: W, height: H, fill: fade('wx-g', [[0, high], [1, back]]) });
-    if (sunny) { if (night) moon(sunX + 24, 62, 15, css(mix(ink, high, .35))); else put('circle', { cx: sunX, cy: 70, r: 165, fill: fade('wx-s', [[0, s.kind === 'clear' ? [255, 246, 210] : white, darkUi ? .12 : 1], [1, white, 0]], true) }); }
+    if (sunny) { if (night) moon(W - sunX - 12, 84, 15, css(mix(ink, high, .35))); else put('circle', { cx: sunX, cy: 70, r: 165, fill: fade('wx-s', [[0, s.kind === 'clear' ? [255, 246, 210] : white, darkUi ? .12 : 1], [1, white, 0]], true) }); }
     falling(css(mix(ink, high, .45)), H - 40); page.setProperty('--sky-ink', css(ink));
   } else {
     var flat = mix(s.top, s.low, night ? .35 : .5), inkB = s.ink, away = inkB[0] > 128 ? black : white; for (var z = 0; z < 40 && contrast(inkB, flat) < 7; z++) flat = mix(flat, away, .05); var shape = css(mix(flat, away, .2));
@@ -151,5 +151,6 @@ function sky(n, until) {
   var bar = document.querySelector('meta[name="theme-color"]'); if (bar) bar.content = css(look === 'mount' ? s.top : look === 'pale' ? high : flat); // スマホの上の帯も空の色に
   box.className = 'wx-sky ' + s.kind + ' ' + s.time; box.style.height = H + 'px'; box.replaceChildren(out);
 }
-root.HibikiWeatherView = { LOOKS: LOOKS, setLook: setLook, deg: deg, kindOf: kindOf, rainBars: rainBars, sky: sky, sceneOf: sceneOf, el: el, paint: paint, week: week, hourly: hourly, legend: legend, calendar: calendar };
+function gear() { var s = svg('svg', { viewBox: '0 0 24 24', width: 24, height: 24, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'aria-hidden': 'true' }), d = ''; for (var i = 0; i < 8; i++) { var a = i * Math.PI / 4, c = Math.cos(a), n = Math.sin(a); d += 'M' + (12 + c * 7).toFixed(2) + ' ' + (12 + n * 7).toFixed(2) + 'L' + (12 + c * 9.6).toFixed(2) + ' ' + (12 + n * 9.6).toFixed(2); } s.append(svg('circle', { cx: 12, cy: 12, r: 6.6 }), svg('circle', { cx: 12, cy: 12, r: 2.4 }), svg('path', { d: d, 'stroke-width': 2.8 })); return s; }
+root.HibikiWeatherView = { gear: gear, LOOKS: LOOKS, setLook: setLook, deg: deg, kindOf: kindOf, rainBars: rainBars, sky: sky, sceneOf: sceneOf, el: el, paint: paint, week: week, hourly: hourly, legend: legend, calendar: calendar };
 })(window);
