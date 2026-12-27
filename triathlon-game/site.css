@@ -38,7 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .kids [aria-pressed=true]::after{content:"";position:absolute;left:50%;top:-22px;margin-left:-9px;border:9px solid transparent;border-top:12px solid var(--accent);border-bottom:0;filter:drop-shadow(0 0 2px var(--main))}
 .talk{position:absolute;z-index:1;left:max(40px,calc(50% - 540px));right:max(230px,calc(50% - 380px));bottom:26px;min-height:158px;display:grid;grid-template-columns:1fr minmax(0,370px);gap:12px 40px;align-items:start}
 .who{font-size:26px;line-height:1.4;margin:0 0 2px;color:var(--sky)}
-.line{font-size:21px;line-height:1.6;font-weight:700;min-height:3.2em;margin:0}.felt{font-size:15px;margin:4px 0 0;color:#d5e6f3}
+.line{word-break:auto-phrase;font-size:21px;line-height:1.6;font-weight:700;min-height:3.2em;margin:0}.felt{font-size:15px;margin:4px 0 0;color:#d5e6f3}
 .felt[data-f]:not([data-f=""]){color:#fff;font-weight:700}.felt[data-f]:not([data-f=""])::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;background:#5fd39b}.felt[data-f=no]::before{background:#ff8b7d!important}.felt[data-f=bear]::before{background:#b7a8ff!important}
 .say{display:grid;gap:9px}.say button{text-align:left;border:0;background:#fff;color:var(--ink);border-radius:99px;min-height:46px;padding:7px 26px;line-height:1.5;font-weight:700}.say button:hover,.say button:focus-visible{background:var(--accent)}
 @keyframes hop{30%{transform:translateY(-9%)}60%{transform:none}80%{transform:translateY(-4%)}}@keyframes shake{20%,60%{transform:translateX(-4%)}40%,80%{transform:translateX(4%)}}@keyframes sink{40%,100%{transform:scaleY(.97) rotate(-1.5deg)}}

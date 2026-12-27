@@ -4,7 +4,7 @@ import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KIDS, NEWS, CITIES, REAL, SONGS, FAQ, PARENTS } from './data.mjs';
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), V = 5;
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), V = 6;
 const NAV = [['news', 'お知らせ'], ['world', '世界'], ['characters', 'キャラ'], ['gallery', 'ギャラリー'], ['faq', '質問']];
 const date = d => `<time datetime="${d}">${d.split('-').map(Number).join('.')}</time>`;
 // 絵は、画面に合う大きさを選ぶ。-m = 幅800、-p = スマホの表紙用の縦の切りぬき
