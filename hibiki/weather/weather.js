@@ -91,7 +91,7 @@ function render() {
   var sunRow = el('p', 'wx-sun'), track = el('i'), part = (mins(n.time.slice(11, 16)) - mins(n.rise)) / (mins(n.set) - mins(n.rise)), dot = el('b'); sunRow.setAttribute('role', 'img'); sunRow.setAttribute('aria-label', '日の出 ' + n.rise + '、日の入り ' + n.set); dot.style.left = part * 100 + '%'; if (part >= 0 && part <= 1) track.append(dot);
   sunRow.append(V.mark('up'), n.rise.replace(/^0/, ''), track, n.set.replace(/^0/, ''), V.mark('down'));
   var first2 = el('h2', 'wx-hide', '1週間の気温。日を押すとくわしく');
-  var parts = [answer(n, first, [rainToday(h, i, n), painful(h, i, L)].filter(Boolean), function () { pick('top')(today); }), sunRow, first2, fig].concat(info('top'), rainPart(h, i, week, today), fold); content.replaceChildren.apply(content, parts); paintSky();
+  var parts = [answer(n, first, [rainToday(h, i, n), painful(h, i, L)].filter(Boolean), function () { pick('top')(today); }), first2, fig].concat(info('top'), next24(h, i, L, n), rainPart(h, i, week, today), sunRow, fold); content.replaceChildren.apply(content, parts); paintSky();
   // 出どころは短い1行だけ。場所・観測所の説明は「開発」の中（2026-12-27 本人）
   source.textContent = (d.kma ? '韓国 気象庁 ' : '気象庁が取れないため ' + d.source + ' ') + n.time.slice(11, 16); where.textContent = c.name + '、' + Number(n.time.slice(5, 7)) + '月' + Number(n.time.slice(8, 10)) + '日 ' + n.time.slice(11, 16) + (c.note && d.kma ? '。' + c.note : '');
 }
@@ -106,7 +106,7 @@ function dayInfo(x, name, h, L, nowAt, rise, extra, close) {
   [['最高', x.max], ['最低', x.min]].forEach(function (p) { var b = R.band(p[1]), c = el('div'); c.append(el('small', '', p[0]), el('b', '', Math.round(p[1]) + '°'), V.paint(el('span', 'wx-chip', b.name), b)); pair.append(c); }); box.append(pair);
   // 今日は「いまから24時間」。ほかの日は0〜23時
   if (!hours.length) h.time.forEach(function (time, i) { if ((today ? i < nowAt || i > nowAt + 24 : time.slice(0, 10) !== x.date) || (h.est && h.est[i]) || !ok(h.temperature_2m[i])) return; var q = R.hour(h, i, L); q.hr = Number(time.slice(11, 13)); hours.push(q); });
-  if (hours.length > 3) { var out = el('p', 'wx-read', today ? 'これから24時間' : '時間ごとの気温'); box.append(out, V.hourly({ label: name + 'の時間ごとの気温', hours: hours, now: today, onRead: function (q) { out.textContent = q.hr + '時 ' + Math.round(q.t) + '°' + (ok(q.f) && Math.round(q.f) !== Math.round(q.t) ? '（体感 ' + Math.round(q.f) + '°）' : ''); } })); }
+  if (!today && hours.length > 3) { var out = el('p', 'wx-read', today ? 'これから24時間' : '時間ごとの気温'); box.append(out, V.hourly({ label: name + 'の時間ごとの気温', hours: hours, now: today, onRead: function (q) { out.textContent = q.hr + '時 ' + Math.round(q.t) + '°' + (ok(q.f) && Math.round(q.f) !== Math.round(q.t) ? '（体感 ' + Math.round(q.f) + '°）' : ''); } })); }
   function row(k, v) { if (v) rows.append(el('dt', '', k), el('dd', '', v)); }
   if (today) { var q = R.hour(h, nowAt, L), pm = at('pm2_5'), wind = at('wind_speed_10m'); row('いまの体感', Math.round(q.f) + '°' + (ok(wind) ? '（風 ' + Math.round(wind) + 'm/s）' : '')); }
   row('きのうとの差', extra);
@@ -171,6 +171,13 @@ function rainPart(h, i, week, today) {
   var kind = snow ? 'snow' : 'rain', same = list.every(function (x) { return !x.kind || x.level === max; }), at = function (q) { return Number(h.time[q].slice(11, 13)) + '時'; }; word = snow ? '雪' : '雨';
   text = (a === i ? 'いま' + word : name(h.time[a].slice(0, 10)) + ' ' + at(a) + 'から' + word) + (max && !same ? '、' + at(peak) + 'が' + (snow ? '多い' : '強い') : max ? '（' + R.WET[kind][max] + '）' : '') + (z + 1 < h.time.length && !(h.est && h.est[z + 1]) && z - a < 23 ? '。' + (h.time[z + 1].slice(0, 10) !== h.time[a].slice(0, 10) ? name(h.time[z + 1].slice(0, 10)) + ' ' : '') + at(z + 1) + 'にやむ' : '');
   var say = el('p'); text.split(/(?<=。)/).forEach(function (t) { say.append(el('span', '', t)); }); box.append(el('h2', '', word), say, V.rainBars({ label: '時間ごとの' + word + 'の強さ。' + text, hours: list })); return box;
+}
+// 今日の24時間：いまから1時間ごとの気温の線。夜の時間は地を暗く。触った時刻の値は上の行に出る（2026-12-27 本人）
+function next24(h, i, L, n) {
+  var box = el('section', 'wx-day24'), title = 'これから24時間', out = el('h2', '', title), hours = [], up = Number(n.rise.slice(0, 2)) + n.rise.slice(3) / 60, down = Number(n.set.slice(0, 2)) + n.set.slice(3) / 60;
+  for (var j = i; j < h.time.length && j <= i + 24; j++) { if ((h.est && h.est[j]) || !ok(h.temperature_2m[j])) continue; var q = R.hour(h, j, L); q.hr = Number(h.time[j].slice(11, 13)); hours.push(q); }
+  if (hours.length < 4) return '';
+  box.append(out, V.hourly({ label: title + 'の、1時間ごとの気温', hours: hours, now: true, every: 3, night: function (hr) { return hr < up || hr > down; }, onRead: function (q) { out.textContent = q.hr + '時 ' + Math.round(q.t) + '°' + (ok(q.f) && Math.round(q.f) !== Math.round(q.t) ? '（体感 ' + Math.round(q.f) + '°）' : ''); } })); return box;
 }
 // ホーム画面から1回で開くための手順（もうホーム画面から開いている時と、PCでは出さない）
 function home() {

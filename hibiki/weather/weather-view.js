@@ -21,12 +21,17 @@ function deg(v) { return String(Math.round(v)).replace('-', '−') + '°'; }
 // 縦＝気温の線1本（時間ごとの気温）。点の色は気温の色、数字は点の上。目もりは0℃の線だけ
 // points=[{x: 0〜1, t, num: 数字を出すか, dot: 点を出すか}]
 function wide() { return window.innerWidth >= 800; }
+var lines = 0;
 function curve(label, H, points, foot, W) {
   var v = points.map(function (p) { return p.t; }), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), room = Math.max(0, 8 - (hi - lo)) / 2; lo -= room; hi += room;
   var y = function (t) { return 30 + (hi - t) / (hi - lo) * (H - 30 - foot); }, x = function (p) { return p.x * W; }, s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'group', 'aria-label': label }); s.classList.add('wx-chart');
   if (lo < 0 && hi > 0) s.append(svg('line', { x1: 0, x2: W, y1: y(0), y2: y(0), 'class': 'wx-c-zero' }), svg('text', Math.abs(v[0]) > Math.abs(v[v.length - 1]) ? { x: 0, y: y(0) - 4, 'class': 'wx-c-day' } : { x: W, y: y(0) - 4, 'text-anchor': 'end', 'class': 'wx-c-day' }, '0℃'));
-  s.append(svg('path', { d: points.map(function (p, i) { return (i ? 'L' : 'M') + x(p).toFixed(1) + ' ' + y(p.t).toFixed(1); }).join(''), 'class': 'wx-c-line' }));
-  points.forEach(function (p) { if (p.dot) s.append(svg('circle', { cx: x(p), cy: y(p.t), r: 7, fill: tone(R.band(p.t)), 'class': 'wx-c-dot' })); if (p.num) s.append(svg('text', { x: x(p), y: y(p.t) - 14, 'text-anchor': 'middle', 'class': 'wx-c-num' }, deg(p.t))); });
+  // 線とその下は、気温の色。1時間ごとに小さい点
+  var line = points.map(function (p, i) { return (i ? 'L' : 'M') + x(p).toFixed(1) + ' ' + y(p.t).toFixed(1); }).join(''), id = 'wx-line-' + (++lines), tint = svg('linearGradient', { id: id, gradientUnits: 'userSpaceOnUse', x1: 0, x2: 0, y1: 0, y2: H });
+  R.BANDS.slice().reverse().forEach(function (b, k, all) { var top = k ? y(all[k - 1].from) : -9999, low = k + 1 < all.length ? y(b.from) : 9999; [top + 3, low - 3].forEach(function (q) { tint.append(svg('stop', { offset: Math.max(0, Math.min(1, q / H)), 'stop-color': tone(b) })); }); });
+  s.append(tint, svg('path', { d: line + 'L' + x(points[points.length - 1]).toFixed(1) + ' ' + (H - 22) + 'L' + x(points[0]).toFixed(1) + ' ' + (H - 22) + 'Z', fill: 'url(#' + id + ')', opacity: .2 }), svg('path', { d: line, 'class': 'wx-c-line', style: 'stroke:url(#' + id + ')' }));
+  points.forEach(function (p) { if (!p.dot) s.append(svg('circle', { cx: x(p), cy: y(p.t), r: 2.2, 'class': 'wx-c-hour' })); });
+  points.forEach(function (p) { if (p.dot) s.append(svg('circle', { cx: x(p), cy: y(p.t), r: 7, fill: tone(R.band(p.t)), 'class': 'wx-c-dot' })); if (p.num) s.append(svg('text', { x: p.x < .1 ? x(p) - 8 : p.x > .9 ? x(p) + 8 : x(p), y: y(p.t) - 14, 'text-anchor': p.x < .1 ? 'start' : p.x > .9 ? 'end' : 'middle', 'class': 'wx-c-num' }, deg(p.t))); });
   return s;
 }
 // 雨・雪の印（しずくと結晶。形で見分ける）
@@ -50,8 +55,8 @@ function week(o) {
     var hit = svg('rect', { x: i / n * W, y: 0, width: W / n, height: H, 'class': 'wx-c-hit' + (on ? ' sel' : '') }), b = el('button', 'wx-tile' + (d.main ? ' main' : '') + (on ? ' sel' : ''));
     hit.addEventListener('click', pick); s.append(hit); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', say(d)); b.append(el('span', 'wx-dow' + dow(d.date) + (d.past ? ' ago' : ''), d.week)); if (d.wet) { var m = el('span', 'wx-marks'); for (var q = 0; q < Math.max(1, d.wet.level); q++) m.append(rainIcon(d.wet.kind + (d.wet.level ? '' : ' maybe'))); b.append(m); } b.addEventListener('click', pick); row.append(b);
   });
-  // うすい区分け：日と日の間の線と、主役の日の地（2026-12-27 本人「区分けをうすく」）
-  var ground = svg('g', { 'class': 'wx-cols' }); o.days.forEach(function (d, i) { if (d.main && look !== 'block') ground.append(svg('rect', { x: i * W / n, y: 0, width: W / n, height: H })); if (i) ground.append(svg('line', { x1: i * W / n, x2: i * W / n, y1: 0, y2: H })); }); s.insertBefore(ground, s.children[1]);
+  // 主役の日の地だけ、うすく。日の間の線は置かない（2026-12-27 本人）
+  var ground = svg('g', { 'class': 'wx-cols' }); o.days.forEach(function (d, i) { if (d.main && look !== 'block') ground.append(svg('rect', { x: i * W / n, y: 0, width: W / n, height: H + 12, rx: 12 })); }); s.insertBefore(ground, s.children[1]);
   box.append(s, row); return box;
 }
 // 雨・雪の時間ごとの棒：高さ＝降り方の段階。hours=[{hr,kind,level}]
@@ -65,8 +70,10 @@ var KIND = { clear: '快晴', fair: '晴れ', cloud: 'くもり', rain: '雨', s
 function say(d) { return d.label + ' ' + R.band(d.max).name + ' 昼' + Math.round(d.max) + '度 朝' + Math.round(d.min) + '度' + (d.wet ? ' ' + KIND[d.wet.kind] + (d.wet.level ? '（' + R.DAYWET[d.wet.level] + '）' : '') : '') + (d.past ? ' 観測した値' : ' 体への負担 ' + R.LEVELS[d.level].name + (d.far ? ' 先の予報' : '')); }
 // 時間ごとの気温。hours=[{hr,t,f}] を左から順に。数字は、いちばん高い所と低い所だけ（o.now なら、いまの点にも）
 function hourly(o) {
-  var W = wide() ? 616 : 310, H = 132, n = o.hours.length, at = function (i) { return .06 + i / Math.max(1, n - 1) * .88; }, v = o.hours.map(function (h) { return h.t; }), top = v.indexOf(Math.max.apply(null, v)), low = v.indexOf(Math.min.apply(null, v)), s = curve(o.label, H, o.hours.map(function (h, i) { var on = i === top || i === low; return { x: at(i), t: h.t, num: on, dot: on || (o.now && !i) }; }), 34, W), cursor = svg('line', { y1: 16, y2: H - 22, 'class': 'wx-c-cursor', visibility: 'hidden' }), step = W * .88 / Math.max(1, n - 1); s.append(cursor);
-  o.hours.forEach(function (h, i) { if (o.now && !i ? true : h.hr % 6 === 0 && !(o.now && i < 3)) s.append(svg('text', { x: at(i) * W, y: H - 4, 'text-anchor': 'middle', 'class': 'wx-c-day' }, o.now && !i ? 'いま' : h.hr + '時')); var hit = svg('rect', { x: at(i) * W - step / 2, y: 0, width: step, height: H, 'class': 'wx-c-hit' }), read = function () { cursor.setAttribute('x1', at(i) * W); cursor.setAttribute('x2', at(i) * W); cursor.setAttribute('visibility', 'visible'); o.onRead(h); }; hit.addEventListener('pointerenter', read); hit.addEventListener('click', read); s.append(hit); });
+  var W = wide() ? 616 : 310, H = 132, n = o.hours.length, at = function (i) { return .06 + i / Math.max(1, n - 1) * .88; }, v = o.hours.map(function (h) { return h.t; }), top = v.indexOf(Math.max.apply(null, v)), low = v.indexOf(Math.min.apply(null, v)), s = curve(o.label, H, o.hours.map(function (h, i) { var on = i === top || i === low; return { x: at(i), t: h.t, num: on, dot: on || (o.now && !i) }; }), 34, W), cursor = svg('line', { y1: 16, y2: H - 22, 'class': 'wx-c-cursor', visibility: 'hidden' }), step = W * .88 / Math.max(1, n - 1), every = o.every || 6; s.append(cursor);
+  // 夜の時間は、地をうすく暗く（o.night = その時刻が夜か）
+  if (o.night) { var from = -1; for (var k = 0; k <= n; k++) { var dark = k < n && o.night(o.hours[k].hr); if (dark && from < 0) from = k; if (!dark && from >= 0) { s.prepend(svg('rect', { x: at(from) * W - step / 2, y: 0, width: (k - from) * step, height: H - 22, 'class': 'wx-c-night' })); from = -1; } } }
+  o.hours.forEach(function (h, i) { if (o.now && !i ? true : h.hr % every === 0 && !(o.now && i < 2)) s.append(svg('text', { x: at(i) * W, y: H - 4, 'text-anchor': 'middle', 'class': 'wx-c-day' }, o.now && !i ? 'いま' : o.now && !h.hr ? '明日' : h.hr + (every < 6 ? '' : '時'))); var hit = svg('rect', { x: at(i) * W - step / 2, y: 0, width: step, height: H, 'class': 'wx-c-hit' }), read = function () { cursor.setAttribute('x1', at(i) * W); cursor.setAttribute('x2', at(i) * W); cursor.setAttribute('visibility', 'visible'); o.onRead(h); }; hit.addEventListener('pointerenter', read); hit.addEventListener('click', read); s.append(hit); });
   return s;
 }
 // 色の意味と体への理由。この1週間に出る色を先に、ほかの色はその下に
@@ -150,7 +157,7 @@ function sky(n, until) {
     put('rect', { width: W, height: H, fill: css(flat) });
     if (sunny && !night) put('circle', { cx: sunX + 40, cy: 60, r: 112, fill: shape }); if (sunny && night) moon(sunX + 10, 180, 46, css(mix(flat, inkB, .3)));
     if (s.kind === 'cloud') [0, 1].forEach(function (q) { put('rect', { x: sunX - 40 + q * 46, y: until - 96 + q * 44, width: 400, height: 44, rx: 22, fill: shape }); });
-    falling(css(inkB), H); wind(gx - 6, 236, css(inkB)); page.setProperty('--sky-ink', css(inkB));
+    falling(css(inkB), H); wind(gx - 6, until - 50, css(inkB)); page.setProperty('--sky-ink', css(inkB));
   }
   var bar = document.querySelector('meta[name="theme-color"]'); if (bar) bar.content = css(look === 'mount' ? s.top : look === 'pale' ? high : flat); // スマホの上の帯も空の色に
   box.className = 'wx-sky ' + s.kind + ' ' + s.time; box.style.height = H + 'px'; box.replaceChildren(out);
