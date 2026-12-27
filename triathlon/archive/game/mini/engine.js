@@ -1,4 +1,4 @@
-// TRIATHLON engine (自動生成: engine/webbuild.js)
+// 九つの光 engine (自動生成: engine/webbuild.js)
 (function(){
 var M={},D={};
 function req(n){n=n.replace("./","");if(!M[n]){var m={exports:{}};M[n]=m;D[n](m,m.exports,req);}return M[n].exports;}

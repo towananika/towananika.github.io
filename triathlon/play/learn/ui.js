@@ -16,7 +16,7 @@
   }
   function render(s) {
     if (!s) { intro(); return; }
-    app.innerHTML = '<header><a href="../../">← TRIATHLON</a><span>二水の学び場</span></header>' + (s.finished ? finish(s) : question(s, E.current(s)));
+    app.innerHTML = '<header><a href="../../">← 九つの光</a><span>二水の学び場</span></header>' + (s.finished ? finish(s) : question(s, E.current(s)));
     app.querySelectorAll('[data-answer]').forEach(function (button) { button.onclick = function () { render(E.answer(s, button.dataset.answer)); }; });
     var next = document.getElementById('next'); if (next) next.onclick = function () { render(E.next(s)); };
     var again = document.getElementById('again'); if (again) again.onclick = function () { E.reset(); intro(); };

@@ -166,15 +166,15 @@
     var team = st.result.units.filter(function (u) { return u.side === 0; }).map(function (u) { return u.icon + starMark(u.star || 1); }).join('');
     if (region().vs) {
       var mine = st.placement.map(function (p) { return piece(p.id).icon + starMark(starOf(p)); }).join('');
-      return 'TRIATHLON 盤 挑戦状' + (st.result.winner === 0 ? 'に勝った！' : st.result.winner === 1 ? 'に負けた' : 'は引き分け') + '\n' + mine + '\n今度はこちらからの挑戦状：\n' + challengeUrl();
+      return '九つの光 盤 挑戦状' + (st.result.winner === 0 ? 'に勝った！' : st.result.winner === 1 ? 'に負けた' : 'は引き分け') + '\n' + mine + '\n今度はこちらからの挑戦状：\n' + challengeUrl();
     }
     if (region().daily) {
       var dl = dayLog(), n = dl.winTry || dl.tries, tries = '';
       for (var i = 1; i <= n; i++) tries += (dl.winTry && i === dl.winTry) ? '🟩' : '🟥';
-      return 'TRIATHLON 盤 今日の地域 ' + dl.date + '\n' + (dl.winTry ? dl.winTry + '回目で勝ち' : n + '回挑戦中') + ' ' + tries + '\n' + team + '\n' + URL_PLAY;
+      return '九つの光 盤 今日の地域 ' + dl.date + '\n' + (dl.winTry ? dl.winTry + '回目で勝ち' : n + '回挑戦中') + ' ' + tries + '\n' + team + '\n' + URL_PLAY;
     }
     var marks = D.regions.map(function (r) { return st.cleared.indexOf(r.id) >= 0 ? '🟩' : '⬜'; }).join('');
-    return 'TRIATHLON 盤 ' + region().name + ' ' + (win ? '勝ち' : '負け') + '\n' + team + (win ? ' ' + survivors() + '人残り ' + st.result.seconds + '秒' : '') + '\n' + marks + '\n' + URL_PLAY;
+    return '九つの光 盤 ' + region().name + ' ' + (win ? '勝ち' : '負け') + '\n' + team + (win ? ' ' + survivors() + '人残り ' + st.result.seconds + '秒' : '') + '\n' + marks + '\n' + URL_PLAY;
   }
   function share() {
     var t = shareText();
@@ -185,7 +185,7 @@
   }
 
   function sendChallenge() {
-    var t = 'TRIATHLON 盤の挑戦状。この配置に勝てる？（中身は戦うまで見えません）\n' + challengeUrl();
+    var t = '九つの光 盤の挑戦状。この配置に勝てる？（中身は戦うまで見えません）\n' + challengeUrl();
     function done() { st.sent = true; render(); }
     if (navigator.share) { navigator.share({ text: t }).then(done, function () {}); return; }
     if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () { window.prompt('コピーしてください', t); });

@@ -1,4 +1,4 @@
-/* TRIATHLON ホーム：見やすさ優先（本文17px・行間1.8、色はブランドの白・青・ターコイズ・行間ゆったり・押す場所は44px以上・コントラストAA） */
+/* 九つの光 ホーム：見やすさ優先（本文17px・行間1.8、色はブランドの白・青・ターコイズ・行間ゆったり・押す場所は44px以上・コントラストAA） */
 :root{color-scheme:light;--ink:#26323A;--sub:#55656e;--teal:#22AAA6;--blue:#2F6FB8;--deep:#173A63;--line:#d9e3e2;--bg:#F3F6F5;--card:#FBFCFC;--mist:#DCF1EF;--soft:#e9f2f1;--warm:#C9A646}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}

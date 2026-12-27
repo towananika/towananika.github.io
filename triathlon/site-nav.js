@@ -54,7 +54,7 @@
   document.head.appendChild(st);
   var bar = document.createElement('div');
   bar.className = 'tri-nav';
-  bar.innerHTML = '<a class="tri-brand" href="' + root + '" aria-label="TRIATHLON ホーム">TRIATHLON</a>' + (admin ? '<a class="tri-dev" href="' + root + 'dev/">開発版</a>' : '') +
+  bar.innerHTML = '<a class="tri-brand" href="' + root + '" aria-label="九つの光 ホーム">九つの光</a>' + (admin ? '<a class="tri-dev" href="' + root + 'dev/">開発版</a>' : '') +
     '<div class="tri-top" role="navigation" aria-label="おもなページ">' + MAIN.map(function (it) { return link(it, ''); }).join('') + '</div>' +
     '<div class="tri-act"><a class="tri-btn play" href="' + root + 'play/autochess/">🎮 ゲームをはじめる</a>' +
     '<details class="tri-menu"><summary aria-label="メニュー">☰</summary><div class="tri-more" role="navigation" aria-label="そのほかのページ">' + MORE.map(function (it) { return link(it, ''); }).join('') + '</div></details></div>';
@@ -79,7 +79,7 @@
     function fl(t, a) { return '<div><b>' + t + '</b>' + a.map(function (it) { return '<a href="' + root + it[0] + '"' + (it[0] === 'dev/' ? ' data-tri-admin-only hidden' : '') + '>' + it[1] + '</a>'; }).join('') + '</div>'; }
     foot.innerHTML = '<div class="tri-fcols">' + fl('作品', [['stories/', '物語（連載）'], ['saga/', '物語のあらすじ'], ['char/', 'キャラクター']]) + fl('世界', [['map/', 'マップ'], ['sim/', '今日の世界'], ['places/', '好きな場所'], ['notes/?door=1', 'まなびやの扉']]) +
       fl('サポート', [['news/', 'お知らせ'], ['news/rules.html', 'アップデートの基準'], ['login/', 'ログイン'], ['dev/', '開発版']]) + '</div>' +
-      '<div class="tri-fbase"><span class="logo">TRIATHLON</span><span class="tri-studio">© 2026 ' + STUDIO + '<small>（仮）</small><em>Est. 2026.10.25 · Nisui</em></span><span>物語と世界を少しずつ公開しています。画像は検討中のイメージです。' + (ver ? ' · ' + ver.textContent : '') + '</span></div>';
+      '<div class="tri-fbase"><span class="logo">九つの光</span><span class="tri-studio">© 2026 ' + STUDIO + '<small>（仮）</small><em>Est. 2026.10.25 · Nisui</em></span><span>物語と世界を少しずつ公開しています。画像は検討中のイメージです。' + (ver ? ' · ' + ver.textContent : '') + '</span></div>';
     if (old) old.replaceWith(foot); else document.body.appendChild(foot);
     showAdmin(window.TRI_IS_ADMIN === true);
   }
