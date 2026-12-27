@@ -6,21 +6,45 @@
   const API = 'https://hibiki-sync.jaykim-can.workers.dev/notes/';
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), un = h => Uint8Array.from(h.match(/../g), x => parseInt(x, 16));
   const realFetch = window.fetch.bind(window), account = import(root + 'account.js?v=2');
-  const load = async n => { const r = await realFetch(`${root}enc/${n}`, { cache: 'no-cache' }); if (!r.ok) throw Error(r.status); return r; };
+  // 名前が中身で決まる絵（a か s と20けた）は、端末に取ってある暗号文をそのまま使う。ほかは、変わっていないか毎回たずねる
+  const load = async n => {
+    const u = `${root}enc/${n}`; let r = null;
+    if (/^[as][0-9a-f]{20}\.bin$/.test(n)) { r = await realFetch(u, { cache: 'force-cache' }); if (!r.ok) r = await realFetch(u, { cache: 'reload' }); }
+    r ||= await realFetch(u, { cache: 'no-cache' }); if (!r.ok) throw Error(r.status); return r;
+  };
+  // ページの暗号文は、鍵を待つ間に先に取る（暗号文なので、だれが取っても読めない）
+  const ahead = {}, bytes = n => ahead[n] || load(n + '.bin').then(r => r.arrayBuffer()), early = n => { (ahead[n] ||= load(n + '.bin').then(r => r.arrayBuffer())).catch(() => { delete ahead[n]; }); };
   const imp = h => crypto.subtle.importKey('raw', un(h), 'AES-GCM', false, ['decrypt']);
-  const open = async (key, n) => { const b = new Uint8Array(await (await load(n + '.bin')).arrayBuffer()); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: te.encode(n) }, key, b.subarray(12)); };
+  const open = async (key, n) => { const b = new Uint8Array(await bytes(n)); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: te.encode(n) }, key, b.subarray(12)); };
   const tryOpen = async (h, n) => { // 鍵が合わないか、その暗号文がなければ null
     if (!h) return null; const key = await imp(h); try { return { key, buf: await open(key, n) }; } catch (e) { if (e.name === 'OperationError' || e.message === '404') return null; throw e; }
   };
-  const ask = async (path, body = {}) => (await realFetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await (await account).token() }, body: JSON.stringify(body) })).json();
+  const ask = async (path, body = {}, t) => (await realFetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (t || await (await account).token()) }, body: JSON.stringify(body) })).json();
+  // 共通ログインが端末に置いている札を、ログインの部品が動き出す前に読む。{ t: 札（期限が近ければ空）} か null（ログインなし）。
+  // これは早く始めるためだけで、札が本物か、どの段階かは、いつもサーバーが確かめる。ログアウトすると札は消える
+  const stored = () => new Promise(done => {
+    setTimeout(done, 400, null);
+    try {
+      const q = indexedDB.open('firebaseLocalStorageDb');
+      q.onupgradeneeded = () => q.transaction.abort(); // まだ入れ物がない時は、作らない
+      q.onerror = q.onblocked = e => { e.preventDefault?.(); done(null); };
+      q.onsuccess = () => {
+        const d = q.result; if (!d.objectStoreNames.contains('firebaseLocalStorage')) { d.close(); return done(null); }
+        const g = d.transaction('firebaseLocalStorage').objectStore('firebaseLocalStorage').getAll();
+        g.onerror = () => { d.close(); done(null); };
+        g.onsuccess = () => { d.close(); const u = g.result.filter(x => /^firebase:authUser:/.test(x.fbase_key)), k = u.length === 1 && u[0].value?.stsTokenManager; done(k ? { t: k.expirationTime > Date.now() + 60000 ? k.accessToken : '' } : null); };
+      };
+    } catch (e) { done(null); }
+  });
   // 前の版が端末に残した鍵を消す。今は、鍵を端末に残さない
   for (const s of ['sessionStorage', 'localStorage']) try { window[s].removeItem('triathlon-notes-key'); } catch (e) {}
 
   const TYPE = { mp3: 'audio/mpeg', mp4: 'video/mp4', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
+  const typeOf = (b, f) => { const h = new Uint8Array(b, 0, Math.min(12, b.byteLength)); return h[0] === 82 && h[8] === 87 && h[9] === 69 ? 'image/webp' : TYPE[f.split('#')[0].split('.').pop()] || 'image/jpeg'; }; // 絵は軽い WebP に変えてあることがある
   const show = async ({ key, buf }, keys) => {
     const { html, files } = JSON.parse(new TextDecoder().decode(buf)), urls = {}, byName = { a: keys.admin && await imp(keys.admin), s: keys.member && await imp(keys.member) };
     const part = f => open(byName[files[f][0]] || key, files[f]); // 名前が a で始まる絵は管理者の鍵、s は関係者の鍵で開く
-    const url = f => urls[f] ||= part(f).then(b => URL.createObjectURL(new Blob([b], { type: TYPE[f.split('.').pop()] || 'image/jpeg' }))).catch(e => { delete urls[f]; throw e; });
+    const url = f => urls[f] ||= part(f).then(b => URL.createObjectURL(new Blob([b], { type: typeOf(b, f) }))).catch(e => { delete urls[f]; throw e; });
     // 中のページが使う絵、音、動画は、近くまで来た時に1つずつ復号して渡す
     window.__notes = { hook() {
       window.fetch = async (u, o) => files[u] ? new Response(await part(u)) : realFetch(u, o);
@@ -46,10 +70,10 @@
         .observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-src'] });
     } };
     const at = location.hash; document.open(); document.write(html); document.close();
-    (await account).mount();
+    account.then(a => a.mount()).catch(() => {});
+    if (at) document.getElementById(decodeURIComponent(at.slice(1)))?.scrollIntoView();
     // 一覧の場所（#more）があるページには、オーナーの時だけ続きの一覧を足す
     { const more = document.getElementById('more'), l = more && await tryOpen(keys.owner, 'list'); if (l) more.innerHTML = new TextDecoder().decode(l.buf); }
-    if (at) document.getElementById(decodeURIComponent(at.slice(1)))?.scrollIntoView();
   };
 
   const say = (t, h) => { document.querySelector('h1').textContent = h; document.getElementById('s').textContent = t; };
@@ -87,6 +111,16 @@
     if (location.hash === '#key') return form('');
     let user;
     try {
+      const st = await stored();
+      if (st) early(page);
+      if (st?.t) { // 札が生きていれば、ログインの部品を待たずに、サーバーに確かめてもらう
+        const o = await ask('keys', {}, st.t).catch(() => null);
+        if (o?.level === 'owner' && /^(home|dept--.*)$/.test(page)) early('list');
+        if (o?.level && (o.level !== 'owner' || o.keys.owner && o.keys.admin && o.keys.member) && await start(o.keys)) {
+          if (o.level === 'owner') both(o.keys.owner).then(k => k && give(k, o.keys)).catch(() => {}); // 鍵を作り直したあとは、ここで新しい鍵が置かれる
+          return;
+        }
+      }
       user = await (await account).user(); if (!user) return none();
       const o = await ask('keys');
       if (o.level === 'owner') {

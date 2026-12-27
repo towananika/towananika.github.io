@@ -6,7 +6,7 @@
 // ここで分かるのは「だれか」だけ。見せてよいかどうかは、必ず token() を受けたサーバーが決める。
 const later = ms => new Promise(r => setTimeout(r, ms));
 const ready = import('/triathlon/login/auth.js?v=0.29').then(async () => {
-  for (let i = 0; i < 100 && window.TRI_USER === undefined; i++) await later(100);
+  for (let i = 0; i < 500 && window.TRI_USER === undefined; i++) await later(20);
   if (window.TRI_USER === undefined) throw Error('login');
 });
 ready.catch(() => {});
