@@ -1,10 +1,9 @@
 /* 雨上がりの坂の町。色は1枚目の絵から取る：ぬれた道の紺、空、ガードレールの緑、レインコートの黄 */
-@font-face{font-family:Head;src:url(img/head.woff2) format("woff2");font-display:swap}
 :root{color-scheme:light;--ink:#12354d;--sub:#4a6577;--sky:#1b6fb8;--pale:#e6f3fb;--line:#c3d9e6;--rail:#1c7d50;--rail-hi:#38a873;--rail-lo:#125c39;--coat:#f7cd3f}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px}
-body{margin:0;background:#fff;color:var(--ink);font:17px/1.85 "Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;line-break:strict;overflow-wrap:anywhere}
-h1,h2,h3,.logo,.rail,.who,.go{font-family:Head,"Hiragino Maru Gothic ProN",sans-serif;font-weight:400}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.85 "LINE Seed JP","Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;line-break:strict;overflow-wrap:anywhere}
+h1,h2,h3,.logo,.rail,.who,.go{font-weight:800}.rail,.go{font-weight:700}
 h1,h2,h3{text-wrap:balance;word-break:auto-phrase}
 h1{font-size:clamp(34px,5vw,52px);line-height:1.25;margin:0 0 12px}h2{font-size:clamp(24px,3vw,33px);line-height:1.45;margin:0 0 12px}h3{font-size:20px;line-height:1.5;margin:0 0 4px}
 p{margin:0 0 14px;max-width:38em}a{color:#0f5f9f;text-underline-offset:4px}img{display:block;max-width:100%;height:auto}
@@ -19,16 +18,17 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .logo{font-size:23px;color:inherit;text-decoration:none;white-space:nowrap}
 .rail{position:sticky;top:0;z-index:5;color:#fff;background:linear-gradient(var(--rail-hi) 0 9%,var(--rail) 9% 42%,var(--rail-lo) 42% 47%,var(--rail) 47% 89%,var(--rail-lo) 89%)}
 .rail div{display:flex;max-width:1120px;margin:0 auto}
-.rail a{flex:1;text-align:center;color:#fff;text-decoration:none;font-size:18px;line-height:1.4;padding:16px 4px;text-shadow:0 1px 0 var(--rail-lo);white-space:nowrap}
+.rail a{flex:1;text-align:center;color:#fff;text-decoration:none;font-size:18px;line-height:1.4;padding:16px 4px;white-space:nowrap}
 .rail a:hover{text-decoration:underline;text-decoration-thickness:3px}.rail [aria-current]{background:#fff;color:var(--ink);text-shadow:none}
 
 /* トップ：声をかける */
 .hero{position:relative;isolation:isolate;overflow:hidden;height:min(calc(100svh - 58px),820px);min-height:600px;background:#5e6f7b}
 .hero .bg{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 72%}
 .home .bar{color:var(--ink);justify-content:flex-end}.home .logo{display:none}.home [data-tri-account]{background:#fff;border-radius:8px;padding:0 0 0 12px}[data-tri-account] span:empty{display:none}.home [data-tri-account]:has(span:empty){padding:0}
+.hero::after{content:"";position:absolute;inset:0 0 45%;z-index:-1;background:linear-gradient(#1b6fb8d9,#1b6fb8a6 50%,#1b6fb800)}
 .title{position:absolute;left:max(20px,calc(50% - 540px));top:clamp(56px,11%,96px)}
-.title h1{font-size:clamp(46px,7.6vw,98px);line-height:1.1;margin:0;color:#fff;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;letter-spacing:.01em}
-.title p{font-family:Head,sans-serif;font-size:clamp(18px,2.2vw,27px);margin:8px 0 0;color:#fff;-webkit-text-stroke:.28em var(--ink);paint-order:stroke fill}
+.title h1{text-indent:-.08em;font-size:clamp(46px,7.6vw,98px);line-height:1.1;margin:0;color:#fff;letter-spacing:.01em}
+.title p{font-weight:700;font-size:clamp(18px,2.2vw,27px);margin:8px 0 0;color:#fff}
 .kids{position:absolute;right:max(12px,calc(50% - 600px));bottom:18px;display:flex;align-items:flex-end;--u:min(.38vh,.27vw,3.1px)}
 .kids button{border:0;background:none;padding:0;height:calc(var(--h)*var(--u));aspect-ratio:var(--w)/var(--r);margin-left:calc(var(--u)*-3);transform-origin:50% 100%;border-radius:12px;position:relative}
 .kids img{height:100%;width:100%;filter:drop-shadow(0 3px 0 #12354d55)}
@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 .pick span{display:block;height:120px;overflow:hidden;background:color-mix(in srgb,var(--c) 34%,#fff);border-radius:12px;margin-bottom:4px}.pick img{width:auto;max-width:none;height:300px;margin:8px auto 0;position:relative;left:50%;transform:translateX(-50%);margin-left:0}
 .kid{background:linear-gradient(color-mix(in srgb,var(--c) 26%,#fff) 0 100%)}.kid+.kid{border-top:10px solid #fff}
 .kid .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 56px;align-items:center;padding-top:48px;padding-bottom:0}.kid .w>img{height:min(760px,88vh);object-fit:contain;width:auto;margin:0 auto}
-.kid .w>div{padding-bottom:48px}.kid h2{font-size:clamp(38px,5vw,56px);line-height:1.2;margin:0 0 6px}.kid small{font:700 17px/1.4 "Hiragino Sans","Noto Sans JP",sans-serif;margin-left:16px;white-space:nowrap}
+.kid .w>div{padding-bottom:48px}.kid h2{font-size:clamp(38px,5vw,56px);line-height:1.2;margin:0 0 6px}.kid small{font-size:17px;line-height:1.4;font-weight:700;margin-left:16px;white-space:nowrap}
 .is{font-weight:700;font-size:19px}.about{font-size:18px}
 .voice{display:grid;gap:10px;justify-items:start;margin:0 0 22px}.voice button{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;text-align:left;border:0;background:#fff;border-radius:10px;padding:9px 20px 9px 10px;font-size:18px;font-weight:700;line-height:1.5;min-height:52px}
 .voice button::before{content:"";width:34px;height:34px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M13 9l13 8-13 8z' fill='%23fff'/%3E%3C/svg%3E")}
