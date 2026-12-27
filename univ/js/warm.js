@@ -27,6 +27,21 @@
       .map(it => { const w = seen[it.k] || ''; return { it, w: w >= lim ? w : '', r: A.itemR(A.S.items[it.k], d), x: Math.random() }; })
       .sort((a, b) => (a.w > b.w) - (a.w < b.w) || a.r - b.r || a.x - b.x).slice(0, N).map(o => o.it);
   }
+  /* 2026-12-27 本人「問いが、外から見てもわかるようなものにしなきゃ」：ここでは本文がそばにないので、どの講の問いかを小さく出す。
+     講の題に答えの言葉が入っている時（日本語は3文字、英語は4文字以上の同じ語）は、答えがもれるので番号だけ */
+  function leaks(title, a) {
+    const T = String(title || '').toLowerCase(), w = String(a || '').toLowerCase();
+    if ((w.match(/[a-z]{4,}/g) || []).some(x => T.includes(x))) return true;
+    const j = w.replace(/[^぀-ヿ㐀-鿿가-힯0-9]/g, ' ');
+    for (let i = 0; i + 3 <= j.length; i++) { const g = j.slice(i, i + 3); if (!g.includes(' ') && T.includes(g)) return true; }
+    return false;
+  }
+  function from(A, it, a) {
+    const f = A.unitById(it.unit), x = f && f.u; if (!x) return '';
+    const sj = (A.p.levels || []).flatMap(l => l.subjects || []).find(s => (s.units || []).some(y => y.id === x.id)), no = sj ? sj.units.findIndex(y => y.id === x.id) + 1 : 0;
+    if (!no) return '';
+    return `<p class="warmfrom">${A.t('第{0}講', no)}${leaks(A.nm(x), a) ? '' : ` ${A.esc(A.nm(x))}`}</p>`;
+  }
   function box(A, u, ja, art) {
     if (!art || u.kind !== 'read') return;
     const qs = pickQs(A, u); if (!qs.length) return;
@@ -35,7 +50,7 @@
     const html = qs.map((it, n) => {
       const j = A.jaC(it), q = j ? j[0] : it.q, a = j ? j[1] : it.a, bad = j ? j[2] : it.bad, why = j ? j[3] : it.why;
       const opts = A.shuffle([a].concat(bad || []));
-      return `<div class="warmq" data-n="${n}" data-k="${esc(it.k)}"><p class="warmqq"><span class="warmno">${qs.length > 1 ? `${n + 1}/${qs.length}` : 'Q'}</span>${esc(q)}</p>
+      return `<div class="warmq" data-n="${n}" data-k="${esc(it.k)}">${from(A, it, a)}<p class="warmqq"><span class="warmno">${qs.length > 1 ? `${n + 1}/${qs.length}` : 'Q'}</span>${esc(q)}</p>
         <div class="warmo">${opts.map((o, i) => `<button type="button" class="warmb" data-ok="${o === a ? 1 : 0}"><span class="warmk" aria-hidden="true">${K[i]}</span><span class="warmt">${esc(o)}</span></button>`).join('')}</div>
         <div class="warmr" hidden role="status"><p class="warmv"></p>${why ? `<p class="warmy">${esc(why)}</p>` : ''}</div></div>`;
     }).join('');

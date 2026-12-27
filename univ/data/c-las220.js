@@ -258,7 +258,7 @@
       ['What happened to the BBC\'s 1986 Domesday Project?', 'Its special laser discs became nearly unreadable within about 15 years', ['It was printed on parchment', 'It was lost in a fire', 'It became the first website']],
       ['Which habit best protects your important digital files?', 'Use common open formats, keep copies in more than one place and check them sometimes', ['Keep one copy on one phone', 'Use the newest rare format', 'Trust that digital files last forever']]],
     [['ムーアの法則は何を表した？', 'チップの上のトランジスタの数が約2年ごとに倍になること', ['線の中の光の速さ', '毎年のインターネットの利用者数', 'コンピューターの値段が0になること']],
-      ['BBCの1986年のドゥームズデイ企画はどうなった？', 'とくべつなレーザーディスクが、15年ほどでほとんど読めなくなった', ['羊皮紙に印刷された', '火事でなくなった', '最初のウェブサイトになった']],
+      ['イギリスの BBC が1986年に作ったデジタルの記録「ドゥームズデイ」は、どうなった？', 'とくべつなレーザーディスクが、15年ほどでほとんど読めなくなった', ['羊皮紙に印刷された', '火事でなくなった', '最初のウェブサイトになった']],
       ['大事なデジタルのファイルをいちばんよく守る習慣は？', 'ふつうの公開された形式を使い、写しを2か所以上に置き、ときどき確かめる', ['1台の電話に1つだけ置く', 'いちばん新しいめずらしい形式を使う', 'デジタルのファイルは永遠にもつと信じる']]],
     { b: 'Chips doubled for decades, but the BBC\'s 1986 digital Domesday became nearly unreadable while the 1086 book survives: digital memory needs open formats, copies and checks.', bj: 'チップは何十年も倍になり続けたが、BBCの1986年のデジタル版はほとんど読めなくなり、1086年の本は残った。デジタルの記憶には、公開の形式・写し・確認が要る。',
       s: ['Moore\'s law: transistors double about every 2 years.', 'BBC Domesday 1986: unreadable by the early 2000s.', 'Cerf 2015: "digital dark age"; open formats, copies, checks.'], sj: ['ムーアの法則：約2年でトランジスタが倍。', 'BBCドゥームズデイ1986年：2000年代はじめに読めず。', 'サーフ2015年：「デジタルの暗黒時代」。公開形式・写し・確認。'],

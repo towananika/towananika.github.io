@@ -14,13 +14,15 @@
 //               （問いの文が2文以上で、前の文に材料があるものも数えない）--rote をつけると、その問いを出す
 //   ③ 順番     … 「4つの手順の2つめは？」「〇〇の順番は？」のように、手順・決まりの番号や順番を覚えているかだけを聞く問い（2026-12-21 ひびき「なにが２番目かはそれほど大事なのか」）。
 //               場面を出して「次にすること」を考えさせる問いは数えない。低いほどよい。--order をつけると、その問いを出す
+//   ③ 中身なし … 日本語の問いのうち、問いの文だけでは何の話か分からないもの（「彼は何を見つけた？」「2つ目の見方は？」「大きな教えは？」「この研究で何人？」）。低いほどよい。
+//               2026-12-27 本人「問いが、外から見てもわかるようなものにしなきゃ」。講の外（前の講を思い出す・今日の復習・期末）でも出るため。--bare をつけると、その問いを出す
 //   ③ 見破り   … 中身を知らなくても選択肢だけで答えが分かる問い（tools/choice-check.js と同じ見方：正解だけ長い・短い、まちがいにだけ「必ず・だけ・always・only」など）。低いほどよい
 //   ④ なぜ     … 講の問いに「なぜ」（答えの理由）がある割合
 //   ④ 今       … 「今につなぐ」（LA_FMT.now / nowj）がある講の割合
 //   ⑤ 場面     … 講の問いのうち、人・場面・例を出して使わせる問い（quality.js の APP と同じ見方）の割合
 //   ⑤ 初見     … 読む講1つあたりの、期末だけの初見の問いの数
 const fs = require('fs'), path = require('path'), vm = require('vm');
-const ROOT = path.join(__dirname, '..'), NOW = process.argv.includes('--now'), LIST = process.argv.includes('--list'), ROTE = process.argv.includes('--rote'), ORDER = process.argv.includes('--order');
+const ROOT = path.join(__dirname, '..'), NOW = process.argv.includes('--now'), LIST = process.argv.includes('--list'), ROTE = process.argv.includes('--rote'), ORDER = process.argv.includes('--order'), BARE = process.argv.includes('--bare');
 const ARGS = process.argv.slice(2).filter(a => !a.startsWith('--'));
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const ctx = vm.createContext({ console }); ctx.window = ctx; ctx.self = ctx;
@@ -51,7 +53,7 @@ const R_EN = [
   new RegExp('\\bhow (many|much|long)\\b[^?]*\\b' + SRC + '\\b', 'i'), new RegExp('\\b' + SRC + '\\b[^?]*\\bhow (many|much|long)\\b', 'i'),
 ];
 const R_JA = [
-  /(研究|実験|調査|分析|報告|論文|研究者|チーム|本|章|記事|ガイド|ページ)(で|が|は|では|によると)[^？?]*(分かった|わかった|見つけた|見つかった|示した|明らかに|発見|起きた|どうなった|どうした|何|どれ|いくつ|何人|何％|何%|どれだけ|どのくらい|どの)/,
+  /(研究|実験|調査|分析|報告|論文|研究者|チーム|(?<!日)本|章|記事|ガイド|ページ)(で|が|は|では|によると)[^？?]*(分かった|わかった|見つけた|見つかった|示した|明らかに|発見|起きた|どうなった|どうした|何|どれ|いくつ|何人|何％|何%|どれだけ|どのくらい|どの)/,
   /何と呼ん|を何と|何という名/, /(?<!講)(によると|によれば)[^？?]*(何|どれ|いくつ|どれだけ|どのくらい|どの|だれ)/, /\d{4}年の(研究|実験|調査|分析|報告|論文)/,
 ];
 const S_EN = /^(A|An|Your|Suppose|Imagine|If|You|Someone|Two|Three|Many|Some|In a (class|debate|meeting))\b|\byou\b|\byour\b|^[A-Z][a-z]+(,| is| has| wants| says| thinks| reads| works| keeps| plans| sees| feels| needs)/;
@@ -68,6 +70,9 @@ const ORD_EN = new RegExp('\\b' + ORD + ' ' + OSTEP + 's?\\b|\\b' + OSTEP + ' (o
 const ORD_JA = /([1-9０-９一二三四五六七八九]つ[め目]|[1-9０-９]番目|何番目|(柱|ルール|ステップ)[1-9０-９]|最初の(手順|段階|ステップ|決まり|動き)|最後の(手順|段階|ステップ))|順番は[？?]$|どの順/;
 const order = (q, ja) => { q = String(q).trim(); return ja ? q.length <= 45 && !/。./.test(q.replace(/[？?]$/, '')) && !/なぜ|どうして|あなた|さん|ある(人|学生)|一つ目の巨人/.test(q) && ORD_JA.test(q)
   : !/[.!?]["”’)]?\s+\S/.test(q.replace(/\?\s*$/, '')) && !/^(why|how)\b|\b(someone|following this)\b|\bbest first step\b/i.test(q) && ORD_EN.test(q); };
+// ③ 中身なし（2026-12-27）：1文だけの短い問いで、何の話かを指すことばだけで示すもの（人・研究・見方の名前が問いの中にない）
+const BARE_JA = /^(彼|彼女|彼ら|その|それ|これ|ここで)|[、がはで](彼|彼女|彼ら)[はがのをに]|[2-9２-９]つ[目め]の(見方|側|グループ|教え)|^この(研究|実験|調査|話|結果|人|町|会社|国|本|手紙)[はがでのを]|^(結果|問題|原因|実験|研究|調査|チーム|参加者|研究者)(たち)?[はがでの]、?(何|どう|どれ|どの|いくつ|なぜ|だれ|いつ|どこ|どちら)|^(いちばんの|いちばん大きな|大きな|おもな)?(教え|教訓|結論|結果|原因|問題)は[？?]$|^[12][0-9]{3}年(の(夏|冬|研究|実験|調査|分析))?[はでに]?、?(何|どう|使われた|わかった|分かった|起き)/;
+const bare = (q, ja) => { q = String(q).trim(); return !!ja && q.length <= 34 && !/。./.test(q) && !/[「『]/.test(q) && BARE_JA.test(q); };
 // ③ 見破り（2026-12-21）：選択肢だけで答えが分かる（tools/choice-check.js と同じ。英語の言い切りも見る）
 const ABS_JA = /必ず|だけ|全く|まったく|一切|絶対|すべて|決して|常に|いつも/, ABS_EN = /\b(always|never|only|all|every|completely|entirely|no one|nothing)\b/i, HINT = /この講|適切|ともに|場合による|こともある|\bthis lecture\b|\bit depends\b/i;
 const giveaway = (a, bad, ja) => { const b = (Array.isArray(bad) ? bad : [bad]).map(String); if (b.length < 2) return false; const A = String(a), L = b.map(x => x.length), R = ja ? ABS_JA : ABS_EN;
@@ -75,12 +80,12 @@ const giveaway = (a, bad, ja) => { const b = (Array.isArray(bad) ? bad : [bad]).
   if (!R.test(A) && b.filter(x => R.test(x)).length >= 2) return true; return HINT.test(A) && !b.some(x => HINT.test(x)); };
 const longest = (a, bad) => { const b = Array.isArray(bad) ? bad : [bad]; if (!b.length) return null; const L = [a, ...b].map(s => String(s).length); return L[0] > Math.max(...L.slice(1)); };
 
-const T = { q: 0, rc: 0, ro: 0, od: 0, gv: 0, ln: 0, lq: 0, qs: 0, why: 0, app: 0, u: 0, now: 0, fx: 0 }, rows = [];
+const T = { q: 0, rc: 0, ro: 0, od: 0, br: 0, bq: 0, gv: 0, ln: 0, lq: 0, qs: 0, why: 0, app: 0, u: 0, now: 0, fx: 0 }, rows = [];
 for (const sj of all) {
   if (ARGS.length && !ARGS.includes(sj.id)) continue;
   const us = sj.units.filter(u => u.kind === 'read' && (u.qs || []).length); if (!us.length) continue;
-  const c = { q: 0, rc: 0, ro: 0, od: 0, gv: 0, ln: 0, lq: 0, qs: 0, why: 0, app: 0, u: us.length, now: 0, fx: 0 };
-  const one = (q, a, bad, where, ja) => { c.q++; if (recall(q, a, bad)) { c.rc++; if (LIST) console.log(`${sj.id}\t${where}\t${q} || ${a}`); } if (rote(q, ja)) { c.ro++; if (ROTE) console.log(`${sj.id}\t${where}\t${q} || ${a}`); } if (order(q, ja)) { c.od++; if (ORDER) console.log(`${sj.id}\t${where}\t${q} || ${a}`); } if (giveaway(a, bad, ja)) c.gv++; const r = longest(a, bad); if (r !== null) { c.lq++; if (r) c.ln++; } };
+  const c = { q: 0, rc: 0, ro: 0, od: 0, br: 0, bq: 0, gv: 0, ln: 0, lq: 0, qs: 0, why: 0, app: 0, u: us.length, now: 0, fx: 0 };
+  const one = (q, a, bad, where, ja) => { c.q++; if (recall(q, a, bad)) { c.rc++; if (LIST) console.log(`${sj.id}\t${where}\t${q} || ${a}`); } if (rote(q, ja)) { c.ro++; if (ROTE) console.log(`${sj.id}\t${where}\t${q} || ${a}`); } if (order(q, ja)) { c.od++; if (ORDER) console.log(`${sj.id}\t${where}\t${q} || ${a}`); } if (ja) c.bq++; if (bare(q, ja)) { c.br++; if (BARE) console.log(`${sj.id}\t${where}\t${q} || ${a}`); } if (giveaway(a, bad, ja)) c.gv++; const r = longest(a, bad); if (r !== null) { c.lq++; if (r) c.ln++; } };
   for (const u of us) {
     const j = J[u.id] || {}, f = F[u.id] || {};
     (u.qs || []).forEach((x, i) => { one(x.q, x.a, x.bad, u.id + ' q' + i); c.qs++; if (x.why) c.why++; if (APP.test(x.q)) c.app++; });
@@ -93,12 +98,12 @@ for (const sj of all) {
 }
 const P = (a, b) => b ? Math.round(1000 * a / b) / 10 : 0;
 const line = c => [P(c.rc, c.q) + '%', P(c.ro, c.q) + '%', P(c.ln, c.lq) + '%', P(c.od, c.q) + '%', P(c.gv, c.lq) + '%', P(c.why, c.qs) + '%', P(c.now, c.u) + '%', P(c.app, c.qs) + '%', Math.round(10 * c.fx / c.u) / 10];
-if (!LIST && !ROTE && !ORDER) {
+if (!LIST && !ROTE && !ORDER && !BARE) {
   console.log(['科目', '③人物年代↓', '③研究暗記↓', '③最長↓', '③順番↓', '③見破り↓', '④なぜ', '④今', '⑤場面', '⑤初見/講'].join('\t'));
   rows.forEach(([id, c]) => console.log([id, ...line(c)].join('\t')));
 }
 console.log(`\n全${rows.length}科目（${NOW ? 'いまの版' : '次の版まで'}、問い ${T.q}・講 ${T.u}）`);
 const L = line(T);
 console.log(`③ 人物・年代を問う ${L[0]}（${T.rc}問）  ③ 研究・出典の暗記 ${L[1]}（${T.ro}問）  ③ 正解がいちばん長い ${L[2]}（でたらめで25%）`);
-console.log(`③ 順番の暗記 ${L[3]}（${T.od}問）  ③ 選択肢で見破れる ${L[4]}（${T.gv}問）`);
+console.log(`③ 順番の暗記 ${L[3]}（${T.od}問）  ③ 問いだけで分からない ${P(T.br, T.bq)}%（日本語 ${T.br}問）  ③ 選択肢で見破れる ${L[4]}（${T.gv}問）`);
 console.log(`④ なぜ ${L[5]}  ④ 今につなぐ ${L[6]}  ⑤ 場面の問い ${L[7]}  ⑤ 期末の初見 ${L[8]}問/講`);
