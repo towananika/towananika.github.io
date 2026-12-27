@@ -18,7 +18,6 @@ figure{margin:18px 0 24px}figcaption{color:var(--sub);font-size:14px}.fig{overfl
 pre{overflow-x:auto;background:var(--band);padding:14px 16px;font-size:13px;line-height:1.7}code{font-family:ui-monospace,Menlo,Consolas,monospace}
 @media(max-width:640px){.doc thead{display:none}.doc table,.doc tbody,.doc tr,.doc td{display:block}.doc tr{padding:10px 0;border-bottom:1px solid var(--line)}.doc td{border:0;padding:2px 0}.doc td:first-child{font-weight:700}.doc td+td[data-h]:not([data-h=""])::before{content:attr(data-h)"：";color:var(--sub);font-size:14px}}
 .top ul{list-style:none;padding:0}.top li{margin:0 0 14px}.top li a{font-weight:700}.top h2{margin-top:36px}.d{color:var(--sub);font-size:15px}
-.key{font-size:13px;padding:1px 8px;background:var(--band)}
 form{max-width:440px}label{display:block;font-weight:700}.c{font-weight:400;padding:6px 0}
 #k{display:block;width:100%;font:inherit;font-size:18px;padding:11px 12px;margin:4px 0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--bg);color:inherit}
 button{font:inherit;font-weight:700;min-height:46px;padding:8px 30px;margin:10px 0;border:0;border-radius:6px;background:var(--link);color:var(--bg);cursor:pointer}button:disabled{opacity:.6}
