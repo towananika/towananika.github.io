@@ -27,7 +27,7 @@
     'このページは管理者だけが使えます。': ['Admins only.', '관리자만 쓸 수 있습니다.'], 'Googleでログイン': ['Log in with Google', 'Google로 로그인'],
     'は管理者ではありません。': ['is not an admin.', '은(는) 관리자가 아닙니다.'], '確認しています…': ['Checking…', '확인 중…'],
     'とわなにか全体': ['All of Towananika', '토와나니카 전체'], '全プロジェクト': ['All projects', '모든 프로젝트'], '来たサイト': ['Sites', '방문한 사이트'], '役割を変える': ['Change roles', '역할 변경'],
-    '選ぶ': ['Choose', '선택'], '九つの光': ['Nine Lights', '아홉 개의 빛'], 'ひびき': ['Hibiki', '히비키'], 'ログイン': ['Login', '로그인'], '言語': ['Language', '언어'], '道具': ['Tools', '도구'],
+    '選ぶ': ['Choose', '선택'], '九つの光': ['Nine Lights', '아홉 개의 빛'], 'トライアスロン': ['Triathlon', '트라이애슬론'], 'ひびき': ['Hibiki', '히비키'], 'ログイン': ['Login', '로그인'], '言語': ['Language', '언어'], '道具': ['Tools', '도구'],
     'すべてのプロジェクトで': ['In all projects:', '모든 프로젝트에서'], 'にしますか？': ['— apply?', '(으)로 할까요?'],
     'サーバーにつながりませんでした。少し待ってから開き直してください。': ['Could not reach the server. Please reopen in a moment.', '서버에 연결하지 못했습니다. 잠시 후 다시 열어 주세요.']
   };
@@ -121,7 +121,7 @@
   }
   // とわなにか全体（オーナーだけ）：全サイトのメンバーを1人1行、プロジェクトごとの役割
   var TW = null;
-  var PJ = { hiyoko: 'HIYOKO', nacha: 'NACHA', remitech: 'REMITECH', reel: 'REEL', yuyu: 'YUYU', triathlon: '九つの光', hibiki: 'ひびき', lang: '言語', uso: 'USO', drive: 'DRIVE', tool: '道具', login: 'ログイン' };
+  var PJ = { hiyoko: 'HIYOKO', nacha: 'NACHA', remitech: 'REMITECH', reel: 'REEL', yuyu: 'YUYU', triathlon: '九つの光', 'triathlon-game': 'トライアスロン', hibiki: 'ひびき', lang: '言語', uso: 'USO', drive: 'DRIVE', tool: '道具', login: 'ログイン' };
   function loadTw() { return call('pp_list').then(function (o) { if (!o.error) { TW = o; if (F === 'tw') draw(); } }); }
   function twSel(cur, cb, first) {
     var s = el('select'); (first ? [['?', first]] : []).concat([['', 'なし'], ['member', '関係者'], ['admin', '管理者']]).forEach(function (r) {
