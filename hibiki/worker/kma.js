@@ -1,6 +1,7 @@
 // 韓国 気象庁（날씨누리 weather.go.kr）の公開ページから、予報・いま・過ぎた日の気温を読む中継（2026-12-26）
 // 気象庁のページはブラウザからじかに読めない（CORS なし）ので、ここで読んで小さい JSON にする。鍵はいらない。記録は残さない。
 //   GET /wx?code=<洞の番号10桁>          → { issued, now, hours, days }
+//     持っている値（1時間以内）を先に返す。age=取ってからの秒。&new=1 なら気象庁から取り直す（5分以内の値があればそれを返す）
 //   GET /wx?stn=<観測所>                 → { days:[{date,min,max}] }（今月の過ぎた日の観測。ページが今月しか返さないので、前の月は読めない）
 const BASE = "https://www.weather.go.kr/w/";
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; weather-relay/1.0)" };
@@ -89,5 +90,24 @@ export async function kma(params, get = fetch) {
     const [days, y] = await Promise.all([/^[4-9]\d\d$/.test(stn) ? awsMonth(stn, read) : need(`observation/land/past-obs/obs-by-day.do?stn=${stn}&obs=1`, 3600).then(parsePast), yesterday(stn, read).catch(() => null)]);
     return { source: "kma", days, yesterday: y };
   }
+  return null;
+}
+
+// 持っておく値（2026-12-27 本人「まずはサーバーで持っている情報をみせ、ロード完了した最新を表示する」）。地域の番号と予報だけで、だれが見たかは残さない
+export const HOLD = 3600, FRESH = 300, KEEP = 40;
+export async function held(box, params, load = kma, now = Date.now()) {
+  const code = params.get("code") || "", stn = params.get("stn") || "", key = /^\d{10}$/.test(code) ? "code:" + code : /^\d{2,3}$/.test(stn) ? "stn:" + stn : "";
+  if (!key) return null;
+  const old = await box.wxHeld(key).catch(() => null), age = old ? Math.max(0, Math.round((now - old.at) / 1000)) : Infinity;
+  if (age <= (params.get("new") ? FRESH : HOLD)) return { ...old.data, age };
+  const data = await load(params);
+  if (data) await box.wxHeld(key, { at: now, data }).catch(() => {});
+  return data && { ...data, age: 0 };
+}
+export async function heldStore(storage, key, value) {
+  if (!value) return (await storage.get("wx:" + key)) || null;
+  await storage.put("wx:" + key, value);
+  const all = [...(await storage.list({ prefix: "wx:" }))];
+  if (all.length > KEEP) await storage.delete(all.sort((a, b) => a[1].at - b[1].at).slice(0, all.length - KEEP).map((x) => x[0]));
   return null;
 }

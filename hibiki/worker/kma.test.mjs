@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { kma, parseHours, parseDays, parseNow, parsePast, parseAws } from './kma.js';
+import { held, heldStore, kma, parseHours, parseDays, parseNow, parsePast, parseAws } from './kma.js';
 const xml = '<tm>202612261700</tm><body><data seq="0"> <hour>19</hour> <day>0</day> <temp>-9.0</temp> <sky>1</sky> <pty>0</pty> <pcp>0.0</pcp> <sno>0.0</sno> <pop>0</pop> <ws>2.1</ws> <reh>50</reh> </data><data seq="1"><hour>24</hour><day>0</day><temp>-10.0</temp><sky>4</sky><pty>3</pty><pcp>1.0</pcp><sno>1.0</sno><pop>60</pop><ws>1.0</ws><reh>60</reh></data></body>';
 const days = '<div class="dfs-daily-slide" data-date="2026-12-31" x><span class="wic" title="오전 날씨 흐림">흐림</span><span class="wic" title="오후 날씨 맑음"></span><strong>최저 : </strong><span>-5℃</span><strong>최고 : </strong><span>2℃</span><strong class="hid">오전 강수확률</strong><span>10%</span><strong class="hid">오후 강수확률</strong><span>20%</span></div>';
 const now = '<span>12.26.(토) 17:40</span> <span class="tmp">-8.4<small>℃</small></span><span class="chill">체감(-13.1℃)</span><span class="lbl ic-hm">습도</span><span class="val">35 </span><span class="lbl ic-wind">바람</span><span class="val">북서 2.6 </span><span class="lbl rn-hr1 ic-rn">강수</span><span class="val">- </span>';
@@ -11,3 +11,12 @@ test('過ぎた日：日にちの下の行の値', () => assert.deepEqual(parseP
 test('番号の形がちがえば気象庁を読まない', async () => { let n = 0; const get = async () => { n++; throw Error('x'); }; for (const q of ['code=1', 'code=../../etc00', 'stn=x', '']) assert.equal(await kma(new URLSearchParams(q), get), null); assert.equal(n, 0); });
 test('無人の観測所：日付ごとに気温を分け、欠けた値は入れない', () => { const row = (tm, t) => `<tr><td><a href='javascript:parent.parent.menu.stn_tm_select(1,${tm});'>x</a></td>` + '<td>0</td>'.repeat(6) + `<td>${t}</td><td>9</td></tr>`; assert.deepEqual(parseAws(row('202612020000', '7.1') + row('202612012300', '-7.6') + row('202612012200', '.')), { '2026-12-02': [{ hr: 0, t: 7.1 }], '2026-12-01': [{ hr: 23, t: -7.6 }] }); });
 test('いま：空気・日の出', () => { const more = now + '<small>(PM2.5)</small></span> <strong class="air-level"><span class="air-lvv">10</span><small>(PM10)</small></span> <span class="air-lvv">16</span><span>일출</span> <span>07:45</span><span>일몰</span> <span>17:19</span>', n = parseNow(more, Date.UTC(2026, 11, 26, 9)); assert.deepEqual([n.pm25, n.pm10, n.rise, n.set], [10, 16, '07:45', '17:19']); });
+test('持っている値：1時間以内は先に返し、new=1 なら5分で取り直す。古い値は返さない', async () => {
+  const m = new Map(), storage = { get: async (k) => m.get(k), put: async (k, v) => { m.set(k, v); }, list: async () => m, delete: async (ks) => ks.forEach((k) => m.delete(k)) }, box = { wxHeld: (k, v) => heldStore(storage, k, v) };
+  let n = 0; const load = async () => ({ v: ++n }), q = (x) => new URLSearchParams(x), T = 1e12, go = (x, sec) => held(box, q(x), load, T + sec * 1000);
+  assert.deepEqual(await go('code=1114055000', 0), { v: 1, age: 0 }); assert.deepEqual(await go('code=1114055000', 3000), { v: 1, age: 3000 });
+  assert.deepEqual(await go('code=1114055000&new=1', 200), { v: 1, age: 200 }); assert.deepEqual(await go('code=1114055000&new=1', 3000), { v: 2, age: 0 });
+  assert.deepEqual(await go('code=1114055000', 3000 + 3601), { v: 3, age: 0 }); assert.equal(await go('code=1', 0), null);
+  for (let i = 0; i < 60; i++) await go('code=' + (2e9 + i), 9000 + i); assert.equal(m.size, 40);
+  assert.deepEqual(await held({ wxHeld: async () => { throw Error('x'); } }, q('stn=108'), load, T), { v: n, age: 0 });
+});

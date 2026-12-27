@@ -13,7 +13,7 @@ var BANDS = [
   { from: 14.5, id: 'b4', color: '#8fd694', ink: '#1b1412', name: '心地よい', short: '心地よい', say: '心地よい日', range: '15〜27℃', why: '気温による負担は小さい' },
   { from: 27.5, id: 'b5', color: '#ffa229', ink: '#1b1412', name: '暑い', short: '暑い', say: '暑い日', range: '28〜30℃', why: '熱中症が増えはじめる' },
   { from: 30.5, id: 'b6', color: '#d9300f', ink: '#ffffff', name: '猛暑', short: '猛暑', say: '猛暑の日', range: '31〜32℃', why: '熱中症の増え方が約3倍になる' },
-  { from: 32.5, id: 'b7', color: '#1d0a0a', ink: '#ffffff', name: '危険な暑さ', short: '危険', say: '危険な暑さ', range: '33℃以上', why: '熱中症が急に増える' }
+  { from: 32.5, id: 'b7', color: '#8c0052', ink: '#ffffff', name: '危険な暑さ', short: '危険', say: '危険な暑さ', range: '33℃以上', why: '熱中症が急に増える' }
 ];
 function band(t) { var b = null; if (ok(t)) BANDS.forEach(function (x) { if (t >= x.from) b = x; }); return b; }
 // 1日を1つの色にする時の気温：最低と最高のうち、20℃から遠いほう（体にきついほう）
@@ -134,5 +134,11 @@ function fromMet(j) {
   var now = iso(Date.now()).slice(0, 13), z = Math.max(0, h.time.findIndex(function (t) { return t.slice(0, 13) === now; }));
   return { source: 'MET Norway', kma: false, current: pick(h, z), hourly: h, daily: D };
 }
-return { WET: WET, wetLevel: wetLevel, dayWet: dayWet, DAYWET: DAYWET, BANDS: BANDS, FEEL: FEEL, LEVELS: LEVELS, TIPS: TIPS, band: band, main: main, wear: wear, todo: todo, feel: feel, lines: lines, hour: hour, day: day, fromKma: fromKma, fromMet: fromMet };
+// 日の出・日の入り（時計は +9）。気象庁の値がない時だけ計算で出す。ずれは2分ほど
+function sun(date, lat, lon) {
+  var r = Math.PI / 180, day = Date.parse(date + 'T03:00Z') / 864e5 - 10957.5, M = (357.529 + .98560028 * day) * r, L = (280.459 + .98564736 * day + 1.915 * Math.sin(M) + .02 * Math.sin(2 * M)) * r, e = 23.439 * r, dec = Math.asin(Math.sin(e) * Math.sin(L)), ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / r;
+  var eq = ((280.459 + .98564736 * day - ra + 180) % 360 + 360) % 360 - 180, noon = 720 - 4 * (lon - 135) - 4 * eq, half = Math.acos((Math.sin(-.833 * r) - Math.sin(lat * r) * Math.sin(dec)) / (Math.cos(lat * r) * Math.cos(dec))) / r * 4;
+  function hm(m) { m = Math.round(m); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); } return { rise: hm(noon - half), set: hm(noon + half) };
+}
+return { sun: sun, WET: WET, wetLevel: wetLevel, dayWet: dayWet, DAYWET: DAYWET, BANDS: BANDS, FEEL: FEEL, LEVELS: LEVELS, TIPS: TIPS, band: band, main: main, wear: wear, todo: todo, feel: feel, lines: lines, hour: hour, day: day, fromKma: fromKma, fromMet: fromMet };
 });

@@ -45,7 +45,7 @@ import { ugHandle } from "./hiyoko-ug.js";
 import { peopleHandle } from "./people.js";
 import { autoaiHandle, FILES as AUTOAI_FILES } from "./autoai.js";
 import { playCount } from "./play-count.js";
-import { kma } from "./kma.js";
+import { held, heldStore } from "./kma.js";
 
 const ALLOWED = ["https://towananika.github.io", "http://localhost:8899", "http://127.0.0.1:8899"];
 const MAX_BODY = 512 * 1024;
@@ -101,7 +101,7 @@ export default {
     if (url.pathname.startsWith("/ai/") && request.method === "POST") return ai(url.pathname.slice(4), request, env, origin);
     if (url.pathname.startsWith("/autoai/")) return autoai(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/play/")) return play(url, request, env, origin);
-    if (url.pathname === "/wx" && request.method === "GET") return wx(url, origin);
+    if (url.pathname === "/wx" && request.method === "GET") return wx(url, env, origin);
     if (url.pathname === "/price" && request.method === "GET") return json(await prices(url.searchParams.get("s") || ""), 200, origin);
     if (url.pathname === "/search" && request.method === "GET") return json(await search(url.searchParams.get("q") || ""), 200, origin);
     if (url.pathname === "/pull" && request.method === "GET") {
@@ -303,9 +303,9 @@ async function play(url, request, env, origin) {
 }
 
 // 韓国 気象庁の気温（kma.js）
-async function wx(url, origin) {
+async function wx(url, env, origin) {
   try {
-    const out = await kma(url.searchParams);
+    const out = await held(env.BOX.get(env.BOX.idFromName("wx")), url.searchParams);
     return out ? json(out, 200, origin) : json({ error: "query" }, 400, origin);
   } catch (e) { return json({ error: "upstream" }, 502, origin); }
 }
@@ -331,6 +331,9 @@ async function autoai(path, request, env, origin) {
 }
 
 export class SyncBox extends DurableObject {
+  // "wx" の箱だけが使う（天気の、前に取った値）
+  async wxHeld(key, value) { return heldStore(this.ctx.storage, key, value); }
+
   // "autoai" の箱だけが使う
   async autoai(action, input) { return autoaiHandle(this.ctx.storage, action, input); }
 
