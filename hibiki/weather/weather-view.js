@@ -91,19 +91,17 @@ function legend(days) {
   var used = {}, box = el('details', 'wx-more wx-legend'); box.append(el('summary', '', '色の意味')); days.forEach(function (d) { R.BANDS.forEach(function (b, i) { var z = i + 1 < R.BANDS.length ? R.BANDS[i + 1].from : 99; if (d.max >= b.from && d.min < z) used[b.id] = 1; }); });
   [['この1週間に出る色', true], ['ほかの色', false]].forEach(function (g) { var ul = el('ul'); R.BANDS.forEach(function (b) { if (!!used[b.id] !== g[1]) return; var li = el('li'), t = el('div'); t.append(el('b', '', b.name + '（' + b.range + '）'), el('span', '', b.why)); li.append(paint(el('i'), b), t); ul.append(li); }); if (ul.children.length) box.append(el('h4', '', g[0]), ul); }); return box;
 }
-// o.days[日付]={min,max}。気温と色だけ
+// o.days[日付]={min,max}。気温と色だけ。今週の日曜から、予報のある週まで（過ぎた週は出さない。2026-12-27 本人）
 function calendar(o) {
-  var box = el('div', 'wx-cal'), head = el('div', 'wx-cal-head'), y = Number(o.month.slice(0, 4)), m = Number(o.month.slice(5, 7));
-  function other(n) { return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7); }
-  function nav(text, label, to, on) { var b = el('button', '', text); b.type = 'button'; b.setAttribute('aria-label', label); b.disabled = !on; b.addEventListener('click', function () { o.onMonth(to); }); return b; }
-  head.append(nav('‹', '前の月', other(-1), other(-1) >= o.first.slice(0, 7)), el('h3', '', y + '年' + m + '月'), nav('›', '次の月', other(1), other(1) <= o.last.slice(0, 7))); box.append(head);
-  var grid = el('div', 'wx-cal-grid'); ['日', '月', '火', '水', '木', '金', '土'].forEach(function (w, i) { grid.append(el('span', 'wx-cal-w' + (i ? i === 6 ? ' sat' : '' : ' sun'), w)); });
-  var start = new Date(Date.UTC(y, m - 1, 1)); start.setUTCDate(1 - start.getUTCDay());
-  for (var i = 0; i < 42; i++) { var d = new Date(start.getTime() + i * 864e5), date = d.toISOString().slice(0, 10); if (i >= 28 && i % 7 === 0 && date.slice(0, 7) > o.month) break; grid.append(cell(d, date)); }
+  var box = el('div', 'wx-cal'), grid = el('div', 'wx-cal-grid'), start = new Date(o.today), end = new Date(o.last), y = start.getUTCFullYear(), m = start.getUTCMonth() + 1, m2 = end.getUTCMonth() + 1;
+  box.append(el('h3', '', y + '年' + m + '月' + (m2 !== m ? '〜' + m2 + '月' : '')));
+  ['日', '月', '火', '水', '木', '金', '土'].forEach(function (w, i) { grid.append(el('span', 'wx-cal-w' + (i ? i === 6 ? ' sat' : '' : ' sun'), w)); });
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay()); end.setUTCDate(end.getUTCDate() + 6 - end.getUTCDay());
+  for (var d = start; d <= end; d = new Date(d.getTime() + 864e5)) grid.append(cell(d, d.toISOString().slice(0, 10)));
   function cell(d, date) {
-    var x = o.days[date], c = x && R.band(x.max), b = paint(el(x ? 'button' : 'span', 'wx-cal-d' + (date.slice(0, 7) !== o.month ? ' out' : '') + (date === o.today ? ' today' : '') + (date === o.selected ? ' sel' : '') + (x ? '' : ' none')), c);
-    b.append(el('span', 'n' + dow(date), String(d.getUTCDate()))); if (!x) return b;
-    b.type = 'button'; b.append(el('b', '', deg(x.max)), el('span', '', deg(x.min))); b.setAttribute('aria-label', d.getUTCDate() + '日 ' + c.name + ' 昼' + Math.round(x.max) + '度 朝' + Math.round(x.min) + '度'); b.setAttribute('aria-pressed', String(date === o.selected)); b.addEventListener('click', function () { o.onPick(date); }); return b;
+    var x = o.days[date], c = x && R.band(x.max), b = paint(el(x ? 'button' : 'span', 'wx-cal-d' + (date === o.today ? ' today' : '') + (date === o.selected ? ' sel' : '') + (x ? '' : ' none')), c);
+    b.append(el('span', 'n' + dow(date), (d.getUTCDate() === 1 ? d.getUTCMonth() + 1 + '/' : '') + d.getUTCDate())); if (!x) return b;
+    b.type = 'button'; b.append(el('b', '', deg(x.max)), el('span', '', deg(x.min))); b.setAttribute('aria-label', d.getUTCMonth() + 1 + '月' + d.getUTCDate() + '日 ' + c.name + ' 昼' + Math.round(x.max) + '度 朝' + Math.round(x.min) + '度'); b.setAttribute('aria-pressed', String(date === o.selected)); b.addEventListener('click', function () { o.onPick(date); }); return b;
   }
   box.append(grid); return box;
 }
