@@ -19,6 +19,7 @@
 // AI用の確認番号: /ai/issue /ai/read /ai/status /ai/revoke /ai/unlink /ai/forget（くわしくは ai-code.js、2026-11-13）
 //   GET /ai/read?code=1234&ai=名前 は URL を開くだけの AI 用（2026-11-17）
 // YUYU 管理資料: /yuyu/doc /yuyu/put /yuyu/mark（ログイン＋オーナーだけ。くわしくは yuyu.js、2026-11-30）
+// トライアスロンの資料の鍵: /notes/key /notes/put（ログイン＋オーナーだけ。くわしくは notes.js、2026-12-27）
 // とわなにか全メンバーの名簿: /people/seen /people/list /people/role（people.js、2026-12-04）
 // ゲームを開いた・はじめた数: /play/hit /play/stats（名前も IP も持たない。くわしくは play-count.js、2026-12-25）
 // 韓国 気象庁の気温の中継: /wx（鍵なし・記録なし。くわしくは kma.js、2026-12-26）
@@ -38,6 +39,7 @@ import { towanaSeen, towanaStats } from "./towana-stats.js";
 import { cityHandle, CITY_MAX, CITY_ID } from "./play-city.js";
 import { hiyokoHandle, hiyokoRank, HIYOKO_OWNER_EMAILS } from "./hiyoko.js";
 import { yuyuHandle } from "./yuyu.js";
+import { notesHandle } from "./notes.js";
 import { igHandle, igRun } from "./hiyoko-ig.js";
 import { cmHandle, cmRun } from "./hiyoko-cm.js";
 import { xHandle } from "./hiyoko-x.js";
@@ -94,6 +96,7 @@ export default {
     if (/^\/people\/(seen|list|role)$/.test(url.pathname) && request.method === "POST") return hiyoko("pp_" + url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/hiyoko/") && request.method === "POST") return hiyoko(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/yuyu/") && request.method === "POST") return yuyu(url.pathname.slice(6), request, env, origin);
+    if (url.pathname.startsWith("/notes/") && request.method === "POST") return notes(url.pathname.slice(7), request, env, origin);
     if (url.pathname.startsWith("/hikari/") && request.method === "POST") return hikari(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/towana/") && request.method === "POST") return towana(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/city/") && request.method === "POST") return city(url.pathname.slice(6), request, env, origin);
@@ -258,6 +261,26 @@ async function yuyu(action, request, env, origin) {
   return res;
 }
 
+// トライアスロンの資料の鍵。札で本人を確かめ、オーナーにだけ渡す。判定は notes.js
+async function notes(action, request, env, origin) {
+  if (!["key", "put"].includes(action)) return json({ error: "bad" }, 400, origin);
+  if (!ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+  const guard = env.BOX.get(env.BOX.idFromName("guard"));
+  const who = await sha(request.headers.get("CF-Connecting-IP") || "none");
+  if (await guard.blocked(who)) return json({ error: "blocked" }, 429, origin);
+  const claims = await tokenClaims((request.headers.get("Authorization") || "").replace(/^Bearer /, ""));
+  if (!claims) { await guard.miss(who); return json({ error: "login" }, 401, origin); }
+  const text = await request.text();
+  if (text.length > 1024) return json({ error: "too_big" }, 413, origin);
+  let b = {}; try { b = text ? JSON.parse(text) : {}; } catch (e) { return json({ error: "bad_json" }, 400, origin); }
+  const verified = claims.email_verified === true;
+  const user = { owner: verified && (claims.sub === OWNER.uid || HIYOKO_OWNER_EMAILS.includes(String(claims.email || "").toLowerCase())) };
+  const out = await env.BOX.get(env.BOX.idFromName("notes")).notes(action, b || {}, user);
+  const res = json(out, out.error === "forbidden" ? 403 : out.error === "none" ? 404 : out.error ? 400 : 200, origin);
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
 // HIYOKO 社内資料。札で本人を確かめ、関係者（メール）かオーナーにだけ渡す。判定は hiyoko.js
 // レポート掲示板（2026-11-25）：読むのはログインなしでよい。AI は Origin なし（curl など）で X-Hiyoko-Key を使う。
 const HIYOKO_ACTIONS = ["doc", "list", "member", "put", "me", "join", "reports", "report", "rput", "rdel", "invite", "ai_off", "admin", "mine", "img", "ig_token", "ig_status", "ig_run", "ig_off", "ig_data", "cm_list", "cm_set", "cm_redraft", "cm_run", "cm_test", "cm_opts", "x_put", "x_data", "ug_post", "ug_list", "ug_mine", "ug_admin", "ug_set", "pause", "share_get", "share_set", "pp_seen", "pp_list", "pp_role"];
@@ -339,6 +362,9 @@ export class SyncBox extends DurableObject {
 
   // "yuyu" の箱だけが使う
   async yuyu(action, input, who) { return yuyuHandle(this.ctx.storage, action, input, who); }
+
+  // "notes" の箱だけが使う
+  async notes(action, input, who) { return notesHandle(this.ctx.storage, action, input, who); }
 
   // "hiyoko" の箱だけが使う
   async hiyoko(action, input, who) {
