@@ -13,9 +13,11 @@
     // 中のページが使う音などは、読む時に1つずつ復号して渡す
     window.__notes = { hook() {
       window.fetch = async (u, o) => files[u] ? new Response(await open(key, files[u])) : realFetch(u, o);
-      document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-src]').forEach(async a => {
+      document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('[data-src]').forEach(a => new IntersectionObserver(async (es, io) => {
+        if (!es.some(e => e.isIntersecting)) return;
+        io.disconnect(); // 音は大きいので、近くまで来た時に読む
         try { a.src = URL.createObjectURL(new Blob([await open(key, files[a.dataset.src])], { type: 'audio/mpeg' })); } catch (e) { a.insertAdjacentText('afterend', '音を読みこめませんでした。開き直してください。'); }
-      }));
+      }, { rootMargin: '400px' }).observe(a)));
     } };
     const at = location.hash; document.open(); document.write(html); document.close();
     if (at) document.getElementById(decodeURIComponent(at.slice(1)))?.scrollIntoView();
