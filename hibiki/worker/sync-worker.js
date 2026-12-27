@@ -66,7 +66,11 @@ export default {
   },
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
+    if (request.method === "OPTIONS") {
+      const h = cors(origin);
+      if (new URL(request.url).pathname.startsWith("/notes/")) h["Access-Control-Max-Age"] = "7200"; // 資料のページを開くたびの、確かめの往復をへらす
+      return new Response(null, { headers: h });
+    }
     const url = new URL(request.url);
     let id = "", body = null;
     if (url.pathname === "/owner") {
