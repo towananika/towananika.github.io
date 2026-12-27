@@ -2,7 +2,7 @@
 import * as G from '../src/home/game.js';
 import { level, like } from '../src/home/world.js';
 import { SCENE, scene, choose, HOME } from '../src/home/talk.js';
-import { say, SAY, REPORT, GOAL } from '../src/home/words.js';
+import { say, SAY, REPORT, GOAL, TALK, UI } from '../src/home/words.js';
 let bad = 0; const ok = (c, m) => { console.log((c ? 'OK ' : 'NG ') + m); if (!c) bad++; }, a = (g) => G.by(g, 'sou'), b = (g) => G.by(g, 'shino');
 const words = new Set(), WANT = { window: 'sea', garden: 'food', front: 'bench' };
 // 画面の役：起きた事を取り出して、会話を最後まで見せたことにする
@@ -25,5 +25,5 @@ function play(o = {}) {
 { // いない間
   const g = G.create(5); g.done = ['meet', 'walk']; ok(!G.away(g, 0.5), '30分では、何も起きない'); const h = g.hikari; G.away(g, 9); ok(g.hikari > h && G.clock(g) === G.WAKE, '9時間後に開くと、朝で、ひかりがふえている'); const x = G.load(G.save(g, 1)), y = G.load(G.save(g, 1)); G.away(x, 72); G.away(y, 9999); ok(Math.abs(x.hikari - y.hikari) < 1, '3日より長くあけても、同じだけ進む'); ok(x.ev[0].lines.length === 3, '報告は3行'); ok(G.save(G.load(G.save(g, 1)), 1) === G.save(G.load(G.save(G.load(G.save(g, 1)), 1)), 1), '保存して開いても、同じ'); ok(G.load('{') === null && G.load('{"v":9}') === null, 'こわれた保存は、読まずに始める'); }
 { // 会話と、画面の言葉：日本語と英語が全部ある。つかれの数や、つかれという言葉を画面に出さない
-  const all = []; const walk = (o) => { if (o && o.who && o.text) all.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(walk); }; walk(SCENE); walk(HOME); ok(all.length > 60 && all.every((l) => l.text && l.en), `会話 ${all.length}行に、日本語と英語がある`); ok(scene('meet').at(-1).text.includes('ソメバ') && choose('window', 'town', 'sea', 'you').length === 3, '名前と、家の会話が入る'); const miss = [...words].filter((k) => (k.startsWith('goal:') ? !GOAL[k.slice(5)] : !SAY[k])); ok(!miss.length, `使われた言葉の鍵が、全部ある ${miss.join()}`); const T = JSON.stringify([SAY, REPORT, GOAL]); ok(!/ストレス|stress|つかれ度|ゲージ|%/i.test(T), '画面の言葉に、ストレスの数や名前がない'); for (const k of Object.keys(REPORT)) if (REPORT[k].length !== 2) ok(false, k); ok(say('nagi', 'yes', 'ja') && say('sou', 'yes', 'en'), 'ひとりずつの返事がある'); }
+  const all = []; const walk = (o) => { if (o && o.who && o.text) all.push(o); else if (o && typeof o === 'object') Object.values(o).forEach(walk); }; walk(SCENE); walk(HOME); ok(all.length > 60 && all.every((l) => l.text && l.en), `会話 ${all.length}行に、日本語と英語がある`); ok(scene('meet').at(-1).text.includes('ソメバ') && choose('window', 'town', 'sea', 'you').length === 3 && choose('garden', 'food', 'flower', 'me').every((l) => l.text), '名前と、家の会話が入る'); const T2 = JSON.stringify([all, SAY, REPORT, GOAL, TALK, UI]); ok(!/恋|好きな人|2人の家|二人で|彼女|結婚|花たば|love you|marry|girlfriend/i.test(T2), '恋愛の言葉がない'); const miss = [...words].filter((k) => (k.startsWith('goal:') ? !GOAL[k.slice(5)] : !SAY[k])); ok(!miss.length, `使われた言葉の鍵が、全部ある ${miss.join()}`); const T = JSON.stringify([SAY, REPORT, GOAL]); ok(!/ストレス|stress|つかれ度|ゲージ|%/i.test(T), '画面の言葉に、ストレスの数や名前がない'); for (const k of Object.keys(REPORT)) if (REPORT[k].length !== 2) ok(false, k); ok(say('nagi', 'yes', 'ja') && say('sou', 'yes', 'en'), 'ひとりずつの返事がある'); }
 console.log(bad ? `NG ${bad}` : '灯をともす町は全部OK'); if (bad) process.exit(1);
