@@ -26,6 +26,6 @@
   function say(t) { b.textContent = t; setTimeout(function () { b.textContent = SEND; }, 2600); }
   function old() { var a = document.createElement('textarea'); a.value = PAGE; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); return ok; }
   function copy() { var r = function (ok) { say(ok ? (en ? 'Link copied' : 'リンクをコピーしました') : (en ? 'Could not copy' : 'コピーできませんでした')); }; if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(PAGE).then(function () { r(true); }, function () { r(old()); }); else r(old()); }
-  b.addEventListener('click', function () { if (navigator.share) navigator.share({ title: en ? 'Triathlon' : 'トライアスロン', text: en ? 'Fall asleep, and you are in another town. A 3D game in your browser.' : '眠ると、もう1つの町にいる。ブラウザで遊べる3Dゲーム', url: PAGE }).catch(function (e) { if (e && e.name !== 'AbortError') copy(); }); else copy(); });
+  b.addEventListener('click', function () { if (navigator.share) navigator.share({ title: en ? 'Night Lights' : 'よるの灯', text: en ? 'Fall asleep, and you are in another town. A 3D game in your browser.' : '眠ると、もう1つの町にいる。ブラウザで遊べる3Dゲーム', url: PAGE }).catch(function (e) { if (e && e.name !== 'AbortError') copy(); }); else copy(); });
   go.insertAdjacentElement('afterend', b);
 })();

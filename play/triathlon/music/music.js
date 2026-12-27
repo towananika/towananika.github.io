@@ -1,4 +1,4 @@
-/* トライアスロンの曲を鳴らす部品（2026-12-25）。
+/* よるの灯の曲を鳴らす部品（2026-12-25）。
      import { music } from './music/music.js'
      const m = music(ac, out, { dir: 'music/' })   ac＝AudioContext、out＝つなぐ先（なければ ac.destination）、dir＝このフォルダまでの道
      m.load()            先に読んでおく（約2MB）。Promise
