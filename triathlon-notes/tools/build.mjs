@@ -63,6 +63,7 @@ const menu = now => `<nav class="rail" aria-label="ページ"><div>${STAFF.menu.
 const forStaff = (html, id) => {
   const ok = u => { const m = u.match(/^(?:\/triathlon-notes\/|(?:\.\.\/)+)([^#?]*?)\/?(?:[#?].*)?$/); return !m || !m[1] || STAFF.pages.includes(m[1]); };
   html = html.replace(/<nav class="rail"[\s\S]*?<\/nav>/, menu(id)).replace(/<aside class="near">[\s\S]*?<\/aside>/, '').replace(/<details class="ail">[\s\S]*?<\/details>/g, '').replace(/<div id="more"[^>]*><\/div>/, '')
+    .replace(/<li data-dept="[^"]*"><a href="([^"]*)">[\s\S]*?<\/a><\/li>/g, (a, u) => ok(u) ? a : '')
     .replace(/<a\b[^>]*? ?href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, (a, u, t) => ok(u) ? a : t);
   for (const [a, b] of STAFF.cut) html = html.replace(new RegExp(a, 'g'), b);
   const seen = html.replace(/<style>[\s\S]*?<\/style>/g, ''), bad = STAFF.stop.map(w => seen.match(new RegExp(`.{0,20}${w}.{0,20}`))?.[0]).filter(Boolean);
