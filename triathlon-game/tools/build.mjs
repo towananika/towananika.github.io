@@ -3,8 +3,9 @@
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KIDS, NEWS, CITIES, REAL, SONGS, FAQ, PARENTS } from './data.mjs';
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), V = 6;
+import { COVER, KIDS, NEWS, CITIES, REAL, SONGS, FAQ, PARENTS } from './data.mjs';
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), V = 7;
+const FIRST = KIDS.find(k => k.id === COVER.kid);
 const NAV = [['news', 'お知らせ'], ['world', '世界'], ['characters', 'キャラ'], ['gallery', 'ギャラリー'], ['faq', '質問']];
 const date = d => `<time datetime="${d}">${d.split('-').map(Number).join('.')}</time>`;
 // 絵は、画面に合う大きさを選ぶ。-m = 幅800、-p = スマホの表紙用の縦の切りぬき
@@ -48,10 +49,10 @@ all.push(page('', 'トライアスロン｜公式サイト', '雨上がりの町
 <a class="wide" href="world/">${img('', 'tria-town', 'トライアの町。石だたみの坂が海へ下り、直した家がならぶ', ' loading="lazy"')}</a>
 <section class="w"><h2>お知らせ</h2>${newsList(3)}<p><a class="go" href="news/">お知らせをすべて見る</a></p></section>`, {
   js: `<script type="module" src="voice.js?v=${V}"></script>`,
-  hero: `<header class="hero">${wide('', 'style-anime', '雨上がりの朝、海へ下る坂の町')}${top('')}
-<div class="tate"><h1>トライアスロン</h1><p>雨上がりの町で、声をかけよう。</p></div>
-<div class="kids" role="group" aria-label="話す子をえらぶ">${KIDS.map((k, i) => `<button type="button" data-kid="${k.id}" aria-pressed="${!i}" style="--h:${k.cm};--w:${k.px[0]};--r:${k.px[1]}"><img src="img/${k.id}.webp" alt="${k.name}（${k.age}歳）" width="${k.px[0]}" height="${k.px[1]}"></button>`).join('')}</div>
-<div class="talk"><div><p class="who">${KIDS[0].name}</p><p class="line" aria-live="polite">${KIDS[0].hello}</p><p class="felt" aria-live="polite">声をかけてみてください。</p></div><div class="say">${KIDS[0].say.map(s => `<button type="button">${s[0]}</button>`).join('')}</div></div></header>` }));
+  hero: `<header class="hero" style="--at:${COVER.at};--at-p:${COVER.atPhone}">${wide('', COVER.img, COVER.alt)}${top('')}
+<div class="tate"><h1>トライアスロン</h1><p>${COVER.line}</p></div>
+<div class="star">${KIDS.map(k => `<img data-star="${k.id}"${k === FIRST ? ' class="on"' : ''} src="img/${k.id}.webp" alt="" width="${k.px[0]}" height="${k.px[1]}" style="--h:${k.cm}">`).join('')}</div>
+<div class="talk"><div><div class="names" role="group" aria-label="話す子をえらぶ">${KIDS.map(k => `<button type="button" data-kid="${k.id}" aria-pressed="${k === FIRST}">${k.name}</button>`).join('')}</div><p class="line" aria-live="polite">${FIRST.hello}</p><p class="felt" aria-live="polite">声をかけてみてください。</p></div><div class="say">${FIRST.say.map(s => `<button type="button">${s[0]}</button>`).join('')}</div></div></header>` }));
 
 all.push(page('news', 'お知らせ｜トライアスロン', 'トライアスロンのお知らせ。', `<div class="w"><h1>お知らせ</h1>${newsList()}</div>`));
 
@@ -92,14 +93,15 @@ writeFileSync(join(ROOT, 'dev/index.html'), '<!DOCTYPE html>\n<html lang="ja"><h
 writeFileSync(join(ROOT, 'voice.js'), `// トップで、子どもに声をかける。中身は tools/data.mjs の KIDS から作る（手で直さない）
 const KIDS = ${JSON.stringify(Object.fromEntries(KIDS.map(k => [k.id, { name: k.name, hello: k.hello, say: k.say }])))};
 const FELT = { yes: 'よろこんで聞いた', no: 'ことわった', bear: '聞いてくれた。でも、がまんしている' };
-const $ = s => document.querySelector(s), talk = $('.talk'), kids = [...document.querySelectorAll('[data-kid]')];
-let now = kids[0];
-const act = c => { kids.forEach(k => k.classList.remove('yes', 'no', 'bear')); if (c) { void now.offsetWidth; now.classList.add(c); } };
+const $ = s => document.querySelector(s), kids = [...document.querySelectorAll('[data-kid]')];
+const star = k => $(\`[data-star="\${k.dataset.kid}"]\`);
+let now = kids.find(k => k.getAttribute('aria-pressed') === 'true');
+const act = c => { kids.forEach(k => { star(k).classList.remove('yes', 'no', 'bear'); star(k).classList.toggle('on', k === now); }); if (c) { void star(now).offsetWidth; star(now).classList.add(c); } };
 function meet(b) {
   now = b; act('');
   kids.forEach(k => k.setAttribute('aria-pressed', k === b));
   const k = KIDS[b.dataset.kid];
-  $('.who').textContent = k.name; $('.line').textContent = k.hello;
+  $('.line').textContent = k.hello;
   const f = $('.felt'); f.textContent = '声をかけてみてください。'; f.dataset.f = '';
   $('.say').replaceChildren(...k.say.map(([t, how, ans]) => {
     const s = document.createElement('button'); s.type = 'button'; s.textContent = t;
