@@ -26,9 +26,10 @@ var started = false, counter = 0, ctrl, loadedAt = 0, data = null, state = { pic
 places.push(function () { var o = el('option', '', cities.home.name); o.value = 'home'; sel.prepend(o); if (!saved() || saved() === 'home') { sel.value = 'home'; if (started) load(); } });
 redraws.push(function () { if (data) render(); });
 
-function load() {
+// quiet＝開いたままの画面の読み直し。いまの表示と押した所をそのまま残し、取れなければ前の値のまま次を待つ
+function load(quiet) {
   var id = ++counter, c = cities[sel.value]; if (ctrl) ctrl.abort(); ctrl = new AbortController(); var own = ctrl, timer = setTimeout(function () { own.abort(); }, 25000);
-  refresh.disabled = true; data = null; state = { pick: '', where: '', month: '', past: null }; content.textContent = '予報を読み込んでいます…';
+  refresh.disabled = true; if (!quiet) { data = null; state = { pick: '', where: '', month: '', past: null }; content.textContent = '予報を読み込んでいます…'; }
   function json(u) { return fetch(u, { signal: own.signal, cache: 'no-store' }).then(function (r) { if (!r.ok) throw Error('network'); return r.json(); }); }
   function spare() {
     return json('https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon + '&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,visibility,snowfall,snow_depth&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=7')
@@ -40,7 +41,7 @@ function load() {
     data = d; loadedAt = Date.now(); render();
     json('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + c.lat + '&longitude=' + c.lon + '&hourly=pm2_5,pm10&timezone=Asia%2FSeoul&forecast_days=5').then(function (a) { if (id !== counter || !a.hourly) return; ['pm2_5', 'pm10'].forEach(function (k) { d.hourly[k] = d.hourly.time.map(function (t) { return a.hourly[k][a.hourly.time.indexOf(t)]; }); }); render(); }).catch(function () {});
     if (!mini && c.stn) json(RELAY + 'stn=' + c.stn).then(function (p) { if (id !== counter || !p.days) return; state.past = p.days; state.yesterday = p.yesterday; render(); }).catch(function () {});
-  }).catch(function (e) { if (id !== counter) return; loadedAt = 0; content.textContent = e && e.message === 'stale' ? '届いた予報の日付が今日とずれています。少し待って「更新」を押してください。' : '予報を取得できません。通信を確かめて「更新」を押してください。'; if (mini) content.append(' ', link('天気のページをひらく')); }).finally(function () { clearTimeout(timer); if (id === counter) refresh.disabled = false; });
+  }).catch(function (e) { if (id !== counter || (quiet && data && Date.now() - loadedAt < 36e5)) return; loadedAt = 0; data = null; content.textContent = e && e.message === 'stale' ? '届いた予報の日付が今日とずれています。少し待って「更新」を押してください。' : '予報を取得できません。通信を確かめて「更新」を押してください。'; if (mini) content.append(' ', link('天気のページをひらく')); }).finally(function () { clearTimeout(timer); if (id === counter) refresh.disabled = false; });
 }
 function link(text) { var a = el('a', '', text); a.href = root.dataset.href || 'weather/'; return a; }
 
@@ -57,7 +58,7 @@ function render() {
   document.dispatchEvent(new CustomEvent('hibiki-weather', { detail: { t: n.temperature_2m, h: n.relative_humidity_2m, name: c.name } }));
   (state.past || []).forEach(function (p) { if (p.date < today) days[p.date] = { date: p.date, min: p.min, max: p.max }; });
   var y = state.yesterday, yd = new Date(Date.parse(today) - 864e5).toISOString().slice(0, 10); if (y && y.date === yd) days[yd] = Object.assign({ min: y.min, max: y.max }, days[yd], { date: yd, hours: y.hours }); y = days[yd];
-  D.time.forEach(function (date, q) { var k = dayDiff(date, today), min = D.temperature_2m_min[q], max = D.temperature_2m_max[q]; if (k < 0 || k > 6 || !ok(min) || !ok(max)) return; var x = R.day(h, date, L, n.time) || { level: now.level, why: now.why }; x.date = date; x.k = k; x.min = min; x.max = max; x.pop = D.precipitation_probability_max[q]; x.far = k >= 3; days[date] = x; week.push(x); });
+  D.time.forEach(function (date, q) { var k = dayDiff(date, today), min = D.temperature_2m_min[q], max = D.temperature_2m_max[q]; if (k < 0 || k > 6 || !ok(min) || !ok(max)) return; var x = R.day(h, date, L, n.time) || { level: now.level, why: now.why }; x.date = date; x.k = k; x.min = min; x.max = max; x.pop = D.precipitation_probability_max[q]; x.wetKind = D.wet_code ? V.kindOf(D.wet_code[q]) : ''; x.far = k >= 3; days[date] = x; week.push(x); });
   var first = days[today] || now; if (now.level > first.level) first = { level: now.level, why: now.why, better: first.better };
   if (mini) { content.replaceChildren(miniCard(n, first)); return; }
   // 昨日との差は、並んだ列と同じ数字（昼の気温）で出す
@@ -115,7 +116,7 @@ function half(h, date, hh) { var j = h.time.indexOf(date + 'T' + hh + ':00'), c 
 // 昼間（7〜21時）に雨か雪の予報がある日、または確率60%以上の日
 function wetOf(h, x) {
   var kind = '', level = 0; h.time.forEach(function (t, i) { var hr = Number(t.slice(11, 13)), k = V.kindOf(h.weather_code[i]); if (t.slice(0, 10) !== x.date || hr < 7 || hr > 21 || (k !== 'snow' && k !== 'rain')) return; if (k === 'snow' || !kind) kind = k; level = Math.max(level, levelAt(h, i, k)); });
-  return kind ? { kind: kind, level: level } : x.pop >= 60 ? { kind: x.max < 2 ? 'snow' : 'rain', level: 0 } : null;
+  return kind ? { kind: kind, level: level } : x.pop >= 60 ? { kind: x.wetKind === 'snow' || x.wetKind === 'rain' ? x.wetKind : x.max < 2 ? 'snow' : 'rain', level: 0 } : null;
 }
 function levelAt(h, i, kind) { return R.wetLevel(kind, h.precipitation[i], h.snowfall ? h.snowfall[i] : 0); }
 // 今日降る日だけ「18時から雪」、降っている時は「19時に雪がやむ」
@@ -144,11 +145,11 @@ function about() {
   var box = el('div', 'wx-about'), p = el('p', 'wx-sub', '出どころ：'); box.append(el('h4', '', '決め方'), el('p', 'wx-sub', '色は気温だけで決め、意味は1年じゅう変えません。「心地よい」から離れるほど、寒い側は濃い青、暑い側は濃い赤と黒になります。色が見分けにくい時は、数字と言葉で分かります。1日の色は、昼の気温（最高気温）の色です。朝の気温は最低気温です。28・31・33℃は疾病管理庁の熱中症の分析、-12℃・33℃（体感）などは気象庁の特報の基準、空気は韓国の PM の等級から（いまの値は気象庁のページの実測、先の値は Open-Meteo の予想）。-7・8・15℃の区切り（人の感じ方の境目）と着る物は、このサイトの目安です。体感は気象庁の式（冬は気温と風、夏は気温と湿度）。医療の判断ではありません。体調が悪い時は、負担が「なし」でも無理をしないでください。'));
   [['気象庁 特報の基準', 'https://www.weather.go.kr/w/forecast/guide/standard.do'], ['気象庁 体感温度の式', 'https://data.kma.go.kr/climate/windChill/selectWindChillChart.do?pgmNo=111'], ['気象庁 寒波の注意', 'https://www.weather.go.kr/w/hazard/coldwave/safety-guide.do'], ['疾病管理庁 熱中症の分析', 'https://www.kdca.go.kr/bbs/kdca/42/215368/artclView.do'], ['疾病管理庁 冬の血圧', 'https://www.kdca.go.kr/bbs/kdca/42/215075/artclView.do']].forEach(function (x, i) { if (i) p.append('・'); var a = el('a', '', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; p.append(a); }); box.append(p); return box;
 }
-sel.addEventListener('change', function () { try { localStorage.setItem(CITY, sel.value); } catch (e) {} load(); }); refresh.addEventListener('click', load);
+sel.addEventListener('change', function () { try { localStorage.setItem(CITY, sel.value); } catch (e) {} load(); }); refresh.addEventListener('click', function () { load(); });
 ready.then(function () { started = true; load(); });
-// 開いたままの画面でも古い予報を残さない：30分たつか日付が変わったら読み直す
-function check() { if (started && document.visibilityState === 'visible' && !refresh.disabled && (!data || Date.now() - loadedAt > 18e5 || nowIn().slice(0, 10) !== data.current.time.slice(0, 10))) load(); }
-document.addEventListener('visibilitychange', check); window.addEventListener('pageshow', function (e) { if (e.persisted) check(); }); setInterval(check, 6e5);
+// 開いたままの画面でも古い予報を残さない：10分たつか日付が変わったら読み直す（気象庁の実測は10分ごと）
+function check() { if (started && document.visibilityState === 'visible' && !refresh.disabled && (!data || Date.now() - loadedAt > 57e4 || nowIn().slice(0, 10) !== data.current.time.slice(0, 10))) load(!!data && nowIn().slice(0, 10) === data.current.time.slice(0, 10)); }
+document.addEventListener('visibilitychange', check); window.addEventListener('pageshow', function (e) { if (e.persisted) check(); }); setInterval(check, 6e4);
 });
 // 本人がチャットで言った寒さの感じ方（非公開のメモの写し）。段階をきびしくするのにだけ使い、画面には出さない
 openSealed('weather-feel').then(function (x) { if (x && Array.isArray(x.records)) { memo = x.records; redraws.forEach(function (f) { f(); }); } });
