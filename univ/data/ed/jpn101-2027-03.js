@@ -902,3 +902,9 @@ TW_EDF('jpn101', '2027-03', {
 
 // 研究・出典の暗記だけの問いを、考えれば答えられる問いに（2026-12-21 ひびき「覚えてないと答えられないものは良いものではない。問いから学べることがないから」）
 TW_EDR('jpn101', '2027-03', {"ljp7":{"0":["Drawing many new pictures for every second of a weekly TV cartoon costs too much for a small studio. Which way of saving money would most change how the show looks?","Use fewer drawings per second and reuse scenes.",["Pay the artists less money each week.","Show the cartoon on fewer channels across the country.","Use cheaper paper."],"Tezuka's team did this for Astro Boy in 1963, and the limited, reused animation shaped the anime style for decades."]}}, {"ljp7":{"0":["毎週のテレビアニメで、1秒ごとに新しい絵をたくさんかくのは、小さなスタジオには高すぎる。お金を節約するやり方で、番組の見た目をいちばん変えるのは？","1秒あたりの絵の数を減らし、場面をくり返し使う。",["絵をかく人の給料を毎週へらす。","全国の、もっと少ないテレビのチャンネルだけで流す。","安い紙を使う。"],"手塚のチームは1963年の『鉄腕アトム』でこうした。絵の少ない、くり返しのアニメが、何十年もアニメの型になった。"]}});
+// 国や社会の統計・議員の数を覚えるだけの問いを、考える問いに（2026-12-27 本人がカードで「統計と議員の数を直す」）。数字は「なぜ」に回す
+TW_EDR('jpn101', '2027-03', {
+  "ljp12": {"0":["In Japan, the share of older people keeps growing even though the number of older people does not explain it all. What else makes the share rise?","Fewer babies are born, so there are fewer young people",["More houses stand empty, so there are fewer young people","More robots are used in care, so older people are counted twice","More people live in cities, so older people move abroad"],"About 29 percent of people in Japan are 65 or older. A share depends on both parts: people live longer, and fewer children are born."]}
+}, {
+  "ljp12": {"0":["日本では、65歳以上の人の割合が上がり続けている。長生きする人がふえたことのほかに、割合を上げているものは？","生まれる子どもがへり、若い人の数が少なくなったこと",["空き家がふえて、若い人の住む家が少なくなったこと","介護ロボットがふえて、お年寄りが働かなくなったこと","都市に住む人がふえて、お年寄りが外国へ移ったこと"],"日本では約29%の人が65歳以上。割合は、上と下の両方で決まる。長生きする人がふえ、生まれる子どもがへると、割合は上がる。"]}
+});

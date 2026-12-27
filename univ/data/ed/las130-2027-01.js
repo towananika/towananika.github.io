@@ -76,3 +76,9 @@ TW_EDR('las130', '2027-01', {
     1: ["イドリーシーの世界地図は、何を上にした？","南",["北","東","月"],"よく言われる説明は、初期のイスラームの土地の多くがメッカの北にあったので、大事な方角が南だったというもの。イドリーシーもその伝統に従った。"]
   }
 });
+// 国や社会の統計・議員の数を覚えるだけの問いを、考える問いに（2026-12-27 本人がカードで「統計と議員の数を直す」）。数字は「なぜ」に回す
+TW_EDR('las130', '2027-01', {
+  "las130u9": {"3":["More than half of South Korea's people live in a small part of its land around Seoul. A town far away loses its young people. Which plan best uses the idea of push and pull?","Create good jobs and services there, so there is less reason to leave",["Put up signs that ask young people to be loyal to their home town","Build a faster road to Seoul, so that moving there becomes easier","Count the people more often, so that the numbers become correct"],"The capital region holds over half the people on about 12 percent of the land. People move because of what pushes them out and what pulls them in, so a plan has to change those reasons."]}
+}, {
+  "las130u9": {"3":["韓国では、人口の半分以上が、ソウルのまわりのせまい土地に住む。遠くの町からは若い人がへっている。人をおし出す力と引きつける力の考えを、いちばんよく使った計画は？","町によい仕事とサービスをつくり、出ていく理由をへらす",["ふるさとを大事にするよう、若い人によびかける看板を立てる","ソウルへの道をもっと速くして、引っ越しをしやすくする","人口をもっとひんぱんに数えて、正確な数字を出す"],"首都圏は国土の約12%に人口の半分以上が住む。人は、おし出す理由と引きつける理由で動く。だから、その理由のほうを変える計画が要る。"]}
+});

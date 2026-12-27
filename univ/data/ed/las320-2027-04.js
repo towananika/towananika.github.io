@@ -1318,3 +1318,11 @@ TW_EDR('las320', '2027-04', {
 }, {
   "las320u11": {"3":["まれな病気の赤ちゃんを救える新しい治療がある。でも1回で約200万ドルかかる。これが値段だけでなく正義の問いでもあるのはなぜ？","同じお金を、助けを必要とするほかの患者には使えなくなるから",["値段が高いことは、会社が法律をやぶったしるしになるから","高い治療は、安い治療よりいつも効き目が弱いものだから","まれな病気の人は少なく、だれにとっても大事ではないから"],"2019年、ゾルゲンスマは1回約210万ドルだった。1つの治療に使ったお金は、ほかには使えない。だから医療制度には、公平な選び方が要る。"]}
 });
+// 国や社会の統計・議員の数を覚えるだけの問いを、考える問いに（2026-12-27 本人がカードで「統計と議員の数を直す」）。数字は「なぜ」に回す
+TW_EDR('las320', '2027-04', {
+  "las320u6": {"2":["Two countries both allow organ donation after brain death, but people donate far more often in one of them. What is the best place to look for the reason?","Hospital systems, family consent and public trust in doctors",["Whether the science of brain death differs between the two","The number of people who are ill and waiting in each country","The date on which each country did its first heart transplant"],"Spain has more than 40 deceased donors per million people a year and Japan about 1. A law makes donation possible, but systems and trust decide how often it happens."]},
+  "las320u8": {"1":["In a country where euthanasia is legal, the number of cases rises each year. One person calls it progress, another calls it a warning. What would help you judge?","Who asks for it and why, and whether the safeguards are followed",["Whether the number has already passed the number in other countries","Which of the two people speaks with more confidence about the topic","Whether the law was passed before or after the year 2000"],"In the Netherlands about 5 percent of deaths in 2023 involved euthanasia. The number alone does not say whether choices were free or whether care was good; you have to look at the cases behind it."]}
+}, {
+  "las320u6": {"2":["どちらの国も、脳死のあとの臓器の提供を認めている。でも、提供する人の割合は一方がずっと高い。理由をさがすのに、いちばんよい所は？","病院のしくみ、家族の同意、医師への信頼",["脳死の科学が、2つの国でちがうかどうか","病気で待っている人が、それぞれ何人いるか","初めての心臓移植が、それぞれいつだったか"],"死後の臓器の提供は、年に人口100万人あたり、スペインは40人以上、日本は約1人。法律は提供をできるようにするが、どれだけ行われるかは、しくみと信頼で変わる。"]},
+  "las320u8": {"1":["安楽死が法で認められた国で、件数が毎年ふえている。ある人は進歩だと言い、別の人は危険のしるしだと言う。判断するのに、いちばん役立つことは？","だれがなぜ求め、安全のためのきまりが守られているか",["その件数が、もうほかの国の件数をこえたかどうか","2人のうち、どちらがより自信をもって話しているか","その法律ができたのが、2000年より前か後か"],"オランダでは、2023年の死の約5％が安楽死だった。数だけでは、自由に選ばれたのか、よいケアがあったのかは分からない。その中の一つひとつの事情を見る必要がある。"]}
+});

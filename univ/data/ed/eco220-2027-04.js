@@ -1185,3 +1185,9 @@ TW_EDR('eco220', '2027-04', {
 }, {
   "ldx13": {"1":["いまのアメリカには、1940年にはなかった種類の仕事をする人が多い。「機械がすべての仕事をなくす」という主張を考えるのに、これはどう役立つ？","新しい仕事も生まれると分かる。ただ、だれがつけるかは分からない",["1940年から、機械に仕事をとられた人はいなかったと証明できる","ほとんどの仕事が同じままなので、機械の力は小さいと分かる","仕事をとられた人は、すぐによりよい仕事につくと証明できる"],"オーターたちは、2018年の働き手の約60％がそういう仕事についていたと見積もった。技術は作業を代わるだけでなく、新しい作業も生む。結果は、どちらの力が強いかで決まる。"]}
 });
+// 国や社会の統計・議員の数を覚えるだけの問いを、考える問いに（2026-12-27 本人がカードで「統計と議員の数を直す」）。数字は「なぜ」に回す
+TW_EDR('eco220', '2027-04', {
+  "ldx14": {"1":["Two families earn the same income. One also owns a home and shares; the other owns nothing. Why may the gap between them grow, even if their pay stays equal?","What you own can bring in more money and grow in value",["People who own things usually work longer hours each day","People who own nothing pay a higher price for the same food","Pay rises more slowly for people who own their own homes"],"The World Inequality Report 2022 estimated that the richest 10 percent owned about 76 percent of the world's wealth in 2021. Wealth can produce more wealth, so it tends to be more unequal than income."]}
+}, {
+  "ldx14": {"1":["2つの家族の収入は同じ。でも一方は家と株を持ち、もう一方は何も持っていない。給料が同じままでも、差が広がりうるのはなぜ？","持っている物が、お金を生んだり値上がりしたりするから",["物を持っている人は、ふつう毎日もっと長く働くものだから","何も持たない人は、同じ食べものを高く買うことになるから","家を持っている人は、給料の上がり方がゆっくりになるから"],"世界不平等レポート2022は、2021年に最も豊かな10％が世界の資産の約76％を持っていたと見積もった。資産は新しい資産を生むので、所得より不平等になりやすい。"]}
+});

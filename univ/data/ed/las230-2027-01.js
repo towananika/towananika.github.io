@@ -108,3 +108,9 @@ TW_EDR('las230', '2027-01', {
 }, {
   "las230u6": {"0":["こんだ都心で、道ばたの駐車はただなので、いつもほぼうまっている。そこの交通では、何が見られそう？","空きをさがして同じ所をまわる車が多く、交通の大きな割合をしめる",["運転する人は、どうせうまっていると知っているので家にいて、車がふだんより少なくなる","交通には何の影響もない","駐車ビルはいっぱいで、道はがらがら"],"シャウプは混んだ都心の調査を集め、走っている車の平均約30％が駐車場所をさがしてまわっていることを見つけた。各区画に少し空きが残る値段をつけるべきだと論じた。"]}
 });
+// 国や社会の統計・議員の数を覚えるだけの問いを、考える問いに（2026-12-27 本人がカードで「統計と議員の数を直す」）。数字は「なぜ」に回す
+TW_EDR('las230', '2027-01', {
+  "las230u9": {"1":["In Korea, high-rise apartments became the homes that many middle-class families most want. A city elsewhere plans to copy only the shape of the buildings. What is the main risk?","Without good upkeep and services, the same shape may fail",["Without the same color and height, the buildings may fail","Tall buildings fail in any country that is not in Asia","Families will refuse to live above the third floor"],"About two thirds of Korean homes are apartments, while Pruitt-Igoe in St. Louis fell apart within about 15 years. Who lives there, who pays for care and how it is run matter as much as the design."]}
+}, {
+  "las230u9": {"1":["韓国では、高層のアパート団地が、多くの家族がいちばん住みたい家になった。よその国の市が、建物の形だけをまねしようとしている。いちばんの心配は？","手入れやサービスが足りないと、同じ形でも失敗しうること",["色や高さまで同じにしないと、同じ形でも失敗しうること","アジアでない国では、高い建物はどれも失敗すること","4階より上の部屋には、家族が住みたがらないこと"],"韓国の住まいの約3分の2がアパート。一方、セントルイスのプルーイット・アイゴーは15年ほどでこわれていった。だれが住み、だれが手入れのお金をはらい、どう運営するかも、形と同じくらい大事。"]}
+});
