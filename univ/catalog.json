@@ -4,7 +4,7 @@
  "motto": "Lux et Nexus",
  "url": "https://towananika.github.io/univ/",
  "catalog": "https://towananika.github.io/univ/catalog/",
- "asOf": "2026-12-23",
+ "asOf": "2026-12-27",
  "policies": {
   "terms": "https://towananika.github.io/univ/terms/",
   "privacy": "https://towananika.github.io/univ/privacy/",
@@ -26,8 +26,8 @@
   "editions": "Course content may change once a month (edition YYYY-MM); goals and the pass mark never change."
  },
  "counts": {
-  "courses": 100,
-  "lectures": 1400,
+  "courses": 101,
+  "lectures": 1414,
   "faculties": 5,
   "departments": 18
  },
@@ -4235,6 +4235,52 @@
         "命令にしたがう心",
         "性格はどこまで変わる？",
         "ストレスは敵か味方か"
+       ],
+       "grading": {
+        "finalExam": 100,
+        "lectureQuizzes": "practice (missed questions are asked again until answered)"
+       }
+      },
+      {
+       "id": "psy130",
+       "code": "PSY 130",
+       "title": "発達心理学入門",
+       "titleEn": "Introduction to Developmental Psychology",
+       "credits": 3,
+       "category": "教養",
+       "year": 1,
+       "edition": "2026-12",
+       "status": "open",
+       "description": "赤ちゃんが手放す外国語の音、遺伝病を食事で防ぐ、中年の危機は時刻表ではない、おなかの中の「いつ」、話せない赤ちゃんへの質問、安全な基地、「きれいくない」という賢いまちがい、ジュースの量、マキシのチョコレート、教える前からあるやさしさ、「できる」のもと、友だちといる時の青年、年齢の差か時代の差か、80歳のピアニスト。受精から老年期まで、人がどう変わるかを研究で見る14講。",
+       "outcomes": [
+        "Describe a change in a person of any age as both a gain and a loss, and separate growth, maturation and learning",
+        "Explain a child’s behavior by how genes, temperament, timing and environment work together",
+        "Use a stage theory as a map for asking questions, and point out where it is misused as a timetable",
+        "Judge what a test or study of children or adults can and cannot show",
+        "Choose words and support that fit what a child or a teenager can almost do"
+       ],
+       "outcomesJa": [
+        "どの年齢の変化も「得るもの」と「失うもの」の両方で説明し、成長・成熟・学習を分けられる",
+        "子どもの行動を、遺伝・気質・時期・環境の組み合わせで説明できる",
+        "段階の理論を、問いを立てる地図として使い、時刻表のような誤った使い方を指摘できる",
+        "子どもや大人を調べたテストや研究から、言えることと言えないことを判断できる",
+        "子どもや若者が「もう少しでできること」に合う言葉と助けを選べる"
+       ],
+       "lectures": [
+        "育つとは、失うことでもある",
+        "「生まれか育ちか」という問いのまちがい",
+        "人生の地図は、時刻表ではない",
+        "同じ出来事も、いつ起きたかで変わる",
+        "話せない赤ちゃんに、どう聞くか",
+        "離れるための、安全な場所",
+        "まちがいは、規則を見つけたしるし",
+        "考えは、足されるのでなく組み直される",
+        "あの人は、私と違うことを知っている",
+        "やさしさは、教える前からある",
+        "「できる」は、どこから来るか",
+        "青年は、本当に「嵐」なのか",
+        "年齢の差か、時代の差か",
+        "失いながら、よく生きる"
        ],
        "grading": {
         "finalExam": 100,
