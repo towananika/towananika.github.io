@@ -1,18 +1,5 @@
-// 資料の md を HTML にする部品。使うのは build.mjs（普通のページ）と build-private.mjs（合言葉で開くページ）。
-// ここにあるのは、だれでも読めるページだけ。オーナーだけのページの一覧は、共有フォルダの private/pages.json
-export const PAGES = [
-  { id: 'images', t: '雨上がりの世界イメージ集', d: '絵柄、都市、トライアの町、キャラの見本の絵', g: 'キャラと絵', own: 1 },
-  { id: 'worries', t: '悩みから作るキャラ', d: '東アジアの調査から考えた、子ども、学生、大人の23人の候補', g: 'キャラと絵', tab: 'chara' },
-  { id: 'looks', t: '先に描く8人のキャラデザイン', d: '見た目のA案とB案。絵にする時の指定', g: 'キャラと絵', tab: 'chara' },
-  { id: 'new-three', t: 'ジオ、メイ、ゲンの性格と話し方', d: '新しく足した3人の案', g: 'キャラと絵', tab: 'chara' },
-  { id: 'reference', t: '開発の参考', d: '1〜18歳の身長と体重、ゲームの方針', g: 'キャラと絵', own: 1 },
-  { id: 'regions', t: '土地と文化圏', d: '9つの文化圏と、その下の県や省', g: '世界と物語', tab: 'land' },
-  { id: 'living', t: '普通に住んでいる場所の場面', d: '9つの文化圏の、朝、夕方、雨上がり', g: '世界と物語', tab: 'land' },
-  { id: 'trees', t: '樹木の研究', d: '現実の町の木と、トライアの木の案', g: '景色と音の研究', tab: 'trees' },
-  { id: 'trees-look', t: '絵に使う樹木の見た目', d: '15種の形と季節。画像生成の文をコピーできる', g: '景色と音の研究', tab: 'trees', copy: 1 },
-  { id: 'voice', t: '声の研究', d: '年齢と声の高さ、気持ちの伝わり方', g: '景色と音の研究', tab: 'voice' },
-  { id: 'voice-list', t: '短い声のリスト', d: '6人の短い声、1人20個', g: '景色と音の研究', tab: 'voice' },
-];
+// 資料の md を HTML にする部品。使うのは build.mjs。
+// ページの一覧と文章は、このリポジトリに置かない（共有フォルダの admin/pages.json と private/pages.json）。
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export function inline(s) {
   const keep = [], k = h => `\u0001${keep.push(h) - 1}\u0002`;
@@ -65,7 +52,7 @@ export function toHtml(md, figs = {}) {
   }
   return out.join('\n');
 }
-export function tabs(pg, all = PAGES) {
+export function tabs(pg, all = []) {
   const g = pg.tab ? all.filter(p => p.tab === pg.tab) : [];
   return g.length > 1 ? `<nav class="tabs" aria-label="この資料のページ">${g.map(p => p === pg ? `<b aria-current="page">${p.t}</b>` : `<a href="../${p.id}/">${p.t}</a>`).join('')}</nav>` : '';
 }
@@ -74,7 +61,7 @@ export const head = (title, up = '../') => `<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="${up}notes.css?v=4">`;
-export const account = '<div data-tri-account></div>', accountJs = up => `<script type="module" src="${up}account.js?v=1"></script>`;
+export const account = '<div data-tri-account></div>', accountJs = up => `<script type="module" src="${up}account.js?v=2"></script>`;
 export const list = pages => [...new Set(pages.map(p => p.g))].map(g => `<section><h2>${g}</h2><ul>${pages.filter(p => p.g === g).map(p => `<li><a href="${p.id}/">${p.t}</a><br><span class="d">${p.d}</span></li>`).join('')}</ul></section>`).join('\n');
 export const docPage = (pg, md, figs, all) => `${head(pg.t + ' | トライアスロン')}</head><body><main class="doc">${account}${back}${tabs(pg, all)}
 ${toHtml(md, figs)}
