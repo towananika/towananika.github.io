@@ -38,7 +38,7 @@ const spare = async name => { const raw = await read(ownerKey, name) || Buffer.f
 const adminRaw = await spare('k'), adminKey = await aes(adminRaw), staffRaw = await spare('k2'), staffKey = await aes(staffRaw);
 
 // 2. 暗号化
-const hook = html => html.replace('<head>', '<head><script>window.__notes.hook()</script>').replace(/(<(?:img|audio|video)\b[^>]*?) src="(?!data:|https?:|\/)/g, '$1 data-src="');
+const hook = html => { if (!html.includes('<head>')) throw Error('<head> がないページは、絵が出ない'); return html.replace('<head>', '<head><script>window.__notes.hook()</script>').replace(/(<(?:img|audio|video)\b[^>]*?) src="(?!data:|https?:|\/)/g, '$1 data-src="'); };
 const MEDIA = /\.(jpe?g|png|webp|gif|mp3|mp4|json)$/;
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]);
 const nameOf = f => f === 'index.html' ? 'home' : f.replace(/\/index\.html$/, '').replaceAll('/', '--');
