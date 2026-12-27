@@ -101,15 +101,17 @@ function pick(h, i) { var c = { time: h.time[i] }; ['temperature_2m', 'relative_
 function word(s) { return /눈/.test(s) ? (/비/.test(s) ? 66 : 73) : /비|소나기/.test(s) ? 63 : /흐림|구름/.test(s) ? 3 : 0; }
 // 気象庁（worker/kma.js の形）。時間ごとの予報は5日まで。その先の日は最低・最高から時間の形を作る（est）
 function fromKma(j) {
-  var h = shell(); h.snowfall = []; var D = { time: [], temperature_2m_min: [], temperature_2m_max: [], precipitation_sum: [], precipitation_probability_max: [] }, seen = {};
+  var h = shell(); h.snowfall = []; var D = { time: [], temperature_2m_min: [], temperature_2m_max: [], precipitation_sum: [], precipitation_probability_max: [], wet_code: [] }, seen = {};
   if (j.now) { var first = j.hours[0], z = j.now.time.slice(0, 13) + ':00'; if (first && z < first.time) { push(h, z, j.now.t, j.now.hum, j.now.rain || 0, first.pop, code(first), j.now.wind); h.snowfall.push(0); seen[z] = 1; } }
   function code(x) { return x.pty === 3 || (x.snow > 0 && x.pty !== 2) ? (x.snow >= 3 ? 75 : 73) : x.pty === 2 ? 66 : x.pty === 4 ? 80 : x.pty === 1 ? (x.rain < 1 ? 61 : 63) : x.sky >= 4 ? 3 : x.sky === 3 ? 2 : 0; }
   j.hours.forEach(function (x) { if (seen[x.time]) return; push(h, x.time, x.t, x.hum, x.rain || 0, x.pop, code(x), x.wind); h.snowfall.push(x.snow || 0); });
+  // いまの時間は、予報でなく測った値を使う（予報の表にも同じ時間の行があり、そちらが出ていた。2026-12-27）
+  if (j.now && h.time[0] === j.now.time.slice(0, 13) + ':00') [['temperature_2m', 't'], ['relative_humidity_2m', 'hum'], ['wind_speed_10m', 'wind']].forEach(function (k) { if (ok(j.now[k[1]])) h[k[0]][0] = j.now[k[1]]; });
   var end = h.time[h.time.length - 1];
   j.days.forEach(function (d) {
     for (var q = 0; q < 24; q++) { var time = d.date + 'T' + ('0' + q).slice(-2) + ':00'; if (time <= end || !ok(d.min)) continue; var k = q <= 6 ? (6 - q) / 15 : q <= 15 ? (q - 6) / 9 : 1 - (q - 15) / 15; push(h, time, d.min + (d.max - d.min) * (1 - Math.cos(Math.PI * k)) / 2, null, 0, q < 12 ? d.popAm : d.popPm, word(q < 12 ? d.am : d.pm), 2, true); }
     var sum = 0, min = d.min; h.time.forEach(function (t, i) { if (t.slice(0, 10) !== d.date) return; sum += h.precipitation[i]; if (!ok(min) || h.temperature_2m[i] < min) min = h.temperature_2m[i]; });
-    D.time.push(d.date); D.temperature_2m_min.push(min); D.temperature_2m_max.push(d.max); D.precipitation_sum.push(sum); D.precipitation_probability_max.push(Math.max(d.popAm || 0, d.popPm || 0));
+    D.time.push(d.date); D.temperature_2m_min.push(min); D.temperature_2m_max.push(d.max); D.precipitation_sum.push(sum); D.precipitation_probability_max.push(Math.max(d.popAm || 0, d.popPm || 0)); D.wet_code.push(word((d.popAm || 0) >= (d.popPm || 0) ? d.am : d.pm));
   });
   var cur = pick(h, 0); if (j.now) { cur.time = j.now.time; ['pm25', 'pm10', 'rise', 'set'].forEach(function (k) { cur[k] = j.now[k]; }); }
   return { source: '韓国 気象庁', kma: true, current: cur, hourly: h, daily: D };
