@@ -30,6 +30,20 @@
     if (!each(id, ed, u => { const add = (en || {})[u.id]; return add ? Object.assign({}, u, { fx: (u.fx || []).concat(add.map(qOf)) }) : u; })) return;
     Object.entries(ja || {}).forEach(([k, aj]) => { if (JA[k] && (en || {})[k]) JA[k] = Object.assign({}, JA[k], { fx: (JA[k].fx || []).concat(aj) }); });
   };
+  // 日本語の問いの文だけを直す（2026-12-27 本人「問いが客観的にどんなものかわかるべき」→ カード「両方とも直す」）：
+  // TW_EDQT(科目id, '2027-01', { 講id: { 問いの番号: [元の問いの始めの部分, 新しい問い] } })。英語の問い（学習記録の鍵）・答え・選択肢・理由は変えない。
+  // その版と、それより新しい版のすべて（写しと最新）に効く。前の版は変えない（写しと配列を共有しているので、作りなおして入れかえる）。
+  // 元の始めの部分が合わない問いは、あとの版で入れかわった問いなので、さわらない。ほかの版のファイルのあと（index.html のいちばん下）で読む
+  window.TW_EDQT = (id, ed, map) => {
+    const a = all(id); if (!a.length) return;
+    if ((a[0].ed || '2026-12') < ed) each(id, ed, u => u);
+    const E = (window.TW_ED || {})[id] || {};
+    const fix = ja => Object.entries(map || {}).forEach(([k, m]) => {
+      if (!ja || !ja[k] || !ja[k].q) return;
+      ja[k] = Object.assign({}, ja[k], { q: ja[k].q.map((x, i) => (m[i] && x && String(x[0]).startsWith(m[i][0]) ? [m[i][1]].concat(x.slice(1)) : x)) });
+    });
+    Object.keys(E).filter(e => e >= ed).forEach(e => fix(E[e].ja)); fix(window.LA_JA);
+  };
   // 講の形（答え・まとめ・語・ためしてみよう・見本）と原典を次の版で入れる：TW_EDF(科目id, '2027-01', { 講id: { b, bj, s, sj, k, kj, tr, trj, tm, tmj, refs: [原典…] } })
   window.TW_EDF = (id, ed, map) => {
     const F = window.LA_FMT = window.LA_FMT || {};
