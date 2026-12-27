@@ -5,7 +5,8 @@
 //   <資料のフォルダ>/private/  オーナーだけが見るもの。pages.json、*.md、*.svg
 // 鍵は3つ。オーナーの鍵は合言葉から作る。管理者と関係者の鍵はでたらめな32バイトで、オーナーの鍵で暗号化して enc/k.bin と enc/k2.bin に置く（オーナーが開いた時に、画面がサーバーへ渡す）。
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from 'node:fs';
-import { webcrypto as C, createHmac } from 'node:crypto';
+import { webcrypto as C, createHmac, createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { posix as path } from 'node:path';
 const [dir, bgm] = process.argv.slice(2), pass = (process.env.NOTES_PASS || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 if (!dir || !bgm || pass.length < 20) { console.error('NOTES_PASS（20文字以上）と、フォルダ2つが要ります'); process.exit(2); }
@@ -40,20 +41,37 @@ const adminRaw = await spare('k'), adminKey = await aes(adminRaw), staffRaw = aw
 // 2. 暗号化
 const hook = html => { if (!html.includes('<head>')) throw Error('<head> がないページは、絵が出ない'); return html.replace('<head>', '<head><script>window.__notes.hook()</script>').replace(/(<(?:img|audio|video)\b[^>]*?) src="(?!data:|https?:|\/)/g, '$1 data-src="'); };
 const MEDIA = /\.(jpe?g|png|webp|gif|mp3|mp4|json)$/;
+// 絵は軽い WebP にしてから暗号化する。変えた絵は <資料のフォルダ>/webp/ に取っておく（同じ絵なら、いつも同じ中身になる）。
+// ふつうの絵は幅1600まで、札の絵（ul.tiles と .mosaic の中、data-small を付けた img）は幅720まで。元より重くなる時は、元のまま使う
+const SMALL = '#s', PIC = /\.(jpe?g|png)$/, W = `${dir}/webp`; mkdirSync(W, { recursive: true });
+const webps = (list, w) => { const todo = []; const out = list.map(([buf, src]) => { const o = `${W}/${createHash('sha256').update(buf).digest('hex').slice(0, 24)}-${w}.webp`; if (!existsSync(o)) todo.push({ src, out: o, w }); return o; }); if (todo.length) execFileSync('python3', [new URL('webp.py', import.meta.url).pathname], { input: JSON.stringify(todo) }); return out; };
+const lite = new Map(); // `絵の場所|幅` → 中身
+const pic = (m, w) => { const k = `${m}|${w}`; if (!lite.has(k)) { const f = `${root}/${m}`, buf = readFileSync(f); let b = buf; if (PIC.test(m)) { b = readFileSync(webps([[buf, f]], w)[0]); if (b.length > buf.length) b = buf; } lite.set(k, b); } return lite.get(k); };
+const small = html => html.replace(/<(ul|div|section) class="(?:tiles|mosaic)"[\s\S]*?<\/\1>/g, b => b.replace(/(<img\b[^>]*? src=")([^":]+\.(?:jpe?g|png))"/g, `$1$2${SMALL}"`))
+  .replace(/<img\b(?=[^>]* data-small[ =>])[^>]*>/g, t => t.replace(/( src=")([^"#:]+\.(?:jpe?g|png))"/, `$1$2${SMALL}"`));
+// ページの中に直接入っている絵（data:）も軽くする
+const inline = html => { const hit = [...new Set(html.match(/data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]{8000,}/g) || [])]; if (!hit.length) return html;
+  const bufs = hit.map(u => { const b = Buffer.from(u.split(',')[1], 'base64'), f = `${W}/src-${createHash('sha256').update(b).digest('hex').slice(0, 24)}`; return [b, f]; });
+  for (const [b, f] of bufs) writeFileSync(f, b);
+  const out = new Map(webps(bufs, 1600).map((o, i) => { const w = readFileSync(o); return [hit[i], w.length < bufs[i][0].length ? 'data:image/webp;base64,' + w.toString('base64') : hit[i]]; }));
+  for (const [, f] of bufs) rmSync(f, { force: true });
+  return html.replace(/data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/=]{8000,}/g, u => out.get(u)); };
+const lighten = html => small(inline(html));
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]);
 const nameOf = f => f === 'index.html' ? 'home' : f.replace(/\/index\.html$/, '').replaceAll('/', '--');
 const root = `${adm}/notes`, all = walk(root).map(f => f.slice(root.length + 1)), stubs = {};
+webps(all.filter(m => PIC.test(m)).map(m => [readFileSync(`${root}/${m}`), `${root}/${m}`]), 1600); // まとめて先に作る
 // ページが使う絵などを暗号化する。関係者も見る絵は関係者の鍵（名前が s で始まる）、ほかは管理者の鍵（a で始まる）。here はページのフォルダ
 const STAFF = json(`${adm}/staff.json`), shared = new Set();
-const uses = (html, here, m) => path.dirname(m) === here ? html.includes(path.basename(m).replace(MEDIA, '')) : html.includes(`"${path.relative(here, m)}"`);
+const uses = (html, here, m) => path.dirname(m) === here ? html.includes(path.basename(m).replace(MEDIA, '')) : html.includes(`"${path.relative(here, m)}"`) || html.includes(`"${path.relative(here, m)}${SMALL}"`);
 const assets = async (html, here) => {
   const files = {};
   for (const m of all.filter(m => MEDIA.test(m))) {
     const rel = path.relative(here, m);
     // 同じフォルダの絵は名前だけ（スクリプトが .jpg を足す時がある）、ほかのフォルダの絵はアドレス全部が、ページの中にあるものを入れる
-    if (!uses(html, here, m)) continue;
-    const buf = readFileSync(`${root}/${m}`); const [a, raw, key] = shared.has(m) ? ['s', staffRaw, staffKey] : ['a', adminRaw, adminKey];
-    files[rel] = a + createHmac('sha256', raw).update(buf).digest('hex').slice(0, 20); await seal(key, files[rel], buf);
+    const put = async (n, w) => { const buf = pic(m, w), [a, raw, key] = shared.has(m) ? ['s', staffRaw, staffKey] : ['a', adminRaw, adminKey]; files[n] = a + createHmac('sha256', raw).update(buf).digest('hex').slice(0, 20); await seal(key, files[n], buf); };
+    if (html.includes(`"${rel}${SMALL}"`)) await put(rel + SMALL, 720);
+    if (uses(html, here, m)) await put(rel, 1600);
   }
   for (const [, f] of hook(html).matchAll(/<(?:img|audio|video)\b[^>]*? data-src="([^"$]+)"/g)) if (!files[f]) throw Error(`絵がない: ${here} の ${f}`);
   return files;
@@ -70,14 +88,14 @@ const forStaff = (html, id) => {
   if (bad.length) throw Error(`関係者用の ${id} に、見せない言葉がある: ${bad.join(' / ')}`);
   return html;
 };
-const staff = STAFF.pages.map(id => [id, forStaff(text(`${root}/${id}/index.html`), id)]);
+const staff = STAFF.pages.map(id => [id, lighten(forStaff(text(`${root}/${id}/index.html`), id))]);
 for (const [id, html] of staff) for (const m of all) if (MEDIA.test(m) && uses(html, id, m)) shared.add(m);
 for (const [id, html] of staff) {
   const data = JSON.stringify({ html: hook(html), files: await assets(html, id) });
   await seal(staffKey, 's--' + id.replaceAll('/', '--'), data); if (id === STAFF.home) await seal(staffKey, 's--home', data);
 }
 for (const f of all.filter(f => /(^|\/)index\.html$/.test(f))) {
-  const html = text(`${root}/${f}`), files = await assets(html, path.dirname(f)), name = nameOf(f);
+  const html = lighten(text(`${root}/${f}`)), files = await assets(html, path.dirname(f)), name = nameOf(f);
   await seal(adminKey, name, JSON.stringify({ html: hook(html), files })); stubs[f] = name;
 }
 for (const p of ADMIN) if (!stubs[p.id + '/index.html']) throw Error('ページがない: ' + p.id);
@@ -91,7 +109,7 @@ for (const p of OWNER) {
     const next = () => { while (taken.has('m' + ++i)); return 'm' + i; };
     for (const f of readdirSync(bgm, { recursive: true }).filter(f => /\.(mp3|mp4|json)$/.test(f) && html.includes(f.replace(/\.mp3$/, ''))).sort()) { files[f] = was[f] || next(); await seal(ownerKey, files[f], readFileSync(`${bgm}/${f}`)); }
   } else {
-    html = docPage(p, text(`${own}/${p.id}.md`), figs, [...ADMIN, ...OWNER]).replace(/<img src="([^"/:]+)"/g, (_, f) => `<img src="data:image/jpeg;base64,${readFileSync(`${own}/${f}`).toString('base64')}"`);
+    html = docPage(p, text(`${own}/${p.id}.md`), figs, [...ADMIN, ...OWNER]).replace(/<img src="([^"/:]+)"/g, (_, f) => `<img src="data:image/jpeg;base64,${readFileSync(`${own}/${f}`).toString('base64')}"`); html = lighten(html);
     files = await assets(html, p.id); html = hook(html);
   }
   await seal(ownerKey, p.id, JSON.stringify({ html, files })); stubs[p.id + '/index.html'] = p.id;
@@ -100,14 +118,21 @@ await seal(ownerKey, 'list', list(OWNER));
 for (const f of readdirSync(E)) if (!used.has(f)) rmSync(new URL(f, E));
 
 // 3. 入れ物。どのページも同じ形で、題名も、だれが見られるかも書かない
+// 待ち時間をへらす：あとで要る物（ログイン、字）を、先に取り始める
+const OWNFONT = (text(`${root}/index.html`).match(/<link rel="preload" as="font"[^>]+>/g) || []).join('');
+const FONT = text(`${root}/index.html`).match(/https:\/\/fonts\.googleapis\.com\/css2[^"]+/)?.[0], FB = 'https://www.gstatic.com/firebasejs/10.14.1/';
+const AHEAD = up => `
+<link rel="preconnect" href="https://hibiki-sync.jaykim-can.workers.dev" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="modulepreload" href="${up}account.js?v=2"><link rel="modulepreload" href="/triathlon/login/auth.js?v=0.29"><link rel="modulepreload" href="${FB}firebase-app.js"><link rel="modulepreload" href="${FB}firebase-auth.js">${FONT ? `
+<link rel="preload" as="style" href="${FONT}">` : ''}${OWNFONT}`;
 for (const [f, name] of Object.entries(stubs)) {
   const up = '../'.repeat(f.split('/').length - 1), at = new URL(f, N); mkdirSync(new URL('.', at), { recursive: true });
   writeFileSync(at, `<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>トライアスロンの資料</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<link rel="stylesheet" href="${up}notes.css?v=5"></head><body><main class="lock"><div data-tri-account></div>
+<link rel="stylesheet" href="${up}notes.css?v=5">${AHEAD(up)}</head><body><main class="lock"><div data-tri-account></div>
 <h1>読みこんでいます</h1><p id="s" role="status"></p><noscript><p>JavaScriptを使える設定にしてください。</p></noscript></main>
-<script src="${up}lock.js?v=7" data-page="${name}"></script></body></html>
+<script src="${up}lock.js?v=8" data-page="${name}"></script></body></html>
 `);
 }
 for (const f of walk(N.pathname.replace(/\/$/, '')).map(f => f.slice(N.pathname.length))) if (/(^|\/)index\.html$/.test(f) && !stubs[f]) rmSync(new URL(f, N)); // 元がなくなったページ
