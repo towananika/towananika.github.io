@@ -18,21 +18,34 @@ header{display:flex;align-items:center;gap:9px;min-height:35px}header a{font-siz
 .rank{padding-left:1.4em;margin:6px 0;font-size:14px}.rank li{margin:8px 0}.rank small{display:block;font-size:13px;color:var(--muted)}.steps{padding-left:1.4em;margin:4px 0;font-size:14px}.steps li{margin:6px 0}.maph{font-size:16px;margin:20px 0 2px}.rank button{font:inherit;border:0;background:none;color:var(--on);padding:0;text-decoration:underline;cursor:pointer}
 details{font-size:13px;color:var(--muted);margin-top:12px}summary{cursor:pointer}a{color:var(--on)}ul.src{padding-left:1.2em}
 .pg{display:flex;gap:6px;margin:8px 0 4px}.pg button{flex:1;font:inherit;font-size:14px;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.pg button.on{background:var(--on);border-color:var(--on);color:var(--card)}
+.chips{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap}.chips button{flex:1 0 auto;min-height:44px;padding:0 12px;font:inherit;font-size:15px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.chips button.on{background:var(--on);border-color:var(--on);color:var(--card);font-weight:700}
+.lg{display:flex;align-items:center;gap:3px;margin:8px 0 0;font-size:13px;color:var(--muted)}.lg i{flex:1;height:8px;border-radius:4px}.lg span:first-child{margin-right:5px}.lg span:last-child{margin-left:5px}
+.top{list-style:none;counter-reset:n;margin:0;padding:0}.top li{counter-increment:n;border-top:1px solid var(--line)}.top li:first-child{border-top:0}.top button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:0;border:0;background:none;font:inherit;font-size:16px;color:var(--ink);text-align:left;cursor:pointer}.top button::before{content:counter(n);width:1.2em;color:var(--muted);text-align:center}.top span{flex:1}.top span small{font-size:13px;color:var(--muted);margin-left:6px}.top b{font-weight:600}
+details.more{font-size:14px;color:var(--ink)}details.more>summary{font-size:15px;min-height:28px;line-height:28px}button.lnk{display:block;margin:14px 0 0;padding:10px 2px;border:0;background:none;font:inherit;font-size:15px;color:var(--on);cursor:pointer}
+.zoom button{min-height:40px}button:focus-visible,summary:focus-visible{outline:2px solid var(--on);outline-offset:2px}
+.dh{display:flex;align-items:center}.dh h2{flex:1;margin:0;font-size:18px}.dh button{width:44px;height:44px;margin:-6px -8px 0 0;border:0;background:none;font:inherit;font-size:22px;color:var(--muted)}details.in{color:var(--ink)}details.in>summary{font-size:15px;color:var(--on);padding:4px 0}
 </style></head><body><main>
-<header><a href="./" aria-label="戻る">‹</a><h1>首都圏の暮らしマップ</h1><span class="sub">66地域・1,187洞</span></header>
-<nav class="pg" id="pg"><button type="button" data-p="map" class="on">🗺 地図とランキング</button><button type="button" data-p="help">📖 説明と根拠</button></nav>
+<header><a href="./" aria-label="戻る">‹</a><h1>首都圏の暮らしマップ</h1></header>
 <div id="pgMap">
-<section class="card"><h2>おすすめ5</h2><ol class="rank" id="rank"></ol><h3>🧬 人にいい5（値段を見ない順位）</h3><ol class="rank" id="rank2"></ol><h3>🌿 通勤を考えないとよい所5（ソウルへ車で1時間以内）</h3><ol class="rank" id="rank3"></ol><p class="note">研究で体と心に効くとわかった環境だけで決めた順位（区・市は中の洞の真ん中）。洞で見ると：</p><ol class="rank" id="rank4"></ol><p class="note">名前を押すと、くわしい数字と「感じ」をつける所が出ます。</p></section>
-<h2 class="maph">地図で見る</h2><p class="note">ボタンは何個でも選べます（もう一度押すと外れる）。2つ以上選ぶと、その平均（同じ重さ）で色がつき、地図の下に上位5が出ます。緑ほどよい。地図は2本指で動かして広げます（1本指はページのスクロール。PCはドラッグとホイール）。広げると洞の名前が出ます。洞をタップするとくわしく。</p><div class="tabs" id="tabs"></div>
+<div class="chips" id="chips" role="group" aria-label="地図の色"></div>
+<div class="map"><svg id="svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="地域ごとの色の地図"><g id="gR"></g><g id="gD"></g><g id="gO"></g><g id="gL"></g><g id="gT"></g><g id="gTL"></g><g id="gN"></g></svg><div class="zoom" id="zoom"><button type="button" data-z="in" aria-label="広げる">＋</button><button type="button" data-z="out" aria-label="せまくする">－</button><button type="button" data-z="all">全体</button></div></div>
+<div class="lg"><span id="lo"></span><i style="background:#bf5b58"></i><i style="background:#e5a17a"></i><i style="background:#e7d9aa"></i><i style="background:#a7cba8"></i><i style="background:#4e9068"></i><span id="hi"></span></div>
+<section class="card" id="detail" hidden></section>
+<section class="card"><h2 id="topT"></h2><ol class="top" id="rank5"></ol></section>
+<details class="card more"><summary>くわしくくらべる</summary>
+<p class="note">いくつでも選べます。2つ以上は、同じ重さの平均で色がつきます。</p><div class="tabs" id="tabs"></div>
 <p class="why" id="why"></p>
-<div class="mode" id="mode"><button type="button" data-m="time">🚗 車の体感の位置</button><button type="button" data-m="geo">🗺 実際の位置</button></div><p class="note" id="modeNote"></p><div class="map"><svg id="svg" xmlns="http://www.w3.org/2000/svg"><g id="gR"></g><g id="gD"></g><g id="gO"></g><g id="gL"></g><g id="gT"></g><g id="gTL"></g><g id="gN"></g></svg><div class="zoom" id="zoom"><button type="button" data-z="in" aria-label="広げる">＋</button><button type="button" data-z="out" aria-label="せまくする">－</button><button type="button" data-z="seoul">ソウル</button><button type="button" data-z="all">全体</button></div></div>
-<div class="legend"><span style="background:#bf5b58"></span><span style="background:#e5a17a"></span><span style="background:#e7d9aa"></span><span style="background:#a7cba8"></span><span style="background:#4e9068"></span></div>
-<div class="labels"><span id="lo"></span><span>灰色：データなし</span><span id="hi"></span></div>
-<section class="card"><h2>🎛 えらんだものさしのランキング</h2><p class="note" id="selNote"></p><h3>区・市の上位5</h3><ol class="rank" id="rank5"></ol><h3>洞の上位10（同じ区・市からは2つまで）</h3><ol class="rank" id="rank6"></ol></section>
-<section class="card" id="detail"><h2>地域をタップ</h2><p class="note">数字と、行って感じたこと（日当たり・人の元気・夜の明るさ）を合わせて見ます。</p></section>
+<div class="mode" id="mode"><button type="button" data-m="geo">実際の地図</button><button type="button" data-m="time">車の時間の地図</button></div><p class="note" id="modeNote"></p>
+<h3>洞の上位10（同じ区・市からは2つまで）</h3><ol class="rank" id="rank6"></ol>
+</details>
+<details class="card more"><summary>ほかの順位</summary>
+<h3>おすすめ5</h3><ol class="rank" id="rank"></ol><h3>人にいい5（値段を見ない）</h3><ol class="rank" id="rank2"></ol><h3>通勤を考えない5（ソウルへ車で1時間以内）</h3><ol class="rank" id="rank3"></ol><h3>通勤を考えない洞5</h3><ol class="rank" id="rank4"></ol>
+</details>
+<button type="button" class="more lnk" data-p="help">説明と数字の根拠 ›</button>
 </div>
 <div id="pgHelp" hidden>
-<section class="card how"><h2>使い方</h2><ol class="steps"><li><b>「地図とランキング」の「おすすめ5」を見る</b>。研究で体と心にいいとわかった条件（汝矣島に近い・家のまわりに緑・人とつながりやすい・病院・治安）を2倍の重さにして、遠さのわりの安さと役所のお金の余裕を足した順位です。</li><li><b>気になる所に行ってみる</b>。日当たり・人の元気・夜の明るさを見る。</li><li><b>地図でその地域をタップして、感じを3段階でつける</b>。おすすめの順位があなた向けに変わります。</li></ol></section>
+<button type="button" class="more lnk" data-p="map">‹ 地図へもどる</button>
+<section class="card how"><h2>使い方</h2><ol class="steps"><li><b>「おすすめ」の順位を見る</b>。研究で体と心にいいとわかった条件（汝矣島に近い・家のまわりに緑・人とつながりやすい・病院・治安）を2倍の重さにして、遠さのわりの安さと役所のお金の余裕を足した順位です。</li><li><b>気になる所に行ってみる</b>。日当たり・人の元気・夜の明るさを見る。</li><li><b>地図でその地域をタップして、感じを3段階でつける</b>。おすすめの順位があなた向けに変わります。</li></ol></section>
 <section class="card"><h2>🧬 「人にいい」の中身</h2><p class="note">研究で、住む所が体と心に効くとわかったものを、効き目の大きさで重みにしました。くわしい根拠は<a href="../invest/realestate.html">不動産ページ</a>。</p><ul class="rank"><li><b>🚗 汝矣島までの通勤費用（25%）</b>：通勤が毎日20分のびると、仕事の満足は給料が2割へったのと同じくらい下がる。時間をお金に直して、電気代・通行料と足した「通勤費用」で見ます（区・市は中の洞の真ん中の値）。</li><li><b>🌳 歩いて行ける緑（20%）</b>：家のまわりの緑が少し（衛星の緑の指数で0.1）ふえるごとに、早く亡くなる人が約4%へる。</li><li><b>🤝 つながりやすさ（20%）</b>：人とのつながりが弱いと早く亡くなる確率が約3割上がる。地域の数字では、同年代の多さと人がふえているかで見ます（友だち・家族の近さは自分で足す）。</li><li><b>🏥 病院と心の安全（20%）</b>・<b>🛡 治安（15%）</b>：これまでの健康・治安の点をそのまま使います。</li></ul><p class="note">空気（PM2.5）は首都圏の中では年平均13〜20くらいで差が小さく、同じ区の中でも大通りの近くかどうかの方が大きいので、地域の点には入れていません。音・日当たりも建物ごとの差なので、見に行って確かめます。</p></section>
 <section class="card"><h2>🌿 通勤なしで見た「人にいい」環境（研究から）</h2><p class="note">人気の順位ではなく、住む所の環境が体や心に効くと研究で示されたものだけで点にします。対象はソウル（汝矣島）へ車で片道1時間以内の洞です。</p><ul class="rank"><li><b>🌳 歩いて行ける緑（30%）</b>：家のまわりの緑が多いほど、早く亡くなる人が少ない（緑の指数が0.1ふえるごとに約4%へる、830万人のまとめ）。心の病気も少ない。</li><li><b>🤝 人とつながりやすい（25%）</b>：人とのつながりが強い人は、生きのびる見込みが約1.5倍（148の研究のまとめ）。地域では、同年代の多さと人がふえているかで見ます。</li><li><b>🏥 病院と心の安全（20%）</b>：近くの診療所の多さと、自殺・感染症の少なさ。</li><li><b>🛡 治安（15%）</b>：犯罪への不安が強い所では、心の健康が悪く、外を歩かなくなる。</li><li><b>💧 歩いて行ける水辺（10%）</b>：川・湖・海の近くに住む人は心の健康がよい傾向（18か国の調査など）。ただ証拠は緑より弱いので、重みは小さめ。</li></ul><p class="note">入れていないもの：空気（首都圏の中では差が小さい）、音・日当たり（建物ごとの差なので見に行って確かめる）。参考：統計と住民アンケートを合わせた「2025年 首都圏 社会安全指数（住みよさ）」の上位は果川・光明・瑞草・安養・九里で、研究の点の上位とよく重なります（点には入れていません）。</p></section>
 <section class="card"><h2>📈 値上がりの力の見方</h2><p class="note">地域の家の値段は、長い目では「住みたい人がふえるか（人口・世帯）」「仕事と所得がふえるか」「新しい家が少ないか」でよく説明できます（住宅経済学の定番の見方）。これを点にした相対の目安で、当てる予想ではありません。</p><ul class="rank"><li><b>👥 人口の伸び</b>：5年で+3%以上は上、−3%以下は下。</li><li><b>💼 仕事と税の伸び</b>：財政の「これから」（半導体・大きな開発など）。</li><li><b>🏗 新しい家の少なさ</b>：ソウルは2027年の入居予定が必要な量の3分の1ほどで、上に。</li><li><b>📊 ふつう</b>：首都圏の家の値段は年+3.5〜4.5%くらいの見通し（2026年の研究所の見通し）。1段ちがうごとに年±1%の目安。</li></ul><p class="note">入れていないもの：GTXなどの新しい鉄道。発表や工事が始まったときに値段に入りやすく、開通したあとは地域によってまちまちです（坡州の運井では開通後に下がった例も）。</p></section><section class="card"><h2>🚗 通勤費用と通行料</h2><p class="note">汝矣島まで車（EV）で毎日往復したときの1か月の費用です（出勤は月21日）。通勤の1時間を、働く1時間と同じ値打ちとみてお金に直します。</p><ul class="rank"><li><b>⏱ 時間の価値</b>：1時間＝約2万6,700ウォン（働く人の平均の時給。国の統計の2026年7月：月の給料431.6万ウォン÷161.9時間）。</li><li><b>⚡ 電気代</b>：1kmあたり約57ウォン（公共の普通充電 1kWh 295ウォン ÷ 人気のEVの電費 5.2km/kWh）。</li><li><b>🛣 通行料</b>：EVは高速道路の通行料が2026年は30%引き（2027年は20%引きで終わる予定）。汝矣島の近くの新月汝矣地下道路（2,400ウォン）や南山トンネルは割引なし。料金所の通行料も費用に入れます。洞ごとに「有料の道」と「無料の道」の合計（時間の値打ち＋電気代＋通行料）をくらべて安い方を使うので、通行料を払っても早く着くなら有料の道の方が安くなります。<span id="tollStat"></span></li><li><b>🏠 住民割引</b>：永宗（仁川 永宗区）の住民は永宗大橋・仁川大橋・第3連陸橋が無料（1世帯1台・1日1往復）。第3連陸橋は仁川市民も無料にする計画。一山大橋は2026年から全員半額（600ウォン）、金浦・高陽・坡州の住民の通勤時間の無料化は2027年7月をめざして準備中。</li></ul><h3>🛣 高速を通行料なしで使って通える、遠い洞</h3><ol class="rank" id="far"></ol><p class="note">ソウルの外へのびる高速道路は、ほとんど料金所で通行料がかかります。無料なのは、オリンピック大路・江辺北路・自由路のような都市の自動車専用道路と、料金所より内側の区間です。</p></section>
@@ -199,6 +212,17 @@ var SC={};function selLevel(name,cd){
  if(!cd&&SC[name]!==undefined)return SC[name];
  var v=[];SEL.forEach(function(k){var x=level(k,name,cd);if(x!=null)v.push(x)});
  var r=SEL.length===1?(v.length?v[0]:null):(v.length*2>=SEL.length?Math.round(avg(v)*10)/10:null);if(!cd)SC[name]=r;return r}
+var CHIPS=[['best','おすすめ'],['cost','住む費用'],['work','通勤'],['green','緑'],['safe','治安']],chips=document.getElementById('chips');
+CHIPS.forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c[1];b.dataset.k=c[0];b.onclick=function(){SEL=[c[0]];saveSel();render()};chips.append(b)});
+/* 順位の右に出す、いまのものさしの数字 */
+function valText(name){if(SEL.length>1)return dots(level('sel',name));var k=SEL[0],a=adOf(name)||{},x=lifeOf(name),d=D[name]||{};
+ if(k==='cost'&&costOf(x)!=null)return '月'+costOf(x)+'万ウォン';if(k==='work'&&a.m!=null)return '月'+wonM(a.m)+'ウォン';if(k==='time'&&a.t!=null)return '車で'+Math.round(a.t)+'分';if(k==='green'&&a.g!=null)return Math.round(a.g)+'%';if(k==='price'&&d.p84)return man(d.p84);
+ return dots(level(k,name))}
+function sortVal(name){if(SEL.length>1)return 0;var k=SEL[0],a=adOf(name)||{},d=D[name]||{};return k==='cost'?costOf(lifeOf(name)):k==='work'?a.m:k==='time'?a.t:k==='green'?-a.g:k==='price'?d.p84:0}
+function topList(){var a=[];Object.keys(positions).forEach(function(sd){positions[sd].forEach(function(lb){var n=sd+' '+lb,v=level('sel',n);if(v!=null)a.push([n,v,sortVal(n)||0])})});
+ a.sort(function(x,y){return y[1]-x[1]||x[2]-y[2]||((D[x[0]].car||99)-(D[y[0]].car||99))});var ol=document.getElementById('rank5');ol.textContent='';
+ document.getElementById('topT').textContent=(SEL.length===1?M[SEL[0]].t:'えらんだ'+SEL.length+'つ')+'の上位5';
+ a.slice(0,5).forEach(function(x){var li=document.createElement('li'),b=document.createElement('button'),s=document.createElement('span'),m=document.createElement('small'),v=document.createElement('b');b.type='button';s.textContent=x[0].replace(/^\S+ /,'');m.textContent=x[0].split(' ')[0].replace(/特別市|広域市/,'');s.append(m);v.textContent=valText(x[0]);b.append(s,v);b.onclick=function(){selected=x[0];selD=null;render();zoomTo(x[0]);document.getElementById('detail').scrollIntoView({behavior:'smooth',block:'nearest'})};li.append(b);ol.append(li)})}
 var tabs=document.getElementById('tabs');Object.keys(M).forEach(function(k){var b=document.createElement('button');b.type='button';b.textContent=M[k].t;b.dataset.k=k;b.onclick=function(){var i=SEL.indexOf(k);if(i<0)SEL.push(k);else if(SEL.length>1)SEL.splice(i,1);saveSel();render()};tabs.append(b)});
 (function(){var b=document.createElement('button');b.type='button';b.className='reach';b.dataset.r=1;b.textContent='⏱ ソウルへ車で1時間以内だけ';b.onclick=function(){REACH=!REACH;saveSel();render()};tabs.append(b)})();
 function man(v){return v>=10000?(Math.round(v/1000)/10)+'億':Math.round(v/100)/100+'億'}
@@ -209,7 +233,9 @@ function el(t,a){var e=document.createElementNS(NS,t);for(var k in a)e.setAttrib
 Object.keys(DG.p).forEach(function(cd){var r=DD[cd],p=el('path',{d:DG.p[cd]});p.dataset.cd=cd;var tt=el('title',{});tt.textContent=(r?DG.A[r[1]].replace(/^\S+ /,'')+' '+r[0]:'');p.append(tt);gD.append(p);PEL[cd]=p});
 Object.keys(DG.o).forEach(function(i){gO.append(el('path',{d:DG.o[i],'data-sd':DG.A[i].split(' ')[0]}))});
 Object.keys(DG.l).forEach(function(i){var t=el('text',{x:DG.l[i][0],y:DG.l[i][1]});t.textContent=DG.A[i].replace(/^\S+ /,'').replace(/(区|市|郡)$/,'');gL.append(t)});
-function setVB(v){vb=v;svg.setAttribute('viewBox',v.x+' '+v.y+' '+v.w+' '+v.h);var fs=v.w/38;[].forEach.call(gL.children,function(t){t.setAttribute('font-size',fs)});[].forEach.call(gTL.children,function(t){t.setAttribute('font-size',v.w/34)});var cr=Math.max(5.5,v.w/120);Object.keys(TEL).forEach(function(cd){TEL[cd].setAttribute('r',cr)});gO.setAttribute('stroke-width',v.w/700);gD.setAttribute('stroke-width',v.w/2500);drawNames()}
+/* 重なる地名はかくす（広げると出る） */
+function declutter(g,fs){var put=[];[].forEach.call(g.children,function(t){var x=+t.getAttribute('x'),y=+t.getAttribute('y'),w=t.textContent.length*fs,hit=put.some(function(p){return Math.abs(p[0]-x)<(p[2]+w)/2&&Math.abs(p[1]-y)<fs*1.15});t.style.display=hit?'none':'';if(!hit)put.push([x,y,w])})}
+function setVB(v){vb=v;svg.setAttribute('viewBox',v.x+' '+v.y+' '+v.w+' '+v.h);var fs=v.w/38;[].forEach.call(gL.children,function(t){t.setAttribute('font-size',fs)});[].forEach.call(gTL.children,function(t){t.setAttribute('font-size',v.w/34)});declutter(gL,fs);declutter(gTL,v.w/34);var cr=Math.max(5.5,v.w/120);Object.keys(TEL).forEach(function(cd){TEL[cd].setAttribute('r',cr)});gO.setAttribute('stroke-width',v.w/700);gD.setAttribute('stroke-width',v.w/2500);drawNames()}
 function fit(b,pad){var W=svg.clientWidth||360,H=svg.clientHeight||440,r=W/H,w=b.width*(1+pad),h=b.height*(1+pad);if(w/h>r)h=w/r;else w=h*r;setVB({x:b.x+b.width/2-w/2,y:b.y+b.height/2-h/2,w:w,h:h})}
 function boxOf(els){var x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;els.forEach(function(e){var b=e.getBBox();x1=Math.min(x1,b.x);y1=Math.min(y1,b.y);x2=Math.max(x2,b.x+b.width);y2=Math.max(y2,b.y+b.height)});return{x:x1,y:y1,width:x2-x1,height:y2-y1}}
 function zoomAt(f,px,py){var W=svg.clientWidth,H=svg.clientHeight,mx=vb.x+px/W*vb.w,my=vb.y+py/H*vb.h,w=Math.min(full.w*1.3,Math.max(full.w/60,vb.w*f)),k=w/vb.w;setVB({x:mx-(mx-vb.x)*k,y:my-(my-vb.y)*k,w:w,h:vb.h*k})}
@@ -229,14 +255,14 @@ document.getElementById('zoom').onclick=function(e){var z=e.target.dataset.z;if(
  if(z==='in')zoomAt(0.6,W/2,H/2);if(z==='out')zoomAt(1.6,W/2,H/2);if(z==='all')setVB(Object.assign({},full));if(z==='seoul'&&mode==='time'){fit(boxOfTime(function(n){return n.indexOf('ソウル')===0}),0.06);return}
  if(z==='seoul')fit(boxOf([].filter.call(gO.children,function(p){return p.dataset.sd==='ソウル特別市'})),0.04)};
 function zoomTo(name){if(mode==='time'){fit(boxOfTime(function(n){return n===name}),0.6);return}var i=DG.A.indexOf(name),p=gO.children[Object.keys(DG.o).indexOf(String(i))];if(p)fit(p.getBBox(),0.35)}
-var mode='time';try{mode=localStorage.getItem('hibiki-area-mapmode')||'time'}catch(e){}
+var mode='geo';try{mode=localStorage.getItem('hibiki-area-mapmode2')||'geo'}catch(e){}
 var gT=document.getElementById('gT'),gR=document.getElementById('gR'),gTL=document.getElementById('gTL'),TEL={};
 Object.keys(DG.tp||{}).forEach(function(cd){var c=DG.tp[cd],e=el('circle',{cx:c[0],cy:c[1],r:5.5});e.dataset.cd=cd;var tt=el('title',{});tt.textContent=DG.A[DD[cd][1]].replace(/^\S+ /,'')+' '+DD[cd][0]+'・車で'+DD[cd][2]+'分';e.append(tt);gT.append(e);TEL[cd]=e});
 [15,30,45,60,90,120].forEach(function(m){var r=m*(DG.tk||6);gR.append(el('circle',{cx:0,cy:0,r:r}));var t=el('text',{x:4,y:-r-4});t.textContent=m+'分';gR.append(t)});
 (function(){gR.append(el('circle',{cx:0,cy:0,r:4,style:'fill:var(--ink);stroke:none'}));var t=el('text',{x:7,y:4});t.textContent='汝矣島';gR.append(t)})();
 (function(){var acc={};Object.keys(DG.tp||{}).forEach(function(cd){var n=DD[cd][1];acc[n]=acc[n]||[[],[]];acc[n][0].push(DG.tp[cd][0]);acc[n][1].push(DG.tp[cd][1])});Object.keys(acc).forEach(function(n){var t=el('text',{x:med(acc[n][0]),y:med(acc[n][1])});t.textContent=DG.A[n].replace(/^\S+ /,'').replace(/(区|市|郡)$/,'');gTL.append(t)})})();
 function boxOfTime(f,maxT){var x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;Object.keys(DG.tp||{}).forEach(function(cd){if(!f(DG.A[DD[cd][1]])||(maxT&&DD[cd][2]>maxT))return;var c=DG.tp[cd];x1=Math.min(x1,c[0]);y1=Math.min(y1,c[1]);x2=Math.max(x2,c[0]);y2=Math.max(y2,c[1])});return{x:x1-8,y:y1-8,width:x2-x1+16,height:y2-y1+16}}
-function setMode(m){mode=m;try{localStorage.setItem('hibiki-area-mapmode',m)}catch(e){}var t=m==='time';[gR,gT,gTL].forEach(function(g){g.style.display=t?'':'none'});[gD,gO,gL].forEach(function(g){g.style.display=t?'none':''});
+function setMode(m){mode=m;try{localStorage.setItem('hibiki-area-mapmode2',m)}catch(e){}var t=m==='time';[gR,gT,gTL].forEach(function(g){g.style.display=t?'':'none'});[gD,gO,gL].forEach(function(g){g.style.display=t?'none':''});
  [].forEach.call(document.getElementById('mode').children,function(b){b.classList.toggle('on',b.dataset.m===m)});
  document.getElementById('modeNote').textContent=t?'汝矣島をまん中に、車で何分かを距離にして並べた地図（方角は本当の向き）。点が1つの洞。点線の輪は15・30・45・60・90・120分。':'本当の地図（洞の形のまま）。';
  if(t){fit(boxOfTime(function(){return true}),0.03);full=Object.assign({},vb);fit(boxOfTime(function(){return true},65),0.03)}else{fit(gD.getBBox(),0.02);full=Object.assign({},vb)}}
@@ -248,13 +274,13 @@ function render(){
  SC={};[].forEach.call(tabs.children,function(b){b.classList.toggle('on',b.dataset.r?REACH:SEL.indexOf(b.dataset.k)>=0)});
  var one=SEL.length===1?M[SEL[0]]:null,nm=SEL.map(function(k){return M[k].t}).join('・'),rc=REACH?'（ソウルへ車で1時間をこえる所は灰色）':'';
  document.getElementById('why').textContent=(one?one.why:'えらんだ'+SEL.length+'つ（'+nm+'）の平均。半分以上のデータがある所だけ色をつけます。緑ほどよい。')+rc;document.getElementById('lo').textContent=one?one.lo:'いまいち';document.getElementById('hi').textContent=one?one.hi:'よい';
- document.getElementById('selNote').textContent='いまのものさし：'+nm+rc;
+ [].forEach.call(chips.children,function(b){var on=SEL.length===1&&SEL[0]===b.dataset.k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
  paint();
  detail();rank();
 }
-document.getElementById('pg').onclick=function(e){var q=e.target.dataset.p;if(!q)return;showPg(q);window.scrollTo(0,0)};
-function showPg(q){document.getElementById('pgMap').hidden=q!=='map';document.getElementById('pgHelp').hidden=q!=='help';[].forEach.call(document.getElementById('pg').children,function(b){b.classList.toggle('on',b.dataset.p===q)});if(q==='map'&&vb)setMode(mode)}
-function rank(){rankOf('sel','rank5');rankOf('best','rank');rankOf('human','rank2');rankOf('nocom','rank3');dongTop();selDongTop();farList()}
+[].forEach.call(document.querySelectorAll('button.lnk'),function(b){b.onclick=function(){showPg(b.dataset.p);window.scrollTo(0,0)}});
+function showPg(q){document.getElementById('pgMap').hidden=q!=='map';document.getElementById('pgHelp').hidden=q!=='help';if(q==='map'&&vb)setMode(mode)}
+function rank(){topList();rankOf('best','rank');rankOf('human','rank2');rankOf('nocom','rank3');dongTop();selDongTop();farList()}
 function rankOf(rk,id){var all=[];Object.keys(positions).forEach(function(sd){positions[sd].forEach(function(lb){var n=sd+' '+lb,v=level(rk,n);if(v!=null)all.push([n,v])})});
  all.sort(function(a,b){return b[1]-a[1]||((D[a[0]].car||99)-(D[b[0]].car||99))});var ol=document.getElementById(id);ol.textContent='';
  all.slice(0,5).forEach(function(x){var li=document.createElement('li'),b=document.createElement('button'),d=D[x[0]];b.type='button';b.textContent=x[0].replace(/^\S+ /,'');b.onclick=function(){selected=x[0];selD=null;render();zoomTo(x[0]);document.getElementById('detail').scrollIntoView({behavior:'smooth'})};var why=[],hx=humOf(x[0]),ax=adOf(x[0]);if(ax)why.push('汝矣島まで車'+Math.round(ax.t)+'分・通勤費用 月'+wonM(ax.m));if(ax&&ax.g!=null)why.push('歩いて行ける緑'+Math.round(ax.g)+'%');if(d.cp!=null)why.push(d.cp<0?'遠さのわりに'+Math.abs(d.cp)+'%安い':'少し割高');if(d.g5!=null)why.push(d.g5>=3?'人が増えている（+'+d.g5+'%）':d.g5>-2?'人は横ばい':'人は減り気味');if(d.age!=null&&d.age<44)why.push('若い街');var fx=finOf(x[0]),fv=level('fin',x[0]);if(fv!=null)why.push(fv>=3?'財政が豊か':fv>=2?'財政はふつう':'財政は苦しめ');if(fx&&fx.o===1)why.push('税が伸びそう');var lx=lifeOf(x[0]),co=costOf(lx);if(co!=null)why.push('ひとり暮らし月'+co+'万');var hv=level('health',x[0]),sv=level('safe',x[0]);if(hv!=null&&hv>=3)why.push('病院が近い');if(sv!=null)why.push(sv>=3?'治安がよい':sv<2?'治安は注意':'治安はふつう');var fs=feelSum(feel[x[0]]);if(fs)why.push('あなたの感じ '+fs+'/9');var sm=document.createElement('small');sm.textContent=(d.p84?'84㎡ '+man(d.p84)+(d.est?'（推定）':'')+' · ':'')+why.join(' · ');li.append(b,document.createTextNode('（'+x[0].split(' ')[0].replace('特別市','').replace('広域市','')+'）'),sm);ol.append(li)})}
@@ -273,7 +299,11 @@ function lifeMeters(name){var x=lifeOf(name),g=x.s,c=costOf(x),out=[];
  if(x.yo!=null)out.push(['🧑 19〜34歳',x.yo+'%','首都圏の真ん中は19.5%']);
  if(x.one!=null)out.push(['🛏 ひとり暮らし世帯',x.one+'%','首都圏の真ん中は42%']);
  return out}
-function detail(){var box=document.getElementById('detail');if(!selected)return;var d=D[selected]||{},f=feel[selected]||{};box.textContent='';
+function detail(){var box=document.getElementById('detail');box.hidden=!selected;if(!selected)return;var d=D[selected]||{},f=feel[selected]||{};box.textContent='';
+ var head=document.createElement('div');head.className='dh';var ht=document.createElement('h2');ht.textContent=selected.replace(/^\S+ /,'')+(selD?'　'+DD[selD][0]:'');var cl=document.createElement('button');cl.type='button';cl.textContent='×';cl.setAttribute('aria-label','とじる');cl.onclick=function(){selected=null;selD=null;render()};head.append(ht,cl);box.append(head);
+ var ad=adOf(selected)||{},tr=selD?TR[selD]||{}:ad,gb=selD&&(DG.gb||{})[selD],co=costOf(lifeOf(selected)),area=selD?'区・市の値':'',q=document.createElement('div');q.className='meters';
+ [['住む費用',co!=null?'月'+co+'万ウォン':'データなし',area],['通勤',tr.m!=null?'車で'+Math.round(tr.t)+'分':'データなし',tr.m!=null?'月'+wonM(tr.m)+'ウォン':''],['歩いて行ける緑',gb?Math.round(gb[0])+'%':ad.g!=null?Math.round(ad.g)+'%':'データなし',''],['治安',dots(level('safe',selected)),area]].forEach(function(x){var m=document.createElement('div');m.className='m';m.innerHTML='<small></small><b></b><small></small>';for(var i=0;i<3;i++)m.children[i].textContent=x[i];q.append(m)});box.append(q);
+ var outer=box,open=detail.open;box=document.createElement('details');box.className='in';box.open=!!open;box.ontoggle=function(){detail.open=this.open};var su=document.createElement('summary');su.textContent='くわしい数字と、わたしの感じ';box.append(su);outer.append(box);
  if(selD)dongDetail(box);
  var h=document.createElement('h2');h.textContent=(selD?'区・市の数字：':'')+selected.replace(' ','　');box.append(h);
  var g=document.createElement('div');g.className='meters';
