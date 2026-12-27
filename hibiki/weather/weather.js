@@ -23,7 +23,7 @@ Object.keys(cities).forEach(function (k) { var o = el('option', '', cities[k].na
 sel.value = cities[saved()] ? saved() : 'seoul';
 if (!mini) { var kept = ''; try { kept = localStorage.getItem(LOOK); } catch (e) {} V.setLook(kept); }
 if (mini) root.append(content); else { var bottom = el('div', 'weather-bottom'); bottom.append(source); root.append(content, bottom); settings(); }
-var started = false, retry = 0, calm = 0, later = 0, counter = 0, ctrl, loadedAt = 0, data = null, state = { pick: '', where: '', month: '', past: null };
+var started = false, retry = 0, calm = 0, later = 0, counter = 0, ctrl, loadedAt = 0, data = null, state = { pick: '', where: '', past: null };
 places.push(function () { var o = el('option', '', cities.home.name); o.value = 'home'; sel.prepend(o); if (!saved() || saved() === 'home') { sel.value = 'home'; if (started) load(); } });
 redraws.push(function () { if (data) render(); });
 
@@ -39,7 +39,7 @@ function swap(fresh) {
 function soon() { clearTimeout(later); later = setTimeout(function () { if (data) { render(); keep(); } }, Math.max(0, calm - Date.now())); }
 function load(quiet) {
   var id = ++counter, c = cities[sel.value], again2 = false; if (ctrl) ctrl.abort(); ctrl = new AbortController(); var own = ctrl, timer = setTimeout(function () { own.abort(); }, 25000);
-  busy = true; clearTimeout(retry); if (!quiet) { data = null; state = { pick: '', where: '', month: '', past: null }; var had = last(sel.value + (c.code || '')); if (had) { data = had.data; loadedAt = had.at; state.past = had.past || null; state.yesterday = had.yesterday; state.today = had.today; swap(true); if (Date.now() - loadedAt < OLD && (had.past || mini || !c.stn)) { clearTimeout(timer); busy = false; return; } quiet = true; } else content.textContent = '予報を読み込んでいます…'; }
+  busy = true; clearTimeout(retry); if (!quiet) { data = null; state = { pick: '', where: '', past: null }; var had = last(sel.value + (c.code || '')); if (had) { data = had.data; loadedAt = had.at; state.past = had.past || null; state.yesterday = had.yesterday; state.today = had.today; swap(true); if (Date.now() - loadedAt < OLD && (had.past || mini || !c.stn)) { clearTimeout(timer); busy = false; return; } quiet = true; } else content.textContent = '予報を読み込んでいます…'; }
   function json(u) { return fetch(u, { signal: own.signal, cache: 'no-store' }).then(function (r) { if (!r.ok) throw Error('network'); return r.json(); }); }
   function spare() {
     return json('https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon + '&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,visibility,snowfall,snow_depth&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=7')
@@ -78,16 +78,15 @@ function render() {
   function pick(where) { return function (date) { state = Object.assign(state, state.pick === date && state.where === where ? { pick: '', where: '' } : { pick: date, where: where }); again(where); }; }
   // くわしい説明は、押した所のすぐ下に出す（もう一度押すと閉じる）
   function info(where) { return state.where === where && days[state.pick] ? [dayInfo(days[state.pick], name(state.pick), h, L, state.pick === today ? i : -1, n.rise, state.pick === today && ok(gap) ? (gap ? '昼は ' + Math.abs(gap) + '° ' + (gap < 0 ? '低い' : '高い') : '昼は同じ') : '', function () { pick(where)(state.pick); })] : []; }
-  if (!state.month) state.month = today.slice(0, 7);
   var evening = Number(n.time.slice(11, 13)) >= 18; // 夜に知りたいのは、次に出る明日の寒さ
   var list = week.map(function (x) { return { date: x.date, week: x.k === 0 ? '今日' : x.k === 1 && evening ? '明日' : weekday(x.date), label: x.k === 0 ? '今日' : x.k === 1 ? '明日' : Number(x.date.slice(8)) + '日', min: x.min, max: x.max, level: x.level, far: x.far, wet: wetOf(h, x), main: x.k === (evening ? 1 : 0) }; }); if (y) list.unshift({ date: yd, week: 'きのう', label: 'きのう', min: y.min, max: y.max, past: true });
   var fig = V.week({ label: 'きのうから1週間の気温の範囲。縦が気温（℃）', selected: state.pick, onPick: pick('top'), days: list }); fig.dataset.at = 'top';
-  var cal = V.calendar({ days: days, month: state.month, today: today, selected: state.pick, first: state.past && state.past.length ? state.past[0].date : today, last: week[week.length - 1].date, onPick: pick('cal'), onMonth: function (m) { state.month = m; again('cal'); } }); cal.dataset.at = 'cal';
-  // カレンダーは畳んでおく（2026-12-26 本人）
-  var fold = el('details', 'wx-more'); fold.open = !!state.calOpen; fold.append(el('summary', '', 'カレンダー'), cal); info('cal').forEach(function (e) { fold.append(e); }); fold.addEventListener('toggle', function () { state.calOpen = fold.open; });
+  var cal = V.calendar({ days: days, today: today, selected: state.pick, last: week[week.length - 1].date, onPick: pick('cal') }); cal.dataset.at = 'cal';
+  // カレンダーはいつも開いておく（2026-12-27 本人）
+  var open = el('section', 'wx-calbox'); open.append(cal); info('cal').forEach(function (e) { open.append(e); });
   meaning.replaceChildren(V.legend(week));
   var first2 = el('h2', 'wx-hide', '1週間の気温。日を押すとくわしく');
-  var parts = [answer(n, first, [rainToday(h, i, n, week, today), painful(h, i, L)].filter(Boolean), function () { pick('top')(today); }), first2, fig].concat(info('top'), hourStrip(h, i, n, week, today), fold); content.replaceChildren.apply(content, parts); paintSky();
+  var parts = [answer(n, first, [rainToday(h, i, n, week, today), painful(h, i, L)].filter(Boolean), function () { pick('top')(today); }), first2, fig].concat(info('top'), hourStrip(h, i, n, week, today), open); content.replaceChildren.apply(content, parts); paintSky();
   // 出どころは短い1行だけ。場所・観測所の説明は「開発」の中（2026-12-27 本人）
   source.textContent = (d.kma ? '韓国 気象庁 ' : '気象庁が取れないため ' + d.source + ' ') + n.time.slice(11, 16); where.textContent = c.name + '、' + Number(n.time.slice(5, 7)) + '月' + Number(n.time.slice(8, 10)) + '日 ' + n.time.slice(11, 16) + (c.note && d.kma ? '。' + c.note : '');
 }
