@@ -28,8 +28,8 @@ details{font-size:14px}summary{cursor:pointer;font-size:15px;min-height:28px;lin
 <section class="card" id="detail" hidden></section>
 <section class="card"><h2 id="topT"></h2><ol class="top" id="top"></ol><p class="note" id="none" hidden></p><label class="isl"><input type="checkbox" id="isl">島をふくめる（船か飛行機が要る所）</label><label class="isl" id="wkL"><input type="checkbox" id="wk">「仕事」もおすすめに入れる</label></section>
 <details class="card"><summary>説明と数字の根拠</summary>
-<p><b>おすすめ</b>は、環境（緑30%・人とのつながりやすさ25%・病院と心の安全20%・治安15%）を2倍の重さにして、家賃の安さと、大きい街までの近さを足した点です。家賃の数字がない所は、84㎡の値段で代わりに見ます。色は全国の市・郡・区を5つに分けた位置で、当てる予想ではなく、くらべるための目安です。</p>
-<p><b>仕事</b>は、「発展する都市の近くか」を見る点です。自律（市や郡が自分の税などでまかなえる割合）、収入（住む人と働く場所の平均給料）、発展（働く人の数と20〜39歳の5年の増減）を同じ重さで足しました。その町の点と、車で40分以内にある都市（働く人が10万人以上）の点をくらべ、高いほうを使います。都市の点は、遠いほど引きます。値段が上がる予想は入れていません。上のおすすめに入れるかは、上位5の下で選べます。</p>
+<p><b>おすすめ</b>は、環境（緑30%・人とのつながりやすさ25%・病院と心の安全20%・治安15%）を2倍の重さにして、家賃の安さと、大きい街までの近さと、仕事を足した点です。家賃の数字がない所は、84㎡の値段で代わりに見ます。色は全国の市・郡・区を5つに分けた位置で、当てる予想ではなく、くらべるための目安です。</p>
+<p><b>仕事</b>は、「発展する都市の近くか」を見る点です。自律（市や郡が自分の税などでまかなえる割合）、収入（住む人と働く場所の平均給料）、発展（働く人の数と20〜39歳の5年の増減）を同じ重さで足しました。その町の点と、車で40分以内にある都市（働く人が10万人以上）の点をくらべ、高いほうを使います。都市の点は、遠いほど引きます。値段が上がる予想は入れていません。おすすめから外したいときは、上位5の下の印で外せます。</p>
 <p><b>健康寿命</b>は、いま住んでいる人の平均です。年齢・仕事・所得のちがいも入っているので、「そこに住めば健康になる」という意味ではありません。おすすめの点にも入れていません。</p>
 <p>洞・邑・面の数字がない物は、区・市の値をうすい色で塗り、「区・市の値」と書きます。灰色はデータがない所です。</p>
 <ul class="src">
@@ -75,7 +75,7 @@ function rough(k,c){return c.length>5&&(k==='safe'||(I[k]!=null&&val(k,c)[1]))}
 function score(c){var g=S[c.slice(0,5)][16],w=0,t=0;
  [[.3,lev('green',c)],[.25,avg([cut('young',val('young',c)[0]),cut('g5',val('g5',c)[0])])],[.2,avg([lev('hos',c),g?5-(g[4]+g[5])/2:null])],[.15,lev('safe',c)]].forEach(function(x){if(x[1]!=null){w+=x[0];t+=x[0]*x[1]}});
  var m=cut('cost',val('cost',c)[0]);if(m==null)m=cut('p84',val('p84',c)[0]);var a=cut('acc',val('acc',c)[0]);if(w<.6||m==null||a==null)return null;return wk?(t/w*2+m+a+lev('job',c))/5:(t/w*2+m+a)/4}
-var BC=[],wk=false;try{wk=localStorage.getItem('hibiki-kr-work')==='1'}catch(e){}function rank5(){var a=Object.keys(S).map(score).filter(function(v){return v!=null}).sort(function(x,y){return x-y});BC=[.2,.4,.6,.8].map(function(q){return a[Math.floor(a.length*q)]})}rank5();
+var BC=[],wk=true;try{wk=localStorage.getItem('hibiki-kr-work')!=='0'}catch(e){}function rank5(){var a=Object.keys(S).map(score).filter(function(v){return v!=null}).sort(function(x,y){return x-y});BC=[.2,.4,.6,.8].map(function(q){return a[Math.floor(a.length*q)]})}rank5();
 function won(v){return v>=10000?(Math.round(v/1000)/10)+'億':(Math.round(v/100)/100)+'億'}
 function num(v){return v.toLocaleString('ja-JP')}
 function hm(m){return m<60?m+'分':Math.floor(m/60)+'時間'+(m%60?m%60+'分':'')}
