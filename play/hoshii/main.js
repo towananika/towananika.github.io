@@ -1,6 +1,8 @@
 // 入口・進行・記録。記録はこの端末の中だけ（localStorage play-hoshii-v1）
 'use strict';
 const KEY = 'play-hoshii-v1', ORDER = ['town', 'talk', 'roof', 'spread', 'have'], $ = s => document.querySelector(s);
+// どちらで遊ぶと合いそうか（案）と、いまの端末
+const FIT = {town: 'PC', talk: 'スマホ', roof: 'スマホ', spread: 'PC', have: 'スマホ'}, DEV = matchMedia('(pointer:coarse)').matches ? 'sp' : 'pc';
 let S = {}; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 const rec = id => S[id] = S[id] || {n: 0, again: 0, no: 0, quit: [], best: 0}, save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 const cv = $('#cv'), g = cv.getContext('2d'); let cur = null, id = '', left = 0, el = 0, begun = false, over = false, last = 0, raf = 0;
@@ -22,7 +24,7 @@ function step(d) {
 }
 function loop(t) { const d = Math.min(.034, (t - last) / 1000); last = t; step(d); if (cur) { cur.draw(g); raf = requestAnimationFrame(loop); } }
 function finish() {
-  over = true; const r = rec(id), s = cur.score(), pb = r.n && s.v > r.best; r.n++; r.best = Math.max(r.best, s.v); r.open = 1; save(); A.chord(5); $('#talk').hidden = true; $('#top').hidden = true; $('#hint').textContent = '';
+  over = true; const r = rec(id), s = cur.score(), pb = r.n && s.v > r.best; r.n++; r[DEV] = (r[DEV] || 0) + 1; r.best = Math.max(r.best, s.v); r.open = 1; save(); A.chord(5); $('#talk').hidden = true; $('#top').hidden = true; $('#hint').textContent = '';
   const e = $('#end'); e.innerHTML = '<div class="r"></div><div class="s"></div><h2>もう一回やりたい？</h2><div class="row"><button class="btn" id="yes">もう一回</button><button class="btn q" id="no">もういい</button></div>';
   e.querySelector('.r').textContent = s.s; e.querySelector('.s').textContent = [s.m, pb ? 'いままでで一番' : ''].filter(Boolean).join('　'); 
   // 遊んでいた指がそのまま押さないように、少し待つ
@@ -50,13 +52,13 @@ function thumb(k, c) {
 const thumbs = {};
 function list() {
   const L = $('#list'); L.textContent = '';
-  for (const k of ORDER) { const b = document.createElement('button'), r = S[k]; b.className = 'g'; if (!thumbs[k]) { thumbs[k] = document.createElement('canvas'); thumb(k, thumbs[k]); } const d = document.createElement('div'); d.innerHTML = '<b></b><span></span><em></em>'; d.children[0].textContent = GAMES[k].nm; d.children[1].textContent = GAMES[k].desc; d.children[2].textContent = r && r.n ? r.n + '回遊んだ' : ''; b.append(thumbs[k], d); b.onclick = () => start(k); L.append(b); }
+  for (const k of ORDER) { const b = document.createElement('button'), r = S[k]; b.className = 'g'; if (!thumbs[k]) { thumbs[k] = document.createElement('canvas'); thumb(k, thumbs[k]); } const d = document.createElement('div'); d.innerHTML = '<b></b><span></span><em></em>'; d.children[0].textContent = GAMES[k].nm; d.children[1].textContent = GAMES[k].desc; d.children[2].textContent = FIT[k] + '向き' + (r && r.n ? '　' + r.n + '回遊んだ' : ''); b.append(thumbs[k], d); b.onclick = () => start(k); L.append(b); }
   const done = ORDER.filter(k => S[k] && (S[k].n || S[k].quit.length)), box = $('#log'); box.hidden = !done.length; if (!done.length) return;
   const rank = [...done].sort((a, b) => S[b].again - S[a].again || S[b].n - S[a].n), first = rank[0], tie = rank.filter(k => S[k].again === S[first].again).length > 1;
-  box.innerHTML = '<h2>あなたの記録</h2><p></p><table><thead><tr><th>遊び</th><th>もう一回</th><th>もういい</th><th>途中でやめた</th></tr></thead><tbody></tbody></table><button class="btn q" id="cp">記録をコピー</button>';
+  box.innerHTML = '<h2>あなたの記録</h2><p></p><table><thead><tr><th>遊び</th><th>もう一回</th><th>もういい</th><th>途中</th><th>スマホ/PC</th></tr></thead><tbody></tbody></table><button class="btn q" id="cp">記録をコピー</button>';
   box.querySelector('p').textContent = done.length < 5 ? 'あと' + (5 - done.length) + 'つ遊ぶと、くらべられます。' : !S[first].again ? 'まだ「もう一回」がありません。5つとも、ほしい物とちがうのかもしれません。' : tie ? '「もう一回」が、同じ数でならんでいます。' : '一番「もう一回」を押したのは「' + GAMES[first].nm + '」です。';
-  for (const k of rank) { const r = S[k], tr = document.createElement('tr'); for (const s of [GAMES[k].nm, r.again, r.no, r.quit.length ? r.quit.slice(-3).join('・') + '秒' : '―']) { const td = document.createElement('td'); td.textContent = s; tr.append(td); } box.querySelector('tbody').append(tr); }
-  $('#cp').onclick = async e => { const t = rank.map(k => `${GAMES[k].nm}：もう一回${S[k].again}、もういい${S[k].no}、途中${S[k].quit.length ? S[k].quit.join('・') + '秒' : 'なし'}`).join('\n'); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (x) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); } e.target.textContent = ok ? 'コピーしました' : 'コピーできませんでした'; };
+  for (const k of rank) { const r = S[k], tr = document.createElement('tr'); for (const s of [GAMES[k].nm, r.again, r.no, r.quit.length ? r.quit.slice(-3).join('・') + '秒' : '―', (r.sp || 0) + '/' + (r.pc || 0)]) { const td = document.createElement('td'); td.textContent = s; tr.append(td); } box.querySelector('tbody').append(tr); }
+  $('#cp').onclick = async e => { const t = rank.map(k => `${GAMES[k].nm}：もう一回${S[k].again}、もういい${S[k].no}、途中${S[k].quit.length ? S[k].quit.join('・') + '秒' : 'なし'}、スマホ${S[k].sp || 0}回・PC${S[k].pc || 0}回`).join('\n'); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (x) { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); } e.target.textContent = ok ? 'コピーしました' : 'コピーできませんでした'; };
 }
 window.__H = {start, step, get cur() { return cur; }, get left() { return left; }, get over() { return over; }, begin() { begun = true; }, draw() { cur && cur.draw(g); }};
 list();
