@@ -1,0 +1,3 @@
+// 目の高さを変えて歩く試作をまとめる：node tools/build-kurasu.cjs /tmp/b （three・esbuild が入った場所）→ kurasu/
+const { execFileSync } = require('child_process'), fs = require('fs'), path = require('path'), lib = path.resolve(process.argv[2] || '/tmp/b'), here = path.join(__dirname, '..'), out = path.join(here, 'kurasu');
+fs.rmSync(out, { recursive: true, force: true }); execFileSync(lib + '/node_modules/.bin/esbuild', [here + '/src/kurasu/page.js', '--bundle', '--splitting', '--minify', '--format=esm', '--target=es2022', '--charset=utf8', '--legal-comments=eof', '--log-level=warning', '--chunk-names=[name]-[hash]', '--outdir=' + out], { env: { ...process.env, NODE_PATH: lib + '/node_modules' }, stdio: 'inherit' });

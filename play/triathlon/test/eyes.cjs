@@ -1,0 +1,13 @@
+// kurasu.html の確かめ：段、戸を、目の高さごとに歩いて通れるか。直した所が残るか。node test/eyes.cjs [http://localhost:8123/play/triathlon/]
+const { chromium } = require('playwright'), base = process.argv[2] || 'http://localhost:8123/play/triathlon/';
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage(); let bad = 0; const ok = (n, v) => { console.log(v ? 'OK' : 'NG', n); if (!v) bad++; };
+  p.on('pageerror', (e) => ok(`エラー ${e.message}`, false)); p.on('request', (r) => { if (!r.url().startsWith(new URL(base).origin) && !/^(blob|data):/.test(r.url())) ok(`外への通信 ${r.url()}`, false); });
+  const start = async () => { await p.goto(base + 'kurasu.html?test'); for (let i = 0; i < 300 && !(await p.evaluate(() => !!(window.__k && window.__k.on))); i++) await p.waitForTimeout(200); }; await start();
+  const walk = async (eye, id, k, u, v) => { await p.evaluate(([eye, id, k, u, v]) => { const K = window.__k, q = K.w.shop.at(u, 0, v); K.eye(eye); K.mend(id, k); K.me.x = q[0]; K.me.z = q[2]; K.me.yaw = Math.PI / 2; for (let i = 0; i < 60; i++) K.tick(1 / 60); }, [eye, id, k, u, v]); await p.keyboard.down('KeyW'); const r = await p.evaluate(() => { const K = window.__k; for (let i = 0; i < 260; i++) K.tick(1 / 60); return K.w.shop.local(K.me.x, K.me.z)[1]; }); await p.keyboard.up('KeyW'); return r; };
+  for (const [eye, k, u, pass] of [['160', 0, 1.9, true], ['100', 0, 1.9, false], ['100', 2, 0, true], ['chair', 0, 1.9, false], ['chair', 2, 0, false], ['chair', 1, 1.6, true]]) ok(`段 目の高さ${eye} 直し方${k} → ${pass ? '上がれる' : '上がれない'}`, (await walk(eye, 'step', k, u, 6)) < 1.5 === pass);
+  for (const [eye, k, pass] of [['160', 0, true], ['chair', 0, false], ['chair', 1, true]]) ok(`戸 目の高さ${eye} 直し方${k} → ${pass ? '通れる' : '通れない'}`, (await walk(eye, 'door', k, -3.1, 1.45)) < 0.9 === pass);
+  const all = await p.evaluate(() => { const K = window.__k; return K.ITEMS.map((i) => [i.name, [1, 2].some((k) => K.EYES.every((e) => i.see(e, k)[0]))]); }); for (const [n, v] of all) ok(`${n}: どの高さからも使える直し方がある`, v);
+  await p.click('#eye'); await p.locator('#knob').fill('151'); ok('1cmごとのつまみ', (await p.evaluate(() => window.__k.now.eye)) === 1.51); await p.click('#top'); await p.evaluate(() => window.__k.draw(1)); await p.locator('.dot').nth(2).click(); await p.click('#acts button:first-child'); await start(); ok('直した所と高さが残る', await p.evaluate(() => window.__k.set.fix.counter === 1 && window.__k.now.eye === 1.51));
+  await b.close(); process.exit(bad ? 1 : 0);
+})();
