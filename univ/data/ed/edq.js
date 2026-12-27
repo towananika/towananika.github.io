@@ -94,6 +94,13 @@
     if (!each(id, ed, u => { const r = (en || {})[u.id]; return r && typeof u.text === 'string' ? Object.assign({}, u, { text: rep(u.text, r) }) : u; })) return;
     Object.entries(ja || {}).forEach(([k, r]) => { if (JA[k] && typeof JA[k].x === 'string' && (en || {})[k]) JA[k] = Object.assign({}, JA[k], { x: rep(JA[k].x, r) }); });
   };
+  // 続きの節を次の版で足す（2026-12-27、自由七科に、無料で公開されている大学の講座の範囲を生かす）：本文のあとに、見出しつきの節を1つ以上足す（u.more・LA_JA.m。app.js passageHtml）。
+  // TW_EDM(科目id, '2027-01', { 講id: [[見出し, 本文], …] }, { 講id: 日本語、同じ形 }, { 講id: [原典…] })。原典は今ある refs のうしろに足す。前の版の学生には出ない（snap）。本文を書きなおす版（TW_EDP）でも残る
+  window.TW_EDM = (id, ed, en, ja, refs) => {
+    const JA = window.LA_JA = window.LA_JA || {};
+    if (!each(id, ed, u => { const m = (en || {})[u.id], r = (refs || {})[u.id]; return m ? Object.assign({}, u, { more: (u.more || []).concat(m) }, r ? { refs: (u.refs || []).concat(r) } : {}) : u; })) return;
+    Object.entries(ja || {}).forEach(([k, m]) => { if (JA[k] && (en || {})[k]) JA[k] = Object.assign({}, JA[k], { m: (JA[k].m || []).concat(m) }); });
+  };
   // 講を書きなおす（2026-12-23 ひびき「この講義らを改善。もっとわかりやすく大事なものをおしえてほしいの」）：1講に大きな考え1つ、ことばの意味 → 例を1行ずつ → よくある思いちがい。
   // TW_EDP(科目id, '2027-03', { 講id: { t: 日本語の題, tT: 英語の題, h: 問いかけ, x: 本文 } }, { 講id: { h, x } })。本文は行ごとのしるしつき：
   //   '# 小見出し'・'- ことば：意味'・'> 例の1行'・'? 問い ｜ 答え'（自分でやってみる1問、点にならない）・'! よくある思いちがい'・ほかは段落。しるしつきの本文は LA_FMT の bd / bdj に入れて app.js（bodyHtml）が形にし、
