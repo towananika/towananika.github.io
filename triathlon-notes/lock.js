@@ -1,23 +1,25 @@
 // 資料のページを開く。中身（enc/*.bin）は AES-GCM の暗号文で、サーバー（hibiki/worker/notes.js）が段階を確かめた人にだけ鍵を渡す。
-// 管理者の鍵で開くページと、オーナーの鍵で開くページがある。開けない時は、どのページも「見つかりません」と出す。
+// 鍵は段階ごとにちがう。関係者には、同じアドレスで、関係者用の版（s-- で始まる暗号文）が開く。開けない時は、どのページも「見つかりません」と出す。
 // サーバーが使えない時の予備（オーナー）：アドレスの最後に #key を付けると、合言葉で開ける。
 {
   const me = document.currentScript, page = me.dataset.page, root = new URL('.', me.src).href, te = new TextEncoder();
   const API = 'https://hibiki-sync.jaykim-can.workers.dev/notes/';
   const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''), un = h => Uint8Array.from(h.match(/../g), x => parseInt(x, 16));
   const realFetch = window.fetch.bind(window), account = import(root + 'account.js?v=2');
-  const load = async n => { const r = await realFetch(`${root}enc/${n}`, { cache: 'no-cache' }); if (!r.ok) throw Error('net'); return r; };
+  const load = async n => { const r = await realFetch(`${root}enc/${n}`, { cache: 'no-cache' }); if (!r.ok) throw Error(r.status); return r; };
   const imp = h => crypto.subtle.importKey('raw', un(h), 'AES-GCM', false, ['decrypt']);
   const open = async (key, n) => { const b = new Uint8Array(await (await load(n + '.bin')).arrayBuffer()); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12), additionalData: te.encode(n) }, key, b.subarray(12)); };
-  const tryOpen = async (h, n) => { if (!h) return null; const key = await imp(h); try { return { key, buf: await open(key, n) }; } catch (e) { if (e.name === 'OperationError') return null; throw e; } };
+  const tryOpen = async (h, n) => { // 鍵が合わないか、その暗号文がなければ null
+    if (!h) return null; const key = await imp(h); try { return { key, buf: await open(key, n) }; } catch (e) { if (e.name === 'OperationError' || e.message === '404') return null; throw e; }
+  };
   const ask = async (path, body = {}) => (await realFetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + await (await account).token() }, body: JSON.stringify(body) })).json();
   // 前の版が端末に残した鍵を消す。今は、鍵を端末に残さない
   for (const s of ['sessionStorage', 'localStorage']) try { window[s].removeItem('triathlon-notes-key'); } catch (e) {}
 
   const TYPE = { mp3: 'audio/mpeg', mp4: 'video/mp4', png: 'image/png', webp: 'image/webp', gif: 'image/gif' };
   const show = async ({ key, buf }, keys) => {
-    const { html, files } = JSON.parse(new TextDecoder().decode(buf)), urls = {}, shared = keys.admin && await imp(keys.admin);
-    const part = f => open(files[f][0] === 'a' ? shared : key, files[f]); // 名前が a で始まる絵は、管理者の鍵で開く
+    const { html, files } = JSON.parse(new TextDecoder().decode(buf)), urls = {}, byName = { a: keys.admin && await imp(keys.admin), s: keys.member && await imp(keys.member) };
+    const part = f => open(byName[files[f][0]] || key, files[f]); // 名前が a で始まる絵は管理者の鍵、s は関係者の鍵で開く
     const url = f => urls[f] ||= part(f).then(b => URL.createObjectURL(new Blob([b], { type: TYPE[f.split('.').pop()] || 'image/jpeg' }))).catch(e => { delete urls[f]; throw e; });
     // 中のページが使う絵、音、動画は、近くまで来た時に1つずつ復号して渡す
     window.__notes = { hook() {
@@ -56,9 +58,9 @@
     say('このページは、決まった人だけが見られます。ログインしてください。', 'ログインが要ります');
     const b = document.createElement('button'); b.type = 'button'; b.textContent = 'ログインする'; b.onclick = (await account).login; document.querySelector('main').append(b);
   };
-  // オーナーの鍵から、管理者の鍵を取り出す
-  const both = async h => { const k = await tryOpen(h, 'k'); return k ? { owner: h, admin: hex(k.buf) } : null; };
-  const start = async keys => { for (const h of [keys.admin, keys.owner]) { const o = await tryOpen(h, page); if (o) { await show(o, keys); return true; } } return false; };
+  // オーナーの鍵から、管理者と関係者の鍵を取り出す
+  const both = async h => { const k = await tryOpen(h, 'k'); return k ? { owner: h, admin: hex(k.buf), member: hex((await tryOpen(h, 'k2')).buf) } : null; };
+  const start = async keys => { for (const [h, n] of keys.admin || keys.owner ? [[keys.admin, page], [keys.owner, page]] : [[keys.member, 's--' + page]]) { const o = await tryOpen(h, n); if (o) { await show(o, keys); return true; } } return false; };
   // 合言葉の欄。オーナーの最初の1回（鍵がまだサーバーにない時）と、予備の時だけ出す
   const form = why => {
     say(why, '合言葉を入れてください');
@@ -78,7 +80,7 @@
     };
   };
   // 本当に開けた鍵を、サーバーに置く（オーナーでなければサーバーが断る）
-  const give = async (keys, had) => { if (await (await account).user()) for (const n of ['owner', 'admin']) if (keys[n] !== had[n]) await ask('put', { key: keys[n], for: n }); };
+  const give = async (keys, had) => { if (await (await account).user()) for (const n of ['owner', 'admin', 'member']) if (keys[n] !== had[n]) await ask('put', { key: keys[n], for: n }); };
 
   (async () => {
     if (!window.crypto?.subtle) return say('このブラウザーでは開けません。新しいブラウザーで開いてください。', 'ページを開けません');
@@ -92,7 +94,7 @@
         if (!keys) return form(o.keys.owner ? '合言葉が変わりました。新しい合言葉を1回だけ入れてください。' : 'オーナーとしてログインできています。最初の1回だけ合言葉が要ります。次からは、ログインだけで開きます。');
         await start(keys); return await give(keys, o.keys).catch(() => {});
       }
-      if (o.level === 'admin' && await start(o.keys)) return;
+      if (o.level && await start(o.keys)) return;
       if (o.level || o.error === 'forbidden') return none(user);
       throw Error('server');
     } catch (e) { if (document.querySelector('main.lock')) say('電波を確かめて、開き直してください。', '読みこめませんでした'); }

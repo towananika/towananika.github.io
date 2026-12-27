@@ -1,8 +1,9 @@
 // 資料のページを暗号化して enc/ に書き、公開する入れ物（中身のないHTML）を作る。元の文章と絵は、このリポジトリに置かない。
 // 使い方: NOTES_PASS='合言葉' node triathlon-notes/tools/build.mjs <資料のフォルダ> <BGMのページのフォルダ>
 //   <資料のフォルダ>/admin/    管理者以上が見るもの。notes/index.html（入口）、notes/<名前>/index.html と絵。先に design/build.mjs で作っておく
+//     admin/staff.json  関係者に見せるページと、そこから外す言葉
 //   <資料のフォルダ>/private/  オーナーだけが見るもの。pages.json、*.md、*.svg
-// 鍵は2つ。オーナーの鍵は合言葉から作る。管理者の鍵はでたらめな32バイトで、オーナーの鍵で暗号化して enc/k.bin に置く（オーナーが開いた時に、画面がサーバーへ渡す）。
+// 鍵は3つ。オーナーの鍵は合言葉から作る。管理者と関係者の鍵はでたらめな32バイトで、オーナーの鍵で暗号化して enc/k.bin と enc/k2.bin に置く（オーナーが開いた時に、画面がサーバーへ渡す）。
 import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync, existsSync } from 'node:fs';
 import { webcrypto as C, createHmac } from 'node:crypto';
 import { posix as path } from 'node:path';
@@ -33,8 +34,8 @@ const seal = async (key, name, data) => {
   const iv = C.getRandomValues(new Uint8Array(12)); fresh++;
   writeFileSync(new URL(name + '.bin', E), Buffer.concat([iv, Buffer.from(await C.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(name) }, key, buf))]));
 };
-const adminRaw = await read(ownerKey, 'k') || Buffer.from(C.getRandomValues(new Uint8Array(32))), adminKey = await aes(adminRaw);
-await seal(ownerKey, 'k', adminRaw);
+const spare = async name => { const raw = await read(ownerKey, name) || Buffer.from(C.getRandomValues(new Uint8Array(32))); await seal(ownerKey, name, raw); return raw; };
+const adminRaw = await spare('k'), adminKey = await aes(adminRaw), staffRaw = await spare('k2'), staffKey = await aes(staffRaw);
 
 // 2. 暗号化
 const hook = html => html.replace('<head>', '<head><script>window.__notes.hook()</script>').replace(/(<(?:img|audio|video)\b[^>]*?) src="(?!data:|https?:|\/)/g, '$1 data-src="');
@@ -42,18 +43,38 @@ const MEDIA = /\.(jpe?g|png|webp|gif|mp3|mp4|json)$/;
 const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]);
 const nameOf = f => f === 'index.html' ? 'home' : f.replace(/\/index\.html$/, '').replaceAll('/', '--');
 const root = `${adm}/notes`, all = walk(root).map(f => f.slice(root.length + 1)), stubs = {};
-// ページが使う絵などを、管理者の鍵で暗号化する。here はページのフォルダ
+// ページが使う絵などを暗号化する。関係者も見る絵は関係者の鍵（名前が s で始まる）、ほかは管理者の鍵（a で始まる）。here はページのフォルダ
+const STAFF = json(`${adm}/staff.json`), shared = new Set();
+const uses = (html, here, m) => path.dirname(m) === here ? html.includes(path.basename(m).replace(MEDIA, '')) : html.includes(`"${path.relative(here, m)}"`);
 const assets = async (html, here) => {
   const files = {};
   for (const m of all.filter(m => MEDIA.test(m))) {
-    const rel = path.relative(here, m), stem = path.basename(m).replace(MEDIA, '');
+    const rel = path.relative(here, m);
     // 同じフォルダの絵は名前だけ（スクリプトが .jpg を足す時がある）、ほかのフォルダの絵はアドレス全部が、ページの中にあるものを入れる
-    if (!(path.dirname(m) === here ? html.includes(stem) : html.includes(`"${rel}"`))) continue;
-    const buf = readFileSync(`${root}/${m}`); files[rel] = 'a' + createHmac('sha256', adminRaw).update(buf).digest('hex').slice(0, 20); await seal(adminKey, files[rel], buf);
+    if (!uses(html, here, m)) continue;
+    const buf = readFileSync(`${root}/${m}`); const [a, raw, key] = shared.has(m) ? ['s', staffRaw, staffKey] : ['a', adminRaw, adminKey];
+    files[rel] = a + createHmac('sha256', raw).update(buf).digest('hex').slice(0, 20); await seal(key, files[rel], buf);
   }
   for (const [, f] of hook(html).matchAll(/<(?:img|audio|video)\b[^>]*? data-src="([^"$]+)"/g)) if (!files[f]) throw Error(`絵がない: ${here} の ${f}`);
   return files;
 };
+// 関係者用の版：メニューを関係者のものに替え、見られないページへのリンクと、記録（AIL）、オーナーの一覧の場所を外す
+const menu = now => `<nav class="rail" aria-label="ページ"><div>${STAFF.menu.map(([id, t]) => `<a href="/triathlon-notes/${id}/"${id === now ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div></nav>`;
+const forStaff = (html, id) => {
+  const ok = u => { const m = u.match(/^(?:\/triathlon-notes\/|(?:\.\.\/)+)([^#?]*?)\/?(?:[#?].*)?$/); return !m || !m[1] || STAFF.pages.includes(m[1]); };
+  html = html.replace(/<nav class="rail"[\s\S]*?<\/nav>/, menu(id)).replace(/<aside class="near">[\s\S]*?<\/aside>/, '').replace(/<details class="ail">[\s\S]*?<\/details>/g, '').replace(/<div id="more"[^>]*><\/div>/, '')
+    .replace(/<a\b[^>]*? ?href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g, (a, u, t) => ok(u) ? a : t);
+  for (const [a, b] of STAFF.cut) html = html.replace(new RegExp(a, 'g'), b);
+  const seen = html.replace(/<style>[\s\S]*?<\/style>/g, ''), bad = STAFF.stop.map(w => seen.match(new RegExp(`.{0,20}${w}.{0,20}`))?.[0]).filter(Boolean);
+  if (bad.length) throw Error(`関係者用の ${id} に、見せない言葉がある: ${bad.join(' / ')}`);
+  return html;
+};
+const staff = STAFF.pages.map(id => [id, forStaff(text(`${root}/${id}/index.html`), id)]);
+for (const [id, html] of staff) for (const m of all) if (MEDIA.test(m) && uses(html, id, m)) shared.add(m);
+for (const [id, html] of staff) {
+  const data = JSON.stringify({ html: hook(html), files: await assets(html, id) });
+  await seal(staffKey, 's--' + id.replaceAll('/', '--'), data); if (id === STAFF.home) await seal(staffKey, 's--home', data);
+}
 for (const f of all.filter(f => /(^|\/)index\.html$/.test(f))) {
   const html = text(`${root}/${f}`), files = await assets(html, path.dirname(f)), name = nameOf(f);
   await seal(adminKey, name, JSON.stringify({ html: hook(html), files })); stubs[f] = name;
@@ -85,7 +106,7 @@ for (const [f, name] of Object.entries(stubs)) {
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="${up}notes.css?v=5"></head><body><main class="lock"><div data-tri-account></div>
 <h1>読みこんでいます</h1><p id="s" role="status"></p><noscript><p>JavaScriptを使える設定にしてください。</p></noscript></main>
-<script src="${up}lock.js?v=6" data-page="${name}"></script></body></html>
+<script src="${up}lock.js?v=7" data-page="${name}"></script></body></html>
 `);
 }
 for (const f of walk(N.pathname.replace(/\/$/, '')).map(f => f.slice(N.pathname.length))) if (/(^|\/)index\.html$/.test(f) && !stubs[f]) rmSync(new URL(f, N)); // 元がなくなったページ

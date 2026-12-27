@@ -18,7 +18,7 @@ export const onUser = f => { document.addEventListener('tri-user', e => f(e.deta
 /** サーバーへ送る、本人だと証明する札 */
 export const token = async () => { await ready; return window.triToken(); };
 let asked;
-/** サーバーが確かめた段階。'owner'（オーナー）、'admin'（管理者）、''（ほかの人、ログインなし、確かめられない時）。リンクを出すかどうかだけに使う。中身は、サーバーが渡す鍵で守る */
+/** サーバーが確かめた段階。'owner'（オーナー）、'admin'（管理者）、'member'（関係者）、''（一般、ログインなし、確かめられない時）。リンクを出すかどうかだけに使う。中身は、サーバーが渡す鍵で守る */
 export const role = () => asked ||= (async () => {
   try {
     if (!await user()) return '';
