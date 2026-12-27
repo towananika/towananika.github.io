@@ -30,7 +30,7 @@ redraws.push(function () { if (data) render(); });
 // quiet＝開いたままの画面の読み直し。いまの表示と押した所をそのまま残し、取れなければ前の値のまま次を待つ
 // 開いた時は、持っている値（この端末 → 中継）を先に出し、裏で最新を取って、なめらかに入れかえる。1時間より古い値は出さない（2026-12-27 本人）
 function last(key, value) { try { if (value) localStorage.setItem(LAST, JSON.stringify(value)); else { var x = JSON.parse(localStorage.getItem(LAST) || 'null'); return x && x.key === key && Date.now() - x.at < HOUR && x.at <= Date.now() && x.data.current.time.slice(0, 10) === nowIn().slice(0, 10) ? x : null; } } catch (e) {} return null; }
-function keep() { if (data && !mini) last('', { key: sel.value + (cities[sel.value].code || ''), at: loadedAt, data: data, past: state.past, yesterday: state.yesterday }); }
+function keep() { if (data && !mini) last('', { key: sel.value + (cities[sel.value].code || ''), at: loadedAt, data: data, past: state.past, yesterday: state.yesterday, today: state.today }); }
 // 新しい値に入れかえる。急に変えず、1秒ほどで移る（動きを減らす設定の人には、すぐ）
 function swap(fresh) {
   var c = cities[sel.value], sun = R.sun(nowIn().slice(0, 10), c.lat, c.lon); data.current.rise = data.current.rise || sun.rise; data.current.set = data.current.set || sun.set;
@@ -39,7 +39,7 @@ function swap(fresh) {
 function soon() { clearTimeout(later); later = setTimeout(function () { if (data) { render(); keep(); } }, Math.max(0, calm - Date.now())); }
 function load(quiet) {
   var id = ++counter, c = cities[sel.value], again2 = false; if (ctrl) ctrl.abort(); ctrl = new AbortController(); var own = ctrl, timer = setTimeout(function () { own.abort(); }, 25000);
-  busy = true; clearTimeout(retry); if (!quiet) { data = null; state = { pick: '', where: '', month: '', past: null }; var had = last(sel.value + (c.code || '')); if (had) { data = had.data; loadedAt = had.at; state.past = had.past || null; state.yesterday = had.yesterday; swap(true); if (Date.now() - loadedAt < OLD && (had.past || mini || !c.stn)) { clearTimeout(timer); busy = false; return; } quiet = true; } else content.textContent = '予報を読み込んでいます…'; }
+  busy = true; clearTimeout(retry); if (!quiet) { data = null; state = { pick: '', where: '', month: '', past: null }; var had = last(sel.value + (c.code || '')); if (had) { data = had.data; loadedAt = had.at; state.past = had.past || null; state.yesterday = had.yesterday; state.today = had.today; swap(true); if (Date.now() - loadedAt < OLD && (had.past || mini || !c.stn)) { clearTimeout(timer); busy = false; return; } quiet = true; } else content.textContent = '予報を読み込んでいます…'; }
   function json(u) { return fetch(u, { signal: own.signal, cache: 'no-store' }).then(function (r) { if (!r.ok) throw Error('network'); return r.json(); }); }
   function spare() {
     return json('https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon + '&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&hourly=temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m,visibility,snowfall,snow_depth&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&wind_speed_unit=ms&timezone=Asia%2FSeoul&forecast_days=7')
@@ -50,7 +50,7 @@ function load(quiet) {
     if (id !== counter) return; if (d.current.time.slice(0, 10) !== nowIn().slice(0, 10)) { if (d.age && !quiet) { again2 = true; return; } throw Error('stale'); }
     var fresh = !data; data = d; loadedAt = Date.now() - (d.age || 0) * 1000; again2 = Date.now() - loadedAt > OLD; swap(fresh);
     json('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + c.lat + '&longitude=' + c.lon + '&hourly=pm2_5,pm10&timezone=Asia%2FSeoul&forecast_days=5').then(function (a) { if (id !== counter || !a.hourly) return; ['pm2_5', 'pm10'].forEach(function (k) { d.hourly[k] = d.hourly.time.map(function (t) { return a.hourly[k][a.hourly.time.indexOf(t)]; }); }); soon(); }).catch(function () {});
-    if (!mini && c.stn) json(RELAY + 'stn=' + c.stn).then(function (p) { if (id !== counter || !p.days) return; state.past = p.days; state.yesterday = p.yesterday; soon(); }).catch(function () {});
+    if (!mini && c.stn) json(RELAY + 'stn=' + c.stn).then(function (p) { if (id !== counter || !p.days) return; state.past = p.days; state.yesterday = p.yesterday; state.today = p.today && { date: nowIn().slice(0, 10), hours: p.today }; soon(); }).catch(function () {});
   }).catch(function (e) { if (id !== counter || (quiet && data && Date.now() - loadedAt < 36e5)) return; loadedAt = 0; data = null; content.textContent = e && e.message === 'stale' ? '今日の予報を待っています。自動で読み直します。' : '予報を取得できません。つながったら、自動で読み直します。'; if (mini) content.append(' ', link('天気のページをひらく')); retry = setTimeout(check, 1e4); }).finally(function () { clearTimeout(timer); if (id === counter) { busy = false; if (again2) load(true); } });
 }
 function link(text) { var a = el('a', '', text); a.href = root.dataset.href || 'weather/'; return a; }
@@ -86,12 +86,8 @@ function render() {
   // カレンダーは畳んでおく（2026-12-26 本人）
   var fold = el('details', 'wx-more'); fold.open = !!state.calOpen; fold.append(el('summary', '', 'カレンダー'), cal); info('cal').forEach(function (e) { fold.append(e); }); fold.addEventListener('toggle', function () { state.calOpen = fold.open; });
   meaning.replaceChildren(V.legend(week));
-  // 日の出・日の入り：上がる太陽と下がる太陽に時刻だけ。点は、いまの太陽の進み（2026-12-27 本人）
-  function mins(t) { return Number(t.slice(0, 2)) * 60 + Number(t.slice(3)); }
-  var sunRow = el('p', 'wx-sun'), track = el('i'), part = (mins(n.time.slice(11, 16)) - mins(n.rise)) / (mins(n.set) - mins(n.rise)), dot = el('b'); sunRow.setAttribute('role', 'img'); sunRow.setAttribute('aria-label', '日の出 ' + n.rise + '、日の入り ' + n.set); dot.style.left = part * 100 + '%'; if (part >= 0 && part <= 1) track.append(dot);
-  sunRow.append(V.mark('up'), n.rise.replace(/^0/, ''), track, n.set.replace(/^0/, ''), V.mark('down'));
   var first2 = el('h2', 'wx-hide', '1週間の気温。日を押すとくわしく');
-  var parts = [answer(n, first, [rainToday(h, i, n), painful(h, i, L)].filter(Boolean), function () { pick('top')(today); }), first2, fig].concat(info('top'), next24(h, i, L, n), rainPart(h, i, week, today), sunRow, fold); content.replaceChildren.apply(content, parts); paintSky();
+  var parts = [answer(n, first, [rainToday(h, i, n), painful(h, i, L)].filter(Boolean), function () { pick('top')(today); }), first2, fig].concat(info('top'), hourStrip(h, i, L, n, today), rainPart(h, i, week, today), fold); content.replaceChildren.apply(content, parts); paintSky();
   // 出どころは短い1行だけ。場所・観測所の説明は「開発」の中（2026-12-27 本人）
   source.textContent = (d.kma ? '韓国 気象庁 ' : '気象庁が取れないため ' + d.source + ' ') + n.time.slice(11, 16); where.textContent = c.name + '、' + Number(n.time.slice(5, 7)) + '月' + Number(n.time.slice(8, 10)) + '日 ' + n.time.slice(11, 16) + (c.note && d.kma ? '。' + c.note : '');
 }
@@ -172,12 +168,22 @@ function rainPart(h, i, week, today) {
   text = (a === i ? 'いま' + word : name(h.time[a].slice(0, 10)) + ' ' + at(a) + 'から' + word) + (max && !same ? '、' + at(peak) + 'が' + (snow ? '多い' : '強い') : max ? '（' + R.WET[kind][max] + '）' : '') + (z + 1 < h.time.length && !(h.est && h.est[z + 1]) && z - a < 23 ? '。' + (h.time[z + 1].slice(0, 10) !== h.time[a].slice(0, 10) ? name(h.time[z + 1].slice(0, 10)) + ' ' : '') + at(z + 1) + 'にやむ' : '');
   var say = el('p'); text.split(/(?<=。)/).forEach(function (t) { say.append(el('span', '', t)); }); box.append(el('h2', '', word), say, V.rainBars({ label: '時間ごとの' + word + 'の強さ。' + text, hours: list })); return box;
 }
-// 今日の24時間：いまから1時間ごとの気温の線。夜の時間は地を暗く。触った時刻の値は上の行に出る（2026-12-27 本人）
-function next24(h, i, L, n) {
-  var box = el('section', 'wx-day24'), title = 'これから24時間', out = el('h2', '', title), hours = [], up = Number(n.rise.slice(0, 2)) + n.rise.slice(3) / 60, down = Number(n.set.slice(0, 2)) + n.set.slice(3) / 60;
-  for (var j = i; j < h.time.length && j <= i + 24; j++) { if ((h.est && h.est[j]) || !ok(h.temperature_2m[j])) continue; var q = R.hour(h, j, L); q.hr = Number(h.time[j].slice(11, 13)); hours.push(q); }
-  if (hours.length < 4) return '';
-  box.append(out, V.hourly({ label: title + 'の、1時間ごとの気温', hours: hours, now: true, every: 3, night: function (hr) { return hr < up || hr > down; }, onRead: function (q) { out.textContent = q.hr + '時 ' + Math.round(q.t) + '°' + (ok(q.f) && Math.round(q.f) !== Math.round(q.t) ? '（体感 ' + Math.round(q.f) + '°）' : ''); } })); return box;
+// 1時間ごと：今日の0時から、いまの24時間先まで。開いた時は、いまの時刻が左（2026-12-27 本人「6こくらい」「絶対時間」）
+function hourStrip(h, i, L, n, today) {
+  var box = el('section', 'wx-day24'), hours = [], at = Number(n.time.slice(11, 13)), up = Number(n.rise.slice(0, 2)) + n.rise.slice(3) / 60, down = Number(n.set.slice(0, 2)) + n.set.slice(3) / 60, dark = function (hr) { return hr < up || hr > down; };
+  if (state.today && state.today.date === today) state.today.hours.forEach(function (x) { if (x.hr < at) hours.push({ hr: x.hr, t: x.t, past: true, night: dark(x.hr) }); });
+  var first = hours.length, next = R.sun(new Date(Date.parse(today + 'T00:00Z') + 864e5).toISOString().slice(0, 10), cities[sel.value].lat, cities[sel.value].lon), all = [], first2 = 0, tomorrow = false;
+  for (var j = i; j < h.time.length && j <= i + 24; j++) { if ((h.est && h.est[j]) || !ok(h.temperature_2m[j])) continue; var hr = Number(h.time[j].slice(11, 13)), k = V.kindOf(h.weather_code[j]); hours.push({ hr: hr, t: h.temperature_2m[j], now: j === i, next: !hr && j > i, night: dark(hr), wet: k === 'rain' || k === 'snow' ? k : '', sun: dark(hr) ? 0 : Math.sqrt(Math.sin(Math.PI * (hr - up) / (down - up))) * ({ clear: 1, fair: .6, cloud: .15 }[k] || 0) }); }
+  if (hours.length - first < 4) return '';
+  // 日の出・日の入りを、その時刻の間に入れる（明日の分は計算した明日の時刻）
+  hours.forEach(function (x, q) {
+    if (x.next) tomorrow = true; var was = hours[q - 1], t = tomorrow ? next : n;
+    if (was) [['up', t.rise], ['down', t.set]].forEach(function (e) { var m = Number(e[1].slice(0, 2)) + e[1].slice(3) / 60; if (!x.next && was.hr <= m && m < x.hr) { all.push({ edge: e[0], at: e[1].replace(/^0/, ''), t: (was.t + x.t) / 2, past: x.past }); if (q <= first) first2++; } });
+    all.push(x);
+  }); hours = all; first += first2;
+  var row = V.strip({ label: '1時間ごとの気温。横に動かせます', hours: hours }), moved = false; box.append(el('h2', '', '1時間ごと'), row);
+  requestAnimationFrame(function () { row.scrollLeft = state.slid === undefined ? first * row.col : state.slid + first * row.col; requestAnimationFrame(function () { moved = true; }); }); // 位置は、いまの時刻から数えて覚える
+  row.addEventListener('scroll', function () { if (moved && row.isConnected) state.slid = row.scrollLeft - first * row.col; }, { passive: true }); return box;
 }
 // ホーム画面から1回で開くための手順（もうホーム画面から開いている時と、PCでは出さない）
 function home() {
@@ -195,12 +201,13 @@ function devPage() {
   part('色にできないこと', [['画面の色で体は暖まらない。赤い照明と青い照明で、温度の感じ分けは変わらなかった（26人、要旨で確認）', [['Battistel 2024', Q + '10.1038/s41598-024-71784-7']]], ['色で健康がよくなるとは書かない。夜は画面を暗めにするほうが眠りによい', [['Brown 2022', Q + '10.1371/journal.pbio.3001571']]]]);
   part('見え方', [['文字と背景の明るさの比は7以上'], ['隣どうしの色が、赤と緑を見分けにくい型でも分かれるように計算で選んだ。まれな青黄の型では、肌寒いと心地よいが近い'], ['1日の色は、棒の高さと同じ気温の色。昼＝最高、朝＝最低']]);
   part('判定の基準', [['暑さ 28・31・33℃：熱中症が増える気温', [['疾病管理庁の分析', 'https://www.kdca.go.kr/bbs/kdca/42/215368/artclView.do']]], ['体への負担：寒波・猛暑・強風・大雨の特報の基準', [['韓国 気象庁', 'https://www.weather.go.kr/w/forecast/guide/standard.do']]], ['体感：冬は気温と風、夏は気温と湿度', [['韓国 気象庁の式', 'https://data.kma.go.kr/climate/windChill/selectWindChillChart.do?pgmNo=111']]], ['寒い時の注意', [['韓国 気象庁', 'https://www.weather.go.kr/w/hazard/coldwave/safety-guide.do'], ['疾病管理庁', 'https://www.kdca.go.kr/bbs/kdca/42/215075/artclView.do']]], ['空気は韓国の PM の等級。着る物はこのサイトの目安'], ['雪5cmは大雪注意報の量。ほかの量の境目はこのサイトの目安'], ['医療の判断ではない。体調が悪い時は、負担が「なし」でも無理をしない']]);
+  part('1時間ごとの気温と日差し', [['過ぎた時間は観測した値、いまから先は予報'], ['日差しはグラフの下の細い帯。黄色が濃いほど日差しが多い見込み。空の予報（快晴1、晴れ0.6、くもり0.15、雨と雪0）に、太陽の高さの目安をかけた計算'], ['測った日射量ではないので、数字は出さない']]);
   part('データ', [['いまの気温・湿度・風：韓国 気象庁の観測'], ['更新：見ている間は10分ごと。開いた時は、1時間以内に取った値を先に出し、最新が届いたら入れかえる。だれが見たかは記録しない'], ['予報：韓国 気象庁。取れない時は Open-Meteo、その次に MET Norway'], ['先の空気：Open-Meteo'], ['文字：Figtree、Hanken Grotesk、Barlow、Zen Kaku Gothic New（OFL）']]);
   return box;
 }
 // 印の意味（設定の中）
 function marks() {
-  var box = el('ul', 'wx-key'); [[['snow'], '少し：雪1cm未満、雨10mm未満'], [['snow', 'snow'], 'ふつう'], [['snow', 'snow', 'snow'], '多い：雪5cm以上、雨30mm以上'], [['snow maybe'], '降りそう。量の予報はまだない'], [['wind'], '風。空の線が多いほど強い']].forEach(function (x) { var li = el('li'), m = el('span', 'wx-marks'); x[0].forEach(function (k) { m.append(V.mark(k)); }); li.append(m, el('span', '', x[1])); box.append(li); }); return box;
+  var box = el('ul', 'wx-key'); [[['snow'], '少し：雪1cm未満、雨10mm未満'], [['snow', 'snow'], 'ふつう'], [['snow', 'snow', 'snow'], '多い：雪5cm以上、雨30mm以上'], [['snow maybe'], '降りそう。量の予報はまだない'], [['wind'], '風。空の線が多いほど強い'], [['glow'], '日差し。1時間ごとのグラフの下の帯、黄色が濃いほど多い']].forEach(function (x) { var li = el('li'), m = el('span', 'wx-marks'); x[0].forEach(function (k) { m.append(k === 'glow' ? el('i', 'wx-glow') : V.mark(k)); }); li.append(m, el('span', '', x[1])); box.append(li); }); return box;
 }
 sel.addEventListener('change', function () { try { localStorage.setItem(CITY, sel.value); } catch (e) {} load(); });
 ready.then(function () { started = true; load(); });

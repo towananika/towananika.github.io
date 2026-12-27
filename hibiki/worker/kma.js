@@ -2,7 +2,7 @@
 // 気象庁のページはブラウザからじかに読めない（CORS なし）ので、ここで読んで小さい JSON にする。鍵はいらない。記録は残さない。
 //   GET /wx?code=<洞の番号10桁>          → { issued, now, hours, days }
 //     持っている値（1時間以内）を先に返す。age=取ってからの秒。&new=1 なら気象庁から取り直す（5分以内の値があればそれを返す）
-//   GET /wx?stn=<観測所>                 → { days:[{date,min,max}] }（今月の過ぎた日の観測。ページが今月しか返さないので、前の月は読めない）
+//   GET /wx?stn=<観測所>                 → { days:[{date,min,max}], yesterday, today:[{hr,t}] }（今月の過ぎた日の観測。ページが今月しか返さないので、前の月は読めない）
 const BASE = "https://www.weather.go.kr/w/";
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; weather-relay/1.0)" };
 const num = (v) => { const n = parseFloat(String(v ?? "").replace("−", "-")); return Number.isFinite(n) && n > -90 ? n : null; };
@@ -59,12 +59,17 @@ export function parseAws(html) {
   }
   return out;
 }
-const awsPage = (stn, d) => `https://www.weather.go.kr/cgi-bin/aws/nph-aws_txt_min_cal_test?${d.replace(/-/g, "")}2300&0&MINDB_60M&${stn}&m&K`;
+const awsPage = (stn, d, hh = "23") => `https://www.weather.go.kr/cgi-bin/aws/nph-aws_txt_min_cal_test?${d.replace(/-/g, "")}${hh}00&0&MINDB_60M&${stn}&m&K`;
 const range = (v) => ({ min: Math.min(...v.map((x) => x.t)), max: Math.max(...v.map((x) => x.t)) });
 // きのうの時間ごとの気温（観測した値）
 async function yesterday(stn, read) {
   const date = new Date(Date.now() + 9 * 36e5 - 864e5).toISOString().slice(0, 10), v = (parseAws(await read(awsPage(stn, date), 3600))[date] || []).sort((a, b) => a.hr - b.hr);
   return v.length < 20 ? null : { date, ...range(v), hours: v };
+}
+// 今日の過ぎた時間の気温（観測した値）
+async function todaySoFar(stn, read) {
+  const now = new Date(Date.now() + 9 * 36e5).toISOString(), date = now.slice(0, 10);
+  return (parseAws(await read(awsPage(stn, date, now.slice(11, 13)), 300))[date] || []).sort((a, b) => a.hr - b.hr);
 }
 // 今月の過ぎた日の最低・最高（1時間ごとの値から）。1ページに数日分あるので、2日おきに読む
 async function awsMonth(stn, read) {
@@ -87,8 +92,8 @@ export async function kma(params, get = fetch) {
     return { source: "kma", issued: h.issued, now: parseNow(n), hours: h.hours, days };
   }
   if (/^\d{2,3}$/.test(stn)) {
-    const [days, y] = await Promise.all([/^[4-9]\d\d$/.test(stn) ? awsMonth(stn, read) : need(`observation/land/past-obs/obs-by-day.do?stn=${stn}&obs=1`, 3600).then(parsePast), yesterday(stn, read).catch(() => null)]);
-    return { source: "kma", days, yesterday: y };
+    const [days, y, today] = await Promise.all([/^[4-9]\d\d$/.test(stn) ? awsMonth(stn, read) : need(`observation/land/past-obs/obs-by-day.do?stn=${stn}&obs=1`, 3600).then(parsePast), yesterday(stn, read).catch(() => null), todaySoFar(stn, read).catch(() => [])]);
+    return { source: "kma", days, yesterday: y, today };
   }
   return null;
 }
