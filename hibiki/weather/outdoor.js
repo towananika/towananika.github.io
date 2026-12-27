@@ -40,7 +40,12 @@ function feel(t, wind, hum, month) {
 var FEEL = [{ id: 'ok', name: '平気' }, { id: 'cool', name: 'ひんやり' }, { id: 'cold', name: '寒い' }, { id: 'pain', name: '痛い' }, { id: 'worst', name: '死ぬほど寒い' }, { id: 'hot', name: '暑い' }, { id: 'worsthot', name: '死ぬほど暑い' }];
 function lines(records) {
   function avg(ids) { var v = (records || []).filter(function (x) { return x && ids.indexOf(x.feel) >= 0 && ok(x.t); }).sort(function (a, b) { return String(a.at) < String(b.at) ? -1 : 1; }).slice(-10).map(function (x) { return x.t; }); return v.length ? Math.min(0, v.reduce(function (s, n) { return s + n; }, 0) / v.length) : null; }
-  return { n: (records || []).length, pain: avg(['pain', 'worst']), worst: avg(['worst']) };
+  var pain = avg(['pain', 'worst']), worst = avg(['worst']);
+  // 同じくらい低い気温でも、風が弱くて平気だった記録があれば、線を使うのは風が強い時だけ（つらかった時と平気だった時の、まん中の風速から）
+  function winds(ids, line) { return (records || []).filter(function (x) { return x && ids.indexOf(x.feel) >= 0 && ok(x.t) && ok(x.w) && (line === undefined || x.t <= line); }).slice(-10).map(function (x) { return x.w; }); }
+  function mean(v) { return v.reduce(function (s, n) { return s + n; }, 0) / v.length; }
+  var hard = winds(['pain', 'worst']), calm = ok(pain) ? winds(['ok', 'cool', 'cold'], pain + 1) : [];
+  return { n: (records || []).length, pain: pain, worst: worst, wind: hard.length && calm.length && mean(calm) < mean(hard) ? (mean(calm) + mean(hard)) / 2 : 0 };
 }
 
 // 言葉の決まり（2026-12-26 本人「天気の言葉表現をととのえる」）：気温は BANDS の7語、体への負担は LEVELS の5語だけ。することは「〜する」の形
@@ -64,7 +69,8 @@ function icy(h, i) {
 function hour(h, i, L) {
   L = L || {};
   var at = function (k) { return h[k] ? h[k][i] : undefined; }, t = at('temperature_2m'), c = at('weather_code'), p = at('precipitation'), f = feel(t, at('wind_speed_10m'), at('relative_humidity_2m'), Number(h.time[i].slice(5, 7))), r = ok(t) ? Math.round(t) : null, x = {};
-  x['寒さ'] = Math.max(r === null ? 0 : step(-r, [[0, 1], [7, 2], [15, 3]]), ok(f) ? step(-Math.round(f), [[28, 4]]) : 0, ok(L.pain) && t <= L.pain ? 2 : 0, ok(L.worst) && t <= L.worst ? 3 : 0);
+  var blown = !L.wind || !ok(at('wind_speed_10m')) || at('wind_speed_10m') >= L.wind;
+  x['寒さ'] = Math.max(r === null ? 0 : step(-r, [[0, 1], [7, 2], [15, 3]]), ok(f) ? step(-Math.round(f), [[28, 4]]) : 0, blown && ok(L.pain) && t <= L.pain ? 2 : 0, blown && ok(L.worst) && t <= L.worst ? 3 : 0);
   x['暑さ'] = Math.max(step(r, [[28, 1], [31, 2], [33, 3], [39, 4]]), step(ok(f) ? Math.round(f) : null, [[31, 1], [33, 2], [35, 3], [38, 4]]));
   x['空気の汚れ'] = Math.max(step(at('pm2_5'), [[36, 2], [76, 3], [150, 4]]), step(at('pm10'), [[81, 2], [151, 3], [300, 4]]));
   x['強い風'] = Math.max(step(at('wind_speed_10m'), [[9, 1], [14, 3], [21, 4]]), step(at('wind_gusts_10m'), [[20, 3], [26, 4]]));
