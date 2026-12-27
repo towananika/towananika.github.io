@@ -107,17 +107,6 @@
   .people .ic { background:var(--red-soft); } .people svg { stroke:var(--red); }
   .more .ic { background:var(--blue-soft); } .more svg { stroke:var(--blue); }
   .new { white-space:nowrap; font-style:normal; font-size:13px; font-weight:700; color:var(--surface); background:var(--red); border-radius:999px; padding:2px 7px; margin-left:6px; vertical-align:2px; }
-  .memo-card { margin-top:20px; padding:14px 16px; border-radius:16px; background:var(--surface); border:1px solid var(--border); }
-  .memo-card-head { display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none; }
-  .memo-card-head::-webkit-details-marker { display:none; }
-  .memo-card-head::after { content:"›"; margin-left:auto; color:var(--muted); font-size:18px; transition:transform .15s; }
-  .memo-card[open] .memo-card-head { margin-bottom:6px; } .memo-card[open] .memo-card-head::after { transform:rotate(90deg); }
-  .memo-badge { flex:none; white-space:nowrap; font-size:13px; font-weight:700; color:var(--blue); background:var(--blue-soft); padding:2px 8px; border-radius:999px; }
-  .memo-card b { font-size:15px; color:var(--text); }
-  .memo-card p { margin:0; font-size:13px; color:var(--muted); line-height:1.6; }
-  .memo-list { margin:8px 0 0; padding-left:18px; font-size:13px; color:var(--text); }
-  .memo-list li { margin-bottom:4px; }
-  .memo-list li:last-child { margin-bottom:0; }
   footer { color:var(--muted); font-size:13px; margin-top:28px; text-align:center; }
   footer a { color:inherit; display:inline-block; padding:10px; }
   @media (max-width:350px) { .tiles { grid-template-columns:repeat(3,minmax(0,1fr)); } }
@@ -153,22 +142,6 @@
     <p class="all-hint">探すのがいちばん早い。見て選ぶときは分類を押す</p>
     <nav id="jump" class="gi" aria-label="分類をひらく"></nav>
     <div id="groups"></div>
-
-    <details class="memo-card">
-      <summary class="memo-card-head">
-        <span class="memo-badge">スマホのメモ</span>
-        <b>画像つきメッセージ（MMS）</b>
-      </summary>
-      <p>通常のメッセージ（SMS）に写真やイラストを添付すると、自動的に「MMS（カラーメール）」に切り替わります。</p>
-      <ul class="memo-list">
-        <li><b>文字だけ</b>：SMS（通常のテキストメッセージ）</li>
-        <li><b>画像を添付</b>：MMS（カラーメール）に自動切り替え</li>
-        <li><b>これからは</b>：画像はLINEやカカオトークなどの無料チャットや共有リンクを使うと安心</li>
-      </ul>
-      <div style="margin-top:10px; padding-top:8px; border-top:1px dashed var(--border); font-size:13px;">
-        <a href="board/" style="color:var(--blue); font-weight:600; text-decoration:none;">ボードで投稿を見る・書く →</a>
-      </div>
-    </details>
   </div>
   <footer><a href="sync/" id="login">ログイン</a></footer>
 </main>

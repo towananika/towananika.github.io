@@ -234,6 +234,12 @@
     "keywords": "メモ ノート 考え 書く 相談 AI ChatGPT"
   },
   {
+    "url": "notes/#mms",
+    "title": "画像つきメッセージ（MMS）",
+    "description": "スマホのメモ。写真を付けるとMMSに切り替わる",
+    "keywords": "スマホ MMS SMS カラーメール 画像 写真 メッセージ メモ"
+  },
+  {
     "url": "youtube/",
     "title": "Reader",
     "description": "YouTube・X・Instagram の動画や画像を読んで日本語でまとめる（スマホでも）",
