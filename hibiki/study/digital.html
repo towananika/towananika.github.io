@@ -9,13 +9,13 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#5f7358">
+<meta name="theme-color" content="#eef3ec">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
-          --wood:#85633f; --sage:#5f7358; --sage-soft:#e2e8dd; --blue:#52708e; --red:#a8553f; }
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44;
+          --wood:#66411c; --sage:#275138; --sage-soft:#d9e8da; --blue:#2a4a66; --red:#793329; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
-            --wood:#c99f74; --sage:#9db394; --sage-soft:#26301f; --blue:#8fb0cf; --red:#e08b70; }
+    :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb;
+            --wood:#d3b78f; --sage:#a3cbab; --sage-soft:#243629; --blue:#a3c3dc; --red:#e8ab9c; }
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
@@ -40,7 +40,7 @@
 
   .ch { background:var(--surface); border:1px solid var(--border); border-radius:18px; margin-top:10px; overflow:hidden; }
   .ch > button { all:unset; box-sizing:border-box; width:100%; display:flex; gap:12px; align-items:center; padding:14px; cursor:pointer; }
-  .num { flex:none; width:40px; height:40px; border-radius:12px; display:grid; place-items:center; color:#fff; font-weight:700; font-size:16px; }
+  .num { flex:none; width:40px; height:40px; border-radius:12px; display:grid; place-items:center; color:var(--surface,#fff); font-weight:700; font-size:16px; }
   .ch .ttl { flex:1; min-width:0; }
   .ch .ttl b { display:block; font-size:16px; }
   .ch .ttl small { color:var(--muted); font-size:13px; }
@@ -61,8 +61,8 @@
   .me { margin-top:12px; border-left:3px solid var(--sage); padding:4px 0 4px 10px; font-size:13px; line-height:1.6; }
   .me b { color:var(--sage); font-size:13px; display:block; }
   .read { margin-top:12px; width:100%; border:1px solid var(--sage); background:none; color:var(--sage); font:inherit; font-weight:600; padding:10px; border-radius:12px; cursor:pointer; }
-  .ch.done .read { background:var(--sage); color:#fff; }
-  .more { display:block; margin-top:12px; text-align:center; background:var(--blue); color:#fff; font-weight:600; padding:10px; border-radius:12px; text-decoration:none; }
+  .ch.done .read { background:var(--sage); color:var(--surface); }
+  .more { display:block; margin-top:12px; text-align:center; background:var(--blue); color:var(--surface); font-weight:600; padding:10px; border-radius:12px; text-decoration:none; }
   footer { color:var(--muted); font-size:13px; margin-top:18px; text-align:center; line-height:1.7; }
 </style>
 </head>

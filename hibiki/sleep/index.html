@@ -7,12 +7,12 @@
 <title>睡眠メモ — とわなにか</title>
 <script src="../sync.js"></script>
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44; --wood:#66411c; --wood-soft:#ece5d6; --sage:#275138; --sage-soft:#d9e8da; --red:#793329; --red-soft:#f2e2dd; --blue:#2a4a66; --blue-soft:#dce7ee; --shadow:0 1px 2px rgba(36,48,42,.05),0 16px 40px rgba(36,48,42,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb; --wood:#d3b78f; --wood-soft:#342d20; --sage:#a3cbab; --sage-soft:#243629; --red:#e8ab9c; --red-soft:#3b2723; --blue:#a3c3dc; --blue-soft:#203040; --shadow:none; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.6; font-size:16px; }
   main { max-width:480px; margin:0 auto; padding:24px 16px 64px; }
-  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  a.back { color:var(--sage); font-size:14px; text-decoration:none; }
   h1 { font-size:24px; margin:6px 0 12px; }
   .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; margin-bottom:16px; box-shadow:var(--shadow); }
   .row { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:12px; }
@@ -25,7 +25,7 @@
   .big { font-size:30px; font-weight:700; }
   .muted { color:var(--muted); font-size:13px; }
   .bars { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; height:130px; margin-top:8px; }
-  .bars div { line-height:1.6; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:12px; color:var(--muted); }
+  .bars div { line-height:1.6; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; font-size:13px; color:var(--muted); }
   .bars i { display:block; width:100%; border-radius:6px 6px 0 0; background:var(--sage); }
   .bars i.short { background:var(--red); }
   .bars .dot { color:var(--red); height:14px; }
@@ -33,7 +33,7 @@
   .board-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:8px 0 14px; }
   .board-head h2 { font-size:20px; margin:0; }
   .board-head p { margin:2px 0 0; }
-  .primary { border:0; border-radius:11px; padding:10px 13px; background:var(--wood); color:#fff; font:inherit; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .primary { border:0; border-radius:11px; padding:10px 13px; background:var(--sage); color:var(--surface); font:inherit; font-weight:700; cursor:pointer; white-space:nowrap; }
   .quiet { border:1px solid var(--border); border-radius:9px; padding:7px 11px; color:var(--text); background:var(--surface); font:inherit; cursor:pointer; }
   .quiet:disabled { opacity:.4; cursor:default; }
   .editor[hidden] { display:none; }
@@ -69,9 +69,9 @@
   .sun-now { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; text-align:center; }
   .sun-now div { background:var(--wood-soft); border-radius:12px; padding:10px 4px; }
   .sun-now b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
-  .sun-now small { color:var(--muted); font-size:12px; }
+  .sun-now small { color:var(--muted); font-size:13px; }
   .sun-table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; font-variant-numeric:tabular-nums; }
-  .sun-table th { color:var(--muted); font-weight:400; font-size:12px; text-align:right; padding:4px; }
+  .sun-table th { color:var(--muted); font-weight:400; font-size:13px; text-align:right; padding:4px; }
   .sun-table td { text-align:right; padding:5px 4px; border-top:1px solid var(--border); }
   .sun-table th:first-child,.sun-table td:first-child { text-align:left; }
   .sun-table tr.now td { background:var(--sage-soft); font-weight:700; }

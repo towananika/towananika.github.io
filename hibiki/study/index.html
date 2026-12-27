@@ -9,10 +9,10 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#5f7358">
+<meta name="theme-color" content="#eef3ec">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --wood:#85633f; --sage:#5f7358; --sage-soft:#e2e8dd; --blue:#52708e; --blue-soft:#dde6ee; --red:#a8553f; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --wood:#c99f74; --sage:#9db394; --sage-soft:#26301f; --blue:#8fb0cf; --blue-soft:#222d37; --red:#d98a72; } }
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44; --wood:#66411c; --sage:#275138; --sage-soft:#d9e8da; --blue:#2a4a66; --blue-soft:#dce7ee; --red:#793329; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb; --wood:#d3b78f; --sage:#a3cbab; --sage-soft:#243629; --blue:#a3c3dc; --blue-soft:#203040; --red:#e8ab9c; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; }
   main { max-width:480px; margin:0 auto; padding:28px 16px 32px; }
@@ -20,7 +20,7 @@
   h1 { font-size:26px; margin:16px 0 2px; }
   .sub { color:var(--muted); font-size:13px; margin:0 0 6px; }
   .sj { display:flex; gap:14px; align-items:center; margin-top:14px; padding:16px; text-decoration:none; color:inherit; background:var(--surface); border:1px solid var(--border); border-radius:20px; }
-  .ic { flex:none; width:48px; height:48px; border-radius:14px; display:grid; place-items:center; color:#fbf8f2; font-size:22px; font-weight:700; }
+  .ic { flex:none; width:48px; height:48px; border-radius:14px; display:grid; place-items:center; color:#f9fbf7; font-size:22px; font-weight:700; }
   .t { flex:1; min-width:0; } .t b { display:block; font-size:17px; } .t small { color:var(--muted); font-size:13px; display:block; }
   .chev { color:var(--muted); font-size:20px; }
   .due { margin-top:12px; padding:12px 14px; border-radius:16px; background:var(--sage-soft); font-size:14px; line-height:1.6; }
@@ -39,7 +39,7 @@
   .plan input[type=checkbox] { width:20px; height:20px; accent-color:var(--sage); }
   .plan-lesson:has(input:checked) { background:var(--sage-soft); }
   .plan-lesson a { color:var(--blue); padding:12px 0; font-size:13px; }
-  .plan-lesson small { color:var(--muted); font-size:12px; }
+  .plan-lesson small { color:var(--muted); font-size:13px; }
   .course-link { display:flex; align-items:center; gap:8px; color:inherit; text-decoration:none; min-height:32px; }
   .course-link b { flex:1; min-width:0; }
   .subject-card .chev { font-size:18px; }
@@ -53,12 +53,12 @@
   .chart-caption .week-tag { display:inline-block; color:var(--blue); }
   .chart-caption .done-tag { display:inline-block; margin-left:6px; padding:2px 7px; border-radius:999px; background:var(--sage-soft); color:var(--sage); font-weight:700; }
   .chart-segment.is-goal.is-done { outline-width:2px; }
-  .material-summary { color:var(--muted); font-size:12px; line-height:1.6; margin:3px 0 0; }
-  .material-state { display:inline-block; margin-left:6px; padding:1px 5px; border:1px solid var(--border); border-radius:5px; color:var(--muted); font-size:12px; }
+  .material-summary { color:var(--muted); font-size:13px; line-height:1.6; margin:3px 0 0; }
+  .material-state { display:inline-block; margin-left:6px; padding:1px 5px; border:1px solid var(--border); border-radius:5px; color:var(--muted); font-size:13px; }
   .material-state.is-ready { color:var(--blue); border-color:var(--blue); }
   .plan-lesson .material-ready { font-weight:600; }
-  .chart-caption { display:block; font-size:12px; text-align:right; margin-top:6px; color:var(--blue); }
-  .study-legend { display:flex; justify-content:flex-end; gap:12px; margin:12px 0 0; color:var(--muted); font-size:12px; }
+  .chart-caption { display:block; font-size:13px; text-align:right; margin-top:6px; color:var(--blue); }
+  .study-legend { display:flex; justify-content:flex-end; gap:12px; margin:12px 0 0; color:var(--muted); font-size:13px; }
   .study-legend span { display:inline-flex; align-items:center; gap:4px; }
   .study-legend i { width:8px; height:6px; border-radius:2px; }
   .legend-done { background:var(--sage); } .legend-goal { background:var(--blue); }
@@ -81,7 +81,7 @@
   .lec-grid { display:grid; grid-template-columns:repeat(8,1fr); gap:4px; margin-top:8px; }
   .lec-tile { display:flex; align-items:center; justify-content:center; height:30px; border-radius:8px; font-size:13px; font-weight:700; text-decoration:none; background:var(--bg); color:var(--muted); border:1px dashed var(--border); }
   .lec-tile.has-page { background:var(--surface); color:var(--text); border:1px solid var(--border); }
-  .lec-tile.has-page.is-done { background:var(--sage); color:#fbf8f2; border-color:var(--sage); }
+  .lec-tile.has-page.is-done { background:var(--sage); color:#f9fbf7; border-color:var(--sage); }
   .lec-tile.is-unavailable { background:#e8e8e8; color:#686868; border:1px solid #d0d0d0; }
   .plan-lesson.is-unavailable { background:#e8e8e8; color:#686868; border-color:#d0d0d0; }
   .plan-lesson.is-unavailable small { color:inherit; }
@@ -90,7 +90,7 @@
   .lec-tile.is-now { outline:2px solid var(--blue); outline-offset:1px; }
   .course-graph .week-tag { color:var(--blue); font-size:13px; }
   .course-graph .rec { float:right; font-size:13px; color:var(--muted); }
-  .course-graph .done-tag { margin-left:6px; padding:2px 7px; border-radius:999px; background:var(--sage-soft); color:var(--sage); font-weight:700; font-size:13px; }
+  .course-graph .done-tag { white-space:nowrap; margin-left:6px; padding:2px 7px; border-radius:999px; background:var(--sage-soft); color:var(--sage); font-weight:700; font-size:13px; }
   .lg { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:3px; border:1px dashed var(--border); }
   .lg-note { background:var(--surface); border:1px solid var(--border); } .lg-missing { background:#e8e8e8; border:1px solid #d0d0d0; } .lg-done { background:var(--sage); border:1px solid var(--sage); } .lg-now { outline:2px solid var(--blue); border:1px solid var(--border); }
   /* 一画面に収める（2026-10-31） */
@@ -105,21 +105,21 @@
   .t b { font-size:14px; }
   .course-link { min-height:26px; }
   .lec-grid { grid-template-columns:repeat(15,1fr); gap:2px; margin-top:2px; }
-  .lec-tile { height:22px; border-radius:5px; font-size:12px; }
+  .lec-tile { height:22px; border-radius:5px; font-size:13px; }
   .course-graph { min-height:0; padding:3px 0 0; }
-  .course-graph .week-tag, .course-graph .rec { font-size:12px; }
-  .course-graph .done-tag { font-size:10px; padding:0 5px; }
+  .course-graph .week-tag, .course-graph .rec { font-size:13px; }
+  .course-graph .done-tag { font-size:13px; padding:0 5px; }
   .study-records > summary { min-height:28px; }
   .course-graph { display:flex; align-items:center; gap:6px; } .course-graph .rec { float:none; margin-left:auto; }
   /* 見分けやすく（2026-10-31）：科目ごとの色を、面・ふち・タイルにうすく使う */
   :root { --bg:#efe9dd; --c-dig:#6f8a66; --c-trad:#4f6f91; --c-money:#a5533c; --c-macro:#8f6a3f; --c-rel:#7d5f8c; --c-open:#3f7f7a; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --c-dig:#9db394; --c-trad:#8fb0cf; --c-money:#d98a72; --c-macro:#c99f74; --c-rel:#b99ac7; --c-open:#7fc0b9; } }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --c-dig:#a3cbab; --c-trad:#a3c3dc; --c-money:#e8ab9c; --c-macro:#d3b78f; --c-rel:#b99ac7; --c-open:#7fc0b9; } }
   .subject-card { background:color-mix(in srgb, var(--c) 7%, var(--surface)); border-color:color-mix(in srgb, var(--c) 22%, var(--border)); border-left:4px solid var(--c); }
   .subject-card .course-link b { color:var(--text); }
   .subject-card .chev { color:var(--c); }
   .subject-card .lec-tile.has-page { background:color-mix(in srgb, var(--c) 16%, var(--surface)); color:var(--c); border:1px solid color-mix(in srgb, var(--c) 35%, transparent); }
   .subject-card .lec-tile.is-unavailable { background:transparent; color:color-mix(in srgb, var(--muted) 70%, transparent); border:1px dashed color-mix(in srgb, var(--muted) 40%, transparent); }
-  .subject-card .lec-tile.is-done { background:var(--c); color:#fbf8f2; border-color:var(--c); }
+  .subject-card .lec-tile.is-done { background:var(--c); color:#f9fbf7; border-color:var(--c); }
   .subject-card .lec-tile.is-now { outline:2px solid var(--text); outline-offset:1px; }
   .subject-card .course-graph .week-tag { color:var(--c); font-weight:600; }
   .lg-note { background:color-mix(in srgb, var(--muted) 30%, var(--surface)); border:1px solid color-mix(in srgb, var(--muted) 50%, transparent); }
@@ -136,8 +136,8 @@
   .lec-grid { gap:3px; margin-top:8px; }
   .lec-tile { height:26px; font-size:13px; }
   /* 目にやさしく（2026-10-31）：純白・純黒をさけ、まぶしさをおさえ、行間をひろく */
-  :root { --bg:#ece6da; --surface:#f5f0e6; --border:#d9cfbc; --text:#36322b; --muted:#766e5f; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1d1b17; --surface:#25221d; --border:#3a352c; --text:#d8d1c3; --muted:#9a917e; } }
+  :root { --bg:#e6ece3; --surface:#f1f5ef; --border:#c8d3c6; --text:#2c3631; --muted:#414c46; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#181d1a; --surface:#1f2622; --border:#36403a; --text:#cfd8d1; --muted:#adb8b0; } }
   body { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
   @media (prefers-color-scheme: dark) { .subject-card .lec-tile.is-done, .ic { color:var(--bg); } }
   /* 小さくならないように（2026-10-31）：縮めるのをやめ、科目を2列（PCは3列）にならべ、1〜15講を5×3のマスにして大きく見せる */

@@ -8,13 +8,13 @@
 <meta name="description" content="好き・苦手・得意・大切なことと、6つの型の適性を集めて、自分の地図にする。">
 <script src="../sync.js"></script>
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355; --wood:#85633f; --wood-soft:#ece1d0; --sage:#5f7358; --sage-soft:#e2e8dd; --red:#a8553f; --red-soft:#f0dcd5; --blue:#5b7c99; --blue-soft:#dde6ee; --shadow:0 1px 2px rgba(43,41,36,.05),0 16px 40px rgba(43,41,36,.08); }
-  @media (prefers-color-scheme: dark) { :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a; --wood:#c99f74; --wood-soft:#382d20; --sage:#9db394; --sage-soft:#26301f; --red:#d98a72; --red-soft:#3a2620; --blue:#8fb0cc; --blue-soft:#222d37; --shadow:none; } }
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44; --wood:#66411c; --wood-soft:#ece5d6; --sage:#275138; --sage-soft:#d9e8da; --red:#793329; --red-soft:#f2e2dd; --blue:#2a4a66; --blue-soft:#dce7ee; --shadow:0 1px 2px rgba(36,48,42,.05),0 16px 40px rgba(36,48,42,.08); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb; --wood:#d3b78f; --wood-soft:#342d20; --sage:#a3cbab; --sage-soft:#243629; --red:#e8ab9c; --red-soft:#3b2723; --blue:#a3c3dc; --blue-soft:#203040; --shadow:none; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif; line-height:1.6; font-size:16px; }
   main { max-width:480px; margin:0 auto; padding:24px 16px 64px; }
   a { color:var(--blue); }
-  a.back { color:var(--wood); font-size:14px; text-decoration:none; }
+  a.back { color:var(--sage); font-size:14px; text-decoration:none; }
   h1 { font-size:24px; margin:6px 0 4px; } h2 { font-size:17px; margin:0 0 8px; }
   .lead { color:var(--muted); font-size:14px; margin:0 0 12px; }
   .jump { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 16px; }
@@ -32,20 +32,20 @@
   .top2 div { border-radius:12px; padding:8px 10px; background:var(--sage-soft); font-size:13px; }
   .top2 b { display:block; font-size:15px; }
   button { font:inherit; cursor:pointer; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text); padding:6px 14px; font-size:14px; }
-  button.main { background:var(--wood); color:#fff; border-color:var(--wood); }
+  button.main { background:var(--sage); color:var(--surface); border-color:var(--sage); }
   .q { border-top:1px solid var(--border); padding:10px 0; }
   .q:first-of-type { border-top:0; }
   .q p { margin:0 0 6px; font-size:15px; }
-  .q small { color:var(--muted); font-size:12px; }
+  .q small { color:var(--muted); font-size:13px; }
   .seg { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
   .seg.two { grid-template-columns:1fr 1fr; }
   .seg button { padding:6px 4px; font-size:13px; border-radius:10px; }
   .seg button.on { background:var(--sage-soft); border-color:var(--sage); font-weight:600; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
   .chip { font-size:13px; padding:4px 12px; border-radius:999px; }
-  .chip.on { background:var(--wood); color:#fff; border-color:var(--wood); }
+  .chip.on { background:var(--sage); color:var(--surface); border-color:var(--sage); }
   .tabs { display:flex; gap:6px; margin-bottom:10px; }
-  .tabs button[aria-pressed="true"] { background:var(--wood); color:#fff; border-color:var(--wood); }
+  .tabs button[aria-pressed="true"] { background:var(--sage); color:var(--surface); border-color:var(--sage); }
   .add { display:flex; gap:8px; margin:8px 0; }
   input, textarea { font:inherit; color:var(--text); background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:8px 12px; width:100%; min-width:0; }
   textarea { resize:vertical; min-height:72px; }
@@ -56,8 +56,8 @@
   .clue { display:flex; gap:8px; align-items:center; border-top:1px solid var(--border); padding:8px 0; font-size:14px; }
   .clue:first-child { border-top:0; }
   .clue span { flex:1; }
-  .clue small.ev { color:var(--muted); font-size:12px; }
-  .clue em { font-style:normal; font-size:12px; color:var(--wood); background:var(--wood-soft); border-radius:999px; padding:0 8px; margin-right:6px; white-space:nowrap; }
+  .clue small.ev { color:var(--muted); font-size:13px; }
+  .clue em { font-style:normal; font-size:13px; color:var(--wood); background:var(--wood-soft); border-radius:999px; padding:0 8px; margin-right:6px; white-space:nowrap; }
   .clue button { padding:2px 10px; font-size:13px; }
   .clue button.yes.on { background:var(--sage-soft); border-color:var(--sage); }
   .clue button.no.on { background:var(--red-soft); border-color:var(--red); }
@@ -75,20 +75,20 @@
   .past { font-size:13px; border-top:1px solid var(--border); padding:6px 0; white-space:pre-wrap; word-break:break-word; }
   .past b { display:block; font-size:13px; color:var(--muted); font-weight:400; }
   .game { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; align-items:center; }
-  .lv { width:56px; height:56px; border-radius:50%; background:var(--wood); color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; grid-row:span 2; }
-  .lv small { font-size:10px; } .lv b { font-size:20px; }
+  .lv { width:56px; height:56px; border-radius:50%; background:var(--sage); color:var(--surface); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; grid-row:span 2; }
+  .lv small { font-size:13px; } .lv b { font-size:20px; }
   .streak { font-size:13px; color:var(--muted); } .streak b { color:var(--red); font-size:16px; }
   .quest { margin-top:10px; border-radius:12px; padding:8px 12px; background:var(--blue-soft); font-size:14px; display:flex; justify-content:space-between; gap:8px; align-items:center; }
   .quest.done { background:var(--sage-soft); }
-  .quest small { color:var(--muted); font-size:12px; white-space:nowrap; }
+  .quest small { color:var(--muted); font-size:13px; white-space:nowrap; }
   .badges { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .badges span { font-size:12px; border-radius:999px; padding:1px 8px; border:1px dashed var(--border); color:var(--muted); }
+  .badges span { white-space:nowrap; font-size:13px; border-radius:999px; padding:1px 8px; border:1px dashed var(--border); color:var(--muted); }
   .badges span.on { border:1px solid var(--wood); background:var(--wood-soft); color:var(--wood); }
   .gap { margin-top:10px; border-radius:12px; padding:8px 12px; background:var(--blue-soft); font-size:14px; }
   .gap b { display:block; font-size:13px; color:var(--blue); }
   .ktype { display:flex; flex-wrap:wrap; gap:4px; margin:0 0 8px; }
   .ktype button { font-size:13px; padding:2px 10px; }
-  .ktype button.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .ktype button.on { background:var(--blue); color:var(--surface); border-color:var(--blue); }
   .diff { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:8px; font-size:13px; }
   .diff div { border-radius:10px; background:var(--wood-soft); padding:4px 8px; }
   .diff b { font-size:14px; }

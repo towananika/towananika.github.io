@@ -7,13 +7,13 @@
 <title>問題を作る — とわなにか</title>
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#52708e">
+<meta name="theme-color" content="#eef3ec">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
-          --wood:#85633f; --sage:#5f7358; --blue:#52708e; --blue-soft:#e0e7ee; --red:#a8553f; }
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44;
+          --wood:#66411c; --sage:#275138; --blue:#2a4a66; --blue-soft:#dce7ee; --red:#793329; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
-            --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --blue-soft:#1f2a35; --red:#e08b70; }
+    :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb;
+            --wood:#d3b78f; --sage:#a3cbab; --blue:#a3c3dc; --blue-soft:#203040; --red:#e8ab9c; }
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); line-height:1.7;
@@ -27,7 +27,7 @@
   .chips { display:flex; flex-wrap:wrap; gap:6px; }
   .chip { all:unset; cursor:pointer; box-sizing:border-box; padding:6px 12px; border:1px solid var(--border); border-radius:999px; background:var(--bg); font-size:14px; }
   .chip[aria-pressed="true"] { border-color:var(--blue); background:var(--blue-soft); color:var(--blue); font-weight:700; }
-  .go { all:unset; cursor:pointer; box-sizing:border-box; display:block; width:100%; text-align:center; padding:13px; border-radius:14px; background:var(--blue); color:#fff; font-weight:700; font-size:16px; margin-top:12px; }
+  .go { all:unset; cursor:pointer; box-sizing:border-box; display:block; width:100%; text-align:center; padding:13px; border-radius:14px; background:var(--blue); color:var(--surface); font-weight:700; font-size:16px; margin-top:12px; }
   .go.alt { background:var(--surface); color:var(--text); border:1px solid var(--border); }
   .due { border-color:var(--wood); background:rgba(147,112,75,.1); font-size:14px; }
   .due b { color:var(--wood); }
@@ -48,12 +48,12 @@
   .opts.tf { grid-template-columns:1fr 1fr; }
   .opt { all:unset; cursor:pointer; box-sizing:border-box; padding:11px 14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); font-size:15px; line-height:1.5; }
   .opts.tf .opt { text-align:center; font-size:24px; padding:8px; }
-  .opt.right { border-color:var(--sage); background:rgba(116,136,109,.22); font-weight:700; }
+  .opt.right { border-color:var(--sage); background:rgba(39,81,56,.22); font-weight:700; }
   .opt.wrong { border-color:var(--red); background:rgba(181,88,63,.14); }
   .opt:disabled { cursor:default; }
   input.w { font:inherit; font-size:17px; width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:var(--text); }
   .fb { margin-top:12px; padding:10px 12px; border-radius:12px; font-size:14px; }
-  .fb.ok { background:rgba(116,136,109,.18); } .fb.ng { background:rgba(181,88,63,.12); }
+  .fb.ok { background:rgba(39,81,56,.18); } .fb.ng { background:rgba(181,88,63,.12); }
   .fb b { font-size:16px; }
   .small { all:unset; cursor:pointer; color:var(--blue); text-decoration:underline; font-size:13px; margin-top:6px; display:inline-block; }
   .score { font-size:40px; font-weight:800; text-align:center; margin:6px 0 0; }

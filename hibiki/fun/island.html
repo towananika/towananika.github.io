@@ -9,13 +9,13 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#85633f">
+<meta name="theme-color" content="#eef3ec">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
-          --wood:#85633f; --sage:#5f7358; --blue:#52708e; --red:#a8553f; --ink:#6d6656; }
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44;
+          --wood:#66411c; --sage:#275138; --blue:#2a4a66; --red:#793329; --ink:#6d6656; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
-            --wood:#c99f74; --sage:#9db394; --blue:#8fb0cf; --red:#e08b70; --ink:#c4baa6; }
+    :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb;
+            --wood:#d3b78f; --sage:#a3cbab; --blue:#a3c3dc; --red:#e8ab9c; --ink:#c4baa6; }
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
@@ -28,7 +28,7 @@
   canvas { display:block; width:100%; touch-action:manipulation; cursor:pointer; }
   .bar { display:flex; justify-content:space-between; align-items:center; font-size:13px; color:var(--muted); }
   .btn { font:inherit; font-size:13px; padding:7px 12px; border-radius:99px; border:1px solid var(--wood); background:none; color:var(--wood); cursor:pointer; }
-  .btn.fill { background:var(--wood); color:#fff; }
+  .btn.fill { background:var(--sage); color:var(--surface); }
   .rot { display:flex; gap:6px; }
   #info { min-height:3.4em; font-size:14px; line-height:1.6; margin-top:8px; }
   #info small { display:block; color:var(--muted); font-size:13px; }

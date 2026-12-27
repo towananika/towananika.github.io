@@ -9,14 +9,14 @@
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
 <script src="../sync.js"></script>
-<meta name="theme-color" content="#5f7358">
+<meta name="theme-color" content="#eef3ec">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
-          --wood:#85633f; --sage:#5f7358; --sage-soft:#e2e8dd; --blue:#52708e; --red:#a8553f;
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44;
+          --wood:#66411c; --sage:#275138; --sage-soft:#d9e8da; --blue:#2a4a66; --red:#793329;
           --sky:#dfe7ea; --ground:#d9dfc9; --skin:#f1d3b8; --hair:#2f2a26; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
-            --wood:#c99f74; --sage:#9db394; --sage-soft:#26301f; --blue:#8fb0cf; --red:#e08b70;
+    :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb;
+            --wood:#d3b78f; --sage:#a3cbab; --sage-soft:#243629; --blue:#a3c3dc; --red:#e8ab9c;
             --sky:#26303a; --ground:#2a3324; --skin:#e3c2a6; --hair:#141210; }
   }
   * { box-sizing:border-box; }
@@ -56,10 +56,10 @@
   .keys i { display:inline-block; width:9px; height:9px; border-radius:3px; margin-right:4px; }
 
   /* 自分を育てる（旧 growth/ をこのページに統合） */
-  .gw { --card:#fbf9f4; --ink:#2b2924; --gmuted:#776f62; --line:#ded5c6; --accent:#85633f; --soft:#e9dfd1;
+  .gw { --card:#f9fbf7; --ink:#24302a; --gmuted:#3f4b44; --line:#ded5c6; --accent:#66411c; --soft:#e9dfd1;
         font-size:15px; line-height:1.65; color:var(--ink); }
   @media (prefers-color-scheme: dark) {
-    .gw { --card:#242119; --ink:#ede8dd; --gmuted:#b2a89a; --line:#453e33; --accent:#c99f74; --soft:#3b3025; }
+    .gw { --card:#1e2622; --ink:#dfe7e0; --gmuted:#b2a89a; --line:#453e33; --accent:#d3b78f; --soft:#3b3025; }
   }
   .jump { margin:6px 0 0; font-size:13px; } .jump a { color:var(--sage); }
   .gw-head { margin:36px 0 0; padding-top:20px; border-top:1px solid var(--border); }
@@ -77,8 +77,8 @@
   .gw textarea { min-height:72px; resize:vertical; }
   .gw .scale { display:flex; gap:6px; }
   .gw .scale button { flex:1; padding:10px 0; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:9px; font:inherit; }
-  .gw .scale button[aria-pressed=true] { background:var(--accent); color:#fff; border-color:var(--accent); }
-  .gw button.action { padding:12px 15px; background:var(--accent); border:0; border-radius:10px; color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  .gw .scale button[aria-pressed=true] { background:var(--accent); color:var(--surface,#fff); border-color:var(--accent); }
+  .gw button.action { padding:12px 15px; background:var(--accent); border:0; border-radius:10px; color:var(--surface,#fff); font:inherit; font-weight:600; cursor:pointer; }
   .gw .secondary { background:transparent !important; border:1px solid var(--line) !important; color:var(--ink) !important; }
   .gw .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
   .gw .history { padding:0; list-style:none; }
