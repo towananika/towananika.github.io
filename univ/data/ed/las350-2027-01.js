@@ -88,3 +88,9 @@ TW_EDR('las350', '2027-01', {
     1: ["動物の模様を調べた近藤滋たちは、育つキンチャクダイの仲間のしまに何を見た？","古いしまのあいだに新しいしまがあらわれ、間かくが同じに保たれた",["しまがゴムのようにのびた","しまが消えた","魚の色がでたらめに変わった"],"近藤と浅井は、若いタテジマキンチャクダイ（ポマカンサス）が育つとき、しまがのびないことを見た。かわりに古いしまのあいだに新しいしまがあらわれ、間かくがほぼ同じに保たれた。これは動きつづける反応拡散のパターンが予測することで、1度ぬられたパターンでは起きない。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las350', '2027-01', {
+  "las350u12": {"3":["A rumor starts among friends in one small town. If social networks are \"small worlds\", what should we expect?","It can reach distant groups in a few steps, through a few long links",["It stays in the town, because most of the friends know each other","It moves outward slowly, from each town to the next one beside it","It spreads only if everyone knows the person who started it"],"A few long-range links make the whole network small. In 2016 Facebook reported that two of its users were separated by only about 3.6 people on average."]}
+}, {
+  "las350u12": {"3":["ある小さな町の友だちの間で、うわさが始まった。人のつながりが「小さな世界」なら、何が起こると考えられる？","遠くへのびる少しのつながりを通って、数段で遠い人たちにも届く",["友だちはほとんど知り合いどうしなので、うわさは町の中にとどまる","町からとなりの町へと順に、少しずつゆっくり外へ広がっていく","始めた人のことをみんなが知っている時だけ、うわさは広がる"],"遠くへのびる少しのつながりが、網全体を小さくする。2016年のフェイスブックの発表では、利用者どうしの間に入る人は平均で約3.6人だった。"]}
+});

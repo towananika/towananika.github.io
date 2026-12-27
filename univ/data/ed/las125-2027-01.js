@@ -82,3 +82,11 @@ TW_EDR('las125', '2027-01', {
     0: ["ユ、ウォーカーたちの研究で、一晩寝ないと何が起きた？","扁桃体がいやな写真に約60%強く反応した",["感情を感じなくなった","脳がすべてに弱く反応した","記憶が完ぺきになった"],"約35時間眠らないと、扁桃体はいやな画像に、眠った人より約60%強く反応した。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las125', '2027-01', {
+  "las125u1": {"3":["A friend in Seoul says, \"Everyone in the world is as scared of failing as we are.\" In PISA 2018, 78 percent of Singapore students agreed that failing made them doubt their plans for the future, against an OECD average of 54 percent. What is the best reading?","How failure feels differs a lot between places, so it is shaped by surroundings and not the same everywhere",["Everyone in the world feels exactly the same about failure","Students in Singapore are simply weaker than students in other countries, so they give up on their future plans more easily after any small failure","The OECD average proves that fear of failure is good"],"A gap of 24 points between one system and the average shows that surroundings shape how failure feels; what is shaped by surroundings can also change."]},
+  "las125u13": {"4":["Your friend stayed up all night revising after a failed test, and the next morning reacts angrily to a small joke. What best explains this, according to the lecture?","Sleep loss made emotional reactions stronger and their control weaker",["The friend is simply an angry person by nature and was always like this","The joke must have been very offensive","Staying up late always improves mood"],"Without sleep, the alarm is louder and the brakes are weaker, so a small trigger produces a bigger reaction than usual."]}
+}, {
+  "las125u1": {"3":["ソウルの友だちが「世界中の人が、私たちと同じくらい失敗をこわがっている」と言う。PISA 2018 では、シンガポールの生徒の78%が「失敗すると将来の計画をうたがう」に賛成し、OECD の平均は54%だった。いちばんよい読み方は？","失敗の感じ方は場所によって大きくちがう。だから、まわりの環境に形づくられていて、どこでも同じではない",["世界中の人が失敗についてまったく同じように感じる","シンガポールの生徒は、ほかの国の生徒よりもともと心が弱いので、小さな失敗でもすぐに将来の計画をあきらめてしまうということ","OECD の平均は、失敗へのこわさがよいものだと証明する"],"1つの国と平均のあいだに24ポイントの差があることは、まわりの環境が失敗の感じ方を形づくることを示す。環境に形づくられたものは、変わることもできる。"]},
+  "las125u13": {"4":["友だちが、テストに落ちたあと一晩じゅう勉強し、次の朝、小さな冗談に怒って反応する。この講によれば、いちばんよい説明は？","眠らなかったので、感情の反応が強くなり、それをおさえる力が弱くなった",["友だちはもともととても怒りっぽい人で、テストとは関係なくいつもそうだ","その冗談はとてもひどかったにちがいない","夜ふかしはいつも気分をよくする"],"眠らないと、警報は大きく、ブレーキは弱くなる。だから小さなきっかけで、ふだんより大きな反応が出る。"]}
+});

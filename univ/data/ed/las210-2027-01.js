@@ -139,3 +139,9 @@
   TW_EDQ(ID, ED, pick('q'), pick('qj'));
   TW_EDX(ID, ED, pick('x'), pick('xj'));
 })();
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las210', '2027-01', {
+  "las210u8": {"3":["In 1054 court astronomers wrote down how long the new \"guest star\" could be seen in daylight and at night. Why is this still useful to astronomers?","It shows how bright the star was and how its light faded",["It shows that the star was nearer to us than the Moon","It proves that they knew a dying star had exploded","It tells us the date when the next guest star will come"],"The star could be seen in daylight for about 23 days and at night for nearly two years. How the light of an explosion fades helps researchers work out what kind of explosion it was."]}
+}, {
+  "las210u8": {"3":["1054年、宮廷の天文官は、新しく現れた「客星」が昼間や夜にどれだけ長く見えたかを書き残した。これが今も天文学者の役に立つのはなぜ？","星がどれくらい明るく、光がどう弱まったかが分かるから",["その星が、月よりも地球の近くにあったと分かるから","星の爆発だと、当時の人が知っていたと分かるから","次の客星がいつ現れるかを、日付まで計算できるから"],"昼間は約23日、夜は2年近く見えた。爆発の光がどう弱まるかは、どんな種類の爆発だったかを知る手がかりになる。"]}
+});

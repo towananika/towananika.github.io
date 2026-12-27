@@ -108,3 +108,11 @@ TW_EDR('las150', '2027-01', {
     1: ["スマホなどの利用と10代の幸せを調べたオーベンとプシビルスキは、何を見つけた？","技術を使うことと10代の幸せとの結びつきはマイナスだがとても小さく、ジャガイモを食べるのと同じくらい",["技術を使うことが不幸のいちばんの原因だった","技術を使うとすべての10代が幸せになった","10代のデータはなかった"],"35万人をこえる若者のデータで、技術を使うことが説明したのは幸福のちがいの最大約0.4%で、ジャガイモをよく食べることと同じくらいのつながりだった。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las150', '2027-01', {
+  "las150u9": {"3":["A false story appears online at 9:00, and a correct report comes out at noon. Based on the Twitter study, what should the reporters expect?","The false story may stay ahead, because true stories spread more slowly",["The report will soon pass it, because people prefer to share the truth","Both will stop spreading, because a correction ends a false story","The false story will fade once the automatic accounts are removed"],"True stories took about six times as long as false ones to reach 1,500 people, and false stories were about 70 percent more likely to be retweeted. So it matters to check before sharing."]},
+  "las150u12": {"3":["Most homes in a country watch the same New Year show at the same moment. Why might this tie people together more than watching it on different days?","Each viewer knows that countless others are sharing the moment",["The picture is clearer when many homes watch it together","People remember more facts when they cannot stop the show","The TV station can check that every home agrees with it"],"Anderson saw reading the morning paper as a ceremony shared with strangers. Broadcasting made this stronger: in 1963 Japan's Kōhaku song show reached a peak rating of about 81 percent."]}
+}, {
+  "las150u9": {"3":["朝9時にうその話がネットに出て、正しい記事は昼に出た。ツイッターでのニュースの広がり方の研究から、記者は何を覚悟すべき？","本当の話は広がるのがおそいので、うその話が先を行き続けうる",["人は本当の話を広めたがるので、正しい記事がすぐに追いこす","訂正が出ればうその話は終わるので、どちらも広がらなくなる","自動のアカウントを消せば、うその話はしぜんに消えていく"],"本当の話が1,500人に届くのに、うその話の約6倍の時間がかかった。うその話はリツイートされる見込みも約70%高かった。だから、広める前に確かめることが大事。"]},
+  "las150u12": {"3":["国のほとんどの家が、同じ年末の番組を同じ時に見る。別々の日に見るより、人々を強くつなぐと考えられるのはなぜ？","大勢が今同じものを見ていると、一人ひとりが知っているから",["たくさんの家がいっしょに見ると、映像がきれいになるから","番組を止められないほうが、内容をたくさん覚えられるから","どの家も番組に賛成しているかを、テレビ局が確かめられるから"],"アンダーソンは、朝の新聞を読むことを、見知らぬ人と行う儀式と見た。放送はそれを強めた。1963年の紅白歌合戦は、最高視聴率が約81%だった。"]}
+});

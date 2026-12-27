@@ -98,3 +98,11 @@ TW_EDR('las250', '2027-01', {
     3: ["米国のビジネス・ラウンドテーブルの約180人の経営者は何に署名しましたか。","会社はすべての利害関係者に役立つべきだという声明",["利益を2倍にする約束","配当をやめる計画","回収を禁じる法律"],"2019年8月19日のビジネス・ラウンドテーブルの声明は、181人の最高経営責任者が署名し、客・社員・仕入れ先・地域・株主への約束をかかげた。1997年から株主を第一にしてきた声明に代わるもの。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las250', '2027-01', {
+  "las250u2": {"3":["In 1913 so many workers quit Ford's factory that it had to hire several times as many people as it had jobs. Why is this costly even if wages stay the same?","New people must be found and trained, and make more mistakes",["New people must be paid more than the workers who stayed","Workers who quit are still paid until the end of the year","A factory must buy a new machine for each person it hires"],"Turnover was about 370 percent: Ford wrote that it had to hire about 53,000 people a year to keep a force of 14,000. Costs that do not appear in the wage can still be large."]},
+  "las250u14": {"0":["A survey counted about 33,000 Japanese companies older than 100 years, about 40 percent of all such companies in its worldwide data. Roughly how many century-old companies are in the data in all?","About 80,000",["About 13,000, because 40 percent of 33,000 is the total for the rest of the world","About 33,000","About 1 million"],"33,000 ÷ 0.4 ≈ 82,500. The 2020 survey was by Nikkei BP Consulting. Japan alone holds about two fifths of the world's very old firms."]}
+}, {
+  "las250u2": {"3":["1913年、フォードの工場では人が次々にやめ、仕事の数の何倍もの人をやとわなければならなかった。給料が同じままでも、これが高くつくのはなぜ？","新しい人をさがして育てる費用がかかり、まちがいも多いから",["新しい人には、残った人より高い給料を払う必要があるから","やめた人にも、その年の終わりまで給料を払い続けるから","1人やとうたびに、新しい機械を1台買う必要があるから"],"離職率は約370%。フォードは、1万4000人の働き手を保つのに、1年に約5万3000人をやとう必要があったと書いている。給料の額に出ない費用も、大きくなることがある。"]},
+  "las250u14": {"0":["ある調査は、創業100年をこえる日本の会社を約3万3000社と数えた。調査の世界のデータの中のそうした会社の約40％にあたる。データ全体で、100年をこえる会社はおよそ何社？","約8万社",["3万3000の40％が世界のほかの国の数なので、約1万3000社","約3万3000社","約100万社"],"3万3000 ÷ 0.4 ≈ 8万2500。2020年の日経BPコンサルティングの調査。日本だけで、世界のとても古い会社の約5分の2をもつ。"]}
+});

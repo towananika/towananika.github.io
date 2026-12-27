@@ -58,3 +58,11 @@ TW_EDQ('las105', '2027-01', {
   las105u14: [['ラリーの研究で、1日休むと習慣づくりはどうなった？', 'こわれなかった', ['数がゼロにもどった', 'かかる時間が2倍になった', '習慣が一生つづくようになった']],
     ['創造の習慣になりやすい計画はどれ？', '毎週火曜の昼ごはんのあと、同じ机でアイデアを20個書く', ['ひらめいた時だけ創造的になる', '13の技法をひと晩でぜんぶ覚える', '毎日ちがう時間にちがう方法を使う']]]
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las105', '2027-01', {
+  "las105u9": {"3":["Students read how an army split up to take a fortress. Then they got the tumor problem, which has the same kind of answer. Most did not use the story until someone hinted at it. Why?","They knew the story but did not notice that the two problems have the same structure",["They had already forgotten the story by the time they started on the second problem","They noticed the link at once but thought that using the story would be unfair","They noticed the link but thought that an army could never help with medicine"],"With a one-line hint, about three in four solved it, so the knowledge was there. An army and rays look different, so you have to look for the shared structure on purpose."]},
+  "las105u14": {"0":["You start running before dinner every day. After three weeks it still feels like effort, and you missed one day. What does habit research suggest?","Keep going; it often takes about two months or more, and one miss does not ruin it.",["Give up, because habits form in exactly 21 days.","Start again from zero, since one missed day erases all progress and the count must begin again.","Habits never become automatic."],"In Lally's study of 96 people, a habit took about 66 days on average to feel automatic, from 18 to over 200 days, and one missed day did not ruin it."]}
+}, {
+  "las105u9": {"3":["学生は、軍が分かれて進み城をとる物語を読んだ。次に、同じ形の答えをもつ腫瘍の問題を出された。多くの人は、ヒントを言われるまで物語を使わなかった。なぜ？","物語は知っていたが、2つの問題の形が同じだと気づかなかったから",["次の問題を始めたときには、読んだ物語をもう忘れていたから","つながりにはすぐ気づいたが、使うのはずるいと思ったから","つながりには気づいたが、軍の話は医学に合わないと思ったから"],"ひとことのヒントで約4人に3人が解けたので、知識はもうあった。軍と放射線は見た目がちがう。だから、同じ形をわざと探す一歩が要る。"]},
+  "las105u14": {"0":["毎日、夕食の前に走ることにした。3週間たっても努力がいると感じ、1日休んでしまった。習慣の研究からは何が言える？","続ける。2か月以上かかることも多く、1日休んでもこわれない。",["習慣はちょうど21日でできるはずなので、もうあきらめる。","1日でも休むとそれまでの分がすべて消えるので、0から数え直す。","習慣は自動にならない。"],"ラリーたちの96人の研究では、習慣が自動に感じられるまで平均約66日、18日から200日以上までの幅があり、1日休んでもこわれなかった。"]}
+});

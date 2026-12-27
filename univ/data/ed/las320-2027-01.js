@@ -88,3 +88,9 @@ TW_EDR('las320', '2027-01', {
     3: ["わざとコロナに感染させるロンドンの試験の参加者は、どんな人でしたか。","コロナにかかったこともワクチンもない、18〜29歳の健康な人",["すでに病気の高齢の患者","12歳未満の子ども","医師だけ"],"2021年のロンドンの研究は、COVID-19 にかかったこともワクチンを受けたこともない、18〜29歳の健康な参加者36人を集めた。鼻から感染させ、24時間医療が見守る高度な封じこめの病棟に入れた。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las320', '2027-01', {
+  "las320u11": {"3":["A new treatment can save a baby with a rare disease, but one dose costs about two million dollars. Why is this a question of justice and not only of price?","The same money cannot also be spent on other patients in need",["A high price shows that the company has broken the law","A costly treatment always works less well than a cheap one","A rare disease affects too few people to matter to anyone"],"In 2019 one dose of Zolgensma cost about 2.1 million dollars. Whatever a health system spends on one treatment, it cannot spend on another, so it needs a fair way to choose."]}
+}, {
+  "las320u11": {"3":["まれな病気の赤ちゃんを救える新しい治療がある。でも1回で約200万ドルかかる。これが値段だけでなく正義の問いでもあるのはなぜ？","同じお金を、助けを必要とするほかの患者には使えなくなるから",["値段が高いことは、会社が法律をやぶったしるしになるから","高い治療は、安い治療よりいつも効き目が弱いものだから","まれな病気の人は少なく、だれにとっても大事ではないから"],"2019年、ゾルゲンスマは1回約210万ドルだった。1つの治療に使ったお金は、ほかには使えない。だから医療制度には、公平な選び方が要る。"]}
+});

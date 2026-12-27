@@ -84,3 +84,9 @@ TW_EDR('las270', '2027-01', {
     4: ["この講の研究で、AIのアイデアからいちばん得をしたのはどの書き手ですか。","もともと創造性が低めだった書き手",["いちばん創造的な書き手","だれも得をしなかった","プロの小説家だけ"],"アニル・ドシとオリバー・ハウザーは、293人の書き手に、8文の物語を、一人で、AIの考え一つと、五つまでとともに書いてもらった。五つの考えがあると、物語は全体で8.1％新しいと評価された。いちばん創造的でない書き手では10.7％のびたが、いちばん創造的な書き手はほとんど変わらなかった。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las270', '2027-01', {
+  "las270u7": {"3":["A student hears that Edison held over a thousand patents and says, \"He was a genius, so nearly all his ideas worked.\" What does Simonton's research suggest?","He tried a great many ideas, and most never became famous",["He had few ideas, but he chose only the ones sure to work","His success rate rose each year, until every idea worked","He avoided failure by leaving difficult problems to others"],"Edison held 1,093 US patents, and most were rarely used. The chance that one work becomes a hit stays about the same, so people with many hits usually also have many misses."]}
+}, {
+  "las270u7": {"3":["エジソンが1000をこえる特許をもっていたと聞いて、学生が「天才だから、ほとんどのアイデアが成功したんだ」と言う。サイモントンの研究からは、何が言える？","とても多くを試し、そのほとんどは有名にならなかった",["数は少なかったが、成功が確かなものだけを選んでいた","成功する割合が年ごとに上がり、最後は全部が成功した","むずかしい問題を人にまかせて、失敗をさけていた"],"エジソンの米国の特許は1,093件で、ほとんどはめったに使われなかった。1つの作品が当たる確率はほぼ同じなので、当たりの多い人は、ふつう、はずれも多い。"]}
+});

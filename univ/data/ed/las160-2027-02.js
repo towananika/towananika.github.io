@@ -151,3 +151,9 @@ TW_EDR('las160', '2027-02', {
     2: ["シャノンは何を示した？","電気のスイッチ回路はブールの論理に従う",["論理は機械に使えない","コンピュータは10進数を使わなければならない","スイッチはいつもオン"],"シャノンは、入るか切れるかのリレー回路を、ブールの1と0にあてはめた。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las160', '2027-02', {
+  "las160u5": {"3":["With E, K, 4 and 7 showing, many people turn over E and 4 and miss the 7. Which way of thinking would best catch this mistake?","Ask what would break the rule, then check where it could hide",["Ask which cards the rule names, then turn over only those","Ask what would fit the rule, then look for more examples","Ask which card looks most unusual, then turn that one over"],"The rule breaks only when a vowel has an odd number behind it, and that can hide behind E or 7. Looking for examples that fit the rule leads people to the 4. In many studies fewer than one in ten choose correctly."]}
+}, {
+  "las160u5": {"3":["E・K・4・7 のカードで、多くの人は E と 4 をめくり、7 を見落とす。どう考えれば、この見落としに気づける？","決まりがやぶれる形を考え、それがかくれうる所を調べる",["決まりに名前が出てくるカードを探し、それだけをめくる","決まりに合う形を考え、合う例をもっとたくさん探す","いちばん変わって見えるカードを選び、それをめくる"],"決まりがやぶれるのは、母音の裏が奇数のときだけ。それは E か 7 の裏にかくれうる。合う例を探そうとすると、4 に目が行く。多くの研究で、正しく選べた人は10人に1人もいない。"]}
+});
