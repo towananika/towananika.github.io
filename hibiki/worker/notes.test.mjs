@@ -29,14 +29,17 @@ test('形のちがう鍵と、知らない動きは断る', async () => {
   assert.equal(s.m.size, 0);
 });
 
-test('段階：管理者には管理者の鍵だけ、オーナーには両方。関係者と一般には何も渡さない', async () => {
-  const s = store(), A = 'cd'.repeat(32);
+test('段階：関係者、管理者、オーナーに、それぞれの鍵だけ。一般には何も渡さない', async () => {
+  const s = store(), A = 'cd'.repeat(32), M = 'ef'.repeat(32), admin = { owner: false, role: 'admin' }, member = { role: 'member' };
   assert.deepEqual(await notesHandle(s, 'keys', {}, OWNER), { level: 'owner', keys: {} });
   assert.deepEqual(await notesHandle(s, 'put', { key: K }, OWNER, 1), { ok: true, at: 1 });
   assert.deepEqual(await notesHandle(s, 'put', { key: A, for: 'admin' }, OWNER, 2), { ok: true, at: 2 });
-  assert.deepEqual(await notesHandle(s, 'keys', {}, OWNER), { level: 'owner', keys: { owner: K, admin: A } });
-  assert.deepEqual(await notesHandle(s, 'keys', {}, { owner: false, role: 'admin' }), { level: 'admin', keys: { admin: A } });
-  for (const who of [undefined, {}, { role: '' }, { role: 'member' }, { role: 'owner' }, { owner: 'yes' }]) assert.deepEqual(await notesHandle(s, 'keys', {}, who), { error: 'forbidden' });
-  for (const a of ['key', 'put']) assert.deepEqual(await notesHandle(s, a, { key: A, for: 'admin' }, { role: 'admin' }), { error: 'forbidden' });
-  for (const f of ['member', '', null, 'constructor']) assert.deepEqual(await notesHandle(s, 'put', { key: A, for: f }, OWNER), { error: 'bad' });
+  assert.deepEqual(await notesHandle(s, 'keys', {}, member), { level: 'member', keys: {} });
+  assert.deepEqual(await notesHandle(s, 'put', { key: M, for: 'member' }, OWNER, 3), { ok: true, at: 3 });
+  assert.deepEqual(await notesHandle(s, 'keys', {}, OWNER), { level: 'owner', keys: { owner: K, admin: A, member: M } });
+  assert.deepEqual(await notesHandle(s, 'keys', {}, admin), { level: 'admin', keys: { admin: A, member: M } });
+  assert.deepEqual(await notesHandle(s, 'keys', {}, member), { level: 'member', keys: { member: M } });
+  for (const who of [undefined, {}, { role: '' }, { role: 'owner' }, { role: 'constructor' }, { owner: 'yes' }]) assert.deepEqual(await notesHandle(s, 'keys', {}, who), { error: 'forbidden' });
+  for (const who of [admin, member]) for (const a of ['key', 'put']) assert.deepEqual(await notesHandle(s, a, { key: A, for: 'admin' }, who), { error: 'forbidden' });
+  for (const f of ['', null, 'constructor', 'user']) assert.deepEqual(await notesHandle(s, 'put', { key: A, for: f }, OWNER), { error: 'bad' });
 });
