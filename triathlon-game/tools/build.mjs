@@ -1,12 +1,10 @@
 // トライアスロンの公式サイトを作る。文章はこのファイルと data.mjs を直し、リポジトリのルートで
 //   node triathlon-game/tools/build.mjs          … HTML を作り直す
-//   node triathlon-game/tools/build.mjs --font   … 見出しに新しい字を足した時。見出し用の字も取り直す
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KIDS, NEWS, CITIES, REAL, SONGS, FAQ, PARENTS } from './data.mjs';
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), V = 3;
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), V = 4;
 const NAV = [['news', 'お知らせ'], ['world', '世界'], ['characters', 'キャラ'], ['gallery', 'ギャラリー'], ['faq', '質問']];
 const date = d => `<time datetime="${d}">${d.split('-').map(Number).join('.')}</time>`;
 const img = (up, n, alt, extra = '') => `<img src="${up}img/${n}.webp" alt="${alt}" width="1344" height="756"${extra}>`;
@@ -22,7 +20,7 @@ function page(id, title, desc, body, { js = '', hero = '' } = {}) {
 <meta name="description" content="${desc}"><meta name="theme-color" content="#1b6fb8">
 <meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:type" content="website">
 <meta property="og:url" content="https://towananika.github.io/triathlon-game/${id ? id + '/' : ''}"><meta property="og:image" content="https://towananika.github.io/triathlon-game/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="${up}img/icon.svg" type="image/svg+xml"><link rel="preload" href="${up}img/head.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="${up}img/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&amp;display=swap">
 <link rel="stylesheet" href="${up}site.css?v=${V}"></head><body${id ? '' : ' class="home"'}>
 <a class="skip" href="#main">本文へ</a>
 ${hero || `<header>${top(up)}</header>`}
@@ -113,11 +111,4 @@ kids.forEach(b => b.onclick = () => meet(b));
 meet(now);
 `);
 
-if (process.argv.includes('--font')) {
-  // RocknRoll One（SIL Open Font License）を、サイトで使う字だけにして置く
-  const chars = [...new Set(all.join('').replace(/<[^>]+>/g, ''))].filter(c => c > ' ').sort().join('');
-  const curl = (u, o = []) => execFileSync('curl', ['-sSfL', '-A', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36', ...o, u], { maxBuffer: 1e8 });
-  const css = curl('https://fonts.googleapis.com/css2?family=RocknRoll+One&text=' + encodeURIComponent(chars)).toString();
-  writeFileSync(join(ROOT, 'img/head.woff2'), curl(css.match(/url\((https:[^)]+)\)/)[1]));
-}
 console.log(all.length + 'ページ');
