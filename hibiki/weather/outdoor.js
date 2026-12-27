@@ -60,6 +60,9 @@ function step(v, list) { if (!ok(v)) return 0; for (var i = list.length - 1; i >
 // 降り方の段階。0＝量の予報がない、1〜3。境目は気象庁の用語の説明（1時間の量）：雨 弱い<3mm・ふつう<15mm・強い、雪 ふつう<1cm・多い
 var WET = { rain: ['', '弱い', 'ふつう', '強い'], snow: ['', 'ふつう', '', '多い'] };
 function wetLevel(kind, mm, cm) { return kind === 'snow' ? (cm >= 1 ? 3 : cm > 0 || mm > 0 ? 1 : 0) : mm >= 15 ? 3 : mm >= 3 ? 2 : mm > 0 ? 1 : 0; }
+// 1日の合計の量 → 印の数 1〜3（少し・ふつう・多い。0＝量の予報がない）。雪5cmは気象庁の大雪注意報の量。ほかの境目はこのサイトの目安。1時間に15mm以上の雨は、短くても3つ
+var DAYWET = ['', '少し', 'ふつう', '多い'];
+function dayWet(kind, mm, cm, peak) { return kind === 'snow' ? (cm >= 5 ? 3 : cm >= 1 ? 2 : cm > 0 || mm > 0 ? 1 : 0) : mm >= 30 || peak >= 15 ? 3 : mm >= 10 ? 2 : mm > 0 ? 1 : 0; }
 function icy(h, i) {
   var t = h.temperature_2m[i]; if (!ok(t) || t > 2) return false; if (h.snow_depth && h.snow_depth[i] >= .01) return true;
   for (var j = Math.max(0, i - 12); j <= i; j++) if ((h.precipitation && h.precipitation[j] >= .1) || snowy(h.weather_code && h.weather_code[j])) return true;
@@ -104,7 +107,8 @@ function fromKma(j) {
   var h = shell(); h.snowfall = []; var D = { time: [], temperature_2m_min: [], temperature_2m_max: [], precipitation_sum: [], precipitation_probability_max: [], wet_code: [] }, seen = {};
   if (j.now) { var first = j.hours[0], z = j.now.time.slice(0, 13) + ':00'; if (first && z < first.time) { push(h, z, j.now.t, j.now.hum, j.now.rain || 0, first.pop, code(first), j.now.wind); h.snowfall.push(0); seen[z] = 1; } }
   function code(x) { return x.pty === 3 || (x.snow > 0 && x.pty !== 2) ? (x.snow >= 3 ? 75 : 73) : x.pty === 2 ? 66 : x.pty === 4 ? 80 : x.pty === 1 ? (x.rain < 1 ? 61 : 63) : x.sky >= 4 ? 3 : x.sky === 3 ? 2 : 0; }
-  j.hours.forEach(function (x) { if (seen[x.time]) return; push(h, x.time, x.t, x.hum, x.rain || 0, x.pop, code(x), x.wind); h.snowfall.push(x.snow || 0); });
+  // 予報の表は1時間前から始まることがあるので、いまより前の時間は飛ばす（先頭の行＝いま）
+  j.hours.forEach(function (x) { if (seen[x.time] || (j.now && x.time < j.now.time.slice(0, 13))) return; push(h, x.time, x.t, x.hum, x.rain || 0, x.pop, code(x), x.wind); h.snowfall.push(x.snow || 0); });
   // いまの時間は、予報でなく測った値を使う（予報の表にも同じ時間の行があり、そちらが出ていた。2026-12-27）
   if (j.now && h.time[0] === j.now.time.slice(0, 13) + ':00') [['temperature_2m', 't'], ['relative_humidity_2m', 'hum'], ['wind_speed_10m', 'wind']].forEach(function (k) { if (ok(j.now[k[1]])) h[k[0]][0] = j.now[k[1]]; });
   var end = h.time[h.time.length - 1];
@@ -130,5 +134,5 @@ function fromMet(j) {
   var now = iso(Date.now()).slice(0, 13), z = Math.max(0, h.time.findIndex(function (t) { return t.slice(0, 13) === now; }));
   return { source: 'MET Norway', kma: false, current: pick(h, z), hourly: h, daily: D };
 }
-return { WET: WET, wetLevel: wetLevel, BANDS: BANDS, FEEL: FEEL, LEVELS: LEVELS, TIPS: TIPS, band: band, main: main, wear: wear, todo: todo, feel: feel, lines: lines, hour: hour, day: day, fromKma: fromKma, fromMet: fromMet };
+return { WET: WET, wetLevel: wetLevel, dayWet: dayWet, DAYWET: DAYWET, BANDS: BANDS, FEEL: FEEL, LEVELS: LEVELS, TIPS: TIPS, band: band, main: main, wear: wear, todo: todo, feel: feel, lines: lines, hour: hour, day: day, fromKma: fromKma, fromMet: fromMet };
 });
