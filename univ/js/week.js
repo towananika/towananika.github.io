@@ -109,7 +109,7 @@
         b.onclick = () => { if (n < li.length) { li[n].hidden = false; n++; b.textContent = n < li.length ? t('次の手順を見る') : t('答えを見る'); } else if (an.hidden) { an.hidden = false; b.textContent = t('つぎへ'); } else go(); };
       },
       o: s => {
-        shell(t('紙に書いてみる'), `<p class="chq0 wkq">${esc(s[1])}</p><p class="small wkh">${t('紙に書いてから、見本とくらべよう。')}</p><p class="chans" hidden><b>${t('見本の答え（一例）')}</b>${esc(s[2])}</p>`, { x: t('書けた。見本を見る') });
+        shell(t('自分で答えてみる'), `<p class="chq0 wkq">${esc(s[1])}</p><p class="small wkh">${t('頭の中で答えても、紙に書いてもよい。先に自分の答えを決めてから、見本とくらべよう。')}</p><p class="chans" hidden><b>${t('見本の答え（一例）')}</b>${esc(s[2])}</p>`, { x: t('答えを決めた。見本を見る') });
         const b = document.getElementById('chN'); b.onclick = () => { const an = A.app.querySelector('.chans'); if (an.hidden) { an.hidden = false; const h = A.app.querySelector('.wkh'); if (h) h.remove(); b.textContent = t('つぎへ'); } else go(); };
       },
       w: s => C.writeStep(A, shell, s.slice(1), k, { head: t('書いて残す'), skip: t('書かずに進む'), done: t('つぎへ'), go }),
