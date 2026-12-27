@@ -11,15 +11,15 @@
 <style>
 /* 1画面の練習帳。上に4言語のタブと進み具合、中央に1問、下に選択肢 */
 :root{
-  --bg:#F3F1EC; --paper:#FFFFFF; --ink:#23262B; --sub:#6A6F78; --rule:#DEDBD3;
-  --en:#3B6FB6; --de:#C9873A; --ja:#C2463E; --zh:#3E8A6B;
-  --ok:#2F8A5B; --ng:#B9473F; --soft:#ECE9E2;
+  --bg:#eef3ec; --paper:#f9fbf7; --ink:#24302a; --sub:#3f4b44; --rule:#d0dbce;
+  --en:#2a4a66; --de:#66411c; --ja:#793329; --zh:#275138;
+  --ok:#275138; --ng:#793329; --soft:#e2e8e1;
   --f-display:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",sans-serif;
   --f-body:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI","Meiryo",sans-serif;
 }
 @media (prefers-color-scheme: dark){:root{
-  --bg:#17191C; --paper:#202328; --ink:#E8E9EB; --sub:#9AA0A8; --rule:#33373D;
-  --en:#7FA8E3; --de:#E2AD6B; --ja:#E6817A; --zh:#77C2A2; --ok:#6CC795; --ng:#EE8B83; --soft:#2A2E34; color-scheme:dark}}
+  --bg:#161c19; --paper:#1e2622; --ink:#dfe7e0; --sub:#b9c5bb; --rule:#36423b;
+  --en:#7FA8E3; --de:#E2AD6B; --ja:#E6817A; --zh:#77C2A2; --ok:#6CC795; --ng:#EE8B83; --soft:#29322d; color-scheme:dark}}
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -46,7 +46,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .home h2{font-family:var(--f-display);font-size:20px;margin:0}
 .home p{margin:0}
 .row{display:flex;gap:10px;flex-wrap:wrap}
-.primary{background:var(--c);border-color:var(--c);color:#fff;font-weight:700;padding:14px 18px;font-size:16px;flex:1}
+.primary{background:var(--c);border-color:var(--c);color:var(--paper);font-weight:700;padding:14px 18px;font-size:16px;flex:1}
 .ghost{background:transparent}
 .speed{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--sub)}
 .speed button{padding:5px 10px;font-size:13px}
@@ -61,7 +61,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @keyframes bump{40%{transform:scale(1.35)}}
 .kind{font-size:12.5px;color:var(--sub);letter-spacing:.08em}
 .prompt{font-size:21px;font-weight:700;line-height:1.5;min-height:2.6em;display:flex;align-items:center;gap:12px}
-.play{flex:none;width:58px;height:58px;border-radius:50%;background:var(--c);border-color:var(--c);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;padding:0}
+.play{flex:none;width:58px;height:58px;border-radius:50%;background:var(--c);border-color:var(--c);color:var(--paper);font-size:22px;display:flex;align-items:center;justify-content:center;padding:0}
 .opts{display:grid;gap:8px}
 .opt{text-align:left;padding:12px 14px;font-size:16px;line-height:1.5}
 .opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--paper))}
@@ -93,12 +93,12 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .today .box span{font-size:12.5px;color:var(--sub)}
 .bar2{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
 .bar2 i{display:block;height:100%;background:var(--c);transition:width .4s}
-.newtag{align-self:flex-start;font-size:13px;color:#fff;background:var(--c);border-radius:999px;padding:1px 10px}
+.newtag{align-self:flex-start;font-size:13px;color:var(--paper);background:var(--c);border-radius:999px;padding:1px 10px}
 .target{font-size:24px;font-weight:700;line-height:1.45}
 .grade{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grade button{padding:14px 10px;font-weight:700;font-size:16px}
 .grade .no{border-color:var(--ng);color:var(--ng)}
-.grade .yes{background:var(--ok);border-color:var(--ok);color:#fff}
+.grade .yes{background:var(--ok);border-color:var(--ok);color:var(--paper)}
 details{font-size:13.5px;color:var(--sub)}
 details summary{cursor:pointer}
 details p{margin:6px 0 0}

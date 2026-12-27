@@ -227,7 +227,7 @@
       q: [['A new nurse notices that patients in one ward get infections more often, and suggests a simple change. Senior staff refuse because "we have always done it this way." What does the Semmelweis story suggest?', 'Collect clear data comparing the wards, explain a possible reason, and be patient in persuading others', ['Give up, because seniors are always right', 'Secretly change everything without telling anyone', 'Blame the patients'], 'Semmelweis was right but struggled because people were offended and he lacked an explanation. Clear data, a plausible reason and patience help evidence be accepted.'],
         ['What made the two clinics a useful natural comparison?', 'They were in the same hospital but staffed differently, so the staff’s work was a key difference.', ['They were in different countries.', 'One clinic had no patients.', 'Both had the same death rate.'], 'Similar clinics with different staff routines let Semmelweis focus on what the doctors did differently: autopsies before deliveries.']],
       qj: [['新しい看護師が、ある病棟の患者がよく感染すると気づき、かんたんな変更を提案した。先輩たちは「ずっとこうしてきた」とことわる。ゼンメルワイスの話は何を示す？', '病棟をくらべるはっきりしたデータを集め、考えられる理由を説明し、ねばり強く説得する', ['先輩はいつも正しいのであきらめる', 'だれにも言わずこっそり全部変える', '患者のせいにする'], 'ゼンメルワイスは正しかったが、人が腹を立て、説明もなかったので苦労した。はっきりしたデータ、ありうる理由、ねばり強さが、証拠を受け入れてもらう助けになる。'],
-        ['2つの診療所が、自然なくらべとして役に立ったのはなぜ？', '同じ病院なのに働く人がちがい、その仕事のちがいが大事な差だったから。', ['ちがう国にあったから。', '片方には患者がいなかったから。', 'どちらも死亡率が同じだったから。'], '似た診療所で働き方だけがちがったので、ゼンメルワイスは医者が何をちがってしていたか（お産の前の解剖）に目を向けられた。']],
+        ['ゼンメルワイスのいた病院の、2つの産科の診療所をくらべることが役に立ったのはなぜ？', '同じ病院なのに働く人がちがい、その仕事のちがいが大事な差だったから。', ['ちがう国にあったから。', '片方には患者がいなかったから。', 'どちらも死亡率が同じだったから。'], '似た診療所で働き方だけがちがったので、ゼンメルワイスは医者が何をちがってしていたか（お産の前の解剖）に目を向けられた。']],
       x: [['A researcher finds strong evidence that a common classroom practice harms learning, but teachers reject it angrily and the researcher cannot yet explain why it happens. What does this lecture suggest about how to proceed?', 'Keep gathering evidence, search for an explanation, and communicate respectfully; being right is not enough', ['Stop the research because people are angry', 'Insult the teachers to win the argument', 'Hide the evidence'], 'Semmelweis’s evidence was ignored partly because he lacked an explanation and offended colleagues. Evidence needs explanation and patience to be accepted.']],
       xj: [['ある研究者が、よくある授業のやり方が学びをさまたげるという強い証拠を見つけたが、先生たちはおこってこばみ、研究者もまだなぜそうなるか説明できない。この講から、どう進めるべき？', '証拠を集め続け、説明を探し、敬意をもって伝える。正しいだけでは足りない', ['人がおこっているので研究をやめる', '議論に勝つために先生たちをばかにする', '証拠をかくす'], 'ゼンメルワイスの証拠が無視されたのは、説明がなく同僚を怒らせたことも理由だった。証拠が受け入れられるには説明とねばり強さが要る。']],
       f: { b: 'Semmelweis cut deaths by making doctors wash their hands, but without an explanation and against offended colleagues, his evidence was ignored: being right is not enough.', bj: 'ゼンメルワイスは手洗いで死亡をへらしたが、説明がなく、腹を立てた同僚にこばまれ、証拠は無視された。正しいだけでは足りない。',
@@ -317,6 +317,6 @@ TW_EDR('sci101', '2027-01', {
   }
 }, {
   "lsc12": {
-    1: ["彼はみんなに何をさせた？","塩素の液で手を洗うこと",["解剖を永遠にやめること","家でマスクをすること","病院を閉じること"],"塩素で手を洗うと、医者が解剖から母親に運んでいたものが取りのぞかれた。"]
+    1: ["産科で亡くなる母親を減らすため、医師ゼンメルワイスはみんなに何をさせた？","塩素の液で手を洗うこと",["解剖を永遠にやめること","家でマスクをすること","病院を閉じること"],"塩素で手を洗うと、医者が解剖から母親に運んでいたものが取りのぞかれた。"]
   }
 });

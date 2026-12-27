@@ -8,13 +8,13 @@
 <meta name="description" content="記録をほかの端末へ引き継ぐ。">
 <link rel="apple-touch-icon" href="../icon-180.png">
 <link rel="icon" href="../icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#5f7358">
+<meta name="theme-color" content="#eef3ec">
 <style>
-  :root { --bg:#f5f1e9; --surface:#fbf9f4; --border:#e2dac8; --text:#2b2924; --muted:#6b6355;
-          --wood:#85633f; --sage:#5f7358; --sage-soft:#e2e8dd; --blue:#52708e; --red:#a8553f; }
+  :root { --bg:#eef3ec; --surface:#f9fbf7; --border:#d0dbce; --text:#24302a; --muted:#3f4b44;
+          --wood:#66411c; --sage:#275138; --sage-soft:#d9e8da; --blue:#2a4a66; --red:#793329; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#1c1a16; --surface:#242119; --border:#38332a; --text:#ede8dd; --muted:#b8ae9a;
-            --wood:#c99f74; --sage:#9db394; --sage-soft:#26301f; --blue:#8fb0cf; --red:#e08b70; }
+    :root { --bg:#161c19; --surface:#1e2622; --border:#36423b; --text:#dfe7e0; --muted:#b9c5bb;
+            --wood:#d3b78f; --sage:#a3cbab; --sage-soft:#243629; --blue:#a3c3dc; --red:#e8ab9c; }
   }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
@@ -25,7 +25,7 @@
   .date { color:var(--muted); font-size:13px; }
   h1 { font-size:28px; margin:16px 0 0; }
   .btn { display:block; width:100%; border:0; border-radius:14px; padding:14px; font:inherit; font-weight:600; cursor:pointer;
-         background:var(--sage); color:#fff; margin-top:10px; }
+         background:var(--sage); color:var(--surface); margin-top:10px; }
   .btn.sub { background:var(--bg); color:var(--text); border:1px solid var(--border); }
   textarea { width:100%; height:96px; border:1px solid var(--border); border-radius:12px; background:var(--bg); color:var(--text);
              font:12px/1.4 ui-monospace,monospace; padding:10px; resize:vertical; word-break:break-all; }

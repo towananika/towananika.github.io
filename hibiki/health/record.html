@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>くわしい記録 — 健康</title>
+<meta name="description" content="その日の体調をぜんぶ記録する。からだのサイン・湿度・食事まで">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<script src="../sync.js"></script>
+<meta name="theme-color" content="#eef3ec">
+<link rel="stylesheet" href="health.css">
+</head>
+<body>
+<main>
+  <div class="top"><a class="brand" href="./">← 健康</a></div>
+  <h1>くわしい記録</h1>
+
+  <section class="card bd" aria-label="いまの体">
+    <div class="bd-top">
+      <div class="bd-ring"><svg viewBox="0 0 88 88"><circle cx="44" cy="44" r="38" fill="none" stroke="var(--border)" stroke-width="8"/><circle id="bdArc" cx="44" cy="44" r="38" fill="none" stroke="var(--sage)" stroke-width="8" stroke-linecap="round" transform="rotate(-90 44 44)"/></svg><b id="bdScore">—</b></div>
+      <div class="bd-head"><small id="bdDay">今日の調子</small><strong id="bdWord">まだ記録なし</strong><span id="bdAir">外の空気を読み込み中…</span></div>
+    </div>
+    <div class="bd-tiles" id="bdTiles"></div>
+    <ul class="bd-tips" id="bdTips"></ul>
+  </section>
+  <section class="card" aria-label="記録">
+    <p class="label"><span id="inDay">今日の記録（ボタンで）</span><b id="count"></b></p>
+    <div class="in" id="inputs"></div>
+  </section>
+  <a class="more" href="trend.html">14日の流れを見る<span aria-hidden="true">›</span></a>
+</main>
+<script src="board.js"></script>
+</body>
+</html>

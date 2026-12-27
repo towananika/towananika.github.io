@@ -8,8 +8,8 @@
   var st = document.createElement("style");
   st.textContent = ".fsn{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 6px}" +
     ".fsn a{display:block;text-decoration:none;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 6px;text-align:center;line-height:1.35}" +
-    ".fsn a b{display:block;font-size:13px}.fsn a small{display:block;font-size:12px;color:var(--muted)}" +
-    ".fsn a.on{background:var(--wood);border-color:var(--wood);color:#fff}.fsn a.on small{color:#fff;opacity:.9}" +
+    ".fsn a b{display:block;font-size:13px}.fsn a small{display:block;font-size:13px;color:var(--muted)}" +
+    ".fsn a.on{background:var(--sage);border-color:var(--sage);color:var(--surface,#fff)}.fsn a.on small{color:var(--surface,#fff);opacity:.9}" +
     ".fsr{font-size:13px;color:var(--muted);margin:0 0 14px}";
   document.head.appendChild(st);
   var nav = document.createElement("nav"); nav.className = "fsn"; nav.setAttribute("aria-label", "お金の3つの表");

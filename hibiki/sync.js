@@ -16,7 +16,13 @@
   zs.textContent += ".hb-sk{display:grid;gap:10px}.hb-sk i,#hb-load i{display:block;height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(128,120,104,.13) 30%,rgba(128,120,104,.24) 50%,rgba(128,120,104,.13) 70%);background-size:300% 100%;animation:hbsk 1.4s ease-in-out infinite}" +
     ".hb-sk .k{height:88px;border-radius:12px}.hb-sk .w8{width:80%}.hb-sk .w6{width:60%}.hb-sk .w4{width:40%}" +
     "@keyframes hbsk{from{background-position:100% 0}to{background-position:0 0}}@media (prefers-reduced-motion:reduce){.hb-sk i,#hb-load i{animation:none}}";
+  // 2026-12-27 ひびき「人の健康にいいデザ、色」：動きを減らす設定の端末では動きを止め、画面の上のふちはページの地の色に合わせる（夜の暗い表示で上だけ明るく残さない）
+  zs.textContent += "@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}" +
+    ":where(a:link,a:visited){color:var(--blue,#2a4a66)}@media (prefers-color-scheme:dark){:where(a:link,a:visited){color:var(--blue,#a3c3dc)}}"; // 色を決めていないリンクは、ブラウザの濃い青だと暗い表示で読めない
   document.head.appendChild(zs);
+  function edge() { var t = document.querySelector('meta[name="theme-color"]'), bg = getComputedStyle(de).getPropertyValue("--bg").trim(); if (t && bg) t.content = bg; }
+  document.addEventListener("DOMContentLoaded", edge);
+  try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", edge); } catch (e) {}
   // ── マージ直後に、古い版と新しい版がまざって壊れて見えないように（2026-12-02 ひびき）
   // GitHub Pages はどのファイルもブラウザに10分キャッシュさせる（max-age=600）。そのため公開から10分ほどは、
   // 新しいページに古い sync.js（またはその逆）がまざることがある。公開のたびに全ファイルの Last-Modified が公開時刻になるので、
@@ -53,13 +59,13 @@
       var d = document.createElement("div"); d.id = "hb-upd"; d.setAttribute("role", "status");
       var font = "font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;";
       d.style.cssText = auto
-        ? "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;text-align:center;background:var(--bg,#f6f3ec);color:var(--text,#2b2924);" + font
-        : "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483647;padding:12px 14px;border-radius:14px;text-align:center;background:var(--surface,#fbf9f4);color:var(--text,#2b2924);border:1px solid var(--border,#e2dac8);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:14px;" + font;
+        ? "position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;text-align:center;background:var(--bg,#f6f3ec);color:var(--text,#24302a);" + font
+        : "position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:2147483647;padding:12px 14px;border-radius:14px;text-align:center;background:var(--surface,#f9fbf7);color:var(--text,#24302a);border:1px solid var(--border,#d0dbce);box-shadow:0 4px 16px rgba(0,0,0,.18);font-size:14px;" + font;
       d.innerHTML = auto
-        ? '<div><i style="display:inline-block;width:30px;height:30px;border-radius:50%;border:3px solid rgba(116,136,109,.25);border-top-color:#5f7358;animation:hbspin .9s linear infinite"></i>' +
+        ? '<div><i style="display:inline-block;width:30px;height:30px;border-radius:50%;border:3px solid rgba(39,81,56,.25);border-top-color:#275138;animation:hbspin .9s linear infinite"></i>' +
           '<b style="display:block;margin-top:14px;font-size:17px">新しい版に更新しています</b><span style="display:block;margin-top:6px;font-size:14px;opacity:.75">数秒お待ちください</span></div>' +
           "<style>@keyframes hbspin{to{transform:rotate(360deg)}}</style>"
-        : '新しい版がまだ届ききっていません。<button type="button" style="margin-left:6px;padding:6px 12px;border:0;border-radius:10px;background:#5f7358;color:#fff;font:inherit;cursor:pointer">再読み込み</button>';
+        : '新しい版がまだ届ききっていません。<button type="button" style="margin-left:6px;padding:6px 12px;border:0;border-radius:10px;background:#275138;color:#fff;font:inherit;cursor:pointer">再読み込み</button>';
       document.documentElement.appendChild(d);   // body の中だとログイン前は隠れるので html に直接つける
       var b = d.querySelector("button"); if (b) b.onclick = function () { location.reload(); };
     }
@@ -93,7 +99,7 @@
       var css = document.createElement("style");
       css.textContent = "#hb-nav{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:8;display:flex;flex-direction:column;gap:8px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}" +
         "#hb-nav.on{opacity:1;transform:none;pointer-events:auto}" +
-        "#hb-nav a,#hb-nav button{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--surface,#fbf9f4);color:var(--wood,#85633f);border:1px solid var(--border,#e2dac8);box-shadow:0 2px 10px rgba(0,0,0,.15)}" +
+        "#hb-nav a,#hb-nav button{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:var(--surface,#f9fbf7);color:var(--sage,#275138);border:1px solid var(--border,#d0dbce);box-shadow:0 2px 10px rgba(0,0,0,.15)}" +
         "#hb-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}";
       document.head.appendChild(css);
       var nav = document.createElement("div"); nav.id = "hb-nav";
@@ -147,10 +153,10 @@
     var st = document.createElement("style");
     // 中身は「見えない」だけにして形は残す（読み込み中の骨組みを本物の形で作るため。2026-12-11）。ログインの入口は、確かめ終わってから上にかぶせる
     st.textContent = "html:not(.hb-google-owner) body>*{visibility:hidden!important}html:not(.hb-google-owner) body{overflow:hidden!important}html:not(.hb-google-owner) body>#hb-gate{display:none!important}" +
-      "html.hb-auth-done:not(.hb-google-owner) body>#hb-gate{display:grid!important;visibility:visible!important;position:fixed;inset:0;z-index:2147483001;background:#f5f1e9;overflow:auto}html.hb-google-owner body>#hb-gate{display:none!important}" +
-      "#hb-gate{min-height:100vh;place-items:center;padding:24px 16px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;color:#6b6355}" +
-      "#hb-gate b{display:block;font-size:22px;color:#2b2924;margin-bottom:6px}#hb-gate a{display:inline-block;margin-top:18px;padding:12px 28px;border-radius:14px;background:#5f7358;color:#fff;text-decoration:none;font-weight:600}" +
-      "@media (prefers-color-scheme: dark){#hb-gate b{color:#ede8dd}html.hb-auth-done:not(.hb-google-owner) body>#hb-gate{background:#1c1a16}}";
+      "html.hb-auth-done:not(.hb-google-owner) body>#hb-gate{display:grid!important;visibility:visible!important;position:fixed;inset:0;z-index:2147483001;background:#eef3ec;overflow:auto}html.hb-google-owner body>#hb-gate{display:none!important}" +
+      "#hb-gate{min-height:100vh;place-items:center;padding:24px 16px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;color:#3f4b44}" +
+      "#hb-gate b{display:block;font-size:22px;color:#24302a;margin-bottom:6px}#hb-gate a{display:inline-block;margin-top:18px;padding:12px 28px;border-radius:14px;background:#275138;color:#fff;text-decoration:none;font-weight:600}" +
+      "@media (prefers-color-scheme: dark){#hb-gate b{color:#dfe7e0}html.hb-auth-done:not(.hb-google-owner) body>#hb-gate{background:#161c19}}";
     document.head.appendChild(st);
     document.addEventListener("DOMContentLoaded", function () {
       var g = document.createElement("div"); g.id = "hb-gate";
