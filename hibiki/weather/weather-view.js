@@ -59,7 +59,7 @@ function rainBars(o) {
   return s;
 }
 var KIND = { clear: '快晴', fair: '晴れ', cloud: 'くもり', rain: '雨', snow: '雪' };
-function say(d) { return d.label + ' ' + R.band(d.max).name + ' 昼' + Math.round(d.max) + '度 朝' + Math.round(d.min) + '度' + (d.wet ? ' ' + KIND[d.wet.kind] + (R.WET[d.wet.kind][d.wet.level] ? '（' + R.WET[d.wet.kind][d.wet.level] + '）' : '') : '') + (d.past ? ' 観測した値' : ' 体への負担 ' + R.LEVELS[d.level].name + (d.far ? ' 先の予報' : '')); }
+function say(d) { return d.label + ' ' + R.band(d.max).name + ' 昼' + Math.round(d.max) + '度 朝' + Math.round(d.min) + '度' + (d.wet ? ' ' + KIND[d.wet.kind] + (d.wet.level ? '（' + R.DAYWET[d.wet.level] + '）' : '') : '') + (d.past ? ' 観測した値' : ' 体への負担 ' + R.LEVELS[d.level].name + (d.far ? ' 先の予報' : '')); }
 // 時間ごとの気温。hours=[{hr,t,f}] を左から順に。数字は、いちばん高い所と低い所だけ（o.now なら、いまの点にも）
 function hourly(o) {
   var W = wide() ? 616 : 310, H = 132, n = o.hours.length, at = function (i) { return .06 + i / Math.max(1, n - 1) * .88; }, v = o.hours.map(function (h) { return h.t; }), top = v.indexOf(Math.max.apply(null, v)), low = v.indexOf(Math.min.apply(null, v)), s = curve(o.label, H, o.hours.map(function (h, i) { var on = i === top || i === low; return { x: at(i), t: h.t, num: on, dot: on || (o.now && !i) }; }), 34, W), cursor = svg('line', { y1: 16, y2: H - 22, 'class': 'wx-c-cursor', visibility: 'hidden' }), step = W * .88 / Math.max(1, n - 1); s.append(cursor);

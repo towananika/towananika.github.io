@@ -99,8 +99,9 @@ function dayInfo(x, name, h, L, nowAt, rise, extra, close) {
   if (x.level !== undefined) {
     var am = half(h, x.date, '09'), pm2 = half(h, x.date, '15'), sky = am && pm2 && am !== pm2 ? '午前 ' + am + '、午後 ' + pm2 : pm2 || am, fall = '';
     // 9時と15時に出ない雨・雪は、降りはじめの時刻で足す
-    if (!/雨|雪/.test(sky)) h.time.forEach(function (time, i) { var k = { rain: '雨', snow: '雪' }[V.kindOf(h.weather_code[i])]; if (k && !fall && time.slice(0, 10) === x.date && (!today || i >= nowAt)) fall = '、' + Number(time.slice(11, 13)) + '時から' + k; });
-    row('天気', sky ? sky + fall : fall.slice(1));
+    if (!/雨|雪/.test(sky)) h.time.forEach(function (time, i) { var k = { rain: '雨', snow: '雪' }[V.kindOf(h.weather_code[i])]; if (k && !fall && time.slice(0, 10) === x.date && (!today || i >= nowAt)) fall = Number(time.slice(11, 13)) + '時から' + k; });
+    row('天気', fall && Number(fall.split('時')[0]) < 9 ? [fall, sky].filter(Boolean).join('、') : [sky, fall].filter(Boolean).join('、'));
+    var wetDay = wetOf(h, x); if (wetDay) row((today ? 'これからの' : '') + (wetDay.kind === 'snow' ? '雪' : '雨') + 'の量', amount(wetDay));
     if (ok(x.pop) && x.pop >= 30) row('雨・雪の確率', x.pop + '%');
     row('体への負担', R.LEVELS[x.level].name + (x.why.length ? '（' + x.why.slice(0, 2).join('、') + '）' : ''));
     row('着る物', R.wear(R.main(x.min, x.max)));
@@ -115,11 +116,13 @@ function dayInfo(x, name, h, L, nowAt, rise, extra, close) {
 }
 var WORD = { 0: '晴れ', 1: '晴れ', 2: '晴れ時々くもり', 3: 'くもり', 45: '霧', 48: '霧', 61: '小雨', 63: '雨', 65: '大雨', 66: '雨か雪', 71: '小雪', 73: '雪', 75: '大雪', 80: 'にわか雨', 85: 'にわか雪', 95: '雷雨' };
 function half(h, date, hh) { var j = h.time.indexOf(date + 'T' + hh + ':00'), c = j < 0 ? null : h.weather_code[j]; return !ok(c) ? '' : WORD[c] || { rain: '雨', snow: '雪' }[V.kindOf(c)] || 'くもり'; }
-// 昼間（7〜21時）に雨か雪の予報がある日、または確率60%以上の日
+// 雨か雪の予報がある日（0〜24時。朝早い雪も道に残る）、または確率60%以上の日。印の数は1日の合計の量（今日は、これから降る分）
 function wetOf(h, x) {
-  var kind = '', level = 0; h.time.forEach(function (t, i) { var hr = Number(t.slice(11, 13)), k = V.kindOf(h.weather_code[i]); if (t.slice(0, 10) !== x.date || hr < 7 || hr > 21 || (k !== 'snow' && k !== 'rain')) return; if (k === 'snow' || !kind) kind = k; level = Math.max(level, levelAt(h, i, k)); });
-  return kind ? { kind: kind, level: level } : x.pop >= 60 ? { kind: x.wetKind === 'snow' || x.wetKind === 'rain' ? x.wetKind : x.max < 2 ? 'snow' : 'rain', level: 0 } : null;
+  var kind = '', mm = 0, cm = 0, peak = 0; h.time.forEach(function (t, i) { var k = V.kindOf(h.weather_code[i]); if (t.slice(0, 10) !== x.date || (k !== 'snow' && k !== 'rain')) return; if (k === 'snow' || !kind) kind = k; mm += h.precipitation[i] || 0; cm += h.snowfall && h.snowfall[i] || 0; peak = Math.max(peak, h.precipitation[i] || 0); });
+  return kind ? { kind: kind, level: R.dayWet(kind, mm, cm, peak), mm: mm, cm: cm } : x.pop >= 60 ? { kind: x.wetKind === 'snow' || x.wetKind === 'rain' ? x.wetKind : x.max < 2 ? 'snow' : 'rain', level: 0 } : null;
 }
+// 「約2cm（ふつう）」。量の予報がない日は出さない
+function amount(w) { var v = w && w.level ? w.kind === 'snow' && w.cm ? w.cm : w.mm : 0; return v ? (v < 1 ? '1' : '約' + Math.round(v)) + (w.kind === 'snow' && w.cm ? 'cm' : 'mm') + (v < 1 ? '未満' : '') + '（' + R.DAYWET[w.level] + '）' : ''; }
 function levelAt(h, i, kind) { return R.wetLevel(kind, h.precipitation[i], h.snowfall ? h.snowfall[i] : 0); }
 // 今日降る日だけ「18時から雪」、降っている時は「19時に雪がやむ」
 function rainToday(h, i, n) {
@@ -157,7 +160,7 @@ function home() {
   var box = el('details', 'wx-more'), ol = el('ol'); box.append(el('summary', '', 'ホーム画面に置く')); ['Chrome：右上の「⋮」→「ホーム画面に追加」', 'サムスンのブラウザ：右下の「≡」→「ページを追加」→「ホーム画面」', '「追加」を押すと「天気」のアイコンができる'].forEach(function (t) { ol.append(el('li', '', t)); }); box.append(ol); return box;
 }
 function about() {
-  var box = el('div', 'wx-about'), p = el('p', 'wx-sub', '出どころ：'); box.append(el('h4', '', '決め方'), el('p', 'wx-sub', '色は気温だけで決め、意味は1年じゅう変えません。「心地よい」から離れるほど、寒い側は濃い青、暑い側は濃い赤と黒になります。色が見分けにくい時は、数字と言葉で分かります。1日の色は、昼の気温（最高気温）の色です。朝の気温は最低気温です。28・31・33℃は疾病管理庁の熱中症の分析、-12℃・33℃（体感）などは気象庁の特報の基準、空気は韓国の PM の等級から（いまの値は気象庁のページの実測、先の値は Open-Meteo の予想）。-7・8・15℃の区切り（人の感じ方の境目）と着る物は、このサイトの目安です。体感は気象庁の式（冬は気温と風、夏は気温と湿度）。医療の判断ではありません。体調が悪い時は、負担が「なし」でも無理をしないでください。'));
+  var box = el('div', 'wx-about'), p = el('p', 'wx-sub', '出どころ：'); box.append(el('h4', '', '決め方'), el('p', 'wx-sub', '雪と雨の印は、その日に降る量です。1つ＝少し（雪1cm未満、雨10mm未満）、2つ＝ふつう、3つ＝多い（雪5cm以上、雨30mm以上）。ふちだけの印は、降りそうだが量の予報がまだない日です。'), el('p', 'wx-sub', '色は気温だけで決め、意味は1年じゅう変えません。「心地よい」から離れるほど、寒い側は濃い青、暑い側は濃い赤と黒になります。色が見分けにくい時は、数字と言葉で分かります。1日の色は、昼の気温（最高気温）の色です。朝の気温は最低気温です。28・31・33℃は疾病管理庁の熱中症の分析、-12℃・33℃（体感）などは気象庁の特報の基準、空気は韓国の PM の等級から（いまの値は気象庁のページの実測、先の値は Open-Meteo の予想）。-7・8・15℃の区切り（人の感じ方の境目）と着る物は、このサイトの目安です。体感は気象庁の式（冬は気温と風、夏は気温と湿度）。医療の判断ではありません。体調が悪い時は、負担が「なし」でも無理をしないでください。'));
   [['気象庁 特報の基準', 'https://www.weather.go.kr/w/forecast/guide/standard.do'], ['気象庁 体感温度の式', 'https://data.kma.go.kr/climate/windChill/selectWindChillChart.do?pgmNo=111'], ['気象庁 寒波の注意', 'https://www.weather.go.kr/w/hazard/coldwave/safety-guide.do'], ['疾病管理庁 熱中症の分析', 'https://www.kdca.go.kr/bbs/kdca/42/215368/artclView.do'], ['疾病管理庁 冬の血圧', 'https://www.kdca.go.kr/bbs/kdca/42/215075/artclView.do']].forEach(function (x, i) { if (i) p.append('・'); var a = el('a', '', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener'; p.append(a); }); box.append(p); return box;
 }
 sel.addEventListener('change', function () { try { localStorage.setItem(CITY, sel.value); } catch (e) {} load(); }); refresh.addEventListener('click', function () { load(); });
