@@ -6,12 +6,11 @@ a{color:#0b6a8f}p{margin:8px 0}small{display:block;color:#5a6a72;font-size:13px;
 .n{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0}.n div{background:#fff;border-radius:10px;padding:10px 12px}.n b{display:block;font-size:22px}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}figure{margin:0;background:#fff;border-radius:12px;overflow:hidden}figure img{width:100%;height:auto;display:block}figcaption{padding:8px 12px 12px}figcaption b,figcaption span{display:block}
 ul.l{list-style:none;margin:0;padding:0}ul.l li{background:#fff;border-radius:10px;padding:9px 12px;margin:0 0 6px}ul.l span{display:block;font-size:14px}
-.f{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}input,select,button{font:inherit;padding:8px 10px;border:1px solid #b9c5cb;border-radius:8px;background:#fff;color:inherit;min-width:0}input{flex:1 1 200px}
 </style></head><body><main>
 <h1>無料の3Dキャラ資料</h1>
 <p>ゲーム「トライアスロン」の大人のキャラ（とくにネセマの顔）を直すための資料集めです。2026年12月25日に集めました。</p>
-<div class="n"><div><b>2,050件</b>無料モデルの記録（顔・髪・目が 703件）</div><div><b>36件</b>作り方の資料</div><div><b>4体</b>VTuberの3Dモデルの画面の観察</div><div><b>300体</b>配布元がCC0と書くVRM</div></div>
-<p>作り方の資料は2000件に届きません。顔、目、髪に役立つ無料の記事や公式の説明を選んで、開けることを確かめた数です。</p>
+<div class="n"><div><b>12件</b>顔と髪の見本</div><div><b>36件</b>作り方の資料</div><div><b>4体</b>VTuberの3Dモデルの画面の観察</div><div><b>300体</b>配布元がCC0と書くVRM</div></div>
+<p>作り方の資料は、顔、目、髪に役立つ無料の記事や公式の説明を選んで、開けることを確かめた数です。</p>
 <h2>顔と髪の見本（12件）</h2>
 <p>条件（CC BY）が使うことを許しているモデルを、こちらで同じ光で描き直した絵です。形や面の流れを学ぶための物で、そのままゲームには入れていません。</p>
 <div class="g"><figure><img src="shiryo/m0.jpg" alt="顔の彫刻" loading="lazy" width="520" height="520"><figcaption><b>顔の彫刻</b><span>眼球のくぼみ、鼻すじ、唇の厚みの付け方。</span><small><a href="https://sketchfab.com/3d-models/19a3001d053948d982126692396115c3">Female head sculpt.</a>（riceart、<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。面の数 251,614。</small></figcaption></figure>
@@ -81,16 +80,5 @@ ul.l{list-style:none;margin:0;padding:0}ul.l li{background:#fff;border-radius:10
 <h2>使ってよいと配布元が書いているVRM</h2>
 <ul class="l"><li><a href="https://www.opensourceavatars.com/">Open Source Avatars</a><span>配布元はCC0と書いています。一覧のページは300体でした。1体ずつの見た目や年齢は確かめていないので、手本にする前に確かめます。</span></li>
 <li><a href="https://vrm.dev/en/licenses/1.0">VRM Public License 1.0</a><span>VRMの使ってよい条件はモデルごとに違います。今のキャラの髪のもと3点は <a href="CREDITS.md">CREDITS</a> に書いてあります。</span></li></ul>
-<h2>モデルの記録（2,050件）</h2>
-<p>出どころは、研究用に公開された一覧 <a href="https://huggingface.co/datasets/allenai/objaverse">Objaverse 1.0</a>（ODC-By 1.0）です。元のモデルは Sketchfab で作者が公開した物で、条件は CC BY が 2,000件、CC BY-SA が 48件、CC0 が 2件です。面の数のまん中は 20,784 です。使う時は作者名の表示が要ります。</p>
-<p><small>子ども、裸、実在の人、既存作品のキャラは名前とタグの言葉で外しました。1件ずつ目で見て確かめてはいないので、残っている可能性があります。特徴の欄もタグから付けています。一覧は2022年までの物で、今は消えたモデルもあり得ます。</small></p>
-<div class="f"><input id="q" type="search" placeholder="名前・作者・特徴で絞る（例：hair、目、骨あり）"><select id="k"><option value="">全部</option><option value="1">顔・髪・目だけ</option></select></div>
-<p id="c"></p><ul class="l" id="list"></ul><button id="more" type="button">次の30件</button>
-</main><script>
-let R=[],H=[],n=30;const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-function draw(){$('list').innerHTML=H.slice(0,n).map(r=>`<li><a href="https://sketchfab.com/3d-models/${r[5]}">${esc(r[0])}</a><span>${esc(r[1])}、${r[2]}、面の数 ${r[3].toLocaleString()}${r[4]?'、'+r[4]:''}</span></li>`).join('');$('c').textContent=H.length.toLocaleString()+'件';$('more').hidden=n>=H.length;}
-function find(){const q=$('q').value.trim().toLowerCase(),k=$('k').value;H=R.filter(r=>(!k||r[6])&&(!q||(r[0]+' '+r[1]+' '+r[4]).toLowerCase().includes(q)));n=30;draw();}
-fetch('shiryo/models.json').then(r=>r.json()).then(d=>{R=d;find();}).catch(()=>{$('c').textContent='一覧を読みこめませんでした。';});
-$('q').oninput=find;$('k').onchange=find;$('more').onclick=()=>{n+=30;draw();};
-</script></body></html>
+<p><small>無料モデル2,050件の一覧は、1件ずつ目で確かめていなかったので、2026年12月27日に外しました。</small></p>
+</main></body></html>
