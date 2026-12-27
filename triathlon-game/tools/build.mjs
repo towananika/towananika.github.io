@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KIDS, NEWS, CITIES, REAL, SONGS, FAQ, PARENTS } from './data.mjs';
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), V = 2;
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), V = 3;
 const NAV = [['news', 'お知らせ'], ['world', '世界'], ['characters', 'キャラ'], ['gallery', 'ギャラリー'], ['faq', '質問']];
 const date = d => `<time datetime="${d}">${d.split('-').map(Number).join('.')}</time>`;
 const img = (up, n, alt, extra = '') => `<img src="${up}img/${n}.webp" alt="${alt}" width="1344" height="756"${extra}>`;
@@ -30,7 +30,7 @@ ${rail(up, id)}
 <main id="main">${body}</main>
 <footer><div class="w"><p>トライアスロンは、いま作っているゲームです。絵、名前、話の内容は、これから変わることがあります。</p>
 <p class="fl"><a href="${up || './'}">トップ</a><a href="${up}faq/#parents">保護者の方へ</a><a href="/">とわなにか</a></p></div></footer>
-<script type="module" src="/triathlon-notes/account.js?v=1"></script>${js}</body></html>
+<script type="module" src="${up || './'}staff.js?v=${V}"></script>${js}</body></html>
 `;
   if (id) mkdirSync(join(ROOT, id), { recursive: true });
   writeFileSync(join(ROOT, id, 'index.html'), html);
@@ -88,6 +88,9 @@ const qa = l => `<div class="qa">${l.map(([q, a]) => `<details><summary>${q}</su
 all.push(page('faq', 'よくある質問と、保護者の方へ｜トライアスロン', 'いつ遊べるか、どんなゲームか。保護者の方へのご案内。', `
 <div class="w"><h1>よくある質問</h1>${qa(FAQ)}<h2 id="parents">保護者の方へ</h2>${qa(PARENTS)}</div>`));
 
+// 前の開発ページのアドレス。入口へ送るだけ
+mkdirSync(join(ROOT, 'dev'), { recursive: true });
+writeFileSync(join(ROOT, 'dev/index.html'), '<!DOCTYPE html>\n<html lang="ja"><head><meta charset="utf-8"><title>トライアスロン</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=/triathlon-notes/"></head><body><p><a href="/triathlon-notes/">移りました</a></p></body></html>\n');
 writeFileSync(join(ROOT, 'voice.js'), `// トップで、子どもに声をかける。中身は tools/data.mjs の KIDS から作る（手で直さない）
 const KIDS = ${JSON.stringify(Object.fromEntries(KIDS.map(k => [k.id, { name: k.name, hello: k.hello, say: k.say }])))};
 const FELT = { yes: 'よろこんで聞いた', no: 'ことわった', bear: '聞いてくれた。でも、がまんしている' };
