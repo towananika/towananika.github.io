@@ -23,3 +23,4 @@ form{max-width:440px}label{display:block;font-weight:700}.c{font-weight:400;padd
 #k{display:block;width:100%;font:inherit;font-size:18px;padding:11px 12px;margin:4px 0 10px;border:1px solid var(--edge);border-radius:6px;background:var(--bg);color:inherit}
 button{font:inherit;font-weight:700;min-height:46px;padding:8px 30px;margin:10px 0;border:0;border-radius:6px;background:var(--link);color:var(--bg);cursor:pointer}button:disabled{opacity:.6}
 .copy{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:-6px 0 18px}.copy button{min-height:44px;margin:0;padding:6px 18px;font-size:15px}.copy span{font-size:15px}
+.in{display:inline-block;font-weight:700;padding:9px 28px;border-radius:6px;background:var(--link);color:var(--bg);text-decoration:none}.in[hidden]{display:none}

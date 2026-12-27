@@ -1,7 +1,7 @@
 // 資料の md を HTML にする部品。使うのは build.mjs（普通のページ）と build-private.mjs（合言葉で開くページ）。
 export const PAGES = [
   { id: 'images', t: '雨上がりの世界イメージ集', d: '絵柄、都市、トライアの町、キャラの見本の絵', g: 'キャラと絵', own: 1 },
-  { id: 'worries', t: '悩みから作るキャラ', d: '東アジアの調査から考えた、子ども、学生、大人の24人の候補', g: 'キャラと絵', tab: 'chara' },
+  { id: 'worries', t: '悩みから作るキャラ', d: '東アジアの調査から考えた、子ども、学生、大人の23人の候補', g: 'キャラと絵', tab: 'chara' },
   { id: 'characters', t: '9人のくわしい設計', d: '性格、関係、見た目', g: 'キャラと絵', tab: 'chara', lock: 1 },
   { id: 'looks', t: '先に描く8人のキャラデザイン', d: '見た目のA案とB案。絵にする時の指定', g: 'キャラと絵', tab: 'chara' },
   { id: 'new-three', t: 'ジオ、メイ、ゲンの性格と話し方', d: '新しく足した3人の案', g: 'キャラと絵', tab: 'chara' },
@@ -81,7 +81,7 @@ export const back = '<a class="back" href="../">トライアスロンの資料�
 export const head = (title, up = '../') => `<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<link rel="stylesheet" href="${up}notes.css?v=2">`;
+<link rel="stylesheet" href="${up}notes.css?v=3">`;
 export const docPage = (pg, md, figs) => `${head(pg.t + ' | トライアスロン')}</head><body><main class="doc">${back}${tabs(pg)}
 ${toHtml(md, figs)}
 </main>${pg.copy ? '<script src="../copy.js?v=1"></script>' : ''}</body></html>
