@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="1分で終わる2Dの遊びが5つ。もう一回やりたくなるのは、どれ？">
+<meta name="theme-color" content="#123038">
+<title>もう一回やりたいのは、どれ？ | とわなにか</title>
+<style>
+:root{--sea:#123038;--deep:#0c2229;--paper:#f2ecdc;--ink:#17323a;--mist:#a9c3c4;--lamp:#ffd07a;--coral:#ee7358;--line:#2c515a;
+  --f:"Hiragino Maru Gothic ProN","Hiragino Sans","Apple SD Gothic Neo","Noto Sans JP","Yu Gothic",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--sea);color:var(--paper);font:400 16px/1.6 var(--f)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+#home{max-width:560px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:27px;line-height:1.35;margin:0 0 6px;text-wrap:balance}
+#home>p{margin:0 0 20px;color:var(--mist)}
+.g{display:grid;grid-template-columns:112px 1fr;gap:16px;align-items:center;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}
+.g canvas{width:112px;height:84px;border-radius:10px;display:block}
+.g b{display:block;font-size:19px;line-height:1.35}
+.g span{display:block;font-size:14px;color:var(--mist);line-height:1.5}
+.g em{font-style:normal;color:var(--lamp);font-size:13px}
+#log{border-top:1px solid var(--line);padding-top:18px;margin-top:4px}
+#log h2{font-size:19px;margin:0 0 4px}
+#log p{margin:0 0 10px;font-size:15px}
+#log table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0 14px;font-variant-numeric:tabular-nums}
+#log th,#log td{text-align:right;padding:6px 4px;border-bottom:1px solid var(--line);font-weight:400}
+#log th{color:var(--mist);font-size:12.5px}
+#log th:first-child,#log td:first-child{text-align:left}
+.btn{background:var(--lamp);color:var(--ink);font-weight:700;border-radius:12px;padding:12px 20px;min-height:48px}
+.btn.q{background:none;color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--mist);font-weight:400}
+#play{position:fixed;inset:0;background:var(--deep);overflow:hidden}
+#st{position:absolute;overflow:hidden;user-select:none;-webkit-user-select:none}
+#cv{width:100%;height:100%;display:block;touch-action:none}
+#top{position:absolute;left:10px;right:10px;top:8px;display:flex;align-items:center;gap:10px;pointer-events:none}
+#top button{pointer-events:auto;background:#0c2229b8;border-radius:10px;padding:6px 12px;min-height:40px;font-size:14px}
+#bar{flex:1;height:6px;border-radius:3px;background:#0c222988;overflow:hidden}
+#bar i{display:block;height:100%;width:100%;background:var(--lamp);transform-origin:0 50%}
+#hint{position:absolute;left:16px;right:16px;top:60px;text-align:center;font-size:16px;font-weight:700;text-shadow:0 1px 6px #0c2229,0 0 2px #0c2229;pointer-events:none}
+#talk{position:absolute;left:0;right:0;bottom:0;background:var(--paper);color:var(--ink);padding:14px 16px calc(14px + env(safe-area-inset-bottom));min-height:43%;display:flex;flex-direction:column;gap:8px}
+#talk p{margin:0;font-size:17px;line-height:1.6;min-height:3.2em}
+#talk button{text-align:left;border-radius:11px;padding:9px 14px;min-height:46px;background:#dfe5da;font-size:16px;line-height:1.4}
+#talk button.see{background:var(--ink);color:var(--lamp)}
+#end{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 18px calc(24px + env(safe-area-inset-bottom));background:linear-gradient(#0c222900 30%,#0c2229ee 62%);gap:10px}
+#end .r{font-size:25px;font-weight:700;line-height:1.35}
+#end .s{color:var(--mist);font-size:15px;margin-bottom:8px}
+#end h2{margin:0;font-size:18px}
+#end .row{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}
+</style>
+</head>
+<body>
+<main id="home">
+  <h1>もう一回やりたいのは、<br>どれ？</h1>
+  <p>1分で終わる遊びが5つ。どれからでも。</p>
+  <div id="list"></div>
+  <section id="log" hidden></section>
+</main>
+<div id="play" hidden>
+  <div id="st">
+    <canvas id="cv"></canvas>
+    <div id="top"><button id="quit">やめる</button><div id="bar"><i></i></div><button id="snd" aria-pressed="true">音あり</button></div>
+    <div id="hint" aria-live="polite"></div>
+    <div id="talk" hidden></div>
+    <div id="end" hidden></div>
+  </div>
+</div>
+<script src="draw.js?v=1"></script>
+<script src="games.js?v=1"></script>
+<script src="talk.js?v=1"></script>
+<script src="main.js?v=2"></script>
+</body>
+</html>
