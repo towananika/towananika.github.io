@@ -18,7 +18,7 @@
     "@keyframes hbsk{from{background-position:100% 0}to{background-position:0 0}}@media (prefers-reduced-motion:reduce){.hb-sk i,#hb-load i{animation:none}}";
   // 2026-12-27 ひびき「人の健康にいいデザ、色」：動きを減らす設定の端末では動きを止め、画面の上のふちはページの地の色に合わせる（夜の暗い表示で上だけ明るく残さない）
   zs.textContent += "@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}" +
-    ":where(a:link,a:visited){color:var(--blue,#2a4a66)}"; // 色を決めていないリンクは、ブラウザの濃い青だと暗い表示で読めない
+    ":where(a:link,a:visited){color:var(--blue,#2a4a66)}@media (prefers-color-scheme:dark){:where(a:link,a:visited){color:var(--blue,#a3c3dc)}}"; // 色を決めていないリンクは、ブラウザの濃い青だと暗い表示で読めない
   document.head.appendChild(zs);
   function edge() { var t = document.querySelector('meta[name="theme-color"]'), bg = getComputedStyle(de).getPropertyValue("--bg").trim(); if (t && bg) t.content = bg; }
   document.addEventListener("DOMContentLoaded", edge);
