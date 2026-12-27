@@ -70,3 +70,9 @@ TW_EDR('las340', '2027-01', {
     4: ["USCショア財団は何を始めましたか。","訪れた人が質問すると、録画された生存者が答える対話型の記録",["つまずきの石","真実委員会","共同の教科書"],"2015年からショア財団は、生きのびた人がとても多くの問いに答えるところを撮影している。訪れた人が問うと、記録された証人が答える。証人がいなくなっても会話ができるようにする方法。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las340', '2027-01', {
+  "las340u6": {"4":["A former camp is kept as a place of memory, and huge numbers of people visit it every year. Which question matters most for what they will remember?","Who explains the place to visitors, and what story they tell",["How the old buildings can be repaired until they look new","How visits can be made shorter so that more people fit in","Which visitors know the history already and need not come"],"The former Auschwitz-Birkenau camp receives about two million visitors a year. Asking who keeps a place and how it is explained shows what a society wants to remember."]}
+}, {
+  "las340u6": {"4":["もとの収容所が記憶の場として残され、毎年とても多くの人が訪れる。訪れた人が何を覚えて帰るかを考えるとき、いちばん大事な問いは？","だれが、訪れる人にその場所をどんな物語として説明しているか",["どうすれば、古い建物を新しく見えるまで直すことができるか","どうすれば、見学を短くしてもっと多くの人を入れられるか","どの人がもう歴史を知っていて、訪れなくてもよいと言えるか"],"アウシュヴィッツ＝ビルケナウの跡には、年に約200万人が訪れる。だれがその場所を保ち、どう説明しているかを問うと、社会が何を覚えたいかが見えてくる。"]}
+});

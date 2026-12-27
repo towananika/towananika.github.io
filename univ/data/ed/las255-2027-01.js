@@ -96,3 +96,9 @@ TW_EDR('las255', '2027-01', {
     2: ["個人口座の制度で年金が低い人が多く出たあと、チリが足したものは？","税でまかなう連帯年金",["貯めることの禁止","年金のない状態にもどすこと","高齢者向けの宝くじ"],"チリの1981年の個人口座の制度では、保険料を払った年が少なすぎたため、多くの人、とくに女性と非公式の働き手の年金がとても小さくなった。2008年の改革は「連帯の柱」を足した：貧しい世帯の年よりに税から払う基礎の年金（2011年までに貧しいほうの60％へ広げた）と、口座の年金が小さい人への上のせ。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las255', '2027-01', {
+  "las255u1": {"3":["Germany's first national pension began at age 70, at a time when few people lived that long. If people live much longer but the starting age stays the same, what happens?","Pensions are paid for more years, so the system costs more",["Pensions are paid for fewer years, so the system costs less","Nothing changes, because the starting age has not moved","Workers pay in for longer, so the cost takes care of itself"],"A pension is a promise for the rest of a life. When lives get longer, the same starting age means more years of payment, so countries debate changing the age, the payments or the amount."]}
+}, {
+  "las255u1": {"3":["ドイツのはじめての国の年金は70歳からで、当時そこまで長生きする人は少なかった。始まる年齢が同じまま、人がずっと長生きするようになると、どうなる？","年金を払う年数がふえ、制度にかかるお金が大きくなる",["年金を払う年数がへり、制度にかかるお金が小さくなる","始まる年齢が同じなので、かかるお金は何も変わらない","働く人が払う年数ものびるので、お金はしぜんに足りる"],"年金は、残りの一生についての約束。長生きになると、同じ年齢から始めても払う年数がふえる。だから国は、始まる年齢・保険料・年金の額をどうするかを話し合う。"]}
+});

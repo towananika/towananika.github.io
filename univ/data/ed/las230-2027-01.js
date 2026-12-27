@@ -102,3 +102,9 @@ TW_EDR('las230', '2027-01', {
     1: ["日本の増田レポートは何を警告した？","市区町村の約半分が、2040年までに消滅のおそれがある",["東京が2020年までに空になる","日本の人口が2倍になる","農村の町がすべて育つ"],"2014年、元大臣の増田寛也が中心の政策の集まりは、若い女性が出ていくことで、日本の市町村の約半分の896が、2040年までに消える危険があるかもしれないと警告した。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las230', '2027-01', {
+  "las230u6": {"0":["In a busy downtown, parking on the street is free, so the spaces are almost always full. What would you expect to see in the traffic there?","Many cars circling the block to find a space, a large share of all traffic",["Fewer cars than usual, because drivers know that the spaces are full and simply stay at home","No effect on traffic","Parking garages full and streets empty"],"Donald Shoup collected studies of congested downtowns and found that on average about 30 percent of cars in traffic were cruising for parking. He argued for prices that leave a few spaces free on each block."]}
+}, {
+  "las230u6": {"0":["こんだ都心で、道ばたの駐車はただなので、いつもほぼうまっている。そこの交通では、何が見られそう？","空きをさがして同じ所をまわる車が多く、交通の大きな割合をしめる",["運転する人は、どうせうまっていると知っているので家にいて、車がふだんより少なくなる","交通には何の影響もない","駐車ビルはいっぱいで、道はがらがら"],"シャウプは混んだ都心の調査を集め、走っている車の平均約30％が駐車場所をさがしてまわっていることを見つけた。各区画に少し空きが残る値段をつけるべきだと論じた。"]}
+});

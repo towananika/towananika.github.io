@@ -320,3 +320,9 @@ TW_EDR('la105', '2027-01', {
     0: ["デニス・アッパーの「書けない病」の論文の、変わったところは？","題名はあるが、本文がなかった。",["1000ページもあった。","暗号で書かれていた。","題名がなかった。"],"論文には題名しかなかった。白いページが、書けない病についての冗談だった。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('la105', '2027-01', {
+  "lwr4": {"0":["An engineer says, \"My manual is clear. I read it three times and understood everything.\" What does the song-tapping study suggest about this check?","It proves little, because writers fill gaps from memory",["It is enough, because the writer knows the subject best","It would be enough if the writer read it aloud each time","It proves little, because three readings are too few"],"Tappers expected listeners to name about half the songs, but listeners named only about 3 of 120. The tappers heard the melody in their heads. Writers also supply what is missing, so a real reader has to check."]}
+}, {
+  "lwr4": {"0":["技術者が「この説明書はわかりやすい。3回読み返して、全部わかった」と言う。歌のリズムをたたく実験から、この確かめ方について何が言える？","書いた本人は足りない所をおぎなうので、確かめにならない",["書いた本人がいちばんくわしいので、この確かめ方で十分だ","声に出して読み返していれば、この確かめ方で十分だった","3回では回数が足りないので、もっと何度も読み返せばよい"],"たたく人は、半分くらいの歌が当たると思ったが、当たったのは120曲中およそ3曲。頭の中でメロディーが鳴っていたから。書く人も、足りない所を知らずにおぎなう。だから本物の読み手に読んでもらう。"]}
+});

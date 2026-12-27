@@ -70,3 +70,9 @@ TW_EDR('las120', '2027-01', {
     4: ["空気から肥料を作れるようになる前、農家は肥料に何をたよっていた？","ペルー沖の島の鳥のふんと、チリの硝石",["工場のアンモニア","プラスチックのごみ","海の塩"],"工業のアンモニアの前、追加の窒素は自然が何百年もかけてためた堆積物から来ていて、なくなるおそれがあった。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las120', '2027-01', {
+  "las120u13": {"4":["Recycling needs clean plastic of one kind, but most plastic waste is mixed, dirty or cheaper to make new. What share of plastic waste worldwide would you expect to be recycled?","Only a small share, roughly one tenth",["About half","Almost all of it, since recycling bins are now common in most cities around the world","None"],"An OECD report in 2022 estimated only about 9 percent; most is buried, burned or leaks into the environment."]}
+}, {
+  "las120u13": {"4":["リサイクルにはきれいで1種類にそろったプラスチックが要るが、プラスチックごみのほとんどはまざり、よごれ、または新しく作るほうが安い。世界のプラスチックごみのうち、どれくらいがリサイクルされると考えられる？","ほんの少し。およそ10分の1",["約半分","今は世界のほとんどの町にリサイクルの箱があるので、ほぼ全部","まったくない"],"2022年の OECD の報告書は約9%と見つもった。ほとんどはうめられ、燃やされ、または環境にもれ出る。"]}
+});

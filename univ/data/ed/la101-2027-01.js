@@ -320,3 +320,9 @@ TW_EDR('la101', '2027-01', {
     0: ["この講の研究で、一部の患者は何を受けた？","皮ふを少し切るだけのにせの手術",["本物の手術を2回","薬だけ","何もなく、本人もそれを知っていた"],"一部の患者は、ひざの中には何もせず、皮ふを少し切るだけだった。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('la101', '2027-01', {
+  "lct7": {"0":["You test positive for a disease on a test that is \"99 percent accurate\". Before you decide what this means, what else do you most need to know?","How common the disease is among people like you",["How many hospitals now use this same test","How serious the disease is for those who have it","How long ago the test was first developed"],"The base rate decides how many of the positives are false. If only 1 person in 1,000 has the disease, about 10 healthy people test positive for each sick one."]}
+}, {
+  "lct7": {"0":["「99%正確」という検査で、ある病気が陽性と出た。この結果の意味を決める前に、いちばん知る必要があることは？","自分と似た人のうち、その病気の人がどれくらいいるか",["いま、同じ検査を使っている病院がどれくらいあるか","その病気になった人が、どれくらい重い状態になるか","その検査が、どれくらい前に作られたものなのか"],"もともとどれくらいよくあるか（基準率）で、まちがった陽性の多さが決まる。1000人に1人の病気なら、本当の病気の人1人に対して、健康な人が約10人も陽性になる。"]}
+});

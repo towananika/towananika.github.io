@@ -82,3 +82,9 @@ TW_EDR('las101', '2027-01', {
     3: ["日本の最高裁は何を判断した？","1948〜1996年の強制不妊手術の法律は憲法違反だった",["優生学を学校で教えるべきだ","ダーウィンの理論はまちがいだった","脳の画像を裁判で使ってよい"],"最高裁は、1948年から1996年まで障害のある人に不妊手術を強いた法律が、憲法に反すると判断した。"]
   }
 });
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('las101', '2027-01', {
+  "lsa8": {"3":["A classmate says: \"Demandt found 210 explanations for the fall of Rome, so historians know nothing about why it fell.\" What is the best reply?","A long list is a starting point; the work is to judge which causes mattered most and how they connect",["The classmate is right: when experts give 210 answers, none of them can be trusted","Pick the explanation that most historians agree on, because on big questions the majority is usually right","Keep the newest explanation, because newer research has more data than older work"],"Many proposed causes come from many fields looking at one event; weighing and connecting them is how knowledge grows."]}
+}, {
+  "lsa8": {"3":["友だちが「デマントはローマ滅亡の説明を210も見つけた。だから歴史家は、なぜほろびたか何も分かっていない」と言います。いちばんよい答えは？","長いリストは出発点。仕事は、どの原因がいちばん大事で、どうつながるかを判断すること",["同級生が正しい。専門家が210もの答えを出すなら、どれも信じられない","いちばん多くの歴史家が賛成する説明を選ぶ。大きな問いでは、多数派の意見がたいてい正しいから","いちばん新しい説明を残す。新しい研究は古いものよりデータが多いから"],"多くの原因の案は、1つの出来事を多くの分野が見ることから出てくる。比べてつなぐことで知識は育つ。"]}
+});

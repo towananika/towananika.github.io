@@ -308,3 +308,9 @@
   TW_EDQ(ID, ED, pick('q'), pick('qj'));
   TW_EDX(ID, ED, pick('x'), pick('xj'));
 })();
+// 数字の暗記だけの問いを、考える問いに（2026-12-27 本人「こういうのは、勉強に不要。記憶力には要るかもだが、教養として怪しい」）。数字は「なぜ」に回す
+TW_EDR('sta110', '2027-01', {
+  "lst4": {"1":["Before 800 people guess the weight of an ox, they are all told the same false number, which is much too high. Will the middle of their guesses still be close to the truth?","Probably not, because most errors now lean in the same direction",["Yes, because the middle of 800 guesses is sure to be close to the truth","Yes, because the middle removes every kind of error that people make","Probably not, because the middle works best for very small groups"],"In 1906 the middle guess was within about one percent of the real weight, because high and low errors canceled out. A shared push in one direction does not cancel out."]}
+}, {
+  "lst4": {"1":["牛の重さを当てる前に、800人全員が、高すぎるうその数字を聞かされた。みんなの答えの真ん中は、それでも本当の重さに近くなる？","近くなりにくい。まちがいが同じ向きにかたよるから",["近くなる。800人もいれば、真ん中は正しくなるから","近くなる。真ん中をとれば、どんなまちがいも消えるから","近くなりにくい。真ん中が役立つのは、少人数の時だから"],"1906年のコンテストで真ん中の答えが本当の重さと1%ほどしかちがわなかったのは、高すぎる答えと低すぎる答えが打ち消し合ったから。全員が同じ向きに引っぱられると、打ち消し合わない。"]}
+});
