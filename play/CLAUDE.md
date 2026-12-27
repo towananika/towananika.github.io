@@ -135,3 +135,4 @@ claim: /play = LIFE+CITY(作った)+REBIRTH,WORLD(準備中) | src: user play_ga
 claim: test = sim.js 500人生: err0, 40できごと全部出る, 結末5種, 寿命平均73, 選択平均30 | src: node play/tools/sim.js 500 (2026-12-13) | conf: high
 claim: rating = 6項目100点, 90+重点 80+継続 70+改善 60+再利用 | src: play_game_plan.md §9 | conf: high
 ```
+- `hoshii/`：もう一回やりたいのは、どれ？（2026-12-27、本人「２Dで私がほしいゲームを作りたいのだが、そのほしさをわからないので、チャレンジが必要」）。1分の遊び5つ（`games.js` の town・roof・spread・have と `talk.js`）を、同じ絵と音（`draw.js`）で作り、ちがいを楽しさだけにしてある。聞くのは「もう一回やりたい？」だけ。記録は localStorage `play-hoshii-v1`（もう一回・もういい・やめた秒）。遊びを足す時は `GAMES.<id>` と `main.js` の `ORDER`・`crop`。
