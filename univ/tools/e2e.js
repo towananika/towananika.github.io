@@ -149,7 +149,7 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
     {
       const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
       await p.clock.setFixedTime(new Date('2026-12-20T10:00:00'));
-      await p.goto(B + 'univ/learn/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
+      await p.goto(B + 'univ/admissions/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
       await p.evaluate(() => { localStorage.clear(); const T = window.__T; T.S.lang = 'la'; T.quickStart(T.PACKS.la); const r = T.regOf(T.PACKS.la), cur = r.terms[r.term]; if (!cur.includes('las101')) cur[0] = 'las101'; localStorage.setItem('towana-lang-v1', JSON.stringify(T.S)); });
       const st = () => p.evaluate(() => { let sj; Object.values(window.LANG_PACKS).forEach(pk => (pk.levels || []).forEach(l => l.subjects.forEach(x => { if (x.id === 'las101' && x.units) sj = x; }))); return (sj.ed || '-') + ' ' + sj.units[0].qs.length + '問'; });
       await p.goto(B + 'univ/learn/#course/las101'); await ready(p); await p.waitForSelector('#edPre'); const a = await st();
@@ -165,7 +165,7 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
     // 7c. 履修済みは6科目・単位の上限に数えない、かくせる（2026-12-23）：2科目を終える → 4 / 6 科目 → 2つ足せて、どちらも単位の科目 → 3つ目は足せない → かくす・残る
     {
       const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
-      await p.goto(B + 'univ/learn/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
+      await p.goto(B + 'univ/admissions/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
       await p.evaluate(() => { localStorage.clear(); const T = window.__T; T.S.lang = 'la'; T.quickStart(T.PACKS.la); const r = T.regOf(T.PACKS.la), cur = r.terms[r.term]; r.pledge = { d: '2026-12-23' }; T.S.done = {}; cur.slice(0, 2).forEach(id => { T.S.done['la|' + id] = { d: '2026-12-22', pct: 90, n: 14 }; }); localStorage.setItem('towana-lang-v1', JSON.stringify(T.S)); });
       const reg = () => p.evaluate(() => { const S = JSON.parse(localStorage.getItem('towana-lang-v1')), r = S.reg.la; return { cr: r.terms[r.term].length, au: ((r.audit || {})[r.term] || []).length }; });
       const bar = () => p.evaluate(() => (document.querySelector('.regbar b') || {}).textContent), n0 = await reg();
@@ -184,7 +184,7 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
     // 7d. 週・章・節（2026-12-23、js/week.js）：論理学入門の新しい版に「第1週」が出る → 章を最後まで進める → 済みの印。単位は準備中（合計0、成績は残る）
     {
       const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); p.setDefaultTimeout(15000);
-      await p.goto(B + 'univ/learn/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
+      await p.goto(B + 'univ/admissions/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
       await p.evaluate(() => { localStorage.clear(); const T = window.__T; T.S.lang = 'la'; T.S.clang = 'ja'; T.quickStart(T.PACKS.la); const r = T.regOf(T.PACKS.la); r.terms[r.term] = ['las160', 'las101']; r.pledge = { d: '2026-12-23' }; T.S.done = { 'la|las101': { d: '2026-12-22', pct: 95, n: 14 } };
         r.eds = Object.assign(r.eds || {}, { las160: '2027-03' }); r.pre = { las160: '2026-12' }; localStorage.setItem('towana-lang-v1', JSON.stringify(T.S)); localStorage.setItem('towana-pre', '{"las160":"2027-03"}'); });
       await p.goto(B + 'univ/learn/?w#course/las160'); await ready(p); await p.waitForSelector('.wkl [data-w="0"]'); const n = await p.$$eval('.wkl li', a => a.length);
