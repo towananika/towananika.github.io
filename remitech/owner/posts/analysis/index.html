@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title data-ko="게시물 분석 · REMITECH">投稿分析 · REMITECH</title>
+<meta name="keywords" content="投稿分析,投稿ごとの反応,アルゴリズム基準,文の改善,制作メモ">
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
+<style>
+/* 投稿分析（2026-12-18 remitech「Aで。」＝X だけ自動で集める。置き場は投稿管理の下：2026-12-17「投稿管理のしたにおくべきだろうか」）
+   KPI と投稿した文をもとに、文で直すところを出す（「イメージはむずいので、投稿するテキストで改善すべきところを分析」）。
+   画像の気づきは制作担当へのメモだけ（「イメージやコンテンツ制作はまた別のメンバーにつたえるべき」）。
+   数は ../../../post_stats.json（tools/post_stats.py）。計算は stats-core.js。 */
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.8 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.logo{font-weight:700;letter-spacing:.08em;text-decoration:none;color:var(--text)}
+.who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
+main{flex:1}
+main.wrap{padding-top:16px;padding-bottom:40px}
+.phead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:6px}
+h1{margin:0 8px 0 0;font-size:1.4rem;line-height:1.4}
+.sel{font:700 14px var(--f);color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 30px 6px 10px;cursor:pointer;appearance:none;background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6"><path d="M0 0l5 6 5-6z" fill="%235E656E"/></svg>');background-repeat:no-repeat;background-position:right 10px center}
+.plinks{margin-left:auto;display:flex;gap:14px;font-size:14px;white-space:nowrap}
+.upd{color:var(--muted);font-size:13px;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.card b{display:block;font-size:1.5rem;line-height:1.3}
+.card span{font-size:13px;color:var(--muted)}
+section.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+section.box>h2{margin:0 0 8px;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+section.box>h2 small{font-weight:400;font-size:13px;color:var(--muted)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ul.find,ul.check{margin:0;padding-left:1.2em}
+ul.find li,ul.check li{margin:2px 0}
+.up{color:var(--ok);font-weight:700}.dn{color:#B0603A;font-weight:700}
+.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:inline-block;height:8px;border-radius:4px;background:var(--link);opacity:.55;vertical-align:middle;margin-right:6px}
+.bar.hi{background:var(--ok);opacity:.8}.bar.lo{background:#B0603A;opacity:.7}
+.txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:46em}
+.tag{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:0 7px;margin-right:4px;color:var(--muted);white-space:nowrap}
+.tag.y{border-color:#C9A227;color:var(--text)}
+.sc{font-weight:700}
+.btn{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font:700 14px var(--f);cursor:pointer}
+.btn:hover{background:var(--line)}
+.msg{font-size:13px;margin-left:8px}
+pre.brief{white-space:pre-wrap;font:13px/1.6 var(--f);background:var(--panel2);border-radius:8px;padding:10px 12px;max-height:280px;overflow:auto;margin:8px 0 0}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:6px}
+.imgs a{display:block;text-decoration:none;color:var(--text);font-size:12px}
+.imgs img{width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:var(--panel2);display:block}
+.imgs h3{grid-column:1/-1;margin:6px 0 0;font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px}
+.seg button{border:0;background:none;padding:3px 10px;font:13px var(--f);color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--panel2);color:var(--text);font-weight:700}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:14px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+@media (max-width:640px){
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .plinks{margin-left:0;width:100%}
+  section.box{padding:12px}
+  /* 投稿の表はスマホでは1投稿1枚に */
+  #posts table,#posts tbody,#posts tr,#posts td{display:block;width:100%}
+  #posts thead{display:none}
+  #posts tr{border-bottom:1px solid var(--line);padding:8px 0}
+  #posts td{border:0;padding:1px 0}
+  #posts td.n{display:inline-block;width:auto;margin-right:10px;text-align:left}
+  #posts td.n::before{content:attr(data-h) " ";color:var(--muted);font-size:12px}
+  .txt{max-width:none}
+  #feat td,#feat th{padding:5px 4px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/remitech/">REMITECH</a>
+  <div class="who" id="who"></div>
+</div></header>
+
+<main class="wrap">
+  <div class="phead">
+    <h1 data-ko="게시물 분석">投稿分析</h1>
+    <select class="sel" id="acct" aria-label="アカウント" data-ko-label="계정"></select>
+    <select class="sel" id="days" aria-label="期間" data-ko-label="기간">
+      <option value="30" data-ko="최근 30일">直近30日</option>
+      <option value="90" data-ko="최근 90일">直近90日</option>
+      <option value="0" data-ko="전체">全部</option>
+    </select>
+    <span class="plinks"><a href="/remitech/owner/posts/" data-ko="← 게시물 관리">← 投稿管理</a><a href="/remitech/owner/tasks/#analysis" data-ko="좋아요·팔로우 분석 ↗">いいね・フォロー分析 ↗</a></span>
+  </div>
+  <p class="upd" id="upd"></p>
+
+  <div id="body">
+    <div class="sk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…"><i class="w8"></i><i class="k"></i><i class="k"></i></div>
+  </div>
+</main>
+
+<footer><div class="wrap"><span>© 2026 REMITECH</span></div></footer>
+
+<script type="module">
+import { renderWho, tr } from '/remitech/owner/owner-nav.js?v=15';
+import { WEIGHTS, MIN_N, select, rows, compare, findings, topBottom, draftBrief, designMemo } from './stats-core.js?v=1';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ORDER = ['nacha', 'hiyoko', 'reel', 'yuyu', 'ret'];  // NACHA がメイン、HIYOKO がサブ（2026-12-08）
+
+// 特徴の言葉
+const G = () => ({
+  kind: [tr('形式', '형식'), { photo: tr('画像', '이미지'), video: tr('動画', '동영상'), text: tr('文だけ', '글만') }],
+  ask: [tr('問いかけ（?）', '질문(?)'), { yes: tr('あり', '있음'), no: tr('なし', '없음') }],
+  cta: [tr('返信・保存を誘う言葉', '답글·저장 유도 문구'), { yes: tr('あり', '있음'), no: tr('なし', '없음') }],
+  len: [tr('本文の長さ（タグ・リンクをのぞく）', '본문 길이(태그·링크 제외)'), { short: tr('短い（80字未満）', '짧음(80자 미만)'), mid: tr('ふつう（80〜160字）', '보통(80~160자)'), long: tr('長い（160字超）', '김(160자 초과)') }],
+  tags: [tr('タグの数（# と $）', '태그 수(#·$)'), { '0-1': '0〜1', '2': '2', '3+': tr('3以上', '3 이상') }],
+  emoji: [tr('絵文字の数', '이모지 수'), { '0-1': '0〜1', '2-3': '2〜3', '4+': tr('4以上', '4 이상') }],
+  link: [tr('リンク', '링크'), { yes: tr('あり', '있음'), no: tr('なし', '없음') }],
+  time: [tr('時間帯（韓国時間）', '시간대(한국 시간)'), { am: tr('朝 5〜11時', '아침 5~11시'), noon: tr('昼 11〜17時', '낮 11~17시'), pm: tr('夜 17〜23時', '밤 17~23시'), night: tr('深夜', '심야') }],
+  series: [tr('シリーズ（1行目の | の前）', '시리즈(첫 줄 | 앞)'), { '-': tr('なし', '없음') }],
+});
+const gName = (g) => (G()[g] || [g])[0];
+const vName = (g, v) => ((G()[g] || [])[1] || {})[v] ?? v;
+const labels = (g, better, worse) => better && worse ? tr(`${gName(g)}：「${vName(g, better)}」の方が「${vName(g, worse)}」より点が高い`, `${gName(g)}: 「${vName(g, better)}」 쪽이 「${vName(g, worse)}」보다 점수가 높음`)
+  : better ? tr(`${gName(g)}：「${vName(g, better)}」は全体より点が高い`, `${gName(g)}: 「${vName(g, better)}」는 전체보다 점수가 높음`)
+  : tr(`${gName(g)}：「${vName(g, worse)}」は全体より点が低い`, `${gName(g)}: 「${vName(g, worse)}」는 전체보다 점수가 낮음`);
+
+// 書くときの点検表（採用済みのアルゴリズム基準：platform-ranking-criteria・like-reciprocity-research、2026-12-17）
+const CHECK = () => [
+  tr('最後を答えやすい問いかけにする（X では返信・引用が いいねの10倍の重み）', '마지막을 답하기 쉬운 질문으로(X에서 답글·인용은 좋아요의 10배 가중치)'),
+  tr('保存・共有したくなる一言（言葉・豆知識・まとめ）を入れる', '저장·공유하고 싶은 한마디(명언·팁·정리)를 넣기'),
+  tr('1行目だけで何の話か分かるように（おすすめの約半分はフォロー外の人）', '첫 줄만으로 무슨 이야기인지 알 수 있게(추천의 약 절반은 팔로워가 아닌 사람)'),
+  tr('タグは少なめ（2つまで）。一方的な宣伝・否定的な言い方は避ける', '태그는 적게(2개까지). 일방적인 홍보·부정적인 표현은 피하기'),
+  tr('投稿後1時間内に、来た返信へ返す（相互の返信は強い。48時間で外れる）', '게시 후 1시간 안에 달린 답글에 답하기(상호 답글이 강함. 48시간 지나면 제외)'),
+  tr('NACHA のトークン・コインの話やそのタグは出さない', 'NACHA 토큰·코인 이야기와 그 태그는 넣지 않기'),
+];
+
+let DATA = null, CH = [], SORT = 'score';
+const md = (at) => `${+at.slice(5, 7)}/${+at.slice(8, 10)} ${at.slice(11, 16)}`;
+
+async function copy(text, msgEl) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch {
+    try { const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch { ok = false; }
+  }
+  msgEl.textContent = ok ? tr('コピーしました', '복사했습니다') : tr('コピーできませんでした。下の文を選んでコピーしてください', '복사하지 못했습니다. 아래 글을 선택해 복사해 주세요');
+  msgEl.style.color = ok ? 'var(--ok)' : '#B0603A';
+  setTimeout(() => { msgEl.textContent = ''; }, 4000);
+}
+
+function render() {
+  const ch = $('acct').value, days = +$('days').value;
+  const c = CH.find((x) => x.id === ch) || { name: ch };
+  try { localStorage.setItem('post-analysis', JSON.stringify({ ch, days })); } catch {}
+  history.replaceState(null, '', '#' + ch);
+  const rs = rows(select(DATA, ch, days));
+  const body = $('body');
+  if (!rs.length) { body.innerHTML = `<div class="empty">${tr('この期間の記録がまだありません。毎日 7:17・19:17（韓国時間）に自動で入ります。', '이 기간의 기록이 아직 없습니다. 매일 7:17·19:17(한국 시간)에 자동으로 들어옵니다.')}</div>`; return; }
+  const cmp = compare(rs), finds = findings(cmp);
+  const done = rs.filter((r) => !r.young && r.m);
+  const med = (a) => { const s = a.slice().sort((x, y) => x - y); return s.length ? (s.length % 2 ? s[s.length >> 1] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : 0; };
+  const rate = med(done.map((r) => r.rate));
+  const name = `${c.name}`;
+
+  // 1. まとめ
+  let h = `<div class="cards">
+    <div class="card"><span>${tr('投稿（48時間たった）', '게시물(48시간 경과)')}</span><b>${done.length}<small class="muted" style="font-size:13px"> / ${rs.length}</small></b></div>
+    <div class="card"><span>${tr('点の中央値', '점수 중앙값')}</span><b>${cmp.med}</b></div>
+    <div class="card"><span>${tr('表示の中央値', '노출 중앙값')}</span><b>${med(done.map((r) => r.views))}</b></div>
+    <div class="card"><span>${tr('反応率の中央値', '반응률 중앙값')}</span><b>${(rate * 100).toFixed(1)}%</b></div>
+  </div>`;
+
+  // 2. 直す点 ＋ 点検表
+  h += `<div class="two">
+  <section class="box"><h2>${tr('次の文で直す点', '다음 글에서 고칠 점')} <small>${tr(`数で分かったこと（特徴ごとに${MIN_N}本以上で出る）`, `숫자로 알게 된 것(특징별 ${MIN_N}개 이상일 때 표시)`)}</small></h2>
+    ${finds.length ? `<ul class="find">${finds.slice(0, 6).map((f) => `<li><span class="${f.better ? 'up' : 'dn'}">${f.better ? '▲' : '▼'}</span> ${esc(labels(f.g, f.better, f.worse))} <span class="muted">（${f.ratio === Infinity ? tr('大きな差', '큰 차이') : f.ratio.toFixed(1) + tr('倍', '배')}・${f.n[0]}/${f.n[1]}${tr('本', '개')}）</span></li>`).join('')}</ul>`
+      : `<p class="muted" style="margin:0">${tr('まだはっきりした差はありません。投稿がたまると出ます。', '아직 뚜렷한 차이는 없습니다. 게시물이 쌓이면 나옵니다.')}</p>`}
+  </section>
+  <section class="box"><h2>${tr('書くときの点検表', '글쓸 때 점검표')} <small>${tr('採用済みのアルゴリズム基準', '채택한 알고리즘 기준')}</small></h2>
+    <ul class="check">${CHECK().map((x) => `<li>${esc(x)}</li>`).join('')}</ul>
+  </section></div>`;
+
+  // 3. 特徴ごとの表
+  const maxR = Math.max(1, ...cmp.items.map((x) => x.ratio === Infinity ? 1 : x.ratio));
+  let lastG = '';
+  h += `<section class="box" id="feat"><h2>${tr('文の特徴と反応', '글의 특징과 반응')} <small>${tr('点の中央値を全体と比べる（48時間たった投稿）', '점수 중앙값을 전체와 비교(48시간 경과 게시물)')}</small></h2>
+  <table><thead><tr><th>${tr('特徴', '특징')}</th><th></th><th class="n">${tr('本数', '개수')}</th><th class="n">${tr('点', '점수')}</th><th class="n">${tr('表示', '노출')}</th><th>${tr('全体との比', '전체 대비')}</th></tr></thead><tbody>
+  ${cmp.items.filter((x) => x.g !== 'series' || x.v !== '-' || cmp.items.some((y) => y.g === 'series' && y.v !== '-')).map((x) => {
+    const first = x.g !== lastG; lastG = x.g;
+    const r = x.ratio === Infinity ? maxR : x.ratio, few = x.n < MIN_N || x.rest < MIN_N;
+    const cls = few ? '' : r >= 1.3 ? 'hi' : r <= 1 / 1.3 ? 'lo' : '';
+    return `<tr><td>${first ? esc(gName(x.g)) : ''}</td><td>${esc(vName(x.g, x.v))}</td><td class="n">${x.n}</td><td class="n">${x.med}</td><td class="n">${x.views}</td><td><span class="bar ${cls}" style="width:${Math.round(Math.min(r, 3) / 3 * 120)}px"></span>${x.ratio === Infinity ? '—' : x.ratio.toFixed(2)}${few ? ` <span class="muted" style="font-size:12px">${tr('まだ少ない', '아직 적음')}</span>` : ''}</td></tr>`;
+  }).join('')}</tbody></table></section>`;
+
+  // 4. 投稿ごと
+  const list = rs.slice().sort(SORT === 'score' ? (a, b) => (a.young - b.young) || b.score - a.score || b.views - a.views : (a, b) => b.p.ts - a.p.ts);
+  const feat = (r) => { const f = Object.fromEntries(r.feats); return [f.kind !== 'text' ? vName('kind', f.kind) : '', f.ask === 'yes' ? '?' : '', f.cta === 'yes' ? tr('誘い', '유도') : ''].filter(Boolean).map((t) => `<span class="tag">${esc(t)}</span>`).join(''); };
+  h += `<section class="box" id="posts"><h2>${tr('投稿ごと', '게시물별')} <span class="seg" role="group"><button type="button" data-sort="score" aria-pressed="${SORT === 'score'}">${tr('点の順', '점수순')}</button><button type="button" data-sort="new" aria-pressed="${SORT === 'new'}">${tr('新しい順', '최신순')}</button></span>
+    <small>${tr(`点＝返信×${WEIGHTS.r}＋引用×${WEIGHTS.q}＋リポスト×${WEIGHTS.rp}＋保存×${WEIGHTS.b}＋いいね×${WEIGHTS.l}（投稿から48時間の数。返信は自分の返信をのぞく）`, `점수=답글×${WEIGHTS.r}+인용×${WEIGHTS.q}+리포스트×${WEIGHTS.rp}+저장×${WEIGHTS.b}+좋아요×${WEIGHTS.l}(게시 후 48시간 수치. 답글은 우리 답글 제외)`)}</small></h2>
+  <table><thead><tr><th>${tr('日時', '일시')}</th><th>${tr('文', '글')}</th><th class="n">${tr('点', '점수')}</th><th class="n">${tr('表示', '노출')}</th><th class="n">♡</th><th class="n">${tr('返信', '답글')}</th><th class="n">RP</th><th class="n">${tr('引用', '인용')}</th><th class="n">${tr('保存', '저장')}</th></tr></thead><tbody>
+  ${list.map((r) => { const m = r.m || {}; return `<tr><td style="white-space:nowrap">${esc(md(r.p.at))}${r.young ? `<br><span class="tag y">${tr('48時間前', '48시간 전')}</span>` : ''}</td>
+    <td><a class="txt" href="${esc(r.p.url)}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${esc(r.p.text)}</a>${feat(r)}</td>
+    <td class="n sc" data-h="${tr('点', '점수')}">${r.score}</td><td class="n" data-h="${tr('表示', '노출')}">${r.views}</td><td class="n" data-h="♡">${m.l || 0}</td><td class="n" data-h="${tr('返信', '답글')}">${m.r || 0}</td><td class="n" data-h="RP">${m.rp || 0}</td><td class="n" data-h="${tr('引用', '인용')}">${m.q || 0}</td><td class="n" data-h="${tr('保存', '저장')}">${m.b || 0}</td></tr>`; }).join('')}
+  </tbody></table></section>`;
+
+  // 5. AI の下書き用
+  const brief = draftBrief({ name, days, rs, cmp, finds, checklist: CHECK(), labels });
+  h += `<section class="box"><h2>${tr('AIの下書き用', 'AI 초안용')} <small>${tr('手本・分かったこと・点検表をまとめた文。AIに渡すと、これに合わせて2〜3案を書く（公開前に人が確認）', '본보기·알게 된 것·점검표를 정리한 글. AI에 주면 이에 맞춰 2~3안을 씀(공개 전 사람이 확인)')}</small></h2>
+    <button type="button" class="btn" id="cp-brief">${tr('下書き用にコピー', '초안용으로 복사')}</button><span class="msg" id="msg-brief" role="status"></span>
+    <details><summary class="muted" style="cursor:pointer;font-size:13px;margin-top:6px">${tr('中身を見る', '내용 보기')}</summary><pre class="brief" id="brief">${esc(brief)}</pre></details></section>`;
+
+  // 6. 制作メモ（画像）
+  const to = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10), from = new Date(Date.now() + 9 * 3600e3 - 13 * 86400e3).toISOString().slice(0, 10);
+  const memo = designMemo({ name, rs, from, to });
+  const card = (r) => `<a href="${esc(r.p.url)}" target="_blank" rel="noopener"><img src="${esc(r.p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${esc(md(r.p.at))} · ${tr('点', '점수')} ${r.score} · ${tr('表示', '노출')} ${r.views}</span></a>`;
+  h += `<section class="box"><h2>${tr('制作メモ（画像）', '제작 메모(이미지)')} <small>${tr('画像は分析しません。直近2週間の反応がよい・低い画像を並べるだけ。制作担当に送る短いメモ', '이미지는 분석하지 않습니다. 최근 2주간 반응이 좋은·낮은 이미지를 나열할 뿐. 제작 담당에게 보내는 짧은 메모')}</small></h2>
+    ${memo.top.length ? `<div class="imgs"><h3>${tr('反応がよかった', '반응이 좋았던')}</h3>${memo.top.map(card).join('')}${memo.bottom.length ? `<h3>${tr('反応が低かった', '반응이 낮았던')}</h3>${memo.bottom.map(card).join('')}` : ''}</div>
+    <p style="margin:10px 0 0"><button type="button" class="btn" id="cp-memo">${tr('メモをコピー', '메모 복사')}</button><span class="msg" id="msg-memo" role="status"></span></p>` : `<p class="muted" style="margin:0">${tr('この2週間に48時間たった画像・動画の投稿がありません。', '최근 2주간 48시간 지난 이미지·동영상 게시물이 없습니다.')}</p>`}
+  </section>`;
+
+  body.innerHTML = h;
+  $('cp-brief').onclick = () => copy(brief, $('msg-brief'));
+  if ($('cp-memo')) $('cp-memo').onclick = () => copy(memo.text, $('msg-memo'));
+  body.querySelectorAll('[data-sort]').forEach((b) => b.onclick = () => { SORT = b.dataset.sort; render(); });
+}
+
+async function load() {
+  try { const r = await fetch('/remitech/posts.json', { cache: 'no-cache' }); CH = ((await r.json()).channels || []).filter((c) => (c.links || []).some((l) => l.kind === 'X')); } catch {}
+  CH.sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
+  try { const r = await fetch('/remitech/post_stats.json', { cache: 'no-cache' }); if (r.ok) DATA = await r.json(); } catch {}
+  $('acct').innerHTML = CH.map((c) => `<option value="${esc(c.id)}">${esc(c.name)} X</option>`).join('');
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('post-analysis') || '{}'); } catch {}
+  const want = location.hash.slice(1) || saved.ch;
+  if (CH.some((c) => c.id === want)) $('acct').value = want;
+  if (saved.days != null && [...$('days').options].some((o) => +o.value === saved.days)) $('days').value = String(saved.days);
+  if (!DATA) { $('body').innerHTML = `<div class="empty">${tr('まだ記録がありません。毎日 7:17・19:17（韓国時間）に自動で入ります。', '아직 기록이 없습니다. 매일 7:17·19:17(한국 시간)에 자동으로 들어옵니다.')}</div>`; return; }
+  const ran = DATA.ran ? DATA.ran.slice(5, 16).replace('-', '/').replace('T', ' ') : '';
+  $('upd').textContent = tr(`X の公開の数を毎日自動で記録（最終 ${ran}）。IG は入っていません。`, `X 공개 수치를 매일 자동 기록(최종 ${ran}). IG는 포함되지 않습니다.`) + (DATA.failed && DATA.failed.length ? tr(' 一部読めなかった：', ' 일부 못 읽음: ') + DATA.failed.join(' / ') : '');
+  render();
+}
+$('acct').addEventListener('change', render);
+$('days').addEventListener('change', render);
+new MutationObserver(() => { if (DATA) render(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+
+let started = false;
+function onUser(u) { renderWho(u); if (!started) { started = true; load(); } }
+document.addEventListener('tri-user', (e) => onUser(e.detail));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => renderWho(null));
+</script>
+</body>
+</html>
