@@ -639,7 +639,7 @@ TW_EDB('ai101', '2027-03', {
     1: "It never needs any examples, only a list of written rules.",
     2: "It is far too slow to use for anything at all in daily life.",
     3: "Old examples are always wrong, so the model must forget all of them and learn only from new ones each time it is used",
-    4: "The AI will only work on Mondays, because that is the day when most of the old checks were done in the school, and it will stay idle on other days"
+    4: "The AI will judge students from that neighborhood more fairly than anyone else, because it has seen far more records about them than about other students"
   }, x: {
     0: "It only read the subject line of each email, so it was much faster than a person reading the whole message each time",
     1: "Checkers has no fixed rules, so any program can win without much effort"
@@ -757,7 +757,7 @@ TW_EDB('ai101', '2027-03', {
     1: "毎回、使う人に答えが正しいかどうかをたずねて決める。",
     2: "時間がかかりすぎて、ふだんの生活には使えない。",
     3: "新しい例を使うと、モデルがいつもよりずっと速く動くようになり、そのぶん計算の時間が短くなってお金も節約できるから",
-    4: "昔の調べがほとんど月曜日に行われていたので、AI は月曜日だけ動くようになり、ほかの曜日にはまったく何もしなくなってしまうこと"
+    4: "くわしく調べられた地区ほど記録が多いので、AI はその地区の生徒を、ほかの地区の生徒よりも公平に、正しく見分けるようになること"
   }, x: {
     0: "メールの件名だけを読んで決めたので、中身をすべて読むよりずっと速く判断でき、そのぶんたくさんのメールを短い時間で分けられたから"
   } },
