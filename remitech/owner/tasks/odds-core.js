@@ -217,18 +217,19 @@ export function trustScore(t) {
 
 // ---- 答え合わせをまとめて（2026-12-17 remitech「答え合わせの時点が必要かも。毎回ふぉろーしてくれたかなって確認するのは大変だから。でも、フォローリストで確認できるのなら、それはいいかも」） ----
 // 2段階で見る（2026-12-23 remitech「折衷案にする。BOTかもしれないフォローには、フォローはしておくが、メモとって。７日後フォロー無けれど優先削除対象」「フォローした日から７日後ね」）
-//   UNF_DAYS＝7日：フォローした日から7日後に、返していなければ解除する（解除の判断）
-//   FOLLOW_DAYS＝14日：返し率の答え合わせはここで確定（同じ日の「フォローした14日後に確認する」。解除したあとの相手も見る）
+//   UNF_DAYS＝7日：フォローした日から7日後に、返したか・反応があったかを見るだけ（解除はまだ決めない）
+//   FOLLOW_DAYS＝14日：ここで決める。返さず反応もなければ解除、返し率の答え合わせも確定（同じ日の「フォローした14日後に確認する」）
+//   前は7日で解除していた。14日にしたのは 2026-12-28 本人「新規フォローなどはデータが不十分なので時間をおいて待つ必要があると思う。待つ期間はおすすめして」
 // いいねだけの相手は7日のまま（like-log.js の CHECK_DAYS）
 export const UNF_DAYS = 7, FOLLOW_DAYS = 14;
 export const plusDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
 const today0 = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
 // フォローした相手（act follow/both の記録 it、date はフォローした日）がいまどこか
-//   'wait' まだ／'day7' 7日の確認／'unf' 返さない→解除／'held' 7日で反応あり→続ける／'final' 14日の答え合わせ／'back' 返した／'react' 返さないが反応あり
+//   'wait' まだ（7日の確認で何もなかった人も、14日までここ）／'day7' 7日の確認／'unf' 14日で返さず反応もない→解除／'held' 7日で反応あり→続ける／'final' 14日の答え合わせ／'back' 返した／'react' 返さないが反応あり
 export function folStage(it, today = today0(), date = it.date) {
   if (it.res) return it.res.fb ? 'back' : it.res.lb ? 'react' : 'unf';
   if (date <= plusDays(today, -FOLLOW_DAYS)) return 'final';
-  if (it.w7) return it.w7.react ? 'held' : 'unf';
+  if (it.w7) return it.w7.react ? 'held' : 'wait';
   return date <= plusDays(today, -UNF_DAYS) ? 'day7' : 'wait';
 }
 export const needCheck = (it, today, date) => ['day7', 'final'].includes(folStage(it, today, date));
@@ -257,8 +258,11 @@ export function topStage(e, today = today0()) {
 //     7日後の確認に30日の点数は使わない（同じ日の本人「7日間でフォローを外すかっていう作業ではこの30日間の基準だと合わないかも」。30日の数は7日ではほとんど動かず、いいね1回では線に届かないため）
 //     線はゆるめ（同じ日の本人「30日のは、うちへ先にフォローしてくれたのだから、緩めに、でもアルゴリズム的に良いものをのこす」）：投稿しているフォロワーは反応がなくても残る。落ちるのは 止まっている人・反応のない BOT や交換目的・フォローを外した人
 //   A に点数は使わない（「7日のは、相手がフォローしてくれるとか反応とかをわからない状況」「うちも相手へ探していいねはしない」）：通知とフォロワー一覧だけで見る
+//   2026-12-28 本人（カードで「この案で直す」）：記録が足りない人は「まだわからない」で候補に入れない（scoreGap）、30日以内に反応があれば候補にしない、うちへの害がはっきりした人（mustCut）は点数に関係なく候補（scoreStep）。A も同じ
 //   点数と線は「やってみながら確認しよ」（同じ日の本人「これだと落第おおいかもしれない」）。直すのはここの数だけ
 export const SCORE_DAYS = 30, GRACE_DAYS = 7, HOLD_DAYS = 7, SCORE_OK = 40;
+// 新しくフォローした人は NEW_DAYS 日たつまで点数で候補に入れない。RX_READY＝反応の記録（12/17 から）が30日分たまる日。それより前は、反応の記録がないだけで「反応なし」としない
+export const NEW_DAYS = FOLLOW_DAYS, RX_READY = plusDays('2026-12-17', SCORE_DAYS);
 // 解除した相手は REFOLLOW_DAYS 日のあいだフォローしない（2026-12-24 本人「フォロー解除されたものは、（おすすめの期間）の間、スコアがフォローしてよくなっても追加しない」）。
 // 90日＝採点3回分（30日×3）。公式の日数はないので目安。X は、増やすためにフォローと解除をくり返すことを禁止している
 export const REFOLLOW_DAYS = 90;
@@ -277,8 +281,8 @@ export function followedAfterCut(e, o = {}) {
   if (o.at) return o.at > e.goneAt;
   return (!!e.fbAt && e.fbAt >= e.goneAt) || (!!o.fb && notFollowing(e));
 }
-// こちらへの反応1回の点。X は公開コードの重み（いいね0.7・リポスト1・返信5・引用7）の比率。IG は重みの公式の数がないので見立て。保存・DM は誰か見えないので数えない
-export const REACT_PT = { X: { like: 5, repost: 7, reply: 35, quote: 50 }, IG: { like: 10, comment: 35, share: 50 } }, REACT_MAX = 50;
+// こちらへの反応1回の点。X は公開コードの重み（いいね0.7・リポスト1・返信5・引用5）の比率（引用は 2026-12-28 に50から返信と同じ35へ）。IG は重みの公式の数がないので見立て。保存・DM は誰か見えないので数えない
+export const REACT_PT = { X: { like: 5, repost: 7, reply: 35, quote: 35 }, IG: { like: 10, comment: 35, share: 50 } }, REACT_MAX = 50;
 // 反応の数の形をそろえる：3 → いいね3、{like:1,reply:1} → そのまま。知らない種類は止める（黙って消えると点が低く出るため）
 export function cleanRx(ch, v) {
   if (v === undefined || v === null || v === '') return {};
@@ -319,16 +323,32 @@ export function badOf(e, date) {
   return out;
 }
 export const badSum = (list) => (list.some(([k]) => k === 'copy') ? BAD_PT.copy : Math.min(BAD_MAX, list.reduce((a, [, n]) => a + n, 0)));
-// 解除候補の7日間に、うちへ直接の害があったか（なりすまし・その間の宣伝コメント）。あれば反応があっても残さない
+// 点数に関係なく解除候補にする害（2026-12-28 本人「うちへ悪影響になるのである」、カードで決定）：なりすまし・詐欺・成人向け・30日に宣伝 SPAM_MAX 回以上
+export const mustCut = (e, date) => badOf(e, date).filter(([k, n]) => ['copy', 'scam', 'adult', 'harm'].includes(k) || (k === 'spam' && n >= BAD_PT.spam * SPAM_MAX)).map(([k]) => k);
+// 何日も反応をくれた人の加点（30日のうち反応があった日の数）
+export const freqPt = (days) => (days >= 4 ? 10 : days >= 2 ? 5 : 0);
+// 解除候補の7日間に、うちへ直接の害があったか（なりすまし・その間の宣伝コメント）。あれば投稿の再開やフォロー戻しでは残さない
 export const hurtSince = (e, lowAt) => e?.copy === true || (e?.spam || []).some((d) => d > lowAt);
-// v：{ ch, date 採点の日, rx 30日の反応, lastPost いちばん新しい投稿の日, changed 投稿数が前回と違う, priv 非公開で投稿が見えない, posts 投稿数, mutual こちらをフォローしているか（false だけ0点）, rel 雰囲気（true/false/null）, 減点の印 copy・scam・adult・bot・ex・spam（badOf） }
+// v：{ ch, date 採点の日, rx 30日の反応, days 30日のうち反応があった日の数, lastPost いちばん新しい投稿の日, changed 投稿数が前回と違う, priv 非公開で投稿が見えない, posts 投稿数, mutual こちらをフォローしているか（false だけ0点）, rel 雰囲気（true/false/null）, 減点の印 copy・scam・adult・bot・ex・spam（badOf） }
+// BOT は、30日以内に反応があれば引かない（2026-12-28 本人「BOTであってもうちへいい影響をくれるならばフォロバする」）
 export function scoreOf(v) {
   const T = REACT_PT[v.ch === 'IG' ? 'IG' : 'X'], ago = (n) => !!v.lastPost && v.lastPost >= plusDays(v.date, -n);
   const react = Math.min(REACT_MAX, Object.entries(v.rx || {}).reduce((a, [k, c]) => a + (T[k] || 0) * c, 0));
   const active = ago(30) || v.changed || react > 0 || (v.priv && !v.lastPost && v.posts > 0);
-  const bad = badSum(badOf(v, v.date));
-  const parts = { react, fol: v.mutual === false ? 0 : 20, act: active ? 20 : ago(60) ? 10 : 0, vibe: v.rel === true ? 10 : v.rel === false ? 0 : 5, bad: bad ? -bad : 0 };
-  return { pt: Math.max(0, parts.react + parts.fol + parts.act + parts.vibe + parts.bad), parts };
+  const bad = badSum(badOf(v, v.date).filter(([k]) => k !== 'bot' || !react));
+  const parts = { react, freq: react ? freqPt(v.days) : 0, fol: v.mutual === false ? 0 : 20, act: active ? 20 : ago(60) ? 10 : 0, vibe: v.rel === true ? 10 : v.rel === false ? 0 : 5, bad: bad ? -bad : 0 };
+  return { pt: Math.min(100, Math.max(0, parts.react + parts.freq + parts.fol + parts.act + parts.vibe + parts.bad)), parts };
+}
+// 記録がない項目（miss）を、いちばん悪い場合・いちばん良い場合で採点した幅。線をまたぐ（unk）なら「まだわからない」
+// v は scoreOf と同じで、mutual が null・undefined＝うちをフォローしているか不明、seen＝30日の反応を見た、same＝投稿数が前回と同じ
+export function scoreGap(v) {
+  const lo = { ...v }, hi = { ...v }, miss = [];
+  if (v.mutual == null) { miss.push('fol'); lo.mutual = false; hi.mutual = true; }
+  if (!v.lastPost && !v.changed && !v.same && v.posts !== 0 && !(v.priv && v.posts > 0) && !rxCount(v.rx)) { miss.push('act'); hi.lastPost = v.date; }
+  if (v.rel == null) { miss.push('vibe'); lo.rel = false; hi.rel = true; }
+  if (!v.seen && v.date < RX_READY) { miss.push('react'); hi.rx = v.ch === 'IG' ? { share: 9 } : { quote: 9 }; hi.days = 9; }
+  const min = scoreOf(lo).pt, max = scoreOf(hi).pt;
+  return { min, max, miss, unk: min < SCORE_OK && max >= SCORE_OK };
 }
 // 解除候補になってからの7日間によくなったか：こちらへの反応が1回でもあった／止まっていた投稿を再開した／外していたうちのフォローを戻した。その間にうちへ害があった（hurt）なら、残さない
 // before＝解除候補になったときの内訳 { act, fol }、now＝今の内訳、react＝解除候補になったあとの反応の数
@@ -338,6 +358,12 @@ export function scoreNext(pt, lowAt, date, better = false) {
   if (!lowAt) return pt >= SCORE_OK ? 'keep' : 'low';
   if (better) return 'keep';
   return date < plusDays(lowAt, GRACE_DAYS) ? 'wait' : 'cut';
+}
+// 次にどうするか（2026-12-28 の決まりを、点数より先に見る）：害がはっきりした人は点数・反応・日数に関係なく候補／30日以内に反応があれば続ける／記録が足りない・フォローして NEW_DAYS 日たっていない人は 'unk'／あとは点数
+export function scoreStep({ pt, lowAt, date, better = false, must = false, react = 0, unk = false }) {
+  if (must) return !lowAt ? 'low' : date < plusDays(lowAt, GRACE_DAYS) ? 'wait' : 'cut';
+  if (react > 0) return 'keep';
+  return unk ? 'unk' : scoreNext(pt, lowAt, date, better);
 }
 // フォロー管理の記録 e を今の決まりに乗せる（key はアカウント名）。前の決まりの次の点検の日は使わず、入った日（点検ずみならその日）から数え直す
 // 前からの相手（'old'）は人数が多いので、SPREAD_FROM から30日に散らす

@@ -2,8 +2,8 @@
 // プロジェクトと SNS を選ぶと、フォロー管理に登録したフォロー中の相手を1人1行で出す。状態・印・次の点検・解除候補か。
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
 import { tr } from '/remitech/owner/owner-nav.js?v=16';
-import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=32';
-import { refollowAt, followedAfterCut, cutTwice, WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, badChips, topOf, nextOf, lowWait, scoreTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=38';
+import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=33';
+import { refollowAt, followedAfterCut, cutTwice, WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, badChips, topOf, nextOf, lowWait, mustDue, scoreTip, unkTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=39';
 
 // 2026-12-17 本人「フォローリストが長すぎるので、ページ型に」：1ページ PER 人、前へ・番号・次へ
 let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', PG = 0;
@@ -19,7 +19,7 @@ const FROM = () => ({ fb: tr('フォローバック', '맞팔로우'), follow: t
 // 1人の状態（フォロー点検の決まりと同じ）
 function info(p, e, today) {
   const own = isOwn(e.acct);
-  const st = e.state === 'gone' ? 'gone' : own || e.keep ? 'watch' : e.state === 'cand' || topOf(e, today) === 'now' ? 'cand' : (nextOf(e, today) || '9') <= today ? 'due' : 'watch';
+  const st = e.state === 'gone' ? 'gone' : own || e.keep ? 'watch' : e.state === 'cand' || topOf(e, today) === 'now' ? 'cand' : (nextOf(e, today) || '9') <= today || mustDue(e, today) ? 'due' : 'watch';
   const reacted = reactedOf(e, today);
   const order = isWork(p) && st !== 'gone' && !e.keep && !own && (st === 'cand' || !!topOf(e, today));
   const keep = st !== 'gone' && (e.keep || own || reacted);
@@ -95,6 +95,7 @@ export function renderList(el, regs) {
     const row = (k, v) => v && dl.push(`<div><dt>${k}</dt><dd>${v}</dd></div>`);
     row(tr('判断', '판단'), cb.map((c) => esc(c[2])).join('・'));
     if (e.sc) row(tr('点数', '점수'), `<b>${tr(`${e.sc.pt}点`, `${e.sc.pt}점`)}</b>（${md(e.sc.date)}）${esc(scoreTip(e))}`);
+    else if (e.unk && x.st !== 'gone') row(tr('点数', '점수'), `<b>${tr('まだわからない', '아직 모름')}</b>（${md(e.unk.date)}）${esc(unkTip(e))}`);
     if (x.st === 'gone') row(tr('解除', '언팔로우'), `${md(e.goneAt || today)}${e.goneWhy ? '：' + esc(e.goneWhy) : ''}`);
     if (refollowAt(e, today)) row(tr('再フォロー', '재팔로우'), followedAfterCut(e) ? tr(`そのあとフォローしてくれた（${md(e.fbAt)}）ので、フォローバックしてよい`, `그 후 팔로우해 줘서(${md(e.fbAt)}) 맞팔해도 됨`) : cutTwice(e) ? tr(`${md(refollowAt(e, today))}からできる（2回解除したので、相手からフォローしてくれても待つ）`, `${md(refollowAt(e, today))}부터(두 번 언팔로우해서 상대가 팔로우해 줘도 기다림)`) : tr(`${md(refollowAt(e, today))}からできる（相手からフォローしてくれたら、待たずに返してよい）`, `${md(refollowAt(e, today))}부터(상대가 팔로우해 주면 기다리지 않고 맞팔해도 됨)`));
     if (x.st !== 'gone') row(tr('次の点検', '다음 점검'), nextOf(e, today) ? md(nextOf(e, today)) : '');
@@ -104,7 +105,7 @@ export function renderList(el, regs) {
     row(tr('開く', '열기'), `<a href="${esc(profUrl(CH, e.acct))}" target="_blank" rel="noopener">${esc(e.acct)} ↗</a>`);
     return `<li class="cr" title="${tr('押すと詳細', '누르면 상세')}"><span class="ac">${esc(e.acct)}</span>` +
       `<span class="cj">${chipHtml(cb.slice(0, 3)) || (memo ? '' : '<span class="no">—</span>')}${memo ? `<span class="cw">${esc(memo)}</span>` : ''}</span>` +
-      `<span class="cp${e.sc && e.sc.pt < SCORE_OK ? ' lo' : ''}">${e.sc ? tr(`${e.sc.pt}点`, `${e.sc.pt}점`) : ''}</span>` +
+      `<span class="cp${e.sc && e.sc.pt < SCORE_OK ? ' lo' : ''}">${e.sc ? tr(`${e.sc.pt}点`, `${e.sc.pt}점`) : e.unk && x.st !== 'gone' ? `<small title="${tr('まだわからない', '아직 모름')}">?</small>` : ''}</span>` +
       `<span class="cs"><span class="fcs fcs-${sc}">${esc(sl)}</span></span><span class="ct">${when}</span>` +
       `<dl class="cdet" hidden>${dl.join('')}</dl></li>`;
   }).join('');

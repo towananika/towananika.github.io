@@ -538,7 +538,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <section class="likes ana fol" id="follow-log" hidden>
     <!-- 説明は i を押すと出る（2026-12-17 remitech「この説明はIマークでみれるように。」） -->
     <div class="hrow"><h2 data-ko="신규">新規</h2><button type="button" class="hinfo" data-hinfo="folLogWhen" aria-expanded="false" aria-controls="folLogWhen" aria-label="説明" data-ko-label="설명" title="説明" data-ko-title="설명"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg></button></div>
-    <p class="when" id="folLogWhen" hidden data-ko="팔로우한 상대와 그때의 판단(왜 팔로우했나)을 기록하면 팔로우해 줄 예상이 자동으로 나온다. 7일 후(언팔로우 판단)와 14일 후(맞팔률)의 결과는 매일 9시 회차 처음에 팔로워 목록으로 한꺼번에 들어간다. 예상과 실제를 나란히 볼 수 있다. 고칠 때는 실제 칸에서 고른다.">フォローした相手と、そのときの判断（なぜフォローしたか）を記録すると、フォローしてくれる見込みが自動で出る。7日後（解除の判断）と14日後（返し率）の答えは、毎日9時の回の最初にフォロワー一覧でまとめて入る。予想と実際が並んで見られる。直すときは実際の欄で選ぶ。</p>
+    <p class="when" id="folLogWhen" hidden data-ko="팔로우한 상대와 그때의 판단(왜 팔로우했나)을 기록하면 팔로우해 줄 예상이 자동으로 나온다. 7일 후(맞팔했는지)와 14일 후(언팔로우 판단·맞팔률)의 결과는 매일 9시 회차 처음에 팔로워 목록으로 한꺼번에 들어간다. 예상과 실제를 나란히 볼 수 있다. 고칠 때는 실제 칸에서 고른다.">フォローした相手と、そのときの判断（なぜフォローしたか）を記録すると、フォローしてくれる見込みが自動で出る。7日後（返したか）と14日後（解除の判断・返し率）の答えは、毎日9時の回の最初にフォロワー一覧でまとめて入る。予想と実際が並んで見られる。直すときは実際の欄で選ぶ。</p>
     <div id="folLogBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -889,13 +889,13 @@ function showSub() {
   if (lk) drawLikes();
   if (hw) drawHw();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=32').then((m) => m.drawAnalysis(true));
-  if (ll) import('./like-log.js?v=32').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=32').then(() => import('./follow-log.js?v=52')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=32').then(() => import('./follow-log.js?v=52')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=32').then(() => import('./follow-log.js?v=52')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=32').then(() => import('./follow-log.js?v=52')).then((m) => m.drawCheck(true));
-  if (fli) import('./like-log.js?v=32').then(() => import('./follow-log.js?v=52')).then((m) => m.drawList(true));
+  if (an) import('./like-log.js?v=33').then((m) => m.drawAnalysis(true));
+  if (ll) import('./like-log.js?v=33').then((m) => m.drawLog(true));
+  if (fo) import('./like-log.js?v=33').then(() => import('./follow-log.js?v=53')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=33').then(() => import('./follow-log.js?v=53')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=33').then(() => import('./follow-log.js?v=53')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=33').then(() => import('./follow-log.js?v=53')).then((m) => m.drawCheck(true));
+  if (fli) import('./like-log.js?v=33').then(() => import('./follow-log.js?v=53')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
@@ -976,7 +976,7 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=32').catch(() => {});
+import('./like-log.js?v=33').catch(() => {});
 // AIの作業記録（aiLog.add など。/remitech/owner/ai/）
 import('/remitech/owner/ai/ailog.js?v=1').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
