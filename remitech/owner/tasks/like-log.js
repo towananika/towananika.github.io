@@ -7,8 +7,8 @@
 //       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, rs?:['notif',…], tf?, tg?, age?, bot?, w7?:{ at, by, react? }, res?:{ fb, lb, at, by, early? } }] }] }] }
 //   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
 import { tr } from '/remitech/owner/owner-nav.js?v=16';
-import { UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, KINDS, cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=17';
-import { makeJudge, numsOf, oddsWord } from './judge.js?v=19';
+import { UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, KINDS, cleanJudge, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=18';
+import { makeJudge, numsOf, oddsWord } from './judge.js?v=20';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -97,7 +97,7 @@ export async function add(p, round) {
   // 解除して90日たっていない相手はフォローとして入れない（follow-check.js の holds）。「両方」はいいねだけにする。もうその日の記録にある相手は止めない
   const had = new Set(day.rounds.flatMap((x) => (x.ch === ch ? x.items || [] : [])).filter((x) => isFolAct(x.act)).map((x) => keyOf(x.acct)));
   const fol = items.filter((x) => isFolAct(x.act) && !had.has(keyOf(x.acct))).map((x) => x.acct);
-  const FC = fol.length ? window.followCheck || await import('./follow-check.js?v=37') : null, hold = FC ? await FC.holds(p, ch, fol, date) : [];
+  const FC = fol.length ? window.followCheck || await import('./follow-check.js?v=38') : null, hold = FC ? await FC.holds(p, ch, fol, date) : [];
   if (hold.length) {
     const no = new Set(hold.map((x) => keyOf(x.acct)));
     for (let i = items.length - 1; i >= 0; i--) if (no.has(keyOf(items[i].acct))) { if (items[i].act === 'both') { items[i].act = 'like'; delete items[i].ft; } else if (items[i].act === 'follow') items.splice(i, 1); }

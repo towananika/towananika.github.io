@@ -270,8 +270,10 @@ export const refollowAt = (e, date = today0()) => { if (!e || e.state !== 'gone'
 export const notFollowing = (e) => !!e && (e.mutual === false || (e.mutual === undefined && (e.rule === 'react' || e.from === 'react' || (e.from === 'follow' && !!e.goneAt && e.since === e.goneAt))));
 // 解除したあとのフォローか。fbAt＝フォロワー一覧で気づいた日（syncMutual が入れる）。o.fb＝いま通知・お知らせでフォローバックできる人、o.at＝相手がフォローしてくれた日（分かるとき。解除の日より後だけ）
 // 解除する前からフォローしてくれていた人は数えない
+// 2回以上解除した人（cuts＝前に解除した日がある）は対象にしない：相手からフォローしてくれても90日待つ（2026-12-28 本人「いいよ」。解除→フォローのくり返しを防ぐ）
+export const cutTwice = (e) => !!e && e.state === 'gone' && (e.cuts || []).length > 0;
 export function followedAfterCut(e, o = {}) {
-  if (!e || e.state !== 'gone' || !e.goneAt) return false;
+  if (!e || e.state !== 'gone' || !e.goneAt || cutTwice(e)) return false;
   if (o.at) return o.at > e.goneAt;
   return (!!e.fbAt && e.fbAt >= e.goneAt) || (!!o.fb && notFollowing(e));
 }

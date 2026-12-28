@@ -286,6 +286,9 @@ test('followedAfterCut: 解除したあとのフォローだけ数える', () =>
   assert.equal(followedAfterCut(e, { fb: true }), false);                               // 分からないときは止めたまま
   assert.equal(followedAfterCut(e, { fb: true, at: '2026-12-25' }), true); assert.equal(followedAfterCut({ ...e, mutual: false }, { fb: true, at: '2026-12-20' }), false);
   assert.equal(followedAfterCut({ ...e, state: 'watch', mutual: false }, { fb: true }), false);
+  // 2回解除した人は、相手からフォローしてくれても待つ
+  assert.equal(followedAfterCut({ ...e, mutual: false, fbAt: '2026-12-26', cuts: ['2026-09-01'] }, { fb: true }), false);
+  assert.equal(followedAfterCut({ ...e, cuts: ['2026-09-01'] }, { fb: true, at: '2026-12-26' }), false);
   assert.equal(notFollowing({ ...e, from: 'follow', since: '2026-12-24' }), true); assert.equal(notFollowing({ ...e, from: 'follow' }), false);
   assert.equal(refollowAt({ ...e, mutual: true, fbAt: '2026-12-26' }, '2026-12-27'), '2027-03-24');   // こちらから新しくフォローする90日はそのまま
   // 点は足さなくても、投稿しているフォロワーは線に届く
