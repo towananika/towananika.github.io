@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { REFOLLOW_DAYS, refollowAt, LIFT, scoreOf, badOf, hurtSince, scoreNext, scoreReview, improved, cleanRx, rxSum, rxMax, toRule, toFollower, SCORE_OK, folStage, dayResult, settled, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { REFOLLOW_DAYS, refollowAt, notFollowing, followedAfterCut, LIFT, scoreOf, badOf, hurtSince, scoreNext, scoreReview, improved, cleanRx, rxSum, rxMax, toRule, toFollower, SCORE_OK, folStage, dayResult, settled, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -275,4 +275,19 @@ test('refollowAt: 解除した相手は90日のあいだフォローしない', 
   assert.equal(refollowAt(e, '2026-12-20'), null);   // 解除より前の日の記録は止めない
   assert.equal(refollowAt({ ...e, state: 'watch' }, '2026-12-25'), null);
   assert.equal(refollowAt(undefined, '2026-12-25'), null);
+});
+
+test('followedAfterCut: 解除したあとのフォローだけ数える', () => {
+  const e = { acct: '@a', state: 'gone', goneAt: '2026-12-24', from: 'fb', since: '2026-12-01' };
+  assert.equal(followedAfterCut({ ...e, mutual: false }), false);                       // まだフォローしてくれていない
+  assert.equal(followedAfterCut({ ...e, mutual: false }, { fb: true }), true);          // 通知に出た
+  assert.equal(followedAfterCut({ ...e, mutual: true, fbAt: '2026-12-26' }), true);     // フォロワー一覧で気づいた
+  assert.equal(followedAfterCut({ ...e, mutual: true }, { fb: true }), false);          // 解除する前からのフォロー
+  assert.equal(followedAfterCut(e, { fb: true }), false);                               // 分からないときは止めたまま
+  assert.equal(followedAfterCut(e, { fb: true, at: '2026-12-25' }), true); assert.equal(followedAfterCut({ ...e, mutual: false }, { fb: true, at: '2026-12-20' }), false);
+  assert.equal(followedAfterCut({ ...e, state: 'watch', mutual: false }, { fb: true }), false);
+  assert.equal(notFollowing({ ...e, from: 'follow', since: '2026-12-24' }), true); assert.equal(notFollowing({ ...e, from: 'follow' }), false);
+  assert.equal(refollowAt({ ...e, mutual: true, fbAt: '2026-12-26' }, '2026-12-27'), '2027-03-24');   // こちらから新しくフォローする90日はそのまま
+  // 点は足さなくても、投稿しているフォロワーは線に届く
+  assert.ok(scoreOf({ ch: 'X', date: '2026-12-31', rel: null, lastPost: '2026-12-20', mutual: true }).pt >= SCORE_OK);
 });
