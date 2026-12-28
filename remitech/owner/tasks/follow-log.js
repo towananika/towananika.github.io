@@ -3,13 +3,13 @@
 // 記録は いいね分析 と同じ文書（ハブの /posts、likes-YYYY-MM）の act:'follow'（フォローだけ）・'both'（先にいいね＋フォロー）の相手。
 // アカウントのフォロワー数・フォロー数は同じ文書の counts[ch][date] = { followers, following, by, at }（運用アカウントは フォロワー＞フォロー を保つ）。
 import { tr } from '/remitech/owner/owner-nav.js?v=16';
-import { PROJ, UNF_DAYS, FOLLOW_DAYS, isDue, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, folResults, setKinds, predModel } from './like-log.js?v=33';
-import { makeJudge, KL, TL, trustWhy, trustBadge } from './judge.js?v=21';
-import { REFOLLOW_DAYS, refollowAt, loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FB_ROUND, FB_TIMES, REACT_MIN, scoreRule, badRule, SCORE_DAYS, HOLD_DAYS, add as fcAdd, syncMutual, isOwn } from './follow-check.js?v=39';
+import { checkLikes, PROJ, UNF_DAYS, FOLLOW_DAYS, isDue, kstDay, prevMonth, esc, md, pct, rate, chName, calcStats, groupBy, get as getDoc, renderLogSection, results, folResults, setKinds, predModel } from './like-log.js?v=34';
+import { makeJudge, KL, TL, trustWhy, trustBadge } from './judge.js?v=22';
+import { REFOLLOW_DAYS, refollowAt, loadRegs, syncBack, summarize, renderCheck, bindCheck, setFilter, FB_LIMIT, FB_ROUND, FB_TIMES, REACT_MIN, scoreRule, badRule, SCORE_DAYS, HOLD_DAYS, add as fcAdd, syncMutual, isOwn } from './follow-check.js?v=40';
 // フォローしてくれる見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する。また、その判断がのちに合ってか、みればいい」
 // 「予想と実際（フォローしたかどうか）をあとの記録でみれるようにすればいいね」）。計算は odds-core.js
-import { REASONS, kindOf, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, folStage, needCheck, settled, matchDue, followersComplete, FOLLOWERS_MIN_RATIO, plusDays } from './odds-core.js?v=19';
-import { overall, sureOf, effectOf, DAYS as OV_DAYS } from './overall-core.js?v=5';
+import { REASONS, kindOf, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, folStage, needCheck, settled, matchDue, followersComplete, FOLLOWERS_MIN_RATIO, plusDays } from './odds-core.js?v=20';
+import { overall, sureOf, effectOf, DAYS as OV_DAYS } from './overall-core.js?v=6';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -81,7 +81,12 @@ async function checkDue(p, ch, o = {}) {
   for (const [date, map] of Object.entries(byDate)) await folResults(p, date, map, 'ai', { at, note: 'followers-list' });
   const items = m.filter((x) => x.back).map((x) => ({ acct: x.acct, followed: x.date, from: x.back === true ? 'follow' : 'react' }));
   if (items.length) await fcAdd(p, { ch, items, by: 'ai' });
-  if (followersComplete(fl.length, o.total)) sum.mutual = await syncMutual(p, ch, fl);   // 一覧が足りないとき（force）は「外した」と誤るので入れない
+  if (followersComplete(fl.length, o.total)) {
+    // いいねだけの相手も、同じ一覧で「返した・返していない」を入れる（2026-12-28）。いいねの前からのフォロワーは入れない
+    const box = Object.fromEntries((await window.followCheck.list(p, ch)).map((e) => [String(e.acct).replace(/^@/, '').toLowerCase(), e]));
+    sum.likes = await checkLikes(p, ch, fl, { at, before: (a, d) => { const e = box[String(a).replace(/^@/, '').toLowerCase()]; return !!e && ['fb', 'old'].includes(e.from) && e.since <= d && e.mutual !== false; } });
+    sum.mutual = await syncMutual(p, ch, fl);
+  }   // 一覧が足りないとき（force）は「外した」と誤るので入れない
   CACHE = null;
   return { ...sum, list };
 }
@@ -467,7 +472,7 @@ export async function drawList(force) {
   busy = true;
   try {
     const docs = await ensureCache(force);
-    const { renderList, bindList } = await import('./follow-list.js?v=23');
+    const { renderList, bindList } = await import('./follow-list.js?v=24');
     renderList(el, docs.regs);
     bindList(el, () => renderList(el, CACHE.regs));
   } catch (e) { el.innerHTML = errHtml(e); }
