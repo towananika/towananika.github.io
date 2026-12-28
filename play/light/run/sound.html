@@ -60,10 +60,10 @@ p{margin:0 0 12px;color:var(--sub)}
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const SONGS = [['title-morning', 'タイトル（昼）', '雨上がりの朝。明るく軽い、ギターとピアノ'], ['title-night', 'タイトル（夜）', '灯が1つずつともる、静かなピアノ'], ['prep', '作戦をえらぶ時', '考えるじゃまをしない、小さなやる気'], ['win', '1着', '節が明るく一気にひらく'], ['home', '負けた日の帰り道', '古いピアノとチェロ。責めない曲'], ['rest', '休む時', '4秒で大きくなり6秒で静まる。ゆっくりした息と同じ速さ']];
+  const SONGS = [['title-morning', 'タイトル（昼）', '雨上がりの朝。明るく軽い、ギターとピアノ'], ['title-night', 'タイトル（夜）', '灯が1つずつともる、静かなピアノ'], ['prep', '作戦をえらぶ時', '考えるじゃまをしない、小さなやる気'], ['win', '1着', '節が明るく一気にひらく'], ['home', '負けた日の帰り道', '古いピアノとチェロ。責めない曲'], ['rest', '休む時', '4秒で大きくなり6秒で静まる。ゆっくりした息と同じ速さ'], ['walk', '町を歩く', 'ギターとピアノで、歩く速さ。灯が1つずつともる'], ['wear', '着がえ', 'つまむ弦と木の音で、はねる。鏡の前でくるっと回る'], ['wish', '願いが叶う', 'オルゴール1つから始まり、18秒で全員の音にひらく']];
   const AMBS = [['station', '駅前'], ['river', '川ぞい'], ['bridge', '橋'], ['hill', '坂の昼'], ['night', '坂の夜'], ['tunnel', 'トンネル'], ['cheer', '沿道の応援']];
   const SES = [['go', 'スタート'], ['step', '足音・かわいた道'], ['wetstep', '足音・ぬれた道'], ['breath', '息'], ['pass', '追いぬき'], ['spurt', 'スパート'], ['heart', '胸の音'], ['slow', 'ゆっくりになる時'], ['goal', 'ゴール'], ['cheer', '歓声'], ['first', '1着'], ['placed', '2着と3着'], ['home', 'それより後ろ'], ['best', '自分の最高記録'], ['lamp', '灯がつく'], ['tap', 'ボタン'], ['ok', '決定'], ['back', 'もどる'], ['choose', '作戦をえらぶ'], ['map', '地図へ移る']];
-  const LEN = { 'title-morning': 49.7, 'title-night': 53.3, prep: 41.7, rest: 80, win: 40, home: 53 };
+  const LEN = { 'title-morning': 49.7, 'title-night': 53.3, prep: 41.7, rest: 80, win: 40, home: 53, walk: 76.4, wear: 42.9, wish: 54.8 };
   let ac = null, out = null, s = null, cur = null, amb = null, n = 0;
   function on() { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createDynamicsCompressor(); out.threshold.value = -6; out.ratio.value = 12; out.connect(ac.destination); s = LightSound.create(ac, out); s.bus.song.gain.value = 0.8; } ac.resume(); return s; }
   const say = (t) => { $('msg').textContent = t; };
