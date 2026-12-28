@@ -93,3 +93,4 @@ body[data-look=mount] .wx-c-night{fill:#000;fill-opacity:.28}@media(prefers-colo
 /* 後ろが透けても、いちばん明るい所と暗い所の両方で文字の比7以上（2026-12-27 画面の色を測って決めた） */
 body[data-look]:not([data-look=mount]) .simple-weather{--muted:#37322b;--sun:#7d110c;--sat:#10367f;--blue:#1c3a59}@media(prefers-color-scheme:dark){body[data-look]:not([data-look=mount]){--text:#f7f4ee}body[data-look]:not([data-look=mount]) .simple-weather{--muted:#ece7dc;--sun:#ffd2cb;--sat:#cbdfff;--blue:#d6e6f7}}
 body[data-look=mount] .simple-weather{--muted:#eef2f8;--sun:#ffd6cf;--sat:#d2e4ff;--blue:#dbe9fc}
+.wx-strip .wx-a-amount{font-size:15px;font-weight:700;fill:#fff}.wx-strip .wx-s-edge{font-size:14px;fill:var(--muted)}.wx-c-nowbg{fill:var(--text);fill-opacity:.1}
