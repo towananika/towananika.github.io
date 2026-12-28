@@ -8524,7 +8524,7 @@
       "channel": "nacha",
       "platform": "TT",
       "followers": 56,
-      "hearts": 3722,
+      "hearts": 3723,
       "videos": 172,
       "source": "auto"
     },
@@ -8573,7 +8573,7 @@
       "date": "2026-12-28",
       "channel": "ret",
       "platform": "X",
-      "followers": 371,
+      "followers": 372,
       "following": 2153,
       "source": "auto"
     },
@@ -8594,7 +8594,7 @@
       "source": "auto"
     }
   ],
-  "updated": "2026-12-28T03:24:00.026380+00:00",
+  "updated": "2026-12-28T03:29:18.391989+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -8604,7 +8604,7 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-28T11:10:07+09:00",
+    "ran": "2026-12-28T12:24:59+09:00",
     "ok": 9,
     "failed": [
       "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
