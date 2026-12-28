@@ -107,12 +107,13 @@ function legend(days) {
   var used = {}, box = el('details', 'wx-more wx-legend'); box.append(el('summary', '', '色の意味')); days.forEach(function (d) { R.BANDS.forEach(function (b, i) { var z = i + 1 < R.BANDS.length ? R.BANDS[i + 1].from : 99; if (d.max >= b.from && d.min < z) used[b.id] = 1; }); });
   [['この1週間に出る色', true], ['ほかの色', false]].forEach(function (g) { var ul = el('ul'); R.BANDS.forEach(function (b) { if (!!used[b.id] !== g[1]) return; var li = el('li'), t = el('div'); t.append(el('b', '', b.name + '（' + b.range + '）'), el('span', '', b.why)); li.append(paint(el('i'), b), t); ul.append(li); }); if (ul.children.length) box.append(el('h4', '', g[0]), ul); }); return box;
 }
-// o.days[日付]={min,max}。気温と色だけ。今週の日曜から、予報のある週まで（過ぎた週は出さない。2026-12-27 本人）
+// o.days[日付]={min,max}。気温と色だけ。今週の日曜から4週、予報がその先まであればそこまで（過ぎた週は出さない。2026-12-27 本人。「いつも４周以上はみれるように」2026-12-28 本人）。予報のない日は日付だけ
 function calendar(o) {
-  var box = el('div', 'wx-cal'), grid = el('div', 'wx-cal-grid'), start = new Date(o.today), end = new Date(o.last), y = start.getUTCFullYear(), m = start.getUTCMonth() + 1, m2 = end.getUTCMonth() + 1;
+  var box = el('div', 'wx-cal'), grid = el('div', 'wx-cal-grid'), start = new Date(o.today), end = new Date(o.last), y = start.getUTCFullYear(), m = start.getUTCMonth() + 1, m2;
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay()); end.setUTCDate(end.getUTCDate() + 6 - end.getUTCDay());
+  end = new Date(Math.max(end, start.getTime() + 27 * 864e5)); m2 = end.getUTCMonth() + 1;
   box.append(el('h3', '', y + '年' + m + '月' + (m2 !== m ? '〜' + m2 + '月' : '')));
   ['日', '月', '火', '水', '木', '金', '土'].forEach(function (w, i) { grid.append(el('span', 'wx-cal-w' + (i ? i === 6 ? ' sat' : '' : ' sun'), w)); });
-  start.setUTCDate(start.getUTCDate() - start.getUTCDay()); end.setUTCDate(end.getUTCDate() + 6 - end.getUTCDay());
   for (var d = start; d <= end; d = new Date(d.getTime() + 864e5)) grid.append(cell(d, d.toISOString().slice(0, 10)));
   function cell(d, date) {
     var x = o.days[date], c = x && R.band(x.max), b = paint(el(x ? 'button' : 'span', 'wx-cal-d' + (date === o.today ? ' today' : '') + (date === o.selected ? ' sel' : '') + (x ? '' : ' none')), c);
