@@ -119,7 +119,7 @@ export function fromReplies(chores, book, covered, base) {
     if (!url && !tmp) continue;   // AI がやったと分かる印（仮チェックか返信先のリンク）があるものだけ
     const key = `task:${date}|${id}`; if (covered.has(key)) continue;
     const [p, ch] = id.split('|'); if (!PROJ[p]) continue;
-    const at = v?.at || chores.at?.[date]?.['ai:' + id] || chores.at?.[date]?.[id] || '';
+    const at = String(v?.at || '').split('|')[0] || chores.at?.[date]?.['ai:' + id] || chores.at?.[date]?.[id] || '';
     out.push(der({ id: key, p, kind: 'reply', ch, at, day: date, keys: [key], from: 'task', links: url ? [{ t: '', url }] : [], ok: !tmp, res: { st: '' }, gap: !!base && !base.has(key) }));
   }
   return out;
