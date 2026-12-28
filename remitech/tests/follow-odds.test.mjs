@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { REFOLLOW_DAYS, refollowAt, notFollowing, followedAfterCut, LIFT, scoreOf, badOf, hurtSince, scoreNext, scoreReview, improved, cleanRx, rxSum, rxMax, toRule, toFollower, SCORE_OK, folStage, dayResult, settled, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { REFOLLOW_DAYS, refollowAt, notFollowing, followedAfterCut, LIFT, scoreOf, badOf, hurtSince, scoreNext, scoreGap, scoreStep, mustCut, NEW_DAYS, RX_READY, scoreReview, improved, cleanRx, rxSum, rxMax, toRule, toFollower, SCORE_OK, folStage, dayResult, settled, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -154,11 +154,11 @@ test('通知の反応：答えが集まると実際の数に置きかわる', ()
   assert.ok(P(['nlike']) < P([]), `${P(['nlike'])} ${P([])}`);
 });
 
-test('フォローした相手：7日で解除の判断、14日で返し率の答え', () => {
+test('フォローした相手：7日で返したかを見て、14日で解除の判断と返し率の答え', () => {
   const T = '2026-12-30', st = (o) => folStage({ date: '2026-12-23', ...o }, T);
   assert.equal(folStage({ date: '2026-12-24' }, T), 'wait');
   assert.equal(st({}), 'day7');                      // 12/23 にフォロー → 12/30 が7日後
-  assert.equal(st({ w7: {} }), 'unf');
+  assert.equal(st({ w7: {} }), 'wait');              // 7日で返していなくても、14日までは解除にしない
   assert.equal(st({ w7: { react: true } }), 'held');
   assert.equal(folStage({ date: '2026-12-16', w7: {} }, T), 'final');
   assert.equal(folStage({ date: '2026-12-16' }, T), 'final');
@@ -200,8 +200,8 @@ test('点数：反応・フォロー・活動・雰囲気を足し、BOT・詐�
   assert.equal(pt({ rel: false }), 40);                                  // 雰囲気が合わなくても、投稿しているフォロワーは残る（線はゆるめ）
   assert.ok(pt({ rel: false }) >= SCORE_OK && pt({ lastPost: null }) < SCORE_OK && pt({ bot: true }) < SCORE_OK && pt({ ex: true }) < SCORE_OK);
   assert.equal(pt({ rel: false, rx: { like: 1 } }), 45);
-  assert.equal(pt({ rel: false, bot: true }), 10); assert.equal(pt({ rel: false, bot: true, rx: { reply: 1 } }), 45);
-  assert.equal(pt({ bot: true, scam: true }), 0); assert.equal(pt({ bot: true, scam: true, rel: true, rx: { quote: 1 } }), 50);   // 合わせて50まで。強い反応があれば残る
+  assert.equal(pt({ rel: false, bot: true }), 10); assert.equal(pt({ rel: false, bot: true, rx: { reply: 1 } }), 75);   // BOT でも反応があれば引かない
+  assert.equal(pt({ bot: true, scam: true }), 0); assert.equal(pt({ bot: true, scam: true, rel: true, rx: { quote: 1 } }), 55);   // 反応があれば BOT の分は引かない（詐欺の30だけ）
   assert.equal(pt({ harm: true }), 15);                                  // 前の印（詐欺・成人向け）も同じ点
   assert.equal(pt({ ex: true }), 25);
   assert.equal(pt({ lastPost: null }), 25); assert.equal(pt({ lastPost: '2026-11-10' }), 35);
@@ -210,6 +210,39 @@ test('点数：反応・フォロー・活動・雰囲気を足し、BOT・詐�
   assert.equal(pt({ mutual: false }), 25); assert.equal(pt({ mutual: false, rx: { reply: 1 } }), 60);
   assert.equal(pt({ rel: true, rx: { quote: 3 } }), 100);
   assert.equal(pt({ ch: 'IG', rx: { like: 1, comment: 1 } }), 90);
+});
+
+test('点数：何日も反応をくれた人に加点、上限100、引用は返信と同じ', () => {
+  const pt = (o) => scoreOf({ ch: 'X', date: '2026-12-31', rel: null, lastPost: '2026-12-20', ...o }).pt;
+  assert.equal(pt({ rx: { quote: 1 } }), pt({ rx: { reply: 1 } }));
+  assert.deepEqual([1, 2, 3, 4, 9].map((days) => pt({ rx: { like: 2 }, days })), [55, 60, 60, 65, 65]);
+  assert.equal(pt({ days: 5 }), 45);                                     // 反応がなければ足さない
+  assert.equal(pt({ rel: true, rx: { quote: 3 }, days: 5 }), 100);
+});
+
+test('害がはっきりした人：点数に関係なく解除候補、7日後も印がそのままなら解除', () => {
+  const D = '2026-12-31', kinds = (o) => mustCut(o, D);
+  assert.deepEqual([kinds({ copy: true }), kinds({ scam: true }), kinds({ adult: true }), kinds({ harm: true })], [['copy'], ['scam'], ['adult'], ['harm']]);
+  assert.deepEqual([kinds({ bot: true, ex: true }), kinds({ spam: ['2026-12-30'] }), kinds({ spam: ['2026-11-01', '2026-12-30'] })], [[], [], []]);
+  assert.deepEqual(kinds({ spam: ['2026-12-20', '2026-12-30'] }), ['spam']);
+  const s = (o) => scoreStep({ pt: 100, date: D, must: true, react: 5, unk: true, ...o });
+  assert.equal(s({}), 'low'); assert.equal(s({ lowAt: '2026-12-25' }), 'wait'); assert.equal(s({ lowAt: '2026-12-24', better: true }), 'cut');
+});
+
+test('反応がある人は候補にしない、記録が足りない人は「まだわからない」', () => {
+  const s = (o) => scoreStep({ pt: 10, date: '2026-12-31', ...o });
+  assert.equal(s({ react: 1 }), 'keep'); assert.equal(s({ react: 1, lowAt: '2026-12-01' }), 'keep');
+  assert.equal(s({ unk: true }), 'unk'); assert.equal(s({ unk: true, lowAt: '2026-12-01' }), 'unk');
+  assert.equal(s({}), 'low'); assert.equal(s({ lowAt: '2026-12-01' }), 'cut'); assert.equal(s({ pt: 40 }), 'keep');
+  assert.equal(NEW_DAYS, 14); assert.equal(RX_READY, '2027-01-16');
+  const g = (o) => scoreGap({ ch: 'X', date: '2026-12-31', rel: null, ...o });
+  assert.deepEqual([g({}).unk, g({}).miss], [true, ['fol', 'act', 'vibe', 'react']]);
+  assert.equal(g({ mutual: true, lastPost: '2026-12-20' }).unk, false);                                       // いちばん悪くても40点
+  assert.equal(g({ mutual: false, rel: false, lastPost: '2026-10-01' }).unk, true);                           // 反応の記録がまだ30日分ない
+  assert.deepEqual([g({ mutual: false, rel: false, lastPost: '2026-10-01', seen: true })].map((x) => [x.unk, x.max]), [[false, 0]]);   // 反応を見たと分かっていれば決められる
+  assert.equal(g({ mutual: false, rel: false, lastPost: '2026-10-01', date: RX_READY }).unk, false);
+  assert.equal(g({ mutual: true, seen: true }).unk, true);                                                    // 投稿しているかが不明
+  assert.equal(g({ mutual: true, seen: true, posts: 0 }).unk, false); assert.equal(g({ mutual: true, seen: true, posts: 9, same: true }).unk, false);
 });
 
 test('反応の数：種類の決まり、日ごとの合計、二重に数えない', () => {

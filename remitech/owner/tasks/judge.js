@@ -3,7 +3,7 @@
 // 「いいね記録で、もっと見やすく…ユーザー名といいねした判断の根拠、フォローしてくれる予想の確率くらいかな」
 // 「手作業でもできるように作ってはおく」（ふだんは AI が入れる）
 import { tr } from '/remitech/owner/owner-nav.js?v=16';
-import { UNF_DAYS, FOLLOW_DAYS, plusDays, settled, KINDS, kindOf, REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N, whyNums, level5, ODDS_CUTS, TRUST_CUTS, showPct, showScore } from './odds-core.js?v=18';
+import { UNF_DAYS, FOLLOW_DAYS, plusDays, settled, KINDS, kindOf, REASONS, SMALL, FRESH_H, predict as oddsPredict, features, fmtPct, rowTrust, MIN_N, TRUST_HIGH_N, whyNums, level5, ODDS_CUTS, TRUST_CUTS, showPct, showScore } from './odds-core.js?v=19';
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const md = (d) => +d.slice(5, 7) + '/' + +d.slice(8);
@@ -67,7 +67,7 @@ export function makeJudge({ mode, getModel, getTrust }) {
       `<label>${tr('相手のフォロー数', '상대 팔로우 수')}<input type="number" name="tg" min="0" inputmode="numeric" value="${v('tg')}" placeholder="1500"></label>` +
       `<label>${tr('投稿から何時間', '게시 후 몇 시간')}<input type="number" name="age" min="0" step="0.5" inputmode="decimal" value="${v('age')}" placeholder="20"></label></div>` +
       `<p class="jnote">${tr(`数を入れると「フォロワー＜フォロー」「1万以下」「${FRESH_H}h以内」は数から自動でチェックします。`, `숫자를 넣으면 "팔로워<팔로우" "1만 이하" "${FRESH_H}h 이내"는 숫자로 자동 체크합니다.`)}</p>` +
-      (isFol ? `<div class="jchk"><label class="jc"><input type="checkbox" name="bot"${cur.bot ? ' checked' : ''}><span>${tr(`BOTかも（${UNF_DAYS}日後に返していなければ優先して解除）`, `BOT일 수도(${UNF_DAYS}일 후 맞팔 없으면 우선 언팔로우)`)}</span></label></div>` : '') +
+      (isFol ? `<div class="jchk"><label class="jc"><input type="checkbox" name="bot"${cur.bot ? ' checked' : ''}><span>${tr(`BOTかも（${FOLLOW_DAYS}日後に返していなければ優先して解除）`, `BOT일 수도(${FOLLOW_DAYS}일 후 맞팔 없으면 우선 언팔로우)`)}</span></label></div>` : '') +
       (isFol ? `<div class="row"><label title="${tr('個人＝1人の人（作家・ファンなど）、ビジネス＝会社・店・団体・メディア・公式', '개인=한 사람(작가·팬 등), 비즈니스=회사·가게·단체·미디어·공식')}">${tr('相手の種類', '상대 종류')}<select name="kd">${['', ...KINDS].map((k) => `<option value="${k}"${k === kindOf(cur) ? ' selected' : ''}>${esc(KL()[k])}</option>`).join('')}</select></label></div>` : '') +
       `<output class="odds" data-odds></output></fieldset>`;
   },
@@ -118,7 +118,7 @@ export function makeJudge({ mode, getModel, getTrust }) {
   chips(it, o = {}) {
     const m = curModel(), f = features(it, m?.hist);
     const hit = REASONS.filter((r) => f.has(r.k)), max = o.max || hit.length;
-    const bot = it.bot ? `<span class="rsn" title="${tr(`BOTかもしれない：${UNF_DAYS}日後に返していなければ優先して解除`, `BOT일 수도: ${UNF_DAYS}일 후 맞팔 없으면 우선 언팔로우`)}">${tr('BOTかも', 'BOT?')}</span>` : '';
+    const bot = it.bot ? `<span class="rsn" title="${tr(`BOTかもしれない：${FOLLOW_DAYS}日後に返していなければ優先して解除`, `BOT일 수도: ${FOLLOW_DAYS}일 후 맞팔 없으면 우선 언팔로우`)}">${tr('BOTかも', 'BOT?')}</span>` : '';
     const k = kindOf(it), kd = k ? `<span class="rsn" title="${tr('相手の種類', '상대 종류')}">${esc(KL()[k])}</span>` : '';
     const rs = bot + kd + hit.slice(0, max).map((r) => `<span class="rsn" title="${esc(RL(r))}">${esc(RS(r))}</span>`).join('') +
       (hit.length > max ? `<span class="rsn more" title="${esc(hit.slice(max).map(RL).join(' / '))}">+${hit.length - max}</span>` : '');
