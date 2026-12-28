@@ -235,7 +235,8 @@
             "en": "check"
           },
           "weekdays": true,
-          "col": 0
+          "col": 0,
+          "book": "https://typefully.com/"
         }
       ]
     },
