@@ -18,8 +18,8 @@
 //   { sns:'fcheck', month:'0000-00', title, days:[], people:{ X:{ <key>:entry }, IG:{…} } }
 //   entry = { acct, from:'fb'|'follow'|'react'|'old', rule:'s30'|'react', keep?, tag?:'btc', mutual?, since, next, state:'watch'|'cand'|'gone', posts?, lastPost?, last?, rx?:{ 日:{like,reply,…} }, sc?:{date,pt,react,fol,act,vibe,bad}, unk?:{date,miss:[…]}（まだわからない。足りない記録）, lowAt?, lowSc?, leftAt?, goneAt?, fbAt?（解除したあとに相手からフォローしてくれたと分かった日）, cuts?:[前に解除した日], note?, copy?, scam?, adult?, bot?, ex?, spam?:[日], harm?（12/24の古い印）, hist:[{date,posts,lastPost,pt,react,bad?,by}], by, at }
 import { tr } from '/remitech/owner/owner-nav.js?v=16';
-import { PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=33';
-import { REFOLLOW_DAYS, refollowAt, notFollowing, followedAfterCut, cutTwice, folStage, topStage, plusDays, SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, REACT_PT, REACT_MAX, cleanRx, rxCount, rxSum, rxMax, scoreOf, scoreNext, improved, scoreReview, toRule, toFollower, mustCut, scoreGap, scoreStep, NEW_DAYS, RX_READY, BAD_PT, BAD_MAX, SPAM_MAX, badOf, badSum, hurtSince } from './odds-core.js?v=19';
+import { reactsLike, followsLike, PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=34';
+import { REFOLLOW_DAYS, refollowAt, notFollowing, followedAfterCut, cutTwice, folStage, topStage, plusDays, SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, REACT_PT, REACT_MAX, cleanRx, rxCount, rxSum, rxMax, scoreOf, scoreNext, improved, scoreReview, toRule, toFollower, mustCut, scoreGap, scoreStep, NEW_DAYS, RX_READY, BAD_PT, BAD_MAX, SPAM_MAX, badOf, badSum, hurtSince } from './odds-core.js?v=20';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -222,7 +222,10 @@ export async function add(p, o) {
     added++;
   }
   if (added || kept) await putDoc(p, doc);
-  return { ok: true, added, kept, ...(gone ? { gone } : {}), ...(hold.length ? { hold } : {}), todayFb: Object.values(box).filter((e) => e.from === 'fb' && e.since === kstDay() && e.state !== 'gone').length, perDay: FB_LIMIT[ch] };
+  // フォローバックした人の中に、先にいいねした相手がいれば、いいねの記録に「返した」を入れる（入らなくても、フォロー管理の記録は残す）
+  const fbs = items.filter((x) => (x.from || from) === 'fb' && box[keyOf(x.acct)]?.since === (isDate(x.date) ? x.date : date)).map((x) => x.acct);
+  let liked = 0; if (fbs.length) try { liked = await followsLike(p, ch, fbs, date); } catch (e) { console.warn('followsLike', e); }
+  return { ok: true, added, kept, ...(liked ? { liked } : {}), ...(gone ? { gone } : {}), ...(hold.length ? { hold } : {}), todayFb: Object.values(box).filter((e) => e.from === 'fb' && e.since === kstDay() && e.state !== 'gone').length, perDay: FB_LIMIT[ch] };
 }
 
 // フォローする前に見る：渡した相手のうち、解除してから REFOLLOW_DAYS 日たっていない人（[{ acct, goneAt, until }]）
@@ -250,7 +253,9 @@ export async function reacts(p, ch, map, o = {}) {
     n++;
   }
   if (n) await putDoc(p, doc);
-  return { ok: true, n, miss };
+  // フォロー管理にいない相手（いいねだけの人）の反応も、いいねの記録に残す。だれも反応していなくても {} で呼ぶと「読んだ」が残る。o.from＝どの日の分から読んだか（なければ前に読んだ日から）
+  const L = await reactsLike(p, ch, map, { date, from: o.from });
+  return { ok: true, n, liked: L.liked, from: L.from, miss };
 }
 const RX_KEEP = 120;
 // フォロワー一覧（全員）と照らして、うちをフォローしているかを全員分入れる。A の相手が返してくれていたら B に移る。解除した相手は、そのあと外されたかが分かる
