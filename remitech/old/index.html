@@ -702,7 +702,6 @@
   /* 名前の前の SNS のロゴ（X・IG は字を出さない） */
   .lkttl2{ display:flex!important; align-items:center; gap:6px; }
   .lkttl2 .pfi{ width:16px; height:16px; flex:0 0 auto; margin:0; vertical-align:0; }
-  .lkn{ flex:0 0 auto; font-variant-numeric:tabular-nums; }
   .vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   .lkkeyword:hover, .lkkeyword:focus-visible{ text-decoration:underline; }
   .lkbtns{ flex:0 0 auto; display:flex; gap:6px; margin-left:auto; }
@@ -783,8 +782,11 @@
   .lknav span{ min-width:96px; text-align:center; font-weight:700; }
   .lknav button{ font:inherit; font-size:18px; width:40px; height:40px; border-radius:50%; border:1px solid var(--line);
     background:var(--surface); color:var(--ink); cursor:pointer; }
-  .lkwrap{ overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
-  .lktab{ border-collapse:collapse; width:100%; min-width:760px; table-layout:fixed; }
+  .lkwrap{ position:relative; overflow-x:auto; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+  .lktab{ --lkw:92px; border-collapse:collapse; width:calc(118px + var(--lkdays) * var(--lkw)); table-layout:fixed; }
+  .lktab .lkmon th{ text-align:left; padding:6px 0; font-size:13px; }
+  .lktab .lkmon span{ position:sticky; left:118px; padding:0 10px; }
+  .lktab .lkc:disabled{ opacity:.6; }  /* これからの日も読めるように（押せないのは同じ） */
   .lktab th, .lktab td{ border-bottom:1px solid var(--line); border-left:1px solid var(--line); padding:6px 4px; text-align:center; }
   .lktab tbody tr:last-child th, .lktab tbody tr:last-child td{ border-bottom:0; }
   .lktab .lkacc{ position:sticky; left:0; z-index:1; width:118px; text-align:left; padding:8px 10px; background:var(--surface);
@@ -821,7 +823,8 @@
   @keyframes lkTmpBlink{ 0%{ background:color-mix(in srgb,#C9A227 42%,var(--surface)); } 60%{ background:var(--surface); } }
   .lkc:disabled{ opacity:.35; cursor:default; }
   @media (max-width:700px){
-    .lktab{ min-width:640px; }
+    .lktab{ --lkw:78px; width:calc(92px + var(--lkdays) * var(--lkw)); }
+    .lktab .lkmon span{ left:92px; }
     .lktab .lkacc{ width:92px; padding:6px 8px; }
     .lkc{ min-height:40px; }
   }
@@ -1845,7 +1848,7 @@
           fail:"Could not load the source.", back:"← All posts",
           mntTitle:"Under maintenance", mntUntil:"Expected back around",
           draft:"Draft", live:"Posted", open:"Open channel",
-          navDash:"This week", navBook:"Booking", bkThis:"This week", bkJump:"Go to date", bkNoSlot:"No slot yet. Tap to book", bkBooked:"booked", bkUnsure:"Not sure this group is REEL (times differ from the hub)", navPrep:"Prep", navKpi:"KPI", navLikes:"Tasks", navFollow:"Follow", tipFollow:"Follow 10 more accounts each day on HIYOKO and NACHA (X and IG)", fwAllDone:"Today's follows are done", kDetail:"History", kmTitle:"Today's followers", kmHint:"Refresh reads YouTube, Instagram and TikTok. Edit X and Facebook numbers manually.", kmUpdated:"Updated", kmNow:"Current numbers", kmTap:"Tap a number to fix it", kmChecked:"Checked", kmSave:"Save", kmSaved:"Saved", kmLocal:"Saved on this device", kmFail:"Could not save", kmAuto:"auto", kmRefresh:"Refresh", kmRefreshing:"Refreshing…", kmRefreshed:"Updated", kmRefreshPartial:"Updated {n} accounts; {w} could not be read", kmRefreshTimeout:"Refresh timed out. Check that the PC is running and try again.", kDate:"Date", kChange:"Change", kShowAll:"Show all", tipLikes:"Like-work checks by week. Tap a time to mark it done", lkWeek:"This week", lkDone:"done", lkCode:"Edit password", lkCodeHint:"Editing is locked. Enter the edit password once on this device", lkCodeSave:"Save", lkCodeBad:"Wrong password", lkTooMany:"Too many attempts. Try again in an hour", pwChange:"Change edit password", fwPlus:"Follow +", fwMinus:"Unfollow -", fwCheck:"Check followers", fwCheckShort:"Check", pwCur:"Current password", pwNew:"New password (8+ characters)", pwNew2:"New password again", pwSave:"Change", pwMismatch:"The new passwords do not match", pwShort:"Use 8 or more characters", pwDone:"Password changed", pwNone:"No password is set yet. The first one is set from Hibiki's PC", pwClose:"Close", lkServer:"Saved for everyone", lkOffline:"Server unreachable. Kept on this device", lkCsv:"3M / CSV", lkReply:"Reply", lkReplyShort:"Re", lkToday:"Today", lkPast:"Past records", lkAtTog:"Time", lkGo:"Open the original post (see the reply)", lkGoBk:"See the scheduled post", lkAllDone:"All likes done today", lkNow:"now", navPosts:"Posts",
+          navDash:"This week", navBook:"Booking", bkThis:"This week", bkJump:"Go to date", bkNoSlot:"No slot yet. Tap to book", bkBooked:"booked", bkUnsure:"Not sure this group is REEL (times differ from the hub)", navPrep:"Prep", navKpi:"KPI", navLikes:"Tasks", navFollow:"Follow", tipFollow:"Follow 10 more accounts each day on HIYOKO and NACHA (X and IG)", fwAllDone:"Today's follows are done", kDetail:"History", kmTitle:"Today's followers", kmHint:"Refresh reads YouTube, Instagram and TikTok. Edit X and Facebook numbers manually.", kmUpdated:"Updated", kmNow:"Current numbers", kmTap:"Tap a number to fix it", kmChecked:"Checked", kmSave:"Save", kmSaved:"Saved", kmLocal:"Saved on this device", kmFail:"Could not save", kmAuto:"auto", kmRefresh:"Refresh", kmRefreshing:"Refreshing…", kmRefreshed:"Updated", kmRefreshPartial:"Updated {n} accounts; {w} could not be read", kmRefreshTimeout:"Refresh timed out. Check that the PC is running and try again.", kDate:"Date", kChange:"Change", kShowAll:"Show all", tipLikes:"Like-work checks by week. Tap a time to mark it done", lkWeek:"This week", lkDone:"done", lkCode:"Edit password", lkCodeHint:"Editing is locked. Enter the edit password once on this device", lkCodeSave:"Save", lkCodeBad:"Wrong password", lkTooMany:"Too many attempts. Try again in an hour", pwChange:"Change edit password", fwPlus:"Follow +", fwMinus:"Unfollow -", fwCheck:"Check followers", fwCheckShort:"Check", pwCur:"Current password", pwNew:"New password (8+ characters)", pwNew2:"New password again", pwSave:"Change", pwMismatch:"The new passwords do not match", pwShort:"Use 8 or more characters", pwDone:"Password changed", pwNone:"No password is set yet. The first one is set from Hibiki's PC", pwClose:"Close", lkServer:"Saved for everyone", lkOffline:"Server unreachable. Kept on this device", lkCsv:"3M / CSV", lkReply:"Reply", lkReplyShort:"Re", lkToday:"Today", lkPast:"Past records and upcoming days", lkAtTog:"Time", lkGo:"Open the original post (see the reply)", lkGoBk:"See the scheduled post", lkAllDone:"All likes done today", lkNow:"now", navPosts:"Posts",
           followers:"Followers", following:"Following", measuredOn:"Measured", noKpi:"No numbers yet.",
           kpiTotal:"All channels", chTitle:"Engagement checklist", chSaved:"Saved", chLocal:"Saved on this device only",
           allBooked:"All booked", leftToDo:"left", nothingToday:"Nothing scheduled",
@@ -1896,7 +1899,7 @@
           fail:"원본을 불러오지 못했습니다.", back:"← 목록으로",
           mntTitle:"점검 중", mntUntil:"재개 예정",
           draft:"초안", live:"게시함", open:"채널 열기",
-          navDash:"이번 주", navBook:"예약", bkThis:"이번 주", bkJump:"날짜로 이동", bkNoSlot:"아직 틀 없음. 누르면 예약", bkBooked:"예약됨", bkUnsure:"이 묶음이 REEL인지 확실하지 않음 (허브와 시간이 다름)", navPrep:"준비", navKpi:"KPI", navLikes:"작업", navFollow:"팔로우", tipFollow:"HIYOKO・NACHA의 X와 IG에서 매일 10명 팔로우", fwAllDone:"오늘 팔로우 끝", kDetail:"기록", kmTitle:"오늘의 팔로워", kmHint:"업데이트를 누르면 YouTube·Instagram·TikTok을 읽습니다. X·Facebook은 직접 입력합니다.", kmUpdated:"업데이트", kmNow:"지금 숫자", kmTap:"숫자를 누르면 고칠 수 있어", kmChecked:"확인", kmSave:"저장", kmSaved:"저장됨", kmLocal:"이 기기에 저장됨", kmFail:"저장 실패", kmAuto:"자동", kmRefresh:"업데이트", kmRefreshing:"업데이트 중…", kmRefreshed:"업데이트했습니다", kmRefreshPartial:"{n}개 업데이트・{w}개 읽지 못함", kmRefreshTimeout:"시간이 초과되었습니다. 실행 PC를 확인한 후 다시 시도하세요.", kDate:"날짜", kChange:"증감", kShowAll:"전체 보기", tipLikes:"좋아요 작업을 주 단위로 체크. 시간을 누르면 완료", lkWeek:"이번 주", lkDone:"완료", lkCode:"편집 비밀번호", lkCodeHint:"편집이 잠겨 있어. 이 기기에서 한 번만 비밀번호를 입력", lkCodeSave:"저장", lkCodeBad:"비밀번호가 달라", lkTooMany:"시도가 너무 많아. 1시간 뒤에 다시", pwChange:"편집 비밀번호 변경", fwPlus:"팔로우 +", fwMinus:"언팔로우 -", fwCheck:"팔로워 확인", fwCheckShort:"확인", pwCur:"현재 비밀번호", pwNew:"새 비밀번호 (8자 이상)", pwNew2:"새 비밀번호 다시", pwSave:"변경", pwMismatch:"새 비밀번호가 서로 달라", pwShort:"8자 이상으로 해줘", pwDone:"비밀번호를 바꿨어", pwNone:"아직 비밀번호가 없어. 처음 설정은 Hibiki의 PC에서", pwClose:"닫기", lkServer:"모두에게 저장됨", lkOffline:"서버에 연결 안 됨. 이 기기에 보관", lkCsv:"3M / CSV", lkReply:"답글", lkReplyShort:"답", lkToday:"오늘", lkPast:"지난 기록", lkAtTog:"시각", lkGo:"원래 게시물 열기(답글 확인)", lkGoBk:"예약 보기", lkAllDone:"오늘 좋아요 작업 끝", lkNow:"지금", navPosts:"글",
+          navDash:"이번 주", navBook:"예약", bkThis:"이번 주", bkJump:"날짜로 이동", bkNoSlot:"아직 틀 없음. 누르면 예약", bkBooked:"예약됨", bkUnsure:"이 묶음이 REEL인지 확실하지 않음 (허브와 시간이 다름)", navPrep:"준비", navKpi:"KPI", navLikes:"작업", navFollow:"팔로우", tipFollow:"HIYOKO・NACHA의 X와 IG에서 매일 10명 팔로우", fwAllDone:"오늘 팔로우 끝", kDetail:"기록", kmTitle:"오늘의 팔로워", kmHint:"업데이트를 누르면 YouTube·Instagram·TikTok을 읽습니다. X·Facebook은 직접 입력합니다.", kmUpdated:"업데이트", kmNow:"지금 숫자", kmTap:"숫자를 누르면 고칠 수 있어", kmChecked:"확인", kmSave:"저장", kmSaved:"저장됨", kmLocal:"이 기기에 저장됨", kmFail:"저장 실패", kmAuto:"자동", kmRefresh:"업데이트", kmRefreshing:"업데이트 중…", kmRefreshed:"업데이트했습니다", kmRefreshPartial:"{n}개 업데이트・{w}개 읽지 못함", kmRefreshTimeout:"시간이 초과되었습니다. 실행 PC를 확인한 후 다시 시도하세요.", kDate:"날짜", kChange:"증감", kShowAll:"전체 보기", tipLikes:"좋아요 작업을 주 단위로 체크. 시간을 누르면 완료", lkWeek:"이번 주", lkDone:"완료", lkCode:"편집 비밀번호", lkCodeHint:"편집이 잠겨 있어. 이 기기에서 한 번만 비밀번호를 입력", lkCodeSave:"저장", lkCodeBad:"비밀번호가 달라", lkTooMany:"시도가 너무 많아. 1시간 뒤에 다시", pwChange:"편집 비밀번호 변경", fwPlus:"팔로우 +", fwMinus:"언팔로우 -", fwCheck:"팔로워 확인", fwCheckShort:"확인", pwCur:"현재 비밀번호", pwNew:"새 비밀번호 (8자 이상)", pwNew2:"새 비밀번호 다시", pwSave:"변경", pwMismatch:"새 비밀번호가 서로 달라", pwShort:"8자 이상으로 해줘", pwDone:"비밀번호를 바꿨어", pwNone:"아직 비밀번호가 없어. 처음 설정은 Hibiki의 PC에서", pwClose:"닫기", lkServer:"모두에게 저장됨", lkOffline:"서버에 연결 안 됨. 이 기기에 보관", lkCsv:"3M / CSV", lkReply:"답글", lkReplyShort:"답", lkToday:"오늘", lkPast:"지난 기록·앞으로의 일정", lkAtTog:"시각", lkGo:"원래 게시물 열기(답글 확인)", lkGoBk:"예약 보기", lkAllDone:"오늘 좋아요 작업 끝", lkNow:"지금", navPosts:"글",
           followers:"팔로워", following:"팔로잉", measuredOn:"측정일", noKpi:"아직 숫자가 없어.",
           kpiTotal:"전체 채널", chTitle:"좋아요 작업 체크리스트", chSaved:"저장됨", chLocal:"이 기기에만 저장됨",
           allBooked:"모두 예약됨", leftToDo:"남음", nothingToday:"예정 없음",
@@ -1947,7 +1950,7 @@
           fail:"原本を読み込めませんでした。", back:"← 一覧へ",
           mntTitle:"メンテナンス中", mntUntil:"再開の目安",
           draft:"下書き", live:"公開ずみ", open:"チャンネルを開く",
-          navDash:"今週", navBook:"予約", bkThis:"今週", bkJump:"日付へ移動", bkNoSlot:"まだ枠がありません。押すと予約済みで作ります", bkBooked:"予約済み", bkUnsure:"この群がREELかは未確認（HUBの時間と合わない）", navPrep:"準備", navKpi:"KPI", navLikes:"タスク", navFollow:"フォロー", tipFollow:"HIYOKO・NACHA の X と IG で、毎日10人フォローを増やす", fwAllDone:"今日のフォローは済み", kDetail:"記録", kmTitle:"今日のフォロワー", kmHint:"更新ボタンでYouTube・Instagram・TikTokを取得します。X・Facebookは手入力です。", kmUpdated:"更新", kmNow:"今の数", kmTap:"数字を押すと直せます", kmChecked:"確認", kmSave:"保存", kmSaved:"保存しました", kmLocal:"この端末に保存しました", kmFail:"保存できませんでした", kmAuto:"自動", kmRefresh:"更新", kmRefreshing:"更新中…", kmRefreshed:"更新しました", kmRefreshPartial:"{n}件更新・取得できなかった項目 {w}件", kmRefreshTimeout:"時間がかかっています。実行PCの起動を確認して再度お試しください。", kDate:"日付", kChange:"増減", kShowAll:"すべて見る", tipLikes:"いいね作業を週ごとにチェック。時間を押すと済み", lkWeek:"今週", lkDone:"済み", lkCode:"編集用パスワード", lkCodeHint:"編集にはパスワードが必要です。この端末で一度入れてください", lkCodeSave:"保存", lkCodeBad:"パスワードが違います", lkTooMany:"試行回数が多すぎます。1時間ほど待ってからもう一度", pwChange:"編集用パスワードの変更", fwPlus:"フォロー+", fwMinus:"解除-", fwCheck:"フォロワー確認", fwCheckShort:"確認", pwCur:"今のパスワード", pwNew:"新しいパスワード（8文字以上）", pwNew2:"新しいパスワード（もう一度）", pwSave:"変更する", pwMismatch:"新しいパスワードが一致しません", pwShort:"8文字以上にしてください", pwDone:"パスワードを変更しました", pwNone:"まだパスワードがありません。最初の設定は Hibiki のPCから行います", pwClose:"閉じる", lkServer:"全員に保存しました", lkOffline:"サーバーにつながりません。この端末に残しました", lkCsv:"3M / CSV", lkReply:"リプライ", lkReplyShort:"リプ", lkToday:"今日", lkPast:"過去の記録", lkAtTog:"時刻", lkGo:"元投稿を開く（リプライを見る）", lkGoBk:"予約を見る", lkAllDone:"今日のいいね作業は済み", lkNow:"今", navPosts:"投稿",
+          navDash:"今週", navBook:"予約", bkThis:"今週", bkJump:"日付へ移動", bkNoSlot:"まだ枠がありません。押すと予約済みで作ります", bkBooked:"予約済み", bkUnsure:"この群がREELかは未確認（HUBの時間と合わない）", navPrep:"準備", navKpi:"KPI", navLikes:"タスク", navFollow:"フォロー", tipFollow:"HIYOKO・NACHA の X と IG で、毎日10人フォローを増やす", fwAllDone:"今日のフォローは済み", kDetail:"記録", kmTitle:"今日のフォロワー", kmHint:"更新ボタンでYouTube・Instagram・TikTokを取得します。X・Facebookは手入力です。", kmUpdated:"更新", kmNow:"今の数", kmTap:"数字を押すと直せます", kmChecked:"確認", kmSave:"保存", kmSaved:"保存しました", kmLocal:"この端末に保存しました", kmFail:"保存できませんでした", kmAuto:"自動", kmRefresh:"更新", kmRefreshing:"更新中…", kmRefreshed:"更新しました", kmRefreshPartial:"{n}件更新・取得できなかった項目 {w}件", kmRefreshTimeout:"時間がかかっています。実行PCの起動を確認して再度お試しください。", kDate:"日付", kChange:"増減", kShowAll:"すべて見る", tipLikes:"いいね作業を週ごとにチェック。時間を押すと済み", lkWeek:"今週", lkDone:"済み", lkCode:"編集用パスワード", lkCodeHint:"編集にはパスワードが必要です。この端末で一度入れてください", lkCodeSave:"保存", lkCodeBad:"パスワードが違います", lkTooMany:"試行回数が多すぎます。1時間ほど待ってからもう一度", pwChange:"編集用パスワードの変更", fwPlus:"フォロー+", fwMinus:"解除-", fwCheck:"フォロワー確認", fwCheckShort:"確認", pwCur:"今のパスワード", pwNew:"新しいパスワード（8文字以上）", pwNew2:"新しいパスワード（もう一度）", pwSave:"変更する", pwMismatch:"新しいパスワードが一致しません", pwShort:"8文字以上にしてください", pwDone:"パスワードを変更しました", pwNone:"まだパスワードがありません。最初の設定は Hibiki のPCから行います", pwClose:"閉じる", lkServer:"全員に保存しました", lkOffline:"サーバーにつながりません。この端末に残しました", lkCsv:"3M / CSV", lkReply:"リプライ", lkReplyShort:"リプ", lkToday:"今日", lkPast:"過去の記録・これからの予定", lkAtTog:"時刻", lkGo:"元投稿を開く（リプライを見る）", lkGoBk:"予約を見る", lkAllDone:"今日のいいね作業は済み", lkNow:"今", navPosts:"投稿",
           followers:"フォロワー", following:"フォロー", measuredOn:"計測日", noKpi:"まだ数字がない。",
           kpiTotal:"全チャンネル合計", chTitle:"いいね作業チェックリスト", chSaved:"保存した", chLocal:"この端末にだけ保存",
           allBooked:"すべて予約ずみ", leftToDo:"残り", nothingToday:"予定なし",
@@ -6978,7 +6981,9 @@
   /* ================= いいね（週のカレンダー） =================
      行＝アカウント、列＝月〜日。1マスに 09:00・13:00・17:00 の3つ（2026-09-30 に 9:30・13:30 から変更）。
      押すと済み、もう一度押すと戻る。まだ来ていない日は押せない（先に付けてしまう事故を防ぐ） */
-  var lkWeek = 0, lkPastOpen = false, lkMode = "likes";
+  // 表は1週ずつではなく、右へスクロールすると次の月の終わりまで続く（2026-12-28 remitech「タスクダッシュボードで右スクロールで次の月のコンテンツも見れるように」）。
+  // lkWeek＝いま左端に見えている週（今週＝0）、lkFrom＝表のはじめの週（‹ で前へのびる）、lkMore＝次の月より先に足した月の数（右端で › を押すとのびる）
+  var lkWeek = 0, lkFrom = 0, lkMore = 0, lkJump = false, lkPastOpen = false, lkMode = "likes";
   // 押した時刻の表示 ON/OFF（2026-10-07 Hibiki指定）。ふだんは隠して文字を増やさない。この端末だけ覚える
   var lkShowAt = false;
   try { lkShowAt = localStorage.getItem("remitech-lk-at") === "1"; } catch (e) {}
@@ -7165,7 +7170,7 @@
   }
   function lkTx(o) { return typeof o === "string" ? o : (o && (o[lang] || o.ja)) || ""; }
   // タスクタブのタグは 2026-12-09 に /remitech/like-tags.json へ移し、REMITECH のタスク → いいね作業 に出す（remitech「そこにタグ持ってきて。チェックにはタグ非表示」）
-  function lkHeadHTML(li, c, csv, n, keywords) {
+  function lkHeadHTML(li, c, csv) {
     if (li.title) {
       var host = "";
       try { host = li.url ? new URL(li.url).hostname : ""; } catch (e) { host = ""; }
@@ -7173,8 +7178,7 @@
     }
     // 2026-12-09 remitech指定：X・IG は名前の字ではなくロゴで分かるように（名前の前に大きめのロゴ。字は読み上げ用にだけ残す）。タグは見やすく
     if (csv) return '<b>' + esc(t("lkCsv")) + '</b><i class="lkmeta"><span>' + esc(c.name) + '</span></i>';
-    return '<b class="lkttl2" title="' + esc(pfn(li.platform)) + '">' + pfIco(li.platform) + '<span class="vh">' + esc(pfn(li.platform)) + ' </span>' + esc(c.name) + '</b>' +
-      '<i class="lkmeta">' + (n ? '<span class="lkn">' + esc(n) + '</span>' : "") + '</i>';
+    return '<b class="lkttl2" title="' + esc(pfn(li.platform)) + '">' + pfIco(li.platform) + '<span class="vh">' + esc(pfn(li.platform)) + ' </span>' + esc(c.name) + '</b>';  // 名前の下のいいねの回数（60・40など）はボタンの中と同じなので出さない（2026-12-28 remitech「プロジェクト名のすぐに４０　６０などは不要」）
   }
   function lkMonday(d) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
 
@@ -7201,32 +7205,35 @@
     // フォロー解除・フォローは時間を決めない（黒枠・点滅なし。2026-12-11 remitech「フォローの解除とフォロー追加は時間を指定しないままにする」）
     var lkAnyTime = function (tk) { return /follow\s*[+-]/i.test(tk.task); };
     var lkLate = function (tk, on, off) { if (lkAnyTime(tk)) return false; var e = lkEndMin(tk); lkNoteMs(d0 + toMin(tk.time) * 60000); lkNoteMs(d0 + e * 60000); return !on && !off && nm0 >= e; };
-    var mon = lkMonday(now); mon.setDate(mon.getDate() + lkWeek * 7);
-    var days = [];
-    for (var i = 0; i < 7; i++) { var d = new Date(mon.getTime()); d.setDate(d.getDate() + i); days.push(d); }
-    var total = 0, doneN = 0;
+    lkFrom = Math.min(lkFrom, lkWeek, 0);
+    var mon = lkMonday(now); mon.setDate(mon.getDate() + lkFrom * 7);
+    var last = new Date(now.getFullYear(), now.getMonth() + 2 + lkMore, 0), days = [];
+    if (lkPastOpen) for (var d = new Date(mon.getTime()); d <= last; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) days.push(d);
+    var wk = [];  // 週ごとの { 済み, 全部 }。上の「済み」の数は、いま見えている週の分
     // 直近60日より前の週は、開いたときにサーバーから読む
     var old60 = new Date(now.getTime()); old60.setDate(old60.getDate() - 55);
-    if (lkPastOpen && mon < old60) lkFetchWeek(ymd(mon), ymd(days[6]));
-    var lkLoading = lkPastOpen && mon < old60 && lkOld.got[ymd(mon)] === "loading";
+    for (var i = 0; i < days.length && days[i] < old60; i += 7) lkFetchWeek(ymd(days[i]), ymd(new Date(days[i].getFullYear(), days[i].getMonth(), days[i].getDate() + 6)));
 
-    var head = '<tr><th class="lkacc"></th>' + days.map(function (d) {
+    var months = [];
+    days.forEach(function (d) { var k = ymd(d).slice(0, 7), m = months[months.length - 1]; if (m && m.k === k) m.n++; else months.push({ k: k, d: d, n: 1 }); });
+    var head = '<tr class="lkmon"><th class="lkacc"></th>' + months.map(function (m) {
+      return '<th colspan="' + m.n + '"><span>' + esc(m.d.toLocaleDateString(lang, { year: "numeric", month: "long" })) + '</span></th>';
+    }).join("") + '</tr><tr><th class="lkacc"></th>' + days.map(function (d) {
       var k = ymd(d);
       return '<th class="lkday" data-today="' + (k === today) + '" data-wknd="' + (d.getDay() === 0 || d.getDay() === 6) + '">' +
         '<i>' + esc(DOW[lang][d.getDay()]) + '</i><b>' + d.getDate() + '</b></th>';
     }).join("") + '</tr>';
 
-    var rows = lkLists().map(function (li) {
+    var rows = !lkPastOpen ? "" : lkLists().map(function (li) {
       var c = chanOf(li.channel) || { name: li.channel, color: "var(--wood)" };
       var csv = li.kind === "csv" || li.tasks.some(function (tk) { return /3M|csv/i.test(tk.task); });
-      var n = csv ? "" : ((/(\d+)/.exec(((li.tasks.filter(function (tk) { return /like/i.test(tk.task); })[0] || li.tasks[0] || {}).task) || "") || [])[1] || "");
-      var h = '<tr style="--chc:' + esc(c.color || "var(--wood)") + '"><th class="lkacc">' + lkHeadHTML(li, c, csv, n) + '</th>';
-      days.forEach(function (d) {
-        var k = ymd(d), dd = lkDayDone(k), future = k > today;
+      var h = '<tr style="--chc:' + esc(c.color || "var(--wood)") + '"><th class="lkacc">' + lkHeadHTML(li, c, csv) + '</th>';
+      days.forEach(function (d, di) {
+        var k = ymd(d), dd = lkDayDone(k), future = k > today, w = wk[di / 7 | 0] || (wk[di / 7 | 0] = { on: 0, all: 0 });
         h += '<td data-today="' + (k === today) + '" data-wknd="' + (d.getDay() === 0 || d.getDay() === 6) + '">' +
           lkSorted(li.tasks).filter(function (tk) { return lkShow(tk, k); }).map(function (tk) {
             var on = !!dd[tk.id], np = !on && lkNoPlan(k, tk.id), off = (lkIsOff(tk) && !lkHasPlan(k, tk.id)) || np;
-            if (!future && !off) { total++; if (on) doneN++; }
+            if (!future && !off) { w.all++; if (on) w.on++; }
             return lkGoWrap('<button class="lkc' + (off ? " lkoff" : "") + '"' + (np ? ' data-np="true"' : "") + ' data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && !!dd[AI_PRE + tk.id]) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '" data-run="' + (k === today && !on && lkRun(k, tk.id)) + '" data-now="' + (k === today && !on && !off && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '"' +
               (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : (!lkLabel(tk) && /like/i.test(tk.task) ? LK_HEART : "") + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : np ? lkNpSmall() : "") + '</button>', k, tk.id, on && !!dd[AI_PRE + tk.id]);
           }).join("") + '</td>';
@@ -7234,8 +7241,6 @@
       return h + '</tr>';
     }).join("");
 
-    var end = days[6];
-    var label = lkWeek === 0 ? t("lkWeek") : (mon.getMonth() + 1) + "/" + mon.getDate() + "\u2013" + (end.getMonth() + 1) + "/" + end.getDate();
     // ---- 今日：一目で見える1枚。行＝アカウント、押すところ＝時間 ----
     var td = (chores.done && chores.done[today]) || {}, nm = now.getHours() * 60 + now.getMinutes();
     var times = {};
@@ -7259,9 +7264,8 @@
       li = { channel: li.channel, platform: li.platform, kind: li.kind, title: li.title, url: li.url, tasks: due };
       var c = chanOf(li.channel) || { name: li.channel, color: "var(--wood)" };
       var csv = li.kind === "csv" || li.tasks.some(function (tk) { return /3M|csv/i.test(tk.task); });
-      var n = csv ? "" : ((/(\d+)/.exec(((li.tasks.filter(function (tk) { return /like/i.test(tk.task); })[0] || li.tasks[0] || {}).task) || "") || [])[1] || "");
       return '<div class="lkrow" style="--chc:' + esc(c.color || "var(--wood)") + '">' +
-        '<div class="lkname">' + lkHeadHTML(li, c, csv, n, true) + '</div>' +
+        '<div class="lkname">' + lkHeadHTML(li, c, csv) + '</div>' +
         '<div class="lkbtns lkgrid" style="--lkcols:' + colTpl + ';--lkn:' + cols.length + '">' + cols.map(function (k) {
           if (k === "tg") return tgBtnHTML(tgOf(li));
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
@@ -7287,16 +7291,36 @@
 
       '<button class="lkpast" id="lkPast" aria-expanded="' + lkPastOpen + '">' + esc(t("lkPast")) + (lkPastOpen ? " \u25B4" : " \u25BE") + '</button>';
     if (lkPastOpen) {
-      h += '<div class="lkhead"><div class="lknav"><button id="lkPrev" aria-label="prev">\u2039</button><span>' + esc(label) + '</span>' +
+      h += '<div class="lkhead"><div class="lknav"><button id="lkPrev" aria-label="prev">\u2039</button><span id="lkLabel"></span>' +
           '<button id="lkNext" aria-label="next">\u203A</button></div>' +
-          '<span class="calcount" data-full="' + (total > 0 && doneN === total) + '">' + (lkLoading ? "\u2026" : doneN + "/" + total + " " + esc(t("lkDone"))) + '</span></div>' +
-        '<div class="lkwrap" id="lkWrap"><table class="lktab"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>';
+          '<span class="calcount" id="lkCount"></span></div>' +
+        '<div class="lkwrap" id="lkWrap" tabindex="0" role="region" aria-label="' + esc(t("lkPast")) + '"><table class="lktab" style="--lkdays:' + days.length + '"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>';
     }
+    var was = document.getElementById("lkWrap"), sx = was && !lkJump ? was.scrollLeft : -1;
+    lkJump = false;
     view.innerHTML = h + pwFormHTML() + '</div>';
 
-    // 過去の表を開いたときは、スマホでは今日の列が見えるところまで横に送る
-    var wrap = document.getElementById("lkWrap"), tc = wrap && wrap.querySelector('th[data-today="true"]');
-    if (tc && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = Math.max(0, tc.offsetLeft - 120);
+    // 開いたとき・‹ › のときはその週へ横に送る（今週は今日の列が見えるところまで）。描き直しただけのときは見ていた場所のまま
+    var wrap = document.getElementById("lkWrap");
+    if (!wrap) return;
+    var ths = wrap.querySelectorAll("th.lkday"), accW = ths[0].offsetLeft, colW = ths[1].offsetLeft - accW;
+    if (sx < 0) {
+      sx = (lkWeek - lkFrom) * 7 * colW;
+      var tc = lkWeek === 0 && wrap.querySelector('th[data-today="true"]');
+      if (tc && tc.offsetLeft + colW > sx + wrap.clientWidth) sx = tc.offsetLeft - accW - 20;
+    }
+    wrap.scrollLeft = sx;
+    var seen = function () {
+      var n = Math.max(0, Math.min(wk.length - 1, Math.round(wrap.scrollLeft / colW) / 7 | 0)), a = days[n * 7], b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 6), c = wk[n];
+      lkWeek = lkFrom + n;
+      document.getElementById("lkLabel").textContent = lkWeek === 0 ? t("lkWeek") : (a.getMonth() + 1) + "/" + a.getDate() + "\u2013" + (b.getMonth() + 1) + "/" + b.getDate();
+      var ct = document.getElementById("lkCount");
+      ct.hidden = lkWeek > 0;  // これからの週に「済み」の数はない
+      ct.setAttribute("data-full", c.all > 0 && c.on === c.all);
+      ct.textContent = a < old60 && lkOld.got[ymd(a)] === "loading" ? "\u2026" : c.on + "/" + c.all + " " + t("lkDone");
+    };
+    seen();
+    wrap.addEventListener("scroll", seen, { passive: true });
   }
 
   view.addEventListener("dblclick", function (e) {
@@ -7409,7 +7433,7 @@
   });
   view.addEventListener("click", function (e) {
     if (tab !== "likes" && tab !== "follow") return;
-    if (e.target.closest("#lkPast")) { lkPastOpen = !lkPastOpen; renderLikes(); return; }
+    if (e.target.closest("#lkPast")) { lkPastOpen = !lkPastOpen; lkWeek = lkFrom = lkMore = 0; renderLikes(); return; }
     if (e.target.closest("#lkAtTog")) {
       lkShowAt = !lkShowAt;
       try { localStorage.setItem("remitech-lk-at", lkShowAt ? "1" : "0"); } catch (err) {}
@@ -7426,8 +7450,8 @@
       });
       return;
     }
-    if (e.target.closest("#lkPrev")) { lkWeek--; renderLikes(); return; }
-    if (e.target.closest("#lkNext")) { lkWeek++; renderLikes(); return; }
+    if (e.target.closest("#lkPrev")) { lkWeek--; lkJump = true; renderLikes(); return; }
+    if (e.target.closest("#lkNext")) { var nw = document.getElementById("lkWrap"); if (nw.scrollLeft + nw.clientWidth > nw.scrollWidth - 2) lkMore++; lkWeek++; lkJump = true; renderLikes(); return; }
     var b = e.target.closest(".lkc");
     if (!b || b.disabled || b.classList.contains("lktg")) return;  // Telegram はべつ（上の tg の処理）
     if (b.getAttribute("data-off") === "true" && b.getAttribute("data-np") !== "true") return; // 非アクティブはダブルクリックで戻す（企画なしは押して済みにできる）
