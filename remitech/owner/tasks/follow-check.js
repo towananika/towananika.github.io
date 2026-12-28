@@ -18,8 +18,8 @@
 //   { sns:'fcheck', month:'0000-00', title, days:[], people:{ X:{ <key>:entry }, IG:{…} } }
 //   entry = { acct, from:'fb'|'follow'|'react'|'old', rule:'s30'|'react', keep?, tag?:'btc', mutual?, since, next, state:'watch'|'cand'|'gone', posts?, lastPost?, last?, rx?:{ 日:{like,reply,…} }, sc?:{date,pt,react,fol,act,vibe,bad}, lowAt?, lowSc?, leftAt?, goneAt?, fbAt?（解除したあとに相手からフォローしてくれたと分かった日）, cuts?:[前に解除した日], note?, copy?, scam?, adult?, bot?, ex?, spam?:[日], harm?（12/24の古い印）, hist:[{date,posts,lastPost,pt,react,bad?,by}], by, at }
 import { tr } from '/remitech/owner/owner-nav.js?v=16';
-import { PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=31';
-import { REFOLLOW_DAYS, refollowAt, notFollowing, followedAfterCut, folStage, topStage, plusDays, SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, REACT_PT, REACT_MAX, cleanRx, rxCount, rxSum, rxMax, scoreOf, scoreNext, improved, scoreReview, toRule, toFollower, BAD_PT, BAD_MAX, SPAM_MAX, badOf, badSum, hurtSince } from './odds-core.js?v=17';
+import { PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=32';
+import { REFOLLOW_DAYS, refollowAt, notFollowing, followedAfterCut, cutTwice, folStage, topStage, plusDays, SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, REACT_PT, REACT_MAX, cleanRx, rxCount, rxSum, rxMax, scoreOf, scoreNext, improved, scoreReview, toRule, toFollower, BAD_PT, BAD_MAX, SPAM_MAX, badOf, badSum, hurtSince } from './odds-core.js?v=18';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -71,7 +71,7 @@ export async function getDoc(p) {
   for (const box of [j.people.X, j.people.IG]) for (const [k, e] of Object.entries(box)) toRule(e, k);
   return j;
 }
-export { SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, REFOLLOW_DAYS, refollowAt, followedAfterCut };
+export { SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, REFOLLOW_DAYS, refollowAt, followedAfterCut, cutTwice };
 export const scored = (e) => !!e && e.rule === 's30';
 // 解除候補（点数が足りず、改善を待っている間）
 export const lowWait = (e) => scored(e) && !!e.lowAt && e.state === 'watch' && !e.keep;
@@ -213,7 +213,8 @@ export async function add(p, o) {
     if (until && !back) { hold.push({ acct: cur.acct, goneAt: cur.goneAt, until }); continue; }
     box[k] = newEntry(ch, it.acct, it.from || from, isDate(it.date) ? it.date : date, it, o.by);
     // 早く戻す人は、前に付けた印（減点・雰囲気）と反応を残す。消えると次の点数が高く出るため
-    if (back) { const e = box[k]; for (const n of BACK_KEEP) if (e[n] === undefined && cur[n] !== undefined) e[n] = cur[n]; e.mutual = true; e.cuts = (cur.cuts || []).concat(cur.goneAt).slice(-5); }
+    if (back) { const e = box[k]; for (const n of BACK_KEEP) if (e[n] === undefined && cur[n] !== undefined) e[n] = cur[n]; e.mutual = true; }
+    if (cur?.goneAt) box[k].cuts = (cur.cuts || []).concat(cur.goneAt).slice(-5);   // 前に解除した日は、90日たって入れ直すときも残す（cutTwice）
     added++;
   }
   if (added || kept) await putDoc(p, doc);
