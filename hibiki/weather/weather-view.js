@@ -61,24 +61,40 @@ function week(o) {
 }
 var KIND = { clear: '快晴', fair: '晴れ', cloud: 'くもり', rain: '雨', snow: '雪' };
 function say(d) { return d.label + ' ' + R.band(d.max).name + ' 昼' + Math.round(d.max) + '度 朝' + Math.round(d.min) + '度' + (d.wet ? ' ' + KIND[d.wet.kind] + (d.wet.level ? '（' + R.DAYWET[d.wet.level] + '）' : '') : '') + (d.past ? ' 観測した値' : ' 体への負担 ' + R.LEVELS[d.level].name + (d.far ? ' 先の予報' : '')); }
-// 1時間ごとの帯：横に動かして見る。一度に6〜8時間、時刻は実際の時刻。hours=[{hr,t,sun,wet,level,amount,night,now,next}]。日の出・日の入りは {edge:'up'か'down', at:'17:20', t} を間に入れ、そこで地の明るさが変わる（2026-12-27 本人）
+// 空の印：太陽・月・雲・雨・雪を形で見分ける（空の帯の上に置くので、色はどの見た目でも同じ）
+var CLOUD = 'M-6.500 7a4.500 4.500 0 0 1-.6-9 6.500 6.500 0 0 1 12.400-1.600A5.300 5.300 0 0 1 5.500 7Z';
+function skyMark(h, x, y) {
+  var g = svg('g', { transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(1.500)' }), k = h.wet || h.sky, full = k === 'clear';
+  if (full || k === 'fair') g.append(h.night ? svg('path', { d: 'M3.500-8.500A9 9 0 1 0 8.500 4 7.500 7.500 0 0 1 3.500-8.500Z', fill: '#ffe9a8', transform: full ? '' : 'translate(4 -4) scale(.8)' }) : svg('circle', { r: full ? 8.5 : 7, cx: full ? 0 : 4, cy: full ? 0 : -4, fill: '#ffd34d' }));
+  if (!full) g.append(svg('path', { d: CLOUD, fill: '#eef3f8', transform: k === 'fair' ? 'translate(-2 4) scale(.8)' : h.wet ? 'scale(.85)' : '' }));
+  if (h.wet) [-5, 0, 5].forEach(function (a) { g.append(k === 'snow' ? svg('circle', { cx: a, cy: 10, r: 1.7, fill: '#fff' }) : svg('path', { d: 'M' + (a + .8) + ' 7.800l-1.600 4', stroke: '#fff', 'stroke-width': 1.8, 'stroke-linecap': 'round' })); });
+  return g;
+}
+// 1時間ごと：横に動かして見る。一度に6〜8時間、時刻は実際の時刻。上＝空の帯（昼の青・夕焼け・夜の紺、雲が多いほど灰色）、下＝気温の線
+// 気温は下がり方が見える線、雨と雪は量の棒（2026-12-28 本人「気温下がりなどは下がるグラフなどが見やすく、雨雪なら、棒がいいかも」）。棒は空の帯の中なので、降らない日も場所が空かない
+// hours=[{hr,t,sky,high: 太陽の高さ0〜1,wet,amount,much: 量(cm・mm),night,now,past,next}]。日の出・日の入りは {edge:'up'か'down', at:'17:20', t} を間に入れる
 function strip(o) {
-  var room = Math.min(document.documentElement.clientWidth, 680), col = Math.max(40, Math.round(wide() ? room / 8.5 : room / 6.4)), n = o.hours.length, W = col * n, falls = o.hours.some(function (h) { return h.wet; }), H = falls ? 212 : 166, v = o.hours.map(function (h) { return h.t; }), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), gap = Math.max(0, 6 - (hi - lo)) / 2; lo -= gap; hi += gap;
-  var y = function (t) { return 48 + (hi - t) / (hi - lo) * 42; }, x = function (i) { return (i + .5) * col; }, base = 114, s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'aria-hidden': 'true' }), box = el('div', 'wx-strip'), glow = svg('linearGradient', { id: 'wx-glow', gradientUnits: 'userSpaceOnUse', x1: x(0), x2: x(n - 1), y1: 0, y2: 0 }); s.classList.add('wx-chart'); s.append(glow);
-  var dark = -1; for (var k = 0; k <= n; k++) { var p = o.hours[k], on = k < n && (p.edge ? p.edge === 'down' : p.night), from = p && p.edge ? k + .5 : k; if (on && dark < 0) dark = from; if (!on && dark >= 0) { s.append(svg('rect', { x: dark * col, y: 0, width: (from - dark) * col, height: H, 'class': 'wx-c-night' })); dark = -1; } }
-  var line = o.hours.map(function (h, i) { return (i ? 'L' : 'M') + x(i) + ' ' + y(h.t).toFixed(1); }).join(''), tint = svg('linearGradient', { id: 'wx-strip-line', gradientUnits: 'userSpaceOnUse', x1: x(0), x2: x(n - 1), y1: 0, y2: 0 }); o.hours.forEach(function (h, i) { tint.append(svg('stop', { offset: i / (n - 1), 'stop-color': tone(R.band(h.t)) })); glow.append(svg('stop', { offset: i / (n - 1), 'stop-color': '#ffc933', 'stop-opacity': h.sun || 0 })); });
-  // 雪・雨：時刻の下。降る間はうすい青の地でつなぎ、始まりと終わりが見えるようにする（2026-12-27 本人「いまからいつくるのかわかるように」）
-  for (var a = 0; a < n; a++) if (o.hours[a].wet) { var z = a; while (z + 1 < n && (o.hours[z + 1].wet || o.hours[z + 1].edge && z + 2 < n && o.hours[z + 2].wet)) z++; s.append(svg('rect', { x: a * col + 3, y: 162, width: (z - a + 1) * col - 6, height: 44, rx: 12, 'class': 'wx-c-fall' })); a = z; }
-  s.append(tint, svg('path', { d: line + 'V' + base + 'H' + x(0) + 'Z', fill: 'url(#wx-strip-line)', opacity: .2 }), svg('path', { d: line, 'class': 'wx-c-line', style: 'stroke:url(#wx-strip-line)' }));
-  // 日差し：晴れの昼ほど濃い黄の細い帯。測った日射量ではないので数字は出さない
-  [['wx-c-band', ''], ['', 'url(#wx-glow)']].forEach(function (q) { var r = svg('rect', { x: x(0), y: base, width: W - col, height: 6, rx: 3, 'class': q[0] }); if (q[1]) r.setAttribute('fill', q[1]); s.append(r); });
+  var room = Math.min(document.documentElement.clientWidth, 680), col = Math.max(40, Math.round(wide() ? room / 8.5 : room / 6.4)), n = o.hours.length, W = col * n, SKY = 104, FOOT = 214, H = 248, v = o.hours.map(function (h) { return h.t; }), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), gap = Math.max(0, 6 - (hi - lo)) / 2; lo -= gap; hi += gap;
+  var y = function (t) { return 141 + (hi - t) / (hi - lo) * 64; }, x = function (i) { return (i + .5) * col; }, s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'aria-hidden': 'true' }), box = el('div', 'wx-strip'), defs = svg('defs'); s.classList.add('wx-chart'); s.append(defs);
+  function across(id, color) { var g = svg('linearGradient', { id: id, gradientUnits: 'userSpaceOnUse', x1: x(0), x2: x(n - 1), y1: 0, y2: 0 }); o.hours.forEach(function (h, i) { g.append(svg('stop', { offset: i / (n - 1), 'stop-color': color(h, i) })); }); defs.append(g); return 'url(#' + id + ')'; }
+  function text(i, at, cls, word) { s.append(svg('text', { x: x(i), y: at, 'text-anchor': 'middle', 'class': cls }, word)); }
+  // 過ぎた時間は空の観測がないので、いちばん近い予報の空の色だけを使い、印は置かない
+  var first = (o.hours.filter(function (h) { return h.sky; })[0] || {}).sky, kind = function (h) { return h.wet || h.sky || first; };
+  s.append(svg('rect', { x: 0, y: 0, width: W, height: SKY, fill: across('wx-strip-sky', function (h, i) {
+    var k = kind(h); if (h.edge) { k = i ? kind(o.hours[i - 1]) : k; return k === 'clear' || k === 'fair' ? '#ee9560' : '#b98a86'; }
+    return h.night ? (h.wet ? '#33435c' : k === 'cloud' ? '#28344f' : '#152353') : h.wet ? '#4a5d73' : k === 'cloud' ? '#8aa0b5' : k === 'fair' ? '#5fa3dc' : '#3d92e0';
+  }) }));
+  var line = o.hours.map(function (h, i) { return (i ? 'L' : 'M') + x(i) + ' ' + y(h.t).toFixed(1); }).join(''), warm = across('wx-strip-line', function (h) { return tone(R.band(h.t)); });
+  s.append(svg('path', { d: line + 'V' + FOOT + 'H' + x(0) + 'Z', fill: warm, opacity: .24 }), svg('path', { d: line, 'class': 'wx-s-line', stroke: warm }));
   o.hours.forEach(function (h, i) {
-    if (h.edge) { var e = mark(h.edge); [['x', x(i) - 14], ['y', y(h.t) - 40], ['width', 28], ['height', 28]].forEach(function (q) { e.setAttribute(q[0], q[1]); }); s.append(e, svg('text', { x: x(i), y: 138, 'text-anchor': 'middle', 'class': 'wx-s-hr' + (h.past ? ' past' : '') }, h.at)); return; }
-    var c = 'wx-s-num' + (h.now ? ' now' : h.past ? ' past' : ''); s.append(svg('circle', { cx: x(i), cy: y(h.t), r: h.now ? 7 : 4.5, fill: tone(R.band(h.t)), 'class': 'wx-c-dot' }), svg('text', { x: x(i), y: y(h.t) - 14, 'text-anchor': 'middle', 'class': c }, deg(h.t)));
-    if (h.wet) { var m = rainIcon(h.wet), size = [17, 17, 20, 24][h.level || 0]; [['x', x(i) - size / 2], ['y', 176 - size / 2], ['width', size], ['height', size]].forEach(function (q) { m.setAttribute(q[0], q[1]); }); m.setAttribute('class', m.getAttribute('class') + ' small'); s.append(m); if (h.amount) s.append(svg('text', { x: x(i), y: 202, 'text-anchor': 'middle', 'class': 'wx-s-amount' }, h.amount)); }
-    s.append(svg('text', { x: x(i), y: 138, 'text-anchor': 'middle', 'class': 'wx-s-hr' + (h.now ? ' now' : h.past ? ' past' : '') }, h.hr + '時')); if (h.now) s.append(svg('rect', { x: x(i) - 12, y: 145, width: 24, height: 3, 'class': 'wx-s-mark' })); if (h.next) s.append(svg('text', { x: x(i), y: 157, 'text-anchor': 'middle', 'class': 'wx-s-hr now' }, h.next));
+    text(i, 236, 'wx-s-hr' + (h.now || h.next ? ' now' : h.past ? ' past' : ''), h.edge ? h.at : h.next || h.hr + '時');
+    if (h.edge) { s.append(svg('path', { d: 'M' + (x(i) - 17) + ' ' + SKY + 'a17 17 0 0 1 34 0Z', fill: '#ffe08a' })); return; }
+    if (h.wet) {
+      s.append(skyMark(h, x(i), 18)); if (h.much) { var tall = Math.max(4, 40 * Math.sqrt(Math.min(1, h.much / (h.wet === 'snow' ? 5 : 20)))); s.append(svg('rect', { x: x(i) - col * .3, y: SKY - tall, width: col * .6, height: tall, 'class': 'wx-s-fall ' + h.wet })); text(i, SKY - tall - 6, 'wx-s-amount', h.amount); }
+    } else if (h.sky) s.append(skyMark(h, x(i), h.night || h.sky === 'cloud' ? 48 : 68 - 34 * (h.high || 0)));
+    text(i, y(h.t) - (h.now ? 15 : 12), 'wx-s-num' + (h.now ? ' now' : ''), deg(h.t)); if (h.now) s.append(svg('circle', { cx: x(i), cy: y(h.t), r: 8, fill: tone(R.band(h.t)), 'class': 'wx-s-here' }));
   });
-  box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', o.label); box.append(s, el('span', 'wx-hide', o.hours.map(function (h) { return h.edge ? (h.edge === 'up' ? '日の出 ' : '日の入り ') + h.at : (h.next ? h.next + ' ' : '') + h.hr + '時 ' + Math.round(h.t) + '度' + (h.wet ? ' ' + KIND[h.wet] + (h.amount || '') : ''); }).join('、'))); box.col = col; return box;
+  box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', o.label); box.append(s, el('span', 'wx-hide', o.hours.map(function (h) { return h.edge ? (h.edge === 'up' ? '日の出 ' : '日の入り ') + h.at : (h.next ? h.next + ' ' : '') + h.hr + '時 ' + Math.round(h.t) + '度' + (h.wet || h.sky ? ' ' + KIND[h.wet || h.sky] + (h.amount || '') : ''); }).join('、'))); box.col = col; return box;
 }
 // 時間ごとの気温。hours=[{hr,t,f}] を左から順に。数字は、いちばん高い所と低い所だけ（o.now なら、いまの点にも）
 function hourly(o) {
