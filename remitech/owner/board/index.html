@@ -450,7 +450,9 @@ const tOwner = (n) => T().owners[n] || n;
 const isTbd = (r) => (r.showTime || r.time || '') === '未定';
 const timeHtml = (r) => esc(tw(r.showTime || r.time || '')) + (isTbd(r) ? `<span class="ast" title="${esc(T().tbd)}">*</span>` : '');
 // まとめた行の時刻は「複数」。乗せると時刻の一覧（2026-12-18）
-const grpTime = (rs) => `<span class="mlt" title="${esc(T().multiTip(rs.map((r) => tw(r.showTime || r.time || '')).join('・')))}">${esc(T().multi)}</span>`;
+// 日を決めた行（planDays）の日が全部過ぎて、残りが1本ならその時刻を出す（2026-12-28 remitech「ヒヨコの動画すべては予約時刻を17:00にする」。12/18〜21 の時刻の実験の行が残って「複数」になっていた。過ぎた日の丸と記録は実験の時刻のまま）
+const liveRows = (rs) => { const t = localDate(new Date()); return rs.filter((r) => !r.planDays || r.planDays.some((d) => d >= t)); };
+const grpTime = (rs) => liveRows(rs).length === 1 ? timeHtml(liveRows(rs)[0]) : `<span class="mlt" title="${esc(T().multiTip(rs.map((r) => tw(r.showTime || r.time || '')).join('・')))}">${esc(T().multi)}</span>`;
 function applyLang() {
   document.documentElement.lang = lang;
   $('whoSel').innerHTML = `<option value="">${T().whoOff}</option>` + PEOPLE.map((n) => `<option value="${esc(n)}">${esc(tOwner(n))}</option>`).join(''); $('whoSel').value = assign ? ASSIGNEE : '';
