@@ -162,7 +162,7 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .ana thead th{border-top:0;font-size:12px;color:var(--muted);font-weight:400}
 .ana th[scope="row"],.ana thead th:first-child{text-align:left;white-space:normal;font-weight:700}
 .ana .weak{opacity:.55}
-.rxt .gh th[scope]{text-align:left;font-weight:400;padding-top:14px;font-size:12px;color:var(--muted)}.rxt td small{display:inline-block}
+.pk th:nth-child(n+3),.pk td:nth-child(n+3){text-align:left}.pk .pkt{display:block;white-space:normal}.pk td,.pk tbody th{vertical-align:top}.pk .pkt small{white-space:nowrap}.rxt .gh th[scope]{text-align:left;font-weight:400;padding-top:14px;font-size:12px;color:var(--muted)}.rxt td small{display:inline-block}
 .ana .sure{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;padding:0 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .ana .sure.s-low{border-style:dashed}
 .ana .ef{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;padding:1px 7px;border-radius:999px;background:var(--panel2);white-space:nowrap}
@@ -890,13 +890,13 @@ function showSub() {
   if (lk) drawLikes();
   if (hw) drawHw();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=34').then((m) => m.drawAnalysis(true));
-  if (ll) import('./like-log.js?v=34').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=34').then(() => import('./follow-log.js?v=54')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=34').then(() => import('./follow-log.js?v=54')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=34').then(() => import('./follow-log.js?v=54')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=34').then(() => import('./follow-log.js?v=54')).then((m) => m.drawCheck(true));
-  if (fli) import('./like-log.js?v=34').then(() => import('./follow-log.js?v=54')).then((m) => m.drawList(true));
+  if (an) import('./like-log.js?v=35').then((m) => m.drawAnalysis(true));
+  if (ll) import('./like-log.js?v=35').then((m) => m.drawLog(true));
+  if (fo) import('./like-log.js?v=35').then(() => import('./follow-log.js?v=55')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=35').then(() => import('./follow-log.js?v=55')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=35').then(() => import('./follow-log.js?v=55')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=35').then(() => import('./follow-log.js?v=55')).then((m) => m.drawCheck(true));
+  if (fli) import('./like-log.js?v=35').then(() => import('./follow-log.js?v=55')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
@@ -977,7 +977,7 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=34').catch(() => {});
+import('./like-log.js?v=35').catch(() => {});
 // AIの作業記録（aiLog.add など。/remitech/owner/ai/）
 import('/remitech/owner/ai/ailog.js?v=1').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる

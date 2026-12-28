@@ -6,10 +6,12 @@
 //   { sns:'likes', month:'2026-12', title, days:[{ date:'2026-12-11', rounds:[{ id, ch:'X'|'IG', slot:'13:00', strategy, by, at,
 //       items:[{ acct:'@abc', act:'like'|'follow'|'both', tag, post, url, pred:0..100, why, rs?:['notif',…], tf?, tg?, age?, bot?, w7?:{ at, by, react? }, res?:{ fb, lb, cm?, at, by, early? }, lg?, via?, rx?:{ 日:{like,reply,…} } }] }] }], seen?:{ X:[[どの日の分から, 読んだ日]], IG:[…] } }
 //   lg＝相手の言語、via＝見つけ方、rx＝こちらへの反応（日ごと）、seen＝通知を読んだ期間（2026-12-28、react-core.js）
+//   pk＝おすすめから選んだ（top 点数順／lot くじ）、ps＝そのときの点。文書の picks:{ X:{ 相手:[日, pk, ps] } } はおすすめした一覧で、add が3日以内なら自動で写す（2026-12-28、pick-core.js）
 //   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
 import { tr } from '/remitech/owner/owner-nav.js?v=16';
-import { UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, KINDS, cleanJudge, cleanRx, rxCount, rxMax, plusDays, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=20';
+import { notFollowing, UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, KINDS, cleanJudge, cleanRx, rxCount, rxMax, plusDays, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=20';
 import { RX_WIN, cleanWho, addSeen, people, reactStats, split, sizeOf, ratioOf, LANGS, VIAS, SIZES } from './react-core.js?v=1';
+import { LEARN_N, CMP_MIN, pickModel, topTraits, choose, cleanPick, compare, backN } from './pick-core.js?v=1';
 import { makeJudge, WHO, numsOf, oddsWord } from './judge.js?v=22';
 
 const C = window.PostsCore;
@@ -18,6 +20,7 @@ export const PROJ = { hiyoko: 'HIYOKO', nacha: 'NACHA', reel: 'REEL', yuyu: 'Yuy
 export const CHECK_DAYS = 7;  // いいねだけの相手
 const PAGE_PER = 50;  // フォローの「新規」の1ページの人数（「一覧」と同じ）
 export { UNF_DAYS, FOLLOW_DAYS };  // フォローした相手（act follow/both）は7日で返したかを見て、14日で解除の判断と答え合わせ
+const PICK_DAYS = 3;  // おすすめした日から何日以内に押した分を、おすすめの結果として数えるか
 const isFolAct = (act) => act === 'follow' || act === 'both';
 const ACTS = ['like', 'follow', 'both'];
 export const kstDay = (ms = Date.now()) => new Date(ms + 9 * 36e5).toISOString().slice(0, 10);
@@ -74,7 +77,7 @@ const cleanItem = (it, date) => {
   for (const k of ['tag', 'post', 'url', 'why', 'note']) if (it[k]) o[k] = String(it[k]).slice(0, 300);
   if (o.tag) o.tag = o.tag.replace(/^#/, '');
   if (pred !== null && !Number.isNaN(pred)) o.pred = pred;
-  Object.assign(o, cleanJudge(it), cleanWho(it));
+  Object.assign(o, cleanJudge(it), cleanWho(it), cleanPick(it));
   if (it.rx && typeof it.rx === 'object' && Object.keys(it.rx).length) o.rx = it.rx;
   for (const k of ['lt', 'ft']) { const v = isoAt(it[k], date || it._date); if (v) o[k] = v; }
   if (it.bot) o.bot = true;   // BOTかも（14日後に返していなければ優先して解除）
@@ -97,10 +100,14 @@ export async function add(p, round) {
     .map((it) => cleanItem(it, date)).filter(Boolean);
   if (!items.length) throw new Error('items: empty');
   const doc = await get(p, date.slice(0, 7)), day = dayOf(doc, date, true);
+  // おすすめ（suggest）から3日以内の相手なら、点数順かくじかの印を写す
+  const from = plusDays(date, -PICK_DAYS), pdocs = from.slice(0, 7) < date.slice(0, 7) ? [await get(p, from.slice(0, 7)), doc] : [doc];
+  const picks = Object.assign({}, ...pdocs.map((d) => d.picks?.[ch] || {}));
+  for (const it of items) { const k = picks[keyOf(it.acct)]; if (!it.pk && k && k[0] >= from && k[0] <= date) Object.assign(it, cleanPick({ pk: k[1], ps: k[2] })); }
   // 解除して90日たっていない相手はフォローとして入れない（follow-check.js の holds）。「両方」はいいねだけにする。もうその日の記録にある相手は止めない
   const had = new Set(day.rounds.flatMap((x) => (x.ch === ch ? x.items || [] : [])).filter((x) => isFolAct(x.act)).map((x) => keyOf(x.acct)));
   const fol = items.filter((x) => isFolAct(x.act) && !had.has(keyOf(x.acct))).map((x) => x.acct);
-  const FC = fol.length ? window.followCheck || await import('./follow-check.js?v=40') : null, hold = FC ? await FC.holds(p, ch, fol, date) : [];
+  const FC = fol.length ? window.followCheck || await import('./follow-check.js?v=41') : null, hold = FC ? await FC.holds(p, ch, fol, date) : [];
   if (hold.length) {
     const no = new Set(hold.map((x) => keyOf(x.acct)));
     for (let i = items.length - 1; i >= 0; i--) if (no.has(keyOf(items[i].acct))) { if (items[i].act === 'both') { items[i].act = 'like'; delete items[i].ft; } else if (items[i].act === 'follow') items.splice(i, 1); }
@@ -322,15 +329,38 @@ window.likeLog.predict = async (p, it = {}) => {
   return { pct: r.pct, sure: r.sure, used: r.used, base: fmtPct(m.p0), checked: m.n };
 };
 
+// アカウント別のおすすめ（2026-12-28 カードで「この案で始める」）：候補から20人を選び、点数順15人とくじ5人の印を付けて残す
+// likeLog.suggest('nacha', 'IG', [{ acct:'@abc', tag:'chibiart', lg:'en', via:'tag', tf:800, tg:1200, … }], { n: 20 }) → { list:[{ …, pk:'top'|'lot', ps }], skip:[{ acct, why }], left }
+// もううちをフォローしている人（follower）と、30日以内に記録した人（recent）は入れない。save: false で見るだけ
+const seenIn = (docs) => (p, ch) => docs.filter(([q]) => q === p).flatMap(([, d]) => d.seen?.[ch] || []);
+const learnDocs = (docs) => [...docs, ...(docs.old || [])];
+const learnPeople = (docs) => { if (!docs._lp) { const l = learnDocs(docs); docs._lp = people(flat(l), seenIn(l)); } return docs._lp; };
+const learnModel = (docs) => { if (!docs._lm) docs._lm = pickModel(learnPeople(docs)); return docs._lm; };
+window.likeLog.suggest = async (p, channel, cands, { n = 20, save = true } = {}) => {
+  if (!PROJ[p]) throw new Error('project: ' + p);
+  const ch = channel === 'IG' ? 'IG' : 'X', docs = await ensureCache(true), today = kstDay();
+  const FC = window.followCheck || await import('./follow-check.js?v=41'), fol = new Set((await FC.list(p, ch)).filter((e) => (e.state === 'gone' ? !!e.fbAt : !notFollowing(e))).map((e) => keyOf(e.acct)));
+  const recent = new Set(flat(docs).filter((x) => x.p === p && x.ch === ch && x.date > plusDays(today, -30)).map((x) => keyOf(x.acct)));
+  const out = choose(learnModel(docs), p, ch, (cands || []).map((c) => ({ ...c, ...numsOf(c) })), { n, skip: (k) => (fol.has(k) ? 'follower' : recent.has(k) ? 'recent' : '') });
+  if (save && out.list.length) {
+    const doc = await get(p, today.slice(0, 7)); doc.picks = doc.picks || {}; doc.picks[ch] = doc.picks[ch] || {};
+    for (const c of out.list) doc.picks[ch][keyOf(c.acct)] = [today, c.pk, c.ps];
+    await put(p, doc);
+  }
+  return out;
+};
+
 // ---- データ読み込み ----
 let CACHE = null, FILTER = 'all', LOG_FILTER = 'all', LOG_STATE = 'all', PENDING_ADD = null, busy = false;
+const LEARN_MONTHS = 6;
 async function loadAll() {
-  const m = kstDay().slice(0, 7), months = [m, prevMonth(m)], docs = [];
+  const m = kstDay().slice(0, 7), months = [m, prevMonth(m)], docs = [], old = docs.old = [];
   await Promise.all(Object.keys(PROJ).map(async (p) => {
     const l = await C.list(p);
     if (l.status === 401 || l.status === 403) throw Object.assign(new Error('login'), { login: true });
-    const names = (l.list || []).map((x) => x.name).filter((n) => /^likes-\d{4}-\d{2}$/.test(n) && months.includes(n.slice(6)));
-    for (const n of names) docs.push([p, await get(p, n.slice(6))]);
+    const names = (l.list || []).map((x) => x.name).filter((n) => /^likes-\d{4}-\d{2}$/.test(n)).sort().slice(-LEARN_MONTHS);
+    // 画面は今月と先月。それより前（old）は、おすすめの点数の計算だけに使う
+    for (const n of names) (months.includes(n.slice(6)) ? docs : old).push([p, await get(p, n.slice(6))]);
   }));
   const j = (u) => fetch(u, { cache: 'no-cache' }).then((r) => r.json()).catch(() => null);
   const [kpi, ch, dn, tg] = await Promise.all([j('/remitech/kpi.json'), j('/remitech/chores.json'), fetch(CHORE_API, { cache: 'no-store' }).then((r) => r.json()).catch(() => null), j('/remitech/like-tags.json')]);
@@ -443,6 +473,28 @@ function reactHtml(docs, items) {
     `</tbody></table><p class="foot">${tr(`率＝返してくれた人／確かめた人。うすい字は確かめた人が${MIN_N}人未満で、まだ比べられない。フォローは、いいねだけなら${CHECK_DAYS}日・フォローもした相手は${FOLLOW_DAYS}日たった人。いいね返しとコメントは${RX_WIN}日以内で、その間の通知を全部読んだ人だけ（いま${s.rchk}人）。言語と見つけ方は、記録がなければタグとメモから見た目安。`, `비율=돌려준 사람/확인한 사람. 흐린 글자는 확인한 사람이 ${MIN_N}명 미만이라 아직 비교할 수 없음. 팔로우는 좋아요만이면 ${CHECK_DAYS}일, 팔로우도 한 상대는 ${FOLLOW_DAYS}일 지난 사람. 좋아요 답례와 댓글은 ${RX_WIN}일 이내이며 그동안의 알림을 모두 읽은 사람만(지금 ${s.rchk}명). 언어와 찾은 방법은 기록이 없으면 태그와 메모로 본 추정.`)}</p></div>`;
 }
 
+// アカウント別のおすすめ：どんな条件の点を上げているかと、おすすめ（点数順）とくじの返し率
+function pickHtml(docs) {
+  const all = learnPeople(docs).filter((x) => FILTER === 'all' || x.p === FILTER), M = learnModel(docs), W = WHO();
+  const chs = [...new Set(all.map((x) => `${x.p}|${x.ch}`))].sort();
+  const NM = { lang: W.lg, via: W.via, size: { s: tr('フォロワー500以下', '팔로워 500 이하'), m: tr('フォロワー501〜2,000', '팔로워 501~2,000'), l: tr('フォロワー2,001〜1万', '팔로워 2,001~1만'), xl: tr('フォロワー1万超', '팔로워 1만 초과') }, ratio: { more: tr('フォロー中のほうが多い', '팔로우가 더 많음'), less: tr('フォロワーのほうが多い', '팔로워가 더 많음') } };
+  const nm = (t) => { const i = t.indexOf(':'), g = t.slice(0, i), k = t.slice(i + 1); return g === 'tag' ? '#' + k : NM[g]?.[k] || k; };
+  const tl = (l) => (l.length ? l.map((x) => `<span class="pkt">${esc(nm(x.t))} <small>${x.own}/${x.n}</small></span>`).join('') : '<small>—</small>');
+  const acc = chs.map((a) => { const l = all.filter((x) => `${x.p}|${x.ch}` === a), T = topTraits(M, a);
+    return `<tr><th scope="row">${esc(chName(...a.split('|')))}</th><td><b>${backN(l)}</b><small>/${LEARN_N}</small></td><td>${tl(T.filter((x) => x.z > 0).slice(0, 3))}</td><td>${tl(T.filter((x) => x.z < 0).slice(-3).reverse())}</td></tr>`; }).join('');
+  // 比べるのは、おすすめから選んで押した分だけ（その前や、ほかの選び方の記録はまぜない）
+  const l = learnDocs(docs), pks = flat(l).filter((x) => x.pk && (FILTER === 'all' || x.p === FILTER)), G = (k) => reactStats(people(pks.filter((x) => x.pk === k), seenIn(l)));
+  const t = G('top'), o = G('lot'), c = (k, n) => `<td${n < MIN_N ? ' class="weak"' : ''}>${rate(k, n)}</td>`;
+  const row = (n, s) => `<tr><th scope="row">${esc(n)}</th><td>${s.n}</td>${c(s.fb, s.fchk)}${c(s.like, s.rchk)}${c(s.talk, s.rchk)}${c(s.any, s.rchk)}</tr>`;
+  const v = compare(t.any, t.rchk, o.any, o.rchk), pt = (x) => (x > 0 ? '+' : '') + Math.round(x * 100);
+  const range = v.d === undefined ? '' : tr(`（差 ${pt(v.d)}ポイント、幅 ${pt(v.lo)}〜${pt(v.hi)}）`, `(차이 ${pt(v.d)}포인트, 범위 ${pt(v.lo)}~${pt(v.hi)})`);
+  const say = { few: tr(`まだ比べられない（それぞれ${CMP_MIN}人の結果が出てから。いま ${t.rchk}人と${o.rchk}人）`, `아직 비교할 수 없음(각각 ${CMP_MIN}명의 결과가 나온 뒤. 지금 ${t.rchk}명과 ${o.rchk}명)`), same: tr('差があるとはまだ言えない', '아직 차이가 있다고 할 수 없음') + range, good: tr('点数順のほうがよく返ってくる', '점수순이 더 잘 돌아옴') + range, bad: tr('くじのほうがよく返ってくる。点数を見直す', '제비뽑기가 더 잘 돌아옴. 점수를 다시 볼 것') + range }[v.v];
+  const nBack = backN(learnPeople(docs));
+  return `<h3>${tr('アカウント別のおすすめ', '계정별 추천')}</h3><div class="card tbl pk"><table><thead><tr><th>${tr('アカウント', '계정')}</th><th>${tr('返してくれた人', '돌려준 사람')}</th><th>${tr('点を上げている条件', '점수를 올리는 조건')}</th><th>${tr('点を下げている条件', '점수를 내리는 조건')}</th></tr></thead><tbody>${acc}</tbody></table>` +
+    `<p class="foot">${tr(`点数＝フォロー・いいね返し・コメントのどれかを返してくれる見込み。条件の横の数は、確かめた人（このアカウント／全アカウント）。少ないうちは大きく変わる。機械学習は、返してくれた人が全部で${LEARN_N}人になったら試す（いま${nBack}人）。アカウントごとの学習は、それぞれ${LEARN_N}人から。`, `점수=팔로우·좋아요 답례·댓글 중 하나라도 돌려줄 가능성. 조건 옆의 수는 확인한 사람(이 계정/모든 계정). 적을 때는 크게 바뀜. 기계 학습은 돌려준 사람이 모두 ${LEARN_N}명이 되면 시험(지금 ${nBack}명). 계정별 학습은 각각 ${LEARN_N}명부터.`)}</p></div>` +
+    `<div class="card tbl rxt"><table><thead><tr><th>${tr('選び方', '고른 방법')}</th><th>${tr('相手', '상대')}</th><th>${tr('フォロー', '팔로우')}</th><th>${tr('いいね返し', '좋아요 답례')}</th><th>${tr('コメント', '댓글')}</th><th>${tr('どれか', '하나라도')}</th></tr></thead><tbody>${row(tr('点数順', '점수순'), t)}${row(tr('くじ', '제비뽑기'), o)}</tbody></table><p class="foot">${tr('おすすめの当たり：', '추천 적중: ')}<b>${say}</b></p></div>`;
+}
+
 function renderAnalysis(el, docs) {
   const all = flat(docs), ps = [...new Set([...all.map((x) => x.p), ...((docs.fx?.ch?.lists || []).filter((li) => !li.kind && !li.title && (li.tasks || []).some((t) => /like\s*\d+/i.test(t.task))).map((li) => li.channel))])];
   if (FILTER !== 'all' && !ps.includes(FILTER)) FILTER = 'all';
@@ -474,7 +526,7 @@ function renderAnalysis(el, docs) {
   const cal = B.map(([a, b, l]) => [l, calcStats(items.filter((x) => typeof x.pred === 'number' && x.pred >= a && x.pred <= b))]).filter(([, x]) => x.n);
   const tCal = table(tr('予測の確率別（予測どおりフォロー返しがあるか）', '예측 확률별(예측대로 팔로우 답례가 있는지)'), cal, tr('予測', '예측'));
   const linkLog = `<p class="foot" style="margin-top:8px"><a href="#like-log">→ ${tr('いいねした相手の記録（追加・編集・削除）を見る', '좋아요한 상대 기록(추가·편집·삭제) 보기')}</a></p>`;
-  el.innerHTML = filt + hero + reactHtml(docs, items) + fxH + bars + tChan + tTag + tStr + tCal + linkLog;
+  el.innerHTML = filt + hero + pickHtml(docs) + reactHtml(docs, items) + fxH + bars + tChan + tTag + tStr + tCal + linkLog;
 }
 
 // ページ送り（フォローの一覧と新規で同じもの）。押したページは data-flpg（0から）
