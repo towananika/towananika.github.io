@@ -914,7 +914,9 @@ async function loadNoPlan() {
     const ch = CH ? CH.ch : await fetch('/remitech/chores.json', { cache: 'no-cache' }).then((r) => r.json());
     const reps = (ch.lists || []).filter((li) => li.kind === 'reply').flatMap((li) => (li.tasks || []).map((tk) => ({ li, tk })));
     const addD = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
-    const today = kstNow().d, days = []; for (let i = -14; i <= 1; i++) days.push(addD(today, i));
+    // 次の月の終わりまで（ダッシュボードの表が右スクロールで次の月まで続くので。2026-12-28）
+    const today = kstNow().d, days = [], end = new Date(Date.UTC(+today.slice(0, 4), +today.slice(5, 7) + 1, 0)).toISOString().slice(0, 10);
+    for (let d = addD(today, -14); d <= end; d = addD(d, 1)) days.push(d);
     const lists = {}, docs = {};
     const getDoc = async (p, name) => {
       if (!(p in lists)) lists[p] = C.list(p).then((l) => (l && l.list ? l.list.map((x) => x.name) : null)).catch(() => null);
