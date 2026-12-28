@@ -105,7 +105,7 @@ thead th.today small{color:var(--on)}
 thead th .tdy{display:block;font-size:10px;font-weight:700;letter-spacing:0}
 td.past .d,th.past{opacity:.45}
 td.past .d.late,td.past .d.tmp{opacity:1}
-/* 色の決まり（2026-12-08 remitech）：緑＝予約完了、黄＝仮チェック（点線の ✓）と確認中（塗りつぶし＋字）、青＝投稿確認完了、赤＝投稿ミス・重大（過ぎたのに予約なしも赤）。灰の点線＝投稿しない */
+/* 色の決まり（2026-12-08 remitech）：緑＝予約完了、黄＝仮チェック（点線の ✓）と確認中（塗りつぶし＋字）、青＝投稿確認完了、赤＝投稿ミス・重大（過ぎたのに予約なしも赤）。灰＝投稿しない（企画なしは通行止め、ほかの理由は点線＋字） */
 :root{--blue:#2F6FD0;--bad:#D03A3A;--wip:#B08A12}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--blue:#6FA3F0;--bad:#F07070;--wip:#E0BE4E}}
 :root[data-theme="dark"]{--blue:#6FA3F0;--bad:#F07070;--wip:#E0BE4E}
@@ -129,6 +129,9 @@ td>.d{display:grid;margin:0 auto}
 .d.skip{border-style:dashed;color:var(--muted);font-size:11px;font-weight:400}
 /* 「投稿しない」の理由（2026-12-04 remitech指定）：丸をダブルクリック（スマホは長押し・2回タップ）で理由を選ぶ。理由ごとに字と色を変える */
 .d.skip.r-img{font-weight:700}
+/* 企画として投稿しない＝通行止め：灰の丸に斜め線1本（2026-12-28 remitech「投稿無しのは通行止めでいいか？」「そうしよ。」）。赤は「すぐ直す」の色なので使わない。字なしなので日本語・韓国語で同じ */
+.d.skip.r-plan{border:2px solid var(--muted);background:linear-gradient(to top right,transparent calc(50% - 1.1px),var(--muted) calc(50% - .9px),var(--muted) calc(50% + .9px),transparent calc(50% + 1.1px))}
+.skipmenu .skipwhy{color:var(--text);font-weight:700;overflow-wrap:anywhere}
 button.d.skip:hover::after{content:none}
 #lgSkips{display:contents}
 /* 仮チェック（2026-12-04 remitech指定）：AI やほかの人が入れた予約の印は「仮」。確定はオーナーだけ。
@@ -402,9 +405,9 @@ const I18N = {
     doneMsg: (d, l, on) => `${d} ${l}：${on ? '予約完了 ✓' : 'まだに戻しました'}`,
     g6: '黄色の点線の <i class="d tmp">✓</i> は<b>仮チェック</b>（AI やほかの人が入れた印）です。<b>確定はオーナーだけ</b>：オーナーでログインして仮チェックを押すと緑の <i class="d ok">✓</i> になります。「仮チェックを確定」ボタンでその月の分をまとめて確定できます。',
     lgTmp: '予約完了（AI）', fixAll: (n) => `仮チェックを確定（${n}件）`, fixDone: (n) => `${n}件を確定しました ✓`, onlyOwner: '確定済みの印を戻せるのはオーナーだけです（オーナーでログインしてください）。', tmpMsg: (d, l) => `${d} ${l}：仮チェック（オーナーの確定待ち）`, fixMsg: (d, l) => `${d} ${l}：確定 ✓`,
-    g5: '丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると、<b>仮チェック</b>か「投稿しない」（理由つき）を選べます。オーナーでログインしたまま AI が作業するときも、ここから仮チェックを入れます。理由は字と色で分かれ、丸にマウスを乗せると理由が出ます。',
+    g5: '丸を<b>ダブルクリック</b>（スマホは<b>長押し</b>か2回タップ）すると、<b>仮チェック</b>か「投稿しない」（理由つき）を選べます。オーナーでログインしたまま AI が作業するときも、ここから仮チェックを入れます。企画として投稿しない日は<b>通行止め</b>（灰の丸に斜め線）、ほかの理由は字で分かれ、丸にマウスを乗せると理由が出ます。',
     skipHead: (d, l) => `${d} ${l}`, skipSub: '投稿しない理由', tmpPick: '予約完了（AI）', wips: { img: 'イメージ確認中', txt: 'テキスト確認中' }, posts: { done: '投稿確認完了', miss: '投稿ミス・重大' }, lgNeed: '要対応（警告標識の点滅）', need: '要対応', needPick: '要対応（警告標識の点滅）…', run: '作業中', runFrom: (t) => `${t}から`, needEdit: '要対応の理由を直す・外す…', needAsk: '何を解決すればよいか（短く）', needSave: '保存', needClear: '外す', wmark: { img: 'イ', txt: 'テ' }, wipMsg: (d, l, w) => `${d} ${l}：${w}`, skipBack: 'まだに戻す（投稿する）', skipEtcAsk: '投稿しない理由を書いてください', skipMsg: (d, l, r) => `${d} ${l}：投稿しない（${r}）`,
-    reasons: { plan: '企画として投稿しない', img: 'Slackにイメージがない', dup: 'ほかの投稿と重なるので見送り', etc: 'その他' }, rmark: { plan: '休', img: '画', dup: '見', etc: '他' },
+    reasons: { plan: '企画として投稿しない', img: 'Slackにイメージがない', dup: 'ほかの投稿と重なるので見送り', etc: 'その他' }, rmark: { plan: '', img: '画', dup: '見', etc: '他' },
     tip: {},
     opsT: 'SNS 運用方針（関係者のみ）', opsHint: '運用方針は関係者だけが見られます。<a href="/remitech/old/">リミテクハブ（旧バージョン）</a>に関係者でログインすると、ここに出ます。', opsUpd: '更新',
     toolTip: '予約先：{t}（ここで予約・投稿し、予約を確認）。押すと開く', toolH: '予約先', toolUnk: '予約先はまだ登録されていません',
@@ -427,9 +430,9 @@ const I18N = {
     doneMsg: (d, l, on) => `${d} ${l}: ${on ? '예약 완료 ✓' : '아직으로 되돌림'}`,
     g6: '노란 점선의 <i class="d tmp">✓</i> 는 <b>임시 체크</b>(AI나 다른 사람이 넣은 표시)입니다. <b>확정은 오너만</b>: 오너로 로그인해서 임시 체크를 누르면 초록 <i class="d ok">✓</i> 가 됩니다. 「임시 체크 확정」 버튼으로 그 달 분을 한꺼번에 확정할 수 있습니다.',
     lgTmp: '예약 완료(AI)', fixAll: (n) => `임시 체크 확정(${n}건)`, fixDone: (n) => `${n}건을 확정했습니다 ✓`, onlyOwner: '확정된 표시를 되돌릴 수 있는 것은 오너뿐입니다(오너로 로그인해 주세요).', tmpMsg: (d, l) => `${d} ${l}: 임시 체크(오너 확정 대기)`, fixMsg: (d, l) => `${d} ${l}: 확정 ✓`,
-    g5: '동그라미를 <b>더블클릭</b>(휴대폰은 <b>길게 누르기</b>나 두 번 탭)하면 <b>임시 체크</b>나 「게시 안 함」(이유 포함)을 고를 수 있습니다. 오너로 로그인한 채 AI가 작업할 때도 여기서 임시 체크를 넣습니다. 이유는 글자와 색으로 나뉘고, 동그라미에 마우스를 올리면 이유가 나옵니다.',
+    g5: '동그라미를 <b>더블클릭</b>(휴대폰은 <b>길게 누르기</b>나 두 번 탭)하면 <b>임시 체크</b>나 「게시 안 함」(이유 포함)을 고를 수 있습니다. 오너로 로그인한 채 AI가 작업할 때도 여기서 임시 체크를 넣습니다. 기획상 게시하지 않는 날은 <b>통행금지</b>(회색 동그라미에 사선), 다른 이유는 글자로 나뉘고, 동그라미에 마우스를 올리면 이유가 나옵니다.',
     skipHead: (d, l) => `${d} ${l}`, skipSub: '게시 안 하는 이유', tmpPick: '예약 완료(AI)', wips: { img: '이미지 확인 중', txt: '텍스트 확인 중' }, posts: { done: '게시 확인 완료', miss: '게시 실수・중대' }, lgNeed: '조치 필요(경고 표지 깜빡임)', need: '조치 필요', needPick: '조치 필요(경고 표지 깜빡임)…', run: '작업 중', runFrom: (t) => `${t}부터`, needEdit: '조치 필요 이유 고치기・해제…', needAsk: '무엇을 해결해야 하는지(짧게)', needSave: '저장', needClear: '해제', wmark: { img: '그', txt: '글' }, wipMsg: (d, l, w) => `${d} ${l}: ${w}`, skipBack: '아직으로 되돌리기(게시함)', skipEtcAsk: '게시 안 하는 이유를 적어 주세요', skipMsg: (d, l, r) => `${d} ${l}: 게시 안 함(${r})`,
-    reasons: { plan: '기획상 게시 안 함', img: 'Slack에 이미지가 없음', dup: '다른 게시물과 겹쳐서 보류', etc: '기타' }, rmark: { plan: '휴', img: '이', dup: '보', etc: '기' },
+    reasons: { plan: '기획상 게시 안 함', img: 'Slack에 이미지가 없음', dup: '다른 게시물과 겹쳐서 보류', etc: '기타' }, rmark: { plan: '', img: '이', dup: '보', etc: '기' },
     tip: {},
     // 行の名前（book_rows.json は日本語）を韓国語に置きかえる
     toolTip: '예약처: {t} (여기서 예약·게시하고 예약 확인). 누르면 열림', toolH: '예약처', toolUnk: '예약처가 아직 등록되지 않았습니다',
@@ -1004,6 +1007,8 @@ $('fixBtn').addEventListener('click', () => confirmSlots(tmpList.slice()));
 const BOARDS = [$('tbl'), $('dayList'), $('grpPop')];  // grpPop＝まとめた行の時刻ごとの丸（2026-12-18）
 let clickTimer = 0, pressTimer = 0, longDone = false, lastBtn = null, lastAt = 0;
 BOARDS.forEach((el) => el.addEventListener('click', (e) => {
+  // 押せない画面（一般・担当でない行）でも、「投稿しない」の印は押すと意味と理由を上に出す（スマホはマウスを乗せられないため。2026-12-28）
+  const v = e.target.closest('i.d.skip'); if (v) { say(v.getAttribute('aria-label') || ''); return; }
   const b = e.target.closest('button.d:not(.gd)'); if (!b) return;
   if (longDone) { longDone = false; return; }
   if (assign) { setOwner(b); return; }
@@ -1064,6 +1069,7 @@ function openSkip(btn) {
   const rn = runOf(ch, r, date), gn = goOf(ch, r, date).length, nt0 = noteOf(ch, r, date);
   m.innerHTML = `<p>${esc(T().skipHead(`${+date.slice(5, 7)}/${+date.slice(8)}`, nameText(ch, r)))}</p>` +
     (rn ? `<p class="runwhy">${esc(runText(rn))}</p>` : '') +
+    (cur ? `<p class="skipwhy">${esc(T().st.skip)}：${esc(reasonText(cur))}</p>` : '') +
     (nd ? `<p class="needwhy">! ${esc(T().need)}${needAi(ch, r, date) ? '（AI）' : ''}：${esc(nd)}</p>` : '') +
     // 右クリックのメニュー：上に確認すべき箇所とメモ、印は「印 ▸」の1行に乗せると横に広がる（スマホ・狭い画面は押すと下に開く）
     // （2026-12-17 remitech「ボタンを右クリックしたとき、印が多いので、印タブを作ってそこで選ぶ」→「印メニューを作って、そこにカーソルを置いて拡張する」）
