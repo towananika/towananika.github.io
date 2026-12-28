@@ -264,6 +264,17 @@ export const SCORE_DAYS = 30, GRACE_DAYS = 7, HOLD_DAYS = 7, SCORE_OK = 40;
 export const REFOLLOW_DAYS = 90;
 // 解除した相手 e を date にフォローしてよいか：まだなら、次にフォローできる日。よければ null（解除より前の日の記録は止めない）
 export const refollowAt = (e, date = today0()) => { if (!e || e.state !== 'gone' || !e.goneAt || date < e.goneAt) return null; const d = plusDays(e.goneAt, REFOLLOW_DAYS); return d > date ? d : null; };
+// 解除したあとに相手からフォローしてくれた人は、90日を待たずにフォローバックしてよい（2026-12-28 本人「フォローしてくれたのはいいスコアであるはず」）。こちらから新しくフォローするときの90日はそのまま
+// 点数は足さない：うちをフォローしている＝20点（合格の線40点の半分）が、もう入っているため。投稿しているフォロワーは反応がなくても40点以上になる
+// 解除したときにうちをフォローしていなかったか。分からない（mutual なし）ときは、A の相手と、解除のときに初めて記録した「先にフォローした相手」だけ、していなかったとみなす
+export const notFollowing = (e) => !!e && (e.mutual === false || (e.mutual === undefined && (e.rule === 'react' || e.from === 'react' || (e.from === 'follow' && !!e.goneAt && e.since === e.goneAt))));
+// 解除したあとのフォローか。fbAt＝フォロワー一覧で気づいた日（syncMutual が入れる）。o.fb＝いま通知・お知らせでフォローバックできる人、o.at＝相手がフォローしてくれた日（分かるとき。解除の日より後だけ）
+// 解除する前からフォローしてくれていた人は数えない
+export function followedAfterCut(e, o = {}) {
+  if (!e || e.state !== 'gone' || !e.goneAt) return false;
+  if (o.at) return o.at > e.goneAt;
+  return (!!e.fbAt && e.fbAt >= e.goneAt) || (!!o.fb && notFollowing(e));
+}
 // こちらへの反応1回の点。X は公開コードの重み（いいね0.7・リポスト1・返信5・引用7）の比率。IG は重みの公式の数がないので見立て。保存・DM は誰か見えないので数えない
 export const REACT_PT = { X: { like: 5, repost: 7, reply: 35, quote: 50 }, IG: { like: 10, comment: 35, share: 50 } }, REACT_MAX = 50;
 // 反応の数の形をそろえる：3 → いいね3、{like:1,reply:1} → そのまま。知らない種類は止める（黙って消えると点が低く出るため）

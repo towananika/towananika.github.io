@@ -16,10 +16,10 @@
 //   相手がフォローしていない（X の「フォローされています」が無い）は mutual:false。「解除の順番」＝非アクティブ・返さない → BTC → フォローされていない。
 // 置き場所：ハブの /posts（KV）、プロジェクトごとに1つの文書 fcheck-0000-00（名前は Worker の決まり「英字-数字4-数字2」に合わせた固定名。投稿管理の一覧には出ない）。
 //   { sns:'fcheck', month:'0000-00', title, days:[], people:{ X:{ <key>:entry }, IG:{…} } }
-//   entry = { acct, from:'fb'|'follow'|'react'|'old', rule:'s30'|'react', keep?, tag?:'btc', mutual?, since, next, state:'watch'|'cand'|'gone', posts?, lastPost?, last?, rx?:{ 日:{like,reply,…} }, sc?:{date,pt,react,fol,act,vibe,bad}, lowAt?, lowSc?, leftAt?, goneAt?, note?, copy?, scam?, adult?, bot?, ex?, spam?:[日], harm?（12/24の古い印）, hist:[{date,posts,lastPost,pt,react,bad?,by}], by, at }
+//   entry = { acct, from:'fb'|'follow'|'react'|'old', rule:'s30'|'react', keep?, tag?:'btc', mutual?, since, next, state:'watch'|'cand'|'gone', posts?, lastPost?, last?, rx?:{ 日:{like,reply,…} }, sc?:{date,pt,react,fol,act,vibe,bad}, lowAt?, lowSc?, leftAt?, goneAt?, fbAt?（解除したあとに相手からフォローしてくれたと分かった日）, cuts?:[前に解除した日], note?, copy?, scam?, adult?, bot?, ex?, spam?:[日], harm?（12/24の古い印）, hist:[{date,posts,lastPost,pt,react,bad?,by}], by, at }
 import { tr } from '/remitech/owner/owner-nav.js?v=16';
-import { PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=30';
-import { REFOLLOW_DAYS, refollowAt, folStage, topStage, plusDays, SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, REACT_PT, REACT_MAX, cleanRx, rxCount, rxSum, rxMax, scoreOf, scoreNext, improved, scoreReview, toRule, toFollower, BAD_PT, BAD_MAX, SPAM_MAX, badOf, badSum, hurtSince } from './odds-core.js?v=16';
+import { PROJ, UNF_DAYS, FOLLOW_DAYS, kstDay, esc, md, chName, profUrl, folResults } from './like-log.js?v=31';
+import { REFOLLOW_DAYS, refollowAt, notFollowing, followedAfterCut, folStage, topStage, plusDays, SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, REACT_PT, REACT_MAX, cleanRx, rxCount, rxSum, rxMax, scoreOf, scoreNext, improved, scoreReview, toRule, toFollower, BAD_PT, BAD_MAX, SPAM_MAX, badOf, badSum, hurtSince } from './odds-core.js?v=17';
 
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
@@ -71,7 +71,7 @@ export async function getDoc(p) {
   for (const box of [j.people.X, j.people.IG]) for (const [k, e] of Object.entries(box)) toRule(e, k);
   return j;
 }
-export { SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, REFOLLOW_DAYS, refollowAt };
+export { SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, REFOLLOW_DAYS, refollowAt, followedAfterCut };
 export const scored = (e) => !!e && e.rule === 's30';
 // 解除候補（点数が足りず、改善を待っている間）
 export const lowWait = (e) => scored(e) && !!e.lowAt && e.state === 'watch' && !e.keep;
@@ -169,6 +169,7 @@ export function whyOf(r) {
 export const relOf = (e) => (!e ? null : e.ex === true ? 'unrel' : e.rel === true ? 'rel' : e.rel === false || e.tag === 'btc' ? 'unrel' : null);
 // うちをフォローしているか。していた人が外したら、その日（leftAt）を残す（点数の答え合わせに使う）
 function setMutual(e, ok) {
+  if (e.state === 'gone') { if (!ok) delete e.fbAt; else if (notFollowing(e) && !e.fbAt) e.fbAt = kstDay(); }
   if (ok) delete e.leftAt; else if (e.mutual === true || (e.mutual === undefined && ['fb', 'follow'].includes(e.from))) e.leftAt = kstDay();
   e.mutual = ok;
 }
@@ -194,6 +195,8 @@ function marks(e, v, date = kstDay()) {
 }
 
 // フォロー管理に入れる（フォローバックした相手・先にフォローして返してくれた相手）。すでにいる人は変えない。解除した相手は REFOLLOW_DAYS 日たつまで入れない（hold で返す）。たっていれば入れ直す
+// 解除したあとに相手からフォローしてくれた人（followedAfterCut）のフォローバック（from 'fb'）は、90日を待たずに入れ直す。items の fbAt＝相手がフォローしてくれた日（通知で分かるとき）
+const BACK_KEEP = [...Object.keys(BAD_PT), 'rel', 'tag', 'rx', 'keep'];
 export async function add(p, o) {
   const ch = chOf(o.ch), date = isDate(o.date) ? o.date : kstDay(), from = FROMS.includes(o.from) ? o.from : 'fb';
   const items = (o.items || []).map((x) => (typeof x === 'string' ? { acct: x } : x)).filter((x) => keyOf(x.acct));
@@ -206,18 +209,22 @@ export async function add(p, o) {
     // followed＝フォローした日。そのあとで解除した相手は入れ直さない（もうフォローしていない）
     if (cur && it.followed && goneAfter(cur, it.followed)) { gone++; continue; }
     const until = !it.followed && refollowAt(cur, isDate(it.date) ? it.date : date);
-    if (until) { hold.push({ acct: cur.acct, goneAt: cur.goneAt, until }); continue; }
+    const back = !!until && (it.from || from) === 'fb' && followedAfterCut(cur, { fb: true, at: isDate(it.fbAt) ? it.fbAt : '' });
+    if (until && !back) { hold.push({ acct: cur.acct, goneAt: cur.goneAt, until }); continue; }
     box[k] = newEntry(ch, it.acct, it.from || from, isDate(it.date) ? it.date : date, it, o.by);
+    // 早く戻す人は、前に付けた印（減点・雰囲気）と反応を残す。消えると次の点数が高く出るため
+    if (back) { const e = box[k]; for (const n of BACK_KEEP) if (e[n] === undefined && cur[n] !== undefined) e[n] = cur[n]; e.mutual = true; e.cuts = (cur.cuts || []).concat(cur.goneAt).slice(-5); }
     added++;
   }
   if (added || kept) await putDoc(p, doc);
   return { ok: true, added, kept, ...(gone ? { gone } : {}), ...(hold.length ? { hold } : {}), todayFb: Object.values(box).filter((e) => e.from === 'fb' && e.since === kstDay() && e.state !== 'gone').length, perDay: FB_LIMIT[ch] };
 }
 
-// フォローする前に見る：渡した相手のうち、解除してから REFOLLOW_DAYS 日たっていない人（[{ acct, goneAt, until }]）。フォローにもフォローバックにも使う
-export async function holds(p, ch, accts, date) {
+// フォローする前に見る：渡した相手のうち、解除してから REFOLLOW_DAYS 日たっていない人（[{ acct, goneAt, until }]）
+// フォローバックのときは o.fb を true にする：解除したあとに相手からフォローしてくれた人は止めない。こちらから新しくフォローするときは付けない
+export async function holds(p, ch, accts, date, o = {}) {
   const box = (await getDoc(p)).people[chOf(ch)], out = [];
-  for (const a of accts || []) { const e = box[keyOf(a)], until = refollowAt(e, isDate(date) ? date : kstDay()); if (until) out.push({ acct: e.acct, goneAt: e.goneAt, until }); }
+  for (const a of accts || []) { const e = box[keyOf(a)], until = refollowAt(e, isDate(date) ? date : kstDay()); if (until && !(o.fb && followedAfterCut(e, { fb: true }))) out.push({ acct: e.acct, goneAt: e.goneAt, until }); }
   return out;
 }
 export const holdMsg = (hold) => tr(`解除して${REFOLLOW_DAYS}日たっていないので、フォローしない：`, `언팔로우 후 ${REFOLLOW_DAYS}일이 지나지 않아 팔로우하지 않음: `) + hold.map((x) => tr(`${x.acct}（${md(x.until)}から）`, `${x.acct}(${md(x.until)}부터)`)).join('・');
@@ -244,12 +251,13 @@ const RX_KEEP = 120;
 // フォロワー一覧（全員）と照らして、うちをフォローしているかを全員分入れる。A の相手が返してくれていたら B に移る。解除した相手は、そのあと外されたかが分かる
 export async function syncMutual(p, ch, followers) {
   ch = chOf(ch);
-  const F = new Set((followers || []).map(keyOf)), doc = await getDoc(p), out = { followers: 0, left: 0, moved: 0 };
+  const F = new Set((followers || []).map(keyOf)), doc = await getDoc(p), out = { followers: 0, left: 0, moved: 0, again: [] };   // again＝解除したあとにフォローしてくれた人（フォローバックしてよい）
   for (const [k, e] of Object.entries(doc.people[ch])) {
     const ok = F.has(k), left = e.leftAt, rule = e.rule;
     marks(e, { mutual: ok });
     if (ok) out.followers++; else if (e.leftAt && !left) out.left++;
     if (rule === 'react' && e.rule === 's30') out.moved++;
+    if (followedAfterCut(e) && refollowAt(e)) out.again.push(e.acct);
   }
   await putDoc(p, doc);
   return out;
@@ -310,7 +318,7 @@ export async function unfollow(p, ch, acct, o) {
   const doc = await getDoc(p), k = keyOf(acct);
   const e = doc.people[ch][k] || (doc.people[ch][k] = newEntry(ch, acct, o.from || 'follow', date, {}, o.by));
   const before = Object.values(doc.people[ch]).filter((x) => x.state === 'gone' && x.goneAt === date && keyOf(x.acct) !== k).length;
-  e.state = 'gone'; e.goneAt = date; e.next = null;
+  e.state = 'gone'; e.goneAt = date; e.next = null; delete e.fbAt;
   if (o.note) e.note = String(o.note).slice(0, 200);
   if (o.why) e.goneWhy = String(o.why).slice(0, 200);
   await putDoc(p, doc);
@@ -355,7 +363,7 @@ export async function followResult(p, ch, date, acct, back, by) {
   return { ok: true, back: false };
 }
 
-window.followCheck = { add, holds, holdMsg, REFOLLOW_DAYS, check, checks, unfollow, mark, markMany, remove, list, followResult, reacts, syncMutual, isOwn, UNF_DAYS, FOLLOW_DAYS, FB_LIMIT, FB_ROUND, RECENT_DAYS, REACT_MIN, REACT_DAYS, REACT_PT, WORK, UNF_LIMIT, UNF_LIMITS, unfLimit, SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, BAD_PT, BAD_L, scoreOf };
+window.followCheck = { add, followedAfterCut, holds, holdMsg, REFOLLOW_DAYS, check, checks, unfollow, mark, markMany, remove, list, followResult, reacts, syncMutual, isOwn, UNF_DAYS, FOLLOW_DAYS, FB_LIMIT, FB_ROUND, RECENT_DAYS, REACT_MIN, REACT_DAYS, REACT_PT, WORK, UNF_LIMIT, UNF_LIMITS, unfLimit, SCORE_DAYS, GRACE_DAYS, HOLD_DAYS, SCORE_OK, BAD_PT, BAD_L, scoreOf };
 
 // ---- 画面用のまとめ ----
 export async function loadRegs() {
@@ -490,7 +498,7 @@ function rowHtml(r, cut) {
   if (e.last) parts.push(tr(`前回の点検 ${md(e.last)}`, `지난 점검 ${md(e.last)}`));
   if (e.lastPost) parts.push(tr(`最後の投稿 ${e.lastPost.slice(0, 4) === today.slice(0, 4) ? md(e.lastPost) : e.lastPost}`, `마지막 게시물 ${e.lastPost.slice(0, 4) === today.slice(0, 4) ? md(e.lastPost) : e.lastPost}`));
   if (typeof e.posts === 'number') parts.push(tr(`投稿数 ${e.posts.toLocaleString('ja-JP')}`, `게시물 수 ${e.posts.toLocaleString('ja-JP')}`));
-  if (e.state === 'gone') parts.push(tr(`解除 ${md(e.goneAt || today)}`, `언팔로우 ${md(e.goneAt || today)}`) + (e.goneWhy ? `（${esc(e.goneWhy)}）` : '') + (refollowAt(e, today) ? tr(`・次にフォローできるのは ${md(refollowAt(e, today))} から`, `·다시 팔로우할 수 있는 날은 ${md(refollowAt(e, today))}부터`) : ''));
+  if (e.state === 'gone') parts.push(tr(`解除 ${md(e.goneAt || today)}`, `언팔로우 ${md(e.goneAt || today)}`) + (e.goneWhy ? `（${esc(e.goneWhy)}）` : '') + (refollowAt(e, today) ? followedAfterCut(e) ? tr(`・そのあとフォローしてくれた（${md(e.fbAt)}）→ フォローバックしてよい`, `·그 후 팔로우해 줌(${md(e.fbAt)}) → 맞팔해도 됨`) : tr(`・次にフォローできるのは ${md(refollowAt(e, today))} から`, `·다시 팔로우할 수 있는 날은 ${md(refollowAt(e, today))}부터`) : ''));
   else if (topOf(e, today)) parts.push(`<b>${tr(`最優先解除：${md(e.top)} に解除する`, `최우선 언팔로우: ${md(e.top)}에 언팔로우`)}</b>`);
   else if (lowWait(e)) parts.push(`<b>${tr(`解除候補：${md(e.next)} に、この${GRACE_DAYS}日の反応・投稿の再開を見る（どれもなければ解除）`, `언팔로우 후보: ${md(e.next)}에 이 ${GRACE_DAYS}일의 반응·게시 재개를 확인(없으면 언팔로우)`)}</b>`);
   else if (e.next && e.rule === 'react') parts.push(`<b>${tr(`${md(e.next)} に反応が続いているか見る（なければ解除）`, `${md(e.next)}에 반응이 이어지는지 확인(없으면 언팔로우)`)}</b>`);
