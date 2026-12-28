@@ -8466,6 +8466,21 @@
     {
       "date": "2026-12-28",
       "channel": "hiyoko",
+      "platform": "FB",
+      "followers": 54,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-28",
+      "channel": "hiyoko",
+      "platform": "IG",
+      "followers": 3502,
+      "source": "manual",
+      "posts": 521
+    },
+    {
+      "date": "2026-12-28",
+      "channel": "hiyoko",
       "platform": "TT",
       "followers": 200,
       "hearts": 2421,
@@ -8488,6 +8503,21 @@
       "videos": 248,
       "views": 71723,
       "source": "auto"
+    },
+    {
+      "date": "2026-12-28",
+      "channel": "nacha",
+      "platform": "FB",
+      "followers": 1,
+      "source": "manual"
+    },
+    {
+      "date": "2026-12-28",
+      "channel": "nacha",
+      "platform": "IG",
+      "followers": 395,
+      "source": "manual",
+      "posts": 403
     },
     {
       "date": "2026-12-28",
@@ -8518,10 +8548,26 @@
     {
       "date": "2026-12-28",
       "channel": "reel",
+      "platform": "IG",
+      "followers": 173,
+      "source": "manual",
+      "posts": 336
+    },
+    {
+      "date": "2026-12-28",
+      "channel": "reel",
       "platform": "X",
       "followers": 775,
       "following": 827,
       "source": "auto"
+    },
+    {
+      "date": "2026-12-28",
+      "channel": "ret",
+      "platform": "IG",
+      "followers": 1089,
+      "source": "manual",
+      "posts": 96
     },
     {
       "date": "2026-12-28",
@@ -8534,13 +8580,21 @@
     {
       "date": "2026-12-28",
       "channel": "yuyu",
+      "platform": "IG",
+      "followers": 4,
+      "source": "manual",
+      "posts": 57
+    },
+    {
+      "date": "2026-12-28",
+      "channel": "yuyu",
       "platform": "X",
       "followers": 33,
       "following": 31,
       "source": "auto"
     }
   ],
-  "updated": "2026-12-28T02:14:23.912832+00:00",
+  "updated": "2026-12-28T03:24:00.026380+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
