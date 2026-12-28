@@ -216,9 +216,8 @@
       "tasks": [
         {
           "id": "nacha|X|reply",
-          "time": "09:00",
-          "task": "REPLY（前日20時のX投稿につけたリプライを確認。18時からは営業時間外なので翌朝9時に）",
-          "planDay": -1,
+          "time": "20:27",
+          "task": "REPLY（当日20時のX投稿の27分後につけるリプライ。20時すぎに公開を確かめてから Typefully の Reply to this post で予約）",
           "label": {
             "ja": "20時リプ",
             "ko": "20시 답글",
@@ -230,12 +229,11 @@
             "en": "8PM"
           },
           "sub": {
-            "ja": "確認",
-            "ko": "확인",
-            "en": "check"
+            "ja": "予約",
+            "ko": "예약",
+            "en": "book"
           },
           "weekdays": true,
-          "col": 0,
           "book": "https://typefully.com/"
         }
       ]
