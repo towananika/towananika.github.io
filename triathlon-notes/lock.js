@@ -97,7 +97,8 @@
       try {
         const pass = k.value.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g, ''), conf = await (await load('salt.json')).json();
         const base = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveBits']);
-        const keys = await both(hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: un(conf.salt), iterations: conf.iter }, base, 256)));
+        const h = hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: un(conf.salt), iterations: conf.iter }, base, 256)), keys = await both(h);
+        if (!keys) for (let i = 0; i < (conf.q || 0); i++) { const k = await tryOpen(h, 'q' + i), o = k && await tryOpen(hex(k.buf), 't--' + page); if (o) return await show(o, {}); }
         if (!keys) { b.disabled = false; return msg('合言葉がちがいます。'); }
         await start(keys); await give(keys, {}).catch(() => {});
       } catch (x) { b.disabled = false; msg('読みこめませんでした。電波を確かめて、もう一度押してください。'); }
