@@ -72,16 +72,33 @@ export function cleanConfig(c) {
   return { roles, codeOff: !!src.codeOff, baseAll: !!src.baseAll };
 }
 
-// トークンの中身から「誰か」を決める：{ owner, role } か null（役割なし）
-export function whoIs(claims, config) {
+// トークンの中身から「誰か」を決める：{ owner, role } か null（役割なし）。members は会員管理で選んだ区分（board:grants）。
+// 「役割と権限」の役割（名前つき）に入っている人は、そちらが先
+export function whoIs(claims, config, members = []) {
   if (!claims) return null;
   if (claims.sub === OWNER_UID && claims.email_verified === true) return { owner: true, role: null };
   if (claims.email_verified !== true) return null;
   const mail = normEmail(claims.email);
   const role = mail && (config.roles || []).find((r) => r.emails.includes(mail));
-  if (!role) return null;
+  if (!role) return memberRole(claims, mail, members, config);
   if (role.level === "staff") return { owner: false, role: { ...role, accounts: [], green: false } };  // 関係者は押せない
   return { owner: false, role: config.baseAll ? { ...role, accounts: ["*"] } : role };
+}
+
+// 会員管理で区分を選んだ人の役割。管理者は担当プロジェクトの全SNS
+function memberRole(claims, mail, members, config) {
+  const g = mail && cleanGrants(members).find((x) => x.email === mail);
+  if (!g || !g.level) return null;
+  const name = String(claims.name || "").replace(/[\u0000-\u001f<>|]/g, "").trim().slice(0, 20) || (g.level === "admin" ? "管理者" : "関係者");
+  const accounts = g.level !== "admin" ? [] : config.baseAll ? ["*"] : g.projects.flatMap((p) => ALL_SNS.map((s) => p + "|" + s));
+  return { owner: false, role: { name, emails: [mail], accounts, green: false, level: g.level, projects: g.projects } };
+}
+// 管理者の担当プロジェクト（投稿管理の編集・ハイワークスの編集）。名前つきの役割は、押せるアカウントから
+export function projectsOf(who) {
+  if (!who) return [];
+  if (who.owner) return [...PROJECTS];
+  if (who.role.level === "staff") return [];
+  return who.role.projects || PROJECTS.filter((p) => (who.role.accounts || []).some((a) => a === "*" || a.startsWith(p + "|")));
 }
 
 export const covers = (role, account) => !!role && (role.accounts.includes("*") || role.accounts.includes(account));
@@ -185,10 +202,15 @@ export function cleanOrg(o, now) {
 }
 
 // ===== 会員ごとの閲覧権限（2026-12-29 remitech「レミテクページで会員管理に関するページを追加。今はオーナーである私のみ見られる非公開ページを見れる権限をあたえるため」）=====
-// 役割（board:roles）とは別に、人（確認ずみのメール）ごとに見せるページを選ぶ。渡すのは「見る」だけで、書く・直す・会員管理は増えない。
-// 置き場は board:grants = [{ email, pages, at }]。付け外しはオーナーだけ（/board/members）。メールは公開リポジトリに入れない
+// 人（確認ずみのメール）ごとに、区分（level：""＝一般・staff＝関係者・admin＝管理者）と担当プロジェクト（管理者だけ）を選ぶ。
+// 区分ごとの権限（2026-12-29 remitech「ハイワークスは関係者でもみてよい。外部は予約見れない。共有リンクで見れるようにはできる。外部は一般ユーザーである。一般は投稿管理見れない」）：
+//   一般＝KPI だけ（予約管理は閉じるまで見られる）、関係者＝予約・投稿管理・タスク・ハイワークスを見る、管理者＝担当の予約と投稿管理を編集・HIYOKO 担当はハイワークスも編集
+// pages は区分のほかに人ごとに足す「見る」だけの権限（いま画面で足せるのは AI記録）。書く・直す・会員管理は増えない。
+// 置き場は board:grants = [{ email, level, projects, pages, at }]。付け外しはオーナーだけ（/board/members）。メールは公開リポジトリに入れない
 //   posts＝投稿管理、ai＝AI記録、tasks＝タスク（いいね・フォローの分析も）、inquiries＝ハイワークス（お客さんの問い合わせ。タスクの中にあるので tasks も付く）
 export const PAGES = ["posts", "ai", "tasks", "inquiries"];
+export const PROJECTS = ["hiyoko", "nacha", "reel", "yuyu", "ret"];
+const ALL_SNS = ["X", "IG", "IGS", "FB", "TT", "YT", "TG"];
 const MAX_GRANTS = 300;
 const okEmail = (e) => /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[^\s@<>]{2,}$/.test(e);
 export function cleanPages(list) {
@@ -199,19 +221,24 @@ export function cleanPages(list) {
 export function cleanGrants(list) {
   const out = new Map();
   for (const g of Array.isArray(list) ? list : []) {
-    const email = normEmail(g && g.email), pages = cleanPages(g && g.pages);
-    if (okEmail(email) && pages.length) out.set(email, { email, pages, at: typeof g.at === "number" ? g.at : 0 });
+    const email = normEmail(g && g.email), pages = cleanPages(g && g.pages), level = g && (g.level === "staff" || g.level === "admin") ? g.level : "";
+    const projects = level === "admin" ? PROJECTS.filter((p) => Array.isArray(g.projects) && g.projects.includes(p)) : [];
+    if (okEmail(email) && (pages.length || level)) out.set(email, { email, level, projects, pages, at: typeof g.at === "number" ? g.at : 0 });
   }
   return [...out.values()].slice(0, MAX_GRANTS);
 }
-// 1人ぶんを入れかえる（pages が空なら外す）。返すのは { error } か { grants }
+// 1人ぶんを入れかえる（区分が一般で pages も空なら外す）。level・projects を送らなければ前のまま。返すのは { error } か { grants }
 export function setGrant(list, input, now = Date.now()) {
   const email = normEmail(input && input.email);
   if (!okEmail(email)) return { error: "email" };
   if (!Array.isArray(input.pages) || input.pages.some((p) => !PAGES.includes(p))) return { error: "pages" };
-  const rest = cleanGrants(list).filter((g) => g.email !== email), pages = cleanPages(input.pages);
-  if (pages.length && rest.length >= MAX_GRANTS) return { error: "full" };
-  return { grants: pages.length ? [...rest, { email, pages, at: now }] : rest };
+  const all = cleanGrants(list), old = all.find((g) => g.email === email) || {}, rest = all.filter((g) => g.email !== email);
+  const level = input.level === undefined ? old.level || "" : input.level, projects = input.projects === undefined ? old.projects || [] : input.projects;
+  if (!["", "staff", "admin"].includes(level)) return { error: "level" };
+  if (!Array.isArray(projects) || projects.some((p) => !PROJECTS.includes(p))) return { error: "projects" };
+  const next = cleanGrants([{ email, level, projects, pages: input.pages, at: now }]);
+  if (next.length && rest.length >= MAX_GRANTS) return { error: "full" };
+  return { grants: [...rest, ...next] };
 }
 // この人に付けた権限（確認ずみのメールだけ）
 export function grantsOf(claims, list) {
@@ -219,12 +246,25 @@ export function grantsOf(claims, list) {
   const email = normEmail(claims.email), g = email && cleanGrants(list).find((x) => x.email === email);
   return g ? g.pages : [];
 }
-// 開けるページ＝付けた権限＋役割（関係者以上は今までどおりタスクとハイワークス）。メニューの表示に使う
-export const pagesOf = (who, granted) => (who && who.owner ? [...PAGES] : cleanPages([...granted, ...(who ? ["tasks", "inquiries"] : [])]));
+// 開けるページ＝付けた権限＋区分（関係者以上は投稿管理・タスク・ハイワークス）。メニューの表示に使う
+export const pagesOf = (who, granted) => (who && who.owner ? [...PAGES] : cleanPages([...granted, ...(who ? ["posts", "tasks", "inquiries"] : [])]));
+// 予約管理の共有リンクで見せる形（ログインなし・見るだけ）。予約の状態だけを残し、リンク・メモ・理由の文・担当の人の名前は出さない
+export function sharedBook(book) {
+  const memos = {};
+  for (const [k, v] of Object.entries(book.memos || {})) {
+    const kind = k.split("|")[0], s = String(v || "");
+    if (kind === "skip") memos[k] = s.split(":")[0];
+    else if (kind === "ok") memos[k] = s ? "owner:" + (s.match(/\d{4}-\d{2}-\d{2}$/) || [""])[0] : "";
+    else if (kind === "post" || kind === "rowoff") memos[k] = s;
+    else if (kind === "mat") memos[k] = s.replace(/^ai~/, "").split(":")[0];
+  }
+  return { slots: book.slots || {}, memos };
+}
+export const isSns = (name) => /^(x|ig|fb|tt|yt|th|tg)-/.test(String(name || ""));
 // /posts の文書のうち、付けた権限で読めるもの。投稿の企画・AI記録・いいねの記録が同じ口に入っているので、名前の頭で分ける
 export function grantReads(granted, name) {
   const head = String(name || "").split("-")[0];
-  if (/^(x|ig|fb|tt|yt|th|tg)$/.test(head)) return granted.includes("posts");
+  if (isSns(name)) return granted.includes("posts");
   if (/^ai[a-z]*$/.test(head)) return granted.includes("ai");
   if (/^(likes|fcheck)$/.test(head)) return granted.includes("ai") || granted.includes("tasks");   // AI記録のページもこの2つを読む
   if (head === "lkrun") return granted.includes("tasks");

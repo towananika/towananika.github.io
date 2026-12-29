@@ -116,12 +116,12 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 
   <div id="body">
     <div class="today">
-      <a class="tile" id="tBook" href="/remitech/owner/board/" style="--c:#3E8A68"><div class="hd"><span data-ko="예약 관리">予約管理</span><em></em></div><div class="sk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…"><i class="h"></i><i class="w8"></i><i class="w6"></i></div></a>
+      <a class="tile" id="tBook" data-book href="/remitech/owner/board/" style="--c:#3E8A68"><div class="hd"><span data-ko="예약 관리">予約管理</span><em></em></div><div class="sk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…"><i class="h"></i><i class="w8"></i><i class="w6"></i></div></a>
       <a class="tile" id="tTask" data-page="tasks" href="/remitech/owner/tasks/" style="--c:#8a6fae"><div class="hd"><span data-ko="태스크">タスク</span><em></em></div><div class="sk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…"><i class="h"></i><i class="w8"></i><i class="w6"></i></div></a>
     </div>
     <h2 id="pages" data-ko="페이지">ページ</h2>
     <div class="grid">
-      <a class="proj pick" href="/remitech/owner/board/" style="--c:#3E8A68">
+      <a class="proj pick" data-book href="/remitech/owner/board/" style="--c:#3E8A68">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M8.5 15.5l2.2 2.2 4.8-4.8"/></svg></span>
         <h3 data-ko="예약 관리">予約管理</h3><p data-ko="모든 프로젝트의 예약 표시를 날짜별로 체크">全プロジェクトの予約の印を、日付ごとに付ける</p><span class="go" aria-hidden="true" data-ko="열기 →">開く →</span></a>
       <a class="proj pick" data-page="posts" href="/remitech/owner/posts/" style="--c:#5b7bb0">
@@ -151,6 +151,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 
 <script type="module">
 import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=17';
+import { readBook } from '/remitech/owner/book-read.js?v=1';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 import { rowsIn, stateIn, nameOf, KO_WORDS, groupKeyOf } from '/remitech/owner/board/rules.js?v=10';
 const $ = (id) => document.getElementById(id);
@@ -199,7 +200,10 @@ async function loadToday() {
   taskToday(today).catch(() => fail($('tTask')));
 }
 async function bookToday(today) {
-  const [p, rows, bk, yy] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), get(API.replace(/\/chores.*$/, '/book'), { cache: 'no-store' }), yuyuPlan().catch(() => null)]);
+  const [p, rows, { status, book: bk }, yy] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), readBook(), yuyuPlan().catch(() => null)]);
+  // 予約管理を関係者以上だけにしているときは、見られない人には「今日」の予約とカードを出さない（2026-12-29）
+  document.querySelectorAll('[data-book]').forEach((x) => { x.hidden = status === 401 || status === 403; });
+  if (status === 401 || status === 403) return;
   if (!p || !rows || !bk) throw new Error('load');
   let local = {}; try { local = JSON.parse(localStorage.getItem('reel-admin-plan') || '{}') || {}; } catch {}
   const ctx = { slots: bk.slots || {}, memos: bk.memos || {}, local, yuyu: yy || { months: new Set(), days: {} } };
