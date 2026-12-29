@@ -141,7 +141,7 @@ for (const [f, name] of Object.entries(stubs)) {
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="/triathlon-game/brand.css?v=1"><link rel="stylesheet" href="${up}notes.css?v=6">${AHEAD(up)}</head><body><main class="lock"><div data-tri-account></div>
 <h1>読みこんでいます</h1><p id="s" role="status"></p><noscript><p>JavaScriptを使える設定にしてください。</p></noscript></main>
-<script src="${up}lock.js?v=9" data-page="${name}"></script></body></html>
+<script src="${up}lock.js?v=10" data-page="${name}"></script></body></html>
 `);
 }
 for (const f of walk(N.pathname.replace(/\/$/, '')).map(f => f.slice(N.pathname.length))) if (/(^|\/)index\.html$/.test(f) && !stubs[f]) rmSync(new URL(f, N)); // 元がなくなったページ
