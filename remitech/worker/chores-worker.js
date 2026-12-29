@@ -43,7 +43,7 @@ import { reelImages } from "./reel-images.js";
 import { postsImages } from "./posts-images.js";
 import { provisionAccount } from "./provision-account.mjs";
 import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf, cleanInvites, makeInvite, inviteView, joinInvite, cleanOrg } from "./board-roles.mjs";
-import { applyWrite, okId, MAX_ITEMS, MAX_ITEM_CHARS, isToken, cleanShares, makeShare, extendShare, shareView, findShare, sharedView } from "./inquiries.mjs";
+import { applyWrite, okId, MAX_ITEMS, MAX_ITEM_CHARS, isToken, cleanShares, makeShare, editShare, shareView, findShare, sharedView } from "./inquiries.mjs";
 
 const DAYS_KEPT = 60;
 const SNAP_MAX = 800000;   // /book の写し1行の大きさの上限（文字数。Durable Object の1行は 2MB まで）
@@ -1112,7 +1112,7 @@ export class HubDO extends DurableObject {
     if (out.error) return json({ error: out.error }, { stale: 409, "not-found": 404, "too-large": 413 }[out.error] || 400, origin, nc);
     return json({ item: out.item }, 200, origin, nc);
   }
-  // 問い合わせの共有リンク（オーナーだけ）：GET＝一覧、POST { op:"make", days, note } → { token }、{ op:"revoke", id }
+  // 問い合わせの共有リンク（オーナーだけ）：GET＝一覧、POST { op:"make", days, note } → { token }、{ op:"edit", id, note?, until?, renew? }（renew なら新しい { token }）、{ op:"revoke", id }
   async inquiryShares(request, origin) {
     const now = Date.now(), nc = { "Cache-Control": "no-store" };
     let list = cleanShares(await this.ctx.storage.get("board:inqshares"), now);
@@ -1128,17 +1128,19 @@ export class HubDO extends DurableObject {
       await this.ctx.storage.put("board:inqshares", list);
       return json({ shares: views() }, 200, origin, nc);
     }
-    if (b && b.op === "extend") {
+    const newToken = () => [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, "0")).join("");
+    if (b && b.op === "edit") {
       const old = list.find((v) => v.id === b.id);
       if (!old) return json({ error: "not-found" }, 404, origin, nc);
-      const ext = extendShare(old, b.days, now);
-      if (ext.error) return json({ error: ext.error }, 400, origin, nc);
-      list = list.map((v) => (v === old ? ext.share : v));
+      const token = b.renew === true ? newToken() : "";
+      const ed = editShare(old, b, token && await sha256Hex("inquiry:" + token), now);
+      if (ed.error) return json({ error: ed.error }, 400, origin, nc);
+      list = list.map((v) => (v === old ? ed.share : v));
       await this.ctx.storage.put("board:inqshares", list);
-      return json({ shares: views() }, 200, origin, nc);
+      return json({ ...(token ? { token } : {}), shares: views() }, 200, origin, nc);
     }
     if (!b || b.op !== "make") return json({ error: "op" }, 400, origin, nc);
-    const token = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const token = newToken();
     const made = makeShare(b, await sha256Hex("inquiry:" + token), now);
     if (made.error) return json({ error: made.error }, 400, origin, nc);
     list = cleanShares([...list, made.share], now);
