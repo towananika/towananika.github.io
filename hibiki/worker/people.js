@@ -34,6 +34,7 @@ export async function peopleHandle(storage, action, input = {}, who = {}, now = 
   if (action === "mine") {
     if (!who.email || !ROLE_PROJECTS.includes(input.project)) return { role: "" };
     const all = input.project === "hiyoko" ? await hiyokoRoles(storage) : Object.fromEntries(Object.entries((await storage.get("pp:roles")) || {}).map(([e, r]) => [e, r[input.project]]));
+    if (input.project === "hiyoko" && ((await storage.get("paused")) || []).includes(who.email)) return { role: "" };   // 止めている人には渡さない
     return { role: (Object.hasOwn(all, who.email) && all[who.email]) || "" };
   }
   if (!who.owner) return { error: "forbidden" };
