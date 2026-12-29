@@ -144,10 +144,10 @@
   var RID = { nacha: { x: 'nacha|X|reply' }, hiyoko: { x: 'hiyoko|X|reply', ig: 'hiyoko|IG|reply' }, reel: { x: 'reel|X|reply', ig: 'reel|IG|reply' } };
   function rid() { return (RID[proj] || {})[sns] || ''; }
   // 翌朝まとめて返すリプライ（2026-12-10 remitech「ナチャXのリプは９：００に変更」→「前日の投稿につなぐ」）：
-  // NACHA X は 20:00 の投稿へのリプライを翌日 9:00 に確認（タスクの「20時リプ・確認 9:00」。2026-12-11 に名前を変えた）。タスクの済み（/chores）は翌日の日付で読む・書く。12/10〜12/27 の投稿だけ（to）。
-  // 12/28 の投稿からは当日、投稿の27分後（20:27）に Typefully で予約して返す（2026-12-28 remitech、27分後の案に「おすすめのそれで」）
-  var RNEXT = { nacha: { x: { at: '09:00', from: '2026-12-10', to: '2026-12-27' } } };
-  function rNext(di) { var r = (RNEXT[proj] || {})[sns]; return r && di >= r.from && !(r.to && di > r.to) ? r : null; }
+  // NACHA X は 20:00 の投稿へのリプライを翌日 9:00 に確認（タスクの「20時リプ・確認 9:00」。2026-12-11 に名前を変えた）。タスクの済み（/chores）は翌日の日付で読む・書く。12/10 の投稿から。
+  // 12/28 の投稿だけは当日 20:27 に返した。次の日から翌日 9:00 に戻した（2026-12-29 remitech「前日の２０時ごろに投稿されたコンテンツにリプをすること」）
+  var RNEXT = { nacha: { x: { at: '09:00', from: '2026-12-10' } } };
+  function rNext(di) { var r = (RNEXT[proj] || {})[sns]; return r && di >= r.from ? r : null; }
   function rDay(di) { return rNext(di) ? addD(di, 1) : di; }
   function rDone(day) {
     if (day.replyDone) return day.replyDone;
