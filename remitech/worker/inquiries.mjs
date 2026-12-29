@@ -2,7 +2,7 @@
 //
 // - お客さんの名前・アドレス・本文が入るので、中身はサーバー（Durable Object の inq:d:<id>）にだけ置く。公開リポジトリ・テスト・例に本物を書かない
 // - 読む：関係者以上（役割のある人）と、共有リンクを開いた人。書く：管理者とオーナー。消す・共有リンク：オーナーだけ
-// - 共有リンクは見るだけ。合言葉そのものは保存せず sha256 だけ（board:inqshares）。期限（無期限もある）つきで、1件ずつ直せる・取り消せる。取り消したものも履歴に残す
+// - 共有リンクは見るだけ。照らし合わせは sha256。合言葉そのもの（token）も board:inqshares に置き、オーナーの一覧にだけ返す（2026-12-29 remitech「編集で共有したリンクもみたい」）。取り消すと token は消す。期限（無期限もある）つきで、1件ずつ直せる・取り消せる。取り消したものも履歴に残す
 //   共有リンクの画面には、メールアドレス・担当・社内メモ・返信の下書き・書いた人を出さない（sharedView）
 // - 1件＝1人（1社）。同じ人のメールは mails にまとめる。文は { ja, ko } の2つの言語で持つ
 
@@ -91,11 +91,12 @@ export function editShare(v, b, hash = "", now = Date.now()) {
     if (Number.isNaN(next.exp)) return { error: "bad" };
     if (next.exp && next.exp <= now) return { error: "past" };
   }
-  if (hash) { if (shareState(next, now) !== "open") return { error: "past" }; next.hash = hash; }
+  if (hash) { delete next.token; if (shareState(next, now) !== "open") return { error: "past" }; next.hash = hash; }
   return { share: next };
 }
 export const shareState = (v, now = Date.now()) => (v.revokedAt ? "revoked" : v.exp && v.exp <= now ? "expired" : "open");
-export const shareView = (v, now = Date.now()) => ({ id: v.id, note: v.note, created: v.created, exp: v.exp, revokedAt: v.revokedAt || 0, state: shareState(v, now) });
+// オーナーだけに返す形。token がないのは 2026-12-29 より前に作ったリンク（次に開かれたとき inquiryView が入れる）
+export const shareView = (v, now = Date.now()) => ({ id: v.id, token: v.revokedAt ? "" : v.token || "", note: v.note, created: v.created, exp: v.exp, revokedAt: v.revokedAt || 0, state: shareState(v, now) });
 export const findShare = (list, hash, now = Date.now()) => (list || []).find((v) => v.hash === hash && shareState(v, now) === "open") || null;
 
 // 共有リンクの人に返す形。本文の中のメールアドレスも伏せる

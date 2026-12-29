@@ -141,7 +141,7 @@ const CSS = `
 .inq-share .g{overflow-wrap:anywhere}
 .inq-share .edf{box-sizing:border-box;min-width:0;flex:1 0 100%;display:grid;gap:12px;padding:12px;border-radius:9px;background:var(--panel2)}
 .inq-share .edf>label:not(.ck),.inq-share .edf .fl{display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
-.inq-share .edf .f{gap:6px}.inq-share .edf .f input{flex:0 1 160px}
+.inq-share .edf .f{gap:6px}.inq-share .edf .f input{flex:0 1 160px}.inq-share .edf .url input{flex:1 1 120px}
 .inq-share .edf .ck{display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer}.inq-share .edf .ck input{flex:none;width:18px;height:18px;min-height:0;margin:3px 0 0}
 .inq-share .edf [aria-pressed="true"]{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link)}
 .inq-share .edf .ask{box-sizing:border-box;padding:0;background:none}
@@ -191,7 +191,7 @@ async function copy(text) {
 // S = { items, write, owner, shared, shares, send(body), share(body) }
 function mount(root, S) {
   if (!document.getElementById('inq-css')) { const st = document.createElement('style'); st.id = 'inq-css'; st.textContent = CSS; document.head.append(st); }
-  let sel = '', fil = 'all', open = false, shareOpen = false, made = '', madeId = '', shAsk = false, shE = null, shHist = false, note = null, ed = null, chatKey = '', sumOpen = null;   // shE＝編集中の共有リンク { id, note, until（最後の日。''＝無期限）, old（はじめの until）, renew（新しいリンクに替える） }、shAsk＝その取り消しを確かめているか、shHist＝履歴を見ているか。 sumOpen＝内容のまとめを開いているか（null＝決めていない：PCは開く、スマホは閉じる）
+  let sel = '', fil = 'all', open = false, shareOpen = false, made = '', shAsk = false, shE = null, shHist = false, note = null, ed = null, chatKey = '', sumOpen = null;   // shE＝編集中の共有リンク { id, note, until（最後の日。''＝無期限）, old（はじめの until）, renew（新しいリンクに替える） }、shAsk＝その取り消しを確かめているか、shHist＝履歴を見ているか。 sumOpen＝内容のまとめを開いているか（null＝決めていない：PCは開く、スマホは閉じる）
   // ed＝編集中のもの：{ k:'info', id, v:{name,subject,points,memo,person} } か { k:'rep', id, at:もとの日時（新しいものは ''）, v:{at,body} }。2つの言語の文を持つので、言語を変えても消えない
   const drafts = new Map();   // 書きかけの返信（id|言語）。画面を描き直しても消さない
   const dk = () => sel + '|' + lang;
@@ -267,9 +267,13 @@ function mount(root, S) {
   const date = (ms) => { const d = ymd(ms); return (d.slice(0, 4) === kstNow().slice(0, 4) ? '' : d.slice(0, 4) + '/') + day(d); };
   const endText = (v) => (v.exp ? date(v.exp) : tr('無期限', '무기한'));
   const plus = (d, n) => new Date(Date.parse((d > kstNow() ? d : kstNow()).slice(0, 10) + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);   // いまの期限に足す。過ぎていれば今日から
+  const shareUrl = (tk) => location.origin + '/remitech/share/#' + tk;
+  const urlRow = (u) => `<div class="f url"><input readonly value="${esc(u)}" aria-label="${esc(tr('共有リンク', '공유 링크'))}"><button type="button" class="inq-btn" data-act="cpurl">${esc(tr('コピー', '복사'))}</button></div>`;
   function shareForm() {
     const act = (a, label, cls = '', more = '') => `<button type="button" class="inq-btn sm${cls}" data-act="${a}"${more}>${esc(label)}</button>`;
-    return `<div class="edf"><label>${esc(tr('メモ', '메모'))}<input data-sh="note" maxlength="40" value="${esc(shE.note)}" placeholder="${esc(tr('だれに渡すか', '누구에게 줄지'))}"></label>
+    const tk = S.shares.find((v) => v.id === shE.id)?.token;
+    return `<div class="edf">${tk ? urlRow(shareUrl(tk)) : `<p>${esc(tr('このリンクは前の作りのため、まだ表示できません。渡した人が次に開くと、ここに出ます。すぐ要るときは、下の「新しいリンクに替える」を使ってください。', '이전 방식으로 만든 링크라 아직 표시할 수 없습니다. 받은 사람이 다음에 열면 여기에 나타납니다. 바로 필요하면 아래 「새 링크로 바꾸기」를 사용해 주세요.'))}</p>`}
+      <label>${esc(tr('メモ', '메모'))}<input data-sh="note" maxlength="40" value="${esc(shE.note)}" placeholder="${esc(tr('だれに渡すか', '누구에게 줄지'))}"></label>
       <div class="fl" role="group" aria-label="${esc(tr('期限', '기한'))}">${esc(tr('期限（この日まで）', '기한 (이 날짜까지)'))}<div class="f"><input type="date" data-sh="until" aria-label="${esc(tr('最後の日', '마지막 날'))}" min="${kstNow().slice(0, 10)}" max="2099-12-31" value="${esc(shE.until)}">${[7, 30, 90].map((n) => act('shplus', tr(`＋${n}日`, `+${n}일`), '', ` data-days="${n}"`)).join('')}${act('shinf', tr('無期限', '무기한'), '', ` aria-pressed="${!shE.until}"`)}</div></div>
       <label class="ck"><input type="checkbox" data-sh="renew"${shE.renew ? ' checked' : ''}><span>${esc(tr('新しいリンクに替える（いまのリンクは開けなくなり、元に戻せません）', '새 링크로 바꾸기 (지금 링크는 열 수 없게 되며, 되돌릴 수 없습니다)'))}</span></label>
       ${shAsk ? `<div class="ask" role="alert"><p>${esc(tr('このリンクを取り消しますか？ 渡した人はもう開けなくなり、元に戻せません。', '이 링크를 취소할까요? 받은 사람은 더 이상 열 수 없고, 되돌릴 수 없습니다.'))}</p>${act('rev', tr('取り消す', '취소하기'), ' dng')}${act('revno', tr('やめる', '그만두기'))}</div>`
@@ -284,7 +288,7 @@ function mount(root, S) {
     return `<section class="inq-share"><div class="top"><h3>${esc(tr('共有リンク', '공유 링크'))}</h3>${old.length ? `<button type="button" class="inq-btn sm" data-act="shhist">${esc(tr(`履歴（${old.length}）`, `이력 (${old.length})`))}</button>` : ''}</div>
       <p>${esc(tr('リンクを開いた人は、ログインなしで問い合わせの内容と返信履歴を見られます（見るだけ）。メールアドレス・メモ・下書きは出ません。', '링크를 연 사람은 로그인 없이 문의 내용과 답장 이력을 볼 수 있습니다(보기만 가능). 이메일 주소·메모·초안은 표시되지 않습니다.'))}</p>
       <div class="f"><input id="inqNote" maxlength="40" placeholder="${esc(tr('だれに渡すか（メモ）', '누구에게 줄지 (메모)'))}" aria-label="${esc(tr('だれに渡すか', '누구에게 줄지'))}"><select id="inqDays" aria-label="${esc(tr('期限', '기한'))}">${[7, 30, 90, 0].map((n) => `<option value="${n}"${n === 30 ? ' selected' : ''}>${esc(n ? tr(`${n}日`, `${n}일`) : tr('無期限', '무기한'))}</option>`).join('')}</select><button type="button" class="inq-btn pri" data-act="mk">${esc(tr('リンクを作る', '링크 만들기'))}</button></div>
-      ${made ? `<div class="f"><input id="inqUrl" readonly value="${esc(made)}" aria-label="${esc(tr('共有リンク', '공유 링크'))}"><button type="button" class="inq-btn" data-act="cpurl">${esc(tr('コピー', '복사'))}</button></div><p>${esc(tr('このリンクは今だけ表示されます。コピーしてから閉じてください。', '이 링크는 지금만 표시됩니다. 복사한 뒤 닫아 주세요.'))}</p>` : ''}
+      ${made ? urlRow(made) + `<p>${esc(tr('あとからも「編集」で見られます。', '나중에도 「편집」에서 볼 수 있습니다.'))}</p>` : ''}
       ${msg}${rows}</section>`;
   }
   function draw() {
@@ -392,7 +396,7 @@ function mount(root, S) {
       b.disabled = true;
       try {
         const r = await S.share(body), v = r.shares.find((x) => x.id === body.id); S.shares = r.shares; shE = null; shAsk = false;
-        if (r.token) { made = location.origin + '/remitech/share/#' + r.token; madeId = body.id || r.shares[0].id; } else if (act === 'rev' && madeId === body.id) made = '';
+        made = r.token ? shareUrl(r.token) : '';
         if (v?.state === 'open') shHist = false;   // 期限切れを延ばしたら、使えるリンクの画面へ
         draw();
         if (act === 'rev') shSay(tr('取り消しました。もう開けません。「履歴」に移しました。', '취소했습니다. 더 이상 열 수 없습니다. 「이력」으로 옮겼습니다.'));
@@ -403,7 +407,7 @@ function mount(root, S) {
       }
       return;
     }
-    if (act === 'cpurl') shSay((await copy(made)) ? tr('コピーしました', '복사했습니다') : tr('コピーできませんでした', '복사하지 못했습니다'));
+    if (act === 'cpurl') shSay((await copy(b.parentElement.querySelector('input').value)) ? tr('コピーしました', '복사했습니다') : tr('コピーできませんでした', '복사하지 못했습니다'));
   };
   addEventListener('popstate', (e) => { if (!root.isConnected || !narrow()) return; const id = e.state?.inq; if (id) { sel = id; open = true; } else open = false; draw(); });
   draw();
