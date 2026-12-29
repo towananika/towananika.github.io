@@ -31,11 +31,11 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 <main class="wrap"><div id="view"></div></main>
 <footer><div class="wrap"><span>© 2026 REMITECH</span></div></footer>
 <script type="module">
-import { mountShared } from '/remitech/owner/tasks/hiworks.js?v=13';
+import { mountShared } from '/remitech/owner/tasks/hiworks.js?v=14';
 const view = document.getElementById('view');
 const T = {
-  ja: { ro: '見るだけの共有ページ', load: '読みこんでいます…', invalid: 'このリンクは使えません。期限が切れたか、取り消されました。リンクをくれた人に新しいものをもらってください。', server: '読みこめませんでした。少し待ってから開きなおしてください。' },
-  ko: { ro: '보기 전용 공유 페이지', load: '불러오는 중…', invalid: '이 링크는 사용할 수 없습니다. 만료되었거나 취소되었습니다. 링크를 준 사람에게 새 링크를 받아 주세요.', server: '불러오지 못했습니다. 잠시 후 다시 열어 주세요.' },
+  ja: { ro: '閲覧専用の共有ページ', load: '読み込み中…', invalid: 'このリンクは使えません。期限が切れたか、取り消された可能性があります。共有元の方に新しいリンクをご依頼ください。', server: '読み込めませんでした。少し待ってから、もう一度開いてください。' },
+  ko: { ro: '보기 전용 공유 페이지', load: '불러오는 중…', invalid: '이 링크는 사용할 수 없습니다. 만료되었거나 해제되었을 수 있습니다. 공유해 준 분에게 새 링크를 요청해 주세요.', server: '불러오지 못했습니다. 잠시 후 다시 열어 주세요.' },
 };
 const t = (k) => T[document.documentElement.lang === 'ko' ? 'ko' : 'ja'][k];
 const label = (l) => { document.documentElement.lang = l; document.getElementById('ro').textContent = t('ro'); };
