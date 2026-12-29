@@ -94,5 +94,25 @@ export function nameOf(ch, r) {
   if (AMPM.includes(ch + '|' + (r.platforms || ['X'])[0]) && r.time) k = (r.time < '12:00' ? '午前' : '午後') + (k ? ' ' + k : '');
   return { pf, kind: k };
 }
+// 素材が足りない枠に出す指示の種類：img＝画像をのせる・vid＝動画をのせる・txt＝文を入れる・wait＝確認する。
+// 書いてある理由（memos「mat|…」の part:理由）で決め、理由がなければ行の種類（TikTok・YouTube・動画・リールは vid、ほかは img）で決める
+// （2026-12-29 remitech「青が指示だから、画像または動画をのせてくださいってわかりやすくしたい」）
+export const mediaOf = (r) => (/動画|リール|ショート|reel|shorts/i.test(r.label || '') || (r.platforms || []).some((x) => x === 'TT' || x === 'YT') ? 'vid' : 'img');
+export function askOf(r, note) {
+  const n = String(note || '');
+  if (/画像|イメージ|写真|サムネ|이미지|사진/.test(n)) return 'img';
+  if (/動画|映像|동영상|영상/.test(n)) return 'vid';
+  if (/文|タイトル|キャプション|誤字|ハッシュタグ|문구|글|제목|오타/.test(n)) return 'txt';
+  if (/確認|承認|進行中|確認待ち|확인|승인|진행/.test(n)) return 'wait';
+  return mediaOf(r);
+}
+// 画像・動画・文がない印の色：投稿日までの営業日で決める（2026-12-29 remitech「期間が迫ったものは赤表示にすべきか」「赤点滅にする。その中間は黄色？余裕があるのは青とか」）。
+// due＝この日数以下は赤の点滅（当日・過ぎた日も）、soon＝この日数以下は黄、それより先は青。日数を変えるときはここだけ直す。isOff(日付)＝土日・祝日なら true
+export const ASK_DAYS = { due: 2, soon: 4 };
+export function askLevel(date, today, isOff) {
+  let n = 0; const t = new Date(today + 'T00:00:00Z');
+  while (n <= ASK_DAYS.soon) { t.setUTCDate(t.getUTCDate() + 1); const d = t.toISOString().slice(0, 10); if (d > date) break; if (!isOff(d)) n++; }
+  return n <= ASK_DAYS.due ? 'due' : n <= ASK_DAYS.soon ? 'soon' : '';
+}
 // 行の名前の言葉の韓国語（表示だけ。前から順に置きかえる）
 export const KO_WORDS = [['IG ストーリー', 'IG 스토리'], ['ストーリー', '스토리'], ['フィード', '피드'], ['動画', '동영상'], ['スレッド', '스레드'], ['投稿予約', '게시 예약'], ['投稿', '게시'], ['午前', '오전'], ['午後', '오후'], ['長文', '장문'], ['ことば', '한마디'], ['返信', '답글'], ['未定', '미정']];
