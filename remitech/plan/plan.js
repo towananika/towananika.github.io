@@ -1076,10 +1076,15 @@
   }
   // カレンダー：月を続けて並べる。いちばん下が見えたら、次の月を読んで足す
   // （2026-12-29 remitech「来月のところもスクロールしてロード、表示されるように」）
+  var calPast = false;
   function nextMonths(w, docOf, grid) {
     var p = proj, s = sns;
     run.forEach(function (m, i) { add(docOf(m), i); }); foot();
-    function add(j, i) { if (!j || !j.days) return; if (i) w.appendChild(el('h2', 'sm-mh', ym(j.month))); w.appendChild(fixSum(j)); w.appendChild(grid(j)); }
+    function add(j, i) { if (!j || !j.days) return; if (i) w.appendChild(el('h2', 'sm-mh', ym(j.month))); w.appendChild(fixSum(j)); pastBtn(j); w.appendChild(grid(j)); }
+    function pastBtn(j) {
+      var t = C.todayKst(); if (j.month !== t.slice(0, 7) || !j.days.some(function (x) { return C.iso(x, j.month) < monOf(t); })) return;
+      var b = el('button', 'pm-cp sm-past', calPast ? T('▼ 今日の週から見る', '▼ 이번 주부터 보기') : T('▲ 前の日程を見る', '▲ 지난 일정 보기')); b.type = 'button'; b.addEventListener('click', function () { calPast = !calPast; draw(); }); w.appendChild(b);
+    }
     function foot() {
       var ms = snsMonths(), m = ms[ms.indexOf(run[run.length - 1]) + 1];
       if (!m) { w.appendChild(el('p', 'sm-mend', T('この先の月はまだありません', '다음 달은 아직 없습니다'))); return; }
@@ -1107,8 +1112,10 @@
     var g = el('div', cal ? 'pm-cal' + (free ? ' free' : '') : form === 'day' ? 'sm-strip' : 'card sm-list'), rows = [];
     // カレンダーは月曜はじまり。週1のプロジェクト（RET）は曜日の列を作らず、投稿日だけを大きく並べる
     if (cal && !free) T(['月', '火', '水', '木', '金', '土', '日'], ['월', '화', '수', '목', '금', '토', '일']).forEach(function (x) { g.appendChild(el('b', 'pm-calh', x)); });
+    // 今月は今日の週から（2026-12-29 remitech「カレンダで今日からのカレンダーをみせること」）。過ぎた日は「前の日程を見る」で出す
+    var from = cal && !calPast && d.month === t.slice(0, 7) ? monOf(t) : '';
     d.days.forEach(function (day) {
-      MON.set(day, d.month);
+      MON.set(day, d.month); if (from && C.iso(day, d.month) < from) return;
       var di = C.iso(day, d.month), wd = new Date(di + 'T00:00:00Z').getUTCDay(), wm = monOf(di), b = el('button', (cal ? 'pm-calc' : form === 'day' ? 'sm-si' : 'sm-li') + (di === sel ? ' on' : '') + (di === t ? ' now' : '')); b.type = 'button'; if (di === sel) b.setAttribute('aria-current', 'date');
       if (rows.indexOf(wm) < 0) rows.push(wm);
       var dd = el('b', 'sm-d', day.date); dd.appendChild(el('small', null, dowOf(di))); if (di === t) dd.appendChild(el('em', 'sm-now', T('今日', '오늘')));
