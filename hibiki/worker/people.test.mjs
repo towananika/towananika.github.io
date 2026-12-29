@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { peopleHandle } from './people.js';
-import { hiyokoHandle, HIYOKO_OWNER_EMAILS } from './hiyoko.js';
+import { hiyokoHandle, OWNER_HASHES } from './hiyoko.js';
+const OE = 'boss@example.com';
+OWNER_HASHES.push(Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('owner|' + OE))).toString('hex'));
 
 function store() { const m = new Map(); return { m, get: async k => m.get(k), put: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async k => { m.delete(k); } }; }
 const OWNER = { owner: true, email: 'owner@example.com' };
@@ -35,7 +37,7 @@ test('役割：プロジェクトごと、オーナーは全プロジェクト�
   l = await peopleHandle(s, 'list', {}, OWNER);
   assert.equal(l.roles['a@example.com'], undefined);
   assert.equal((await hiyokoHandle(s, 'me', {}, { email: 'a@example.com' })).member, false);
-  assert.deepEqual(await peopleHandle(s, 'role', { email: HIYOKO_OWNER_EMAILS[0], project: 'all', role: '' }, OWNER), { error: 'owner' });
+  assert.deepEqual(await peopleHandle(s, 'role', { email: OE, project: 'all', role: '' }, OWNER), { error: 'owner' });
   assert.deepEqual(await peopleHandle(s, 'role', { email: 'a@example.com', project: 'all', role: 'admin' }, { email: 'x@example.com' }), { error: 'forbidden' });
 });
 
