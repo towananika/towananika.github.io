@@ -1,9 +1,16 @@
 // フォロワーへのいいね（見た目なし。テスト tests/fan-core.test.mjs）
-// 2026-12-29 本人「そうしよう。これが結果としてフォロワー上昇につながるなら」→ 12/30 の回から、1回の約2割をフォロワーに向ける。数の合計は増やさない
+// 2026-12-29 本人「そうしよう。これが結果としてフォロワー上昇につながるなら」→ 12/29 17:00 の回から（同日「今日の17時いいねからやってみるのはどう」）、1回の約2割をフォロワーに向ける。数の合計は増やさない
 // 記録の印は item の aud:'fan'。なければ新規の相手。フォロワーはもうフォローしてくれているので、フォローが返る率には入れない
 import { plusDays } from './odds-core.js?v=21';
 
 export const isFan = (it) => it?.aud === 'fan';
+// 印がなくても、理由の最初に「フォロワー」と書いたいいね（12/29 から）はフォロワーとして読む。「フォロワー300人」「フォロワー少なめ」のような人数の話は入れない
+export const FAN_FROM = '2026-12-29';
+const FAN_WHY = /^フォロワー(?!\s*[（(:：]?\s*約?[\d０-９][\d０-９,，.]*\s*(?:人|万|千|k|$|[、・）)\s])|\s*約|\s*(?:数|少|多|が|は|の|より|以|＞|>|＜|<))/i;
+export function markFans(doc) {
+  for (const d of doc?.days || []) if (d.date >= FAN_FROM) for (const r of d.rounds || []) for (const it of r.items || []) if (it.act === 'like' && !it.aud && FAN_WHY.test(String(it.why || '').trim())) it.aud = 'fan';
+  return doc;
+}
 export const FAN_GAP = 7;   // 同じフォロワーへのいいねは週1回まで
 export const FAN_WEEKS = 4; // 始める前の4週と、始めたあとの4週を比べる
 const keyOf = (a) => String(a || '').trim().replace(/^@/, '').toLowerCase();

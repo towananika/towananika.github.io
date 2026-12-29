@@ -13,7 +13,7 @@ import { tr } from '/remitech/owner/owner-nav.js?v=17';
 import { notFollowing, UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, KINDS, cleanJudge, cleanRx, rxCount, rxMax, plusDays, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, wilson } from './odds-core.js?v=21';
 import { RX_WIN, cleanWho, addSeen, people, reactStats, split, sizeOf, ratioOf, LANGS, VIAS, SIZES } from './react-core.js?v=4';
 import { LEARN_N, CMP_MIN, pickModel, topTraits, choose, cleanPick, compare, backN } from './pick-core.js?v=4';
-import { isFan, fanShare, pickFans, weave, countOn, growth, FAN_WEEKS } from './fan-core.js?v=1';
+import { isFan, markFans, fanShare, pickFans, weave, countOn, growth, FAN_WEEKS } from './fan-core.js?v=2';
 import { makeJudge, WHO, numsOf, oddsWord } from './judge.js?v=25';
 
 const C = window.PostsCore;
@@ -45,7 +45,7 @@ export async function get(p, month) {
   const j = await C.get(p, 'likes-' + month);
   if (j.status === 404) return { sns: 'likes', month, title: `${PROJ[p]} いいね分析 ${month}`, days: [] };
   if (j.status !== 200) throw new Error('read ' + j.status + ' ' + (j.error || ''));
-  delete j.status; j.days = Array.isArray(j.days) ? j.days : []; return j;
+  delete j.status; j.days = Array.isArray(j.days) ? j.days : []; return markFans(j);
 }
 async function put(p, doc) {
   const r = await C.put(p, doc);
@@ -110,7 +110,7 @@ export async function add(p, round) {
   // 解除して90日たっていない相手はフォローとして入れない（follow-check.js の holds）。「両方」はいいねだけにする。もうその日の記録にある相手は止めない
   const had = new Set(day.rounds.flatMap((x) => (x.ch === ch ? x.items || [] : [])).filter((x) => isFolAct(x.act)).map((x) => keyOf(x.acct)));
   const fol = items.filter((x) => isFolAct(x.act) && !had.has(keyOf(x.acct))).map((x) => x.acct);
-  const FC = fol.length ? window.followCheck || await import('./follow-check.js?v=45') : null, hold = FC ? await FC.holds(p, ch, fol, date) : [];
+  const FC = fol.length ? window.followCheck || await import('./follow-check.js?v=46') : null, hold = FC ? await FC.holds(p, ch, fol, date) : [];
   if (hold.length) {
     const no = new Set(hold.map((x) => keyOf(x.acct)));
     for (let i = items.length - 1; i >= 0; i--) if (no.has(keyOf(items[i].acct))) { if (items[i].act === 'both') { items[i].act = 'like'; delete items[i].ft; } else if (items[i].act === 'follow') items.splice(i, 1); }
@@ -346,7 +346,7 @@ const learnModel = (docs) => { if (!docs._lm) docs._lm = pickModel(learnPeople(d
 window.likeLog.suggest = async (p, channel, cands, { n = 20, save = true, fans = [], fanN } = {}) => {
   if (!PROJ[p]) throw new Error('project: ' + p);
   const ch = channel === 'IG' ? 'IG' : 'X', docs = await ensureCache(true), today = kstDay();
-  const FC = window.followCheck || await import('./follow-check.js?v=45'), fol = new Set((await FC.list(p, ch)).filter((e) => (e.state === 'gone' ? !!e.fbAt : !notFollowing(e))).map((e) => keyOf(e.acct)));
+  const FC = window.followCheck || await import('./follow-check.js?v=46'), fol = new Set((await FC.list(p, ch)).filter((e) => (e.state === 'gone' ? !!e.fbAt : !notFollowing(e))).map((e) => keyOf(e.acct)));
   const recent = new Set(flat(docs).filter((x) => x.p === p && x.ch === ch && x.date > plusDays(today, -30)).map((x) => keyOf(x.acct)));
   const last = {}; for (const x of flat(docs)) if (x.p === p && x.ch === ch && x.date > (last[keyOf(x.acct)] || '')) last[keyOf(x.acct)] = x.date;
   const F = pickFans(fans, { size: fanN ?? fanShare(p, ch, n), today, known: fol, last: (k) => last[k] || '' }), fanKeys = new Set(fans.filter((c) => c?.fol === true || F.list.some((x) => x.acct === c?.acct)).map((c) => keyOf(c.acct)));
@@ -538,7 +538,7 @@ function pickHtml(P, docs, items) {
 function fanHtml(docs) {
   const all = flat(learnDocs(docs)).filter((x) => isFan(x) && inAcc(x)), seen = seenIn(learnDocs(docs));
   const h = `<h3>${tr('フォロワーへのいいね', '팔로워에게 하는 좋아요')}</h3>`;
-  if (!all.length) return h + `<div class="card"><p class="none">${tr('まだ記録がありません。12/30 の回から始めます。', '아직 기록이 없습니다. 12/30 회차부터 시작합니다.')}</p></div>`;
+  if (!all.length) return h + `<div class="card"><p class="none">${tr('まだ記録がありません。12/29 17:00 の回から始めます。', '아직 기록이 없습니다. 12/29 17:00 회차부터 시작합니다.')}</p></div>`;
   const f1 = (v) => { const r = Math.round(v * 10) / 10; return (r > 0 ? '+' : r < 0 ? '−' : '±') + Math.abs(r); }, c = (k, n) => `<td${n < MIN_N ? ' class="weak"' : ''}>${rate(k, n)}</td>`;
   const rows = [...new Set(all.map((x) => `${x.p}|${x.ch}`))].sort().map((a) => {
     const l = all.filter((x) => `${x.p}|${x.ch}` === a), [p, ch] = a.split('|'), start = l.map((x) => x.date).sort()[0], s = reactStats(people(l, seen));
