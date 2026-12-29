@@ -776,7 +776,7 @@
   function tent(name, di) { return !!((candOf(name).t || {})[di]); }
   function stTag(name, di) {
     var x = dayImgs(name, di), k = x.s.length > 1 ? ' ' + x.s.length + T('枚', '장') : '';
-    return !x.ks.length ? el('span', 'pm-dot', T('画像なし', '이미지 없음')) : !x.s.length ? el('span', 'pm-dot late', T('未選択', '미선택')) : tent(name, di) ? el('span', 'pm-dot tmp', T('仮の採用', '임시 채택') + k) : el('span', 'pm-dot ok', T('✓ 確定', '✓ 확정') + k);
+    return !x.ks.length ? el('span', 'pm-dot', T('画像なし', '이미지 없음')) : !x.s.length ? el('span', 'pm-dot late', T('未選択', '미선택')) : tent(name, di) ? el('span', 'pm-dot tmp', T('仮（おすすめ）', '임시 (추천)') + k) : el('span', 'pm-dot ok', T('✓ 確定', '✓ 확정') + k);
   }
   // 選んだ番号を保存する。続けて押しても、保存は1つずつ・いちばん新しい形だけ（同じ鍵は1秒に1回まで書けるため）
   var PICKQ = {};
@@ -870,13 +870,19 @@
     function tile(x, n, large) {
       var m = x.c[n], at = x.s.indexOf(n), w = el('div', 'pm-tile' + (large ? ' big' : '') + (at >= 0 ? ' on' : '')), b = el('button', large ? 'pm-o1b' : 'pm-ci'); b.type = 'button'; b.setAttribute('aria-label', T('大きく見る', '크게 보기') + ' ' + (m.file || n)); b.appendChild(smallImg(di, n, m)); b.addEventListener('click', function () { big(n); }); w.appendChild(b);
       if (n) b.appendChild(el('span', 'pm-cn no', T('案', '시안') + n));
-      if (at >= 0 && tent(name, di)) b.appendChild(el('span', 'pm-cn tmp', T('仮の採用', '임시 채택')));
+      if (at >= 0 && tent(name, di)) b.appendChild(el('span', 'pm-cn tmp', T('おすすめ', '추천')));
       if (can) {
         var c = el('button', 'pm-ck', at < 0 ? '' : x.s.length > 1 ? String(at + 1) : '✓'); c.type = 'button'; c.setAttribute('aria-pressed', String(at >= 0)); c.setAttribute('aria-label', at >= 0 ? T('確定から外す', '확정에서 빼기') : T('確定に入れる', '확정에 넣기')); c.title = c.getAttribute('aria-label');
         c.addEventListener('click', function () { var y = dayImgs(name, di).s; DROPEN[di] = true; setPicks(day, di, name, at >= 0 ? y.filter(function (k) { return k !== n; }) : tent(name, di) ? [n] : y.concat(n), false, function () { redraw(show); }); show(); }); w.appendChild(c);
         if (at < 0 && x.s.length) { var sw = el('button', 'pm-cp pm-sw', T('これに変える', '이걸로 변경')); sw.type = 'button'; sw.addEventListener('click', function () { DROPEN[di] = true; setPicks(day, di, name, [n], false, function () { redraw(show); }); show(); }); w.appendChild(sw); }
       } else if (at >= 0 && x.s.length > 1) w.appendChild(el('span', 'pm-ck', String(at + 1)));
       return w;
+    }
+    function choice(x, n) {
+      var m = x.c[n], w = el('div', 'pm-tile'), b = el('button', 'pm-ci' + (x.s.indexOf(n) >= 0 ? ' on' : '')), v = el('button', 'pm-cp pm-sw', T('大きく見る', '크게 보기')); b.type = v.type = 'button';
+      b.setAttribute('aria-label', (n ? T('案', '시안') + n : m.file || '') + T(' に決める', ' 로 정하기')); b.appendChild(smallImg(di, n, m)); if (n) b.appendChild(el('span', 'pm-cn no', T('案', '시안') + n)); if (x.s.indexOf(n) >= 0) b.appendChild(el('span', 'pm-cn tmp', T('おすすめ', '추천')));
+      b.addEventListener('click', function () { DROPEN[di] = true; setPicks(day, di, name, [n], false, function () { redraw(show); }); show(); }); v.addEventListener('click', function () { big(n); });
+      w.appendChild(b); w.appendChild(v); return w;
     }
     function show() {
       imgItems(name).then(function () {
@@ -885,6 +891,13 @@
         if (!x.ks.length) {
           var e = el(can ? 'label' : 'div', 'pm-o1n'); e.appendChild(el('span', null, T('この日の画像はまだありません', '이 날 이미지는 아직 없습니다')));
           if (can) { e.appendChild(el('small', null, T('＋ 画像を入れる（何枚でも）', '＋ 이미지 넣기 (여러 장 가능)'))); e.appendChild(fileIn(put, true)); } box.appendChild(e); return;
+        }
+        // まだ決めていない日（おすすめ＝仮、または未選択）：全部の案を同じ大きさでならべ、押すとその1枚に確定
+        // （2026-12-29 remitech「カレンダーで仮なのは、おすすめの一枚をみせること。くりっくして複数のイメージから一つを選ぶの」）
+        if (can && x.ks.length > 1 && (tent(name, di) || !x.s.length)) {
+          box.appendChild(el('p', 'pm-pickh', T('画像を押すと、その1枚に決まります', '이미지를 누르면 그 한 장으로 정해집니다')));
+          var g0 = el('div', 'pm-pick'); x.ks.forEach(function (n) { g0.appendChild(choice(x, n)); }); box.appendChild(g0);
+          var ad = el('label', 'pm-cp'); ad.appendChild(document.createTextNode(T('＋ 画像を入れる', '＋ 이미지 넣기'))); ad.appendChild(fileIn(put, true)); box.appendChild(ad); return;
         }
         if (x.s.length) {
           var g1 = el('div', 'pm-sel' + (x.s.length > 1 ? ' many' : '')); x.s.forEach(function (n) { g1.appendChild(tile(x, n, true)); }); box.appendChild(g1);
@@ -911,9 +924,9 @@
     var di = C.iso(day, mOf(day)), name = sns + '-' + mOf(day), p = proj, s = sns, w = el('span', 'pm-th');
     var none = function (msg) { w.textContent = ''; w.classList.add('none'); if (txt) w.appendChild(el('span', 'pm-thx', txt)); w.appendChild(el('small', null, msg)); };
     imgItems(name).then(function () {
-      var x = dayImgs(name, di, p), n = x.s[0];
-      if (!x.s.length) { none(x.ks.length ? T('画像が未選択', '이미지 미선택') : T('画像なし', '이미지 없음')); return; }
-      w.appendChild(smallImg(di, n, x.c[n], p, s)); if (((CAND[p + '|' + name] || {}).t || {})[di]) w.appendChild(el('span', 'pm-cn tmp', T('仮', '임시')));
+      var x = dayImgs(name, di, p), n = x.s.length ? x.s[0] : x.ks[0];
+      if (!x.ks.length) { none(T('画像なし', '이미지 없음')); return; }
+      w.appendChild(smallImg(di, n, x.c[n], p, s)); if (!x.s.length || ((CAND[p + '|' + name] || {}).t || {})[di]) w.appendChild(el('span', 'pm-cn tmp', T('仮', '임시')));
       if (x.s.length > 1) w.appendChild(el('span', 'pm-cn cnt', x.s.length + T('枚', '장')));
     });
     return w;
@@ -1076,7 +1089,7 @@
     function show() {
       var cd = candOf(name), x = dayImgs(name, di), m = x.c[n], at = x.s.indexOf(n), q = ++seq; if (!m) { d.close(); return; }
       d.textContent = '';
-      var top = el('div', 'pm-bt'); top.appendChild(el('b', null, md(day, di) + (n ? T(' 案', ' 시안') + n : '') + (at < 0 ? '' : (tent(name, di) ? T('・仮の採用', '·임시 채택') : T('・✓ 確定', '·✓ 확정')) + (x.s.length > 1 ? ' ' + (at + 1) + ' / ' + x.s.length : '')))); top.appendChild(btn(T('閉じる', '닫기'), function () { d.close(); })); d.appendChild(top);
+      var top = el('div', 'pm-bt'); top.appendChild(el('b', null, md(day, di) + (n ? T(' 案', ' 시안') + n : '') + (at < 0 ? '' : (tent(name, di) ? T('・仮（おすすめ）', '·임시 (추천)') : T('・✓ 確定', '·✓ 확정')) + (x.s.length > 1 ? ' ' + (at + 1) + ' / ' + x.s.length : '')))); top.appendChild(btn(T('閉じる', '닫기'), function () { d.close(); })); d.appendChild(top);
       var im = el('img'); im.alt = m.file || ''; d.appendChild(im);
       var st = el('p', 'pm-meta', T('FULL SIZEを読み込み中…', '원본을 불러오는 중…')); st.setAttribute('role', 'status'); d.appendChild(st);
       smallUrl(p, s, di, n, m.at).then(function (u) { if (!im.src) im.src = u; }, function () {});
@@ -1093,7 +1106,7 @@
           if (tm) set(T('確定にする', '확정하기'), x.s, false, 'btn sm');
           set(T('確定から外す', '확정에서 빼기'), x.s.filter(function (k) { return k !== n; }), tm);
           if (at > 0) set(T('順番を前へ', '순서 앞으로'), x.s.map(function (k, i) { return i === at - 1 ? n : i === at ? x.s[at - 1] : k; }), tm);
-          if (!tm) set(T('仮にする', '임시로 하기'), x.s, true);
+          if (!tm) set(T('仮に戻す（あとで選ぶ）', '임시로 되돌리기 (나중에 선택)'), x.s, true);
         }
       }
       acts.push(btn(T('画像をコピー', '이미지 복사'), function () { copyImg(function () { return got; }); }));
