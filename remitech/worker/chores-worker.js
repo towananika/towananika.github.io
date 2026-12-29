@@ -33,6 +33,7 @@
 //   社内の文書は KV の in:<名前>（wrangler で直接入れる。リポジトリには置かない）
 //
 // 読む:  GET  /chores → { done }   GET /book → { holidays, assignees, slots, newSlots }
+//   board:grants       会員ごとの閲覧権限 [{ email, pages, at }]（2026-12-29。board-roles.mjs、/board/members）
 // 投稿管理: POST /posts { op: me|list|get|put, project, name, doc }（全プロジェクト共通。KV。2026-12-08）
 // 書く:  POST /chores { date, id, on, code }   POST /book { kind, key, value, code }   POST /code { current, next }
 // 知らせ: GET /ws（WebSocket）→ {"t":"chores"} / {"t":"book"}
@@ -42,7 +43,7 @@ import { editor } from "./reel-editor.js";
 import { reelImages } from "./reel-images.js";
 import { postsImages } from "./posts-images.js";
 import { provisionAccount } from "./provision-account.mjs";
-import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf, cleanInvites, makeInvite, inviteView, joinInvite, cleanOrg } from "./board-roles.mjs";
+import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf, cleanInvites, makeInvite, inviteView, joinInvite, cleanOrg, cleanGrants, setGrant, grantsOf, pagesOf, grantReads } from "./board-roles.mjs";
 import { applyWrite, okId, MAX_ITEMS, MAX_ITEM_CHARS, isToken, cleanShares, makeShare, editShare, shareView, findShare, sharedView } from "./inquiries.mjs";
 
 const DAYS_KEPT = 60;
@@ -59,7 +60,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
-    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/posts", "/posts-img", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org", "/board/inquiries", "/board/inquiry-shares", "/inquiry-view"].includes(url.pathname) &&
+    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/posts", "/posts-img", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org", "/board/members", "/board/inquiries", "/board/inquiry-shares", "/inquiry-view"].includes(url.pathname) &&
         !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/theme|nacha\/daily|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
@@ -117,7 +118,7 @@ export class HubDO extends DurableObject {
     if (url.pathname === "/nacha/daily") return this.nacha().daily(request, origin);
     if (url.pathname.startsWith("/auth/")) return this.auth(url.pathname.slice(6), request, origin);
     if (url.pathname.startsWith("/internal/")) return this.internal(url.pathname.slice(10), request, origin);
-    if (/^\/board\/(me|roles|invites|join|org|inquiries|inquiry-shares)$/.test(url.pathname)) return this.board(url.pathname.slice(7), request, origin);
+    if (/^\/board\/(me|roles|invites|join|org|members|inquiries|inquiry-shares)$/.test(url.pathname)) return this.board(url.pathname.slice(7), request, origin);
     if (url.pathname === "/inquiry-view") return this.inquiryView(request, origin);
     if (url.pathname === "/book") {
       if (request.method === "GET") return this.bookList(origin);
@@ -956,6 +957,11 @@ export class HubDO extends DurableObject {
       const pu = s ? this.nacha().publicUser(s.user) : null;
       if (pu && pu.member) who = { id: s.user.id, all: false, read: ["nacha"], write: pu.admin ? ["nacha"] : [] };
     }
+    if (!who && st === false) {   // 会員管理で閲覧権限を付けた人（読むだけ。2026-12-29）
+      const m = /^Bearer (\S{20,4096})$/.exec(request.headers.get("Authorization") || "");
+      const grants = grantsOf(m ? await tokenClaims(m[1]) : null, await this.ctx.storage.get("board:grants"));
+      if (grants.length) who = { id: "viewer", all: false, read: grants.includes("posts") ? POST_PROJECTS : [], write: [], grants };
+    }
     return { who, st };
   }
   // 投稿管理の画像（2026-12-09。中身は posts-images.js）。1時間リンク（GET ?t=）だけはログインなし
@@ -987,20 +993,23 @@ export class HubDO extends DurableObject {
     }
     const p = typeof b.project === "string" ? b.project : "";
     if (!POST_PROJECTS.includes(p)) return json({ error: "project" }, 400, origin);
-    if (!canRead(p)) return json({ error: "member" }, 403, origin);
+    // 閲覧権限の人は、付けたページの文書だけ（名前で分ける）
+    const canDoc = (n) => (who.grants ? grantReads(who.grants, n) : canRead(p));
+    if (!who.grants && !canRead(p)) return json({ error: "member" }, 403, origin);
     const pre = p === "nacha" ? "nin:posts-" : "posts:" + p + ":";
     if (b.op === "list") {
       const list = [];
       let cursor;
       do {
         const page = await kv.list({ prefix: pre, cursor });
-        for (const k of page.keys) list.push(Object.assign({ name: k.name.slice(pre.length) }, k.metadata || {}));
+        for (const k of page.keys) if (canDoc(k.name.slice(pre.length))) list.push(Object.assign({ name: k.name.slice(pre.length) }, k.metadata || {}));
         cursor = page.list_complete ? null : page.cursor;
       } while (cursor);
       return json({ list, write: canWrite(p) }, 200, origin, { "Cache-Control": "private, no-store" });
     }
     const name = typeof b.name === "string" ? b.name.trim().toLowerCase() : "";
     if (!/^[a-z]{1,8}-\d{4}-\d{2}$/.test(name)) return json({ error: "bad-name" }, 400, origin);
+    if (!canDoc(name)) return json({ error: "member" }, 403, origin);
     if (b.op === "get") {
       const doc = await kv.get(pre + name, "json");
       if (!doc) return json({ error: "none" }, 404, origin);
@@ -1026,13 +1035,15 @@ export class HubDO extends DurableObject {
     const claims = m ? await tokenClaims(m[1]) : null;
     if (!claims) return json({ error: "login" }, 401, origin, { "Cache-Control": "no-store" });
     const cfg = await this.boardConfig(), who = whoIs(claims, cfg);
-    if (op === "me") return json(meOf(who), 200, origin, { "Cache-Control": "no-store" });
+    const granted = who && who.owner ? [] : grantsOf(claims, await this.ctx.storage.get("board:grants"));
+    if (op === "me") return json({ ...meOf(who), pages: pagesOf(who, granted) }, 200, origin, { "Cache-Control": "no-store" });
     if (op === "join") return this.boardJoin(request, origin, claims);
     if (op === "org") return this.boardOrg(request, origin, who);
-    if (op === "inquiries") return this.boardInquiries(request, origin, who);
+    if (op === "inquiries") return this.boardInquiries(request, origin, who, granted.includes("inquiries"));
     if (!who || !who.owner) return json({ error: "owner" }, 403, origin);
     if (op === "inquiry-shares") return this.inquiryShares(request, origin);
     if (op === "invites") return this.boardInvites(request, origin);
+    if (op === "members") return this.boardMembers(request, origin, cfg);
     if (request.method === "GET") return json(cfg, 200, origin, { "Cache-Control": "no-store" });
     if (request.method !== "POST") return json({ error: "method" }, 405, origin);
     const text = await request.text();
@@ -1041,6 +1052,21 @@ export class HubDO extends DurableObject {
     const next = cleanConfig(b);
     await this.ctx.storage.put("board:roles", next);
     return json(next, 200, origin);
+  }
+  // 会員管理（オーナーだけ）：GET＝閲覧権限と役割の一覧、POST { email, pages } ＝1人ぶんを入れかえる（pages が空なら外す）
+  async boardMembers(request, origin, cfg) {
+    const nc = { "Cache-Control": "no-store" };
+    if (request.method === "GET") return json({ grants: cleanGrants(await this.ctx.storage.get("board:grants")), roles: cfg.roles.map(({ name, level, emails }) => ({ name, level, emails })) }, 200, origin, nc);
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    const text = await request.text();
+    if (text.length > 1024) return json({ error: "too-large" }, 413, origin);
+    let b; try { b = JSON.parse(text); } catch (e) { return json({ error: "bad-json" }, 400, origin); }
+    const out = await this.ctx.storage.transaction(async (tx) => {
+      const r = setGrant(await tx.get("board:grants"), b);
+      if (!r.error) await tx.put("board:grants", r.grants);
+      return r;
+    });
+    return out.error ? json({ error: out.error }, 400, origin, nc) : json({ grants: out.grants }, 200, origin, nc);
   }
   // 共有リンク（オーナーだけ）：GET＝一覧、POST { op:"make", role, days, uses } → { url用の合言葉 token }、{ op:"revoke", id }
   async boardInvites(request, origin) {
@@ -1080,15 +1106,15 @@ export class HubDO extends DurableObject {
     await this.ctx.storage.put("board:org", next);
     return json(next, 200, origin, nc);
   }
-  // HIYOKO の問い合わせ（2026-12-24）：GET は関係者以上、POST は管理者とオーナー（op:"del" はオーナーだけ）。形と決まりは inquiries.mjs
+  // HIYOKO の問い合わせ（2026-12-24）：GET は関係者以上と、会員管理で閲覧権限を付けた人（viewer）、POST は管理者とオーナー（op:"del" はオーナーだけ）。形と決まりは inquiries.mjs
   async inquiryItems() {
     return [...(await this.ctx.storage.list({ prefix: "inq:d:", limit: MAX_ITEMS })).values()];
   }
-  async boardInquiries(request, origin, who) {
+  async boardInquiries(request, origin, who, viewer = false) {
     const nc = { "Cache-Control": "no-store" };
-    if (!who) return json({ error: "staff" }, 403, origin, nc);
-    const write = who.owner || who.role.level !== "staff";
-    if (request.method === "GET") return json({ items: await this.inquiryItems(), write, owner: who.owner }, 200, origin, nc);
+    if (!who && !viewer) return json({ error: "staff" }, 403, origin, nc);
+    const write = !!who && (who.owner || who.role.level !== "staff");
+    if (request.method === "GET") return json({ items: await this.inquiryItems(), write, owner: !!who && who.owner }, 200, origin, nc);
     if (request.method !== "POST") return json({ error: "method" }, 405, origin);
     if (!write) return json({ error: "admin" }, 403, origin, nc);
     const text = await request.text();

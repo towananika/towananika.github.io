@@ -8,7 +8,7 @@
 //   lg＝相手の言語、via＝見つけ方、rx＝こちらへの反応（日ごと）、seen＝通知を読んだ期間（2026-12-28、react-core.js）
 //   pk＝おすすめから選んだ（top 点数順／lot くじ）、ps＝そのときの点。文書の picks:{ X:{ 相手:[日, pk, ps] } } はおすすめした一覧で、add が3日以内なら自動で写す（2026-12-28、pick-core.js）
 //   rs＝フォローしたときの判断、tf/tg＝相手のフォロワー数/フォロー数、age＝投稿から何時間（2026-12-17、odds-core.js）
-import { tr } from '/remitech/owner/owner-nav.js?v=16';
+import { tr } from '/remitech/owner/owner-nav.js?v=17';
 import { notFollowing, UNF_DAYS, FOLLOW_DAYS, needCheck, dayResult, settled, KINDS, cleanJudge, cleanRx, rxCount, rxMax, plusDays, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct } from './odds-core.js?v=20';
 import { RX_WIN, cleanWho, addSeen, people, reactStats, split, sizeOf, ratioOf, LANGS, VIAS, SIZES } from './react-core.js?v=1';
 import { LEARN_N, CMP_MIN, pickModel, topTraits, choose, cleanPick, compare, backN } from './pick-core.js?v=1';

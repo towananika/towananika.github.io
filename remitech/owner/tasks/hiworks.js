@@ -431,7 +431,7 @@ export function drawInquiries(root) {
       if (V) { Object.assign(S, j); if (!root.querySelector(':is(textarea,input):focus')) V.draw(); }
       else { S = { ...j, send: (b) => api('/board/inquiries', b), share: (b) => api('/board/inquiry-shares', b), reload: () => api('/board/inquiries') }; V = mount(root, S); }
     } catch (e) {
-      if (!V) root.innerHTML = `<p class="inq-empty">${esc(tr('問い合わせを読めませんでした。少し待ってから開きなおしてください。', '문의를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'))}</p>`;
+      if (!V) root.innerHTML = `<p class="inq-empty">${esc(e.code === 'staff' ? tr('問い合わせを見る権限がありません。見るにはオーナーに頼んでください。', '문의를 볼 권한이 없습니다. 보려면 오너에게 요청해 주세요.') : tr('問い合わせを読めませんでした。少し待ってから開きなおしてください。', '문의를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'))}</p>`;
     } finally { busy = null; }
   })();
 }
