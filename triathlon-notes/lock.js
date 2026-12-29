@@ -85,6 +85,8 @@
   // オーナーの鍵から、管理者と関係者の鍵を取り出す
   const both = async h => { const k = await tryOpen(h, 'k'); return k ? { owner: h, admin: hex(k.buf), member: hex((await tryOpen(h, 'k2')).buf) } : null; };
   const start = async keys => { for (const [h, n] of keys.admin || keys.owner ? [[keys.admin, page], [keys.owner, page]] : [[keys.member, 's--' + page]]) { const o = await tryOpen(h, n); if (o) { await show(o, keys); return true; } } return false; };
+  // 合言葉の欄の結果だけを、保安の記録に知らせる。入れた言葉は送らない
+  const tell = r => { realFetch(API.replace('notes/', 'watch/form'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ r }) }).catch(() => {}); };
   // 合言葉の欄。オーナーの最初の1回（鍵がまだサーバーにない時）と、予備の時だけ出す
   const form = why => {
     say(why, '合言葉を入れてください');
@@ -98,8 +100,8 @@
         const pass = k.value.normalize('NFKC').toLowerCase().replace(/[^a-z0-9]/g, ''), conf = await (await load('salt.json')).json();
         const base = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveBits']);
         const h = hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: un(conf.salt), iterations: conf.iter }, base, 256)), keys = await both(h);
-        if (!keys) for (let i = 0; i < (conf.q || 0); i++) { const k = await tryOpen(h, 'q' + i), o = k && await tryOpen(hex(k.buf), 't--' + page); if (o) return await show(o, {}); }
-        if (!keys) { b.disabled = false; return msg('合言葉がちがいます。'); }
+        if (!keys) for (let i = 0; i < (conf.q || 0); i++) { const k = await tryOpen(h, 'q' + i), o = k && await tryOpen(hex(k.buf), 't--' + page); if (o) { tell('box'); return await show(o, {}); } }
+        if (!keys) { tell('miss'); b.disabled = false; return msg('合言葉がちがいます。'); }
         await start(keys); await give(keys, {}).catch(() => {});
       } catch (x) { b.disabled = false; msg('読みこめませんでした。電波を確かめて、もう一度押してください。'); }
     };
