@@ -221,11 +221,12 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     if (!buf.byteLength || buf.byteLength > MAXB) return send({ error: 'too-large' }, 413);
     if (pack) {   // もうある原寸を、画素が同じ軽い形に置きかえる（大きくなるもの・途中で入れかわったものは断る）
       const key = fullKey(p, sns, date, n), old = await st.meta(key);
+      const seen = n ? ((await st.meta(smallKey(p, sns, date, n))) || {}).at : old && old.at;   // 一覧に出ている at（候補は軽い画像のほう）
       if (!old) return send({ error: 'not-found' }, 404);
       // pack=2 は強い圧縮（見た目はほぼ同じだが元には戻せない）。投稿から30日たった画像だけ。画面で人が押したときに送る
       const strong = q.get('pack') === '2'; if (strong && date > new Date(Date.now() - 30 * 86400_000).toISOString().slice(0, 10)) return send({ error: 'too-new' }, 409);
       const isWebp = ct === 'image/webp' && new TextDecoder('latin1').decode(buf.slice(8, 12)) === 'WEBP', vp8l = isWebp && ct === 'image/webp' && new TextDecoder('latin1').decode(buf.slice(8, 4096)).includes('VP8L');
-      if (!(strong ? isWebp && !old.strong : vp8l && old.type === 'image/png') || q.get('at') !== old.at || buf.byteLength >= old.size) return send({ error: 'conflict' }, 409);
+      if (!(strong ? isWebp && !old.strong : vp8l && old.type === 'image/png') || !seen || q.get('at') !== seen || buf.byteLength >= old.size) return send({ error: 'conflict' }, 409);
       const meta = { ...old, size: buf.byteLength, type: ct, was: old.was || old.size, ...(strong ? { strong: true } : {}) };
       await st.put(key, buf, meta);
       if (n) { const k2 = smallKey(p, sns, date, n), sm = await st.get(k2); if (sm && sm.value) { const { until, ...m2 } = sm.metadata || {}; await st.put(k2, sm.value, { ...m2, size: meta.size, type: ct, tb: sm.value.byteLength, ...(strong ? { strong: true } : {}) }); } }

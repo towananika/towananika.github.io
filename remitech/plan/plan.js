@@ -952,13 +952,39 @@
   // いまの SNS にある月（古い順）
   function snsMonths() { return names.filter(function (n) { return n.indexOf(sns + '-') === 0; }).map(function (n) { return n.slice(sns.length + 1); }).sort(); }
   function goMonth(m, e) { edge = e || 0; month = m; $('pmMonth').value = m; loadDoc(); }
-  // その日をひらく（ほかの月なら、その月を読んでから）
-  function goDay(di) {
+  // 画面の位置。REMITECH の投稿管理では枠（iframe）の中なので、PC では動かすのは外のページ（枠 .fit は中身と同じ高さで、枠の中はスクロールしない）
+  var backY = null, wantTop = false;
+  function scr() { try { if (framed && window.frameElement && window.frameElement.classList.contains('fit')) return { w: window.parent, at: window.frameElement.getBoundingClientRect().top + window.parent.scrollY }; } catch (e) {} return { w: window, at: 0 }; }
+  function getY() { return scr().w.scrollY; }
+  // 高さは少しおくれて伸びるので、とどくまで何回か（最長1.5秒、人が動かしたらやめる）
+  var ySeq = 0;
+  function setY(y) {
+    var q = ++ySeq, w = scr().w, end = Date.now() + 1500, stop = function () { ySeq++; };
+    ['wheel', 'touchstart', 'keydown'].forEach(function (k) { window.addEventListener(k, stop, { once: true, passive: true }); });
+    (function go() { if (q !== ySeq) return; if (Math.abs(w.scrollY - y) > 1) w.scrollTo(0, y); if (Date.now() < end) setTimeout(go, 60); })();
+  }
+  function wideList() { return form === 'list' && innerWidth > 760; }
+  // カレンダー・一覧へもどる（「←」とブラウザの戻る）。押す前と同じ月・同じ位置へ（2026-12-29 remitech「カレンダーで日付をクリックしたら戻る機能できるように」）
+  function closeDay() {
+    if (!opened) return; opened = false; editing = null; wantTop = false; var y = backY; backY = null; draw();
+    var o = document.querySelector('.sm-w .on'); if (y !== null) setY(y); else if (o) o.scrollIntoView({ block: 'center' }); if (o) o.focus({ preventScroll: true });
+  }
+  window.addEventListener('popstate', function (e) {
+    var d = e.state && e.state.pmDay; document.querySelectorAll('dialog.pm-big').forEach(function (x) { x.close(); });
+    if (!isSimple() || form === 'day') return; if (d && !opened && doc) goDay(d, true); else if (!d) closeDay();
+  });
+  // その日をひらく（ほかの月なら、その月を読んでから）。いつもその日の箱のいちばん上から
+  function goDay(di, again) {
+    if (isSimple() && form !== 'day' && !wideList()) {
+      if (!opened) { backY = getY(); if (!again) history.pushState({ pmDay: di }, ''); }
+      wantTop = true;
+    }
+    var box = wantTop;
     var m = di.slice(0, 7), c = cache[sns + '-' + m]; editing = null; sel = di; opened = true;
     if (doc && doc.month === m) draw();
     else if (c && c.days) { doc = c; month = m; $('pmMonth').value = m; draw(); }
     else { edge = 0; month = m; $('pmMonth').value = m; loadDoc(); opened = true; }
-    window.scrollTo(0, 0);
+    if (!box) window.scrollTo(0, 0);
   }
   // 上の1行：プロジェクト・月・SNS・やり残し・今日・形の切りかえ・⋯（いままでの画面では「シンプルな画面へ」）
   function chrome() {
@@ -1001,9 +1027,9 @@
     var di = C.iso(day, d.month), b = el('section', 'card sm-day'), h = el('div', 'sm-h'), ms = snsMonths(), mi = ms.indexOf(d.month); b.dataset.d = di;
     var mv = function (n, tx, lb) {  // 月のはしでは、となりの月へ続く
       var x = el('button', 'pm-cp', tx), o = d.days[i + n], m = ms[mi + n]; x.type = 'button'; x.setAttribute('aria-label', lb); x.disabled = !o && !m;
-      x.addEventListener('click', function () { editing = null; if (o) { sel = C.iso(o, d.month); draw(); } else goMonth(m, n); }); return x;
+      x.addEventListener('click', function () { editing = null; wantTop = !wideList() && form !== 'day'; if (o) { sel = C.iso(o, d.month); draw(); } else goMonth(m, n); }); return x;
     };
-    if (form !== 'day') { var bk = el('button', 'pm-cp sm-back', form === 'cal' ? T('← カレンダー', '← 캘린더') : T('← 一覧', '← 목록')); bk.type = 'button'; bk.addEventListener('click', function () { opened = false; editing = null; draw(); var o = document.querySelector('.sm-w .on'); if (o) { o.scrollIntoView({ block: 'center' }); o.focus({ preventScroll: true }); } }); h.appendChild(bk); }
+    if (form !== 'day') { var bk = el('button', 'pm-cp sm-back', form === 'cal' ? T('← カレンダー', '← 캘린더') : T('← 一覧', '← 목록')); bk.type = 'button'; bk.addEventListener('click', function () { if (history.state && history.state.pmDay) history.back(); else closeDay(); }); h.appendChild(bk); }
     h.appendChild(mv(-1, '◀', T('前の日', '이전 날'))); h.appendChild(el('h2', null, day.date + T('（', '(') + dowOf(di) + T('）', ')'))); h.appendChild(mv(1, '▶', T('次の日', '다음 날'))); h.appendChild(stEl(day)); b.appendChild(h);
     if (day.theme) b.appendChild(el('p', 'sm-th', day.theme));
     var g = el('div', 'sm-g'), l = el('div'), r = el('div'); l.appendChild(imgBox(day)); g.appendChild(l); g.appendChild(r); b.appendChild(g);
@@ -1073,6 +1099,7 @@
     var box = null; if (!cal || opened) { box = dayBox(d.days[ix[sel]], ix[sel], d); w.appendChild(box); } L.appendChild(w); fitScreen();
     var o = g && g.querySelector('.on'); if (o && form === 'day') g.scrollLeft = o.offsetLeft - g.offsetLeft - g.clientWidth / 2 + 60; else if (o && form === 'list') g.scrollTop = o.offsetTop - g.offsetTop - 60;
     if (box && keep) box.scrollTop = keep;
+    if (box && wantTop && opened) { wantTop = false; var sc = scr(); setY(Math.max(0, sc.at + box.getBoundingClientRect().top + (sc.w === window ? window.scrollY : 0) - 8)); }
     if (editing !== null && $('smMore')) $('smMore').scrollIntoView({ block: 'start' });
   }
   function fileIn(cb, many) { var fi = el('input'); fi.type = 'file'; fi.multiple = !!many; fi.accept = 'image/png,image/jpeg,image/webp'; fi.className = 'pm-fi'; fi.addEventListener('change', function () { cb(many ? fi.files : fi.files && fi.files[0]); fi.value = ''; }); return fi; }
