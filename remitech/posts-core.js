@@ -50,11 +50,46 @@
   function imgPut(project, sns, date, file, w, h, more) {
     more = more || {};
     return token().then(function (t) {
-      var q = 'project=' + project + '&sns=' + sns + '&date=' + date + '&file=' + encodeURIComponent(more.file || file.name || '') + '&w=' + (w || 0) + '&h=' + (h || 0) + (more.n ? '&n=' + more.n : '') + (more.th ? '&th=1&size=' + (more.size || 0) + '&type=' + encodeURIComponent(more.type || '') : '');
+      var q = 'project=' + project + '&sns=' + sns + '&date=' + date + '&file=' + encodeURIComponent(more.file || file.name || '') + '&w=' + (w || 0) + '&h=' + (h || 0) + (more.n || more.n === 0 ? '&n=' + more.n : '') + (more.pack ? '&pack=' + (more.strong ? 2 : 1) + '&at=' + encodeURIComponent(more.pack) : '') + (more.th ? '&th=1&size=' + (more.size || 0) + '&type=' + encodeURIComponent(more.type || '') : '');
       return fetch(API + '/posts-img?' + q, { method: 'POST', headers: Object.assign({ 'Content-Type': file.type || 'image/png' }, t ? { Authorization: 'Bearer ' + t } : {}), body: file })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
     });
   }
+  // PNG を、画素が元と同じまま軽い WebP（可逆）にする。元と1つずつ比べ、同じで小さいときだけ使う。だめなら元のファイルを返す（2026-12-29 remitech「画質がもどればいい」）
+  function pix(b) {
+    return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }).then(function (m) {
+      var c = document.createElement('canvas'); c.width = m.width; c.height = m.height; var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(m, 0, 0); if (m.close) m.close();
+      return { c: c, d: new Uint32Array(x.getImageData(0, 0, c.width, c.height).data.buffer) };
+    });
+  }
+  function plainPng(buf) {  // 8bit で、色の特別な指定・動きのない PNG だけ
+    var v = new DataView(buf), i = 8, s = {}; if (v.byteLength < 33 || v.getUint32(0) !== 0x89504e47 || v.getUint8(24) > 8) return false;
+    while (i + 8 <= v.byteLength) { var t = String.fromCharCode(v.getUint8(i + 4), v.getUint8(i + 5), v.getUint8(i + 6), v.getUint8(i + 7)); if (t === 'IDAT') break; s[t] = 1; i += 12 + v.getUint32(i); }
+    return !(s.iCCP || s.cICP || s.acTL || ((s.gAMA || s.cHRM) && !s.sRGB));
+  }
+  function imgPack(file) {
+    if (!file || file.type !== 'image/png') return Promise.resolve(file);
+    return file.arrayBuffer().then(function (buf) {
+      if (!plainPng(buf)) return file;
+      return pix(file).then(function (a) {
+        for (var i = 0; i < a.d.length; i++) if (a.d[i] >>> 24 !== 255) return file;
+        return new Promise(function (ok) { a.c.toBlob(ok, 'image/webp', 1); }).then(function (w) {
+          if (!w || w.type !== 'image/webp' || w.size >= file.size) return file;
+          return pix(w).then(function (b) { if (b.d.length !== a.d.length || b.c.width !== a.c.width) return file; for (var i = 0; i < b.d.length; i++) if (b.d[i] !== a.d[i]) return file; return w; });
+        });
+      });
+    }).catch(function () { return file; });
+  }
+  // もう入っている原寸を軽い形に置きかえる（n＝番号。m＝一覧の説明）。{ ok, item } か { skip }
+  function imgRepack(project, sns, date, n, m) {
+    if (m.type !== 'image/png') return Promise.resolve({ skip: true });
+    return imgGet(project, sns, date, n).then(function (b) { return imgPack(b).then(function (w) { return w === b ? { skip: true } : imgPut(project, sns, date, w, m.w, m.h, { n: n, pack: m.at, file: m.file }); }); });
+  }
+  // 強い圧縮（たて横は同じ、品質90の WebP。元には戻せない）。置き場所が少なくなったとき、古い確定画像に人が押して使う
+  function imgStrong(project, sns, date, n, m) {
+    return imgGet(project, sns, date, n).then(function (b) { return createImageBitmap(b).then(function (i) { var c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return new Promise(function (ok) { c.toBlob(ok, 'image/webp', 0.9); }); }).then(function (w) { return !w || w.type !== 'image/webp' || w.size >= b.size ? { skip: true } : imgPut(project, sns, date, w, m.w, m.h, { n: n, pack: m.at, strong: true, file: m.file }); }); });
+  }
+  function imgStore(project) { return imgCall({ op: 'store', project: project }); }
   function imgDel(project, sns, date, n) { return imgCall({ op: 'delete', project: project, sns: sns, date: date, n: n || 0 }); }
   // 外から画像を入れる15分だけの合言葉を認める（hash = 合言葉の SHA-256）
   function imgUplink(project, sns, month, hash) { return imgCall({ op: 'uplink', project: project, sns: sns, month: month, hash: hash }); }
@@ -147,7 +182,7 @@
     put: function (project, doc) { return call('put', { project: project, name: nameOf(doc), doc: doc }); },
     nameOf: nameOf, todayKst: todayKst, iso: iso, hasImage: hasImage, counts: counts, valid: valid, merge: merge,
     blankMonth: blankMonth, BOARD: BOARD, onImport: onImport,
-    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgPick: imgPick, imgPicks: imgPicks, imgUplink: imgUplink, imgName: imgName, imgSpec: imgSpec,
+    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgPick: imgPick, imgPicks: imgPicks, imgUplink: imgUplink, imgPack: imgPack, imgRepack: imgRepack, imgStore: imgStore, imgStrong: imgStrong, imgName: imgName, imgSpec: imgSpec,
     vidPut: vidPut, vidInfo: vidInfo, vidLink: vidLink, vidDel: vidDel
   };
 })();
