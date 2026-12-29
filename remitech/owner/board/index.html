@@ -715,18 +715,23 @@ function groupCell(c, rows, ris, d, today) {
 // 表のマスの鍵（t|ch|行|日、w|…、p|…）から丸を作る。行が「1.2.3」ならまとめた行
 const cellByKey = (k, today) => { const [, ch, ri, d] = k.split('|'), c = chans.find((x) => x.id === ch), rows = c && rowsOf(ch); if (!rows) return null; if (ri.includes('.')) { const ris = ri.split('.').map(Number); return ris.every((i) => rows[i]) ? groupCell(c, rows, ris, d, today) : null; } return rows[+ri] ? cellOf(c, rows[+ri], +ri, d, today) : null; };
 
-// 表の列：選んだ月の1日から次の月の終わりまで（右へスクロールすると次の月が見える。選べる最後の月はその月だけ）（2026-12-29）
+// 表の列：選んだ月の1日から2か月先の月の終わりまで（選べる最後の月まで）。月末に開いても、広い画面で今日の右に先の日が並ぶ（2026-12-29）。
+// 今月で今日が7日までのときは、今日の7日前から（月の初めでも左へスクロールすれば前の月の終わりが見える）
 const monthDates = (m) => { const [y, mo] = m.split('-').map(Number); return Array.from({ length: new Date(y, mo, 0).getDate() }, (_, i) => m + '-' + pad(i + 1)); };
-const tblDates = () => { const sel = $('month'), nx = sel.options[sel.selectedIndex + 1]; return [...monthDates(sel.value), ...(nx ? monthDates(nx.value) : [])]; };
+const tblDates = () => {
+  const sel = $('month'), i = sel.selectedIndex, out = [...sel.options].slice(i, i + 3).flatMap((o) => monthDates(o.value)), today = localDate(new Date()), lead = [];
+  if (today.slice(0, 7) === sel.value) for (let d = addDays(today, -7); d < out[0]; d = addDays(d, 1)) lead.push(d);
+  return [...lead, ...out];
+};
 // scroll：true＝今日の列へ、'top'＝選んだ月の1日へ、false＝そのまま
 function render(scroll) {
   closeGrp();
   drawn.clear(); drawnDay = localDate(new Date());
   const tv = adminView();  // 予約先は管理の画面だけ（2026-12-11 remitech「予約先を時刻の左に表示し、一般画面では非表示」）
   const m = $('month').value, only = $('proj').value, today = localDate(new Date());
-  const dates = tblDates();
+  const dates = tblDates(), ms = (d) => d.endsWith('-01') || d === dates[0];
   $('note').hidden = hubOk; $('note').textContent = hubOk ? '' : T().hubFail;
-  let html = `<thead><tr><th class="pjh">PJ</th><th class="rowh${tv ? ' tv' : ''}">${T().ch}${tv ? `<span class="toh">${T().toolH}</span>` : ''}</th>${dates.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}${d < today ? ' past' : ''}${d.endsWith('-01') ? ' ms' : ''}" id="h-${d}">${d.endsWith('-01') ? `<span class="mon">${T().mo(+d.slice(5, 7))}</span>` : ''}${d === today ? `<span class="tdy">${T().today}</span>` : ''}${+d.slice(8)}<small>${T().wd[w]}</small></th>`; }).join('')}</tr></thead><tbody>`;
+  let html = `<thead><tr><th class="pjh">PJ</th><th class="rowh${tv ? ' tv' : ''}">${T().ch}${tv ? `<span class="toh">${T().toolH}</span>` : ''}</th>${dates.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}${d < today ? ' past' : ''}${ms(d) ? ' ms' : ''}" id="h-${d}">${ms(d) ? `<span class="mon">${T().mo(+d.slice(5, 7))}</span>` : ''}${d === today ? `<span class="tdy">${T().today}</span>` : ''}${+d.slice(8)}<small>${T().wd[w]}</small></th>`; }).join('')}</tr></thead><tbody>`;
   for (const c of chans) {
     if (only && c.id !== only) continue;
     const rows = rowsOf(c.id); if (!rows.length) continue;
@@ -736,7 +741,7 @@ function render(scroll) {
       const own = OWNER[c.id + '|' + r.label] || '';
       const cells = dates.map((d) => { const x = multi ? groupCell(c, rows, g, d, today) : cellOf(c, r, ri, d, today);
         drawn.set(`t|${c.id}|${gk}|${d}`, x.dot + '\n' + x.title);
-        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}${d.endsWith('-01') ? ' ms' : ''}" title="${x.title}" data-k="t|${c.id}|${gk}|${d}">${x.dot}</td>`; }).join('');
+        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}${ms(d) ? ' ms' : ''}" title="${x.title}" data-k="t|${c.id}|${gk}|${d}">${x.dot}</td>`; }).join('');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
       // 非アクティブの行は灰色の見た目だけで、文字の札は出さない（2026-12-17 remitech「非アクティブにするとき、非アクティブの文字不要」）。運用一時中止（rules.js PAUSE）は札を出す
       const pz = R.pauseOf ? R.pauseOf(c.id, r) : null, pzt = (pz ? `<span class="tag pz">${esc(lang === 'ko' ? pz.ko : pz.ja)}</span>` : '');
@@ -759,8 +764,7 @@ function render(scroll) {
   $('viewMode').hidden = !realOwner(); $('rolesLink').hidden = !isOwner(); $('langSw').hidden = adminView(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
   sideInfo(monthDates(m), only, today);
   renderDay();
-  if (scroll === 'top') $('board').scrollTo({ left: 0, behavior: 'instant' });
-  else if (scroll) { const h = document.getElementById('h-' + today), b = $('board'); if (h) b.scrollLeft = Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - 2 * h.offsetWidth); }
+  if (scroll) { const top = scroll === 'top' || !m.startsWith(today.slice(0, 7)), h = document.getElementById('h-' + (top ? m + '-01' : today)), b = $('board'); if (h) b.scrollTo({ behavior: 'instant', left: Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - (top ? 0 : 2) * h.offsetWidth) }); }
   mnav();
 }
 // 表の外の知らせ（仮チェックの数・今日まだの予約）。丸だけ替えたとき（patch）もこれは合わせる
@@ -1414,11 +1418,14 @@ function setAssign(v) {
 }
 $('whoSel').addEventListener('change', (e) => { const v = e.target.value; if (v) ASSIGNEE = v; setAssign(!!v); });
 $('month').addEventListener('change', () => render(true));
-// 表の右上の ‹ 月 ›。月の名前は、いま表の左端に見えている月（右へスクロールして次の月に入ると変わる）
+// 表の右上の ‹ 月 ›。月の名前は、いま表の左に見えている月（右へスクロールして次の月に入ると変わる）
+// 今日の列は左から3つめに出すので、左端から3つめの列の月で決める
 function visMonth() {
-  const b = $('board'), rh = b.querySelector('thead .rowh'), ms = b.querySelectorAll('thead th.ms');
-  if (!rh || !b.offsetWidth || ms.length < 2) return $('month').value;
-  return ms[1].getBoundingClientRect().left <= rh.getBoundingClientRect().right + 2 ? ms[1].id.slice(2, 9) : $('month').value;
+  const rh = $('board').querySelector('thead .rowh'); let v = $('month').value;
+  if (!rh || !rh.offsetWidth) return v;
+  const x = rh.getBoundingClientRect().right;
+  document.querySelectorAll('#tbl thead th.ms').forEach((h, i) => { if (!i || h.getBoundingClientRect().left <= x + 2 * h.offsetWidth + 2) v = h.id.slice(2, 9); });
+  return v;
 }
 const visIdx = () => { const v = visMonth(); return [...$('month').options].findIndex((o) => o.value === v); };
 function mnav() {
