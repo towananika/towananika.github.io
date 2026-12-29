@@ -33,6 +33,12 @@ code{font-size:.92em;padding:0 4px;border-radius:4px;background:var(--panel2)}pr
 <main class="wrap"><section class="doc">
 <p class="crumb"><a href="../">← AIの作業記録</a></p>
 <h1>AIの作業記録の見方と決まり</h1>
+<h2>どこに何を残すか</h2>
+<ul>
+<li>このページに残すのは、<b>いいね・フォロー・解除のほかの作業</b>です：予約・リプライ・投稿リンク集め・数字の記録・資料づくり・サイトの変更など。</li>
+<li><b>いいね・フォロー・解除</b>はタスクにあります：<a href="/remitech/owner/tasks/#like-log">いいね</a>・<a href="/remitech/owner/tasks/#follow-log">フォロー</a>・<a href="/remitech/owner/tasks/#follow-check">解除</a>。相手と理由はそこの一覧、確かめ方や見送った理由は、その上の「AI の作業メモ」に出ます（2026-12-29 から。同じことを2回書かないため）。</li>
+<li>前に書いた記録は消していません。前に渡したリンクも、そのまま開けます。</li>
+</ul>
 <h2>見方</h2>
 <ul>
 <li>1件を押すと、<b>頼まれたこと・見たもの・判断と理由・行った操作・結果と確かめ方</b>が出ます。</li>
@@ -63,7 +69,7 @@ code{font-size:.92em;padding:0 4px;border-radius:4px;background:var(--panel2)}pr
 <p>オーナーでログインした AI記録・予約管理・タスクのどれかのページで動かします。欄が足りないと保存されず、足りない欄の名前が返ります。</p>
 <pre><code>await aiLog.add({
   p: 'hiyoko',          // hiyoko nacha reel yuyu ret site
-  kind: 'book',         // book links reply record like follow unfollow make site other
+  kind: 'book',         // book links reply record make site other（like follow unfollow は下の短い形）
   ch: 'X', title: '1/5 の投稿を予約',
   at: '2026-12-24T09:08:00Z', end: '2026-12-24T09:14:00Z',
   ask: { by: '頼んだ人', t: '頼まれたことば、または決まりの名前', url: '' },
@@ -82,9 +88,20 @@ code{font-size:.92em;padding:0 4px;border-radius:4px;background:var(--panel2)}pr
 <li>長い作業は、始めるときに <code>res:{ st:'run' }</code> で書き、終わったら <code>aiLog.fix(id, { ops, res, end })</code> で書き足します。2時間たっても終わりが書かれないと「結果の記録なし」になります。</li>
 <li>リストの欄は、直すときも全部を渡します。</li>
 <li><code>keys</code> は、1回の作業で触れた枠を全部入れます。予約管理の確定とつながり、記録もれにも出なくなります。</li>
-<li>いいね・フォローの相手ごとの理由は、いままで通りタスクの記録（<code>likeLog.add</code> の <code>why</code>）に入れます。ここにも自動で出ます。</li>
 <li>ブラウザが使えず書けなかったときは、返事にそう書き、次に開けたときに <code>src:'back'</code> で入れます。</li>
 </ul>
+<h2>いいね・フォロー・解除の書き方（AI 用）</h2>
+<ul>
+<li>相手と理由は、タスクの記録に<b>1回だけ</b>書きます。いいね・フォローは <code>likeLog.add</code> の <code>why</code>、解除は <code>followCheck.unfollow</code> の理由です。</li>
+<li>そのあと、相手の一覧に書けないことを、下の短い形で1件書きます。必要なのは <code>p</code>・<code>kind</code>・<code>title</code>・<code>res</code> だけです。</li>
+<li>見送った相手と理由は <code>picks</code> に <code>act:'skip'</code> で、失敗した操作や警告は <code>ops</code> に、決めてほしいことは <code>open</code> に入れます。選んだ相手の名前は書きません。</li>
+</ul>
+<pre><code>await aiLog.add({
+  p: 'hiyoko', kind: 'follow',   // like follow unfollow
+  ch: 'IG', title: 'フォロー 10人',
+  res: { st: 'ok', t: '10人、警告なし', check: 'ボタンが「フォロー中」に変わったのを見た' },
+  picks: [{ t: '見送った相手', act: 'skip', why: '理由' }]   // あるときだけ
+})</code></pre>
 </section></main>
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/">旧バージョン（リミテクハブ）</a></div></footer>
 <script type="module">

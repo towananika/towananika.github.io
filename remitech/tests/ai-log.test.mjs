@@ -45,10 +45,13 @@ test('予約管理で全部の枠を確定したら、確認した扱い', () =>
   assert.equal(C.checked(e, { ...book, memos: { ['ok|' + K]: 'owner:2026-12-25' } }), 'ok');
   assert.equal(C.checked(e, { ...book, memos: { ['post|' + K]: 'miss' } }), 'ng');
 });
-test('リプライ・いいね・解除の記録から出す（理由がなければ空のまま）', () => {
+test('リプライの記録から出す', () => {
   const ch = { done: { '2026-12-24': { 'nacha|X|reply': true, 'hiyoko|X|reply': true, 'reel|X|reply': true, 'ai:reel|X|reply': true } }, at: { '2026-12-24': { 'ai:reel|X|reply': '2026-12-24T03:00:00Z' } } };
   assert.deepEqual(C.fromReplies(ch, book, new Set(), new Set()).map((e) => [e.p, e.ok, e.gap]), [['nacha', true, true], ['reel', false, true]]);
-  const l = C.fromLikes('nacha', { days: [{ date: '2026-12-11', rounds: [{ id: 'a', ch: 'X', slot: '13:00', items: [{ acct: '@a', act: 'like', why: 'w', res: { fb: false } }, { acct: '@b', act: 'both' }] }] }] })[0];
-  assert.equal(l.noWhy, 1); assert.equal(l.picks[1].why, ''); assert.equal(l.known, 1);
-  assert.equal(C.fromUnfollow('nacha', { people: { X: { a: { acct: '@a', state: 'gone', goneAt: '2026-12-22', goneWhy: 'w' }, b: { acct: '@b', state: 'watch' } } } }, '2026-12')[0].n, 1);
+});
+test('いいね・フォロー・解除は、結果と確かめ方だけで保存できる（相手と理由はタスクの記録）。ほかの作業は今までどおり', () => {
+  const s = { p: 'hiyoko', ch: 'IG', title: 'フォロー 10人', res: { st: 'ok', t: '10人、警告なし', check: '一覧で見た' } };
+  for (const kind of ['like', 'follow', 'unfollow']) { const e = C.clean({ ...s, kind }, NOW); C.assertFull(e); assert.equal(C.isTask(e), true); }
+  assert.throws(() => C.assertFull(C.clean({ ...s, kind: 'follow', res: { st: 'ok', t: 'x' } }, NOW)), /check/);
+  assert.throws(() => C.assertFull(C.clean({ ...s, kind: 'book' }, NOW)), /足りない欄/); assert.equal(C.isTask(C.clean(full, NOW)), false);
 });
