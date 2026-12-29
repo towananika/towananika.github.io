@@ -77,7 +77,6 @@ function fillMonths() {
 }
 
 // ---------- ハブの予約（共有・公開の /book。本文なし） ----------
-const BOOK = API.replace(/\/editor$/, '/book');
 async function hubBook(date, platform, scheduled, retry = true) {
   const w = weekOf(date); if (!w || !(await bearer())) return false;
   try {
@@ -89,7 +88,7 @@ async function hubBook(date, platform, scheduled, retry = true) {
   } catch { return false; }
 }
 async function syncHub() {
-  let slots = {}; try { const r = await fetch(BOOK, { cache: 'no-store' }); if (!r.ok) return; slots = (await r.json()).slots || {}; } catch { return; }
+  let slots = {}; try { const { book } = await (await import('/remitech/owner/book-read.js?v=1')).readBook(); if (!book) return; slots = book.slots || {}; } catch { return; }
   for (const w of weeks) for (const d of w.days || []) for (const pf of ['IG', 'X']) {
     if (!d.posts?.[pf]) continue;
     const on = !!slots[`reel|${d.date}|${pf}|17:00`]?.scheduled, k = pf + '|' + d.date, p = plan[k] || {};
