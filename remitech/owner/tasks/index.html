@@ -756,7 +756,7 @@ async function drawConfirm(force) {
     const from = new Date(Date.now() + 9 * 3600000 - 13 * 86400000).toISOString().slice(0, 10), tmps = [];
     Object.keys(ALL).filter((d) => d >= from && d <= now.d).sort().reverse().forEach((d) => Object.keys(ALL[d] || {}).forEach((k) => { if (k.startsWith('ai:') && isTmp(d, k.slice(3)) && ALL[d][k.slice(3)]) tmps.push([d, k.slice(3)]); }));
     // 仮チェックがあるときだけ、リプライのURL（/book の rep:）を読む
-    if (tmps.length) { try { const bk = await fetch(CHORE_API.replace(/\/chores$/, '/book'), { cache: 'no-store' }).then((r) => r.json()); const o = {}; Object.keys(bk?.links || {}).forEach((k) => { if (k.startsWith('rep:')) o[k] = bk.links[k]; }); REP = o; } catch {} }
+    if (tmps.length) { try { const bk = (await (await import('/remitech/owner/book-read.js?v=1')).readBook()).book; const o = {}; Object.keys(bk?.links || {}).forEach((k) => { if (k.startsWith('rep:')) o[k] = bk.links[k]; }); REP = o; } catch {} }
     const n = late.length + tmps.length;
     cnt.hidden = !n; cnt.textContent = n;
     body.innerHTML = !n ? `<div class="card"><p class="none">✓ ${tr('確認が必要なものはありません', '확인할 것이 없습니다')}</p></div>` :
@@ -823,7 +823,7 @@ window.lkAiDone = async (id, date, opt) => {
   const when = opt?.when || '', bookUrl = CHORE_API.replace(/\/chores$/, '/book');
   if (when && !/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(when)) throw new Error('when は YYYY-MM-DD HH:MM');
   if (!url && /\|reply/i.test(id) && !repUrl(d, id)) {
-    const bk = await fetch(bookUrl, { cache: 'no-store' }).then((r) => r.json()), v = bk?.links?.['rep:' + d + '|' + id];
+    const { book: bk } = await (await import('/remitech/owner/book-read.js?v=1')).readBook(), v = bk?.links?.['rep:' + d + '|' + id];
     if (!v) throw new Error('リプライの仮チェックには url（予約の画面か、返したリプライ）が要ります');
   }
   await chorePost(d, id, true); await chorePost(d, 'ai:' + id, true);
@@ -942,7 +942,7 @@ function showSub() {
     'follow-check': () => fol().then((m) => m.drawCheck(again)), 'follow-list': () => fol().then((m) => m.drawList(true)), 'follow-rules': () => fol().then((m) => m.drawRules(document.getElementById('folRulesBody'))) })[now]?.();
   // 相手の一覧にない分（確かめ方・見送った理由・止めた理由）の AI の作業メモ（2026-12-29）
   const wn = { 'like-log': 'like', 'follow-log': 'follow', 'follow-check': 'unfollow' }[now];
-  if (wn && again) import('./work-notes.js?v=1').then((m) => m.draw(document.querySelector(`[data-wn="${wn}"]`), wn)).catch(() => {});
+  if (wn && again) import('./work-notes.js?v=2').then((m) => m.draw(document.querySelector(`[data-wn="${wn}"]`), wn)).catch(() => {});
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
@@ -1025,7 +1025,7 @@ f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } cat
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
 import('./like-log.js?v=41').catch(() => {});
 // AIの作業記録（aiLog.add など。/remitech/owner/ai/）
-import('/remitech/owner/ai/ailog.js?v=2').catch(() => {});
+import('/remitech/owner/ai/ailog.js?v=3').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
 { const ib = document.getElementById('infoBtn'), ip = document.getElementById('infoPop');
   const setI = (on) => { ip.hidden = !on; ib.setAttribute('aria-expanded', on); };

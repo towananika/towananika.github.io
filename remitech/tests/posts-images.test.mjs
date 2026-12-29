@@ -153,6 +153,21 @@ test('no expiry; repack swaps a PNG for a smaller lossless WebP and keeps the na
  const l=await a.call({op:'link',project:'nacha',sns:'x',date:'2026-01-05'});assert.equal(l.file,'5-1.webp');
  const o=await setup(null,a.kvd).get('t='+l.url.split('t=')[1]);assert.equal(o.headers.get('Content-Type'),'image/webp');assert.match(o.headers.get('Content-Disposition'),/5-1\.webp/);
 });
+test('near-full notice for writers; strong compression only for month-old picked images, once',async()=>{
+ const a=setup('na'),q='project=nacha&sns=x&date=2026-01-05',w=new Uint8Array(60);w.set(new TextEncoder().encode('RIFF0000WEBPVP8 '));
+ await a.put(q+'&n=1&file=5-1.png',new Uint8Array(200));await a.put(q+'&n=1&th=1',PNG,'image/jpeg');await a.call({op:'pick',project:'nacha',sns:'x',date:'2026-01-05',ns:[1]});
+ const at=encodeURIComponent(a.kvd.get('pimg:nacha:x-2026-01:2026-01-05:1').m.at);
+ assert.equal((await a.call({op:'store',project:'nacha'})).keeps.length,1);
+ assert.equal((await a.put('project=nacha&sns=x&date=2099-01-05&n=1',PNG)).ok,true);
+ assert.equal((await a.put('project=nacha&sns=x&date=2099-01-05&n=1&pack=2&at='+at,w,'image/webp')).status,409);
+ assert.equal((await a.put(q+'&n=1&pack=2&at='+at,w,'image/webp')).item.strong,true);
+ assert.equal((await a.put(q+'&n=1&pack=2&at='+at,w.slice(0,40),'image/webp')).status,409);
+ assert.equal((await a.call({op:'store',project:'nacha'})).keeps.length,0);
+ assert.equal((await a.call({op:'list',project:'nacha',name:'x-2026-01'})).near,undefined);
+ const b=setup('na');b.kvd.set('pimg:reel:x-2026-01:2026-01-01',{v:PNG,m:{size:650_000_000}});
+ assert.equal((await b.call({op:'list',project:'nacha',name:'x-2026-01'})).near.bytes,650_000_000);
+ assert.equal((await setup('nm',b.kvd).call({op:'list',project:'nacha',name:'x-2026-01'})).near,undefined);
+});
 test('uploads stop before the free storage is full',async()=>{
  const a=setup('na');a.kvd.set('pimg:reel:x-2026-01:2026-01-01',{v:PNG,m:{size:799_999_999}});
  const r=await a.put('project=nacha&sns=x&date=2026-01-05&n=1',PNG);assert.equal(r.status,507);assert.equal(r.error,'full');

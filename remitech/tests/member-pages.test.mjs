@@ -26,15 +26,15 @@ const owner = await token('owner@x.com', { sub: OWNER_UID });
 function hub() {
   const rows = new Map([['meta:migrated', 'x'], ['board:roles', { roles: [{ name: '関係', level: 'staff', emails: ['staff@x.com'] }] }], ['inq:d:a', { id: 'a' }]]);
   const s = {
-    get: async (k) => structuredClone(rows.get(k)), delete: async (k) => rows.delete(k),
+    get: async (k) => (Array.isArray(k) ? new Map(k.filter((x) => rows.has(x)).map((x) => [x, structuredClone(rows.get(x))])) : structuredClone(rows.get(k))), delete: async (k) => [k].flat().map((x) => rows.delete(x)).length,
     put: async (k, v) => { for (const [a, b] of typeof k === 'string' ? [[k, v]] : Object.entries(k)) rows.set(a, structuredClone(b)); },
     list: async ({ prefix, limit = 1e9 }) => new Map(structuredClone([...rows].filter(([k]) => k.startsWith(prefix)).sort().slice(0, limit))),
     transaction: (fn) => fn(s),
   };
   const docs = new Map(['x-2026-12', 'aisite-2026-12', 'likes-2026-12', 'lkrun-2026-12', 'other-2026-12'].map((n) => ['posts:hiyoko:' + n, { days: [], n }]));
-  const kv = { get: async (k) => docs.get(k) || null, put: async (k, v) => docs.set(k, JSON.parse(v)), list: async ({ prefix }) => ({ keys: [...docs.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
+  const kv = { get: async (k) => docs.get(k) || null, put: async (k, v) => docs.set(k, JSON.parse(v)), delete: async (k) => docs.delete(k), getWithMetadata: async (k) => ({ value: docs.get(k) || null, metadata: null }), list: async ({ prefix }) => ({ keys: [...docs.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
   const h = new mod.HubDO({ storage: s, getWebSockets: () => [], setWebSocketAutoResponse() {} }, { CHORES: kv });
-  return async (path, tk, body) => { const r = await h.fetch(new Request('https://x' + path, { method: body ? 'POST' : 'GET', headers: tk ? { Authorization: 'Bearer ' + tk } : {}, body: body && JSON.stringify(body) })); return { status: r.status, ...(await r.json()) }; };
+  return async (path, tk, body, head = {}) => { const r = await h.fetch(new Request('https://x' + path, { method: body ? 'POST' : 'GET', headers: { ...head, ...(tk ? { Authorization: 'Bearer ' + tk } : {}) }, body: body && JSON.stringify(body) })); return { status: r.status, ...(await r.json()) }; };
 }
 const DOCS = ['x-2026-12', 'aisite-2026-12', 'likes-2026-12', 'lkrun-2026-12', 'other-2026-12'];
 const readable = async (go, tk) => { const out = []; for (const n of DOCS) if ((await go('/posts', tk, { op: 'get', project: 'hiyoko', name: n })).status === 200) out.push(n.split('-')[0]); return out; };
@@ -42,7 +42,7 @@ const readable = async (go, tk) => { const out = []; for (const n of DOCS) if ((
 test('pages: unknown names are dropped, inquiries brings tasks, an unverified mail gets nothing', () => {
   assert.deepEqual(cleanPages(['inquiries', 'members', 'x']), ['tasks', 'inquiries']);
   const { grants } = setGrant([], { email: ' A@X.com ', pages: ['ai'] }, 1);
-  assert.deepEqual(grants, [{ email: 'a@x.com', pages: ['ai'], at: 1 }]);
+  assert.deepEqual(grants, [{ email: 'a@x.com', level: '', projects: [], pages: ['ai'], at: 1 }]);
   assert.deepEqual(grantsOf({ email: 'A@x.com', email_verified: true }, grants), ['ai']);
   assert.deepEqual(grantsOf({ email: 'a@x.com', email_verified: false }, grants), []);
   assert.deepEqual(setGrant(grants, { email: 'a@x.com', pages: [] }).grants, []);
@@ -79,11 +79,53 @@ test('each page opens only its own data, and nothing can be written', async () =
   await set([]); assert.deepEqual(await readable(go, m), []); assert.equal(await inq(), 403);
 });
 
-test('staff and owner keep what they had', async () => {
+test('staff read posts, tasks and inquiries; the owner has everything', async () => {
   const go = hub(), s = await token('staff@x.com');
-  assert.deepEqual((await go('/board/me', s)).pages, ['tasks', 'inquiries']);
-  assert.equal((await go('/board/inquiries', s)).status, 200); assert.deepEqual(await readable(go, s), []);
+  assert.deepEqual((await go('/board/me', s)).pages, ['posts', 'tasks', 'inquiries']);
+  assert.equal((await go('/board/inquiries', s)).status, 200); assert.deepEqual(await readable(go, s), ['x', 'likes', 'lkrun']);
   assert.equal((await readable(go, owner)).length, 5);
   assert.equal((await go('/posts', owner, { op: 'put', project: 'hiyoko', name: 'x-2026-12', doc: { days: [] } })).status, 200);
   const o = await go('/board/inquiries', owner); assert.equal(o.write, true); assert.equal(o.owner, true);
+});
+
+test('divisions: staff only read, admins write their own projects, taking it away closes everything', async () => {
+  const go = hub(), m = await token('m@x.com', { name: '山田' }), date = '2026-12-01';
+  const set = (b) => go('/board/members', owner, { email: 'm@x.com', pages: [], ...b });
+  const put = async (project, name) => (await go('/posts', m, { op: 'put', project, name, doc: { days: [] } })).status;
+  const book = async (ch) => (await go('/book', m, { kind: 's', key: `${ch}|${date}|X|17:00`, value: { scheduled: true } })).status;
+  const inq = async () => (await go('/board/inquiries', m, { op: 'patch', id: 'a', status: 'done' })).status;
+  assert.equal((await set({ level: 'boss' })).error, 'level'); assert.equal((await set({ level: 'admin', projects: ['x'] })).error, 'projects');
+  await set({ level: 'staff', projects: ['nacha'] });
+  let me = await go('/board/me', m); assert.equal(me.level, 'staff'); assert.deepEqual(me.role.accounts, []); assert.deepEqual(me.pages, ['posts', 'tasks', 'inquiries']);
+  assert.deepEqual(await readable(go, m), ['x', 'likes', 'lkrun']); assert.equal((await go('/posts', m, { op: 'me' })).projects.filter((p) => p.write).length, 0);
+  assert.equal((await go('/board/inquiries', m)).write, false); assert.equal(await put('hiyoko', 'x-2026-12'), 403); assert.equal(await book('nacha'), 403);
+  assert.equal((await go('/board/members', m)).status, 403); assert.equal((await go('/board/book', m)).status, 403);
+  await set({ level: 'admin', projects: ['nacha'] });
+  me = await go('/board/me', m); assert.equal(me.level, 'admin'); assert.equal(me.role.name, '山田'); assert.ok(me.role.accounts.includes('nacha|IGS') && !me.role.accounts.some((a) => a.startsWith('hiyoko')));
+  assert.equal(await put('nacha', 'x-2026-12'), 200); assert.equal(await put('hiyoko', 'x-2026-12'), 403); assert.equal(await put('nacha', 'likes-2026-12'), 403);
+  assert.equal(await book('nacha'), 200); assert.equal(await book('hiyoko'), 403); assert.equal(await inq(), 403);
+  assert.equal((await go('/posts-img', m, { op: 'delete', project: 'hiyoko', sns: 'x', date })).status, 403); assert.notEqual((await go('/posts-img', m, { op: 'delete', project: 'nacha', sns: 'x', date })).status, 403);
+  await set({ level: 'admin', projects: ['hiyoko'], pages: ['ai'] });
+  assert.notEqual(await inq(), 403); assert.deepEqual(await readable(go, m), ['x', 'aisite', 'likes', 'lkrun']); assert.equal(await put('hiyoko', 'aisite-2026-12'), 403);
+  await go('/board/members', owner, { email: 'm@x.com', pages: [] });   // 区分を送らない古い画面は、区分を変えない
+  assert.equal((await go('/board/me', m)).level, 'admin');
+  await set({ level: '' }); assert.equal((await go('/board/me', m)).level, 'general'); assert.deepEqual(await readable(go, m), []); assert.equal(await book('hiyoko'), 403);
+});
+
+test('booking board: open until the owner closes it, then staff and up only; share links show no notes or links', async () => {
+  const go = hub(), s = await token('staff@x.com'), g = await token('g@x.com'), k = 'hiyoko|2026-12-01|X|17:00', web = { Origin: 'https://towananika.github.io' };
+  await go('/book', owner, { kind: 's', key: k, value: { scheduled: true } });
+  for (const [key, value] of [['go|' + k, 'URL https://example.com/secret'], ['note|' + k, 'ひみつ'], ['own|' + k, '担当名'], ['skip|' + k, 'etc:ひみつ'], ['ok|' + k, 'role:担当名:2026-12-01'], ['mat|' + k, 'ai~ready:ひみつ']]) assert.equal((await go('/book', owner, { kind: 'm', key, value })).status, 200, key);
+  assert.equal((await go('/book', '', null, web)).slots[k].scheduled, true); assert.equal((await go('/board/book', owner)).closed, false);
+  assert.equal((await go('/board/book', owner, { op: 'closed', on: 'x' })).status, 400);
+  assert.equal((await go('/board/book', owner, { op: 'closed', on: true })).closed, true);
+  assert.equal((await go('/book', '', null, web)).status, 401); assert.equal((await go('/book', g, null, web)).status, 403);
+  const pc = await go('/book'); assert.deepEqual(Object.keys(pc).sort(), ['status', 'telegram']);
+  for (const t of [s, owner]) { const b = await go('/book', t, null, web); assert.equal(b.slots[k].scheduled, true); assert.equal(b.closed, true); }
+  const m = await go('/board/book', owner, { op: 'make', days: 7, note: '外部' }), v = await go('/book-view', '', { token: m.token }, web);
+  assert.equal(v.slots[k].scheduled, true); assert.ok(!/ひみつ|担当名|example/.test(JSON.stringify(v)), JSON.stringify(v)); assert.equal(v.memos['skip|' + k], 'etc'); assert.equal(v.memos['ok|' + k], 'owner:2026-12-01');
+  assert.equal((await go('/inquiry-view', '', { token: m.token })).status, 404);   // 予約管理のリンクで問い合わせは開かない
+  assert.equal((await go('/book-view', '', { token: '0'.repeat(48) })).status, 404);
+  await go('/board/book', owner, { op: 'revoke', id: m.shares[0].id }); assert.equal((await go('/book-view', '', { token: m.token })).status, 404);
+  await go('/board/book', owner, { op: 'closed', on: false }); assert.equal((await go('/book', '', null, web)).status, 200);
 });

@@ -4508,6 +4508,8 @@
   // REEL の投稿時刻。IG ストーリーだけ 2026-12-01 から 16:00（remitech指定）。フィード・X は 17:00 のまま
   function reelTime(day, pf) { return pf === "IGS" && String(day) >= "2026-12-01" ? "16:00" : "17:00"; }
   function bookApi() { return String(CHORE_API).replace(/\/chores$/, "/book"); }
+  // 読むのは共通の部品で（予約管理を関係者以上だけにしているときは、ログインの鍵を付ける。2026-12-29）
+  function bookGet() { return import("/remitech/owner/book-read.js?v=1").then(function (m) { return m.readBook(); }).then(function (r) { return r.book; }); }
   var bkOut = "";
   function bookPush(kind, key, value) {
     var code = teamCode();
@@ -4982,7 +4984,7 @@
   var bkBusy = false;
   function bookPull(force) {
     if (!schedule || (!force && document.hidden) || bkBusy) return Promise.resolve();
-    return fetch(bookApi(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; })
+    return bookGet()
       .then(function (o) {
         if (o) bkLast = o;
         var bkChanged = bookApply(o);
@@ -6184,7 +6186,7 @@
   }
   function retBooked(day, pf) { var x = retBookingSlot(day,pf).slot; return !!(x && x.scheduled && !x.skip); }
   function retRefreshBookings() {
-    return fetch(bookApi(), {cache:"no-store"}).then(function (r) { if (!r.ok) throw Error("network"); return r.json(); }).then(function (o) {
+    return bookGet().then(function (o) {
       if (!o || !o.slots || !o.newSlots) throw Error("network");
       bkLast = o; bookApply(o); bkSeenServer = true; retBookReady = true; return o;
     });

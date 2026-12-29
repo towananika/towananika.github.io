@@ -53,7 +53,7 @@
         var s = $('pmProj'); s.textContent = '';
         j.projects.forEach(function (p) { var o = el('option', null, C.PROJECTS[p.id] || p.id); o.value = p.id; s.appendChild(o); });
         s.value = proj; s.hidden = j.projects.length < 2 || window.top !== window;
-        $('pmBoard').hidden = !j.all;   // 予約管理はハブの関係者だけが見られる
+        $('pmBoard').hidden = !(j.all || j.board);   // 予約管理は関係者以上（会員管理の区分も）
         drawView();
         $('pmBox').hidden = false;
         loadList();
@@ -143,7 +143,7 @@
   function tok() { return Promise.resolve(window.triToken ? window.triToken() : null).catch(function () { return null; }); }
   function loadBook() {
     var g = function (u, o) { return fetch(u, o).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
-    return Promise.all([R || import('/remitech/owner/board/rules.js?v=8').catch(function () { return null; }), g(BOOK, { cache: 'no-store' }), ROWS || g('/remitech/book_rows.json', { cache: 'no-cache' }),
+    return Promise.all([R || import('/remitech/owner/board/rules.js?v=8').catch(function () { return null; }), import('/remitech/owner/book-read.js?v=1').then(function (m) { return m.readBook(); }).then(function (r) { return r.book; }).catch(function () { return null; }), ROWS || g('/remitech/book_rows.json', { cache: 'no-cache' }),
       (BM && !BM.guest) ? BM : tok().then(function (t) { return t ? g(BOOK.replace(/\/book$/, '/board/me'), { cache: 'no-store', headers: { Authorization: 'Bearer ' + t } }) : null; }), g(CHORE, { cache: 'no-store' })])
       .then(function (a) { R = a[0]; if (a[1]) BK = { slots: a[1].slots || {}, memos: a[1].memos || {} }; ROWS = a[2]; BM = a[3] || { owner: false, role: null, guest: true }; if (a[4]) CHD = { done: a[4].done || {}, at: a[4].at || {} }; });
   }
@@ -698,7 +698,7 @@
   var IMGS = {}, URLS = {};  // 'proj|x-2026-12' → { '2026-12-15': meta } ／ 'proj|x|2026-12-15|at' → blob URL
   function imgItems(name) {
     var k = proj + '|' + name;
-    if (!IMGS[k]) IMGS[k] = C.imgList(proj, name).then(function (j) { if (j.status !== 200) { delete IMGS[k]; return {}; } var it = j.items || {}; var p = j.sels || {}; if (!j.sels) Object.keys(j.picks || {}).forEach(function (d) { p[d] = [j.picks[d]]; }); CAND[k] = { c: j.cands || {}, p: p, t: j.tents || {}, i: it }; return it; }, function () { delete IMGS[k]; return {}; });
+    if (!IMGS[k]) IMGS[k] = C.imgList(proj, name).then(function (j) { if (j.status !== 200) { delete IMGS[k]; return {}; } var it = j.items || {}; var p = j.sels || {}; if (!j.sels) Object.keys(j.picks || {}).forEach(function (d) { p[d] = [j.picks[d]]; }); NEARF = j.near || null; nearBar(); CAND[k] = { c: j.cands || {}, p: p, t: j.tents || {}, i: it }; return it; }, function () { delete IMGS[k]; return {}; });
     return IMGS[k];
   }
   // 候補の原寸
@@ -791,6 +791,13 @@
       }).catch(function (j) { delete PICKQ[k]; cd.p[di] = q.back[0]; if (!cd.p[di]) delete cd.p[di]; if (q.back[1]) cd.t[di] = true; else delete cd.t[di]; toast(T('保存できませんでした', '저장하지 못했습니다') + (j && (j.error || j.status) ? err(j) : '')); if (q.done) q.done(); });
     })();
   }
+  // 置き場所が残り少ないとき、いちばん上に出す（書ける人だけ。押すと片づけ）
+  var NEARF = null;
+  function nearBar() {
+    var b = $('pmFull'), h = document.querySelector('.pm-head'); if (!NEARF) { if (b) b.remove(); return; }
+    if (!b && h) { b = el('button', 'pm-bb late pm-full'); b.type = 'button'; b.id = 'pmFull'; b.addEventListener('click', storeView); h.parentNode.insertBefore(b, h); }
+    if (b) b.textContent = T('画像の置き場所が残り少なくなっています（', '이미지 저장 공간이 얼마 남지 않았습니다 (') + mb(NEARF.bytes) + ' / ' + mb(NEARF.cap) + T('）。押すと片づけられます', '). 누르면 정리할 수 있습니다');
+  }
   // 画像の容量と片づけ（「⋯」から）。消すのは押したときだけ。出すのは、投稿確認（青）から1か月たった日の、選ばなかった画像
   function mb(b) { return (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + 'MB'; }
   function shown(s, di) {  // 投稿確認が全部すんだ日だけ。確認メモに公開日が書いてあれば、おそいほうから数える
@@ -805,9 +812,21 @@
     var w = el('div', null, T('数えています…', '계산 중…')); w.setAttribute('role', 'status'); d.appendChild(w); d.showModal();
     C.imgStore(p).then(function (j) {
       if (j.status !== 200) { w.textContent = T('読めませんでした', '읽지 못했습니다') + err(j); return; }
-      w.textContent = ''; w.appendChild(el('p', null, mb(j.bytes) + ' / ' + mb(j.limit) + T('（全プロジェクトの合計。', ' (전체 프로젝트 합계. ') + mb(j.cap) + T('で新しい画像を止めます）', '에서 새 이미지를 막습니다)')));
-      var bar = el('div', 'pm-bar' + (j.bytes > j.cap * 0.85 ? ' hot' : '')), f = el('i'); f.style.width = Math.max(1, Math.min(100, j.bytes / j.limit * 100)) + '%'; bar.appendChild(f); w.appendChild(bar);
+      w.textContent = ''; w.appendChild(el('p', null, mb(j.bytes) + ' / ' + mb(j.limit) + T('（全プロジェクトの合計。', ' (전체 프로젝트 합계. ') + mb(j.cap) + T('で新しい画像を止めます）', '에서 새 이미지를 막습니다)') + T(' あと ', ' 남은 용량 ') + mb(Math.max(0, j.cap - j.bytes))));
+      var bar = el('div', 'pm-bar' + (j.near ? ' hot' : '')), f = el('i'); f.style.width = Math.max(1, Math.min(100, j.bytes / j.limit * 100)) + '%'; bar.appendChild(f); w.appendChild(bar);
       var by = {}; (j.olds || []).filter(function (o) { return shown(o.sns, o.date); }).forEach(function (o) { var k = o.sns + '-' + o.date.slice(0, 7); (by[k] = by[k] || []).push(o); });
+      // 残りが少ないときだけ：古い確定画像を強く圧縮（元の画質には戻せない）
+      var ke = j.near ? (j.keeps || []).filter(function (o) { return shown(o.sns, o.date); }) : [];
+      if (ke.length) {
+        var kb = el('button', 'pm-cp', T('強く圧縮する', '강하게 압축')); kb.type = 'button';
+        kb.addEventListener('click', function () {
+          if (kb.dataset.sure !== '1') { kb.dataset.sure = '1'; kb.textContent = ke.length + T('枚を圧縮する（元の画質には戻せません）', '장 압축 (원래 화질로 되돌릴 수 없음)'); return; }
+          kb.disabled = true; var ok = 0;
+          ke.reduce(function (q, o) { return q.then(function () { return C.imgStrong(p, o.sns, o.date, o.n, o).then(function (z) { if (z.ok) ok++; kb.textContent = ok + ' / ' + ke.length; }, function () {}); }); }, Promise.resolve()).then(function () { IMGS = {}; URLS = {}; kb.textContent = ok + T('枚を圧縮しました', '장을 압축했습니다'); });
+        });
+        var kr = el('div', 'pm-row'); kr.appendChild(el('span', null, T('古い確定画像 ', '오래된 확정 이미지 ') + ke.length + T('枚・', '장·') + mb(ke.reduce(function (t, o) { return t + o.size; }, 0)))); kr.appendChild(kb); w.appendChild(kr);
+        w.appendChild(el('p', 'pm-meta', T('見た目はほぼ同じまま、約10分の1になります。', '보기에는 거의 같고 약 1/10 크기가 됩니다.')));
+      }
       w.appendChild(el('b', null, T('消してもよい画像', '삭제해도 되는 이미지'))); w.appendChild(el('p', 'pm-meta', T('投稿を確認してから1か月たった日の、選ばなかった案です。押すまで消えません。', '게시 확인 후 1개월이 지난 날의, 고르지 않은 시안입니다. 누르기 전에는 삭제되지 않습니다.')));
       if (!Object.keys(by).length) w.appendChild(el('p', null, T('いまはありません', '지금은 없습니다')));
       Object.keys(by).sort().forEach(function (k) {

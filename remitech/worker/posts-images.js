@@ -29,14 +29,15 @@ const keyOf = (p, sns, date) => `pimg:${p}:${sns}-${date.slice(0, 7)}:${date}`;
 //   POST /posts-img?u=<合言葉>&project=&sns=&date=&n=（本文は画像）→ その月の、まだない番号に入れるだけ。見る・選ぶ・消す・入れかえるはできない
 // 原寸は自動では消さない（2026-12-29 remitech「投稿してから１ヶ月は保管するように」）。画面が、入れる時に画素が同じ WebP（約3分の2）にしてから送る。
 //   POST /posts-img?…&n=&pack=1&at=<いまの原寸の at>（本文は画素が同じ WebP）→ もうある原寸を軽い形に置きかえる（書ける人だけ。画面が元と同じか確かめてから送る。前の期限も外れる）
-//   POST /posts-img { op:'store', project } → { bytes, cap, limit, olds:[{sns,date,n,size}] }（使っている量と、30日より前の日の「選ばなかった画像」。消すのは人が押したときだけ）
-// 合計が CAP に近づいたら新しい画像を断る（507 full）。原寸と軽い画像の出し入れは imgStore だけを通る（あとで R2 に移せるように）
+//   POST /posts-img { op:'store', project } → { bytes, cap, limit, near, olds:[{sns,date,n,size}], keeps:[…] }（使っている量と、30日より前の日の「選ばなかった画像」olds、まだ強い圧縮をしていない「選んだ画像」keeps。消すのは人が押したときだけ）
+// 合計が CAP に近づいたら新しい画像を断る（507 full）。原寸と軽い画像の出し入れは imgStore だけを通る
 // 鍵は 原寸 pimg:…:<日付>:<n>、軽い画像 pimgs:…:<日付>:<n>、選んだ印 pimgp:…:<日付>
 const THUMB_MAX = 400_000;
 const LIMIT = 1_000_000_000;   // KV の無料枠（アカウント全体）
 const CAP = 800_000_000;
+const NEAR = 600_000_000;   // ここから画面に「残りが少ない」を出す（R2 には移さない。2026-12-29 remitech「まずはR2なしで」）
 const SMALL_AVG = 60_000;
-// 画像の置き場（いまは KV）。別の置き場（R2 など）に変えるときは、ここだけ同じ形で作りかえる
+// 画像の置き場（KV）。出し入れはここだけを通る
 const imgStore = (kv) => ({
   get: (key) => kv.getWithMetadata(key, 'arrayBuffer'),
   meta: async (key) => { const v = await kv.getWithMetadata(key, 'stream'); if (!v || !v.value) return null; try { await v.value.cancel(); } catch {} return v.metadata || {}; },
@@ -44,10 +45,10 @@ const imgStore = (kv) => ({
   del: (key) => kv.delete(key),
   list: (prefix) => listAll(kv, prefix),
 });
-// 使っている量（動画の一時置き場もふくむ）。入れるたびに数え直さないよう10分おぼえる
+// 使っている量（動画の一時置き場もふくむ）。KV の一覧は無料枠で1日1000回なので30分おぼえる
 let USED = null;
 async function usedBytes(kv, projects, fresh) {
-  if (!fresh && USED && USED.kv === kv && Date.now() - USED.at < 600_000) return USED.bytes;
+  if (!fresh && USED && USED.kv === kv && Date.now() - USED.at < 1800_000) return USED.bytes;
   const st = imgStore(kv), [full, small, vids] = await Promise.all([st.list('pimg:'), st.list('pimgs:'), Promise.all(projects.map((p) => vMeta(kv, p)))]);
   const sum = (a, f) => a.reduce((t, x) => t + (f(x) || 0), 0);
   USED = { kv, at: Date.now(), bytes: sum(full, (x) => x[1].size) + sum(small, (x) => x[1].tb || SMALL_AVG) + sum(vids, (m) => m && m.size) };
@@ -221,11 +222,13 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     if (pack) {   // もうある原寸を、画素が同じ軽い形に置きかえる（大きくなるもの・途中で入れかわったものは断る）
       const key = fullKey(p, sns, date, n), old = await st.meta(key);
       if (!old) return send({ error: 'not-found' }, 404);
-      const vp8l = ct === 'image/webp' && new TextDecoder('latin1').decode(buf.slice(8, 4096)).startsWith('WEBP') && new TextDecoder('latin1').decode(buf.slice(8, 4096)).includes('VP8L');
-      if (!vp8l || old.type !== 'image/png' || q.get('at') !== old.at || buf.byteLength >= old.size) return send({ error: 'conflict' }, 409);
-      const meta = { ...old, size: buf.byteLength, type: ct, was: old.size };
+      // pack=2 は強い圧縮（見た目はほぼ同じだが元には戻せない）。投稿から30日たった画像だけ。画面で人が押したときに送る
+      const strong = q.get('pack') === '2'; if (strong && date > new Date(Date.now() - 30 * 86400_000).toISOString().slice(0, 10)) return send({ error: 'too-new' }, 409);
+      const isWebp = ct === 'image/webp' && new TextDecoder('latin1').decode(buf.slice(8, 12)) === 'WEBP', vp8l = isWebp && ct === 'image/webp' && new TextDecoder('latin1').decode(buf.slice(8, 4096)).includes('VP8L');
+      if (!(strong ? isWebp && !old.strong : vp8l && old.type === 'image/png') || q.get('at') !== old.at || buf.byteLength >= old.size) return send({ error: 'conflict' }, 409);
+      const meta = { ...old, size: buf.byteLength, type: ct, was: old.was || old.size, ...(strong ? { strong: true } : {}) };
       await st.put(key, buf, meta);
-      if (n) { const k2 = smallKey(p, sns, date, n), sm = await st.get(k2); if (sm && sm.value) { const { until, ...m2 } = sm.metadata || {}; await st.put(k2, sm.value, { ...m2, size: meta.size, type: ct, tb: sm.value.byteLength }); } }
+      if (n) { const k2 = smallKey(p, sns, date, n), sm = await st.get(k2); if (sm && sm.value) { const { until, ...m2 } = sm.metadata || {}; await st.put(k2, sm.value, { ...m2, size: meta.size, type: ct, tb: sm.value.byteLength, ...(strong ? { strong: true } : {}) }); } }
       if (USED) USED.bytes += meta.size - old.size;
       return send({ ok: true, date, n: n || 0, item: meta });
     }
@@ -272,7 +275,8 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     for (const [k, m] of full) if (okDate(k)) items[k] = m;
     for (const [k, m] of small) (cands[k.slice(0, 10)] ||= {})[k.slice(11)] = m;
     for (const [k, m] of picked) { sels[k] = m.ns || (m.n ? [m.n] : []); if (sels[k].length) picks[k] = sels[k][0]; if (m.tent) tents[k] = true; }
-    return send({ items, cands, picks, sels, tents, write: who.canWrite(p) });
+    let near; if (who.canWrite(p)) { const u = await usedBytes(kv, projects); if (u > NEAR) near = { bytes: u, cap: CAP }; }
+    return send({ items, cands, picks, sels, tents, write: who.canWrite(p), near });
   }
   if (b.op === 'store') {
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
@@ -280,8 +284,9 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     const [bytes, full, picked] = await Promise.all([usedBytes(kv, projects, true), st.list(`pimg:${p}:`), listAll(kv, `pimgp:${p}:`)]);
     const sel = Object.fromEntries(picked.map(([k, m]) => [k, m.ns || (m.n ? [m.n] : [])]));
     // 何も選んでいない日は、どれを投稿したか分からないので出さない
-    const olds = full.map(([k, m]) => ({ ...split(k), size: m.size || 0, w: m.w, h: m.h, at: m.at, file: m.file })).filter((x) => x.date && x.date <= cut).filter((x) => { const s = sel[`${x.sns}-${x.date.slice(0, 7)}:${x.date}`]; return s && s.length && !s.includes(x.n); });
-    return send({ bytes, cap: CAP, limit: LIMIT, olds });
+    const old = full.map(([k, m]) => ({ ...split(k), size: m.size || 0, w: m.w, h: m.h, at: m.at, file: m.file, type: m.type, strong: m.strong })).filter((x) => x.date && x.date <= cut), pk = (x) => sel[`${x.sns}-${x.date.slice(0, 7)}:${x.date}`];
+    const olds = old.filter((x) => { const s = pk(x); return s && s.length && !s.includes(x.n); }), keeps = old.filter((x) => { const s = pk(x); return !x.strong && x.type !== 'image/gif' && (s ? s.includes(x.n) : x.n === 0); });
+    return send({ bytes, cap: CAP, limit: LIMIT, near: bytes > NEAR, olds, keeps });
   }
   if (b.op === 'uplink') {
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);

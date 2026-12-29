@@ -10,7 +10,7 @@ function context({fail=false,other=false}={}){
  const data={newSlots:{},slots:{},memos:{}},writes=[];
  const c=vm.createContext({window:{scrollY:0,scrollTo:()=>{}},schedule:{slots:[]},bookRows:{groups:[{channel:'ret',rows:[{platforms:['X'],time:'09:00',label:'X'},{platforms:['IG'],time:'09:00',label:'IG'}]}]},
  retDoc:{posts:[{date:'2026-10-31',alternate:'2026-11-01'}]},retDate:'2026-10-31',retPlatform:'x',retBookChoices:{},retBookBusy:false,retBookReady:false,retBookMsg:'',bkLast:null,bkSrv:{},tab:'prep',filter:'ret',
- authUser:()=>({id:'staff',member:true}),bkGroupRows:g=>g.rows,slotCh:x=>x.channel,bookApi:()=>'/book',teamCode:()=>'',route:()=>{},renderBookKeep:()=>{},t:k=>k,
+ authUser:()=>({id:'staff',member:true}),bkGroupRows:g=>g.rows,slotCh:x=>x.channel,bookApi:()=>'/book',bookGet:()=>c.fetch('/book',{}).then(r=>r.json()),teamCode:()=>'',route:()=>{},renderBookKeep:()=>{},t:k=>k,
  fetch:async(url,options)=>{
   if(options.method==='POST'){const b=JSON.parse(options.body);writes.push(b);if(fail)return{ok:false,status:503};data[b.kind==='n'?'newSlots':b.kind==='m'?'memos':'slots'][b.key]=structuredClone(b.value);return{ok:true,json:async()=>({ok:true})};}
   if(other){data.newSlots['ret|2026-11-01|X|09:00']={date:'2026-11-01',channel:'ret',platform:'X',time:'09:00',scheduled:true};}
