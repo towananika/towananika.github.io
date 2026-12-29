@@ -16,6 +16,35 @@ const okSns = (s) => typeof s === 'string' && /^[a-z]{1,8}$/.test(s);
 const okDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 const keyOf = (p, sns, date) => `pimg:${p}:${sns}-${date.slice(0, 7)}:${date}`;
 
+// ---- 1日に何枚も（候補1〜4。2026-12-29 remitech「投稿するイメージまでアップして見せる」）----
+// NACHA X は1日に候補が4枚。一覧は軽い画像、押したら原寸。上の「1日1枚」（n なし）はそのまま使える。
+//   POST /posts-img?…&date=2027-01-01&n=2&file=1-2.png&w=&h=（本文は原寸）→ 入れる・入れかえる（つぎに軽い画像も送ると一覧に出る）
+//   POST /posts-img?…&n=2&th=1&size=<原寸のバイト数>&w=&h=&file=（本文は軽い画像。400KB まで）
+//   POST /posts-img { op:'pick', project, sns, date, n, tent } → 投稿する1枚を選ぶ（n:0 で取り消し。tent:true は仮の採用＝あとで選び直す印）
+//   GET  /posts-img?…&n=2（原寸）、&n=2&th=1（軽い画像）
+//   op:'list' は cands { 日付: { n: 説明 } } と picks { 日付: n }、tents { 日付: true }（仮の採用）も返す。n なしの link・GET は、選んだ1枚 → 1日1枚の画像 の順にさがす
+// 原寸は投稿日の30日あとに自動で消える（無料の KV は全部で 1GB、1か月ぶんが約 280MB のため。元はPCにある）。軽い画像は残る。
+// 鍵は 原寸 pimg:…:<日付>:<n>、軽い画像 pimgs:…:<日付>:<n>、選んだ印 pimgp:…:<日付>
+const THUMB_MAX = 400_000;
+const KEEP_SEC = 30 * 86400;
+const okN = (n) => Number.isInteger(n) && n >= 1 && n <= 4;
+const numN = (x) => (x === null || x === undefined ? null : /^[1-4]$/.test(String(x)) ? +x : NaN);
+const smallKey = (p, sns, date, n) => keyOf(p, sns, date).replace(/^pimg:/, 'pimgs:') + ':' + n;
+const pickKey = (p, sns, date) => keyOf(p, sns, date).replace(/^pimg:/, 'pimgp:');
+const fullKey = (p, sns, date, n) => keyOf(p, sns, date) + (n ? ':' + n : '');
+const expireAt = (date) => Math.floor(Math.max(Date.parse(date + 'T00:00:00Z') || 0, Date.now()) / 1000) + KEEP_SEC;
+// n なしで聞かれたとき、どれを出すか
+async function pickedKey(kv, p, sns, date, n) {
+  if (n) return fullKey(p, sns, date, n);
+  const k = +(await kv.get(pickKey(p, sns, date)) || 0);
+  return fullKey(p, sns, date, okN(k) ? k : 0);
+}
+async function listAll(kv, prefix) {
+  const out = []; let cursor;
+  do { const page = await kv.list({ prefix, cursor }); out.push(...page.keys); cursor = page.list_complete ? null : page.cursor; } while (cursor);
+  return out.map((k) => [k.name.slice(prefix.length), k.metadata || {}]);
+}
+
 // ---- 動画の一時置き場（2026-12-09 remitech「動画一つを一時に保管するもの」）----
 // プロジェクトごとに動画1本だけ。新しく入れると前のは消える。3日で自動で消える（KV の期限）。
 // デザイナーが入れる → Claude がブラウザだけで TikTok などのアップロード画面に入れる（PC の操作をしないため）。
@@ -108,9 +137,11 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     const p = url.searchParams.get('project'), sns = url.searchParams.get('sns'), date = url.searchParams.get('date');
     if (!isProj(p) || !okSns(sns) || !okDate(date)) return send({ error: 'bad-key' }, 400);
     if (!who.canRead(p)) return send({ error: 'member' }, 403);
-    const v = await kv.getWithMetadata(keyOf(p, sns, date), 'arrayBuffer');
+    const n = numN(url.searchParams.get('n')), th = url.searchParams.has('th');
+    if (Number.isNaN(n) || (th && !n)) return send({ error: 'bad-key' }, 400);
+    const v = await kv.getWithMetadata(th ? smallKey(p, sns, date, n) : await pickedKey(kv, p, sns, date, n), 'arrayBuffer');
     if (!v || !v.value) return send({ error: 'not-found' }, 404);
-    return new Response(v.value, { status: 200, headers: Object.assign({ 'Content-Type': (v.metadata && v.metadata.type) || 'image/png', 'Cache-Control': 'private, no-store' }, cors(origin)) });
+    return new Response(v.value, { status: 200, headers: Object.assign({ 'Content-Type': (v.metadata && (th ? v.metadata.thType : v.metadata.type)) || 'image/png', 'Cache-Control': 'private, no-store' }, cors(origin)) });
   }
   if (request.method !== 'POST') return send({ error: 'method' }, 405);
 
@@ -137,12 +168,20 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     const q = url.searchParams, p = q.get('project'), sns = q.get('sns'), date = q.get('date');
     if (!isProj(p) || !okSns(sns) || !okDate(date)) return send({ error: 'bad-key' }, 400);
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
-    if (+(request.headers.get('Content-Length') || 0) > MAX) return send({ error: 'too-large' }, 413);
+    const n = numN(q.get('n')), th = q.has('th');
+    if (Number.isNaN(n) || (th && !n)) return send({ error: 'bad-key' }, 400);
+    const MAXB = th ? THUMB_MAX : MAX;
+    if (+(request.headers.get('Content-Length') || 0) > MAXB) return send({ error: 'too-large' }, 413);
     const buf = await request.arrayBuffer();
-    if (!buf.byteLength || buf.byteLength > MAX) return send({ error: 'too-large' }, 413);
-    const num = (x) => { const n = parseInt(x, 10); return n > 0 && n < 100000 ? n : 0; };
+    if (!buf.byteLength || buf.byteLength > MAXB) return send({ error: 'too-large' }, 413);
+    const num = (x, max = 100000) => { const v = parseInt(x, 10); return v > 0 && v < max ? v : 0; };
     const meta = { at: new Date().toISOString(), by: String(who.id).slice(0, 40), size: buf.byteLength, type: ct, w: num(q.get('w')), h: num(q.get('h')), file: String(q.get('file') || '').slice(0, 80) };
-    await kv.put(keyOf(p, sns, date), buf, { metadata: meta });
+    if (th) {
+      Object.assign(meta, { size: num(q.get('size'), MAX + 1), type: TYPES.includes(q.get('type')) ? q.get('type') : 'image/png', thType: ct, until: new Date(expireAt(date) * 1000).toISOString().slice(0, 10) });
+      await kv.put(smallKey(p, sns, date, n), buf, { metadata: meta });
+      return send({ ok: true, date, n, item: meta });
+    }
+    await kv.put(fullKey(p, sns, date, n), buf, n ? { metadata: meta, expiration: expireAt(date) } : { metadata: meta });
     return send({ ok: true, date, item: meta });
   }
 
@@ -172,18 +211,25 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   if (b.op === 'list') {
     const name = typeof b.name === 'string' ? b.name : '';
     if (!/^[a-z]{1,8}-\d{4}-\d{2}$/.test(name)) return send({ error: 'bad-name' }, 400);
-    const pre = `pimg:${p}:${name}:`, items = {};
-    let cursor;
-    do {
-      const page = await kv.list({ prefix: pre, cursor });
-      for (const k of page.keys) items[k.name.slice(pre.length)] = k.metadata || {};
-      cursor = page.list_complete ? null : page.cursor;
-    } while (cursor);
-    return send({ items, write: who.canWrite(p) });
+    const items = {}, cands = {}, picks = {}, tents = {}, tail = `:${p}:${name}:`;
+    const [full, small, picked] = await Promise.all(['pimg', 'pimgs', 'pimgp'].map((k) => listAll(kv, k + tail)));
+    for (const [k, m] of full) if (okDate(k)) items[k] = m;
+    for (const [k, m] of small) (cands[k.slice(0, 10)] ||= {})[k.slice(11)] = m;
+    for (const [k, m] of picked) { picks[k] = m.n; if (m.tent) tents[k] = true; }
+    return send({ items, cands, picks, tents, write: who.canWrite(p) });
   }
   if (!okSns(b.sns) || !okDate(b.date)) return send({ error: 'bad-key' }, 400);
-  const key = keyOf(p, b.sns, b.date);
+  const n = numN(b.n || null);
+  if (Number.isNaN(n)) return send({ error: 'bad-key' }, 400);
+  if (b.op === 'pick') {
+    if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
+    if (!n) { await kv.delete(pickKey(p, b.sns, b.date)); return send({ ok: true, n: 0 }); }
+    if (!(await kv.get(smallKey(p, b.sns, b.date, n)))) return send({ error: 'not-found' }, 404);
+    await kv.put(pickKey(p, b.sns, b.date), String(n), { metadata: b.tent === true ? { n, tent: true } : { n } });
+    return send({ ok: true, n, tent: b.tent === true });
+  }
   if (b.op === 'link') {
+    const key = await pickedKey(kv, p, b.sns, b.date, n);
     const meta = (await kv.getWithMetadata(key, 'stream'));
     if (!meta || !meta.value) return send({ error: 'not-found' }, 404);
     try { await meta.value.cancel(); } catch {}
@@ -193,7 +239,11 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   }
   if (b.op === 'delete') {
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
-    await kv.delete(key);
+    await kv.delete(fullKey(p, b.sns, b.date, n));
+    if (n) {
+      await kv.delete(smallKey(p, b.sns, b.date, n));
+      if (+(await kv.get(pickKey(p, b.sns, b.date)) || 0) === n) await kv.delete(pickKey(p, b.sns, b.date));
+    }
     return send({ ok: true });
   }
   return send({ error: 'op' }, 400);

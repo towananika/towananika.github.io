@@ -99,3 +99,44 @@ test('video slot: new upload replaces the old one; members cannot upload or dele
  assert.equal((await a.call({op:'vinfo',project:'nacha'})).item,null);
  assert.equal((await a.call({op:'vlink',project:'nacha'})).status,404);
 });
+// 1日に何枚も（候補1〜4。2026-12-29）。軽い画像と原寸を分け、投稿する1枚を選ぶ
+test('candidates: full + small, pick decides what link returns, delete clears the pick, single image still works',async()=>{
+ const a=setup('na'),q='project=nacha&sns=x&date=2027-01-02',B=new Uint8Array([9,9]);
+ assert.equal((await a.put(q+'&n=2&file=2-2.png&w=1672&h=941',PNG)).ok,true);
+ const full=a.kvd.get('pimg:nacha:x-2027-01:2027-01-02:2');assert.ok(full);
+ assert.deepEqual((await a.call({op:'list',project:'nacha',name:'x-2027-01'})).cands,{});
+ assert.equal((await a.put(q+'&n=2&th=1&size=7&type=image/png&file=2-2.png&w=1672&h=941',B,'image/jpeg')).ok,true);
+ const m=setup('nm',a.kvd);
+ let l=await m.call({op:'list',project:'nacha',name:'x-2027-01'});
+ assert.deepEqual(l.items,{});assert.equal(l.cands['2027-01-02'][2].w,1672);assert.equal(l.cands['2027-01-02'][2].size,7);assert.deepEqual(l.picks,{});
+ const s=await m.get(q+'&n=2&th=1');assert.equal(s.headers.get('Content-Type'),'image/jpeg');assert.deepEqual(new Uint8Array(await s.arrayBuffer()),B);
+ assert.deepEqual(new Uint8Array(await (await m.get(q+'&n=2')).arrayBuffer()),PNG);
+ const link={op:'link',project:'nacha',sns:'x',date:'2027-01-02'},pick={...link,op:'pick'};
+ assert.equal((await m.call(link)).status,404);
+ assert.equal((await m.call({...pick,n:2})).status,403);
+ assert.equal((await a.call({...pick,n:3})).status,404);
+ assert.equal((await a.call({...pick,n:2})).ok,true);
+ assert.equal((await m.call(link)).file,'2-2.png');
+ assert.equal((await m.call({op:'list',project:'nacha',name:'x-2027-01'})).picks['2027-01-02'],2);
+ // 仮の採用：印が付き、選び直す（確定にする）と消える
+ const tents=async()=>(await m.call({op:'list',project:'nacha',name:'x-2027-01'})).tents;
+ assert.deepEqual(await tents(),{});
+ assert.equal((await a.call({...pick,n:2,tent:true})).tent,true);assert.deepEqual(await tents(),{'2027-01-02':true});
+ assert.equal((await m.call(link)).file,'2-2.png');
+ assert.equal((await a.call({...pick,n:2})).tent,false);assert.deepEqual(await tents(),{});
+ assert.equal((await a.call({...link,op:'delete',n:2})).ok,true);
+ assert.deepEqual([...a.kvd.keys()].filter(k=>!k.startsWith('pimgl:')),[]);
+ for(const n of ['0','5','x','1:2'])assert.equal((await a.put(q+'&n='+n,PNG)).status,400);
+ assert.equal((await a.put(q+'&th=1',B)).status,400);
+ assert.equal((await a.put(q+'&n=1&th=1',new Uint8Array(400001),'image/jpeg')).status,413);
+ assert.equal((await setup('fan',a.kvd).get(q+'&n=2&th=1')).status,403);
+ assert.equal((await setup(null,a.kvd).get(q+'&n=2&th=1')).status,401);
+});
+test('candidate full size expires 30 days after the post day; the one-a-day image does not',async()=>{
+ const opts=[];
+ const {postsImages}=await import(new URL('../worker/posts-images.js',import.meta.url).href);
+ const kv={get:async()=>null,put:async(k,v,o)=>opts.push([k,o])},who={id:'na',canRead:()=>true,canWrite:()=>true};
+ const send=(u)=>postsImages(kv,who,200,new Request('https://w/posts-img?project=nacha&sns=x&date=2099-01-01'+u,{method:'POST',headers:{'Content-Type':'image/png'},body:PNG}),O,(b,s)=>new Response(JSON.stringify(b),{status:s}),()=>({}),['nacha']);
+ await send('&n=1');await send('');
+ assert.equal(opts[0][1].expiration,Date.parse('2099-01-31T00:00:00Z')/1000);assert.equal(opts[1][1].expiration,undefined);
+});

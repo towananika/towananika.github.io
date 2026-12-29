@@ -487,7 +487,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <p class="when">自分たちの投稿に、企画のリプライ（Reply）を返す作業です。投稿と同時には予約できないので、タスクで扱います（NACHA X は公開のあとに Typefully で予約）。</p>
     <div class="card how"><h3>いつ・どれを</h3><ol><li><b>HIYOKO X</b>：午前（9:30）の投稿へ 9:57、午後（17:00）の投稿へ 17:30。どちらも公開を確かめてから手で返します。午前の文は投稿管理の午前の枠の「Reply（午前）」にあります（今日のカードに出ないことがあるので、くわしく・編集で確かめる）。</li><li><b>NACHA X</b>：前日 20:00 の投稿へ、<b>翌朝 9:00</b> に返します（20:00 は勤務時間のあとのため）。Typefully の Posted で公開を確かめ、その投稿を開いて「Reply to this post」で返します（公開前の投稿には、時刻を分けた返信を予約できません）。土・日・祝日の投稿の分は、<b>次の平日にまとめて</b>返します。</li><li><b>HIYOKO IG・REEL X・REEL IG</b>：平日 17:30。投稿管理に Reply 文があればそれを返します。HIYOKO IG は投稿についたコメントにも返します（コメントがなければ返すものはありません）。</li><li>時間の目安：X は投稿の10分後〜1時間、Instagram・Facebook は30分後〜1時間半（予約投稿は数分ずれ込むことがある）。投稿の時刻より前には返しません。</li></ol></div>
     <div class="card how"><h3>返し方</h3><ol><li>文は<b>投稿管理の Reply 欄</b>の企画のまま返します。その SNS のアカウントに切り替えて、自分の投稿に返信します。</li><li>実際の投稿が企画と違って文が合わないときは、投稿に合う<b>自然な文に変えて</b>返します。そのあと投稿管理の Reply を実際の文に書き換え、元の文と変えた理由をメモに残します（聞かずにこれでよい）。</li><li>自分たちの投稿と、自分のリプライに<b>いいね</b>します（その投稿のアカウントで）。HIYOKO は投稿についたコメントに全部いいねします。REEL は自分のコメントにはいいねしません。</li><li>投稿管理にその SNS の Reply 文がない日は、ダッシュボードが灰色の「企画なし」になります。押さなくてよいです。ほかの人のコメントに実際に返したときだけ、チェックを付けます。</li></ol></div>
-    <div class="card how"><h3>終わったら</h3><ol><li>AI が返したときは、ダッシュボードのそのボタンを<b>仮チェック（黄の点線）</b>にし、返した元の投稿のリンク ↗ を付けます。予約したときは、その予約の画面のリンクと予約の日時を付けます（公開されたら投稿のリンクに入れかえ）。人が確かめて押すと緑（確定）になります。</li><li>人が自分で返したときは、ボタンを押して緑にします。投稿管理の「✓ リプライ完了」も同じ記録です。</li><li>リプライは予約管理には入れません（タスクだけ）。</li><li>リプライしたページ（タブ）は、人が確かめられるように<b>閉じずに残します</b>。</li></ol></div>
+    <div class="card how"><h3>終わったら</h3><ol><li>AI が返したときは、ダッシュボードのそのボタンを<b>仮チェック（黄の点線）</b>にし、<b>返したリプライそのもの</b>のリンク ↗ を付けます（X はリプライの日時を押すと開くページのURL。元の投稿のURLだと、リプが見えないことがあります）。予約したときは、その予約の画面のリンクと予約の日時を付けます（公開されたらリプライのリンクに入れかえ）。人が確かめて押すと緑（確定）になります。</li><li>人が自分で返したときは、ボタンを押して緑にします。投稿管理の「✓ リプライ完了」も同じ記録です。</li><li>リプライは予約管理には入れません（タスクだけ）。</li><li>リプライしたページ（タブ）は、人が確かめられるように<b>閉じずに残します</b>。</li></ol></div>
     <p class="src"><a href="guide/#reply">タスクの説明書（作業の手順）→</a></p>
   </section>
   <!-- TG投稿リンクの手順（2026-12-17 remitech「リプ、TG作業もタブを追加して」。日本語のみ） -->
@@ -696,7 +696,7 @@ async function drawConfirm(force) {
       const early = tmp && d === now.d && nm < hm2m(tk.time);
       // リンクが予約の画面なら「予約を見る」と日時（2026-12-28 remitech「仮チェックしたとき、リンクをつけて、その投稿予約がみれるように」）。リンクがまだなければ chores.json の book（予約の一覧）
       const goU = tmp ? repUrl(d, id) || (BOOK_RE.test(tk.book || '') ? tk.book : '') : '', isBook = BOOK_RE.test(goU), when = isBook ? repWhen(d, id) : '';
-      const goT = isBook ? tr('予約を見る', '예약 보기') + (when ? ' ' + when : '') : tr('元投稿を開く（リプライを見る）', '원래 게시물 열기(답글 확인)');
+      const goT = isBook ? tr('予約を見る', '예약 보기') + (when ? ' ' + when : '') : tr('リプライを開く', '답글 열기');
       const name = li.title ? lkTx(li.title) : nm0(li.channel || id.split('|')[0]);
       return `<li>${ico(li.platform)}<span class="nm">${esc(name)}<span class="what"><b class="day">${esc(day)}</b> ${esc(x ? what(tk) : id)}</span></span>` +
         (goU ? (isBook && when ? `<span class="when2">${esc(tr('予約 ', '예약 ') + when)}</span>` : '') + `<a class="go" href="${esc(goU)}" target="_blank" rel="noopener" title="${esc(goT)}" aria-label="${esc(goT)}">↗</a>` : '') +
@@ -712,7 +712,7 @@ async function drawConfirm(force) {
     // 仮チェック（直近14日、新しい日から）
     const from = new Date(Date.now() + 9 * 3600000 - 13 * 86400000).toISOString().slice(0, 10), tmps = [];
     Object.keys(ALL).filter((d) => d >= from && d <= now.d).sort().reverse().forEach((d) => Object.keys(ALL[d] || {}).forEach((k) => { if (k.startsWith('ai:') && isTmp(d, k.slice(3)) && ALL[d][k.slice(3)]) tmps.push([d, k.slice(3)]); }));
-    // 仮チェックがあるときだけ、元投稿のURL（/book の rep:）を読む
+    // 仮チェックがあるときだけ、リプライのURL（/book の rep:）を読む
     if (tmps.length) { try { const bk = await fetch(CHORE_API.replace(/\/chores$/, '/book'), { cache: 'no-store' }).then((r) => r.json()); const o = {}; Object.keys(bk?.links || {}).forEach((k) => { if (k.startsWith('rep:')) o[k] = bk.links[k]; }); REP = o; } catch {} }
     const n = late.length + tmps.length;
     cnt.hidden = !n; cnt.textContent = n;
@@ -762,15 +762,15 @@ window.lkAiRun = async (id, date) => {
   return { date: d, id, running: true, until: new Date(Date.now() + RUN_MS).toISOString() };
 };
 window.lkAiRunEnd = async (id, date) => { const d = date || kstNow().d; await chorePost(d, 'run:' + id, false); aiRedraw(); return { date: d, id, running: false }; };
-// リプライした元投稿のURLも渡せる（2026-12-17 remitech「A案でやってみよう」）：await lkAiDone('nacha|X|reply', '2026-12-17', { url: 'https://x.com/…/status/…' })
-//   仮チェックのすぐ横に小さな「↗」が出て、押すと元投稿が新しいタブで開く（チェックは今までどおり押すと緑）。
+// リプライのURLを渡す（返したリプライそのもののURL。元の投稿のURLだと、NACHA X はリプが「この投稿は表示できません」になって見えない。2026-12-29 remitech「リプ確認の投稿リンクはリプみえるように」）（2026-12-17 remitech「A案でやってみよう」）：await lkAiDone('nacha|X|reply', '2026-12-17', { url: 'https://x.com/…/status/…' })
+//   仮チェックのすぐ横に小さな「↗」が出て、押すとリプライが新しいタブで開く（チェックは今までどおり押すと緑）。
 //   置き場は予約タブのリンクと同じ /book の kind l、鍵 "rep:<日付>|<id>"（サーバーの形は変えない）。URLがなければ↗は出ない
 const URL_RE = /^https:\/\/[^\s"'<>]+$/i;
 let REP = {};
 const repUrl = (d, id) => { const v = REP['rep:' + d + '|' + id], u = v && (typeof v === 'string' ? v : v.url); return URL_RE.test(u || '') ? u : ''; };
 // 予約の画面のリンクもここに入れる（2026-12-28）。日時は { when: '2026-12-28 13:00' }。サーバーは url と at だけ残すので、at に「保存した時刻|日時」で入れる。
 //   例：await lkAiDone('nacha|X|reply', '2026-12-28', { url: 'https://typefully.com/?d=<下書きの番号>&a=<アカウントの番号>', when: '2026-12-28 13:00' })
-//   リプライは url が必須。公開されたら、公開された投稿の url でもう一度 lkAiDone を呼んで入れかえる。BOOK_RE は old/index.html と同じ
+//   リプライは url が必須。公開されたら、公開されたリプライの url でもう一度 lkAiDone を呼んで入れかえる。BOOK_RE は old/index.html と同じ
 const BOOK_RE = /^https:\/\/((www\.)?typefully\.com\/|x\.com\/compose\/post\/unsent|www\.instagram\.com\/scheduled_content|www\.facebook\.com\/professional_dashboard|business\.facebook\.com\/|www\.tiktok\.com\/tiktokstudio|studio\.youtube\.com\/)/i;
 const repWhen = (d, id) => { const m = /\|\d{4}-(\d\d)-(\d\d) (\d\d:\d\d)$/.exec(REP['rep:' + d + '|' + id]?.at || ''); return m ? `${+m[1]}/${+m[2]} ${m[3]}` : ''; };
 window.lkAiDone = async (id, date, opt) => {
@@ -781,7 +781,7 @@ window.lkAiDone = async (id, date, opt) => {
   if (when && !/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(when)) throw new Error('when は YYYY-MM-DD HH:MM');
   if (!url && /\|reply/i.test(id) && !repUrl(d, id)) {
     const bk = await fetch(bookUrl, { cache: 'no-store' }).then((r) => r.json()), v = bk?.links?.['rep:' + d + '|' + id];
-    if (!v) throw new Error('リプライの仮チェックには url（予約の画面か元投稿）が要ります');
+    if (!v) throw new Error('リプライの仮チェックには url（予約の画面か、返したリプライ）が要ります');
   }
   await chorePost(d, id, true); await chorePost(d, 'ai:' + id, true);
   if (ALL[d]?.['run:' + id]) await chorePost(d, 'run:' + id, false);
