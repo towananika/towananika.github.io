@@ -5,7 +5,7 @@ AIが速く作るためではなく、世界観と体験を壊さずに、小さ
 ## 正本（迷ったときに読む順番）
 
 1. `AGENTS.md` — 公開範囲、安全、作業の約束
-2. `dev/world-foundation.md` — 世界の不変な土台と保留事項
+2. `/mnt/project-files/locked/triathlon/dev/world-foundation.html`（鍵つき。元は共有フォルダ） — 世界の不変な土台と保留事項
 3. `play/day-one/SPEC.md` — 今作っている最小体験の約束
 4. 対象フォルダ内のコードとテスト — 現在動いている事実
 
@@ -18,7 +18,7 @@ AIが速く作るためではなく、世界観と体験を壊さずに、小さ
 3. **小さく実装する** — 1つの体験、1つの因果、1つの画面群に絞る。
 4. **自動で確かめる** — 状態・計算・保存はテストする。
 5. **画面で確かめる** — 初回表示、主要操作、PCとモバイルを確認する。
-6. **記録する** — `dev/harness-log.md` に完了・未完了・次の1件を書く。
+6. **記録する** — `/mnt/project-files/locked/triathlon/dev/harness-log.html`（鍵つき。直したら `node lock/build.mjs /mnt/project-files/locked triathlon`）に完了・未完了・次の1件を書く。
 
 公開する前に、少なくとも「壊れていないこと」と「遊んだ人が次に押す場所が分かること」を確認する。
 

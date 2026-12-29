@@ -12,16 +12,19 @@
 window.triAdminReady = function (f) {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var VIA = { 'google.com': 'Google', 'password': 'メール' };
-  var owner = 'jaykim.can@gmail.com', rowsBox = document.getElementById('users');
+  var OWNER = 'f9dbdb3e9795094a0e7db84739912b727fcd7baaf56b236d457dd01346b61f4a', rowsBox = document.getElementById('users');
+  // オーナーのメールは書かず、しるし（hibiki/worker/hiyoko.js の OWNER_HASHES と同じ）で見分ける
+  async function isOwner(mail) { var h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('owner|' + String(mail || '').toLowerCase())); return Array.from(new Uint8Array(h), function (x) { return x.toString(16).padStart(2, '0'); }).join('') === OWNER; }
   function loadUsers() {
-    Promise.all([f.getDocs(f.query(f.collection(f.db, 'users'), f.orderBy('last', 'desc'), f.limit(200))), f.getDocs(f.collection(f.db, 'triathlonAdmins'))]).then(function (result) {
+    Promise.all([f.getDocs(f.query(f.collection(f.db, 'users'), f.orderBy('last', 'desc'), f.limit(200))), f.getDocs(f.collection(f.db, 'triathlonAdmins'))]).then(async function (result) {
+      var own = new Set(); for (var d0 of result[0].docs) if (await isOwner(d0.data().email)) own.add(d0.id);
       var admins = new Set(); result[1].forEach(function (d) { admins.add(d.id); });
       rowsBox.replaceChildren();
       result[0].forEach(function (d) {
         var u=d.data(), row=document.createElement('tr'), t=u.last && u.last.toDate ? u.last.toDate() : null;
         [u.name || '（名前なし）',u.email || '',VIA[u.via] || u.via || '',t ? t.toLocaleDateString('ja-JP') : ''].forEach(function (v) { var td=document.createElement('td'); td.textContent=v; row.appendChild(td); });
         var td=document.createElement('td');
-        if (u.email === owner) td.textContent='オーナー';
+        if (own.has(d.id)) td.textContent='オーナー';
         else if (u.via !== 'google.com') td.textContent='Googleログインが必要';
         else {
           var isAdmin=admins.has(d.id), button=document.createElement('button');
