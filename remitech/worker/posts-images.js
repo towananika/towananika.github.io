@@ -12,6 +12,7 @@
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 const MAX = 15_000_000;
 const LINK_SEC = 3600;
+const UP_SEC = 900;
 const okSns = (s) => typeof s === 'string' && /^[a-z]{1,8}$/.test(s);
 const okDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 const keyOf = (p, sns, date) => `pimg:${p}:${sns}-${date.slice(0, 7)}:${date}`;
@@ -23,6 +24,8 @@ const keyOf = (p, sns, date) => `pimg:${p}:${sns}-${date.slice(0, 7)}:${date}`;
 //   POST /posts-img { op:'pick', project, sns, date, n, tent } → 投稿する1枚を選ぶ（n:0 で取り消し。tent:true は仮の採用＝あとで選び直す印）
 //   GET  /posts-img?…&n=2（原寸）、&n=2&th=1（軽い画像）
 //   op:'list' は cands { 日付: { n: 説明 } } と picks { 日付: n }、tents { 日付: true }（仮の採用）も返す。n なしの link・GET は、選んだ1枚 → 1日1枚の画像 の順にさがす
+//   POST /posts-img { op:'uplink', project, sns, month } → { token, sec }（書ける人だけ。15分だけの「入れる専用」の合言葉。2026-12-29 remitech「PC使わず、ブラウザで完結できるように」）
+//   POST /posts-img?u=<合言葉>&project=&sns=&date=&n=（本文は画像）→ その月の、まだない番号に入れるだけ。見る・選ぶ・消す・入れかえるはできない
 // 原寸は投稿日の30日あとに自動で消える（無料の KV は全部で 1GB、1か月ぶんが約 280MB のため。元はPCにある）。軽い画像は残る。
 // 鍵は 原寸 pimg:…:<日付>:<n>、軽い画像 pimgs:…:<日付>:<n>、選んだ印 pimgp:…:<日付>
 const THUMB_MAX = 400_000;
@@ -130,6 +133,18 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     return new Response(stream, { status: 200, headers: Object.assign({ 'Content-Type': m.type || 'video/mp4', 'Content-Length': String(m.size || 0), 'Content-Disposition': `inline; filename="${String(m.file || 'video.mp4').replace(/[^\w.-]/g, '_')}"` }, open) });
   }
 
+  // 入れる専用の合言葉（ログインなし）。決まった月の、まだない候補の番号だけ
+  const up = url.searchParams.get('u');
+  if (up !== null) {
+    const q = url.searchParams, ct = (request.headers.get('Content-Type') || '').split(';')[0].trim();
+    if (request.method !== 'POST' || !TYPES.includes(ct) || !/^[0-9a-f]{48}$/.test(up)) return send({ error: 'bad-key' }, 400);
+    const date = q.get('date'), n = numN(q.get('n'));
+    if (!okDate(date) || !n) return send({ error: 'bad-key' }, 400);
+    if ((await kv.get('pimgu:' + up)) !== `${q.get('project')}:${q.get('sns')}-${date.slice(0, 7)}`) return send({ error: 'login' }, 401);
+    if (await kv.get(smallKey(q.get('project'), q.get('sns'), date, n))) return send({ error: 'exists' }, 409);
+    who = { id: 'uplink', canRead: () => false, canWrite: (p) => p === q.get('project') };
+  }
+
   if (!who) return send({ error: status === 401 ? 'login' : 'member' }, status);
   const isProj = (p) => typeof p === 'string' && projects.includes(p);
 
@@ -217,6 +232,13 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     for (const [k, m] of small) (cands[k.slice(0, 10)] ||= {})[k.slice(11)] = m;
     for (const [k, m] of picked) { picks[k] = m.n; if (m.tent) tents[k] = true; }
     return send({ items, cands, picks, tents, write: who.canWrite(p) });
+  }
+  if (b.op === 'uplink') {
+    if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
+    if (!okSns(b.sns) || !/^\d{4}-\d{2}$/.test(String(b.month))) return send({ error: 'bad-key' }, 400);
+    const token = hex(24);
+    await kv.put('pimgu:' + token, `${p}:${b.sns}-${b.month}`, { expirationTtl: UP_SEC });
+    return send({ token, sec: UP_SEC });
   }
   if (!okSns(b.sns) || !okDate(b.date)) return send({ error: 'bad-key' }, 400);
   const n = numN(b.n || null);
