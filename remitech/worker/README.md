@@ -160,3 +160,6 @@ Worker は `.github/workflows/remitech-deploy-worker.yml` で、`remitech/worker
 
 ## 投稿管理の画像 `/posts-img`（2026-12-09）
 投稿管理（/remitech/plan/）で、その日の投稿画像を1枚ずつ入れて・見て・コピーする置き場（全プロジェクト共通）。権限は `/posts` と同じ（ハブの関係者・オーナー＝全部、NACHA の関係者＝見る、NACHA の管理者＝入れる・消す）。KV `pimg:<project>:<sns>-<YYYY-MM>:<YYYY-MM-DD>`（メタデータに file・w・h・at・by）。`op:'link'` で1時間だけ使えるリンク `GET /posts-img?t=…`（ログインなし・CORS *。KV `pimgl:<token>`、TTL 3600）。中身は `posts-images.js`。
+
+### 1日に何枚も（候補1〜4、2026-12-29）
+NACHA X は 2027年1月から1日に候補が4枚。`&n=1..4` を付けると候補、`&th=1` で軽い画像（横640px、400KBまで）。`op:'pick'` で投稿する1枚を選び、`n` なしの `op:'link'`・GET は選んだ1枚を返す（なければ今までの1日1枚の画像）。鍵は原寸 `pimg:…:<日付>:<n>`、軽い画像 `pimgs:…`、選んだ印 `pimgp:…`。原寸は投稿日の30日あとに自動で消える（KV の無料枠 1GB に対し1か月約280MB。元はPC）。軽い画像と1日1枚の画像は消えない。

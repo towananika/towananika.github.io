@@ -68,6 +68,22 @@ h1{margin:0 0 4px;font-size:1.5rem;line-height:1.4}
 .pm-thumb dd{margin:0;overflow-wrap:anywhere}
 .pm-img{margin:8px 0;border:1px dashed transparent;border-radius:10px}.pm-img.drop{border-color:var(--link);background:color-mix(in srgb,var(--link) 8%,transparent)}.pm-img.busy{opacity:.5;pointer-events:none}
 .pm-img img{display:block;max-width:100%;max-height:260px;border-radius:8px;border:1px solid var(--line);margin:4px 0}
+/* 1日に何枚も（候補1〜4。2026-12-29） */
+.pm-cands{width:100%;margin:6px 0}.pm-cands.busy,.pm-big.busy{opacity:.5;pointer-events:none}.pm-cands>p{margin:0 0 6px}
+.pm-cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pm-ci{position:relative;display:block;aspect-ratio:16/9;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel2);color:var(--muted);font:inherit;cursor:zoom-in}
+.pm-ci img{display:block;width:100%;height:100%;object-fit:cover}
+.pm-ci.on{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
+.pm-ci.none{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;cursor:default}label.pm-ci.none{cursor:pointer}label.pm-ci.none small{margin:0;color:var(--link);font-weight:700}
+.pm-cn{position:absolute;left:5px;bottom:5px;font-size:12px;font-weight:700;line-height:1.5;padding:0 7px;border-radius:6px;background:rgba(0,0,0,.66);color:#fff}.pm-ci.on .pm-cn{background:#1d6b3a}
+.pm-fi{position:absolute;width:1px;height:1px;opacity:0}label:focus-within{outline:2px solid var(--link);outline-offset:2px}
+.pm-noimg{display:inline-block;margin:0;padding:3px 12px;border:1px dashed var(--line);border-radius:8px;font-size:13px;color:var(--muted)}
+.pm-dayw{margin-top:8px}.pm-dayw details.pm-day{margin-top:0}.pm-cands.small{margin:4px 0 14px;padding-left:14px}.pm-cands.small .pm-cg{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pm-cands.small .pm-ci.none{font-size:11px}
+.pm-big{border:0;border-radius:14px;padding:14px;background:var(--panel);color:var(--text);width:min(1720px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px)}.pm-big::backdrop{background:rgba(0,0,0,.6)}
+.pm-big>img{display:block;margin:8px auto 0;max-width:100%;max-height:calc(100dvh - 190px);border-radius:8px}.pm-big p{margin:6px 0}.pm-bt{display:flex;justify-content:space-between;align-items:center}
+.pm-bulk{padding:10px;border-color:var(--line)}.pm-bulk p{margin:6px 0 0}.pm-bulk .pm-row{margin-top:6px}label.btn,label.pm-cp{position:relative}
+@media (max-width:480px){.pm-cands.small{padding-left:0}.pm-cands.small .pm-cn{font-size:10px;padding:0 4px;left:3px;bottom:3px}}
 .pm-warn{color:var(--link);font-weight:700}
 .pm-vid{margin-top:12px;padding:8px;border-color:var(--line)}.pm-vid video{display:block;max-width:100%;max-height:260px;border-radius:8px;margin:4px 0}.pm-vid.busy::after{content:attr(data-busy);font-size:13px}
 .pm-bar{position:sticky;top:8px;z-index:10}
@@ -206,6 +222,7 @@ body.pm-screen .pm-head{position:static}
   <div id="pmAll" hidden>
     <div class="pm-stats" id="pmStats"></div>
     <div class="pm-chips" id="pmChips" role="tablist" aria-label="しぼりこみ"></div>
+    <div id="pmBulk"></div>
   </div>
   <div id="pmList"></div>
   <div id="pmAdmin" hidden>
@@ -227,7 +244,7 @@ if (window.top !== window) document.querySelector('body>header').hidden = true;
 document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
-<script src="/remitech/posts-core.js?v=5"></script>
-<script src="plan.js?v=36"></script>
+<script src="/remitech/posts-core.js?v=6"></script>
+<script src="plan.js?v=37"></script>
 </body>
 </html>

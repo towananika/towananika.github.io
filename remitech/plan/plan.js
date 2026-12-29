@@ -472,7 +472,7 @@
       var bt = el('button', filter === x[0] ? 'on' : '', x[1] + ' ' + x[2]); bt.type = 'button'; bt.setAttribute('role', 'tab'); bt.setAttribute('aria-selected', String(filter === x[0]));
       bt.addEventListener('click', function () { filter = x[0]; draw(); }); c.appendChild(bt);
     });
-    var L = $('pmList'); L.textContent = ''; var lastWeek = ''; L.className = work ? 'pm-two' : ''; L.style.height = '';
+    var L = $('pmList'); L.textContent = ''; var lastWeek = ''; $('pmBulk').textContent = ''; if (view === 'all' && !preview && write && proj === 'nacha' && sns === 'x' && d.month >= '2027-01') $('pmBulk').appendChild(bulkBox()); L.className = work ? 'pm-two' : ''; L.style.height = '';
     if (work) { if (mode === 'all') drawWorkAll(L, t); else drawWork(L, t); return; }
     d.days.forEach(function (day, i) {
       var di = C.iso(day, d.month), img = C.hasImage(day), txt = hasText(day);
@@ -491,9 +491,11 @@
       var sd = el('span', 'pm-st'); sd.appendChild(el('span', 'pm-dot' + (txt ? ' ok' : ''), txt ? T('文 ✓', '문구 ✓') : T('文 —', '문구 —'))); sd.appendChild(el('span', 'pm-dot' + (img ? ' ok' : ''), img ? T('画像 ✓', '이미지 ✓') : T('画像 —', '이미지 —')));
       [bookDot(day, di, t), replyDot(day, di)].forEach(function (n) { if (n) sd.appendChild(n); }); sm.appendChild(sd);
       card.appendChild(sm);
+      if (!work && !preview && multi(day)) card.dataset.cands = '1';
       var body = el('div', 'pm-body'); card.appendChild(body);
       card.addEventListener('toggle', function () { if (card.open && !body.childNodes.length) fill(body, day, i); }, { once: false });
       if (card.open) fill(body, day, i);
+      if (card.dataset.cands) { var dw = el('div', 'pm-dayw'); dw.appendChild(card); dw.appendChild(candBox(day, true)); L.appendChild(dw); return; }  // 行の下に、その日の画像を小さく
       L.appendChild(card);
     });
     if (!L.children.length) L.appendChild(el('p', 'card note2', work ? T('この月の残りの投稿はありません。「一覧」で全部の日を見られます。', '이번 달 남은 게시물이 없습니다. 「목록」에서 모든 날을 볼 수 있습니다.') : T('この条件に合う日はありません', '이 조건에 맞는 날이 없습니다')));
@@ -687,7 +689,7 @@
   var IMGS = {}, URLS = {};  // 'proj|x-2026-12' → { '2026-12-15': meta } ／ 'proj|x|2026-12-15|at' → blob URL
   function imgItems(name) {
     var k = proj + '|' + name;
-    if (!IMGS[k]) IMGS[k] = C.imgList(proj, name).then(function (j) { if (j.status !== 200) { delete IMGS[k]; return {}; } return j.items || {}; }, function () { delete IMGS[k]; return {}; });
+    if (!IMGS[k]) IMGS[k] = C.imgList(proj, name).then(function (j) { if (j.status !== 200) { delete IMGS[k]; return {}; } var it = j.items || {}; CAND[k] = { c: j.cands || {}, p: j.picks || {} }; return it; }, function () { delete IMGS[k]; return {}; });
     return IMGS[k];
   }
   function imgBlob(di, m) {
@@ -710,7 +712,168 @@
       return C.put(proj, j).then(function (r) { if (r.ok) { j.savedAt = r.at; j.savedBy = me.id; cache[key] = j; if (doc.month === j.month) doc = j; day.image = x.image; } });
     });
   }
+  // ---- 1日に何枚も（候補1〜4）。軽い画像をならべ、押すと原寸（2026-12-29 remitech「投稿するイメージまでアップして見せる」「できればFULL SIZE」）----
+  var CAND = {}, SMALL = {}, NMAX = 4;
+  function candOf(name) { return CAND[proj + '|' + name] || (CAND[proj + '|' + name] = { c: {}, p: {} }); }
+  // NACHA X は 2027年1月から4枚。ほかは、その日に候補が入っていればこちらで見せる
+  function multi(day) { var m = mOf(day), cd = CAND[proj + '|' + sns + '-' + m]; return (proj === 'nacha' && sns === 'x' && m >= '2027-01') || !!(cd && cd.c[C.iso(day, m)]); }
+  function smallUrl(p, s, di, n, at) {
+    var k = [p, s, di, n, at].join('|');
+    if (!SMALL[k]) SMALL[k] = C.imgGet(p, s, di, n, true).then(function (b) { return URL.createObjectURL(b); }).catch(function (e) { delete SMALL[k]; throw e; });
+    return SMALL[k];
+  }
+  // 見えるところに来てから読む（1か月で100枚をこえるため）
+  var SEE = window.IntersectionObserver ? new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { SEE.unobserve(e.target); e.target._load(); } }); }, { rootMargin: '300px' }) : null;
+  function smallImg(di, n, m) {
+    var im = el('img'), p = proj, s = sns; im.alt = m.file || di + ' ' + n; im.width = 320; im.height = Math.round(320 * (m.h || 9) / (m.w || 16));
+    im._load = function () { smallUrl(p, s, di, n, m.at).then(function (u) { im.src = u; }, function () { im.replaceWith(el('span', 'pm-nog', T('読めませんでした', '읽지 못했습니다'))); }); };
+    if (SEE) SEE.observe(im); else im._load(); return im;
+  }
+  // 軽い画像を作る（横 640px の JPEG。1枚 60KB くらい）
+  function makeSmall(file) {
+    return createImageBitmap(file).then(function (b) {
+      var w = Math.min(640, b.width), h = Math.round(b.height * w / b.width), c = document.createElement('canvas'); c.width = w; c.height = h;
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(b, 0, 0, w, h);
+      var r = { w: b.width, h: b.height }; b.close && b.close();
+      return new Promise(function (ok, ng) { c.toBlob(function (o) { if (!o) { ng({ error: 'image' }); return; } r.blob = o; ok(r); }, 'image/jpeg', 0.82); });
+    });
+  }
+  // 原寸 → 軽い画像 の順に送る（軽い画像が入って初めて一覧に出る）
+  function sendCand(p, s, di, n, f) {
+    return makeSmall(f).then(function (t) {
+      return C.imgPut(p, s, di, f, t.w, t.h, { n: n }).then(function (j) { if (!j.ok) throw j; return C.imgPut(p, s, di, t.blob, t.w, t.h, { n: n, th: true, size: f.size, type: f.type, file: f.name }); });
+    }).then(function (j) { if (!j.ok) throw j; var cd = CAND[p + '|' + s + '-' + di.slice(0, 7)] || (CAND[p + '|' + s + '-' + di.slice(0, 7)] = { c: {}, p: {} }); (cd.c[di] = cd.c[di] || {})[n] = j.item; return j.item; });
+  }
+  function candFile(name, di) { var cd = candOf(name), c = cd.c[di] || {}, n = cd.p[di]; return n && c[n] ? c[n].file || '' : ''; }
+  // 1日ぶんの画像。small = 「一覧」の行の下に出す小さい形（選ぶ・入れるはなし）
+  function candBox(day, small) {
+    var di = C.iso(day, mOf(day)), name = sns + '-' + mOf(day), box = el('div', 'pm-cands' + (small ? ' small' : ''));
+    function show() {
+      imgItems(name).then(function () {
+        var cd = candOf(name), c = cd.c[di] || {}, pk = cd.p[di] || 0, cnt = Object.keys(c).length; box.textContent = '';
+        if (!cnt && (small || !write)) { box.appendChild(el('p', 'pm-noimg', T('画像なし', '이미지 없음'))); return; }
+        if (!small) box.appendChild(el('p', 'pm-meta' + (cnt && !pk ? ' pm-warn' : ''), !cnt ? T('画像なし', '이미지 없음') : pk ? T('投稿する画像：', '게시할 이미지: ') + pk + T('番', '번') : T('投稿する画像をまだ選んでいません（押すと大きく見て選べます）', '게시할 이미지를 아직 고르지 않았습니다 (눌러서 크게 보고 고를 수 있습니다)')));
+        var g = el('div', 'pm-cg');
+        for (var n = 1; n <= NMAX; n++) (function (n) {
+          var m = c[n];
+          if (m) {
+            var b = el('button', 'pm-ci' + (pk === n ? ' on' : '')); b.type = 'button'; b.appendChild(smallImg(di, n, m));
+            b.appendChild(el('span', 'pm-cn', pk === n ? '✓ ' + T('投稿する', '게시') : String(n))); b.setAttribute('aria-label', md(day, di) + ' ' + n + (pk === n ? T('番・投稿する画像', '번·게시할 이미지') : T('番を大きく見る', '번 크게 보기')));
+            b.addEventListener('click', function () { bigView(day, di, name, n, show); }); g.appendChild(b);
+          } else {
+            var e = el(!small && write ? 'label' : 'span', 'pm-ci none'); e.appendChild(el('span', 'pm-nog', T('画像なし', '이미지 없음')));
+            if (!small && write) { e.appendChild(el('small', null, T('＋ 入れる', '＋ 넣기'))); e.appendChild(fileIn(function (f) { put(n, f); })); }
+            e.appendChild(el('span', 'pm-cn', String(n))); g.appendChild(e);
+          }
+        })(n);
+        box.appendChild(g);
+      });
+    }
+    function put(n, f) {
+      if (!f || !/^image\/(png|jpeg|webp)$/.test(f.type)) { toast(T('画像のファイルをえらんでください', '이미지 파일을 고르세요')); return; }
+      box.classList.add('busy');
+      sendCand(proj, sns, di, n, f).then(function () { return setDayImage(day, true, candFile(name, di)); }).then(function () { box.classList.remove('busy'); show(); toast(T('画像を入れました', '이미지를 넣었습니다')); },
+        function (j) { box.classList.remove('busy'); show(); toast(T('入れられませんでした', '넣지 못했습니다') + (j && (j.error || j.status) ? err(j) : '')); });
+    }
+    show(); return box;
+  }
+  function fileIn(cb) { var fi = el('input'); fi.type = 'file'; fi.accept = 'image/png,image/jpeg,image/webp'; fi.className = 'pm-fi'; fi.addEventListener('change', function () { cb(fi.files && fi.files[0]); fi.value = ''; }); return fi; }
+  // 大きく見る（まず軽い画像、原寸が届いたら入れかえる）
+  function bigView(day, di, name, n0, done) {
+    var d = el('dialog', 'pm-big'), p = proj, s = sns, n = n0, seq = 0; document.body.appendChild(d);
+    d.addEventListener('close', function () { d.remove(); if (done) done(); });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
+    var ns = function () { return Object.keys(candOf(name).c[di] || {}).map(Number).sort(); };
+    var step = function (k) { var a = ns(); n = a[(a.indexOf(n) + k + a.length) % a.length]; show(); };
+    d.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); });
+    function btn(label, fn, cls) { var b = el('button', cls || 'pm-cp', label); b.type = 'button'; b.addEventListener('click', function () { fn(b); }); return b; }
+    function fail(b, msg) { return function (j) { b.disabled = false; toast(msg + (j && (j.error || j.status) ? err(j) : '')); }; }
+    function show() {
+      var cd = candOf(name), m = (cd.c[di] || {})[n], q = ++seq; if (!m) { d.close(); return; }
+      d.textContent = '';
+      var top = el('div', 'pm-bt'); top.appendChild(el('b', null, md(day, di) + '　' + n + T('番', '번'))); top.appendChild(btn(T('閉じる', '닫기'), function () { d.close(); })); d.appendChild(top);
+      var im = el('img'); im.alt = m.file || ''; d.appendChild(im);
+      var st = el('p', 'pm-meta', T('原寸を読み込み中…', '원본을 불러오는 중…')); st.setAttribute('role', 'status'); d.appendChild(st);
+      smallUrl(p, s, di, n, m.at).then(function (u) { if (!im.src) im.src = u; }, function () {});
+      var k = [p, s, di, n, m.at].join('|'); if (!URLS[k]) URLS[k] = C.imgGet(p, s, di, n).catch(function (e) { delete URLS[k]; throw e; });
+      var got = URLS[k], acts = [];
+      got.then(function (b) { if (q !== seq) return; im.src = URL.createObjectURL(b); st.textContent = T('原寸 ', '원본 ') + m.w + '×' + m.h + '・' + (b.size / 1e6).toFixed(1) + 'MB' + (m.file ? '・' + m.file : ''); },
+        function (e) { if (q !== seq) return; acts.forEach(function (b) { b.disabled = true; }); st.textContent = e && e.status === 404 ? T('原寸はもうありません（投稿日の30日あとに消えます）。上は軽い画像です。元はPCにあります', '원본은 이제 없습니다 (게시일 30일 후 삭제). 위는 가벼운 이미지이며 원본은 PC에 있습니다') : T('原寸を読めませんでした。上は軽い画像です', '원본을 읽지 못했습니다. 위는 가벼운 이미지입니다'); });
+      var r = el('div', 'pm-row');
+      if (ns().length > 1) { r.appendChild(btn('◀', function () { step(-1); })); r.appendChild(btn('▶', function () { step(1); })); }
+      if (write) {
+        var on = cd.p[di] === n;
+        r.appendChild(btn(on ? T('✓ 投稿する画像（取り消す）', '✓ 게시할 이미지 (취소)') : T('この画像を投稿する', '이 이미지를 게시'), function (b) {
+          b.disabled = true;
+          C.imgPick(p, s, di, on ? 0 : n).then(function (j) { if (!j.ok) throw j; if (on) delete cd.p[di]; else cd.p[di] = n; return setDayImage(day, true, candFile(name, di)); }).then(function () { show(); toast(on ? T('取り消しました', '취소했습니다') : T('投稿する画像に決めました', '게시할 이미지로 정했습니다')); }, fail(b, T('保存できませんでした', '저장하지 못했습니다')));
+        }, on ? 'pm-cp' : 'btn sm'));
+      }
+      acts.push(btn(T('画像をコピー', '이미지 복사'), function () {
+        if (!window.ClipboardItem || !navigator.clipboard || !navigator.clipboard.write) { toast(T('このブラウザではコピーできません。「保存」を使ってください', '이 브라우저에서는 복사할 수 없습니다. 「저장」을 쓰세요')); return; }
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': got.then(toPng) })]).then(function () { toast(T('原寸の画像をコピーしました', '원본 이미지를 복사했습니다')); }, function () { toast(T('コピーできませんでした', '복사하지 못했습니다')); });
+      }));
+      acts.push(btn(T('原寸を保存', '원본 저장'), function () { got.then(function (b) { var a = el('a'); a.href = URL.createObjectURL(b); a.download = m.file || (di + '-' + n + '.png'); document.body.appendChild(a); a.click(); a.remove(); }, function () {}); }));
+      acts.forEach(function (b) { r.appendChild(b); });
+      if (write) {
+        var rp = el('label', 'pm-cp', T('入れかえる', '바꾸기')); rp.appendChild(fileIn(function (f) {
+          if (!f) return; d.classList.add('busy');
+          sendCand(p, s, di, n, f).then(function () { d.classList.remove('busy'); show(); toast(T('入れかえました', '바꿨습니다')); }, function (j) { d.classList.remove('busy'); toast(T('入れられませんでした', '넣지 못했습니다') + (j && (j.error || j.status) ? err(j) : '')); });
+        })); r.appendChild(rp);
+        r.appendChild(btn(T('消す', '삭제'), function (b) {
+          if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = T('本当に消す', '정말 삭제'); return; }
+          b.disabled = true;
+          C.imgDel(p, s, di, n).then(function (j) { if (!j.ok) throw j; delete cd.c[di][n]; if (cd.p[di] === n) delete cd.p[di]; return setDayImage(day, ns().length > 0, candFile(name, di)); }).then(function () { d.close(); toast(T('消しました', '삭제했습니다')); }, fail(b, T('消せませんでした', '삭제하지 못했습니다')));
+        }));
+      }
+      d.appendChild(r);
+    }
+    show(); d.showModal();
+  }
+  // 1か月ぶんをまとめて入れる：名前（1-2.png／1日-2.png）で日と番号に分ける
+  function bulkBox() {
+    var box = el('div', 'pm-img pm-bulk'), p = proj, s = sns, d = doc, name = s + '-' + d.month, last = new Date(+d.month.slice(0, 4), +d.month.slice(5, 7), 0).getDate();
+    var msg = el('p', 'pm-meta', T('「1-2.png」か「1日-2.png」の名前（日-番号）の画像を、まとめてここに落とせます。', '「1-2.png」 또는 「1日-2.png」 이름(일-번호)의 이미지를 한꺼번에 여기에 놓을 수 있습니다.')); msg.setAttribute('role', 'status');
+    var lb = el('label', 'btn alt sm', T('画像をまとめて入れる', '이미지 한꺼번에 넣기') + '（' + ym(d.month) + '）'), fi = el('input'); fi.type = 'file'; fi.multiple = true; fi.accept = 'image/png,image/jpeg,image/webp'; fi.className = 'pm-fi'; lb.appendChild(fi);
+    var ask = el('div', 'pm-row'); box.appendChild(lb); box.appendChild(msg); box.appendChild(ask);
+    fi.addEventListener('change', function () { ready([].slice.call(fi.files)); fi.value = ''; });
+    ['dragover', 'dragleave', 'drop'].forEach(function (t) { box.addEventListener(t, function (e) { e.preventDefault(); box.classList.toggle('drop', t === 'dragover'); if (t === 'drop') ready([].slice.call(e.dataTransfer.files || [])); }); });
+    function ready(fs) {
+      var jobs = [], bad = [];
+      fs.forEach(function (f) { var x = C.imgName(f.name); if (x && x.day <= last && /^image\/(png|jpeg|webp)$/.test(f.type) && f.size <= 15e6) jobs.push({ f: f, n: x.n, di: d.month + '-' + String(x.day).padStart(2, '0') }); else bad.push(f.name); });
+      ask.textContent = '';
+      imgItems(name).then(function () {
+        var over = jobs.filter(function (j) { return (candOf(name).c[j.di] || {})[j.n]; }).length;
+        msg.textContent = ym(d.month) + T('に ', '에 ') + jobs.length + T('枚入れます', '장 넣습니다') + '（' + Math.round(jobs.reduce(function (a, j) { return a + j.f.size; }, 0) / 1e6) + 'MB）' + (over ? T('。うち ', '. 그중 ') + over + T('枚は入れかえ', '장은 교체') : '') + (bad.length ? T('。使わない：', '. 제외: ') + bad.slice(0, 5).join('、') + (bad.length > 5 ? T(' ほか', ' 외') : '') : '');
+        if (!jobs.length) return;
+        var go = el('button', 'btn sm', T('入れる', '넣기')); go.type = 'button'; go.addEventListener('click', function () { ask.textContent = ''; run(jobs); }); ask.appendChild(go);
+      });
+    }
+    function run(jobs) {
+      var i = 0, ok = 0, ng = []; box.classList.add('busy');
+      var next = function () {
+        if (i >= jobs.length) return Promise.resolve();
+        var j = jobs[i++];
+        return sendCand(p, s, j.di, j.n, j.f).then(function () { ok++; j.done = true; }, function (e) { ng.push(j); if (e && (e.status === 401 || e.status === 403 || e.error === 'limit')) i = jobs.length; })
+          .then(function () { msg.textContent = T('送っています… ', '보내는 중… ') + (ok + ng.length) + ' / ' + jobs.length; return next(); });
+      };
+      Promise.all([next(), next(), next()]).then(function () {
+        // 「画像あり」をまとめて1回で書く（最新を読み直してから）
+        return !ok ? null : C.get(p, name).then(function (j) {
+          if (j.status !== 200 || !j.days) throw j; delete j.status;
+          j.days.forEach(function (x) { var di = C.iso(x, j.month), c = candOf(name).c[di]; if (c && Object.keys(c).length) x.image = { has: true, file: candFile(name, di) || (x.image && x.image.file) || '' }; });
+          return C.put(p, j).then(function (r) { if (!r.ok) throw r; j.savedAt = r.at; j.savedBy = me.id; cache[name] = j; if (doc && doc.sns === j.sns && doc.month === j.month && proj === p) doc = j; });
+        });
+      }).catch(function () { toast(T('画像は入りましたが、「画像あり」の印を保存できませんでした', '이미지는 들어갔지만 「이미지 있음」 표시를 저장하지 못했습니다')); }).then(function () {
+        box.classList.remove('busy'); var left = jobs.length - ok;
+        msg.textContent = ok + T('枚入れました', '장 넣었습니다') + (left ? T('。入らなかった：', '. 실패: ') + left + T('枚', '장') : '');
+        if (left) { var again = el('button', 'btn sm', T('残りをもう一度', '나머지 다시')); again.type = 'button'; again.addEventListener('click', function () { ask.textContent = ''; run(jobs.filter(function (j) { return j.done !== true; })); }); ask.appendChild(again); }
+        else draw();
+      });
+    }
+    return box;
+  }
   function imgBox(day) {
+    if (multi(day)) return candBox(day);
     var box = el('div', 'pm-img'), di = C.iso(day, mOf(day)), name = sns + '-' + mOf(day), spec = C.imgSpec(sns, proj);
     var upload = function (f) {
       if (!f || !/^image\//.test(f.type)) { toast(T('画像のファイルをえらんでください', '이미지 파일을 고르세요')); return; }
