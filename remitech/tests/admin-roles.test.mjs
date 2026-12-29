@@ -7,6 +7,9 @@ if (!globalThis.crypto) globalThis.crypto=webcrypto;
 let source=await readFile(new URL('../worker/chores-worker.js',import.meta.url),'utf8');
 source=source.replace('import { DurableObject } from "cloudflare:workers";','class DurableObject {}');
 source=source.replace(/from "(\.\/[^"\n]+)"/g,(_,path)=>'from '+JSON.stringify(new URL('../worker/'+path,import.meta.url).href));
+// オーナーのメールは書かず、試験用のメールのしるしに差しかえる
+const ownerMark=await webcrypto.subtle.digest('SHA-256',new TextEncoder().encode('owner|owner.test@gmail.com'));
+source=source.replace(/(OWNER_MAIL_HASHES\s*=\s*)\[[^\]]*\]/,(_,h)=>h+JSON.stringify([Buffer.from(ownerMark).toString('hex')]));
 const {HubDO}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 function setup(actor){
  const data=new Map([['u:owner',{id:'owner',member:true}],['u:boss',{id:'boss',member:true,admin:true}],['u:boss2',{id:'boss2',member:true,admin:true}],['u:fan',{id:'fan',member:false}],['u:fan2',{id:'fan2',member:false}],['ss:x',{id:'boss2',exp:Date.now()+1e5}]]);
@@ -34,8 +37,8 @@ test('general users cannot use admin operations',async()=>{
 });
 test('register makes a general user and keeps an optional email without granting rights',async()=>{
  const c=setup(null);c.hub.limited=async()=>false;c.hub.bump=async()=>{};
- let r=await c.call('register',{id:'newbie',pw:'longpassword',email:'Jaykim.Can@Gmail.com'});
- assert.equal(r.ok,true);assert.equal(r.user.member,false);assert.equal(r.user.admin,false);assert.equal(r.user.email,'jaykim.can@gmail.com');
+ let r=await c.call('register',{id:'newbie',pw:'longpassword',email:'Owner.Test@Gmail.com'});
+ assert.equal(r.ok,true);assert.equal(r.user.member,false);assert.equal(r.user.admin,false);assert.equal(r.user.email,'owner.test@gmail.com');
  assert.equal((await c.call('register',{id:'bad1',pw:'longpassword',email:'nope'})).status,400);
 });
 test('NACHA uses the same accounts and sessions as the hub, with its own roles and owner',async()=>{
@@ -126,11 +129,11 @@ test('real-size google tokens (over 1KB) are accepted',async()=>{
 // オーナーのメール（2026-11-09）
 test('google sign-in with the owner email makes the owner; plain email accounts with it do not',async()=>{
  const c=gsetup(null);
- globalThis.fetch=async u=>new Response(JSON.stringify({aud:'cid',iss:'accounts.google.com',email_verified:'true',exp:String(Date.now()/1000+600),sub:'999',email:'Jaykim.Can@gmail.com'}));
- let r=await c.call('register',{email:'jaykim.can@gmail.com',pw:'longpassword'});assert.equal(r.user.owner,false);
- r=await c.call('google',{credential:'x'});assert.equal(r.user.owner,true);assert.equal(r.user.admin,true);assert.equal(r.user.id,'jaykim.can2');
+ globalThis.fetch=async u=>new Response(JSON.stringify({aud:'cid',iss:'accounts.google.com',email_verified:'true',exp:String(Date.now()/1000+600),sub:'999',email:'Owner.Test@gmail.com'}));
+ let r=await c.call('register',{email:'owner.test@gmail.com',pw:'longpassword'});assert.equal(r.user.owner,false);
+ r=await c.call('google',{credential:'x'});assert.equal(r.user.owner,true);assert.equal(r.user.admin,true);assert.equal(r.user.id,'owner.test2');
  assert.equal(r.user.hasPassword,false);assert.ok(r.user.lastAt);
- const n=c.hub.nacha();const pu=n.publicUser(c.data.get('u:jaykim.can2'));assert.equal(pu.owner,true);
+ const n=c.hub.nacha();const pu=n.publicUser(c.data.get('u:owner.test2'));assert.equal(pu.owner,true);
 });
 
 // 開発者の権限と開発資料（2026-11-09）
