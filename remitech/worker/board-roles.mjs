@@ -204,7 +204,7 @@ export function cleanOrg(o, now) {
 // ===== 会員ごとの閲覧権限（2026-12-29 remitech「レミテクページで会員管理に関するページを追加。今はオーナーである私のみ見られる非公開ページを見れる権限をあたえるため」）=====
 // 人（確認ずみのメール）ごとに、区分（level：""＝一般・staff＝関係者・admin＝管理者）と担当プロジェクト（管理者だけ）を選ぶ。
 // 区分ごとの権限（2026-12-29 remitech「ハイワークスは関係者でもみてよい。外部は予約見れない。共有リンクで見れるようにはできる。外部は一般ユーザーである。一般は投稿管理見れない」）：
-//   一般＝KPI だけ（予約管理は閉じるまで見られる）、関係者＝予約・投稿管理・タスク・ハイワークスを見る、管理者＝担当の予約と投稿管理を編集・HIYOKO 担当はハイワークスも編集
+//   一般＝KPI と予約管理の一般の画面だけ（同日「予約管理だけど、管理者ページと一般ページがあるので、一般は公開にして良い」）、関係者＝予約管理の社内の内容・投稿管理・タスク・ハイワークスを見る、管理者＝担当の予約と投稿管理を編集・HIYOKO 担当はハイワークスも編集
 // pages は区分のほかに人ごとに足す「見る」だけの権限（いま画面で足せるのは AI記録）。書く・直す・会員管理は増えない。
 // 置き場は board:grants = [{ email, level, projects, pages, at }]。付け外しはオーナーだけ（/board/members）。メールは公開リポジトリに入れない
 //   posts＝投稿管理、ai＝AI記録、tasks＝タスク（いいね・フォローの分析も）、inquiries＝ハイワークス（お客さんの問い合わせ。タスクの中にあるので tasks も付く）
@@ -248,9 +248,10 @@ export function grantsOf(claims, list) {
 }
 // 開けるページ＝付けた権限＋区分（関係者以上は投稿管理・タスク・ハイワークス）。メニューの表示に使う
 export const pagesOf = (who, granted) => (who && who.owner ? [...PAGES] : cleanPages([...granted, ...(who ? ["posts", "tasks", "inquiries"] : [])]));
-// 予約管理の共有リンクで見せる形（ログインなし・見るだけ）。予約の状態だけを残し、リンク・メモ・理由の文・担当の人の名前は出さない
-export function sharedBook(book) {
-  const memos = {};
+// 予約の記録を、ログインなし・一般の人に返す形（予約管理の「一般」の画面）。出してよいものだけを選ぶ：予約の状態・行の形・休日。
+// メモ・確認先のリンク・要対応・作業中・理由の文・担当の人の名前は出さない。memos に新しい種類を足しても、ここに書かなければ外には出ない
+export function publicBook(book) {
+  const memos = {}, blank = { ja: "", en: "", ko: "" };
   for (const [k, v] of Object.entries(book.memos || {})) {
     const kind = k.split("|")[0], s = String(v || "");
     if (kind === "skip") memos[k] = s.split(":")[0];
@@ -258,7 +259,9 @@ export function sharedBook(book) {
     else if (kind === "post" || kind === "rowoff") memos[k] = s;
     else if (kind === "mat") memos[k] = s.replace(/^ai~/, "").split(":")[0];
   }
-  return { slots: book.slots || {}, memos };
+  const newSlots = Object.fromEntries(Object.entries(book.newSlots || {}).map(([k, v]) => [k, { ...Object.fromEntries(["date", "channel", "platform", "time", "label", "type", "scheduled", "reply", "skip"].filter((f) => v && f in v).map((f) => [f, v[f]])), owner: "", text: blank, note: blank, need: blank }]));
+  const replies = Object.fromEntries(Object.entries(book.replies || {}).map(([k, v]) => [k, { st: (v && v.st) || "", memo: "" }]));
+  return { holidays: book.holidays || {}, assignees: {}, slots: book.slots || {}, newSlots, telegram: book.telegram || {}, links: {}, labels: [], memos, replies, hideRows: book.hideRows || [], addRows: book.addRows || [] };
 }
 export const isSns = (name) => /^(x|ig|fb|tt|yt|th|tg)-/.test(String(name || ""));
 // /posts の文書のうち、付けた権限で読めるもの。投稿の企画・AI記録・いいねの記録が同じ口に入っているので、名前の頭で分ける

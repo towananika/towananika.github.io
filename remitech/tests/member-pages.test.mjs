@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { OWNER_UID, FIREBASE_PROJECT, cleanPages, setGrant, grantsOf, grantReads } from '../worker/board-roles.mjs';
+import { OWNER_UID, FIREBASE_PROJECT, cleanPages, setGrant, grantsOf, grantReads, publicBook } from '../worker/board-roles.mjs';
 
 const base = new URL('../worker/', import.meta.url);
 const source = (await readFile(new URL('chores-worker.js', base), 'utf8'))
@@ -99,7 +99,7 @@ test('divisions: staff only read, admins write their own projects, taking it awa
   let me = await go('/board/me', m); assert.equal(me.level, 'staff'); assert.deepEqual(me.role.accounts, []); assert.deepEqual(me.pages, ['posts', 'tasks', 'inquiries']);
   assert.deepEqual(await readable(go, m), ['x', 'likes', 'lkrun']); assert.equal((await go('/posts', m, { op: 'me' })).projects.filter((p) => p.write).length, 0);
   assert.equal((await go('/board/inquiries', m)).write, false); assert.equal(await put('hiyoko', 'x-2026-12'), 403); assert.equal(await book('nacha'), 403);
-  assert.equal((await go('/board/members', m)).status, 403); assert.equal((await go('/board/book', m)).status, 403);
+  assert.equal((await go('/board/members', m)).status, 403);
   await set({ level: 'admin', projects: ['nacha'] });
   me = await go('/board/me', m); assert.equal(me.level, 'admin'); assert.equal(me.role.name, '山田'); assert.ok(me.role.accounts.includes('nacha|IGS') && !me.role.accounts.some((a) => a.startsWith('hiyoko')));
   assert.equal(await put('nacha', 'x-2026-12'), 200); assert.equal(await put('hiyoko', 'x-2026-12'), 403); assert.equal(await put('nacha', 'likes-2026-12'), 403);
@@ -112,20 +112,21 @@ test('divisions: staff only read, admins write their own projects, taking it awa
   await set({ level: '' }); assert.equal((await go('/board/me', m)).level, 'general'); assert.deepEqual(await readable(go, m), []); assert.equal(await book('hiyoko'), 403);
 });
 
-test('booking board: open until the owner closes it, then staff and up only; share links show no notes or links', async () => {
+test('booking records: anyone gets the state only; notes, links, names and reasons go to staff and up', async () => {
   const go = hub(), s = await token('staff@x.com'), g = await token('g@x.com'), k = 'hiyoko|2026-12-01|X|17:00', web = { Origin: 'https://towananika.github.io' };
   await go('/book', owner, { kind: 's', key: k, value: { scheduled: true } });
-  for (const [key, value] of [['go|' + k, 'URL https://example.com/secret'], ['note|' + k, 'ひみつ'], ['own|' + k, '担当名'], ['skip|' + k, 'etc:ひみつ'], ['ok|' + k, 'role:担当名:2026-12-01'], ['mat|' + k, 'ai~ready:ひみつ']]) assert.equal((await go('/book', owner, { kind: 'm', key, value })).status, 200, key);
-  assert.equal((await go('/book', '', null, web)).slots[k].scheduled, true); assert.equal((await go('/board/book', owner)).closed, false);
-  assert.equal((await go('/board/book', owner, { op: 'closed', on: 'x' })).status, 400);
-  assert.equal((await go('/board/book', owner, { op: 'closed', on: true })).closed, true);
-  assert.equal((await go('/book', '', null, web)).status, 401); assert.equal((await go('/book', g, null, web)).status, 403);
-  const pc = await go('/book'); assert.deepEqual(Object.keys(pc).sort(), ['status', 'telegram']);
-  for (const t of [s, owner]) { const b = await go('/book', t, null, web); assert.equal(b.slots[k].scheduled, true); assert.equal(b.closed, true); }
-  const m = await go('/board/book', owner, { op: 'make', days: 7, note: '外部' }), v = await go('/book-view', '', { token: m.token }, web);
-  assert.equal(v.slots[k].scheduled, true); assert.ok(!/ひみつ|担当名|example/.test(JSON.stringify(v)), JSON.stringify(v)); assert.equal(v.memos['skip|' + k], 'etc'); assert.equal(v.memos['ok|' + k], 'owner:2026-12-01');
-  assert.equal((await go('/inquiry-view', '', { token: m.token })).status, 404);   // 予約管理のリンクで問い合わせは開かない
-  assert.equal((await go('/book-view', '', { token: '0'.repeat(48) })).status, 404);
-  await go('/board/book', owner, { op: 'revoke', id: m.shares[0].id }); assert.equal((await go('/book-view', '', { token: m.token })).status, 404);
-  await go('/board/book', owner, { op: 'closed', on: false }); assert.equal((await go('/book', '', null, web)).status, 200);
+  for (const [key, value] of [['go|' + k, 'URL https://example.com/secret'], ['note|' + k, 'ひみつ'], ['need|' + k, 'ひみつ'], ['own|' + k, '担当名'], ['skip|' + k, 'etc:ひみつ'], ['ok|' + k, 'role:担当名:2026-12-01'], ['mat|' + k, 'ai~ready:ひみつ'], [k, 'ひみつ'], ['newkind|' + k, 'ひみつ']]) assert.equal((await go('/book', owner, { kind: 'm', key, value })).status, 200, key);
+  assert.equal((await go('/book', owner, { kind: 'a', key: '2026-12-01', value: '担当名' })).status, 200);
+  for (const t of ['', g]) {
+    const b = await go('/book', t, null, web); assert.equal(b.status, 200); assert.equal(b.full, false); assert.equal(b.slots[k].scheduled, true);
+    assert.ok(!/ひみつ|担当名|example/.test(JSON.stringify(b)), JSON.stringify(b)); assert.equal(b.memos['skip|' + k], 'etc'); assert.equal(b.memos['ok|' + k], 'owner:2026-12-01'); assert.equal(b.memos['mat|' + k], 'ready'); assert.ok(b.telegram);
+  }
+  for (const t of [s, owner]) { const b = await go('/book', t, null, web); assert.equal(b.full, true); assert.equal(b.memos['note|' + k], 'ひみつ'); assert.equal(b.assignees['2026-12-01'], '担当名'); }
+  await go('/board/members', owner, { email: 'g@x.com', level: 'staff', pages: [] }); assert.equal((await go('/book', g, null, web)).full, true);
+  await go('/board/members', owner, { email: 'g@x.com', level: '', pages: ['posts'] }); assert.equal((await go('/book', g, null, web)).full, false);
+});
+
+test('new slots keep their place but not their owner, text or notes', () => {
+  const b = publicBook({ newSlots: { a: { date: '2026-12-01', channel: 'ret', platform: 'X', time: '09:00', label: 'X', scheduled: true, owner: '担当名', text: { ja: '下書き' }, note: { ja: 'メモ' }, check: '確認' } }, links: { a: { url: 'https://example.com' } }, labels: [{ text: 'x' }], replies: { r: { st: 'skip', memo: 'メモ' } } });
+  assert.equal(b.newSlots.a.scheduled, true); assert.equal(b.newSlots.a.text.ja, ''); assert.equal(b.replies.r.st, 'skip'); assert.ok(!/担当名|下書き|メモ|確認|example/.test(JSON.stringify(b)));
 });

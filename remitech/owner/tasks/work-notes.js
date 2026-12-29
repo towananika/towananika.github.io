@@ -3,7 +3,7 @@
 // 中身は aiLog.add の kind like・follow・unfollow（ai/ailog.js）。読むだけ。全部の欄と「確認した・問題あり」は、くわしく（AI記録のページの1件）で見る
 import { tr } from '/remitech/owner/owner-nav.js?v=17';
 import * as C from '/remitech/owner/ai/ai-core.js?v=2';
-import * as L from '/remitech/owner/ai/ailog.js?v=3';
+import * as L from '/remitech/owner/ai/ailog.js?v=4';
 
 const FIRST = '2026-12';   // AI記録を始めた月
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

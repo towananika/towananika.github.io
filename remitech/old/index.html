@@ -4509,7 +4509,7 @@
   function reelTime(day, pf) { return pf === "IGS" && String(day) >= "2026-12-01" ? "16:00" : "17:00"; }
   function bookApi() { return String(CHORE_API).replace(/\/chores$/, "/book"); }
   // 読むのは共通の部品で（予約管理を関係者以上だけにしているときは、ログインの鍵を付ける。2026-12-29）
-  function bookGet() { return import("/remitech/owner/book-read.js?v=1").then(function (m) { return m.readBook(); }).then(function (r) { return r.book; }); }
+  function bookGet() { return import("/remitech/owner/book-read.js?v=2").then(function (m) { return m.readBook(); }).then(function (r) { return r.book; }); }
   var bkOut = "";
   function bookPush(kind, key, value) {
     var code = teamCode();

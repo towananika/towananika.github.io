@@ -1,7 +1,7 @@
 // AIの作業記録の画面（2026-12-24）。中身の決まりは ai-core.js、読み書きは ailog.js
 import { renderWho, tr, isOwnerNow } from '/remitech/owner/owner-nav.js?v=17';
 import * as C from './ai-core.js?v=2';
-import * as L from './ailog.js?v=3';
+import * as L from './ailog.js?v=4';
 document.addEventListener('tri-user', (e) => { renderWho(e.detail); if (e.detail) load(); });
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) { renderWho(window.TRI_USER); if (window.TRI_USER) load(); } }).catch(() => renderWho(null));
 

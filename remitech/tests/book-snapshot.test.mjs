@@ -19,7 +19,8 @@ function fake(rows) {
   s.transaction = (fn) => fn(s);
   return s;
 }
-const hub = (st) => new mod.HubDO({ storage: st, getWebSockets: () => [], setWebSocketAutoResponse() {} }, {});
+// 写しの確かめなので、社内の内容まで読める人として読む
+const hub = (st) => Object.assign(new mod.HubDO({ storage: st, getWebSockets: () => [], setWebSocketAutoResponse() {} }, {}), { bookFull: async () => true });
 const call = async (h, path, body) => (await h.fetch(new Request('https://x' + path, body ? { method: 'POST', body: JSON.stringify(body) } : {}))).json();
 
 test('2回目からの読み込みは、行の数が増えても数行だけ', async () => {

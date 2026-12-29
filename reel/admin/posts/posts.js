@@ -88,7 +88,7 @@ async function hubBook(date, platform, scheduled, retry = true) {
   } catch { return false; }
 }
 async function syncHub() {
-  let slots = {}; try { const { book } = await (await import('/remitech/owner/book-read.js?v=1')).readBook(); if (!book) return; slots = book.slots || {}; } catch { return; }
+  let slots = {}; try { const { book } = await (await import('/remitech/owner/book-read.js?v=2')).readBook(); if (!book) return; slots = book.slots || {}; } catch { return; }
   for (const w of weeks) for (const d of w.days || []) for (const pf of ['IG', 'X']) {
     if (!d.posts?.[pf]) continue;
     const on = !!slots[`reel|${d.date}|${pf}|17:00`]?.scheduled, k = pf + '|' + d.date, p = plan[k] || {};

@@ -168,5 +168,5 @@ Worker は `.github/workflows/remitech-deploy-worker.yml` で、`remitech/worker
 
 まとめて外から入れるとき（Claude が控えの画像を入れる用）：書ける人が `op:'uplink'`（project・sns・month、`hash`＝合言葉（16進48文字）の SHA-256）で15分だけの合言葉を認め、`?u=<合言葉>&n=` で送る。合言葉は送る側が作るので、画面から取り出さない。画面では `PostsCore.imgUplink('nacha','x','2027-01',hash)`。その月の、まだない番号に入れるだけで、見る・選ぶ・消す・入れかえるはできない（KV `pimgu:<token>`、鍵は合言葉の SHA-256、TTL 900）。
 
-## 会員の区分と予約管理の公開範囲（2026-12-29）
-`/board/members`（区分・担当・例外）、`/board/book`（予約管理を関係者以上だけにするか・共有リンク）はオーナーだけ。`/book-view` は共有リンクの合言葉で開く見るだけの口。決まりと権限の表は `owner/CLAUDE.md` の会員管理の節。
+## 会員の区分と予約の記録の見え方（2026-12-29）
+`/board/members`（区分・担当・例外）はオーナーだけ。`GET /book` は、関係者以上には全部、ほかの人には予約の状態だけを返す。決まりと権限の表は `owner/CLAUDE.md` の会員管理の節。

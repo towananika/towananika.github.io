@@ -83,7 +83,7 @@ async function syncBookMark(id, sn, on) {
 }
 async function pullBookMarks() {
   try {
-    const { book: bk } = await (await import('/remitech/owner/book-read.js?v=1')).readBook();
+    const { book: bk } = await (await import('/remitech/owner/book-read.js?v=2')).readBook();
     if (!bk) return;
     const slots = (bk && bk.slots) || {};
     const { year, posts } = window.YuyuPosts.parsePosts(MD);
