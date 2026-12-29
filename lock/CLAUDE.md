@@ -7,6 +7,7 @@
 - 鍵は、サーバー（`hibiki/worker/notes.js` の `site`）が、そのプロジェクトの役割を毎回確かめて渡す。絵や共通の部品（CSS、JS）は公開のまま読む。
 - 鍵がもれた心配がある時は、オーナーの鍵（`/triathlon-notes/` の合言葉）ごと替える。
 - いま鍵があるもの：`triathlon/dev/` の開発と企画の12ページ（管理者以上）、`play/light/plan/`（オーナーだけ）。遊べる試作（`triathlon/dev/battle.html` など）は公開のまま。SNSの実数（`hiyoko/analysis`）も、本人の答え「そのままにする」（2026-12-29）で公開のまま。
+- ほかに `yuyu/admin/`（管理者以上）、`reel/admin/`（REEL の関係者以上）。
 - 段階を変える時は、共有フォルダの `levels.json`。`<script src>` で読む部品は暗号化できないので、元のフォルダに入れず公開の場所に置くか、ページの中に書く。
 - 役割は `hibiki/worker/people.js` の `ROLE_PROJECTS` にあるプロジェクトだけ。ないサイト（`play`）は、オーナーだけが開ける。
 
