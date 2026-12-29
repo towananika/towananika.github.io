@@ -912,7 +912,7 @@ document.getElementById('lkCodeGo').addEventListener('click', () => {
   const b = waitCode; waitCode = null; if (b && document.body.contains(b)) toggleSlot(b);
 });
 // ログインの確認が済んでから読む（済む前に開いたときは tri-user で読む）
-const drawHw = () => { if (window.TRI_USER) import('./hiworks.js?v=11').then((m) => m.drawInquiries(document.getElementById('hwBody'))); };
+const drawHw = () => { if (window.TRI_USER) import('./hiworks.js?v=12').then((m) => m.drawInquiries(document.getElementById('hwBody'))); };
 document.addEventListener('tri-user', () => { if (location.hash === '#hiworks') drawHw(); });
 let SHOWN = '';   // いま出している画面（同じ画面の中でページを移るだけなら、読み直さない）
 const PAGED = { analysis: 'anaNav', 'follow-analysis': 'faNav', 'follow-check': 'fcNav' };   // 中をさらにページに分けた画面と、その並び。#analysis-who などは「画面-ページ」
