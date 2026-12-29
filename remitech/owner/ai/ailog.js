@@ -3,10 +3,11 @@
 // （/posts は5プロジェクトの名前しか受け取らない。'nacha' の口は NACHA だけの関係者も読めるので使わない）。
 // AI の使い方（オーナーでログインした REMITECH の AI記録・予約管理・タスクのページのコンソール）：
 //   await aiLog.add({ p:'ret', kind:'book', ch:'X', title, ask, saw, picks, ops, res, keys, thread })  → { ok, id, url }
+//   いいね・フォロー・解除は { p, kind:'like'|'follow'|'unfollow', ch, title, res } だけでよい。相手と理由は likeLog.add・followCheck.unfollow に1回だけ書く
 //   await aiLog.fix(id, { ops:[…全部…], res:{…} })   …書き足す・直す（前の中身は残る）
 //   await aiLog.feedback('ret', 'book')               …人の「問題あり」と確認のことば。同じ作業を始める前に読む
 // 人の確認（確認した・問題あり）は AI記録のページの中だけ。ここには出さない（AI は押さない）。
-import * as C from './ai-core.js?v=1';
+import * as C from './ai-core.js?v=2';
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || '').replace(/\/chores.*$/, '') || 'https://remitech-chores.jaykim-can.workers.dev'; } catch { return 'https://remitech-chores.jaykim-can.workers.dev'; } })();
 const LAST = 'ailog-last';
 async function call(path, body) {

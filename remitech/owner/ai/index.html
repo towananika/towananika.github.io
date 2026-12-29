@@ -34,6 +34,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 16px;margin:0 0 12px}
 h1{margin:0;font-size:1.6rem;line-height:1.4}
 .head a{font-size:14px}
+.tonote{margin:-4px 0 12px;font-size:14px;color:var(--muted)}
 .chips{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;font:700 14px/1 var(--f);min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
 .chips button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
@@ -98,6 +99,7 @@ details.old{margin-top:26px}details.old>summary{cursor:pointer;font-weight:700;f
 </div></header>
 <main class="wrap">
   <div class="head"><h1 data-ko="AI 작업 기록">AIの作業記録</h1><a href="/remitech/owner/ai/guide/" data-ko="보는 법·기록 규칙">見方と記録の決まり</a></div>
+  <p class="tonote" data-ko="좋아요·팔로우 기록은 태스크에 있습니다: <a href=&quot;/remitech/owner/tasks/#like-log&quot;>좋아요</a>·<a href=&quot;/remitech/owner/tasks/#follow-log&quot;>팔로우</a>·<a href=&quot;/remitech/owner/tasks/#follow-check&quot;>언팔</a>">いいね・フォローの記録はタスクにあります：<a href="/remitech/owner/tasks/#like-log">いいね</a>・<a href="/remitech/owner/tasks/#follow-log">フォロー</a>・<a href="/remitech/owner/tasks/#follow-check">解除</a></p>
   <div class="chips" id="chips" role="group" aria-label="絞り込み" data-ko-label="필터"></div>
   <div class="flt">
     <select id="fm" aria-label="月" data-ko-label="월"></select>
@@ -109,6 +111,6 @@ details.old{margin-top:26px}details.old>summary{cursor:pointer;font-weight:700;f
   <div id="out"><div class="sk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…"><i class="k"></i><i class="k"></i><i class="k"></i></div></div>
 </main>
 <footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
-<script type="module" src="/remitech/owner/ai/page.js?v=2"></script>
+<script type="module" src="/remitech/owner/ai/page.js?v=3"></script>
 </body>
 </html>
