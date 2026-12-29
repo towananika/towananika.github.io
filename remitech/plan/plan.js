@@ -722,7 +722,9 @@
   function redraw(show) { if (isSimple() && editing === null) draw(); else show(); }
   function toPng(blob) {
     if (blob.type === 'image/png') return Promise.resolve(blob);
-    return createImageBitmap(blob).then(function (b) { var c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); return new Promise(function (ok) { c.toBlob(ok, 'image/png'); }); });
+    return (blob.type === 'image/webp' ? C.imgPng(blob) : Promise.resolve(null)).then(function (p) {
+      return p || createImageBitmap(blob).then(function (b) { var c = document.createElement('canvas'); c.width = b.width; c.height = b.height; c.getContext('2d').drawImage(b, 0, 0); return new Promise(function (ok) { c.toBlob(ok, 'image/png'); }); });
+    });
   }
   function sizeOf(file) { return createImageBitmap(file).then(function (b) { var r = [b.width, b.height]; b.close && b.close(); return r; }, function () { return [0, 0]; }); }
   // その日の image（has・file）を最新の記録に書く（ほかの人の編集を消さないよう読み直してから）
