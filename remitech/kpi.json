@@ -8617,7 +8617,7 @@
       "date": "2026-12-29",
       "channel": "hiyoko",
       "platform": "YT",
-      "followers": 120,
+      "followers": 121,
       "videos": 249,
       "views": 72863,
       "source": "auto"
@@ -8635,8 +8635,11 @@
       "date": "2026-12-29",
       "channel": "nacha",
       "platform": "X",
-      "followers": 144,
-      "following": 147,
+      "followers": 143,
+      "following": 154,
+      "views7": 468,
+      "eng7": 36,
+      "posts7": 7,
       "source": "auto"
     },
     {
@@ -8654,7 +8657,7 @@
       "platform": "X",
       "followers": 774,
       "following": 827,
-      "views7": 306,
+      "views7": 313,
       "eng7": 18,
       "posts7": 7,
       "source": "auto"
@@ -8665,21 +8668,24 @@
       "platform": "X",
       "followers": 372,
       "following": 2153,
+      "views7": 62,
+      "eng7": 1,
+      "posts7": 1,
       "source": "auto"
     },
     {
       "date": "2026-12-29",
       "channel": "yuyu",
       "platform": "X",
-      "followers": 33,
-      "following": 31,
-      "views7": 126,
-      "eng7": 18,
+      "followers": 34,
+      "following": 33,
+      "views7": 33,
+      "eng7": 7,
       "posts7": 2,
       "source": "auto"
     }
   ],
-  "updated": "2026-12-28T20:51:13.702690+00:00",
+  "updated": "2026-12-29T04:15:40.904472+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -8689,11 +8695,10 @@
     ]
   },
   "daily": {
-    "ran": "2026-12-29T05:49:04+09:00",
-    "ok": 9,
+    "ran": "2026-12-29T13:13:55+09:00",
+    "ok": 8,
     "failed": [
-      "nacha X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "ret X: この7日の投稿の数が取れなかった（フォロワーは記録）"
+      "hiyoko X: 取れなかった（api.fxtwitter.com HTTP Error 404: Not Found; api.fxtwitter.com HTTP Error 404: Not Found; api.vxtwitter.com HTTP Error 500: Internal Server Error）"
     ]
   }
 }
