@@ -126,7 +126,7 @@ test('candidates: full + small, pick decides what link returns, delete clears th
  assert.equal((await a.call({...pick,n:2})).tent,false);assert.deepEqual(await tents(),{});
  assert.equal((await a.call({...link,op:'delete',n:2})).ok,true);
  assert.deepEqual([...a.kvd.keys()].filter(k=>!k.startsWith('pimgl:')),[]);
- for(const n of ['0','5','x','1:2'])assert.equal((await a.put(q+'&n='+n,PNG)).status,400);
+ for(const n of ['0','21','x','1:2'])assert.equal((await a.put(q+'&n='+n,PNG)).status,400);
  assert.equal((await a.put(q+'&th=1',B)).status,400);
  assert.equal((await a.put(q+'&n=1&th=1',new Uint8Array(400001),'image/jpeg')).status,413);
  assert.equal((await setup('fan',a.kvd).get(q+'&n=2&th=1')).status,403);
@@ -158,4 +158,20 @@ test('upload ticket: writers only, one month, empty slots only, no read, pick or
  assert.equal((await o.put('u='+token,JSON.stringify({op:'delete',project:'nacha',sns:'x',date:'2027-01-05',n:2}),'application/json')).status,400);
  assert.equal((await o.put(u+'&slot=video',PNG,'video/mp4')).status,400);
  assert.equal((await o.call({op:'pick',project:'nacha',sns:'x',date:'2027-01-05',n:2})).status,401);
+});
+// 何枚でも選ぶ（2026-12-29「一つまたは複数枚を選択」「それは確定イメージである」）。並びが投稿の順、0 は前からある1日1枚の画像
+test('several picks: order kept, legacy image is number 0, none can be chosen, delete drops only that one, old single picks still read',async()=>{
+ const a=setup('na'),q='project=nacha&sns=x&date=2027-01-02',day={project:'nacha',sns:'x',date:'2027-01-02'},pick=(ns,more)=>a.call({...day,op:'pick',ns,...more}),list=async()=>{const l=await a.call({op:'list',project:'nacha',name:'x-2027-01'});return [l.sels['2027-01-02'],l.picks['2027-01-02'],l.tents['2027-01-02']]};
+ const link=async()=>{const r=await a.call({...day,op:'link'});return r.status===200?r.file:r.status};
+ await a.put(q+'&file=old.png',new Uint8Array([5]));
+ for(const n of [1,3,12]){assert.equal((await a.put(q+'&n='+n+'&file=2-'+n+'.png',PNG)).ok,true);assert.equal((await a.put(q+'&n='+n+'&th=1&file=2-'+n+'.png',PNG,'image/jpeg')).ok,true);}
+ assert.equal(await link(),'old.png');assert.deepEqual(await list(),[undefined,undefined,undefined]);
+ assert.deepEqual((await pick([12,1])).ns,[12,1]);assert.deepEqual(await list(),[[12,1],12,undefined]);assert.equal(await link(),'2-12.png');
+ assert.deepEqual(new Uint8Array(await (await a.get(q+'&n=0')).arrayBuffer()),new Uint8Array([5]));
+ assert.equal((await pick([0,3],{tent:true})).tent,true);assert.deepEqual(await list(),[[0,3],0,true]);assert.equal(await link(),'old.png');
+ for(const bad of [[1,1],[21],[-1],['1'],'1',[1.5]])assert.equal((await pick(bad)).status,400);
+ assert.equal((await pick([2])).status,404);assert.equal((await setup('nm',a.kvd).call({...day,op:'pick',ns:[1]})).status,403);
+ assert.equal((await a.call({...day,op:'delete',n:3})).ok,true);assert.deepEqual(await list(),[[0],0,true]);
+ assert.equal((await pick([])).ok,true);assert.deepEqual(await list(),[[],undefined,undefined]);assert.equal(await link(),404);assert.equal((await a.get(q)).status,404);
+ a.kvd.set('pimgp:nacha:x-2027-01:2027-01-02',{v:'1',m:{n:1}});assert.deepEqual(await list(),[[1],1,undefined]);assert.equal(await link(),'2-1.png');
 });
