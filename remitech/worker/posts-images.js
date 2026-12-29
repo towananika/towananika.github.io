@@ -17,30 +17,33 @@ const okSns = (s) => typeof s === 'string' && /^[a-z]{1,8}$/.test(s);
 const okDate = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 const keyOf = (p, sns, date) => `pimg:${p}:${sns}-${date.slice(0, 7)}:${date}`;
 
-// ---- 1日に何枚も（候補1〜4。2026-12-29 remitech「投稿するイメージまでアップして見せる」）----
-// NACHA X は1日に候補が4枚。一覧は軽い画像、押したら原寸。上の「1日1枚」（n なし）はそのまま使える。
+// ---- 1日に何枚も（候補1〜20。2026-12-29 remitech「投稿するイメージまでアップして見せる」）----
+// 一覧は軽い画像、押したら原寸。前からある「1日1枚」（n なし）の画像は 0 番として扱う（2026-12-29 remitech「複数のイメージをアップできるように」「一つまたは複数枚を選択」「それは確定イメージである」）。
 //   POST /posts-img?…&date=2027-01-01&n=2&file=1-2.png&w=&h=（本文は原寸）→ 入れる・入れかえる（つぎに軽い画像も送ると一覧に出る）
 //   POST /posts-img?…&n=2&th=1&size=<原寸のバイト数>&w=&h=&file=（本文は軽い画像。400KB まで）
 //   POST /posts-img { op:'pick', project, sns, date, n, tent } → 投稿する1枚を選ぶ（n:0 で取り消し。tent:true は仮の採用＝あとで選び直す印）
+//   POST /posts-img { op:'pick', …, ns:[3,1], tent } → 何枚でも選ぶ。並びが投稿の順。[] は「どれも選ばない」。0 は1日1枚の画像
 //   GET  /posts-img?…&n=2（原寸）、&n=2&th=1（軽い画像）
-//   op:'list' は cands { 日付: { n: 説明 } } と picks { 日付: n }、tents { 日付: true }（仮の採用）も返す。n なしの link・GET は、選んだ1枚 → 1日1枚の画像 の順にさがす
+//   op:'list' は cands { 日付: { n: 説明 } } と picks { 日付: 1枚目の n }、sels { 日付: [n…] }（選んだ全部、投稿の順）、tents { 日付: true }（仮の採用）も返す。n なしの link・GET は、選んだ1枚 → 1日1枚の画像 の順にさがす
 //   POST /posts-img { op:'uplink', project, sns, month, hash } → { sec }（書ける人だけ。15分だけの「入れる専用」の合言葉を認める。合言葉は送る側が作り、ここには SHA-256 だけ渡す＝画面から合言葉を取り出さない。2026-12-29 remitech「PC使わず、ブラウザで完結できるように」）
 //   POST /posts-img?u=<合言葉>&project=&sns=&date=&n=（本文は画像）→ その月の、まだない番号に入れるだけ。見る・選ぶ・消す・入れかえるはできない
 // 原寸は投稿日の30日あとに自動で消える（無料の KV は全部で 1GB、1か月ぶんが約 280MB のため。元はPCにある）。軽い画像は残る。
 // 鍵は 原寸 pimg:…:<日付>:<n>、軽い画像 pimgs:…:<日付>:<n>、選んだ印 pimgp:…:<日付>
 const THUMB_MAX = 400_000;
 const KEEP_SEC = 30 * 86400;
-const okN = (n) => Number.isInteger(n) && n >= 1 && n <= 4;
-const numN = (x) => (x === null || x === undefined ? null : /^[1-4]$/.test(String(x)) ? +x : NaN);
+const NMAX = 20;
+const numN = (x) => (x === null || x === undefined ? null : /^(\d|1\d|20)$/.test(String(x)) ? +x : NaN);
+// 選んだ番号の並び。鍵がなければ null（まだ選んでいない）。中身は "3,1"、どれも選ばないは "-"
+const readPick = (t) => (t ? String(t).split(',').filter((x) => /^\d+$/.test(x)).map(Number) : null);
 const smallKey = (p, sns, date, n) => keyOf(p, sns, date).replace(/^pimg:/, 'pimgs:') + ':' + n;
 const pickKey = (p, sns, date) => keyOf(p, sns, date).replace(/^pimg:/, 'pimgp:');
 const fullKey = (p, sns, date, n) => keyOf(p, sns, date) + (n ? ':' + n : '');
 const expireAt = (date) => Math.floor(Math.max(Date.parse(date + 'T00:00:00Z') || 0, Date.now()) / 1000) + KEEP_SEC;
-// n なしで聞かれたとき、どれを出すか
+// n なしで聞かれたとき、どれを出すか（選んだ1枚目 → 1日1枚の画像。どれも選ばないなら null）
 async function pickedKey(kv, p, sns, date, n) {
-  if (n) return fullKey(p, sns, date, n);
-  const k = +(await kv.get(pickKey(p, sns, date)) || 0);
-  return fullKey(p, sns, date, okN(k) ? k : 0);
+  if (n !== null) return fullKey(p, sns, date, n);
+  const ns = readPick(await kv.get(pickKey(p, sns, date)));
+  return ns ? (ns.length ? fullKey(p, sns, date, ns[0]) : null) : fullKey(p, sns, date, 0);
 }
 async function listAll(kv, prefix) {
   const out = []; let cursor;
@@ -155,7 +158,8 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     if (!who.canRead(p)) return send({ error: 'member' }, 403);
     const n = numN(url.searchParams.get('n')), th = url.searchParams.has('th');
     if (Number.isNaN(n) || (th && !n)) return send({ error: 'bad-key' }, 400);
-    const v = await kv.getWithMetadata(th ? smallKey(p, sns, date, n) : await pickedKey(kv, p, sns, date, n), 'arrayBuffer');
+    const key = th ? smallKey(p, sns, date, n) : await pickedKey(kv, p, sns, date, n);
+    const v = key ? await kv.getWithMetadata(key, 'arrayBuffer') : null;
     if (!v || !v.value) return send({ error: 'not-found' }, 404);
     return new Response(v.value, { status: 200, headers: Object.assign({ 'Content-Type': (v.metadata && (th ? v.metadata.thType : v.metadata.type)) || 'image/png', 'Cache-Control': 'private, no-store' }, cors(origin)) });
   }
@@ -185,7 +189,7 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     if (!isProj(p) || !okSns(sns) || !okDate(date)) return send({ error: 'bad-key' }, 400);
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
     const n = numN(q.get('n')), th = q.has('th');
-    if (Number.isNaN(n) || (th && !n)) return send({ error: 'bad-key' }, 400);
+    if (Number.isNaN(n) || n === 0 || (th && !n)) return send({ error: 'bad-key' }, 400);
     const MAXB = th ? THUMB_MAX : MAX;
     if (+(request.headers.get('Content-Length') || 0) > MAXB) return send({ error: 'too-large' }, 413);
     const buf = await request.arrayBuffer();
@@ -227,12 +231,12 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   if (b.op === 'list') {
     const name = typeof b.name === 'string' ? b.name : '';
     if (!/^[a-z]{1,8}-\d{4}-\d{2}$/.test(name)) return send({ error: 'bad-name' }, 400);
-    const items = {}, cands = {}, picks = {}, tents = {}, tail = `:${p}:${name}:`;
+    const items = {}, cands = {}, picks = {}, sels = {}, tents = {}, tail = `:${p}:${name}:`;
     const [full, small, picked] = await Promise.all(['pimg', 'pimgs', 'pimgp'].map((k) => listAll(kv, k + tail)));
     for (const [k, m] of full) if (okDate(k)) items[k] = m;
     for (const [k, m] of small) (cands[k.slice(0, 10)] ||= {})[k.slice(11)] = m;
-    for (const [k, m] of picked) { picks[k] = m.n; if (m.tent) tents[k] = true; }
-    return send({ items, cands, picks, tents, write: who.canWrite(p) });
+    for (const [k, m] of picked) { sels[k] = m.ns || (m.n ? [m.n] : []); if (sels[k].length) picks[k] = sels[k][0]; if (m.tent) tents[k] = true; }
+    return send({ items, cands, picks, sels, tents, write: who.canWrite(p) });
   }
   if (b.op === 'uplink') {
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
@@ -245,14 +249,19 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   if (Number.isNaN(n)) return send({ error: 'bad-key' }, 400);
   if (b.op === 'pick') {
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
-    if (!n) { await kv.delete(pickKey(p, b.sns, b.date)); return send({ ok: true, n: 0 }); }
-    if (!(await kv.get(smallKey(p, b.sns, b.date, n)))) return send({ error: 'not-found' }, 404);
-    await kv.put(pickKey(p, b.sns, b.date), String(n), { metadata: b.tent === true ? { n, tent: true } : { n } });
-    return send({ ok: true, n, tent: b.tent === true });
+    if (b.ns === undefined && !n) { await kv.delete(pickKey(p, b.sns, b.date)); return send({ ok: true, n: 0 }); }
+    const ns = b.ns === undefined ? [n] : b.ns;
+    if (!Array.isArray(ns) || ns.length > NMAX + 1 || new Set(ns).size !== ns.length || !ns.every((x) => Number.isInteger(x) && x >= 0 && x <= NMAX)) return send({ error: 'bad-key' }, 400);
+    const have = await Promise.all(ns.map((x) => kv.get(x ? smallKey(p, b.sns, b.date, x) : keyOf(p, b.sns, b.date), 'stream')));
+    for (const x of have) { try { await x.cancel(); } catch {} }
+    if (have.some((x) => !x)) return send({ error: 'not-found' }, 404);
+    const tent = b.tent === true && ns.length > 0;
+    await kv.put(pickKey(p, b.sns, b.date), ns.join(',') || '-', { metadata: tent ? { ns, tent: true } : { ns } });
+    return send({ ok: true, n: ns.length ? ns[0] : 0, ns, tent });
   }
   if (b.op === 'link') {
     const key = await pickedKey(kv, p, b.sns, b.date, n);
-    const meta = (await kv.getWithMetadata(key, 'stream'));
+    const meta = key ? await kv.getWithMetadata(key, 'stream') : null;
     if (!meta || !meta.value) return send({ error: 'not-found' }, 404);
     try { await meta.value.cancel(); } catch {}
     const t = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, '0')).join('');
@@ -262,9 +271,12 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   if (b.op === 'delete') {
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
     await kv.delete(fullKey(p, b.sns, b.date, n));
-    if (n) {
-      await kv.delete(smallKey(p, b.sns, b.date, n));
-      if (+(await kv.get(pickKey(p, b.sns, b.date)) || 0) === n) await kv.delete(pickKey(p, b.sns, b.date));
+    if (n) await kv.delete(smallKey(p, b.sns, b.date, n));
+    const old = await kv.getWithMetadata(pickKey(p, b.sns, b.date)), ns = readPick(old && old.value);
+    if (ns && ns.includes(n || 0)) {   // 消した番号を選んだ中から外す（ほかの選んだ画像は残す）
+      const left = ns.filter((x) => x !== (n || 0));
+      if (left.length) await kv.put(pickKey(p, b.sns, b.date), left.join(','), { metadata: old.metadata && old.metadata.tent ? { ns: left, tent: true } : { ns: left } });
+      else await kv.delete(pickKey(p, b.sns, b.date));
     }
     return send({ ok: true });
   }

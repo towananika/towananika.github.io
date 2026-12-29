@@ -38,10 +38,10 @@
     });
   }
   function imgList(project, name) { return imgCall({ op: 'list', project: project, name: name }); }
-  // n = 候補の番号（1〜4。なし＝1日1枚の画像）、th = 軽い画像
+  // n = 候補の番号（1〜20。0＝前からある1日1枚の画像。なし＝選んだ1枚目）、th = 軽い画像
   function imgGet(project, sns, date, n, th) {
     return token().then(function (t) {
-      return fetch(API + '/posts-img?project=' + project + '&sns=' + sns + '&date=' + date + (n ? '&n=' + n : '') + (th ? '&th=1' : ''), { cache: 'no-store', headers: t ? { Authorization: 'Bearer ' + t } : {} })
+      return fetch(API + '/posts-img?project=' + project + '&sns=' + sns + '&date=' + date + (n || n === 0 ? '&n=' + n : '') + (th ? '&th=1' : ''), { cache: 'no-store', headers: t ? { Authorization: 'Bearer ' + t } : {} })
         .then(function (r) { if (!r.ok) throw { status: r.status }; return r.blob(); });
     });
   }
@@ -60,8 +60,10 @@
   function imgUplink(project, sns, month, hash) { return imgCall({ op: 'uplink', project: project, sns: sns, month: month, hash: hash }); }
   // tent = 仮の採用（あとで選び直す日の印）
   function imgPick(project, sns, date, n, tent) { return imgCall({ op: 'pick', project: project, sns: sns, date: date, n: n || 0, tent: !!tent }); }
+  // ns = 選んだ番号の並び（投稿の順。[] はどれも選ばない）
+  function imgPicks(project, sns, date, ns, tent) { return imgCall({ op: 'pick', project: project, sns: sns, date: date, ns: ns, tent: !!tent }); }
   // 画像の名前 → 日と番号。「1-2.png」「1日-2.png」のどちらも読める（合わなければ null）
-  function imgName(name) { var m = /^(\d{1,2})日?-([1-4])\.(png|jpe?g|webp)$/i.exec(String(name || '').trim()); return m && +m[1] >= 1 && +m[1] <= 31 ? { day: +m[1], n: +m[2] } : null; }
+  function imgName(name) { var m = /^(\d{1,2})日?-([1-9]|1\d|20)\.(png|jpe?g|webp)$/i.exec(String(name || '').trim()); return m && +m[1] >= 1 && +m[1] <= 31 ? { day: +m[1], n: +m[2] } : null; }
   function imgLink(project, sns, date, n) { return imgCall({ op: 'link', project: project, sns: sns, date: date, n: n || 0 }); }
   // 規格（2026-11-23 remitech：画像 1080x1440。X だけ 1920x1080（2026-12-02））
   // REEL・YUYU は自分の規格（2026-12-18 投稿管理の統一で移した。REEL X 1672×941・IG 1080×1350、YUYU 4:5 の 1080×1350）
@@ -145,7 +147,7 @@
     put: function (project, doc) { return call('put', { project: project, name: nameOf(doc), doc: doc }); },
     nameOf: nameOf, todayKst: todayKst, iso: iso, hasImage: hasImage, counts: counts, valid: valid, merge: merge,
     blankMonth: blankMonth, BOARD: BOARD, onImport: onImport,
-    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgPick: imgPick, imgUplink: imgUplink, imgName: imgName, imgSpec: imgSpec,
+    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgPick: imgPick, imgPicks: imgPicks, imgUplink: imgUplink, imgName: imgName, imgSpec: imgSpec,
     vidPut: vidPut, vidInfo: vidInfo, vidLink: vidLink, vidDel: vidDel
   };
 })();
