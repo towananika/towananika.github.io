@@ -118,6 +118,12 @@ test('candidates: full + small, pick decides what link returns, delete clears th
  assert.equal((await a.call({...pick,n:2})).ok,true);
  assert.equal((await m.call(link)).file,'2-2.png');
  assert.equal((await m.call({op:'list',project:'nacha',name:'x-2027-01'})).picks['2027-01-02'],2);
+ // 仮の採用：印が付き、選び直す（確定にする）と消える
+ const tents=async()=>(await m.call({op:'list',project:'nacha',name:'x-2027-01'})).tents;
+ assert.deepEqual(await tents(),{});
+ assert.equal((await a.call({...pick,n:2,tent:true})).tent,true);assert.deepEqual(await tents(),{'2027-01-02':true});
+ assert.equal((await m.call(link)).file,'2-2.png');
+ assert.equal((await a.call({...pick,n:2})).tent,false);assert.deepEqual(await tents(),{});
  assert.equal((await a.call({...link,op:'delete',n:2})).ok,true);
  assert.deepEqual([...a.kvd.keys()].filter(k=>!k.startsWith('pimgl:')),[]);
  for(const n of ['0','5','x','1:2'])assert.equal((await a.put(q+'&n='+n,PNG)).status,400);

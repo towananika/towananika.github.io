@@ -20,9 +20,9 @@ const keyOf = (p, sns, date) => `pimg:${p}:${sns}-${date.slice(0, 7)}:${date}`;
 // NACHA X は1日に候補が4枚。一覧は軽い画像、押したら原寸。上の「1日1枚」（n なし）はそのまま使える。
 //   POST /posts-img?…&date=2027-01-01&n=2&file=1-2.png&w=&h=（本文は原寸）→ 入れる・入れかえる（つぎに軽い画像も送ると一覧に出る）
 //   POST /posts-img?…&n=2&th=1&size=<原寸のバイト数>&w=&h=&file=（本文は軽い画像。400KB まで）
-//   POST /posts-img { op:'pick', project, sns, date, n } → 投稿する1枚を選ぶ（n:0 で取り消し）
+//   POST /posts-img { op:'pick', project, sns, date, n, tent } → 投稿する1枚を選ぶ（n:0 で取り消し。tent:true は仮の採用＝あとで選び直す印）
 //   GET  /posts-img?…&n=2（原寸）、&n=2&th=1（軽い画像）
-//   op:'list' は cands { 日付: { n: 説明 } } と picks { 日付: n } も返す。n なしの link・GET は、選んだ1枚 → 1日1枚の画像 の順にさがす
+//   op:'list' は cands { 日付: { n: 説明 } } と picks { 日付: n }、tents { 日付: true }（仮の採用）も返す。n なしの link・GET は、選んだ1枚 → 1日1枚の画像 の順にさがす
 // 原寸は投稿日の30日あとに自動で消える（無料の KV は全部で 1GB、1か月ぶんが約 280MB のため。元はPCにある）。軽い画像は残る。
 // 鍵は 原寸 pimg:…:<日付>:<n>、軽い画像 pimgs:…:<日付>:<n>、選んだ印 pimgp:…:<日付>
 const THUMB_MAX = 400_000;
@@ -211,12 +211,12 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   if (b.op === 'list') {
     const name = typeof b.name === 'string' ? b.name : '';
     if (!/^[a-z]{1,8}-\d{4}-\d{2}$/.test(name)) return send({ error: 'bad-name' }, 400);
-    const items = {}, cands = {}, picks = {}, tail = `:${p}:${name}:`;
+    const items = {}, cands = {}, picks = {}, tents = {}, tail = `:${p}:${name}:`;
     const [full, small, picked] = await Promise.all(['pimg', 'pimgs', 'pimgp'].map((k) => listAll(kv, k + tail)));
     for (const [k, m] of full) if (okDate(k)) items[k] = m;
     for (const [k, m] of small) (cands[k.slice(0, 10)] ||= {})[k.slice(11)] = m;
-    for (const [k, m] of picked) picks[k] = m.n;
-    return send({ items, cands, picks, write: who.canWrite(p) });
+    for (const [k, m] of picked) { picks[k] = m.n; if (m.tent) tents[k] = true; }
+    return send({ items, cands, picks, tents, write: who.canWrite(p) });
   }
   if (!okSns(b.sns) || !okDate(b.date)) return send({ error: 'bad-key' }, 400);
   const n = numN(b.n || null);
@@ -225,8 +225,8 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
     if (!n) { await kv.delete(pickKey(p, b.sns, b.date)); return send({ ok: true, n: 0 }); }
     if (!(await kv.get(smallKey(p, b.sns, b.date, n)))) return send({ error: 'not-found' }, 404);
-    await kv.put(pickKey(p, b.sns, b.date), String(n), { metadata: { n } });
-    return send({ ok: true, n });
+    await kv.put(pickKey(p, b.sns, b.date), String(n), { metadata: b.tent === true ? { n, tent: true } : { n } });
+    return send({ ok: true, n, tent: b.tent === true });
   }
   if (b.op === 'link') {
     const key = await pickedKey(kv, p, b.sns, b.date, n);
