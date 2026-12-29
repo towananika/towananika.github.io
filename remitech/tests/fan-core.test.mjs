@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 
 const dir = mkdtempSync(join(tmpdir(), 'fan-')), src = new URL('../owner/tasks/', import.meta.url);
 for (const f of ['odds-core.js', 'fan-core.js', 'overall-core.js']) writeFileSync(join(dir, f.replace('.js', '.mjs')), readFileSync(new URL(f, src), 'utf8').replace(/\.js\?v=\d+/g, '.mjs'));
-const { fanShare, pickFans, weave, countOn, growth } = await import(pathToFileURL(join(dir, 'fan-core.mjs')));
+const { isFan, markFans, fanShare, pickFans, weave, countOn, growth } = await import(pathToFileURL(join(dir, 'fan-core.mjs')));
 const { overall } = await import(pathToFileURL(join(dir, 'overall-core.mjs')));
 
 test('フォロワーの枠：ひよこXは60人中10人、ほかは2割', () => {
@@ -38,4 +38,10 @@ test('増え方：4週そろうまで判定しない。前のどの週よりも�
 test('フォロー「分析」の「いいねだけ」に、フォロワーへのいいねを入れない', () => {
   const doc = { days: [{ date: '2026-12-01', rounds: [{ ch: 'X', items: [{ acct: '@a', act: 'like', aud: 'fan', res: { fb: true } }, { acct: '@b', act: 'like', res: { fb: false } }] }] }] };
   assert.deepEqual(overall([['nacha', doc]], [{ p: 'nacha', ch: 'X' }], '2026-12-29')[0].like, { n: 1, k: 0, wait: 0 });
+});
+test('理由の最初が「フォロワー」のいいねは、フォロワーとして読む（人数の話・前の日・フォローは入れない）', () => {
+  const on = (why, date = '2026-12-29', act = 'like') => isFan(markFans({ days: [{ date, rounds: [{ items: [{ acct: '@a', act, why }] }] }] }).days[0].rounds[0].items[0]);
+  for (const w of ['フォロワー', 'フォロワー：最近いいねをくれた', 'フォロワー 昨日コメント', 'フォロワー（12/28に返信）', 'フォロワー・ゆるい絵']) assert.equal(on(w), true, w);
+  for (const w of ['フォロワー300人', 'フォロワー 1,200', 'フォロワー：800', 'フォロワー約500', 'フォロワー1.2万', 'フォロワー数が近い', 'フォロワー少なめ', 'フォロワーが少ない作家', '個人の作家']) assert.equal(on(w), false, w);
+  assert.equal(on('フォロワー：返信', '2026-12-28'), false); assert.equal(on('フォロワー：返信', '2026-12-29', 'both'), false);
 });
