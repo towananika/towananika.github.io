@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title data-ko="태스크 · REMITECH">タスク · REMITECH</title>
+<script>/* ?tab=ひよこX で開くと、タブの題名がその名前になる（2026-12-29 remitech「名前をスレッドといっちさせて」）。URL に残るので読み直しても同じ */
+try{const n=(new URLSearchParams(location.search).get('tab')||'').trim().slice(0,30);if(n){const t=document.querySelector('title');t.removeAttribute('data-ko');t.textContent=n}}catch(e){}</script>
 <meta name="keywords" content="タスク,いいね回り,フォロー,リプライ,3M / CSV">
 <link rel="icon" href="/remitech/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/remitech/apple-touch-icon.png">
