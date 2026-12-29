@@ -24,7 +24,7 @@ const keyOf = (p, sns, date) => `pimg:${p}:${sns}-${date.slice(0, 7)}:${date}`;
 //   POST /posts-img { op:'pick', project, sns, date, n, tent } → 投稿する1枚を選ぶ（n:0 で取り消し。tent:true は仮の採用＝あとで選び直す印）
 //   GET  /posts-img?…&n=2（原寸）、&n=2&th=1（軽い画像）
 //   op:'list' は cands { 日付: { n: 説明 } } と picks { 日付: n }、tents { 日付: true }（仮の採用）も返す。n なしの link・GET は、選んだ1枚 → 1日1枚の画像 の順にさがす
-//   POST /posts-img { op:'uplink', project, sns, month } → { token, sec }（書ける人だけ。15分だけの「入れる専用」の合言葉。2026-12-29 remitech「PC使わず、ブラウザで完結できるように」）
+//   POST /posts-img { op:'uplink', project, sns, month, hash } → { sec }（書ける人だけ。15分だけの「入れる専用」の合言葉を認める。合言葉は送る側が作り、ここには SHA-256 だけ渡す＝画面から合言葉を取り出さない。2026-12-29 remitech「PC使わず、ブラウザで完結できるように」）
 //   POST /posts-img?u=<合言葉>&project=&sns=&date=&n=（本文は画像）→ その月の、まだない番号に入れるだけ。見る・選ぶ・消す・入れかえるはできない
 // 原寸は投稿日の30日あとに自動で消える（無料の KV は全部で 1GB、1か月ぶんが約 280MB のため。元はPCにある）。軽い画像は残る。
 // 鍵は 原寸 pimg:…:<日付>:<n>、軽い画像 pimgs:…:<日付>:<n>、選んだ印 pimgp:…:<日付>
@@ -140,7 +140,8 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     if (request.method !== 'POST' || !TYPES.includes(ct) || !/^[0-9a-f]{48}$/.test(up)) return send({ error: 'bad-key' }, 400);
     const date = q.get('date'), n = numN(q.get('n'));
     if (!okDate(date) || !n) return send({ error: 'bad-key' }, 400);
-    if ((await kv.get('pimgu:' + up)) !== `${q.get('project')}:${q.get('sns')}-${date.slice(0, 7)}`) return send({ error: 'login' }, 401);
+    const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(up)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    if ((await kv.get('pimgu:' + hash)) !== `${q.get('project')}:${q.get('sns')}-${date.slice(0, 7)}`) return send({ error: 'login' }, 401);
     if (await kv.get(smallKey(q.get('project'), q.get('sns'), date, n))) return send({ error: 'exists' }, 409);
     who = { id: 'uplink', canRead: () => false, canWrite: (p) => p === q.get('project') };
   }
@@ -235,10 +236,9 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   }
   if (b.op === 'uplink') {
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
-    if (!okSns(b.sns) || !/^\d{4}-\d{2}$/.test(String(b.month))) return send({ error: 'bad-key' }, 400);
-    const token = hex(24);
-    await kv.put('pimgu:' + token, `${p}:${b.sns}-${b.month}`, { expirationTtl: UP_SEC });
-    return send({ token, sec: UP_SEC });
+    if (!okSns(b.sns) || !/^\d{4}-\d{2}$/.test(String(b.month)) || !/^[0-9a-f]{64}$/.test(String(b.hash))) return send({ error: 'bad-key' }, 400);
+    await kv.put('pimgu:' + b.hash, `${p}:${b.sns}-${b.month}`, { expirationTtl: UP_SEC });
+    return send({ ok: true, sec: UP_SEC });
   }
   if (!okSns(b.sns) || !okDate(b.date)) return send({ error: 'bad-key' }, 400);
   const n = numN(b.n || null);
