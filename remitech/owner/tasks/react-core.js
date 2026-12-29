@@ -1,7 +1,7 @@
 // いいね・フォローした相手が反応を返してくれたか（見た目なし。テスト tests/react-core.test.mjs）
 // 2026-12-28 本人「良い子の数より、良いねバックまたは良い反応、コメント、フォローしてくれるなどアクションをくれればいい。それが優先」
 // 「日本語コンテンツが多いけど、それが反応がいいからなのか」→ 相手の言語・見つけ方ごとに、反応が返る率を比べる
-import { plusDays, settled, whyNums, rxCount } from './odds-core.js?v=20';
+import { plusDays, settled, whyNums, rxCount } from './odds-core.js?v=21';
 
 export const RX_WIN = 7;   // いいね・フォローした日から何日以内の反応を数えるか
 export const LANGS = ['ja', 'en', 'ko', 'zh', 'other'];

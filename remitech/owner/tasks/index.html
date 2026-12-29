@@ -901,16 +901,16 @@ function showSub() {
   if (lk) drawLikes();
   if (hw) drawHw();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=36').then((m) => m.drawAnalysis(true));
-  if (ll) import('./like-log.js?v=36').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=36').then(() => import('./follow-log.js?v=56')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=36').then(() => import('./follow-log.js?v=56')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=36').then(() => import('./follow-log.js?v=56')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=36').then(() => import('./follow-log.js?v=56')).then((m) => m.drawCheck(true));
+  if (an) import('./like-log.js?v=37').then((m) => m.drawAnalysis(true));
+  if (ll) import('./like-log.js?v=37').then((m) => m.drawLog(true));
+  if (fo) import('./like-log.js?v=37').then(() => import('./follow-log.js?v=57')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=37').then(() => import('./follow-log.js?v=57')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=37').then(() => import('./follow-log.js?v=57')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=37').then(() => import('./follow-log.js?v=57')).then((m) => m.drawCheck(true));
   // 相手の一覧にない分（確かめ方・見送った理由・止めた理由）の AI の作業メモ（2026-12-29）
   const wn = ll ? 'like' : fl ? 'follow' : fc ? 'unfollow' : '';
   if (wn) import('./work-notes.js?v=1').then((m) => m.draw(document.querySelector(`[data-wn="${wn}"]`), wn)).catch(() => {});
-  if (fli) import('./like-log.js?v=36').then(() => import('./follow-log.js?v=56')).then((m) => m.drawList(true));
+  if (fli) import('./like-log.js?v=37').then(() => import('./follow-log.js?v=57')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
@@ -991,7 +991,7 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=36').catch(() => {});
+import('./like-log.js?v=37').catch(() => {});
 // AIの作業記録（aiLog.add など。/remitech/owner/ai/）
 import('/remitech/owner/ai/ailog.js?v=2').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
