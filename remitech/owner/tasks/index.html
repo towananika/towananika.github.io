@@ -170,7 +170,26 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .ana thead th{border-top:0;font-size:12px;color:var(--muted);font-weight:400}
 .ana th[scope="row"],.ana thead th:first-child{text-align:left;white-space:normal;font-weight:700}
 .ana .weak{opacity:.55}
-.pk th:nth-child(n+3),.pk td:nth-child(n+3){text-align:left}.pk .pkt{display:block;white-space:normal}.pk td,.pk tbody th{vertical-align:top}.pk .pkt small{white-space:nowrap}.rxt .gh th[scope]{text-align:left;font-weight:400;padding-top:14px;font-size:12px;color:var(--muted)}.rxt td small{display:inline-block}
+/* 返し率の分析の4ページ（2026-12-29 remitech「いいねの返し率の分析を改善して。見やすく、ページをわけてアクセス性もよくする」） */
+.anav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:560px;margin:0 0 14px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);scroll-margin-top:12px}
+.anav a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 6px;border-radius:9px;font-size:14px;font-weight:700;line-height:1.3;text-align:center;color:var(--text);text-decoration:none}
+.anav a:hover{background:var(--panel2)}.anav a[aria-current="page"]{background:var(--link);color:var(--panel)}
+.ana .acsel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px;font-size:14px;font-weight:700}.ana .acsel select{font:16px var(--f);min-height:44px;padding:4px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);max-width:100%}
+.ana .say{margin:0 0 14px;font-size:18px;font-weight:700;line-height:1.6}.ana .say small{display:block;font-size:13px;margin-top:2px}
+.ana .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}.ana .duo .card{margin:0}
+.ana .duo h3{margin:0;font-size:15px}.ana .duo .n{margin:2px 0 8px;line-height:1.3}.ana .duo .n b{font-size:2.4rem;font-variant-numeric:tabular-nums}.ana .duo .n span{font-size:14px;margin-left:4px}
+.ana .stk{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--panel2);border:1px solid var(--line)}.ana .stk i{display:block}.ana .stk .a{background:var(--ok);min-width:4px}.ana .stk .b{background:var(--muted)}
+.ana .lgd{list-style:none;margin:8px 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px}.ana .lgd i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:3px;border:1px solid var(--line);background:var(--panel2)}.ana .lgd .a i{background:var(--ok)}.ana .lgd .b i{background:var(--muted)}
+.ana .duo .rt{margin:0;font-size:14px;line-height:1.6}
+.ana .gos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:16px 0 0;padding:0;list-style:none}.ana .gos a{display:block;height:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);text-decoration:none;line-height:1.5}.ana .gos a:hover{border-color:var(--link)}.ana .gos b{color:var(--link)}.ana .gos span{display:block;font-size:13px;color:var(--muted)}
+.ana .whot td.br{width:34%;min-width:84px}.ana .whot .br span{display:block;height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}.ana .whot .br i{display:block;height:100%;background:var(--link);border-radius:5px}
+.ana .whot tbody th small{margin-left:6px}.ana .whot .few{color:var(--muted)}.ana .whot h3{margin:4px 0 0;font-size:15px}
+.ana .whot h3+table{margin-top:2px}.ana .whot tbody th small,.ana .whot .few{white-space:nowrap}
+.ana .ctl{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 12px}.ana .ctl .anaf{margin:0}.ana .ctl .anaf button{min-height:40px;padding:4px 14px}
+.ana .pgs{margin:0 0 10px}.ana .pgs p{display:flex;justify-content:space-between;gap:10px;margin:0 0 3px;font-size:14px}.ana .pgs progress{display:block;width:100%;height:10px;accent-color:var(--link)}
+.ana .pks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px}.ana .pks .card{margin:0}.ana .pks h4{margin:0 0 4px;font-size:15px}.ana .pks dl{margin:0;font-size:14px;line-height:1.7}.ana .pks dt{font-size:12px;color:var(--muted);margin-top:4px}.ana .pks dd{margin:0}
+.ana details.more{margin:16px 0 0}.ana details.more>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--link)}
+@media (max-width:440px){.ana .whot.more .br{display:none}.anav a{font-size:13px;padding:4px 2px}.ana .whot td.br{width:26%;min-width:60px}}
 .ana .sure{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;padding:0 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .ana .sure.s-low{border-style:dashed}
 .ana .ef{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;padding:1px 7px;border-radius:999px;background:var(--panel2);white-space:nowrap}
@@ -511,8 +530,8 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
   <section id="hiworks" hidden><div id="hwBody"><span data-ko="불러오는 중…">読みこみ中…</span></div></section>
   <!-- いいね分析・予測（2026-12-11 remitech「良いね分析と予測タブをタスクについて」「いいね作業によってフォローしてくれる率を計算できるはず」）。中身は like-log.js、記録はハブの /posts（likes-YYYY-MM） -->
   <section class="likes ana" id="analysis" hidden>
-    <h2 data-ko="맞팔률 분석·예측">返し率の分析・予測</h2>
-    <p class="when" data-ko="좋아요한 상대별로 팔로우 답례 예상 확률과, 7일(팔로우도 한 상대는 14일) 안에 팔로우 답례가 있었는지를 기록해 팔로우 답례율과 예측 적중을 본다.">いいねした相手ごとに、フォロー返しの予想確率と、7日以内（フォローもした相手は14日以内）にフォロー返しがあったかを記録して、フォロー返し率と予測の当たりを見る。</p>
+    <h2 data-ko="맞팔률 분석">返し率の分析</h2>
+    <nav class="anav" id="anaNav" aria-label="分析のページ" data-ko-label="분석 페이지"><a href="#analysis" data-ko="요약">まとめ</a><a href="#analysis-who" data-ko="어떤 상대">どんな相手</a><a href="#analysis-pick" data-ko="추천">おすすめ</a><a href="#analysis-trend" data-ko="추이">推移</a></nav>
     <div id="anaBody"><div class="card" data-ko="불러오는 중…">読みこみ中…</div></div>
   </section>
   <!-- いいね記録（投稿生成・編集・削除） -->
@@ -882,9 +901,10 @@ document.getElementById('lkCodeGo').addEventListener('click', () => {
 // ログインの確認が済んでから読む（済む前に開いたときは tri-user で読む）
 const drawHw = () => { if (window.TRI_USER) import('./hiworks.js?v=11').then((m) => m.drawInquiries(document.getElementById('hwBody'))); };
 document.addEventListener('tri-user', () => { if (location.hash === '#hiworks') drawHw(); });
+let ANA_ON = false;
 function showSub() {
   const h = location.hash;
-  const lk = h === '#likes', an = h === '#analysis', ll = h === '#like-log';
+  const lk = h === '#likes', an = h === '#analysis' || h.startsWith('#analysis-'), ll = h === '#like-log';
   const fo = h === '#follow', fa = h === '#follow-analysis', fl = h === '#follow-log', fc = h === '#follow-check', fli = h === '#follow-list';
   const cf = h === '#confirm';
   const rp = h === '#reply', tg = h === '#tg', hw = h === '#hiworks';
@@ -901,16 +921,23 @@ function showSub() {
   if (lk) drawLikes();
   if (hw) drawHw();
   if (cf) drawConfirm(true);
-  if (an) import('./like-log.js?v=37').then((m) => m.drawAnalysis(true));
-  if (ll) import('./like-log.js?v=37').then((m) => m.drawLog(true));
-  if (fo) import('./like-log.js?v=37').then(() => import('./follow-log.js?v=57')).then((m) => m.drawWork(true));
-  if (fa) import('./like-log.js?v=37').then(() => import('./follow-log.js?v=57')).then((m) => m.drawAnalysis(true));
-  if (fl) import('./like-log.js?v=37').then(() => import('./follow-log.js?v=57')).then((m) => m.drawLog(true));
-  if (fc) import('./like-log.js?v=37').then(() => import('./follow-log.js?v=57')).then((m) => m.drawCheck(true));
+  // 分析の4ページ（まとめ・どんな相手・おすすめ・推移）。分析の中で動くだけなら、読み直さない
+  if (an) {
+    const nav = document.getElementById('anaNav'), cur = nav.querySelector(`a[href="${h}"]`) || nav.firstElementChild;
+    for (const a of nav.children) if (a === cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (ANA_ON && nav.getBoundingClientRect().top < 0) nav.scrollIntoView();
+    const again = !ANA_ON; import('./like-log.js?v=38').then((m) => m.drawAnalysis(again));
+  }
+  ANA_ON = an;
+  if (ll) import('./like-log.js?v=38').then((m) => m.drawLog(true));
+  if (fo) import('./like-log.js?v=38').then(() => import('./follow-log.js?v=58')).then((m) => m.drawWork(true));
+  if (fa) import('./like-log.js?v=38').then(() => import('./follow-log.js?v=58')).then((m) => m.drawAnalysis(true));
+  if (fl) import('./like-log.js?v=38').then(() => import('./follow-log.js?v=58')).then((m) => m.drawLog(true));
+  if (fc) import('./like-log.js?v=38').then(() => import('./follow-log.js?v=58')).then((m) => m.drawCheck(true));
   // 相手の一覧にない分（確かめ方・見送った理由・止めた理由）の AI の作業メモ（2026-12-29）
   const wn = ll ? 'like' : fl ? 'follow' : fc ? 'unfollow' : '';
   if (wn) import('./work-notes.js?v=1').then((m) => m.draw(document.querySelector(`[data-wn="${wn}"]`), wn)).catch(() => {});
-  if (fli) import('./like-log.js?v=37').then(() => import('./follow-log.js?v=57')).then((m) => m.drawList(true));
+  if (fli) import('./like-log.js?v=38').then(() => import('./follow-log.js?v=58')).then((m) => m.drawList(true));
 }
 // ---- 企画なしのリプライ（2026-12-11 remitech「企画なしなら非アクティブにしたほうが理解しやすい」）----
 // 投稿管理（ハブの /posts。ログインした人だけ読める）にその日のそのSNSのリプライ文がない日は、ダッシュボードで非アクティブ（灰色の点線、小さく「企画なし」）にし、
@@ -991,7 +1018,7 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=37').catch(() => {});
+import('./like-log.js?v=38').catch(() => {});
 // AIの作業記録（aiLog.add など。/remitech/owner/ai/）
 import('/remitech/owner/ai/ailog.js?v=2').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
