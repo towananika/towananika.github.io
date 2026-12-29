@@ -4,11 +4,16 @@
 import { plusDays } from './odds-core.js?v=21';
 
 export const isFan = (it) => it?.aud === 'fan';
+// aud:'fol'＝うちがもうフォローしていて、まだフォローを返していない（または不明の）人（2026-12-29 本人「既存フォローのユーザーにもいいねしてあげよう。IGも」）
+export const isFol = (it) => it?.aud === 'fol';
+export const isOurs = (it) => isFan(it) || isFol(it);   // 新規ではない相手
 // 印がなくても、理由の最初に「フォロワー」と書いたいいね（12/29 から）はフォロワーとして読む。「フォロワー300人」「フォロワー少なめ」のような人数の話は入れない
 export const FAN_FROM = '2026-12-29';
 const FAN_WHY = /^フォロワー(?!\s*[（(:：]?\s*約?[\d０-９][\d０-９,，.]*\s*(?:人|万|千|k|$|[、・）)\s])|\s*約|\s*(?:数|少|多|が|は|の|より|以|＞|>|＜|<))/i;
+// 「フォロー中」も同じ。「フォロー中300人」「フォロー中が多い」「フォロー中のほうが多い」は入れない
+const FOL_WHY = /^フォロー中(?!\s*[（(:：]?\s*約?[\d０-９][\d０-９,，.]*\s*(?:人|万|千|k|$|[、・）)\s])|\s*約|\s*(?:数|少|多|が|は|より|以|の(?:ほう|方|数)|＞|>|＜|<))/i;
 export function markFans(doc) {
-  for (const d of doc?.days || []) if (d.date >= FAN_FROM) for (const r of d.rounds || []) for (const it of r.items || []) if (it.act === 'like' && !it.aud && FAN_WHY.test(String(it.why || '').trim())) it.aud = 'fan';
+  for (const d of doc?.days || []) if (d.date >= FAN_FROM) for (const r of d.rounds || []) for (const it of r.items || []) if (it.act === 'like' && !it.aud) { const w = String(it.why || '').trim(); if (FAN_WHY.test(w)) it.aud = 'fan'; else if (FOL_WHY.test(w)) it.aud = 'fol'; }
   return doc;
 }
 export const FAN_GAP = 7;   // 同じフォロワーへのいいねは週1回まで
@@ -24,8 +29,23 @@ export function pickFans(fans, { size, today, known = new Set(), last = () => ''
   for (const c of fans || []) {
     const k = keyOf(c?.acct); if (!k || seen.has(k)) continue; seen.add(k);
     const d = last(k), why = !known.has(k) && c.fol !== true ? 'not-follower' : d && d > plusDays(today, -FAN_GAP) ? 'week' : list.length >= size ? 'full' : '';
-    if (why) skip.push({ acct: c.acct, why }); else { const { fol, ...o } = c; list.push({ ...o, act: 'like', aud: 'fan' }); }
+    if (why) skip.push({ acct: c.acct, why }); else { const { fol, me, ...o } = c; list.push({ ...o, act: 'like', aud: 'fan' }); }
   }
+  return { list, skip };
+}
+// フォロー中の人の枠は1割。フォロワーの2割はそのまま、残りの約7割が新規（新規を減らしすぎると、点数とくじの比較の結果が遅れる）
+export const folShare = (n) => Math.round(n * 0.1);
+// 候補 fols から size 人。state(key)＝{ st:'following'|'cut'|'follower'|'own'|'', since }。me:true＝うちがフォロー中と画面で確かめた人。last(key)＝最後にいいねした日
+// フォローして14日たっていない人（返すかどうかがまだ決まっていない）を先に。解除する人（cut）には使わない
+export const FOL_NEW = 14;
+export function pickFols(fols, { size, today, state = () => ({ st: '' }), last = () => '' }) {
+  const list = [], skip = [], seen = new Set(), ok = [];
+  for (const c of fols || []) {
+    const k = keyOf(c?.acct); if (!k || seen.has(k)) continue; seen.add(k);
+    const s = state(k), d = last(k), why = s.st === 'following' || (!s.st && c.me === true) ? (d && d > plusDays(today, -FAN_GAP) ? 'week' : '') : s.st || 'not-following';
+    if (why) skip.push({ acct: c.acct, why }); else ok.push([s.since && s.since > plusDays(today, -FOL_NEW) ? 0 : 1, c]);
+  }
+  for (const [, c] of ok.sort((a, b) => a[0] - b[0])) if (list.length >= size) skip.push({ acct: c.acct, why: 'full' }); else { const { me, fol, ...o } = c; list.push({ ...o, act: 'like', aud: 'fol' }); }
   return { list, skip };
 }
 // フォロワーを新規の間に、だいたい等しい間隔で入れる（途中でやめても、片方だけにならないように）
