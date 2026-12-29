@@ -7258,7 +7258,7 @@
     lkLists().forEach(function (li) { li.tasks.forEach(function (tk) { var k = lkSlot(tk); if (lkShow(tk, today) && cols.indexOf(k) < 0) cols.push(k); }); });
     // Telegram 共有は各プロジェクトの X の行のいちばん右（2026-12-09 remitech「テレグラム通知は削除し、その共有ボタンは上の各SNSにXの右の列に追加」）
     var tgCh = lkMode === "follow" || !schedule ? [] : channels.filter(function (c) { return c.telegramAt && c.telegramAt.time; });
-    if (tgCh.length) { pcLoad(false); if (!tgDate) tgDate = tgPostDay(new Date().toISOString()); }
+    if (tgCh.length) { pcLoad(false); tgDate = tgPostDay(now.toISOString()); }   // 描くたびに今日へ。開いたまま日付が変わると、前の日の「共有済み」が今日の分に見えていた（2026-12-29）
     var tgOf = function (li) { return li.platform === "X" ? tgCh.filter(function (c) { return c.id === li.channel; })[0] : null; };
     cols.sort(function (a, b) { return lkSlotRank(a) - lkSlotRank(b); });
     if (lkLists().some(function (li) { return tgOf(li); })) cols.push("tg");
@@ -8958,7 +8958,7 @@
   function saveReloadState(fromNav) {
     try {
       sessionStorage.setItem("remitech-reload-state", JSON.stringify({
-        tab: tab, filter: filter, bkMon: bkMon, tgDate: tgDate,
+        tab: tab, filter: filter, bkMon: bkMon,
         lkWeek: lkWeek, lkMode: lkMode, lang: lang,
         scrollY: fromNav === true ? 0 : window.scrollY, hash: location.hash,
         prepSearch: prepSearch, prepPage: prepPage, retDate: retDate, retPlatform: retPlatform,
@@ -9100,7 +9100,6 @@
       if (/^\d{4}-\d{2}-\d{2}$/.test(st.calDay || "")) calDay = st.calDay;
       if (typeof st.calSel === "string") calSel = st.calSel;
       if (st.bkMon) bkMon = st.bkMon;
-      if (st.tgDate) tgDate = st.tgDate;
       if (typeof st.lkWeek === "number") lkWeek = st.lkWeek;
       if (st.lkMode) lkMode = st.lkMode;
       if (st.hash && !location.hash) { try { history.replaceState(null, "", st.hash); } catch (e1) {} }
