@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, writeFileSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const dir = mkdtempSync(join(tmpdir(), 'fan-')), src = new URL('../owner/tasks/', import.meta.url);
+for (const f of ['odds-core.js', 'fan-core.js', 'overall-core.js']) writeFileSync(join(dir, f.replace('.js', '.mjs')), readFileSync(new URL(f, src), 'utf8').replace(/\.js\?v=\d+/g, '.mjs'));
+const { fanShare, pickFans, weave, countOn, growth } = await import(pathToFileURL(join(dir, 'fan-core.mjs')));
+const { overall } = await import(pathToFileURL(join(dir, 'overall-core.mjs')));
+
+test('フォロワーの枠：ひよこXは60人中10人、ほかは2割', () => {
+  assert.equal(fanShare('hiyoko', 'X', 60), 10); assert.equal(fanShare('nacha', 'X', 40), 8); assert.equal(fanShare('yuyu', 'X', 20), 4); assert.equal(fanShare('hiyoko', 'IG', 40), 8);
+});
+test('フォロワーを選ぶ：フォロワーと分かる人だけ、週1回まで、渡した順', () => {
+  const r = pickFans([{ acct: '@a' }, { acct: '@b', fol: true }, { acct: '@c' }, { acct: '@A' }, { acct: '@d' }, { acct: '@e' }], { size: 2, today: '2026-12-30', known: new Set(['a', 'd', 'e']), last: (k) => ({ a: '2026-12-24', d: '2026-12-23' }[k] || '') });
+  assert.deepEqual(r.list, [{ acct: '@b', act: 'like', aud: 'fan' }, { acct: '@d', act: 'like', aud: 'fan' }]);
+  assert.deepEqual(r.skip, [{ acct: '@a', why: 'week' }, { acct: '@c', why: 'not-follower' }, { acct: '@e', why: 'full' }]);
+});
+test('新規の間に散らす：全員が1回ずつ入る', () => {
+  const w = weave([...Array(16).keys()], ['a', 'b', 'c', 'd']); assert.equal(w.length, 20); assert.equal(new Set(w).size, 20);
+  assert.ok(w.slice(0, 10).filter((x) => typeof x === 'string').length === 2);
+  assert.deepEqual(weave([1, 2], []), [1, 2]);
+});
+test('フォロワーの数：記録のない日は線でつなぎ、外は出さない', () => {
+  const p = [['2026-12-01', 10], ['2026-12-11', 20]];
+  assert.equal(countOn(p, '2026-12-06'), 15); assert.equal(countOn(p, '2026-11-30'), null); assert.equal(countOn(p, '2026-12-12'), null);
+});
+test('増え方：4週そろうまで判定しない。前のどの週よりも多いときだけ「多い」', () => {
+  const start = '2026-12-30', day = (n) => new Date(Date.parse('2026-12-29') + n * 864e5).toISOString().slice(0, 10);
+  const b = [[day(-28), 0], [day(-21), 5], [day(-14), 20], [day(-7), 25], [day(0), 30]];
+  assert.equal(growth(b, start).v, 'wait'); assert.equal(growth(b, start).before, 7.5); assert.equal(growth(b, start).after, null); assert.equal(growth(b, start).end, day(28));
+  assert.equal(growth([...b, [day(28), 70]], start).v, 'same');   // 週10＝前の最高15の中
+  assert.equal(growth([...b, [day(28), 100]], start).v, 'up'); assert.equal(growth([...b, [day(28), 30]], start).v, 'down');
+  assert.equal(growth(b.slice(1), start).v, 'none');
+});
+test('フォロー「分析」の「いいねだけ」に、フォロワーへのいいねを入れない', () => {
+  const doc = { days: [{ date: '2026-12-01', rounds: [{ ch: 'X', items: [{ acct: '@a', act: 'like', aud: 'fan', res: { fb: true } }, { acct: '@b', act: 'like', res: { fb: false } }] }] }] };
+  assert.deepEqual(overall([['nacha', doc]], [{ p: 'nacha', ch: 'X' }], '2026-12-29')[0].like, { n: 1, k: 0, wait: 0 });
+});
