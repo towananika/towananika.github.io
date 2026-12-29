@@ -1,7 +1,7 @@
 // AIの作業記録の画面（2026-12-24）。中身の決まりは ai-core.js、読み書きは ailog.js
 import { renderWho, tr, isOwnerNow } from '/remitech/owner/owner-nav.js?v=17';
-import * as C from './ai-core.js?v=1';
-import * as L from './ailog.js?v=1';
+import * as C from './ai-core.js?v=2';
+import * as L from './ailog.js?v=2';
 document.addEventListener('tri-user', (e) => { renderWho(e.detail); if (e.detail) load(); });
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) { renderWho(window.TRI_USER); if (window.TRI_USER) load(); } }).catch(() => renderWho(null));
 
@@ -17,7 +17,7 @@ const link = (u, t) => (u ? `<a href="${esc(u)}" target="_blank" rel="noopener">
 const text = (t) => esc(t).replace(/\n/g, '<br>');
 const BOARD = '/remitech/owner/board/', TASKS = '/remitech/owner/tasks/';
 
-let S = { all: [], undated: [], book: null, errs: [], ready: false }, F = 'all', open = '', days = 7, busy = 0;
+let S = { all: [], undated: [], book: null, errs: [], ready: false }, F = 'all', open = '', pin = '', days = 7, busy = 0;
 const Q = { m: C.kstDay().slice(0, 7), p: '', k: '', q: '' };
 const want = () => (/^#e=(.+)$/.exec(decodeURIComponent(location.hash)) || [])[1] || '';
 if (/^\d{4}-\d{2}/.test(want())) Q.m = want().slice(0, 7);
@@ -25,15 +25,12 @@ if (/^\d{4}-\d{2}/.test(want())) Q.m = want().slice(0, 7);
 async function load() {
   const n = ++busy, m = Q.m, errs = [];
   const get = (name, pr) => pr.catch((e) => { if (e.login) throw e; errs.push(name); return null; });
-  const four = ['hiyoko', 'nacha', 'reel', 'yuyu', 'ret'];
   try {
-    const [book, chores, base, logs, prev, likes, fch] = await Promise.all([
+    const [book, chores, base, logs, prev] = await Promise.all([
       get(tr('予約管理', '예약 관리'), L.getOpen('/book')), get(tr('タスク', '태스크'), L.getOpen('/chores')), get(tr('はじめる前の印', '시작 전 표시'), L.base()),
       Promise.all(Object.keys(C.PROJ).map((p) => get(C.PROJ[p], L.month(p, m)))),
       // 枠との照らし合わせ用に、ほかの月の記録も見る（今月と前の月）
       Promise.all(Object.keys(C.PROJ).flatMap((p) => near(m).map((x) => get(C.PROJ[p], L.month(p, x))))),
-      Promise.all(four.map((p) => get(tr('いいね', '좋아요'), L.getDoc(p, 'likes-' + m)))),
-      Promise.all(four.map((p) => get(tr('フォロー', '팔로우'), L.getDoc(p, 'fcheck-0000-00')))),
     ]);
     if (n !== busy) return;
     const acts = logs.flatMap((d) => (d || []).flatMap((x) => x.acts)), more = prev.flatMap((d) => (d || []).flatMap((x) => x.acts));
@@ -42,8 +39,8 @@ async function load() {
     const b = errs.length ? null : base;
     S = { book, errs: [...new Set(errs)], ready: true,
       undated: book ? C.fromBoard(book, covered, b) : [],
-      all: [...acts, ...C.fromReplies(chores, book, covered, b).filter((e) => e.day.startsWith(m)), ...four.flatMap((p, i) => C.fromLikes(p, likes[i])), ...four.flatMap((p, i) => C.fromUnfollow(p, fch[i], m))] };
-    if (want()) { open = want(); setTimeout(() => document.querySelector('.it.open')?.scrollIntoView({ block: 'start' }), 50); days = 99; }
+      all: [...acts, ...C.fromReplies(chores, book, covered, b).filter((e) => e.day.startsWith(m))] };
+    if (want()) { open = pin = want(); setTimeout(() => document.querySelector('.it.open')?.scrollIntoView({ block: 'start' }), 50); days = 99; }
   } catch (e) {
     if (n !== busy) return;
     S = { all: [], undated: [], book: null, errs: [], ready: true, fail: e.login ? 'login' : String(e.message || e) };
@@ -57,9 +54,7 @@ const chOf = (e) => ({ IG: 'IG', IGS: 'IG Stories', TT: 'TikTok', YT: 'YouTube' 
 function title(e) {
   if (e.src !== 'found') return e.title;
   if (e.from === 'board') return tr(`投稿の予約（${md(e.post)} ${e.post.slice(11)} の投稿）`, `게시물 예약 (${md(e.post)} ${e.post.slice(11)} 게시)`);
-  if (e.from === 'task') return tr('リプライ', '답글');
-  if (e.from === 'likes') return e.kind === 'follow' ? tr(`フォロー ${e.n}人`, `팔로우 ${e.n}명`) : tr(`いいね ${e.n}人`, `좋아요 ${e.n}명`) + (e.fol ? tr(`（うちフォロー ${e.fol}人）`, ` (그중 팔로우 ${e.fol}명)`) : '') + (e.strategy ? ` · ${e.strategy}` : '');
-  return tr(`フォロー解除 ${e.n}人`, `언팔로우 ${e.n}명`);
+  return tr('リプライ', '답글');
 }
 const RT = { ok: ['g', '成功', '성공'], part: ['y', '一部だけ', '일부만'], ng: ['r', '失敗', '실패'], run: ['g', '作業中', '작업 중'], lost: ['y', '結果の記録なし', '결과 기록 없음'], none: ['', '結果 記録なし', '결과 기록 없음'] };
 const CT = { ok: ['g', '確認した', '확인함'], ng: ['r', '問題あり', '문제 있음'], again: ['y', '直した・再確認', '수정됨·재확인'], '': ['y', '確認待ち', '확인 대기'] };
@@ -69,7 +64,7 @@ const stOf = (e) => { const r = C.result(e), c = C.checked(e, S.book); return { 
 function tags(e) {
   const { r, c, gap, live } = stOf(e);
   if (gap) return tag(GAP);
-  if (!live) return (e.from === 'likes' || e.from === 'fcheck') ? (e.noWhy ? tag(['', `理由なし ${e.noWhy}人`, `이유 없음 ${e.noWhy}명`]) : tag(['', '理由あり', '이유 있음'])) : tag(FOUND);
+  if (!live) return tag(FOUND);
   // スマホは1つだけ：失敗・問題あり・結果なし > 確認
   const bad = ['ng', 'part', 'lost', 'run'].includes(r) && c !== 'ng';
   return tag(RT[r], bad ? '' : 'hide-s') + (r === 'run' ? '' : tag(CT[c], bad ? 'hide-s' : ''));
@@ -81,7 +76,6 @@ const FS = { all: () => true, wait: isWait, bad: isBad, gap: (e) => !!e.gap };
 // ---- くわしく ----
 const lines = (a, tagName = 'ul') => (a?.length ? `<${tagName}>${a.map((x) => `<li>${x.at ? `<span class="meta">${C.hm(x.at)}</span> ` : ''}${x.url ? link(x.url, x.t) : text(x.t)}${x.ok === false ? ' ' + tag(['r', '失敗', '실패']) : ''}</li>`).join('')}</${tagName}>` : `<p>${NONE()}</p>`);
 const sec = (ja, ko, html) => `<h3>${tr(ja, ko)}</h3>${html}`;
-const DID = { like: ['いいね', '좋아요'], follow: ['フォロー', '팔로우'], both: ['いいね＋フォロー', '좋아요+팔로우'], unfollow: ['解除', '언팔로우'] };
 function detail(e) {
   if (e.src === 'found') return found(e);
   const h = [], ks = (e.keys || []).filter((k) => C.boardKey.test(k));
@@ -110,30 +104,25 @@ function check(e) {
 function found(e) {
   const h = [];
   if (e.gap) h.push(`<p class="note" style="margin-top:12px">${tr('印は付いていますが、AI の作業記録がありません。何を見て、なぜそうしたかは、ここでは確かめられません。', '표시는 있지만 AI 작업 기록이 없습니다. 무엇을 보고 왜 그렇게 했는지 여기서는 확인할 수 없습니다.')}</p>`);
-  if (e.from === 'board' || e.from === 'task') {
-    const st = e.from === 'board' ? C.boardState(S.book, e.keys[0]) : e.ok ? 'ok' : 'tmp', okd = e.from === 'board' ? C.boardOkDay(S.book, e.keys[0]) : '';
-    h.push(`<p class="meta" style="margin-top:12px">${e.from === 'board' ? tr('予約管理の印から出しています。', '예약 관리의 표시에서 가져왔습니다.') : tr('タスクの印から出しています。', '태스크의 표시에서 가져왔습니다.')}${tr('理由などは残っていないため「記録なし」です。仮チェックは、オーナー以外の人が付けたものも混ざることがあります。', '이유 등은 남아 있지 않아 "기록 없음"입니다. 임시 체크에는 오너가 아닌 사람이 한 것도 섞일 수 있습니다.')}</p>`);
-    h.push(sec('操作した日時', '조작한 날짜·시각', `<p>${e.at ? when(e.at) : NONE()}</p>`), sec('見たもの', '본 것', `<p>${NONE()}</p>`), sec('判断と理由', '판단과 이유', `<p>${NONE()}</p>`));
-    h.push(sec('結果', '결과', `<p>${{ tmp: tr('仮チェック（人の確認待ち）', '임시 체크 (사람 확인 대기)'), ok: tr('人が確定', '사람이 확정') + (okd ? `（${md(okd)}）` : ''), post: tr('投稿確認完了', '게시 확인 완료'), miss: tr('投稿ミス', '게시 실수') }[st] || NONE()}</p>`));
-    if (e.links?.length) h.push(sec('残っているリンク', '남아 있는 링크', `<ul>${e.links.map((x) => `<li>${link(x.url, x.t || x.url)}</li>`).join('')}</ul>`));
-    h.push(`<p style="margin-top:12px">${link(e.from === 'board' ? BOARD : TASKS, e.from === 'board' ? tr('予約管理を開く', '예약 관리 열기') : tr('タスクを開く', '태스크 열기'))}</p>`);
-    return h.join('');
-  }
-  const unf = e.from === 'fcheck';
-  h.push(`<p class="meta" style="margin-top:12px">${unf ? tr('タスクの「解除」の記録から出しています。', '태스크의 "해제" 기록에서 가져왔습니다.') : tr('タスクの「いいね」「フォロー」の記録から出しています。', '태스크의 "좋아요"·"팔로우" 기록에서 가져왔습니다.')}</p>`);
-  h.push(sec(`相手と理由（${e.n}人）`, `상대와 이유 (${e.n}명)`, `<ul class="pk">${e.picks.map((x) => `<li>${tag(['', ...(DID[x.did] || DID.like)])}<span>${link(x.url, x.t)}${x.tag ? ` <span class="meta">#${esc(x.tag)}</span>` : ''}<span class="why"><b>${tr('理由', '이유')}</b> ${x.why ? text(x.why) : NONE()}${x.pred !== undefined && x.pred !== null ? tr(`・返してくれる予想 ${x.pred}%`, ` · 맞팔 예상 ${x.pred}%`) : ''}${x.fb === true ? tr('・結果 返してくれた', ' · 결과 맞팔함') : x.fb === false ? tr('・結果 返していない', ' · 결과 맞팔 안 함') : ''}</span></span></li>`).join('')}</ul>`));
-  if (!unf) h.push(sec('結果', '결과', e.known ? `<p>${tr(`結果が分かった ${e.known}人のうち ${e.fb}人がフォローを返した`, `결과가 나온 ${e.known}명 중 ${e.fb}명이 맞팔`)}</p>` : `<p>${NONE()}</p>`));
+  const st = e.from === 'board' ? C.boardState(S.book, e.keys[0]) : e.ok ? 'ok' : 'tmp', okd = e.from === 'board' ? C.boardOkDay(S.book, e.keys[0]) : '';
+  h.push(`<p class="meta" style="margin-top:12px">${e.from === 'board' ? tr('予約管理の印から出しています。', '예약 관리의 표시에서 가져왔습니다.') : tr('タスクの印から出しています。', '태스크의 표시에서 가져왔습니다.')}${tr('理由などは残っていないため「記録なし」です。仮チェックは、オーナー以外の人が付けたものも混ざることがあります。', '이유 등은 남아 있지 않아 "기록 없음"입니다. 임시 체크에는 오너가 아닌 사람이 한 것도 섞일 수 있습니다.')}</p>`);
+  h.push(sec('操作した日時', '조작한 날짜·시각', `<p>${e.at ? when(e.at) : NONE()}</p>`), sec('見たもの', '본 것', `<p>${NONE()}</p>`), sec('判断と理由', '판단과 이유', `<p>${NONE()}</p>`));
+  h.push(sec('結果', '결과', `<p>${{ tmp: tr('仮チェック（人の確認待ち）', '임시 체크 (사람 확인 대기)'), ok: tr('人が確定', '사람이 확정') + (okd ? `（${md(okd)}）` : ''), post: tr('投稿確認完了', '게시 확인 완료'), miss: tr('投稿ミス', '게시 실수') }[st] || NONE()}</p>`));
+  if (e.links?.length) h.push(sec('残っているリンク', '남아 있는 링크', `<ul>${e.links.map((x) => `<li>${link(x.url, x.t || x.url)}</li>`).join('')}</ul>`));
+  h.push(`<p style="margin-top:12px">${link(e.from === 'board' ? BOARD : TASKS, e.from === 'board' ? tr('予約管理を開く', '예약 관리 열기') : tr('タスクを開く', '태스크 열기'))}</p>`);
   return h.join('');
 }
 
 // ---- 一覧 ----
+// いいね・フォロー・解除はタスクに出すので、一覧には入れない。リンクで開いた1件だけは出す（くわしく・人の確認）
 function hit(e) {
+  if (C.isTask(e) && e.id !== pin) return false;
   if (Q.p && e.p !== Q.p) return false; if (Q.k && e.kind !== Q.k) return false;
   if (!Q.q) return true;
-  const s = (JSON.stringify([e.title, e.ask, e.saw, e.picks, e.ops, e.res, e.open, e.hc, e.keys, e.strategy, e.ch, e.links]) + title(e)).toLowerCase();
+  const s = (JSON.stringify([e.title, e.ask, e.saw, e.picks, e.ops, e.res, e.open, e.hc, e.keys, e.ch, e.links]) + title(e)).toLowerCase();
   return Q.q.toLowerCase().split(/\s+/).every((w) => s.includes(w));
 }
-const tmOf = (e) => (e.at ? C.hm(e.at) : e.time || '');
+const tmOf = (e) => (e.at ? C.hm(e.at) : '');
 const row = (e) => { const on = open === e.id; return `<div class="it${on ? ' open' : ''}"><button type="button" class="row" data-id="${esc(e.id)}" aria-expanded="${on}"><span class="tm">${tmOf(e) || '—'}</span><span class="pj">${esc(C.PROJ[e.p])}${chOf(e) ? ' ' + esc(chOf(e)) : ''}</span><span class="tt">${esc(title(e))}</span><span class="tgs">${tags(e)}</span></button>${on ? `<div class="dt">${detail(e)}</div>` : ''}</div>`; };
 function draw() {
   if (!S.ready) return;
@@ -172,7 +161,7 @@ function opts() {
   if (!ms.includes(Q.m)) ms.push(Q.m);
   $('fm').innerHTML = ms.map((x) => `<option value="${x}">${(x.slice(0, 4) === C.kstDay().slice(0, 4) ? '' : tr(`${x.slice(0, 4)}年`, `${x.slice(0, 4)}년 `)) + tr(`${+x.slice(5)}月`, `${+x.slice(5)}월`)}</option>`).join(''); $('fm').value = Q.m;
   $('fp').innerHTML = `<option value="">${tr('全プロジェクト', '전체 프로젝트')}</option>` + Object.entries(C.PROJ).map(([k, v]) => `<option value="${k}">${v}</option>`).join(''); $('fp').value = Q.p;
-  $('fk').innerHTML = `<option value="">${tr('全部の作業', '모든 작업')}</option>` + Object.entries(C.KINDS).map(([k, v]) => `<option value="${k}">${T(v)}</option>`).join(''); $('fk').value = Q.k;
+  $('fk').innerHTML = `<option value="">${tr('全部の作業', '모든 작업')}</option>` + Object.entries(C.KINDS).filter(([k]) => !C.TASK_KINDS.includes(k)).map(([k, v]) => `<option value="${k}">${T(v)}</option>`).join(''); $('fk').value = Q.k;
   $('fq').placeholder = tr('ことばで探す', '검색');
 }
 opts();
@@ -180,6 +169,6 @@ $('fm').addEventListener('change', (e) => { Q.m = e.target.value; days = 7; load
 $('fp').addEventListener('change', (e) => { Q.p = e.target.value; draw(); });
 $('fk').addEventListener('change', (e) => { Q.k = e.target.value; draw(); });
 $('fq').addEventListener('input', (e) => { Q.q = e.target.value.trim(); days = Q.q ? 99 : 7; draw(); });
-addEventListener('hashchange', () => { const w = want(); if (!w) return; if (w.slice(0, 7) !== Q.m && /^\d{4}-\d{2}/.test(w)) { Q.m = w.slice(0, 7); opts(); load(); } else { open = w; days = 99; draw(); } });
+addEventListener('hashchange', () => { const w = want(); if (!w) return; if (w.slice(0, 7) !== Q.m && /^\d{4}-\d{2}/.test(w)) { Q.m = w.slice(0, 7); opts(); load(); } else { open = pin = w; days = 99; draw(); } });
 document.addEventListener('ailog-changed', () => { if (!document.querySelector('[data-ck]:disabled')) load(); });
 new MutationObserver(() => { opts(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });

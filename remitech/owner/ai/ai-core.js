@@ -12,6 +12,10 @@
 //   src 'back'＝あとから、残っている記録だけで写したもの。書いていない欄は画面で「記録なし」と出す（理由をあとから作らない）
 export const PROJ = { hiyoko: 'HIYOKO', nacha: 'NACHA', reel: 'REEL', yuyu: 'YUYU', ret: 'RET', site: 'REMITECH' };
 export const KINDS = { book: ['投稿の予約', '게시물 예약'], links: ['投稿リンク集め', '게시물 링크 모으기'], reply: ['リプライ', '답글'], record: ['数字などの記録', '숫자 등 기록'], like: ['いいね', '좋아요'], follow: ['フォロー', '팔로우'], unfollow: ['フォロー解除', '언팔로우'], make: ['文・画像・資料づくり', '글·이미지·자료 만들기'], site: ['サイトの変更', '사이트 변경'], other: ['そのほか', '기타'] };
+// いいね・フォロー・解除の作業（2026-12-29 remitech「重なる部分はいいねやフォローのところで追加し、ほかのオリジナル記録は、作業のAI記録として残そう」）。
+// 相手と理由はタスクの記録が正本。ここに入れるのは、それ以外（確かめ方・見送った理由・止めた理由など）の短いメモだけで、タスクの各タブに出す（tasks/work-notes.js）。AI記録の一覧には出さない
+export const TASK_KINDS = ['like', 'follow', 'unfollow'];
+export const isTask = (e) => TASK_KINDS.includes(e.kind);
 export const RES = ['run', 'ok', 'part', 'ng'];
 export const RUN_MS = 2 * 36e5;   // 「作業中」のまま2時間たったら「結果の記録なし」と見なす
 export const BASE_DOC = 'aisite-0000-00';
@@ -49,10 +53,13 @@ export function clean(e, now = Date.now()) {
 // 足りない欄。live の記録は、これが空でないと保存しない。back は保存して「記録なし」と出す
 export function missing(e) {
   const m = [], run = e.res?.st === 'run';
-  if (!e.p) m.push('p'); if (!e.title) m.push('title'); if (!e.ask) m.push('ask');
-  if (!e.saw?.length) m.push('saw');
-  if (!e.picks?.length || e.picks.some((x) => !x.why)) m.push('why');
-  if (!run && !e.ops?.length) m.push('ops');
+  if (!e.p) m.push('p'); if (!e.title) m.push('title');
+  if (!isTask(e)) {   // いいね・フォロー・解除は、相手と理由がタスクの記録にあるので、結果と確かめ方だけでよい
+    if (!e.ask) m.push('ask');
+    if (!e.saw?.length) m.push('saw');
+    if (!e.picks?.length || e.picks.some((x) => !x.why)) m.push('why');
+    if (!run && !e.ops?.length) m.push('ops');
+  }
   if (!e.res?.st || (!run && !e.res.t)) m.push('res'); if (!run && !e.res?.check) m.push('check');
   return m;
 }
@@ -86,7 +93,7 @@ export function mergeDays(a, b) {
   return [...days].sort(([x], [y]) => (x < y ? -1 : 1)).map(([date, acts]) => ({ date, acts: acts.sort((x, y) => (x.at < y.at ? -1 : 1)) }));
 }
 
-// ---- 予約管理・タスク・いいねの記録から出すもの（保存しない。見るたびに作る） ----
+// ---- 予約管理・タスクの記録から出すもの（保存しない。見るたびに作る） ----
 const owned = (v) => typeof v === 'string' && (v.startsWith('owner') || v.startsWith('role:'));
 const memoLinks = (v) => String(v || '').split('\n').map((l) => { const i = l.lastIndexOf('|https://'), u = U(i < 0 ? l : l.slice(i + 1)); return u ? { t: (i < 0 ? '' : l.slice(0, i)).trim() || u, url: u } : null; }).filter(Boolean);
 export const boardKey = /^(\w+)\|(\d{4}-\d{2}-\d{2})\|(\w+)\|(\d{2}:\d{2})$/;
@@ -124,28 +131,12 @@ export function fromReplies(chores, book, covered, base) {
   }
   return out;
 }
-const accUrl = (ch, a) => { const k = String(a).replace(/^@/, ''); return ch === 'IG' ? `https://www.instagram.com/${encodeURIComponent(k)}/` : `https://x.com/${encodeURIComponent(k)}`; };
-export function fromLikes(p, doc) {
-  return (doc?.days || []).flatMap((d) => (d.rounds || []).filter((r) => r.by !== 'owner').map((r) => {
-    const its = r.items || [], fol = its.some((x) => x.act !== 'like'), lk = its.some((x) => x.act !== 'follow');
-    return der({ id: `like:${p}:${r.id}`, p, kind: fol && !lk ? 'follow' : 'like', ch: r.ch, at: '', time: r.slot || '', rec: r.at, day: d.date, from: 'likes', n: its.length, fol: its.filter((x) => x.act !== 'like').length, strategy: r.strategy || '',
-      picks: its.map((x) => ({ t: x.acct, act: 'pick', did: x.act, why: x.why || '', url: U(x.url) || accUrl(r.ch, x.acct), tag: x.tag || '', pred: x.pred, fb: x.res ? !!x.res.fb : null })),
-      res: { st: '' }, known: its.filter((x) => x.res).length, fb: its.filter((x) => x.res?.fb).length, noWhy: its.filter((x) => !x.why).length });
-  }));
-}
-export function fromUnfollow(p, doc, month) {
-  const by = {};
-  for (const ch of ['X', 'IG']) for (const e of Object.values(doc?.people?.[ch] || {})) if (e.state === 'gone' && (e.goneAt || '').startsWith(month)) (by[`${e.goneAt}|${ch}`] = by[`${e.goneAt}|${ch}`] || []).push(e);
-  return Object.entries(by).map(([k, es]) => { const [day, ch] = k.split('|');
-    const picks = es.map((e) => ({ t: e.acct, act: 'pick', did: 'unfollow', why: e.goneWhy || e.ana?.why || '', url: accUrl(ch, e.acct) }));
-    return der({ id: `unf:${p}:${k}`, p, kind: 'unfollow', ch, at: '', day, from: 'fcheck', n: es.length, picks, res: { st: '' }, noWhy: picks.filter((x) => !x.why).length }); });
-}
 
 // ---- 見る側 ----
 export const dayOf = (e) => (e.src === 'found' ? e.day : e.id.slice(0, 10));
 // 人の確認：ok（確認した）・ng（問題あり）・again（確認のあとに AI が直した）・''（まだ）。予約管理で全部の枠が確定なら、二度押さなくてよいように ok と見なす
 export function checked(e, book) {
-  if (e.src === 'found') { if (e.from === 'task') return e.ok ? 'ok' : ''; if (e.from !== 'board') return 'na'; const s = boardState(book, e.keys[0]); return s === 'ok' || s === 'post' ? 'ok' : s === 'miss' ? 'ng' : ''; }
+  if (e.src === 'found') { if (e.from === 'task') return e.ok ? 'ok' : ''; const s = boardState(book, e.keys[0]); return s === 'ok' || s === 'post' ? 'ok' : s === 'miss' ? 'ng' : ''; }
   if (e.hc) return (e.rev || []).some((r) => r.at > e.hc.at) ? 'again' : e.hc.st;
   const ks = (e.keys || []).filter((k) => boardKey.test(k)), st = ks.map((k) => boardState(book, k));
   if (st.includes('miss')) return 'ng';
