@@ -110,7 +110,7 @@ export async function add(p, round) {
   // 解除して90日たっていない相手はフォローとして入れない（follow-check.js の holds）。「両方」はいいねだけにする。もうその日の記録にある相手は止めない
   const had = new Set(day.rounds.flatMap((x) => (x.ch === ch ? x.items || [] : [])).filter((x) => isFolAct(x.act)).map((x) => keyOf(x.acct)));
   const fol = items.filter((x) => isFolAct(x.act) && !had.has(keyOf(x.acct))).map((x) => x.acct);
-  const FC = fol.length ? window.followCheck || await import('./follow-check.js?v=46') : null, hold = FC ? await FC.holds(p, ch, fol, date) : [];
+  const FC = fol.length ? window.followCheck || await import('./follow-check.js?v=47') : null, hold = FC ? await FC.holds(p, ch, fol, date) : [];
   if (hold.length) {
     const no = new Set(hold.map((x) => keyOf(x.acct)));
     for (let i = items.length - 1; i >= 0; i--) if (no.has(keyOf(items[i].acct))) { if (items[i].act === 'both') { items[i].act = 'like'; delete items[i].ft; } else if (items[i].act === 'follow') items.splice(i, 1); }
@@ -346,7 +346,7 @@ const learnModel = (docs) => { if (!docs._lm) docs._lm = pickModel(learnPeople(d
 window.likeLog.suggest = async (p, channel, cands, { n = 20, save = true, fans = [], fanN } = {}) => {
   if (!PROJ[p]) throw new Error('project: ' + p);
   const ch = channel === 'IG' ? 'IG' : 'X', docs = await ensureCache(true), today = kstDay();
-  const FC = window.followCheck || await import('./follow-check.js?v=46'), fol = new Set((await FC.list(p, ch)).filter((e) => (e.state === 'gone' ? !!e.fbAt : !notFollowing(e))).map((e) => keyOf(e.acct)));
+  const FC = window.followCheck || await import('./follow-check.js?v=47'), fol = new Set((await FC.list(p, ch)).filter((e) => (e.state === 'gone' ? !!e.fbAt : !notFollowing(e))).map((e) => keyOf(e.acct)));
   const recent = new Set(flat(docs).filter((x) => x.p === p && x.ch === ch && x.date > plusDays(today, -30)).map((x) => keyOf(x.acct)));
   const last = {}; for (const x of flat(docs)) if (x.p === p && x.ch === ch && x.date > (last[keyOf(x.acct)] || '')) last[keyOf(x.acct)] = x.date;
   const F = pickFans(fans, { size: fanN ?? fanShare(p, ch, n), today, known: fol, last: (k) => last[k] || '' }), fanKeys = new Set(fans.filter((c) => c?.fol === true || F.list.some((x) => x.acct === c?.acct)).map((c) => keyOf(c.acct)));
@@ -362,6 +362,7 @@ window.likeLog.suggest = async (p, channel, cands, { n = 20, save = true, fans =
 
 // ---- データ読み込み ----
 let CACHE = null, LOG_FILTER = 'all', LOG_STATE = 'all', PENDING_ADD = null, busy = false;
+let ROUNDN = 15;   // いいねの記録：はじめに見せる回の数。「前の回を見る」で30回ずつ
 const LEARN_MONTHS = 6;
 async function loadAll() {
   const m = kstDay().slice(0, 7), months = [m, prevMonth(m)], docs = [], old = docs.old = [];
@@ -614,9 +615,11 @@ export function renderLogSection(el, docs, opts) {
     }
   }
 
-  const filt = `<div class="anaf" role="group" aria-label="${tr('プロジェクト', '프로젝트')}"><span class="afl">${tr('プロジェクト', '프로젝트')}</span>${[['all', tr('すべて', '전체')], ...projKeys.map((p) => [p, PROJ[p]])].map(([k, l]) => `<button type="button" data-lf="${esc(k)}" aria-pressed="${filterVal === k}">${esc(l)}</button>`).join('')}</div>` +
-    `<div class="anaf" role="group" aria-label="${tr('状態', '상태')}"><span class="afl">${tr('答え合わせ', '결과 확인')}</span>${[['all', tr('全件', '전체')], ['due', `${isFolMode ? tr(`確認待ち（${UNF_DAYS}日・${FOLLOW_DAYS}日）`, `확인 대기(${UNF_DAYS}일·${FOLLOW_DAYS}일)`) : tr('確認待ち', '확인 대기')}${dueCnt ? ' ' + dueCnt : ''}`], ['unres', `${tr('未確認', '미확인')}${unresCnt ? ' ' + unresCnt : ''}`], ...(isFolMode ? [] : [['fan', tr('フォロワーへのいいね', '팔로워에게 한 좋아요')]])].map(([k, l]) => `<button type="button" data-sf="${esc(k)}" aria-pressed="${stateVal === k}">${esc(l)}</button>`).join('')}</div>` +
-    (opts.onChFilter ? `<div class="anaf" role="group" aria-label="SNS"><span class="afl">SNS</span>${[['all', tr('全SNS', '전체 SNS')], ['X', 'X'], ['IG', 'Instagram']].map(([k, l]) => `<button type="button" data-cf="${esc(k)}" aria-pressed="${chVal === k}">${esc(l)}</button>`).join('')}</div>` : '');
+  // 絞り込みは選択欄（2026-12-29 remitech「いいねとフォロータブなど、１ページにすべてを込めず、UIを改善」）
+  const fsel = (k, label, v, o) => `<label>${label}<select data-fsel="${k}">${o.map(([x, t]) => `<option value="${esc(x)}"${v === x ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+  const filt = `<div class="fsel">${fsel('lf', tr('プロジェクト', '프로젝트'), filterVal, [['all', tr('すべて', '전체')], ...projKeys.map((p) => [p, PROJ[p]])])}` +
+    fsel('sf', tr('しぼりこみ', '필터'), stateVal, [['all', tr('全員', '전원')], ['due', tr(`確認待ち（${dueCnt}人）`, `확인 대기(${dueCnt}명)`)], ['unres', tr(`結果まだ（${unresCnt}人）`, `결과 아직(${unresCnt}명)`)], ...(isFolMode ? [] : [['fan', tr('フォロワーへのいいね', '팔로워에게 한 좋아요')]])]) +
+    (opts.onChFilter ? fsel('cf', 'SNS', chVal, [['all', tr('すべて', '전체')], ['X', 'X'], ['IG', 'Instagram']]) : '') + '</div>';
 
   // タグ・やり方の入力候補（datalist）
   const tagSet = new Set(), stratSet = new Set();
@@ -743,7 +746,7 @@ export function renderLogSection(el, docs, opts) {
         }).join('') + '</ul></section>';
     }).join('') + pager(pg, total, PAGE_PER) + '</div>';
   };
-  const recs = opts.compact && J ? compact() : rounds.length ? rounds.slice(0, 50).map(({ p, date, r, its }, i) => {
+  const recs = opts.compact && J ? compact() : rounds.length ? rounds.slice(0, ROUNDN).map(({ p, date, r, its }, i) => {
     const st = calcStats(its), canCheck = date <= due;
     const from = md(kstDay(Date.parse(date + 'T00:00:00+09:00') + rDays * 864e5));
     const statLabel = isFolMode
@@ -777,7 +780,7 @@ export function renderLogSection(el, docs, opts) {
           `<span class="its-acts"><button type="button" class="logbtn sm" data-act="edit-item" title="${tr('編集', '편집')}">✎</button><button type="button" class="logbtn sm dng" data-act="del-item" title="${tr('削除', '삭제')}">×</button></span>` +
           `${it.why ? `<span class="why">${esc(it.why)}</span>` : ''}</li>`;
       }).join('') + '</ul></details>';
-  }).join('') : `<div class="card"><p class="none">${tr('まだ記録がありません。上の「＋ 新しい記録を追加」から登録できます。', '아직 기록이 없습니다. 위의 "+ 새 기록 추가"에서 등록할 수 있습니다.')}</p></div>`;
+  }).join('') + (rounds.length > ROUNDN ? `<div class="logbar"><button type="button" class="logbtn" data-morer>${tr(`前の回を見る（あと${rounds.length - ROUNDN}回）`, `이전 회차 보기(남은 ${rounds.length - ROUNDN}회)`)}</button></div>` : '') : `<div class="card"><p class="none">${tr('まだ記録がありません。上の「＋ 新しい記録を追加」から登録できます。', '아직 기록이 없습니다. 위의 "+ 새 기록 추가"에서 등록할 수 있습니다.')}</p></div>`;
 
   el.innerHTML = datalists + filt + addPanel + recs;
   if (J) J.live(el.querySelector(`#${mode}-addBox form`));
@@ -786,15 +789,15 @@ export function renderLogSection(el, docs, opts) {
   // イベント委譲（1回だけバインド）
   if (!el.dataset.logBound) {
     el.dataset.logBound = '1';
+    el.addEventListener('change', async (e) => {
+      const f = e.target.dataset?.fsel; if (!f) return;
+      await { lf: opts.onFilter, sf: opts.onStateFilter, cf: opts.onChFilter }[f]?.(e.target.value);
+      el.querySelector(`[data-fsel="${f}"]`)?.focus();
+    });
     el.addEventListener('click', async (e) => {
       const row = e.target.closest('li.cr');
       if (row && !e.target.closest('a,button,select,form,input,textarea,label,.cdet')) { const d = row.querySelector(':scope > .cdet'); if (d) { d.hidden = !d.hidden; row.classList.toggle('open', !d.hidden); } return; }
-      const fb = e.target.closest('button[data-lf]');
-      if (fb) { opts.onFilter(fb.dataset.lf); return; }
-      const sb = e.target.closest('button[data-sf]');
-      if (sb) { opts.onStateFilter?.(sb.dataset.sf); return; }
-      const cb = e.target.closest('button[data-cf]');
-      if (cb) { opts.onChFilter?.(cb.dataset.cf); return; }
+      if (e.target.closest('button[data-morer]')) { ROUNDN += 30; opts.onMore?.(); return; }
       const pb = e.target.closest('button[data-flpg]');
       if (pb) { opts.onPage?.(+pb.dataset.flpg); return; }
       const btn = e.target.closest('button[data-act]');
@@ -951,8 +954,9 @@ export async function drawLog(force) {
     const docs = await ensureCache(force);
     renderLogSection(el, docs, {
       mode: 'like', filter: LOG_FILTER, stateFilter: LOG_STATE, judge: LIKE_JUDGE,
-      onFilter: (f) => { LOG_FILTER = f; if (CACHE) drawLog(false); },
-      onStateFilter: (s) => { LOG_STATE = s; if (CACHE) drawLog(false); },
+      onFilter: (f) => { LOG_FILTER = f; if (CACHE) return drawLog(false); },
+      onStateFilter: (s) => { LOG_STATE = s; if (CACHE) return drawLog(false); },
+      onMore: () => drawLog(false),
       onChanged: () => drawLog(true),
     });
   } catch (e) { el.innerHTML = errHtml(e); }
