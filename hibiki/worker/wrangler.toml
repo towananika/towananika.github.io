@@ -7,6 +7,11 @@ compatibility_date = "2026-10-01"
 name = "BOX"
 class_name = "SyncBox"
 
+# REMITECH の「役割と権限」を聞く（内側のページの鍵を渡す時だけ。2026-12-29）
+[[services]]
+binding = "HUB"
+service = "remitech-chores"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["SyncBox"]
