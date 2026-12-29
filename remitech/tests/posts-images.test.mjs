@@ -142,10 +142,11 @@ test('candidate full size expires 30 days after the post day; the one-a-day imag
 });
 // 入れる専用の合言葉（15分・その月だけ・まだない番号だけ。2026-12-29）
 test('upload ticket: writers only, one month, empty slots only, no read, pick or delete',async()=>{
- const a=setup('na'),req={op:'uplink',project:'nacha',sns:'x',month:'2027-01'};
+ const a=setup('na'),token='ab'.repeat(24),hash=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))].map(x=>x.toString(16).padStart(2,'0')).join(''),req={op:'uplink',project:'nacha',sns:'x',month:'2027-01',hash};
  assert.equal((await setup('nm',a.kvd).call(req)).status,403);
  assert.equal((await setup(null,a.kvd).call(req)).status,401);
- const {token,sec}=await a.call(req);assert.match(token,/^[0-9a-f]{48}$/);assert.equal(sec,900);assert.equal(a.kvd.get('pimgu:'+token).ttl,900);
+ assert.equal((await a.call({...req,hash:token})).status,400);
+ assert.equal((await a.call(req)).sec,900);assert.equal(a.kvd.get('pimgu:'+hash).ttl,900);
  const o=setup(null,a.kvd),u='u='+token+'&project=nacha&sns=x&date=2027-01-05&n=2';
  assert.equal((await o.put(u,PNG)).ok,true);assert.equal((await o.put(u+'&th=1&size=7',PNG,'image/jpeg')).ok,true);
  assert.equal((await o.put(u,PNG)).status,409);

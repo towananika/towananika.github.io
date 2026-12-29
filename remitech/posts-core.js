@@ -56,6 +56,8 @@
     });
   }
   function imgDel(project, sns, date, n) { return imgCall({ op: 'delete', project: project, sns: sns, date: date, n: n || 0 }); }
+  // 外から画像を入れる15分だけの合言葉を認める（hash = 合言葉の SHA-256）
+  function imgUplink(project, sns, month, hash) { return imgCall({ op: 'uplink', project: project, sns: sns, month: month, hash: hash }); }
   // tent = 仮の採用（あとで選び直す日の印）
   function imgPick(project, sns, date, n, tent) { return imgCall({ op: 'pick', project: project, sns: sns, date: date, n: n || 0, tent: !!tent }); }
   // 画像の名前 → 日と番号。「1-2.png」「1日-2.png」のどちらも読める（合わなければ null）
@@ -143,7 +145,7 @@
     put: function (project, doc) { return call('put', { project: project, name: nameOf(doc), doc: doc }); },
     nameOf: nameOf, todayKst: todayKst, iso: iso, hasImage: hasImage, counts: counts, valid: valid, merge: merge,
     blankMonth: blankMonth, BOARD: BOARD, onImport: onImport,
-    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgPick: imgPick, imgName: imgName, imgSpec: imgSpec,
+    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgPick: imgPick, imgUplink: imgUplink, imgName: imgName, imgSpec: imgSpec,
     vidPut: vidPut, vidInfo: vidInfo, vidLink: vidLink, vidDel: vidDel
   };
 })();
