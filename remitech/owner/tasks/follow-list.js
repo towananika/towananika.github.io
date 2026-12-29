@@ -2,8 +2,8 @@
 // プロジェクトと SNS を選ぶと、フォロー管理に登録したフォロー中の相手を1人1行で出す。状態・印・次の点検・解除候補か。
 // 記録はフォロー点検と同じ fcheck-0000-00（follow-check.js）。ここは見るだけ（印・解除はフォロー点検で）。
 import { tr } from '/remitech/owner/owner-nav.js?v=17';
-import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=36';
-import { refollowAt, followedAfterCut, cutTwice, WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, badChips, topOf, nextOf, lowWait, mustDue, scoreTip, unkTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=42';
+import { PROJ, kstDay, esc, md, chName, profUrl, pager } from './like-log.js?v=37';
+import { FB_WAIT_DAYS, refollowAt, backAt, followedAfterCut, cutTwice, WORK, isWork, isOwn, reactedOf, lastReactOf, relOf, lowOf, badChips, topOf, nextOf, lowWait, mustDue, scoreTip, unkTip, SCORE_OK, REACT_DAYS } from './follow-check.js?v=43';
 
 // 2026-12-17 本人「フォローリストが長すぎるので、ページ型に」：1ページ PER 人、前へ・番号・次へ
 let P = 'hiyoko', CH = 'X', ST = 'all', Q = '', PG = 0;
@@ -97,7 +97,7 @@ export function renderList(el, regs) {
     if (e.sc) row(tr('点数', '점수'), `<b>${tr(`${e.sc.pt}点`, `${e.sc.pt}점`)}</b>（${md(e.sc.date)}）${esc(scoreTip(e))}`);
     else if (e.unk && x.st !== 'gone') row(tr('点数', '점수'), `<b>${tr('まだわからない', '아직 모름')}</b>（${md(e.unk.date)}）${esc(unkTip(e))}`);
     if (x.st === 'gone') row(tr('解除', '언팔로우'), `${md(e.goneAt || today)}${e.goneWhy ? '：' + esc(e.goneWhy) : ''}`);
-    if (refollowAt(e, today)) row(tr('再フォロー', '재팔로우'), followedAfterCut(e) ? tr(`そのあとフォローしてくれた（${md(e.fbAt)}）ので、フォローバックしてよい`, `그 후 팔로우해 줘서(${md(e.fbAt)}) 맞팔해도 됨`) : cutTwice(e) ? tr(`${md(refollowAt(e, today))}からできる（2回解除したので、相手からフォローしてくれても待つ）`, `${md(refollowAt(e, today))}부터(두 번 언팔로우해서 상대가 팔로우해 줘도 기다림)`) : tr(`${md(refollowAt(e, today))}からできる（相手からフォローしてくれたら、待たずに返してよい）`, `${md(refollowAt(e, today))}부터(상대가 팔로우해 주면 기다리지 않고 맞팔해도 됨)`));
+    if (refollowAt(e, today)) row(tr('再フォロー', '재팔로우'), followedAfterCut(e) ? backAt(e, today) ? tr(`そのあとフォローしてくれた（${md(e.fbAt)}）。${md(backAt(e, today))}からフォローバックしてよい`, `그 후 팔로우해 줌(${md(e.fbAt)}). ${md(backAt(e, today))}부터 맞팔해도 됨`) : tr(`そのあとフォローしてくれた（${md(e.fbAt)}）ので、フォローバックしてよい`, `그 후 팔로우해 줘서(${md(e.fbAt)}) 맞팔해도 됨`) : cutTwice(e) ? tr(`${md(refollowAt(e, today))}からできる（2回以上解除したので、相手からフォローしてくれても待つ）`, `${md(refollowAt(e, today))}부터(두 번 언팔로우해서 상대가 팔로우해 줘도 기다림)`) : tr(`${md(refollowAt(e, today))}からできる（相手からフォローしてくれたら、解除から${FB_WAIT_DAYS}日で返してよい）`, `${md(refollowAt(e, today))}부터(상대가 팔로우해 주면 언팔로우 후 ${FB_WAIT_DAYS}일부터 맞팔해도 됨)`));
     if (x.st !== 'gone') row(tr('次の点検', '다음 점검'), nextOf(e, today) ? md(nextOf(e, today)) : '');
     if (e.ana) row(tr('分析', '분석'), `${md(e.ana.date)}：${esc(e.ana.why)}`);
     row(tr('メモ', '메모'), esc(e.note || ''));

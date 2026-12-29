@@ -2,7 +2,7 @@
 // 仮のアカウント名だけを使う（公開リポジトリ）
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { REFOLLOW_DAYS, refollowAt, notFollowing, followedAfterCut, LIFT, scoreOf, badOf, hurtSince, scoreNext, scoreGap, scoreStep, mustCut, NEW_DAYS, RX_READY, scoreReview, improved, cleanRx, rxSum, rxMax, toRule, toFollower, SCORE_OK, folStage, dayResult, settled, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
+import { FB_WAIT_DAYS, backAt, REFOLLOW_DAYS, refollowAt, notFollowing, followedAfterCut, LIFT, scoreOf, badOf, hurtSince, scoreNext, scoreGap, scoreStep, mustCut, NEW_DAYS, RX_READY, scoreReview, improved, cleanRx, rxSum, rxMax, toRule, toFollower, SCORE_OK, folStage, dayResult, settled, topStage, kindOf, matchDue, followersComplete, level5, ODDS_CUTS, TRUST_CUTS, trustScore, trustOf, trustSet, rowTrust, minLevel, whyNums, wilson, features, histIndex, model, predict, verdict, cleanJudge, fmtPct, MIN_N } from '../owner/tasks/odds-core.js';
 
 // 決まった乱数（毎回同じ結果）
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
@@ -308,6 +308,16 @@ test('refollowAt: 解除した相手は90日のあいだフォローしない', 
   assert.equal(refollowAt(e, '2026-12-20'), null);   // 解除より前の日の記録は止めない
   assert.equal(refollowAt({ ...e, state: 'watch' }, '2026-12-25'), null);
   assert.equal(refollowAt(undefined, '2026-12-25'), null);
+});
+
+test('backAt: 解除したことがある人へのフォローバックは、1回なら30日、2回以上なら90日おく', () => {
+  const e = { acct: '@a', state: 'gone', goneAt: '2026-12-01', mutual: false }, fb = { fb: true };
+  assert.equal(FB_WAIT_DAYS, 30);
+  assert.equal(backAt(e, '2026-12-29', fb), '2026-12-31'); assert.equal(backAt(e, '2026-12-31', fb), null);
+  assert.equal(backAt({ ...e, cuts: ['2026-09-01'] }, '2026-12-31', fb), '2027-03-01'); assert.equal(backAt({ ...e, cuts: ['2026-09-01'] }, '2027-03-01', fb), null);
+  assert.equal(backAt({ ...e, mutual: true }, '2026-12-31', fb), '2027-03-01');   // 解除する前からのフォロー
+  assert.equal(backAt({ ...e, mutual: true, fbAt: '2026-12-20' }, '2026-12-31'), null);
+  assert.equal(backAt({ ...e, state: 'watch' }, '2026-12-02', fb), null); assert.equal(backAt(undefined, '2026-12-02', fb), null);   // 解除したことがない人はすぐ返す
 });
 
 test('followedAfterCut: 解除したあとのフォローだけ数える', () => {

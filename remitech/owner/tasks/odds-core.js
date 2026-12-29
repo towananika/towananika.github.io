@@ -266,9 +266,12 @@ export const NEW_DAYS = FOLLOW_DAYS, RX_READY = plusDays('2026-12-17', SCORE_DAY
 // 解除した相手は REFOLLOW_DAYS 日のあいだフォローしない（2026-12-24 本人「フォロー解除されたものは、（おすすめの期間）の間、スコアがフォローしてよくなっても追加しない」）。
 // 90日＝採点3回分（30日×3）。公式の日数はないので目安。X は、増やすためにフォローと解除をくり返すことを禁止している
 export const REFOLLOW_DAYS = 90;
+// 1回解除した人が、そのあとフォローしてくれたときにおく日数（解除した日から）。2回以上は REFOLLOW_DAYS と同じ90日。日数を変えるのはここだけ
+// 2026-12-29 本人「フォロバはいい影響だからフォロバするけど、解除の履歴があるアカウントはフォロバの期間をもうけるべき」（30日はおすすめで、本人の指定ではない）
+export const FB_WAIT_DAYS = 30;
 // 解除した相手 e を date にフォローしてよいか：まだなら、次にフォローできる日。よければ null（解除より前の日の記録は止めない）
-export const refollowAt = (e, date = today0()) => { if (!e || e.state !== 'gone' || !e.goneAt || date < e.goneAt) return null; const d = plusDays(e.goneAt, REFOLLOW_DAYS); return d > date ? d : null; };
-// 解除したあとに相手からフォローしてくれた人は、90日を待たずにフォローバックしてよい（2026-12-28 本人「フォローしてくれたのはいいスコアであるはず」）。こちらから新しくフォローするときの90日はそのまま
+export const refollowAt = (e, date = today0(), days = REFOLLOW_DAYS) => { if (!e || e.state !== 'gone' || !e.goneAt || date < e.goneAt) return null; const d = plusDays(e.goneAt, days); return d > date ? d : null; };
+// 解除したあとに相手からフォローしてくれた人は、90日でなく FB_WAIT_DAYS 日たてばフォローバックしてよい（backAt。2026-12-28 本人「フォローしてくれたのはいいスコアであるはず」、期間は 12-29 から）。こちらから新しくフォローするときの90日はそのまま
 // 点数は足さない：うちをフォローしている＝20点（合格の線40点の半分）が、もう入っているため。投稿しているフォロワーは反応がなくても40点以上になる
 // 解除したときにうちをフォローしていなかったか。分からない（mutual なし）ときは、A の相手と、解除のときに初めて記録した「先にフォローした相手」だけ、していなかったとみなす
 export const notFollowing = (e) => !!e && (e.mutual === false || (e.mutual === undefined && (e.rule === 'react' || e.from === 'react' || (e.from === 'follow' && !!e.goneAt && e.since === e.goneAt))));
@@ -281,6 +284,8 @@ export function followedAfterCut(e, o = {}) {
   if (o.at) return o.at > e.goneAt;
   return (!!e.fbAt && e.fbAt >= e.goneAt) || (!!o.fb && notFollowing(e));
 }
+// フォローバックしてよいか：まだなら、返せる日。よければ null。解除したことがない人はいつも null
+export const backAt = (e, date = today0(), o = {}) => refollowAt(e, date, followedAfterCut(e, o) ? FB_WAIT_DAYS : REFOLLOW_DAYS);
 // こちらへの反応1回の点。X は公開コードの重み（いいね0.7・リポスト1・返信5・引用5）の比率（引用は 2026-12-28 に50から返信と同じ35へ）。IG は重みの公式の数がないので見立て。保存・DM は誰か見えないので数えない
 export const REACT_PT = { X: { like: 5, repost: 7, reply: 35, quote: 35 }, IG: { like: 10, comment: 35, share: 50 } }, REACT_MAX = 50;
 // 反応の数の形をそろえる：3 → いいね3、{like:1,reply:1} → そのまま。知らない種類は止める（黙って消えると点が低く出るため）
