@@ -7,7 +7,7 @@
 //   長い文は折りたたみ「全文を見る」。最後の返信より後のメールの前に「ここから返信していません」の線。返信を書く欄は下
 //   本文は見せるときだけ改行を足す（2026-12-24 remitech「改行はやりとりにもして」「原文はそのままにすること」）：mailLines。言葉と保存している文は変えない
 //   件名は、ハイワークスのそのメールを開く青いリンク（2026-12-24 remitech「各メールタイトルに、そのメールのリンクをつける」）：mails の hw＝ハイワークスのメール番号（/view/all/<番号>）。共有ページには出さない（sharedView に入れない）
-// - 一覧（2026-12-24 remitech「おすすめで」）：返信を待たせている日数を出し、長く待っている人が上。2行目は件名でなく「用件」（item.subject。1通ごとの件名は mails にある）
+// - 一覧（2026-12-24 remitech「おすすめで」）：返信を待たせている日数を出す。並びは、最後に受信した時刻が新しい人が上（2026-12-29 remitech「受信時間を優先してトップで表示すること」。返信・状態では動かない。共有ページも同じ）。2行目は件名でなく「用件」（item.subject。1通ごとの件名は mails にある）
 //   スマホで人を開いたら、すぐやりとり：上の段は「一覧へ・言語・ハイワークス」だけにし、内容のまとめは閉じておく（押すと開く。PCは開いたまま）
 // - 編集（2026-12-24 remitech「スプレッドシートのように内容の編集できるようにすること、状態を変更できることなど、編集可能にしてほしい。ただ、受信のメール内容はできないように」）：
 //   管理者とオーナーが、相手の名前・用件・担当・まとめ・メモ・状態・返信の下書き・返信履歴を直せる。届いたメール（mails）は画面では直せない。いま選んでいる言語の文だけを直す
@@ -196,11 +196,7 @@ function mount(root, S) {
   const drafts = new Map();   // 書きかけの返信（id|言語）。画面を描き直しても消さない
   const dk = () => sel + '|' + lang;
   const narrow = () => matchMedia('(max-width:760px)').matches;
-  const sorted = () => [...S.items].sort((a, b) => {
-    const x = since(a), y = since(b);
-    if (x || y) return !x ? 1 : !y ? -1 : x < y ? -1 : 1;   // 返信待ちが先。長く待っている人ほど上
-    return ORDER.indexOf(a.status) - ORDER.indexOf(b.status) || ((lastMail(b)?.at || '') < (lastMail(a)?.at || '') ? -1 : 1);
-  });
+  const sorted = () => [...S.items].sort((a, b) => (lastMail(b)?.at || '').localeCompare(lastMail(a)?.at || ''));   // 最後に受信した時刻が新しい人ほど上（返信・状態では動かない）
   const cur = () => S.items.find((x) => x.id === sel);
   const say = (text, ng) => { note = { text, ng }; const el = root.querySelector('.inq-msg[data-main]'); if (el) { el.textContent = text; el.classList.toggle('ng', !!ng); } };
 
