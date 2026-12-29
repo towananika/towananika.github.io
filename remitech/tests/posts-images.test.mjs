@@ -132,13 +132,30 @@ test('candidates: full + small, pick decides what link returns, delete clears th
  assert.equal((await setup('fan',a.kvd).get(q+'&n=2&th=1')).status,403);
  assert.equal((await setup(null,a.kvd).get(q+'&n=2&th=1')).status,401);
 });
-test('candidate full size expires 30 days after the post day; the one-a-day image does not',async()=>{
- const opts=[];
- const {postsImages}=await import(new URL('../worker/posts-images.js',import.meta.url).href);
- const kv={get:async()=>null,put:async(k,v,o)=>opts.push([k,o])},who={id:'na',canRead:()=>true,canWrite:()=>true};
- const send=(u)=>postsImages(kv,who,200,new Request('https://w/posts-img?project=nacha&sns=x&date=2099-01-01'+u,{method:'POST',headers:{'Content-Type':'image/png'},body:PNG}),O,(b,s)=>new Response(JSON.stringify(b),{status:s}),()=>({}),['nacha']);
- await send('&n=1');await send('');
- assert.equal(opts[0][1].expiration,Date.parse('2099-01-31T00:00:00Z')/1000);assert.equal(opts[1][1].expiration,undefined);
+// 消えない（2026-12-29「投稿してから１ヶ月は保管するように」）。軽い形への置きかえは、書ける人・PNG・小さくなる・途中で入れかわっていない ときだけ
+test('no expiry; repack swaps a PNG for a smaller lossless WebP and keeps the name; store lists only unpicked old images',async()=>{
+ const a=setup('na'),q='project=nacha&sns=x&date=2026-01-05',big=new Uint8Array(200),webp=(x)=>{const b=new Uint8Array(60);b.set(new TextEncoder().encode('RIFF0000WEBP'+x));return b};
+ for(const n of [1,2,3]){assert.equal((await a.put(q+'&n='+n+'&file=5-'+n+'.png&w=16&h=9',big)).ok,true);await a.put(q+'&n='+n+'&th=1&size=200&type=image/png&file=5-'+n+'.png',PNG,'image/jpeg');}
+ await a.put(q+'&file=old.png',big);
+ for(const [k,v] of a.kvd){assert.equal(v.ttl,undefined,k);assert.equal(v.m.until,undefined);}
+ const full='pimg:nacha:x-2026-01:2026-01-05',at=a.kvd.get(full+':1').m.at,p=q+'&n=1&pack=1&at='+encodeURIComponent(at);
+ assert.equal((await a.put(p,webp('VP8 '),'image/webp')).status,409);assert.equal((await a.put(p,big)).status,409);
+ assert.equal((await a.put(q+'&n=1&pack=1&at=x',webp('VP8L'),'image/webp')).status,409);assert.equal((await a.put(q+'&n=9&pack=1&at=x',webp('VP8L'),'image/webp')).status,404);
+ assert.equal((await setup('nm',a.kvd).put(p,webp('VP8L'),'image/webp')).status,403);
+ a.kvd.get('pimgs:nacha:x-2026-01:2026-01-05:1').m.until='2027-03-01';
+ const r=await a.put(p,webp('VP8L'),'image/webp');assert.equal(r.item.size,60);assert.equal(r.item.was,200);assert.equal(r.item.file,'5-1.png');assert.equal(r.item.at,at);
+ const m=a.kvd.get('pimgs:nacha:x-2026-01:2026-01-05:1').m;assert.equal(m.until,undefined);assert.equal(m.size,60);assert.equal(m.type,'image/webp');
+ assert.equal((await a.put(q+'&n=0&pack=1&at='+encodeURIComponent(a.kvd.get(full).m.at),webp('VP8L'),'image/webp')).ok,true);
+ assert.equal((await a.call({op:'store',project:'nacha'})).olds.length,0);
+ await a.call({op:'pick',project:'nacha',sns:'x',date:'2026-01-05',ns:[1]});
+ const s=await a.call({op:'store',project:'nacha'});assert.deepEqual(s.olds.map(x=>x.n).sort(),[0,2,3]);assert.equal(s.bytes,60+200+200+60+7*3);
+ assert.equal((await setup('nm',a.kvd).call({op:'store',project:'nacha'})).status,403);
+ const l=await a.call({op:'link',project:'nacha',sns:'x',date:'2026-01-05'});assert.equal(l.file,'5-1.webp');
+ const o=await setup(null,a.kvd).get('t='+l.url.split('t=')[1]);assert.equal(o.headers.get('Content-Type'),'image/webp');assert.match(o.headers.get('Content-Disposition'),/5-1\.webp/);
+});
+test('uploads stop before the free storage is full',async()=>{
+ const a=setup('na');a.kvd.set('pimg:reel:x-2026-01:2026-01-01',{v:PNG,m:{size:799_999_999}});
+ const r=await a.put('project=nacha&sns=x&date=2026-01-05&n=1',PNG);assert.equal(r.status,507);assert.equal(r.error,'full');
 });
 // 入れる専用の合言葉（15分・その月だけ・まだない番号だけ。2026-12-29）
 test('upload ticket: writers only, one month, empty slots only, no read, pick or delete',async()=>{

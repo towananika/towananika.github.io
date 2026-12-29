@@ -27,18 +27,41 @@ const keyOf = (p, sns, date) => `pimg:${p}:${sns}-${date.slice(0, 7)}:${date}`;
 //   op:'list' は cands { 日付: { n: 説明 } } と picks { 日付: 1枚目の n }、sels { 日付: [n…] }（選んだ全部、投稿の順）、tents { 日付: true }（仮の採用）も返す。n なしの link・GET は、選んだ1枚 → 1日1枚の画像 の順にさがす
 //   POST /posts-img { op:'uplink', project, sns, month, hash } → { sec }（書ける人だけ。15分だけの「入れる専用」の合言葉を認める。合言葉は送る側が作り、ここには SHA-256 だけ渡す＝画面から合言葉を取り出さない。2026-12-29 remitech「PC使わず、ブラウザで完結できるように」）
 //   POST /posts-img?u=<合言葉>&project=&sns=&date=&n=（本文は画像）→ その月の、まだない番号に入れるだけ。見る・選ぶ・消す・入れかえるはできない
-// 原寸は投稿日の30日あとに自動で消える（無料の KV は全部で 1GB、1か月ぶんが約 280MB のため。元はPCにある）。軽い画像は残る。
+// 原寸は自動では消さない（2026-12-29 remitech「投稿してから１ヶ月は保管するように」）。画面が、入れる時に画素が同じ WebP（約3分の2）にしてから送る。
+//   POST /posts-img?…&n=&pack=1&at=<いまの原寸の at>（本文は画素が同じ WebP）→ もうある原寸を軽い形に置きかえる（書ける人だけ。画面が元と同じか確かめてから送る。前の期限も外れる）
+//   POST /posts-img { op:'store', project } → { bytes, cap, limit, olds:[{sns,date,n,size}] }（使っている量と、30日より前の日の「選ばなかった画像」。消すのは人が押したときだけ）
+// 合計が CAP に近づいたら新しい画像を断る（507 full）。原寸と軽い画像の出し入れは imgStore だけを通る（あとで R2 に移せるように）
 // 鍵は 原寸 pimg:…:<日付>:<n>、軽い画像 pimgs:…:<日付>:<n>、選んだ印 pimgp:…:<日付>
 const THUMB_MAX = 400_000;
-const KEEP_SEC = 30 * 86400;
+const LIMIT = 1_000_000_000;   // KV の無料枠（アカウント全体）
+const CAP = 800_000_000;
+const SMALL_AVG = 60_000;
+// 画像の置き場（いまは KV）。別の置き場（R2 など）に変えるときは、ここだけ同じ形で作りかえる
+const imgStore = (kv) => ({
+  get: (key) => kv.getWithMetadata(key, 'arrayBuffer'),
+  meta: async (key) => { const v = await kv.getWithMetadata(key, 'stream'); if (!v || !v.value) return null; try { await v.value.cancel(); } catch {} return v.metadata || {}; },
+  put: (key, buf, metadata) => kv.put(key, buf, { metadata }),
+  del: (key) => kv.delete(key),
+  list: (prefix) => listAll(kv, prefix),
+});
+// 使っている量（動画の一時置き場もふくむ）。入れるたびに数え直さないよう10分おぼえる
+let USED = null;
+async function usedBytes(kv, projects, fresh) {
+  if (!fresh && USED && USED.kv === kv && Date.now() - USED.at < 600_000) return USED.bytes;
+  const st = imgStore(kv), [full, small, vids] = await Promise.all([st.list('pimg:'), st.list('pimgs:'), Promise.all(projects.map((p) => vMeta(kv, p)))]);
+  const sum = (a, f) => a.reduce((t, x) => t + (f(x) || 0), 0);
+  USED = { kv, at: Date.now(), bytes: sum(full, (x) => x[1].size) + sum(small, (x) => x[1].tb || SMALL_AVG) + sum(vids, (m) => m && m.size) };
+  return USED.bytes;
+}
 const NMAX = 20;
 const numN = (x) => (x === null || x === undefined ? null : /^(\d|1\d|20)$/.test(String(x)) ? +x : NaN);
+// 中身が WebP なら名前も .webp に（一覧の file は、入れた時の名前のまま）
+const realName = (m) => { const f = String(m.file || 'image.png'); return m.type === 'image/webp' ? f.replace(/\.png$/i, '').replace(/(\.webp)?$/i, '.webp') : f; };
 // 選んだ番号の並び。鍵がなければ null（まだ選んでいない）。中身は "3,1"、どれも選ばないは "-"
 const readPick = (t) => (t ? String(t).split(',').filter((x) => /^\d+$/.test(x)).map(Number) : null);
 const smallKey = (p, sns, date, n) => keyOf(p, sns, date).replace(/^pimg:/, 'pimgs:') + ':' + n;
 const pickKey = (p, sns, date) => keyOf(p, sns, date).replace(/^pimg:/, 'pimgp:');
 const fullKey = (p, sns, date, n) => keyOf(p, sns, date) + (n ? ':' + n : '');
-const expireAt = (date) => Math.floor(Math.max(Date.parse(date + 'T00:00:00Z') || 0, Date.now()) / 1000) + KEEP_SEC;
 // n なしで聞かれたとき、どれを出すか（選んだ1枚目 → 1日1枚の画像。どれも選ばないなら null）
 async function pickedKey(kv, p, sns, date, n) {
   if (n !== null) return fullKey(p, sns, date, n);
@@ -103,6 +126,7 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   const send = (body, st = 200) => respond(body, st, origin, { 'Cache-Control': 'no-store' });
   const url = new URL(request.url);
   if (!kv) return send({ error: 'none' }, 503);
+  const st = imgStore(kv);
 
   // 1時間リンク（ログインなし）。Typefully・Slack のページの中から取れるように、どこからでも読める
   if (request.method === 'GET' && url.searchParams.has('t')) {
@@ -110,10 +134,10 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     const open = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' };
     if (!/^[0-9a-f]{48}$/.test(t)) return new Response('bad', { status: 400, headers: open });
     const k = await kv.get('pimgl:' + t);
-    const v = k ? await kv.getWithMetadata(k, 'arrayBuffer') : null;
+    const v = k ? await st.get(k) : null;
     if (!v || !v.value) return new Response('not-found', { status: 404, headers: open });
     const m = v.metadata || {};
-    return new Response(v.value, { status: 200, headers: Object.assign({ 'Content-Type': m.type || 'image/png', 'Content-Disposition': `inline; filename="${String(m.file || 'image.png').replace(/[^\w.-]/g, '_')}"` }, open) });
+    return new Response(v.value, { status: 200, headers: Object.assign({ 'Content-Type': m.type || 'image/png', 'Content-Disposition': `inline; filename="${realName(m).replace(/[^\w.-]/g, '_')}"` }, open) });
   }
 
   // 動画の1時間リンク（ログインなし）
@@ -145,7 +169,7 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     if (!okDate(date) || !n) return send({ error: 'bad-key' }, 400);
     const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(up)))].map((x) => x.toString(16).padStart(2, '0')).join('');
     if ((await kv.get('pimgu:' + hash)) !== `${q.get('project')}:${q.get('sns')}-${date.slice(0, 7)}`) return send({ error: 'login' }, 401);
-    if (await kv.get(smallKey(q.get('project'), q.get('sns'), date, n))) return send({ error: 'exists' }, 409);
+    if (await st.meta(smallKey(q.get('project'), q.get('sns'), date, n))) return send({ error: 'exists' }, 409);
     who = { id: 'uplink', canRead: () => false, canWrite: (p) => p === q.get('project') };
   }
 
@@ -159,7 +183,7 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     const n = numN(url.searchParams.get('n')), th = url.searchParams.has('th');
     if (Number.isNaN(n) || (th && !n)) return send({ error: 'bad-key' }, 400);
     const key = th ? smallKey(p, sns, date, n) : await pickedKey(kv, p, sns, date, n);
-    const v = key ? await kv.getWithMetadata(key, 'arrayBuffer') : null;
+    const v = key ? await st.get(key) : null;
     if (!v || !v.value) return send({ error: 'not-found' }, 404);
     return new Response(v.value, { status: 200, headers: Object.assign({ 'Content-Type': (v.metadata && (th ? v.metadata.thType : v.metadata.type)) || 'image/png', 'Cache-Control': 'private, no-store' }, cors(origin)) });
   }
@@ -188,20 +212,32 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     const q = url.searchParams, p = q.get('project'), sns = q.get('sns'), date = q.get('date');
     if (!isProj(p) || !okSns(sns) || !okDate(date)) return send({ error: 'bad-key' }, 400);
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
-    const n = numN(q.get('n')), th = q.has('th');
-    if (Number.isNaN(n) || n === 0 || (th && !n)) return send({ error: 'bad-key' }, 400);
+    const n = numN(q.get('n')), th = q.has('th'), pack = q.has('pack') && up === null;
+    if (Number.isNaN(n) || (n === 0 && !pack) || (th && (!n || pack))) return send({ error: 'bad-key' }, 400);
     const MAXB = th ? THUMB_MAX : MAX;
     if (+(request.headers.get('Content-Length') || 0) > MAXB) return send({ error: 'too-large' }, 413);
     const buf = await request.arrayBuffer();
     if (!buf.byteLength || buf.byteLength > MAXB) return send({ error: 'too-large' }, 413);
+    if (pack) {   // もうある原寸を、画素が同じ軽い形に置きかえる（大きくなるもの・途中で入れかわったものは断る）
+      const key = fullKey(p, sns, date, n), old = await st.meta(key);
+      if (!old) return send({ error: 'not-found' }, 404);
+      const vp8l = ct === 'image/webp' && new TextDecoder('latin1').decode(buf.slice(8, 4096)).startsWith('WEBP') && new TextDecoder('latin1').decode(buf.slice(8, 4096)).includes('VP8L');
+      if (!vp8l || old.type !== 'image/png' || q.get('at') !== old.at || buf.byteLength >= old.size) return send({ error: 'conflict' }, 409);
+      const meta = { ...old, size: buf.byteLength, type: ct, was: old.size };
+      await st.put(key, buf, meta);
+      if (n) { const k2 = smallKey(p, sns, date, n), sm = await st.get(k2); if (sm && sm.value) { const { until, ...m2 } = sm.metadata || {}; await st.put(k2, sm.value, { ...m2, size: meta.size, type: ct, tb: sm.value.byteLength }); } }
+      if (USED) USED.bytes += meta.size - old.size;
+      return send({ ok: true, date, n: n || 0, item: meta });
+    }
+    if (await usedBytes(kv, projects) + buf.byteLength > CAP) return send({ error: 'full' }, 507);
     const num = (x, max = 100000) => { const v = parseInt(x, 10); return v > 0 && v < max ? v : 0; };
     const meta = { at: new Date().toISOString(), by: String(who.id).slice(0, 40), size: buf.byteLength, type: ct, w: num(q.get('w')), h: num(q.get('h')), file: String(q.get('file') || '').slice(0, 80) };
     if (th) {
-      Object.assign(meta, { size: num(q.get('size'), MAX + 1), type: TYPES.includes(q.get('type')) ? q.get('type') : 'image/png', thType: ct, until: new Date(expireAt(date) * 1000).toISOString().slice(0, 10) });
-      await kv.put(smallKey(p, sns, date, n), buf, { metadata: meta });
+      Object.assign(meta, { size: num(q.get('size'), MAX + 1), type: TYPES.includes(q.get('type')) ? q.get('type') : 'image/png', thType: ct, tb: buf.byteLength });
+      await st.put(smallKey(p, sns, date, n), buf, meta); if (USED) USED.bytes += buf.byteLength;
       return send({ ok: true, date, n, item: meta });
     }
-    await kv.put(fullKey(p, sns, date, n), buf, n ? { metadata: meta, expiration: expireAt(date) } : { metadata: meta });
+    await st.put(fullKey(p, sns, date, n), buf, meta); if (USED) USED.bytes += buf.byteLength;
     return send({ ok: true, date, item: meta });
   }
 
@@ -232,11 +268,20 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     const name = typeof b.name === 'string' ? b.name : '';
     if (!/^[a-z]{1,8}-\d{4}-\d{2}$/.test(name)) return send({ error: 'bad-name' }, 400);
     const items = {}, cands = {}, picks = {}, sels = {}, tents = {}, tail = `:${p}:${name}:`;
-    const [full, small, picked] = await Promise.all(['pimg', 'pimgs', 'pimgp'].map((k) => listAll(kv, k + tail)));
+    const [full, small, picked] = await Promise.all(['pimg', 'pimgs', 'pimgp'].map((k) => st.list(k + tail)));
     for (const [k, m] of full) if (okDate(k)) items[k] = m;
     for (const [k, m] of small) (cands[k.slice(0, 10)] ||= {})[k.slice(11)] = m;
     for (const [k, m] of picked) { sels[k] = m.ns || (m.n ? [m.n] : []); if (sels[k].length) picks[k] = sels[k][0]; if (m.tent) tents[k] = true; }
     return send({ items, cands, picks, sels, tents, write: who.canWrite(p) });
+  }
+  if (b.op === 'store') {
+    if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
+    const cut = new Date(Date.now() - 30 * 86400_000).toISOString().slice(0, 10), split = (k) => { const m = /^([a-z]{1,8})-\d{4}-\d{2}:(\d{4}-\d{2}-\d{2})(?::(\d+))?$/.exec(k); return m && { sns: m[1], date: m[2], n: +(m[3] || 0) }; };
+    const [bytes, full, picked] = await Promise.all([usedBytes(kv, projects, true), st.list(`pimg:${p}:`), listAll(kv, `pimgp:${p}:`)]);
+    const sel = Object.fromEntries(picked.map(([k, m]) => [k, m.ns || (m.n ? [m.n] : [])]));
+    // 何も選んでいない日は、どれを投稿したか分からないので出さない
+    const olds = full.map(([k, m]) => ({ ...split(k), size: m.size || 0, w: m.w, h: m.h, at: m.at, file: m.file })).filter((x) => x.date && x.date <= cut).filter((x) => { const s = sel[`${x.sns}-${x.date.slice(0, 7)}:${x.date}`]; return s && s.length && !s.includes(x.n); });
+    return send({ bytes, cap: CAP, limit: LIMIT, olds });
   }
   if (b.op === 'uplink') {
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
@@ -252,8 +297,7 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     if (b.ns === undefined && !n) { await kv.delete(pickKey(p, b.sns, b.date)); return send({ ok: true, n: 0 }); }
     const ns = b.ns === undefined ? [n] : b.ns;
     if (!Array.isArray(ns) || ns.length > NMAX + 1 || new Set(ns).size !== ns.length || !ns.every((x) => Number.isInteger(x) && x >= 0 && x <= NMAX)) return send({ error: 'bad-key' }, 400);
-    const have = await Promise.all(ns.map((x) => kv.get(x ? smallKey(p, b.sns, b.date, x) : keyOf(p, b.sns, b.date), 'stream')));
-    for (const x of have) { try { await x.cancel(); } catch {} }
+    const have = await Promise.all(ns.map((x) => st.meta(x ? smallKey(p, b.sns, b.date, x) : keyOf(p, b.sns, b.date))));
     if (have.some((x) => !x)) return send({ error: 'not-found' }, 404);
     const tent = b.tent === true && ns.length > 0;
     await kv.put(pickKey(p, b.sns, b.date), ns.join(',') || '-', { metadata: tent ? { ns, tent: true } : { ns } });
@@ -261,17 +305,17 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   }
   if (b.op === 'link') {
     const key = await pickedKey(kv, p, b.sns, b.date, n);
-    const meta = key ? await kv.getWithMetadata(key, 'stream') : null;
-    if (!meta || !meta.value) return send({ error: 'not-found' }, 404);
-    try { await meta.value.cancel(); } catch {}
+    const meta = key ? await st.meta(key) : null;
+    if (!meta) return send({ error: 'not-found' }, 404);
     const t = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, '0')).join('');
     await kv.put('pimgl:' + t, key, { expirationTtl: LINK_SEC });
-    return send({ url: url.origin + '/posts-img?t=' + t, sec: LINK_SEC, file: (meta.metadata && meta.metadata.file) || '' });
+    return send({ url: url.origin + '/posts-img?t=' + t, sec: LINK_SEC, file: meta.file ? realName(meta) : '', type: meta.type });
   }
   if (b.op === 'delete') {
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
-    await kv.delete(fullKey(p, b.sns, b.date, n));
-    if (n) await kv.delete(smallKey(p, b.sns, b.date, n));
+    await st.del(fullKey(p, b.sns, b.date, n));
+    if (n) await st.del(smallKey(p, b.sns, b.date, n));
+    USED = null;
     const old = await kv.getWithMetadata(pickKey(p, b.sns, b.date)), ns = readPick(old && old.value);
     if (ns && ns.includes(n || 0)) {   // 消した番号を選んだ中から外す（ほかの選んだ画像は残す）
       const left = ns.filter((x) => x !== (n || 0));
