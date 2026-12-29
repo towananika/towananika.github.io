@@ -12,7 +12,7 @@ const source = (await readFile(new URL('chores-worker.js', base), 'utf8'))
 globalThis.WebSocketRequestResponsePair = class {};
 const mod = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
-const OWNER = { owner: true, role: null }, ADMIN = { owner: false, role: { name: '管理', level: 'admin' } }, STAFF = { owner: false, role: { name: '関係', level: 'staff' } };
+const OWNER = { owner: true, role: null }, ADMIN = { owner: false, role: { name: '管理', level: 'admin', accounts: ['hiyoko|X'] } }, STAFF = { owner: false, role: { name: '関係', level: 'staff' } };
 const item = () => ({
   id: 'a', name: { ja: 'Aさん' }, status: 'new', subject: { ja: '質問', ko: '질문' }, points: { ja: '1. 質問 a@example.com' }, memo: { ja: '社内メモ' }, draft: { ja: '下書き' }, person: '担当者',
   mails: [{ at: '2026-12-02T10:00', from: 'a@example.com', subject: { ja: '2通目' }, body: { ja: '返信先は a@example.com です' }, lang: 'ja' }, { at: '2026-12-01T10:00', subject: { ja: '1通目' }, body: { ja: '本文' } }, { at: 'きのう', body: { ja: 'x' } }],
@@ -98,21 +98,21 @@ test('server: staff read only, admins write, only the owner deletes; no role and
 test('server: a share link opens without login until it is revoked; only the owner list shows it, and revoking erases it', async () => {
   const { h, rows } = hub();
   await h.boardInquiries(req({ op: 'save', item: item() }), '', OWNER);
-  const m = await out(h.inquiryShares(req({ op: 'make', days: 30, note: 'テスト' }), ''));
+  const m = await out(h.shareLinks(req({ op: 'make', days: 30, note: 'テスト' }), '', 'board:inqshares', 'inquiry:'));
   assert.match(m.token, /^[0-9a-f]{48}$/); assert.equal('hash' in m.shares[0], false);
   assert.equal(m.shares[0].token, m.token);
   const view = (token) => out(h.fetch(req({ token }, '/inquiry-view')));
   const v = await view(m.token);
   assert.ok(!JSON.stringify(v).includes(m.token));
   const [k, old] = ['board:inqshares', rows.get('board:inqshares')]; rows.set(k, old.map(({ token, ...x }) => x));   // 合言葉を残していなかったころのリンク
-  assert.equal((await out(h.inquiryShares(req(), ''))).shares[0].token, ''); await view(m.token); assert.equal((await out(h.inquiryShares(req(), ''))).shares[0].token, m.token);
+  assert.equal((await out(h.shareLinks(req(), '', 'board:inqshares', 'inquiry:'))).shares[0].token, ''); await view(m.token); assert.equal((await out(h.shareLinks(req(), '', 'board:inqshares', 'inquiry:'))).shares[0].token, m.token);
   assert.equal(v.status, 200); assert.equal(v.items[0].name.ja, 'Aさん'); assert.equal('memo' in v.items[0], false);
   assert.equal((await view('0'.repeat(48))).status, 404); assert.equal((await view('x')).status, 404);
-  const id = m.shares[0].id, e = await out(h.inquiryShares(req({ op: 'edit', id, note: '直した', until: '' }), ''));
+  const id = m.shares[0].id, e = await out(h.shareLinks(req({ op: 'edit', id, note: '直した', until: '' }), '', 'board:inqshares', 'inquiry:'));
   assert.equal(e.shares[0].note, '直した'); assert.equal(e.shares[0].exp, 0); assert.equal('token' in e, false); assert.equal((await view(m.token)).status, 200);
-  const n = await out(h.inquiryShares(req({ op: 'edit', id, renew: true }), ''));
+  const n = await out(h.shareLinks(req({ op: 'edit', id, renew: true }), '', 'board:inqshares', 'inquiry:'));
   assert.equal(n.shares.length, 1); assert.equal((await view(m.token)).status, 404); assert.equal((await view(n.token)).status, 200);
   assert.equal(n.shares[0].token, n.token);
-  const d = await out(h.inquiryShares(req({ op: 'revoke', id }), ''));
+  const d = await out(h.shareLinks(req({ op: 'revoke', id }), '', 'board:inqshares', 'inquiry:'));
   assert.ok(!JSON.stringify([...rows]).includes(n.token)); assert.equal(d.shares[0].state, 'revoked'); assert.equal((await view(n.token)).status, 404);
 });

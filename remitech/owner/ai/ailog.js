@@ -8,6 +8,7 @@
 //   await aiLog.feedback('ret', 'book')               …人の「問題あり」と確認のことば。同じ作業を始める前に読む
 // 人の確認（確認した・問題あり）は AI記録のページの中だけ。ここには出さない（AI は押さない）。
 import * as C from './ai-core.js?v=2';
+import { readBook } from '/remitech/owner/book-read.js?v=1';
 const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || '').replace(/\/chores.*$/, '') || 'https://remitech-chores.jaykim-can.workers.dev'; } catch { return 'https://remitech-chores.jaykim-can.workers.dev'; } })();
 const LAST = 'ailog-last';
 async function call(path, body) {
@@ -20,7 +21,7 @@ async function call(path, body) {
 }
 export const getDoc = (project, name) => call('/posts', { op: 'get', project, name });
 const putDoc = (name, doc) => call('/posts', { op: 'put', project: 'hiyoko', name, doc });
-export const getOpen = (path) => fetch(API + path, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); });
+export const getOpen = (path) => path === '/book' ? readBook().then((r) => { if (!r.book) throw new Error(path + ' ' + r.status); return r.book; }) : fetch(API + path, { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(path + ' ' + r.status); return r.json(); });
 // 同じブラウザで少し前に書いた中身（読み直しが古いときに合わせる）
 const lastOf = (name) => { try { const v = JSON.parse(localStorage.getItem(LAST) || 'null'); return v && v.name === name && Date.now() - v.at < 3e5 ? v.days : []; } catch { return []; } };
 export async function month(p, m) { const name = C.docName(p, m), d = await getDoc('hiyoko', name); return C.mergeDays(d?.days, lastOf(name)); }

@@ -375,7 +375,8 @@ thead .rowh .toh{position:absolute;right:50px;top:50%;transform:translateY(-50%)
 
 <script src="/remitech/owner/blink-sync.js"></script>
 <script type="module">
-import { renderWho } from '/remitech/owner/owner-nav.js?v=17';
+import { renderWho, loginHref } from '/remitech/owner/owner-nav.js?v=17';
+import { readBook } from '/remitech/owner/book-read.js?v=1';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 import * as R from './rules.js?v=10';
 // 投稿予約ボード（/remitech/owner/board/。オーナーだけが見る。2026-12-01 remitech指定で /board/ から移した）：すべてのプロジェクトの投稿予約（リミテクハブの予約タブと同じ記録）。ログインなしで見られる（状況だけ。本文は出さない）
@@ -391,7 +392,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // 画面の言葉（日本語・韓国語）
 const I18N = {
-  ja: { title: '予約管理', proj: 'プロジェクト', month: '月', all: 'すべて', help: '📖 説明書', hint: '丸を押す＝次へ進む（まだ→予約済み→投稿確認。先の日は予約済みまで）・ ダブルクリック／長押し／右クリック＝ほかの印', save: '保存', ch: 'SNS・コンテンツ・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
+  ja: { gLogin: '予約管理は関係者だけが見られます。関係者の人はログインしてください。', gStaff: '予約管理は関係者だけが見られます。このログインには、まだ権限がありません。', gShare: 'この共有リンクは使えません。期限が切れたか、取り消されています。', gBtn: 'ログイン', title: '予約管理', proj: 'プロジェクト', month: '月', all: 'すべて', help: '📖 説明書', hint: '丸を押す＝次へ進む（まだ→予約済み→投稿確認。先の日は予約済みまで）・ ダブルクリック／長押し／右クリック＝ほかの印', save: '保存', ch: 'SNS・コンテンツ・時刻', today: '今日', late: '予約されていません（過ぎた日）', jump: '今日へ', lgLate: '過ぎたのに予約なし', skipMark: '休',
     g1: '<b>縦</b>はプロジェクトと SNS、<b>横</b>は日付です。青い列が今日です。オレンジの丸は、過ぎたのにまだ予約の印がない日です。',
     g2: 'SNS で予約を入れたら、その日の <i class="d"></i> を押します。<i class="d ok">✓</i> になれば完了です（もう一度押すと戻ります）。押せるのは、ログインしていて、その行のアカウントを任された人だけです（オーナーが「役割と権限」で決めます）。',
     g3: '紫の点線はほかの人の担当です。「担当者モード」で人（ウニョン・ソヒョン・スハ・ヘジョン）を選んで丸を押すと、その日の担当（投稿する人）を付け外しできます（「オフ」を選ぶと予約チェックに戻ります）。行見出しの ⓘ にマウスを乗せると手順メモが出ます。',
@@ -416,7 +417,7 @@ const I18N = {
     tbd: '現在FBは予約機能が使えないため、投稿時間の設定が必要（提案：17時または翌日09時）',
     multi: '複数', multiTip: (t) => `この行は1日に複数の投稿（${t}）。丸にマウスを乗せる・押すと、時刻ごとの丸が出ます`, multiDay: (n, t) => `${n}本（${t}）。乗せる・押すと時刻ごとの丸`, grpHead: (d, n) => `${d}（${n}本）`,
     words: [], owners: {} },
-  ko: { title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝다음으로(아직→예약 완료→게시 확인. 앞날은 예약 완료까지) ・ 더블클릭／길게 누르기／오른쪽 클릭＝다른 표시', save: '저장', ch: 'SNS・콘텐츠・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
+  ko: { gLogin: '예약 관리는 관계자만 볼 수 있습니다. 관계자는 로그인해 주세요.', gStaff: '예약 관리는 관계자만 볼 수 있습니다. 이 로그인에는 아직 권한이 없습니다.', gShare: '이 공유 링크는 사용할 수 없습니다. 기한이 지났거나 취소되었습니다.', gBtn: '로그인', title: '예약 관리', proj: '프로젝트', month: '월', all: '전체', help: '📖 설명서', hint: '동그라미 누르기＝다음으로(아직→예약 완료→게시 확인. 앞날은 예약 완료까지) ・ 더블클릭／길게 누르기／오른쪽 클릭＝다른 표시', save: '저장', ch: 'SNS・콘텐츠・시간', today: '오늘', late: '예약되지 않았습니다(지난 날)', jump: '오늘로', lgLate: '지났는데 예약 없음', skipMark: '휴',
     g1: '<b>세로</b>는 프로젝트와 SNS, <b>가로</b>는 날짜입니다. 파란 열이 오늘입니다. 주황색 동그라미는 지났는데 아직 예약 표시가 없는 날입니다.',
     g2: 'SNS에서 예약을 걸었으면 그날의 <i class="d"></i> 를 누릅니다. <i class="d ok">✓</i> 가 되면 완료입니다(한 번 더 누르면 되돌아갑니다). 누를 수 있는 것은 로그인한 상태에서 그 행의 계정을 맡은 사람뿐입니다(오너가 「역할과 권한」에서 정합니다).',
     g3: '보라색 점선은 다른 사람 담당입니다. 「담당자 모드」에서 사람(은영・서현・수하・혜정)을 고르고 동그라미를 누르면 그날의 담당(게시하는 사람)을 붙이거나 뗄 수 있습니다(「끄기」를 고르면 예약 체크로 돌아갑니다). 행 제목의 ⓘ 에 마우스를 올리면 작업 메모가 나옵니다.',
@@ -478,6 +479,22 @@ const localDate = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + p
 // （行やプロジェクトの形が変わったときだけ全体を描き直す）。新しい中身が来るまで（fresh まで）丸は押せない（古い中身で書かないため）
 const CACHE_KEY = 'board-cache';
 let fresh = false;
+// 見られる人（2026-12-29 remitech「外部は予約見れない。共有リンクで見れるようにはできる」）：会員管理で「関係者以上だけ」にすると、ログインなし・一般の人には表のかわりに案内を出す（守るのは Worker）。
+// 共有リンク（#v=合言葉）で開いた人は、一般の画面を見るだけ。押せない・この端末に覚えない・メモやリンクや担当は届かない
+const SHARE_T = (/^#v=([0-9a-f]{48})$/.exec(location.hash) || [])[1] || '';
+addEventListener('hashchange', () => { if (/^#v=/.test(location.hash) || SHARE_T) location.reload(); });
+const uidNow = () => { try { return (window.triUid && window.triUid()) || ''; } catch { return ''; } };
+let denied = 0, bookShut = false;
+async function getBook() {
+  const r = await readBook(SHARE_T);
+  if (r.book) { bookShut = !!r.book.closed; deny(0); } else if ([401, 403, 404].includes(r.status)) deny(r.status);
+  return r.book;
+}
+function deny(st) {
+  denied = st; const g = $('gate'); g.hidden = !st; $('body').hidden = !!st; if (!st) return;
+  fresh = hubOk = false; slots = {}; memos = {}; $('tbl').innerHTML = $('dayList').innerHTML = ''; try { localStorage.removeItem(CACHE_KEY); } catch {}
+  g.innerHTML = `<p>${SHARE_T ? T().gShare : uidNow() ? T().gStaff : T().gLogin}</p>` + (SHARE_T || uidNow() ? '' : `<a class="btn" href="${esc(loginHref())}">${T().gBtn}</a>`);
+}
 function setData(d) {
   chans = (d.chans || []).filter((c) => !SKIP.includes(c.id)).slice().sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
   groups = d.groups || []; tools = d.tools || {}; slots = d.slots || {}; memos = d.memos || {};
@@ -498,18 +515,24 @@ async function load() {
   try { local = JSON.parse(localStorage.getItem('reel-admin-plan') || '{}'); } catch { local = {}; }
   let shown = null;
   try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); if (c && c.v === 1 && c.at > Date.now() - 7 * 864e5 && c.chans?.length) shown = c; } catch {}
+  if (SHARE_T) shown = null;
+  if (shown && shown.closed && (!shown.uid || shown.uid !== uidNow())) {   // 関係者以上だけのときに覚えた表は、その人のログインが分かってから出す
+    const c = shown; shown = null;
+    if (c.uid && window.TRI_USER === undefined) document.addEventListener('tri-user', () => { if (c.uid === uidNow() && !fresh && !denied) { setData(c); hubOk = true; $('bsk')?.remove(); fillSelects(); render(true); } }, { once: true });
+  }
   if (shown) { setData(shown); hubOk = true; $('bsk')?.remove(); fillSelects(); render(true); }
   wsOpen();  // 読んでいる間に変わった分も知らせが来るよう、先につなぐ
-  const [p, rows, bk, yy] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), get(BOOK, { cache: 'no-store' }), yuyuPlan().catch(() => null)]);
+  const [p, rows, bk, yy] = await Promise.all([get('/remitech/posts.json', { cache: 'no-cache' }), get('/remitech/book_rows.json', { cache: 'no-cache' }), getBook(), yuyuPlan().catch(() => null)]);
+  if (denied) return;
   $('bsk')?.remove();  // 読み込み中の骨組みを外す（2026-12-11）
   const d = { v: 1, chans: p ? p.channels || [] : shown?.chans || [], groups: rows ? rows.groups || [] : shown?.groups || [], tools: rows ? rows.tools || {} : shown?.tools || {},
-    slots: bk ? bk.slots || {} : shown?.slots || {}, memos: bk ? bk.memos || {} : shown?.memos || {}, yuyu: yy ? { months: [...yy.months], days: yy.days } : shown?.yuyu || null };
+    slots: bk ? bk.slots || {} : shown?.slots || {}, memos: bk ? bk.memos || {} : shown?.memos || {}, yuyu: yy ? { months: [...yy.months], days: yy.days } : shown?.yuyu || null, closed: !!(bk && bk.closed), uid: bk && bk.closed ? uidNow() : '' };
   const shape = (x) => JSON.stringify([x.chans, x.groups, x.tools, x.yuyu]);
   setData(d); hubOk = !!bk; fresh = true;
   if (!shown) { fillSelects(); render(true); }
   else if (!bk || shape(shown) !== shape(d)) { fillSelects(); render(false); }
   else patch();
-  if (p && rows && bk) try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ...d, at: Date.now() })); } catch {}
+  if (p && rows && bk && !SHARE_T) try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ...d, at: Date.now() })); } catch {}
   if (meP) meP.then(() => syncLocal());
 }
 // この端末にだけある印をハブへ写す（2026-12-07 remitech指定：スマホなど別の端末でも同じ印が見えるように）。
@@ -551,6 +574,7 @@ const ownKey = (ch, r, date) => `own|${ch}|${date}|${(r.platforms || ['X'])[0]}|
 // ボタンで付けた担当か（行の決まりの IG 動画には「ウ」を出さない。2026-12-01 remitech指定。ボタンで付けた枠だけ頭文字を出す。2026-12-02）
 const ownSet = (ch, r, date) => { const v = memos[ownKey(ch, r, date)]; return typeof v === 'string' && v && v !== '-' ? v : ''; };
 function ownerOf(ch, r, date) {
+  if (SHARE_T) return '';   // 共有リンクでは担当の名前を出さない
   const v = memos[ownKey(ch, r, date)];
   if (typeof v === 'string' && v) return v === '-' ? '' : v;
   return OWNER[ch + '|' + r.label] || '';
@@ -608,7 +632,7 @@ function reasonOf(ch, r, date) {
 const OWNER_UID = '3wzoIaBNjLf9x0BW3HRUcqOHCAG2';
 const realOwner = () => { try { return !!window.triUid && window.triUid() === OWNER_UID; } catch { return false; } };
 // 「一般」にすると、オーナーでもログインしていない人と同じ画面・同じ動きになる（この端末に覚える）
-let general = (() => { try { return localStorage.getItem('board-view') === 'gen'; } catch { return false; } })();
+let general = !!SHARE_T || (() => { try { return localStorage.getItem('board-view') === 'gen'; } catch { return false; } })();
 const isOwner = () => realOwner() && !general;
 // 管理の画面（オーナーの「管理」か、役割のある人）では言語の切りかえを出さない。言語は右上の名前 → 設定 → 言語で変える（2026-12-08 remitech指定）
 const adminView = () => isOwner() || (!general && !!(me && me.role));
@@ -738,7 +762,7 @@ function render(scroll) {
     const gs = grpsOf(c.id);  // 同じSNS・同じ種類の複数の時刻は1行（2026-12-18）
     const body = gs.map((g) => {
       const ri = g[0], r = rows[ri], gk = g.join('.'), multi = g.length > 1;
-      const own = OWNER[c.id + '|' + r.label] || '';
+      const own = SHARE_T ? '' : OWNER[c.id + '|' + r.label] || '';
       const cells = dates.map((d) => { const x = multi ? groupCell(c, rows, g, d, today) : cellOf(c, r, ri, d, today);
         drawn.set(`t|${c.id}|${gk}|${d}`, x.dot + '\n' + x.title);
         return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}${ms(d) ? ' ms' : ''}" title="${x.title}" data-k="t|${c.id}|${gk}|${d}">${x.dot}</td>`; }).join('');
@@ -761,7 +785,7 @@ function render(scroll) {
   $('whoWrap').hidden = !isOwner();
   // 色の意味（2026-12-11 remitech）：緑＝予約完了（人間確認）、黄＝予約完了（AI）、黄色点滅＝アップロード準備完了。黄の区別が見える管理者には「人が確認」と書く
   // 素材の印（2026-12-17）はログインなしでも出る（/book の memos「mat|…」）ので、凡例はいつも出す
-  $('viewMode').hidden = !realOwner(); $('rolesLink').hidden = !isOwner(); $('langSw').hidden = adminView(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
+  $('viewMode').hidden = !realOwner() || !!SHARE_T; $('rolesLink').hidden = !isOwner(); $('langSw').hidden = adminView(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
   sideInfo(monthDates(m), only, today);
   renderDay();
   if (scroll) { const top = scroll === 'top' || !m.startsWith(today.slice(0, 7)), h = document.getElementById('h-' + (top ? m + '-01' : today)), b = $('board'); if (h) b.scrollTo({ behavior: 'instant', left: Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - (top ? 0 : 2) * h.offsetWidth) }); }
@@ -802,7 +826,7 @@ const pullSoon = (ms = 300) => { clearTimeout(pullT); pullT = setTimeout(pull, m
 async function pull() {
   if (!fresh) return;  // 最初の読み込み（load）の途中は、そちらに任せる
   const s = wseq; let bk = null;
-  try { const r = await fetch(BOOK, { cache: 'no-store' }); if (r.ok) bk = await r.json(); } catch {}
+  bk = await getBook();
   if (!bk) return;
   if (s !== wseq || inflight) { pullSoon(1500); return; }
   const ro = (m) => JSON.stringify(Object.keys(m).filter((k) => k.startsWith('rowoff|')).sort().map((k) => k + '=' + m[k])), roB = ro(memos);  // 行の非アクティブが変わったら行の見出しも描き直す
@@ -1302,7 +1326,7 @@ window.boardPost = async (ch, date, row) => {
 // AI 用（2026-12-18）：仮チェック（黄）を入れる。boardTmp('hiyoko', '2026-12-20', 行の番号, true)。false で外す。丸のメニューの「仮チェック」と同じ（確定はオーナー）
 window.boardTmp = (ch, date, row, on = true) => setTmp({ ch, date, row: String(row) }, on !== false);
 // AIの作業記録（2026-12-24）：予約したら aiLog.add も書く。書き方は /remitech/owner/ai/guide/。書かないと AI記録のページに「記録もれ」と出る
-import('/remitech/owner/ai/ailog.js?v=2').catch(() => {});
+import('/remitech/owner/ai/ailog.js?v=3').catch(() => {});
 // 「投稿しない」を書く：枠（slots）に skip（予約完了は外す）、理由は memos「skip|枠の鍵」。v が空ならまだに戻す
 async function setSkip(f, v) {
   const ch = f.ch, date = f.date, r = rowsOf(ch)[+f.row];
@@ -1441,7 +1465,7 @@ $('mNow').addEventListener('click', () => { $('month').value = localDate(new Dat
 
 // 見るのはログインなし。右上は、ログインしていれば名前のメニュー
 // ログインが分かったら、自分の役割（担当のアカウント）を読み、端末にだけある印をハブへ写す
-document.addEventListener('tri-user', (e) => { renderWho(e.detail); synced = false; meP = loadMe(); meP.then(() => { if (chans.length) { render(false); syncLocal(); } }); Promise.all([meP, new Promise((ok) => { const w = () => (chans.length ? ok() : setTimeout(w, 200)); w(); })]).then(loadMade).then(() => { patch(); }); });
+document.addEventListener('tri-user', (e) => { renderWho(e.detail); if (SHARE_T) return; if (denied || (bookShut && !uidNow())) load(); synced = false; meP = loadMe(); meP.then(() => { if (chans.length) { render(false); syncLocal(); } }); Promise.all([meP, new Promise((ok) => { const w = () => (chans.length ? ok() : setTimeout(w, 200)); w(); })]).then(loadMade).then(() => { patch(); }); });
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 document.querySelectorAll('#viewMode button').forEach((b) => b.addEventListener('click', () => {
   general = b.dataset.view === 'gen'; try { localStorage.setItem('board-view', general ? 'gen' : 'adm'); } catch {}
@@ -1476,6 +1500,7 @@ function drawOps() {
   for (const k of Object.keys(I18N)) I18N[k].tip = (opsDoc[k] || opsDoc.ja || {}).tips || {};
 }
 async function loadOps() {
+  if (SHARE_T) return;
   const tk = hubToken(); if (!tk) { opsState = 'need'; return drawOps(); }
   try {
     const r = await fetch(BOOK.replace(/\/book$/, '/internal/sns-ops'), { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } });
@@ -1492,8 +1517,9 @@ window.addEventListener('storage', (e) => {
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || !chans.length) return;
-  Promise.all([fetch(BOOK, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null), yuyuPlan().catch(() => null)])
+  Promise.all([getBook(), yuyuPlan().catch(() => null)])
     .then(([bk, yy]) => {
+      if (denied) return;
       if (bk) { slots = bk.slots || {}; memos = bk.memos || {}; }
       if (yy) yuyu = yy;
       if (bk || yy) render(false);
