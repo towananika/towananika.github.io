@@ -9,7 +9,7 @@
   // 名前が中身で決まる絵（a か s と20けた）は、端末に取ってある暗号文をそのまま使う。ほかは、変わっていないか毎回たずねる
   const load = async n => {
     const u = `${root}enc/${n}`; let r = null;
-    if (/^[as][0-9a-f]{20}\.bin$/.test(n)) { r = await realFetch(u, { cache: 'force-cache' }); if (!r.ok) r = await realFetch(u, { cache: 'reload' }); }
+    if (/^[ash][0-9a-f]{20}\.bin$/.test(n)) { r = await realFetch(u, { cache: 'force-cache' }); if (!r.ok) r = await realFetch(u, { cache: 'reload' }); }
     r ||= await realFetch(u, { cache: 'no-cache' }); if (!r.ok) throw Error(r.status); return r;
   };
   // ページの暗号文は、鍵を待つ間に先に取る（暗号文なので、だれが取っても読めない）

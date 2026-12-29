@@ -13,7 +13,7 @@ if (!dir || !bgm || pass.length < 20) { console.error('NOTES_PASS（20文字以�
 const adm = `${dir}/admin`, own = `${dir}/private`, N = new URL('../', import.meta.url), E = new URL('enc/', N), te = new TextEncoder();
 const text = f => readFileSync(f, 'utf8'), json = f => JSON.parse(text(f)), svgs = d => Object.fromEntries(readdirSync(d).filter(f => f.endsWith('.svg')).map(f => [f, text(`${d}/${f}`).trim()]));
 const OWNER = json(`${own}/pages.json`);
-const { docPage, list, PAGES: ADMIN } = await import(`${adm}/design/lib.mjs`); // 見た目は、管理者のページと同じ部品
+const { docPage, toHtml, list, PAGES: ADMIN } = await import(`${adm}/design/lib.mjs`); // 見た目は、管理者のページと同じ部品
 
 // 1. 鍵
 mkdirSync(E, { recursive: true });
@@ -114,6 +114,23 @@ for (const p of OWNER) {
   }
   await seal(ownerKey, p.id, JSON.stringify({ html, files })); stubs[p.id + '/index.html'] = p.id;
 }
+// 保管庫（/artifacts/）。元は <資料のフォルダ>/hokan/。1枚のページで、選んだ資料だけを復号して見せる。オーナーだけ
+{ const H = `${dir}/hokan`, files = {}, groups = {}, title = f => (/\.html$/.test(f) ? text(`${H}/${f}`).match(/<title>([^<]*)/)?.[1] : text(`${H}/${f}`).match(/^#\s+(.+)$/m)?.[1])?.trim() || path.basename(f).replace(/\.\w+$/, '');
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;'), names = walk(H).map(f => f.slice(H.length + 1)).sort((a, b) => a.localeCompare(b, 'ja'));
+  const own32 = Buffer.from(await C.subtle.exportKey('raw', await C.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: Buffer.from(conf.salt, 'hex'), iterations: conf.iter }, base, { name: 'AES-GCM', length: 256 }, true, ['encrypt'])));
+  for (const f of names) {
+    let body = text(`${H}/${f}`); if (/\.md$/.test(f)) { try { body = toHtml(body); } catch (e) { body = `<pre>${esc(body)}</pre>`; } }
+    files[f] = 'h' + createHmac('sha256', own32).update(f + '\n' + body).digest('hex').slice(0, 20); await seal(ownerKey, files[f], body);
+    if (!/(^|\/)README\.md$|^CLAUDE\.md$/.test(f)) (groups[f.split('/')[0]] ||= []).push(f);
+  }
+  const heads = Object.fromEntries(Object.keys(groups).map(g => [g, title(`${g}/README.md`).replace(/ の保管資料.*/, '')]));
+  const html = docPage({ id: 'hokan', t: '保管庫', d: '' }, '# 保管庫\n\n前に作った資料です。題名を押すと、下に開きます。', {}, []).replace('</main>', `<p><label for="q">さがす</label> <input id="q" type="search" style="font:inherit;min-height:44px;width:min(100%,22em)"></p><p id="st" role="status"></p><article id="v" tabindex="-1"></article>${Object.entries(groups).map(([g, l]) => `<section class="hg"><h2>${esc(heads[g])}</h2><ul>${l.map(f => `<li><a href="#${encodeURIComponent(f)}" data-f="${esc(f)}">${esc(title(f))}</a>${/\.html$/.test(f) ? '（動く版）' : ''}</li>`).join('')}</ul></section>`).join('')}</main>`)
+    .replace('</body>', () => `<script>{const v=document.getElementById('v'),st=document.getElementById('st'),as=[...document.querySelectorAll('[data-f]')];
+const go=async f=>{const a=as.find(x=>x.dataset.f===f);if(!a)return;st.textContent='開いています';try{const t=await(await fetch(f)).text();v.replaceChildren();if(/\\.html$/.test(f)){const i=document.createElement('iframe');i.sandbox='allow-scripts allow-popups allow-forms allow-modals';i.title=a.textContent;i.style.cssText='width:100%;height:85vh;border:1px solid #b9d8ee;background:#fff';i.srcdoc=t;v.append(i)}else v.innerHTML=t;st.textContent=a.textContent;v.scrollIntoView();v.focus({preventScroll:true})}catch(e){st.textContent='開けませんでした。もう一度押してください。'}};
+for(const a of as)a.onclick=e=>{e.preventDefault();history.replaceState(null,'','#'+encodeURIComponent(a.dataset.f));go(a.dataset.f)};
+document.getElementById('q').oninput=e=>{const w=e.target.value.trim().toLowerCase();for(const a of as)a.parentElement.hidden=!!w&&!(a.textContent+a.dataset.f).toLowerCase().includes(w);for(const s of document.querySelectorAll('.hg'))s.hidden=![...s.querySelectorAll('li')].some(l=>!l.hidden)};
+if(location.hash)go(decodeURIComponent(location.hash.slice(1)))}</script></body>`);
+  await seal(ownerKey, 'hokan', JSON.stringify({ html: hook(html), files })); stubs['../artifacts/index.html'] = 'hokan'; }
 await seal(ownerKey, 'list', list(OWNER));
 // 合言葉ごとの箱（q0、q1…）。合言葉から作った鍵で、その合言葉で開く版の鍵を入れておく。版の中身と合言葉は、資料のフォルダの omote/ に置く
 { const O = `${dir}/omote`, V = json(`${O}/pages.json`), raw = await spare('k3'), key = await aes(raw), seen = {};
@@ -135,13 +152,13 @@ const AHEAD = up => `
 <link rel="modulepreload" href="${up}account.js?v=2"><link rel="modulepreload" href="/triathlon/login/auth.js?v=0.29"><link rel="modulepreload" href="${FB}firebase-app.js"><link rel="modulepreload" href="${FB}firebase-auth.js">${FONT ? `
 <link rel="preload" as="style" href="${FONT}">` : ''}${OWNFONT}`;
 for (const [f, name] of Object.entries(stubs)) {
-  const up = '../'.repeat(f.split('/').length - 1), at = new URL(f, N); mkdirSync(new URL('.', at), { recursive: true });
+  const up = f.startsWith('../') ? '/triathlon-notes/' : '../'.repeat(f.split('/').length - 1), at = new URL(f, N); mkdirSync(new URL('.', at), { recursive: true });
   writeFileSync(at, `<!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><title>トライアスロンの資料</title>
+<html lang="ja"><head><meta charset="utf-8"><title>${f.startsWith('../') ? 'とわなにかの資料' : 'トライアスロンの資料'}</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="/triathlon-game/brand.css?v=1"><link rel="stylesheet" href="${up}notes.css?v=6">${AHEAD(up)}</head><body><main class="lock"><div data-tri-account></div>
 <h1>読みこんでいます</h1><p id="s" role="status"></p><noscript><p>JavaScriptを使える設定にしてください。</p></noscript></main>
-<script src="${up}lock.js?v=10" data-page="${name}"></script></body></html>
+<script src="${up}lock.js?v=11" data-page="${name}"></script></body></html>
 `);
 }
 for (const f of walk(N.pathname.replace(/\/$/, '')).map(f => f.slice(N.pathname.length))) if (/(^|\/)index\.html$/.test(f) && !stubs[f]) rmSync(new URL(f, N)); // 元がなくなったページ
