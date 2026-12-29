@@ -102,6 +102,8 @@ td.today,th.today{box-shadow:inset 2px 0 0 var(--link),inset -2px 0 0 var(--link
 tbody td.today{background-image:linear-gradient(color-mix(in srgb,var(--link) 10%,transparent),color-mix(in srgb,var(--link) 10%,transparent))}
 thead th.today{background:var(--link);color:var(--on)}
 thead th.today small{color:var(--on)}
+thead th .mon{display:block;font-size:11px;font-weight:700;color:var(--text)}thead th.today .mon{color:var(--on)}
+th.ms:not(:nth-child(3)),td.ms:not(:first-of-type){border-left:2px solid var(--muted)}
 thead th .tdy{display:block;font-size:10px;font-weight:700;letter-spacing:0}
 td.past .d,th.past{opacity:.45}
 td.past .d.late,td.past .d.tmp{opacity:1}
@@ -399,7 +401,7 @@ const I18N = {
     noRight: 'この行を変える権限がありません。ログインした担当者だけが押せます。', roles: '役割と権限',
     whoMode: '担当者モード', whoOff: 'オフ', vGen: '一般', vAdm: '管理',
     assignOn: (n) => `担当モード：押した枠を${n}の担当にします（もう一度押すと外れます）。「オフ」を選ぶと予約チェックに戻ります。`, assignDone: (d, l, n, on) => `${d} ${l}：${on ? n + 'の担当' : '担当から外しました'}`, toAssign: (n) => `${n}の担当にする`, toUnassign: '担当から外す',
-    mNow: '今月へ', ym: (y, m) => `${y}年${m}月`, wd: ['日', '月', '火', '水', '木', '金', '土'],
+    mNow: '今月へ', mo: (n) => `${n}月`, ym: (y, m) => `${y}年${m}月`, wd: ['日', '月', '火', '水', '木', '金', '土'],
     hubFail: 'リミテクハブの予約の記録を読みこめませんでした。少し待ってから開きなおしてください。',
     many: '試行回数が多すぎます。1時間ほど待ってからもう一度。', net: 'サーバーにつながりませんでした。少し待ってからもう一度押してください。',
     doneMsg: (d, l, on) => `${d} ${l}：${on ? '予約完了 ✓' : 'まだに戻しました'}`,
@@ -424,7 +426,7 @@ const I18N = {
     noRight: '이 행을 바꿀 권한이 없습니다. 로그인한 담당자만 누를 수 있습니다.', roles: '역할과 권한',
     whoMode: '담당자 모드', whoOff: '끄기', vGen: '일반', vAdm: '관리',
     assignOn: (n) => `담당 모드: 누른 칸을 ${n} 담당으로 합니다(한 번 더 누르면 해제). 「끄기」를 고르면 예약 체크로 돌아갑니다.`, assignDone: (d, l, n, on) => `${d} ${l}: ${on ? n + ' 담당' : '담당에서 뺌'}`, toAssign: (n) => `${n} 담당으로 하기`, toUnassign: '담당에서 빼기',
-    mNow: '이번 달로', ym: (y, m) => `${y}년 ${m}월`, wd: ['일', '월', '화', '수', '목', '금', '토'],
+    mNow: '이번 달로', mo: (n) => `${n}월`, ym: (y, m) => `${y}년 ${m}월`, wd: ['일', '월', '화', '수', '목', '금', '토'],
     hubFail: '리미테크 허브의 예약 기록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.',
     many: '시도 횟수가 너무 많습니다. 1시간쯤 뒤에 다시 해 주세요.', net: '서버에 연결하지 못했습니다. 잠시 후 다시 눌러 주세요.',
     doneMsg: (d, l, on) => `${d} ${l}: ${on ? '예약 완료 ✓' : '아직으로 되돌림'}`,
@@ -713,15 +715,18 @@ function groupCell(c, rows, ris, d, today) {
 // 表のマスの鍵（t|ch|行|日、w|…、p|…）から丸を作る。行が「1.2.3」ならまとめた行
 const cellByKey = (k, today) => { const [, ch, ri, d] = k.split('|'), c = chans.find((x) => x.id === ch), rows = c && rowsOf(ch); if (!rows) return null; if (ri.includes('.')) { const ris = ri.split('.').map(Number); return ris.every((i) => rows[i]) ? groupCell(c, rows, ris, d, today) : null; } return rows[+ri] ? cellOf(c, rows[+ri], +ri, d, today) : null; };
 
+// 表の列：選んだ月の1日から次の月の終わりまで（右へスクロールすると次の月が見える。選べる最後の月はその月だけ）（2026-12-29）
+const monthDates = (m) => { const [y, mo] = m.split('-').map(Number); return Array.from({ length: new Date(y, mo, 0).getDate() }, (_, i) => m + '-' + pad(i + 1)); };
+const tblDates = () => { const sel = $('month'), nx = sel.options[sel.selectedIndex + 1]; return [...monthDates(sel.value), ...(nx ? monthDates(nx.value) : [])]; };
+// scroll：true＝今日の列へ、'top'＝選んだ月の1日へ、false＝そのまま
 function render(scroll) {
   closeGrp();
-  mnav(); drawn.clear(); drawnDay = localDate(new Date());
+  drawn.clear(); drawnDay = localDate(new Date());
   const tv = adminView();  // 予約先は管理の画面だけ（2026-12-11 remitech「予約先を時刻の左に表示し、一般画面では非表示」）
   const m = $('month').value, only = $('proj').value, today = localDate(new Date());
-  const [y, mo] = m.split('-').map(Number), n = new Date(y, mo, 0).getDate();
-  const dates = Array.from({ length: n }, (_, i) => m + '-' + pad(i + 1));
+  const dates = tblDates();
   $('note').hidden = hubOk; $('note').textContent = hubOk ? '' : T().hubFail;
-  let html = `<thead><tr><th class="pjh">PJ</th><th class="rowh${tv ? ' tv' : ''}">${T().ch}${tv ? `<span class="toh">${T().toolH}</span>` : ''}</th>${dates.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}${d < today ? ' past' : ''}" id="h-${d}">${d === today ? `<span class="tdy">${T().today}</span>` : ''}${+d.slice(8)}<small>${T().wd[w]}</small></th>`; }).join('')}</tr></thead><tbody>`;
+  let html = `<thead><tr><th class="pjh">PJ</th><th class="rowh${tv ? ' tv' : ''}">${T().ch}${tv ? `<span class="toh">${T().toolH}</span>` : ''}</th>${dates.map((d) => { const w = new Date(d + 'T00:00:00').getDay(); return `<th class="${w === 0 || w === 6 ? 'we' : ''}${d === today ? ' today' : ''}${d < today ? ' past' : ''}${d.endsWith('-01') ? ' ms' : ''}" id="h-${d}">${d.endsWith('-01') ? `<span class="mon">${T().mo(+d.slice(5, 7))}</span>` : ''}${d === today ? `<span class="tdy">${T().today}</span>` : ''}${+d.slice(8)}<small>${T().wd[w]}</small></th>`; }).join('')}</tr></thead><tbody>`;
   for (const c of chans) {
     if (only && c.id !== only) continue;
     const rows = rowsOf(c.id); if (!rows.length) continue;
@@ -731,7 +736,7 @@ function render(scroll) {
       const own = OWNER[c.id + '|' + r.label] || '';
       const cells = dates.map((d) => { const x = multi ? groupCell(c, rows, g, d, today) : cellOf(c, r, ri, d, today);
         drawn.set(`t|${c.id}|${gk}|${d}`, x.dot + '\n' + x.title);
-        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}" title="${x.title}" data-k="t|${c.id}|${gk}|${d}">${x.dot}</td>`; }).join('');
+        return `<td class="${d === today ? 'today' : ''}${d < today ? ' past' : ''}${d.endsWith('-01') ? ' ms' : ''}" title="${x.title}" data-k="t|${c.id}|${gk}|${d}">${x.dot}</td>`; }).join('');
       const who = own ? `<span class="tag">${T().owner} ${esc(tOwner(own))}</span>` : '';
       // 非アクティブの行は灰色の見た目だけで、文字の札は出さない（2026-12-17 remitech「非アクティブにするとき、非アクティブの文字不要」）。運用一時中止（rules.js PAUSE）は札を出す
       const pz = R.pauseOf ? R.pauseOf(c.id, r) : null, pzt = (pz ? `<span class="tag pz">${esc(lang === 'ko' ? pz.ko : pz.ja)}</span>` : '');
@@ -752,9 +757,11 @@ function render(scroll) {
   // 色の意味（2026-12-11 remitech）：緑＝予約完了（人間確認）、黄＝予約完了（AI）、黄色点滅＝アップロード準備完了。黄の区別が見える管理者には「人が確認」と書く
   // 素材の印（2026-12-17）はログインなしでも出る（/book の memos「mat|…」）ので、凡例はいつも出す
   $('viewMode').hidden = !realOwner(); $('rolesLink').hidden = !isOwner(); $('langSw').hidden = adminView(); document.querySelectorAll('#viewMode button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.view === 'gen') === general)));
-  sideInfo(dates, only, today);
+  sideInfo(monthDates(m), only, today);
   renderDay();
-  if (scroll) { const h = document.getElementById('h-' + today), b = $('board'); if (h) b.scrollLeft = Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - 2 * h.offsetWidth); }
+  if (scroll === 'top') $('board').scrollTo({ left: 0, behavior: 'instant' });
+  else if (scroll) { const h = document.getElementById('h-' + today), b = $('board'); if (h) b.scrollLeft = Math.max(0, h.getBoundingClientRect().left - b.getBoundingClientRect().left + b.scrollLeft - b.querySelector('.rowh').offsetWidth - b.querySelector('.pjh').offsetWidth - 2 * h.offsetWidth); }
+  mnav();
 }
 // 表の外の知らせ（仮チェックの数・今日まだの予約）。丸だけ替えたとき（patch）もこれは合わせる
 function sideInfo(dates, only, today) {
@@ -782,8 +789,7 @@ function patch() {
     td.innerHTML = x.dot; td.title = unesc(x.title);
     if (had) td.querySelector('button')?.focus();
   }
-  const m = $('month').value, [y, mo] = m.split('-').map(Number);
-  sideInfo(Array.from({ length: new Date(y, mo, 0).getDate() }, (_, i) => m + '-' + pad(i + 1)), $('proj').value, today);
+  sideInfo(monthDates($('month').value), $('proj').value, today);
 }
 // ほかの端末・AI・別のタブで押した印も、読み直しなしで丸だけ替える。ハブの /ws（だれかが書くと {"t":"book"} が来る）を聞いて /book を読み、patch。
 // 自分の書き込みの途中（inflight）や、読んでいる間に自分が書いた（wseq が動いた）ときは、古い中身で戻さないよう少し待って読み直す
@@ -1408,13 +1414,20 @@ function setAssign(v) {
 }
 $('whoSel').addEventListener('change', (e) => { const v = e.target.value; if (v) ASSIGNEE = v; setAssign(!!v); });
 $('month').addEventListener('change', () => render(true));
-// 表の右上の ‹ 月 ›
+// 表の右上の ‹ 月 ›。月の名前は、いま表の左端に見えている月（右へスクロールして次の月に入ると変わる）
+function visMonth() {
+  const b = $('board'), rh = b.querySelector('thead .rowh'), ms = b.querySelectorAll('thead th.ms');
+  if (!rh || !b.offsetWidth || ms.length < 2) return $('month').value;
+  return ms[1].getBoundingClientRect().left <= rh.getBoundingClientRect().right + 2 ? ms[1].id.slice(2, 9) : $('month').value;
+}
+const visIdx = () => { const v = visMonth(); return [...$('month').options].findIndex((o) => o.value === v); };
 function mnav() {
-  const sel = $('month'), i = sel.selectedIndex, n = sel.options.length, cur = localDate(new Date()).slice(0, 7);
-  const v = sel.value || cur; $('mLabel').textContent = T().ym(+v.slice(0, 4), +v.slice(5));
+  const sel = $('month'), i = visIdx(), n = sel.options.length, cur = localDate(new Date()).slice(0, 7);
+  const v = (sel.options[i] || {}).value || cur; $('mLabel').textContent = T().ym(+v.slice(0, 4), +v.slice(5));
   $('mPrev').disabled = i <= 0; $('mNext').disabled = i < 0 || i >= n - 1; $('mNow').hidden = v === cur;
 }
-const mgo = (d) => { const sel = $('month'), i = sel.selectedIndex + d; if (i < 0 || i >= sel.options.length) return; sel.selectedIndex = i; render(true); };
+const mgo = (d) => { const sel = $('month'), i = visIdx() + d; if (i < 0 || i >= sel.options.length) return; sel.selectedIndex = i; render('top'); };
+$('board').addEventListener('scroll', mnav, { passive: true });
 $('mPrev').addEventListener('click', () => mgo(-1));
 $('mNext').addEventListener('click', () => mgo(1));
 $('mNow').addEventListener('click', () => { $('month').value = localDate(new Date()).slice(0, 7); render(true); });
