@@ -56,20 +56,24 @@ export function people(items, seenOf, today = today0()) {
     const g = (f) => a.map(f).find((v) => v !== undefined && v !== null && v !== '');
     const o = { p: a[0].p, ch: a[0].ch, acct: a[0].acct, follow: a.some((x) => x.act !== 'like'), lang: g(langOf) || '', via: g(viaOf) || '', tags: [...new Set(a.flatMap((x) => String(x.tag || '').replace(/#/g, '').split(/[\s/、,]+/)).filter((t) => t && !/^(等|notif|おすすめ)$/.test(t)))],
       tf: g((x) => x.tf ?? whyNums(x.why).tf) ?? null, tg: g((x) => x.tg ?? whyNums(x.why).tg) ?? null,
-      fchk: a.some((x) => settled(x, today)), fb: a.some((x) => settled(x, today) && x.res.fb), rchk: false, like: false, talk: false, share: false };
+      fchk: a.some((x) => settled(x, today)), fb: a.some((x) => settled(x, today) && x.res.fb), rchk: false, like: false, talk: false, share: false,
+      // now＝フォローを返したと分かっている（まだ率に入れる日でない人も）。back＝何か1つでも返してくれたと分かっている
+      now: a.some((x) => !!x.res?.fb), back: a.some((x) => { const k = rxKinds(x.rx, x.date, plusDays(x.date, RX_WIN)); return !!(x.res?.fb || x.res?.lb || x.res?.cm || k.like || k.talk || k.share); }) };
     for (const x of a) {
       const end = plusDays(x.date, RX_WIN), man = x.act === 'like' && x.res?.by === 'owner' && settled(x, today);   // 人が結果を選んだ分は、そのまま使う
       if (!man && !(end <= today && covered(seenOf(x.p, x.ch), x.date, end))) continue;
       const k = rxKinds(x.rx, x.date, end);
       o.rchk = true; o.like ||= k.like || (man && !!x.res.lb); o.talk ||= k.talk || (man && !!x.res.cm); o.share ||= k.share;
     }
-    o.any = o.rchk && (o.fb || o.like || o.talk || o.share);
+    o.any = o.rchk && (o.now || o.like || o.talk || o.share);
+    // chk＝結果が出た（フォローかお知らせのどちらかを確かめた）、ret＝そのうち返してくれた
+    o.chk = o.fchk || o.rchk; o.ret = o.chk && o.back;
     return o;
   });
 }
 export function reactStats(list) {
   const n = (f) => list.filter(f).length;
-  return { n: list.length, fchk: n((x) => x.fchk), fb: n((x) => x.fb), rchk: n((x) => x.rchk), like: n((x) => x.like), talk: n((x) => x.talk), share: n((x) => x.share), any: n((x) => x.any) };
+  return { n: list.length, fchk: n((x) => x.fchk), fb: n((x) => x.fb), rchk: n((x) => x.rchk), like: n((x) => x.like), talk: n((x) => x.talk), share: n((x) => x.share), any: n((x) => x.any), chk: n((x) => x.chk), ret: n((x) => x.ret), back: n((x) => x.back) };
 }
 // 比べる分け方：[キー, 人→分け目（配列なら全部に入れる。''は「不明」）]
 export const SIZES = ['s', 'm', 'l', 'xl'];

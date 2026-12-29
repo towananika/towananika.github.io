@@ -59,5 +59,5 @@ test('比べ方：少ないうちは決めない', () => {
   assert.equal(compare(5, 40, 0, 10).v, 'few'); assert.equal(compare(0, 0, 0, 0).v, 'few');
   assert.equal(compare(15, 150, 4, 50).v, 'same'); assert.equal(compare(60, 300, 5, 100).v, 'good'); assert.equal(compare(5, 300, 20, 100).v, 'bad');
   assert.deepEqual(cleanPick({ pk: 'top', ps: 8.26 }), { pk: 'top', ps: 8.3 }); assert.deepEqual(cleanPick({ pk: 'x', ps: 1 }), {}); assert.deepEqual(cleanPick({ pk: 'lot', ps: null }), { pk: 'lot' });
-  assert.equal(backN([P('a', 'X', { fb: true, like: true }), P('a', 'X'), P('a', 'X', { talk: true })]), 2);
+  assert.equal(backN([P('a', 'X', { back: true }), P('a', 'X'), P('a', 'X', { back: true })]), 2);
 });

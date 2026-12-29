@@ -43,6 +43,6 @@ test('1人は1回だけ数え、確かめた人だけを率に入れる', () => 
     { ...b, acct: '@d', date: '2026-12-30', lg: 'en', res: { fb: true, early: '2027-01-13' } },          // 返したが、まだ数える日ではない
     { ...b, acct: '@e', date: '2026-12-20', lg: 'en', res: { fb: false, lb: false, cm: true, by: 'owner' } },   // 人が選んだ結果
   ], seen, T);
-  assert.deepEqual(reactStats(L), { n: 5, fchk: 2, fb: 1, rchk: 4, like: 1, talk: 1, share: 0, any: 2 });
-  const S = split(L, (x) => x.lang, LANGS); assert.deepEqual(S.map(([k, s]) => [k, s.n, s.any]), [['ja', 1, 1], ['en', 4, 1]]);
+  assert.deepEqual(reactStats(L), { n: 5, fchk: 2, fb: 1, rchk: 4, like: 1, talk: 1, share: 0, any: 3, chk: 4, ret: 3, back: 4 });
+  const S = split(L, (x) => x.lang, LANGS); assert.deepEqual(S.map(([k, s]) => [k, s.n, s.any]), [['ja', 1, 1], ['en', 4, 2]]);
 });
