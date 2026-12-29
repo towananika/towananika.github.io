@@ -40,23 +40,12 @@ h2 small{font-weight:400;color:var(--muted);margin-left:4px}
 .m .ml{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .lv{display:inline-block;margin-left:8px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);font-size:12px;font-weight:700;white-space:nowrap}
 .dv{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
-select,.sh input{min-height:44px;font:16px var(--f);color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 10px}
+select{min-height:44px;font:16px var(--f);color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:0 10px}
 select:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .sub{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}
 .sub:empty{display:none}
 .sub .cap{color:var(--muted);font-size:13px}
 .sub summary{cursor:pointer;color:var(--muted);font-size:13px;min-height:28px}
-.bk{margin:16px 0 0;padding:12px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.bk .ln{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
-.bk h2{margin:0;flex:1 1 200px}
-.bk p{margin:8px 0 0;font-size:14px;color:var(--muted)}
-.bk .ask{margin:12px 0 0;padding:12px 14px;border:1px solid #B5652B;border-radius:10px;font-size:14px}
-.bk .ask .ln{margin-top:10px}
-.sh{margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
-.sh ul{list-style:none;margin:10px 0 0;padding:0}
-.sh li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.sh li span{flex:1 1 200px;min-width:0;overflow-wrap:anywhere;font-size:14px}
-.sh input{flex:1 1 180px;min-width:0}
 .tb{overflow-x:auto;margin:8px 0 0}
 .tb table{border-collapse:collapse;min-width:620px;width:100%;font-size:13px}
 .tb th,.tb td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
@@ -96,13 +85,12 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
     <input id="q" type="search" autocomplete="off" placeholder="名前・メールで探す" aria-label="名前・メールで探す" data-ko-label="이름·이메일로 찾기">
     <form id="add"><input id="mail" type="email" required autocomplete="off" placeholder="メールで会員を足す" aria-label="メールで会員を足す" data-ko-label="이메일로 회원 추가"><button class="btn" data-ko="추가">足す</button></form>
   </div>
-  <section class="bk" id="bk" hidden></section>
   <div id="note"></div>
   <div id="out" aria-live="off"><div class="sk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…" style="margin-top:20px"><i class="k"></i><i class="k"></i><i class="k"></i></div></div>
   <details class="desc"><summary data-ko="구분별로 할 수 있는 것">区分ごとにできること</summary>
     <div class="tb" id="tb"></div>
     <ul>
-    <li data-ko="<b>일반</b>은 로그인만 한 사람과 외부 사람입니다. 예약 관리는 위에서 「관계자 이상만」으로 하면 볼 수 없고, 공유 링크로만 볼 수 있습니다"><b>一般</b>は、ログインしただけの人と外部の人です。予約管理は、上で「関係者以上だけ」にすると見られなくなり、共有リンクでだけ見られます</li>
+    <li data-ko="<b>일반</b>은 로그인만 한 사람과 외부 사람입니다. 예약 관리의 일반 화면은 로그인 없이 누구나 볼 수 있지만, 메모·확인 링크·조치 필요 이유·담당자 이름은 나오지 않습니다"><b>一般</b>は、ログインしただけの人と外部の人です。予約管理の一般の画面はログインなしでもだれでも見られますが、メモ・確認先のリンク・要対応の理由・担当の名前は出ません</li>
     <li data-ko="<b>하이웍스</b>에는 HIYOKO 문의 고객의 이름·이메일 주소·본문이 보입니다. 관계자 이상이면 모두 볼 수 있습니다"><b>ハイワークス</b>には、HIYOKO に問い合わせたお客さんの名前・メールアドレス・本文が出ます。関係者以上なら全員が見られます</li>
     <li data-ko="<b>AI 기록</b>은 사람마다 「AI 기록도 보여 주기」에 체크했을 때만 볼 수 있습니다"><b>AI記録</b>は、人ごとに「AI記録も見せる」にチェックを付けたときだけ見られます</li>
     <li data-ko="SNS 계정별로 더 세밀하게 나누거나 초대 링크로 넣을 때는 <a href=&quot;/remitech/owner/board/roles/&quot;>역할과 권한</a>을 씁니다. 거기에 등록된 사람의 구분은 그쪽에서 바꿉니다">SNSのアカウントごとに細かく分けるときや、招待リンクで入れるときは<a href="/remitech/owner/board/roles/">役割と権限</a>を使います。そこに入っている人の区分は、そちらで変えます</li>
@@ -130,7 +118,7 @@ async function call(url, body, post) {
 }
 const setGrants = (list) => { grants = new Map(list.map((g) => [g.email, { level: '', projects: [], ...g }])); };
 async function load() {
-  let hub, ppl; loadBk();
+  let hub, ppl;
   try { [hub, ppl] = await Promise.all([call(API), call(PEOPLE, null, true).catch(() => null)]); if (!Array.isArray(hub.grants)) throw new Error('old'); }
   catch { $('out').innerHTML = `<p class="note">${tr('読みこめませんでした。少し待ってから開きなおしてください。', '불러오지 못했습니다. 잠시 후 다시 열어 주세요.')}</p>`; return; }
   noList = !(ppl && ppl.people); M = new Map(); setGrants(hub.grants);
@@ -163,61 +151,13 @@ const exOpen = new Set();
 // 区分ごとの表（2026-12-29 本人と決めた権限。中身を守るのは Worker）
 function drawTb() {
   const v = tr('見る', '보기'), e = tr('編集', '수정'), x = '×', own = tr('担当だけ編集、ほかは見る', '담당만 수정, 나머지는 보기');
-  const rows = [[tr('予約管理', '예약 관리'), e, own, v, BK && BK.closed ? tr('×（共有リンクで見る）', '× (공유 링크로 보기)') : v], [tr('投稿管理（文・画像）', '게시물 관리 (문구·이미지)'), e, own, v, x], ['KPI', v, v, v, v], [tr('タスク', '태스크'), e, v, v, x],
+  const rows = [[tr('予約管理', '예약 관리'), e, own, v, tr('一般の画面だけ', '일반 화면만')], [tr('投稿管理（文・画像）', '게시물 관리 (문구·이미지)'), e, own, v, x], ['KPI', v, v, v, v], [tr('タスク', '태스크'), e, v, v, x],
     [tr('ハイワークス', '하이웍스'), e, tr('HIYOKO 担当だけ編集、ほかは見る', 'HIYOKO 담당만 수정, 나머지는 보기'), v, x], [tr('AI記録', 'AI 기록'), e, tr('チェックした人だけ見る', '체크한 사람만 보기'), tr('チェックした人だけ見る', '체크한 사람만 보기'), x], [tr('会員管理', '회원 관리'), e, x, x, x]];
   $('tb').innerHTML = `<table><thead><tr>${[tr('ページ', '페이지'), tr('オーナー', '오너'), tr('管理者', '관리자'), tr('関係者', '관계자'), tr('一般（外部もここ）', '일반 (외부 포함)')].map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(([h, ...c]) => `<tr><th scope="row">${h}</th>${c.map((t) => `<td>${t}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
-// ---- 予約管理を見られる人と、共有リンク ----
-let BK = null, bkAsk = false, shOpen = false, revAsk = '', bkMsg = null;
-const BKAPI = API.replace(/members$/, 'book');
-async function loadBk() { try { const j = await call(BKAPI); if (Array.isArray(j.shares)) { BK = j; drawBk(); } } catch {} drawTb(); }
-const linkOf = (t) => location.origin + '/remitech/owner/board/#v=' + t;
-function drawBk() {
-  drawTb(); if (!BK) return; const box = $('bk'); box.hidden = false;
-  const n = [...M.values()].filter((m) => m.role || (grants.get(m.email) || {}).level).length, live = BK.shares.filter((v) => v.state === 'open');
-  const exp = (v) => v.exp ? tr(`${day(v.exp)} まで`, `${day(v.exp)}까지`) : tr('期限なし', '기한 없음');
-  box.innerHTML = `<div class="ln"><h2>${tr('予約管理を見られる人', '예약 관리를 볼 수 있는 사람')}</h2><select id="bkSel" aria-label="${tr('予約管理を見られる人', '예약 관리를 볼 수 있는 사람')}"><option value="0"${BK.closed || bkAsk ? '' : ' selected'}>${tr('だれでも', '누구나')}</option><option value="1"${BK.closed || bkAsk ? ' selected' : ''}>${tr('関係者以上だけ', '관계자 이상만')}</option></select>
-      <button type="button" class="btn" id="shBtn" aria-expanded="${shOpen}">${tr('共有リンク', '공유 링크')}${live.length ? `（${live.length}）` : ''}</button></div>
-    ${bkAsk ? `<div class="ask">${n ? tr(`関係者以上だけにすると、いま区分のある ${n}人とオーナーだけが予約管理を見られます。ログインせずに見ている人は見られなくなります。`, `관계자 이상만으로 하면 지금 구분이 있는 ${n}명과 오너만 예약 관리를 볼 수 있습니다. 로그인하지 않고 보던 사람은 볼 수 없게 됩니다.`) : tr('関係者・管理者がまだ0人です。いま閉じると、予約管理を見られるのはオーナーだけになります。先に下で区分を選ぶのがおすすめです。', '관계자·관리자가 아직 0명입니다. 지금 닫으면 오너만 예약 관리를 볼 수 있습니다. 먼저 아래에서 구분을 고르는 것을 권합니다.')}
-      <div class="ln"><button type="button" class="btn" id="bkYes">${tr('関係者以上だけにする', '관계자 이상만으로 하기')}</button><button type="button" class="btn" id="bkNo">${tr('やめる', '취소')}</button></div></div>` : ''}
-    ${shOpen ? `<div class="sh"><p style="margin-top:0">${tr('リンクを知っている人は、ログインなしで予約の状況を見られます。押すことはできず、メモ・リンク・担当の名前は出ません。', '링크를 아는 사람은 로그인 없이 예약 상황을 볼 수 있습니다. 누를 수는 없고 메모·링크·담당자 이름은 나오지 않습니다.')}</p>
-      <form class="ln" id="mk" style="margin-top:10px"><input id="shNote" maxlength="60" autocomplete="off" placeholder="${tr('だれに渡すか（メモ）', '누구에게 줄지 (메모)')}" aria-label="${tr('だれに渡すか（メモ）', '누구에게 줄지 (메모)')}"><select id="shDays" aria-label="${tr('期限', '기한')}">${[[7, tr('7日', '7일')], [30, tr('30日', '30일')], [90, tr('90日', '90일')], [0, tr('期限なし', '기한 없음')]].map(([d, t]) => `<option value="${d}"${d === 30 ? ' selected' : ''}>${t}</option>`).join('')}</select><button class="btn">${tr('リンクを作る', '링크 만들기')}</button></form>
-      <ul>${live.map((v) => `<li data-s="${esc(v.id)}"><span>${esc(v.note || tr('メモなし', '메모 없음'))} ・ ${exp(v)}</span>${revAsk === v.id ? `<button type="button" class="btn" data-a="rev">${tr('取り消す（戻せません）', '취소하기 (되돌릴 수 없음)')}</button><button type="button" class="btn" data-a="no">${tr('やめる', '그만두기')}</button>` : `<button type="button" class="btn" data-a="cp">${tr('コピー', '복사')}</button><button type="button" class="btn" data-a="ask">${tr('取り消す', '취소')}</button>`}</li>`).join('')}</ul></div>` : ''}
-    <div class="st${bkMsg && bkMsg.err ? ' err' : ''}" role="status">${bkMsg ? esc(bkMsg.t) : ''}</div>`;
-}
-async function bkSend(body, ok) {
-  try { const j = await call(BKAPI, body); BK = { ...BK, ...j }; bkMsg = { t: ok }; return j; }
-  catch { bkMsg = { err: true, t: tr('保存できませんでした。もう一度押してください。', '저장하지 못했습니다. 다시 눌러 주세요.') }; return null; }
-}
-async function copy(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch {}
-  const a = document.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select();
-  let ok = false; try { ok = document.execCommand('copy'); } catch {} a.remove(); return ok;
-}
-const copied = async (t) => { bkMsg = await copy(linkOf(t)) ? { t: tr('リンクをコピーしました', '링크를 복사했습니다') } : { err: true, t: tr('コピーできませんでした', '복사하지 못했습니다') }; };
-$('bk').addEventListener('change', async (e) => {
-  if (e.target.id !== 'bkSel') return; bkMsg = null;
-  if (e.target.value === '1') bkAsk = !BK.closed; else { bkAsk = false; if (BK.closed) await bkSend({ op: 'closed', on: false }, tr('だれでも見られるようにしました', '누구나 볼 수 있게 했습니다')); }
-  drawBk(); $(bkAsk ? 'bkYes' : 'bkSel').focus();
-});
-$('bk').addEventListener('click', async (e) => {
-  const b = e.target.closest('button'); if (!b || b.closest('form')) return; bkMsg = null;
-  const id = b.closest('[data-s]')?.dataset.s, v = BK.shares.find((x) => x.id === id), a = b.dataset.a; let f = '';
-  if (b.id === 'shBtn') { shOpen = !shOpen; f = 'shBtn'; }
-  if (b.id === 'bkNo') { bkAsk = false; f = 'bkSel'; }
-  if (b.id === 'bkYes') { b.disabled = true; if (await bkSend({ op: 'closed', on: true }, tr('関係者以上だけにしました', '관계자 이상만 볼 수 있게 했습니다'))) bkAsk = false; f = 'bkSel'; }
-  if (a === 'cp') await copied(v.token);
-  if (a === 'ask' || a === 'no') revAsk = a === 'ask' ? id : '';
-  if (a === 'rev') { b.disabled = true; if (await bkSend({ op: 'revoke', id }, tr('取り消しました。このリンクはもう開けません', '취소했습니다. 이 링크는 더 이상 열리지 않습니다'))) revAsk = ''; f = 'shBtn'; }
-  drawBk(); (f ? $(f) : document.querySelector(`[data-s="${id}"] button`))?.focus();
-});
-$('bk').addEventListener('submit', async (e) => {
-  e.preventDefault(); const j = await bkSend({ op: 'make', days: +$('shDays').value, note: $('shNote').value }, '');
-  if (j) await copied(j.token); drawBk(); $('shBtn').focus();
-});
 function draw() {
   $('q').placeholder = tr('名前・メールで探す', '이름·이메일로 찾기'); $('mail').placeholder = tr('メールで会員を足す', '이메일로 회원 추가');
-  drawBk(); if (!ready) return;
+  drawTb(); if (!ready) return;
   $('note').innerHTML = noList ? `<p class="note">${tr('会員の名簿を読めなかったので、区分や例外のある人だけを出しています。ほかの人はメールで足せます。', '회원 명단을 불러오지 못해 구분이나 예외가 있는 사람만 표시합니다. 다른 사람은 이메일로 추가할 수 있습니다.')}</p>` : '';
   const q = $('q').value.trim().toLowerCase();
   const all = [...M.values()].filter((m) => !q || (m.name + ' ' + m.email + ' ' + (m.role || '')).toLowerCase().includes(q)).sort((a, b) => b.last - a.last || a.email.localeCompare(b.email));
@@ -228,7 +168,7 @@ function draw() {
     + (b.length > limit ? `<button type="button" class="btn more" id="more">${tr('もっと見る', '더 보기')}</button>` : '');
 }
 const rowOf = (email) => [...document.querySelectorAll('.m')].find((x) => x.dataset.m === email);
-function redraw(email, sel) { const el = rowOf(email); if (!el) return; el.outerHTML = row(M.get(email)); if (sel) rowOf(email).querySelector(sel)?.focus(); drawBk(); }
+function redraw(email, sel) { const el = rowOf(email); if (!el) return; el.outerHTML = row(M.get(email)); if (sel) rowOf(email).querySelector(sel)?.focus(); }
 $('out').addEventListener('click', (e) => { if (e.target.closest('#more')) { limit += 50; draw(); } });
 $('out').addEventListener('toggle', (e) => { if (e.target.matches('[data-ex]')) { const m = e.target.closest('.m').dataset.m; e.target.open ? exOpen.add(m) : exOpen.delete(m); } }, true);
 $('out').addEventListener('change', async (e) => {
