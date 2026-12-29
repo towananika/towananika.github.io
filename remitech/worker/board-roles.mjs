@@ -183,3 +183,50 @@ export function cleanOrg(o, now) {
   })).filter((s) => s.boxes.length);
   return { sections, updated: typeof now === "number" ? now : (typeof src.updated === "number" ? src.updated : 0) };
 }
+
+// ===== 会員ごとの閲覧権限（2026-12-29 remitech「レミテクページで会員管理に関するページを追加。今はオーナーである私のみ見られる非公開ページを見れる権限をあたえるため」）=====
+// 役割（board:roles）とは別に、人（確認ずみのメール）ごとに見せるページを選ぶ。渡すのは「見る」だけで、書く・直す・会員管理は増えない。
+// 置き場は board:grants = [{ email, pages, at }]。付け外しはオーナーだけ（/board/members）。メールは公開リポジトリに入れない
+//   posts＝投稿管理、ai＝AI記録、tasks＝タスク（いいね・フォローの分析も）、inquiries＝ハイワークス（お客さんの問い合わせ。タスクの中にあるので tasks も付く）
+export const PAGES = ["posts", "ai", "tasks", "inquiries"];
+const MAX_GRANTS = 300;
+const okEmail = (e) => /^[^\s@<>]{1,64}@[^\s@<>]{1,190}\.[^\s@<>]{2,}$/.test(e);
+export function cleanPages(list) {
+  const on = new Set(Array.isArray(list) ? list : []);
+  if (on.has("inquiries")) on.add("tasks");
+  return PAGES.filter((p) => on.has(p));
+}
+export function cleanGrants(list) {
+  const out = new Map();
+  for (const g of Array.isArray(list) ? list : []) {
+    const email = normEmail(g && g.email), pages = cleanPages(g && g.pages);
+    if (okEmail(email) && pages.length) out.set(email, { email, pages, at: typeof g.at === "number" ? g.at : 0 });
+  }
+  return [...out.values()].slice(0, MAX_GRANTS);
+}
+// 1人ぶんを入れかえる（pages が空なら外す）。返すのは { error } か { grants }
+export function setGrant(list, input, now = Date.now()) {
+  const email = normEmail(input && input.email);
+  if (!okEmail(email)) return { error: "email" };
+  if (!Array.isArray(input.pages) || input.pages.some((p) => !PAGES.includes(p))) return { error: "pages" };
+  const rest = cleanGrants(list).filter((g) => g.email !== email), pages = cleanPages(input.pages);
+  if (pages.length && rest.length >= MAX_GRANTS) return { error: "full" };
+  return { grants: pages.length ? [...rest, { email, pages, at: now }] : rest };
+}
+// この人に付けた権限（確認ずみのメールだけ）
+export function grantsOf(claims, list) {
+  if (!claims || claims.email_verified !== true) return [];
+  const email = normEmail(claims.email), g = email && cleanGrants(list).find((x) => x.email === email);
+  return g ? g.pages : [];
+}
+// 開けるページ＝付けた権限＋役割（関係者以上は今までどおりタスクとハイワークス）。メニューの表示に使う
+export const pagesOf = (who, granted) => (who && who.owner ? [...PAGES] : cleanPages([...granted, ...(who ? ["tasks", "inquiries"] : [])]));
+// /posts の文書のうち、付けた権限で読めるもの。投稿の企画・AI記録・いいねの記録が同じ口に入っているので、名前の頭で分ける
+export function grantReads(granted, name) {
+  const head = String(name || "").split("-")[0];
+  if (/^(x|ig|fb|tt|yt|th|tg)$/.test(head)) return granted.includes("posts");
+  if (/^ai[a-z]*$/.test(head)) return granted.includes("ai");
+  if (/^(likes|fcheck)$/.test(head)) return granted.includes("ai") || granted.includes("tasks");   // AI記録のページもこの2つを読む
+  if (head === "lkrun") return granted.includes("tasks");
+  return false;
+}

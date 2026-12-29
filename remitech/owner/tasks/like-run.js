@@ -4,7 +4,7 @@
 // X・Instagram のページは人のクリックでだけ開く。自動で開く・時間で進む・中を読む・押すコードは入れない。
 // 件数の記録：ハブの /posts（KV）の文書 lkrun-YYYY-MM（プロジェクトごと。公開リポジトリに置かない、Worker の変更なし）
 //   { sns:'lkrun', month, title, days:[{ date, runs:[{ id:'2026-12-24|hiyoko|X|7', date, ch, slot, n, goal, st?, en, tags, by:'owner', at, del? }] }] }
-import { tr } from '/remitech/owner/owner-nav.js?v=16';
+import { tr } from '/remitech/owner/owner-nav.js?v=17';
 import * as R from './like-run-core.js?v=1';
 const C = window.PostsCore;
 const $ = (s, r = document) => r.querySelector(s);

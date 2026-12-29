@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>会員管理 · REMITECH</title>
+<link rel="icon" href="/remitech/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+try{const v=localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
+<style>
+/* 会員管理（2026-12-29 remitech「レミテクページで会員管理に関するページを追加。今はオーナーである私のみ見られる非公開ページを見れる権限をあたえるため」）。オーナーだけが開く。
+   会員の一覧は とわなにか共通の名簿（hibiki-sync の /people/list）、権限はハブのサーバー（/board/members）。名前・メールはこのファイルに書かない */
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.7 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+a{color:var(--link);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.wrap{width:100%;max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.who{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:10px;min-width:0}
+main{flex:1}
+h1{margin:0 0 4px;font-size:1.5rem;line-height:1.4}
+h2{margin:24px 0 8px;font-size:15px}
+h2 small{font-weight:400;color:var(--muted);margin-left:4px}
+.lead{margin:0 0 16px;color:var(--muted);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;font:700 14px var(--f);color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;cursor:pointer;text-decoration:none;white-space:nowrap}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tools form{display:flex;gap:8px;min-width:0}
+.tools input{flex:1;min-width:0;width:100%;min-height:44px;font:16px var(--f);color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.note{margin:12px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px}
+.list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.m{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 20px;align-items:center;padding:12px 16px}
+.m+.m{border-top:1px solid var(--line)}
+.m .nm{font-weight:700;overflow-wrap:anywhere}
+.m .ml{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.lv{display:inline-block;margin-left:8px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);font-size:12px;font-weight:700;white-space:nowrap}
+.pg{display:flex;flex-wrap:wrap;gap:6px;border:0;margin:0;padding:0;min-width:0}
+.pg label{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:10px;font-size:14px;cursor:pointer;user-select:none}
+.pg label:has(input:checked){border-color:var(--link);background:color-mix(in srgb,var(--link) 12%,transparent);font-weight:700}
+.pg label:has(input:disabled){cursor:default;opacity:.65}
+.pg input{width:17px;height:17px;margin:0;accent-color:var(--link)}
+.st{grid-column:1/-1;font-size:13px;color:var(--ok)}
+.st:empty{display:none}
+.st.err{color:#B5652B;font-weight:700}
+.empty{padding:16px;color:var(--muted);font-size:14px}
+.more{display:flex;margin:12px auto 0}
+.desc{margin:28px 0 0;font-size:14px}
+.desc summary{cursor:pointer;color:var(--muted);min-height:32px}
+.desc ul{margin:6px 0 0;padding-left:1.3em}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
+@media (max-width:760px){
+  .tools{grid-template-columns:1fr}
+  .m{grid-template-columns:minmax(0,1fr);padding:12px 14px}
+  .pg{display:grid;grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="/remitech/">REMITECH</a>
+  <div class="who" id="who"></div>
+</div></header>
+<main class="wrap">
+  <h1 data-ko="회원 관리">会員管理</h1>
+  <p class="lead" data-ko="회원에게 보여 줄 비공개 페이지에 체크하세요. 누르면 바로 저장됩니다. 볼 수만 있고, 수정이나 이 페이지는 오너만 할 수 있습니다.">見せたい非公開ページにチェックを付けます。押すとすぐ保存されます。見るだけの権限で、書きかえとこのページはオーナーだけのままです。</p>
+  <div class="tools">
+    <input id="q" type="search" autocomplete="off" placeholder="名前・メールで探す" aria-label="名前・メールで探す" data-ko-label="이름·이메일로 찾기">
+    <form id="add"><input id="mail" type="email" required autocomplete="off" placeholder="メールで会員を足す" aria-label="メールで会員を足す" data-ko-label="이메일로 회원 추가"><button class="btn" data-ko="추가">足す</button></form>
+  </div>
+  <div id="note"></div>
+  <div id="out" aria-live="off"><div class="sk" role="status" aria-label="読みこんでいます…" data-ko-label="불러오는 중…" style="margin-top:20px"><i class="k"></i><i class="k"></i><i class="k"></i></div></div>
+  <details class="desc"><summary data-ko="각 페이지에서 보이는 것">それぞれのページで見えるもの</summary><ul>
+    <li data-ko="<b>게시물 관리</b>: 모든 프로젝트의 게시물 문구·이미지·일정"><b>投稿管理</b>：全プロジェクトの投稿の文・画像・予定</li>
+    <li data-ko="<b>AI 기록</b>: AI가 한 작업의 이유와 결과"><b>AI記録</b>：AI がした作業の理由と結果</li>
+    <li data-ko="<b>태스크</b>: 좋아요·팔로우 작업과 분석"><b>タスク</b>：いいね・フォローの作業と、その分析</li>
+    <li data-ko="<b>하이웍스</b>: HIYOKO 문의 메일. <b>고객의 이름·이메일 주소·본문이 보입니다.</b> 태스크 안에 있으므로 태스크도 함께 켜집니다"><b>ハイワークス</b>：HIYOKO の問い合わせメール。<b>お客さんの名前・メールアドレス・本文が見えます。</b>タスクの中にあるので、タスクも一緒に付きます</li>
+    <li data-ko="관계자·관리자 역할이 있는 사람은 체크하지 않아도 태스크와 하이웍스를 볼 수 있습니다(「태스크 분석」은 좋아요·팔로우 분석 탭). 역할은 <a href=&quot;/remitech/owner/board/roles/&quot;>역할과 권한</a>에서 바꿉니다">関係者・管理者の役割がある人は、付けなくてもタスクとハイワークスを見られます（「タスクの分析」は、いいね・フォローの分析のタブ）。役割は<a href="/remitech/owner/board/roles/">役割と権限</a>で変えます</li>
+  </ul></details>
+</main>
+<footer><div class="wrap"><span>© 2026 REMITECH</span><a href="/remitech/old/" data-ko="이전 버전 (리미테크 허브)">旧バージョン（リミテクハブ）</a></div></footer>
+
+<script type="module">
+import { renderWho, tr, isOwnerNow } from '/remitech/owner/owner-nav.js?v=17';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/board/members'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/board/members'; } })();
+const PEOPLE = 'https://hibiki-sync.jaykim-can.workers.dev/people/list';
+const PAGES = () => [['posts', tr('投稿管理', '게시물 관리')], ['ai', tr('AI記録', 'AI 기록')], ['tasks', tr('タスク', '태스크')], ['inquiries', tr('ハイワークス', '하이웍스')]];
+let M = new Map(), grants = new Map(), top = new Set(), noList = false, ready = false, limit = 30;
+const msg = new Map();   // メール → { t, err }（保存の結果を行の下に出す）
+
+async function call(url, body, post) {
+  const tk = window.triToken ? await window.triToken() : ''; if (!tk) throw new Error('login');
+  const r = await fetch(url, { method: body || post ? 'POST' : 'GET', cache: 'no-store', headers: { Authorization: 'Bearer ' + tk, ...(body || post ? { 'Content-Type': 'application/json' } : {}) }, body: body || post ? JSON.stringify(body || {}) : undefined });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+const setGrants = (list) => { grants = new Map(list.map((g) => [g.email, g.pages])); };
+async function load() {
+  let hub, ppl;
+  try { [hub, ppl] = await Promise.all([call(API), call(PEOPLE, null, true).catch(() => null)]); if (!Array.isArray(hub.grants)) throw new Error('old'); }
+  catch { $('out').innerHTML = `<p class="note">${tr('読みこめませんでした。少し待ってから開きなおしてください。', '불러오지 못했습니다. 잠시 후 다시 열어 주세요.')}</p>`; return; }
+  noList = !(ppl && ppl.people); M = new Map(); setGrants(hub.grants);
+  const own = new Set([...((ppl && ppl.owners) || []), String((window.TRI_USER || {}).email || '').toLowerCase()]);
+  for (const [email, p] of Object.entries((ppl && ppl.people) || {})) M.set(email, { email, name: p.name || '', last: p.last || 0, seen: true });
+  for (const r of hub.roles || []) for (const email of r.emails) M.set(email, { last: 0, name: '', email, ...M.get(email), role: r.name, level: r.level });
+  for (const email of grants.keys()) if (!M.has(email)) M.set(email, { email, name: '', last: 0 });
+  for (const e of own) M.delete(e);
+  // 「権限のある人」は開いたときの状態で分ける（チェックを外した行が、押したとたんに動かないように）
+  top = new Set([...M.keys()].filter((e) => grants.has(e) || M.get(e).role));
+  ready = true; draw();
+}
+const day = (t) => { const d = new Date(t); return (d.getFullYear() === new Date().getFullYear() ? '' : d.getFullYear() + '/') + (d.getMonth() + 1) + '/' + d.getDate(); };
+function row(m) {
+  const on = grants.get(m.email) || [], s = msg.get(m.email);
+  const lv = m.role ? (m.level === 'staff' ? tr('関係者', '관계자') : tr('管理者', '관리자')) : '';
+  const last = m.last ? tr(`最後のログイン ${day(m.last)}`, `마지막 로그인 ${day(m.last)}`) : m.seen || noList ? '' : tr('まだログインしていません', '아직 로그인하지 않았습니다');
+  return `<li class="m" data-m="${esc(m.email)}"><div><span class="nm">${esc(m.name || m.role || m.email)}</span>${lv ? `<span class="lv">${lv}</span>` : ''}<div class="ml">${m.name || m.role ? esc(m.email) : ''}${last ? `${m.name || m.role ? ' ・ ' : ''}${last}` : ''}</div></div>
+    <fieldset class="pg" aria-label="${esc((m.name || m.email) + tr(' に見せるページ', '에게 보여 줄 페이지'))}">${PAGES().map(([k, n]) => {
+      const byRole = k === 'inquiries' && !!m.role, nm = k === 'tasks' && m.role ? tr('タスクの分析', '태스크 분석') : n;   // 役割のある人はタスクのページ自体は前から見られる
+      return `<label${byRole ? ` title="${tr('役割で見られます', '역할로 볼 수 있습니다')}"` : ''}><input type="checkbox" data-p="${k}"${on.includes(k) || byRole ? ' checked' : ''}${byRole ? ' disabled' : ''}>${nm}</label>`; }).join('')}</fieldset>
+    <div class="st${s && s.err ? ' err' : ''}" role="status">${s ? esc(s.t) : ''}</div></li>`;
+}
+function draw() {
+  $('q').placeholder = tr('名前・メールで探す', '이름·이메일로 찾기'); $('mail').placeholder = tr('メールで会員を足す', '이메일로 회원 추가');
+  if (!ready) return;
+  $('note').innerHTML = noList ? `<p class="note">${tr('会員の名簿を読めなかったので、権限や役割のある人だけを出しています。ほかの人はメールで足せます。', '회원 명단을 불러오지 못해 권한이나 역할이 있는 사람만 표시합니다. 다른 사람은 이메일로 추가할 수 있습니다.')}</p>` : '';
+  const q = $('q').value.trim().toLowerCase();
+  const all = [...M.values()].filter((m) => !q || (m.name + ' ' + m.email + ' ' + (m.role || '')).toLowerCase().includes(q)).sort((a, b) => b.last - a.last || a.email.localeCompare(b.email));
+  const a = all.filter((m) => top.has(m.email)), b = all.filter((m) => !top.has(m.email));
+  const sec = (h, l, none, n = l.length) => `<h2>${h}<small>${tr(`${l.length}人`, `${l.length}명`)}</small></h2><ul class="list">${l.slice(0, n).map(row).join('') || `<li class="empty">${none}</li>`}</ul>`;
+  $('out').innerHTML = sec(tr('権限か役割のある人', '권한이나 역할이 있는 사람'), a, q ? tr('見つかりません。', '찾을 수 없습니다.') : tr('まだいません。', '아직 없습니다.'))
+    + (noList && !b.length ? '' : sec(tr('ほかの会員', '다른 회원'), b, q ? tr('見つかりません。', '찾을 수 없습니다.') : tr('まだいません。', '아직 없습니다.'), limit))
+    + (b.length > limit ? `<button type="button" class="btn more" id="more">${tr('もっと見る', '더 보기')}</button>` : '');
+}
+const rowOf = (email) => [...document.querySelectorAll('.m')].find((x) => x.dataset.m === email);
+function redraw(email, key) { const el = rowOf(email); if (!el) return; el.outerHTML = row(M.get(email)); if (key) rowOf(email).querySelector(`[data-p="${key}"]`)?.focus(); }
+$('out').addEventListener('click', (e) => { if (e.target.closest('#more')) { limit += 50; draw(); } });
+$('out').addEventListener('change', async (e) => {
+  const c = e.target.closest('[data-p]'); if (!c) return;
+  const el = c.closest('.m'), email = el.dataset.m, k = c.dataset.p, on = new Set(grants.get(email) || []);
+  c.checked ? on.add(k) : on.delete(k);
+  if (k === 'inquiries' && c.checked) on.add('tasks');       // ハイワークスはタスクの中にある
+  if (k === 'tasks' && !c.checked) on.delete('inquiries');
+  el.querySelectorAll('input').forEach((x) => { x.disabled = true; });
+  try { setGrants((await call(API, { email, pages: [...on] })).grants); msg.set(email, { t: tr('保存しました', '저장했습니다') }); }
+  catch { msg.set(email, { err: true, t: tr('保存できませんでした。もう一度押してください。', '저장하지 못했습니다. 다시 눌러 주세요.') }); }
+  redraw(email, k);
+});
+$('q').addEventListener('input', () => { limit = 30; draw(); });
+$('add').addEventListener('submit', (e) => {
+  e.preventDefault(); if (!ready) return;
+  const email = $('mail').value.trim().toLowerCase();
+  if (email === String((window.TRI_USER || {}).email || '').toLowerCase()) { $('mail').value = ''; return; }
+  if (!M.has(email)) M.set(email, { email, name: '', last: 0 });
+  if (!grants.has(email)) msg.set(email, { t: tr('見せるページにチェックを付けると保存されます。この人が同じメールでログインすると見られます。', '보여 줄 페이지에 체크하면 저장됩니다. 이 사람이 같은 이메일로 로그인하면 볼 수 있습니다.') });
+  top.add(email); $('mail').value = ''; $('q').value = ''; draw();
+  const el = rowOf(email); el.scrollIntoView({ block: 'center' }); el.querySelector('input:not(:disabled)')?.focus();
+});
+new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+let started = false;
+const onUser = (u) => { renderWho(u); if (u && isOwnerNow() && !started) { started = true; load(); } };
+document.addEventListener('tri-user', (e) => onUser(e.detail));
+import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) onUser(window.TRI_USER); }).catch(() => renderWho(null));
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // AIの作業記録の画面（2026-12-24）。中身の決まりは ai-core.js、読み書きは ailog.js
-import { renderWho, tr } from '/remitech/owner/owner-nav.js?v=16';
+import { renderWho, tr, isOwnerNow } from '/remitech/owner/owner-nav.js?v=17';
 import * as C from './ai-core.js?v=1';
 import * as L from './ailog.js?v=1';
 document.addEventListener('tri-user', (e) => { renderWho(e.detail); if (e.detail) load(); });
@@ -98,13 +98,14 @@ function detail(e) {
   if (e.rev?.length) h.push(`<details class="rv"><summary>${tr(`AI があとから直した記録（${e.rev.length}回）`, `AI가 나중에 고친 기록 (${e.rev.length}번)`)}</summary>${e.rev.map((v) => `<p class="meta">${when(v.at)} ${tr('直す前', '고치기 전')}</p><pre>${esc(Object.entries(v.was).map(([k, x]) => `${k}: ${x === null ? '—' : typeof x === 'string' ? x : JSON.stringify(x, null, 1)}`).join('\n'))}</pre>`).join('')}</details>`);
   return h.join('');
 }
+// 確認を押せるのはオーナーだけ（会員管理で見る権限をもらった人には、結果だけ出す）
 function check(e) {
   const c = C.checked(e, S.book), by = e.hc ? '' : c === 'ok' ? tr('予約管理で確定ずみなので、ここで押さなくてもかまいません。', '예약 관리에서 확정했으므로 여기서 누르지 않아도 됩니다.') : '';
   const old = [...(e.hl || []), ...(e.hc ? [e.hc] : [])];
   return `<div class="ck"><h3>${tr('人の確認', '사람 확인')} ${tag(CT[c])}</h3>
-    ${old.map((x) => `<p><span class="meta">${when(x.at)} ${x.st === 'ng' ? tr('問題あり', '문제 있음') : tr('確認した', '확인함')}</span>${x.note ? '<br>' + text(x.note) : ''}</p>`).join('')}${by ? `<p class="meta">${by}</p>` : ''}
-    <textarea id="hn" aria-label="${tr('気づいたこと', '메모')}" placeholder="${tr('気づいたこと・直してほしい判断（書かなくてもよい）', '알아챈 점·고쳐야 할 판단 (안 써도 됨)')}"></textarea>
-    <div class="acts"><button type="button" class="btn g" data-ck="ok">${tr('確認した', '확인함')}</button><button type="button" class="btn r" data-ck="ng">${tr('問題あり', '문제 있음')}</button>${e.hc ? `<button type="button" class="btn" data-ck="">${tr('確認を取り消す', '확인 취소')}</button>` : ''}<span class="msg" id="hm" role="alert"></span></div></div>`;
+    ${old.map((x) => `<p><span class="meta">${when(x.at)} ${x.st === 'ng' ? tr('問題あり', '문제 있음') : tr('確認した', '확인함')}</span>${x.note ? '<br>' + text(x.note) : ''}</p>`).join('')}${by && isOwnerNow() ? `<p class="meta">${by}</p>` : ''}
+    ${!isOwnerNow() ? '' : `<textarea id="hn" aria-label="${tr('気づいたこと', '메모')}" placeholder="${tr('気づいたこと・直してほしい判断（書かなくてもよい）', '알아챈 점·고쳐야 할 판단 (안 써도 됨)')}"></textarea>
+    <div class="acts"><button type="button" class="btn g" data-ck="ok">${tr('確認した', '확인함')}</button><button type="button" class="btn r" data-ck="ng">${tr('問題あり', '문제 있음')}</button>${e.hc ? `<button type="button" class="btn" data-ck="">${tr('確認を取り消す', '확인 취소')}</button>` : ''}<span class="msg" id="hm" role="alert"></span></div>`}</div>`;
 }
 function found(e) {
   const h = [];

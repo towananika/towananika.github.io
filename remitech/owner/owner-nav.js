@@ -6,8 +6,8 @@
 // 使い方：import { renderWho } from '/remitech/owner/owner-nav.js'; ログイン状態が変わるたびに renderWho(user)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = {
-  ja: { board: '予約管理', posts: '投稿管理', followers: 'KPI', tasks: 'タスク', ai: 'AI記録', org: '組織図', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
-  ko: { board: '예약 관리', posts: '게시물 관리', followers: 'KPI', tasks: '태스크', ai: 'AI 기록', org: '조직도', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
+  ja: { board: '予約管理', posts: '投稿管理', followers: 'KPI', tasks: 'タスク', ai: 'AI記録', org: '組織図', members: '会員管理', mypage: 'マイページ', settings: '設定', old: '旧バージョン（リミテクハブ）', logout: 'ログアウト', login: 'ログイン', nav: 'メニュー' },
+  ko: { board: '예약 관리', posts: '게시물 관리', followers: 'KPI', tasks: '태스크', ai: 'AI 기록', org: '조직도', members: '회원 관리', mypage: '마이페이지', settings: '설정', old: '이전 버전 (리미테크 허브)', logout: '로그아웃', login: '로그인', nav: '메뉴' },
 };
 const t = (k) => (L[document.documentElement.lang === 'ko' ? 'ko' : 'ja'])[k];
 // 言語（2026-12-08 remitech「わかりやすく」：全ページで同じ言語に）。設定で選ぶ 'board-lang'（ja／ko）。まだ選んでいなければ端末の言語。
@@ -35,12 +35,14 @@ const NAV = [
   ['/remitech/owner/followers/', 'followers'],
   ['/remitech/owner/tasks/', 'tasks', 'staff'],  // 2026-12-08 remitech：旧バージョンのタスク機能をそのまま。2026-12-18 本人「フォローバックなど作業に関しては、関係者以上の権限があればみれるようにする」でオーナーだけ→関係者以上
   ['/remitech/owner/ai/', 'ai', true],  // 2026-12-24 remitech「AIが何を見て、何を判断し、どのような操作を行ったのかを、人間が確認・監督できる仕組みです」
+  ['/remitech/owner/members/', 'members', true],  // 2026-12-29 remitech「レミテクページで会員管理に関するページを追加」。ここだけは権限を渡せない（オーナーだけ）
   ['/remitech/owner/org/', 'org', 'staff'],  // 2026-12-08 remitech「リミテクの組織図を作る。これは関係者のみ」
 ];
 // メニューに出さないページ（ページと権限の確認はそのまま。戻すときはここから外し、入口 remitech/index.html のカードの hidden も外す）
 const HIDDEN = ['org'];  // 2026-12-24 remitech「組織図って使わないので、非表示。あとで使えるかもだけどわからないし」
 // オーナーだけのメニュー（3つめが true）。2026-12-08 remitech「タスクは私のためのものであるため、オーナーのみ見えるメニューとする」「投稿管理（投稿づくり）も同じく」
-// オーナー以外（ログインなし・関係者）にはメニューも入口のカードも出さず、そのページを開いたら入口 /remitech/ へ送る
+// 2026-12-29 から、会員管理（owner/members/）で閲覧権限を付けた人には出す（/board/me の pages。中身を守るのは Worker）
+// それ以外の人（ログインなし・関係者）にはメニューも入口のカードも出さず、そのページを開いたら入口 /remitech/ へ送る
 const OWNER_PAGES = NAV.filter((x) => x[2] === true).map((x) => x[0]);
 const onOwnerPage = () => OWNER_PAGES.some((h) => location.pathname.startsWith(h));
 // 関係者以上だけのメニュー（3つめが 'staff'）。一般にはメニューもカードも出さず、開いたら入口 /remitech/ へ送る
@@ -49,10 +51,12 @@ const onStaffPage = () => STAFF_PAGES.some((h) => location.pathname.startsWith(h
 // 関係者以上のページのうち、ログインなしでは開かないもの（組織図はページがログインを案内するので含めない）
 const STAFF_LOGIN = ['/remitech/owner/tasks/'];
 const needLogin = () => STAFF_LOGIN.some((h) => location.pathname.startsWith(h));
-let staffOk = false;
+// いまのページのメニューの鍵と、この人が開けるページ（ログインの確認のあとに入る）
+const hereKey = () => (NAV.find((x) => location.pathname.startsWith(x[0])) || [])[1];
+let can = new Set(), staffOk = false;
 // 確かめ終わるまで、オーナーだけ・関係者以上だけのページは中身を隠す
 if (onOwnerPage() || onStaffPage()) document.documentElement.classList.add('owner-wait');
-{ const st = document.createElement('style'); st.textContent = 'html.owner-wait body{visibility:hidden}html:not(.is-owner) [data-owner-only]{display:none!important}html:not(.is-owner):not(.is-staff) [data-staff-only]{display:none!important}'; document.head.appendChild(st); }
+{ const st = document.createElement('style'); st.textContent = 'html.owner-wait body{visibility:hidden}html:not(.is-owner) [data-owner-only]{display:none!important}html:not(.is-owner):not(.is-staff) [data-staff-only]{display:none!important}' + ['posts', 'ai', 'tasks'].map((k) => `html:not(.is-owner):not(.can-${k}) [data-page="${k}"]{display:none!important}`).join(''); document.head.appendChild(st); }
 // 読み込み中の骨組み（スケルトン。2026-12-11 ひびき「スケルトンスクリーン、適用してみ」）：灰色の形を先に出して、待ち時間を短く感じさせる
 //  - ページの中：<div class="sk" role="status" aria-label="…"><i class="w4"></i><i></i><i class="k"></i></div>（i＝1行、.k＝カード、.w8 .w6 .w4＝幅）。JS では skel()
 //  - オーナー／関係者だけのページは、ログインを確かめるあいだ中身を隠すので、そのあいだ画面に骨組みを重ねる（0.3秒より長いときだけ）
@@ -95,21 +99,24 @@ const MENU = [
 const OWNER_UID = '3wzoIaBNjLf9x0BW3HRUcqOHCAG2';
 export function isOwnerNow() { try { return !!window.triUid && window.triUid() === OWNER_UID; } catch { return false; } }
 const ME_API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev/chores').replace(/\/chores.*$/, '/board/me'); } catch { return 'https://remitech-chores.jaykim-can.workers.dev/board/me'; } })();
-let staffFor = null, staffP = null;
-export function isStaff() {
+let meFor = null, meP = null;
+// この人の段階と開けるページ（/board/me）。読めなければ null
+function meNow() {
   let uid = null; try { uid = window.triUid ? window.triUid() : null; } catch {}
-  if (!uid) return Promise.resolve(false);
-  if (uid === OWNER_UID) return Promise.resolve(true);
-  if (staffFor === uid && staffP) return staffP;
-  staffFor = uid;
-  staffP = (async () => {
-    try { const tk = window.triToken ? await window.triToken() : null; if (!tk) return false;
-      const r = await fetch(ME_API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } }); if (!r.ok) return false;
-      const me = await r.json(); return !!(me && (me.owner || me.role));
-    } catch { return false; }
+  if (!uid) return Promise.resolve(null);
+  if (uid === OWNER_UID) return Promise.resolve({ owner: true });
+  if (meFor === uid && meP) return meP;
+  meFor = uid;
+  meP = (async () => {
+    try { const tk = window.triToken ? await window.triToken() : null; if (!tk) return null;
+      const r = await fetch(ME_API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + tk } }); return r.ok ? await r.json() : null;
+    } catch { return null; }
   })();
-  return staffP;
+  return meP;
 }
+export const isStaff = () => meNow().then((me) => !!(me && (me.owner || me.role)));
+// 開けるメニューの鍵。オーナーは全部、役割のある人は 'staff' のページ、ほかは会員管理で付けたページ
+const canOf = (me) => new Set(!me ? [] : NAV.filter((x) => me.owner || (me.role && x[2] === 'staff') || (me.pages || []).includes(x[1])).map((x) => x[1]));
 export const loginHref = () => '/login/?next=' + encodeURIComponent(location.pathname + location.search);
 const here = () => location.pathname;
 
@@ -121,7 +128,7 @@ function renderNav() {
   if (!nav) { nav = document.createElement('nav'); nav.className = 'gnav'; (logo ? logo.after(nav) : wrap.prepend(nav)); }
   nav.setAttribute('aria-label', t('nav'));
   const own = isOwnerNow(); document.documentElement.classList.toggle('is-owner', own);
-  nav.innerHTML = NAV.filter((x) => !HIDDEN.includes(x[1])).filter((x) => !x[2] || own || (x[2] === 'staff' && staffOk)).map(([h, k]) => `<a href="${h}"${here().startsWith(h) ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('');
+  nav.innerHTML = NAV.filter((x) => !HIDDEN.includes(x[1])).filter((x) => !x[2] || own || can.has(x[1])).map(([h, k]) => `<a href="${h}"${here().startsWith(h) ? ' aria-current="page"' : ''}>${t(k)}</a>`).join('');
   document.body.classList.add('has-gnav');
   requestAnimationFrame(fitNav);
 }
@@ -136,11 +143,23 @@ let last = null, known = false;
 export function renderWho(u) {
   last = u === undefined ? null : u; known = true;
   renderNav();
-  if (onOwnerPage()) { if (u && isOwnerNow()) document.documentElement.classList.remove('owner-wait'); else { location.replace('/remitech/'); return; } }
-  if (!u) { staffOk = false; document.documentElement.classList.remove('is-staff'); }
-  else isStaff().then((ok) => { if (ok !== staffOk) { staffOk = ok; document.documentElement.classList.toggle('is-staff', ok); renderNav(); } });
-  // 組織図の中身はサーバーが関係者にだけ返す（名前はリポジトリにない）。ログインしていない人には、ページがログインを案内する
-  if (onStaffPage()) { if (!u) { if (needLogin()) { location.replace('/remitech/'); return; } document.documentElement.classList.remove('owner-wait'); } else isStaff().then((ok) => { if (ok) document.documentElement.classList.remove('owner-wait'); else location.replace('/remitech/'); }); }
+  const root = document.documentElement, gated = onOwnerPage() || onStaffPage(), show = () => root.classList.remove('owner-wait');
+  const setCan = (next, staff) => {
+    if (staff === staffOk && next.size === can.size && [...next].every((k) => can.has(k))) return;
+    can = next; staffOk = staff; root.classList.toggle('is-staff', staff);
+    for (const k of ['posts', 'ai', 'tasks']) root.classList.toggle('can-' + k, can.has(k));
+    renderNav();
+  };
+  if (!u) {
+    setCan(new Set(), false);
+    // 組織図の中身はサーバーが関係者にだけ返す（名前はリポジトリにない）。ログインしていない人には、ページがログインを案内する
+    if (gated) { if (onOwnerPage() || needLogin()) { location.replace('/remitech/'); return; } show(); }
+  } else if (isOwnerNow()) show();
+  else meNow().then((me) => {
+    if (last !== u) return;   // 待っているあいだにログアウト・切りかえ
+    setCan(canOf(me), !!(me && me.role));
+    if (gated) { if (can.has(hereKey())) show(); else location.replace('/remitech/'); }
+  });
   const el = document.getElementById('who'); if (!el) return;
   // ログインのボタン。幅の狭いスマホでは人の形の印だけにする（メニュー4つが1行に入るように。2026-12-08 公開にしたので未ログインの画面がふつうになった）
   if (!u) { el.innerHTML = `<a class="login-btn" href="${esc(loginHref())}" aria-label="${t('login')}"><svg class="li" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>${t('login')}</span></a>`; return; }
