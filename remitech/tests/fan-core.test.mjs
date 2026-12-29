@@ -10,13 +10,13 @@ for (const f of ['odds-core.js', 'fan-core.js', 'overall-core.js']) writeFileSyn
 const { isFan, markFans, fanShare, pickFans, weave, countOn, growth } = await import(pathToFileURL(join(dir, 'fan-core.mjs')));
 const { overall } = await import(pathToFileURL(join(dir, 'overall-core.mjs')));
 
-test('フォロワーの枠：ひよこXは60人中10人、ほかは2割', () => {
-  assert.equal(fanShare('hiyoko', 'X', 60), 10); assert.equal(fanShare('nacha', 'X', 40), 8); assert.equal(fanShare('yuyu', 'X', 20), 4); assert.equal(fanShare('hiyoko', 'IG', 40), 8);
+test('フォロワーの枠は、どのアカウントも1割', () => {
+  assert.equal(fanShare('hiyoko', 'X', 60), 6); assert.equal(fanShare('nacha', 'X', 40), 4); assert.equal(fanShare('yuyu', 'X', 20), 2); assert.equal(fanShare('hiyoko', 'IG', 40), 4);
 });
-test('フォロワーを選ぶ：フォロワーと分かる人だけ、週1回まで、渡した順', () => {
-  const r = pickFans([{ acct: '@a' }, { acct: '@b', fol: true }, { acct: '@c' }, { acct: '@A' }, { acct: '@d' }, { acct: '@e' }], { size: 2, today: '2026-12-30', known: new Set(['a', 'd', 'e']), last: (k) => ({ a: '2026-12-24', d: '2026-12-23' }[k] || '') });
+test('フォロワーを選ぶ：フォロワーと分かる人だけ、2週間に1回まで、渡した順', () => {
+  const r = pickFans([{ acct: '@a' }, { acct: '@b', fol: true }, { acct: '@c' }, { acct: '@A' }, { acct: '@d' }, { acct: '@e' }], { size: 2, today: '2026-12-30', known: new Set(['a', 'd', 'e']), last: (k) => ({ a: '2026-12-17', d: '2026-12-16' }[k] || '') });
   assert.deepEqual(r.list, [{ acct: '@b', act: 'like', aud: 'fan' }, { acct: '@d', act: 'like', aud: 'fan' }]);
-  assert.deepEqual(r.skip, [{ acct: '@a', why: 'week' }, { acct: '@c', why: 'not-follower' }, { acct: '@e', why: 'full' }]);
+  assert.deepEqual(r.skip, [{ acct: '@a', why: 'gap' }, { acct: '@c', why: 'not-follower' }, { acct: '@e', why: 'full' }]);
 });
 test('新規の間に散らす：全員が1回ずつ入る', () => {
   const w = weave([...Array(16).keys()], ['a', 'b', 'c', 'd']); assert.equal(w.length, 20); assert.equal(new Set(w).size, 20);
@@ -46,7 +46,7 @@ test('理由の最初が「フォロワー」のいいねは、フォロワー�
   assert.equal(on('フォロワー：返信', '2026-12-28'), false); assert.equal(on('フォロワー：返信', '2026-12-29', 'both'), false);
 });
 const { isFol, folShare, pickFols } = await import(pathToFileURL(join(dir, 'fan-core.mjs')));
-test('フォロー中の人の枠は1割で、フォロワーの2割は変えない', () => {
+test('フォロー中の人の枠は1割', () => {
   assert.deepEqual([20, 40, 60].map(folShare), [2, 4, 6]);
 });
 test('フォロー中の人を選ぶ：フォローして14日以内の人を先に。解除する人・週1回をこえる人・確かめていない人は入れない', () => {
@@ -59,4 +59,17 @@ test('理由の最初が「フォロー中」のいいねは、フォロー中�
   const on = (why) => isFol(markFans({ days: [{ date: '2026-12-29', rounds: [{ items: [{ acct: '@a', act: 'like', why }] }] }] }).days[0].rounds[0].items[0]);
   for (const w of ['フォロー中', 'フォロー中：ゆるい絵', 'フォロー中の人', 'フォロー中（12/20にフォロー）']) assert.equal(on(w), true, w);
   for (const w of ['フォロー中300人', 'フォロー中 1,200', 'フォロー中が多い', 'フォロー中のほうが多い', 'フォロー中＞フォロワー', 'フォロワー：返信']) assert.equal(on(w), false, w);
+});
+const { isOurs, audAt } = await import(pathToFileURL(join(dir, 'fan-core.mjs')));
+test('相手の分け方：前の「フォロワー」の印は、いいねの前からうちもフォローしていた人だけ相互フォローと読む', () => {
+  const f = { aud: 'fan' }, d = '2026-12-29';
+  assert.equal(audAt(f, d, { since: '2026-12-20', state: 'watch' }), 'mut'); assert.equal(audAt(f, d, { since: d, state: 'watch' }), 'fan'); assert.equal(audAt(f, d, null), 'fan');
+  assert.equal(audAt(f, d, { since: '2026-12-01', state: 'gone', goneAt: '2026-12-10' }), 'fan'); assert.equal(audAt(f, d, { since: '2026-12-01', state: 'gone', goneAt: '2027-01-10' }), 'mut');
+  assert.equal(audAt(f, d, { since: '2026-12-20' }, true), 'fan');
+  assert.equal(audAt({ aud: 'fol' }, d, { since: '2026-12-20' }), 'fol'); assert.equal(audAt({}, d, { since: '2026-12-20' }), '');   // 決めた分け方は、あとで変わっても直さない
+});
+test('理由の最初が「相互フォロー」のいいねは相互フォローと読む（募集などは入れない）', () => {
+  const on = (why) => markFans({ days: [{ date: '2026-12-29', rounds: [{ items: [{ acct: '@a', act: 'like', why }] }] }] }).days[0].rounds[0].items[0];
+  for (const w of ['相互フォロー', '相互フォロー：返信をくれた', '相互フォローの人', '相互フォロー中']) { assert.equal(on(w).aud, 'mut', w); assert.equal(isOurs(on(w)), true); }
+  for (const w of ['相互フォロー募集', '相互フォロー希望の作家', '相互フォロータグ']) assert.equal(on(w).aud, undefined, w);
 });
