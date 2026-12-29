@@ -131,19 +131,20 @@ async function load() {
   CHANS = chans;
   if (!chans.length) { $('cur').innerHTML = '<p>' + tr('プロジェクトを読みこめませんでした。', '프로젝트를 불러오지 못했습니다.') + '</p>'; return; }
   $('pick').innerHTML = chans.map((c) => `<option value="${esc(c.id)}">${esc(c.name)}${POSTS[c.id] ? '' : tr('（準備中）', ' (준비 중)')}</option>`).join('');
-  let first = location.hash.slice(1);
+  // 予約管理の指示の印から：#nacha/ig/2027-01-06 でそのSNSのその日を開く（2026-12-29）
+  let [first, sns, date] = location.hash.slice(1).split('/');
   if (!chans.some((c) => c.id === first)) { try { first = localStorage.getItem('owner-posts-proj') || ''; } catch {} }
   if (!chans.some((c) => c.id === first)) first = (chans.find((c) => POSTS[c.id]) || chans[0]).id;
-  choose(first);
+  choose(first, /^[a-z]{1,3}$/.test(sns || '') && /^\d{4}-\d\d-\d\d$/.test(date || '') ? `&s=${sns}&d=${date}` : '');
 }
 let CHANS = [];
 // 選んだプロジェクト：上に SNS・今月の数、下にそのプロジェクトの投稿管理（同じサイトのページを枠の中に出し、ヘッダーと足もとだけ隠す）
-function choose(id) {
+function choose(id, day = '') {
   const c = CHANS.find((x) => x.id === id); if (!c) return;
   try { localStorage.setItem('owner-posts-proj', id); } catch {}
   history.replaceState(null, '', '#' + id);
   $('pick').value = id; $('pick').style.setProperty('--c', c.color || '#5b7bb0');
-  const page = POSTS[id];
+  const page = POSTS[id] && POSTS[id] + day;
   // プロジェクト名と SNS アカウントへのリンクのカードは出さない（2026-12-09 remitech「今の形では要らない」「ナチャと各SNSのリンクのこと」）。
   // SNS は下の投稿管理の上で選ぶ。ページがまだないプロジェクト（RET）だけ一言出す
   $('cur').style.setProperty('--c', c.color || '#5b7bb0');

@@ -56,7 +56,8 @@
         $('pmBoard').hidden = !(j.all || j.board);   // 予約管理は関係者以上（会員管理の区分も）
         drawView();
         $('pmBox').hidden = false;
-        loadList();
+        var wd = location.hash.match(/&s=([a-z]+)&d=(\d{4}-\d\d)-(\d\d)/);  // 予約管理の指示の印から、そのSNSのその日を開く（2026-12-29）
+        if (wd) { wantDay = wd[2] + '-' + wd[3]; loadList(wd[1] + '-' + wd[2]); } else loadList();
         if (pending) showImport();
       }, function () { gate(T('通信できませんでした。少ししてから開き直してください。', '통신하지 못했습니다. 잠시 후 다시 열어 주세요.')); });
     });
@@ -127,6 +128,7 @@
     s.value = month;
     loadDoc();
   }
+  var wantDay = '';
   function loadDoc() {
     opened = edge !== 0; editing = null; run = [month];
     $('pmList').textContent = T('読み込み中…', '불러오는 중…');
@@ -134,6 +136,7 @@
       if (j.status !== 200 || !j.days) { edge = 0; $('pmList').textContent = T('読み込めませんでした', '불러오지 못했습니다') + err(j); return; }
       delete j.status; doc = j; cache[sns + '-' + month] = j; editing = null;
       if (edge && j.days.length) sel = C.iso(j.days[edge > 0 ? 0 : j.days.length - 1], j.month); edge = 0; draw();
+      if (wantDay) { var w0 = wantDay; wantDay = ''; if (w0.slice(0, 7) === month) goDay(w0); else toast(T('この日の企画はまだ投稿管理にありません：', '이 날 기획은 아직 게시물 관리에 없습니다: ') + w0); }
       // 作業では上の「やり残し」「今日」が先に見えるよう、今日の行へは動かない（2026-12-09 remitech「画面を見て改善して」）
       if (first) { first = false; var t = !isSimple() && view !== 'work' && $('d' + C.todayKst()); if (t) t.scrollIntoView({ block: 'start' }); }
     });
