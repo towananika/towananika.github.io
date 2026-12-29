@@ -31,6 +31,7 @@
 //   Instagram 自動取り込み: /hiyoko/ig_token /ig_status /ig_run /ig_off /ig_data（毎日 cron。くわしくは hiyoko-ig.js、2026-11-30）
 //   レポート掲示板: /hiyoko/me /join /reports /report /rput /rdel /invite /ai_off（招待コードで関係者・AI が自分で登録、2026-11-25）
 
+import { boardRole } from "./board-role.js";
 import { DurableObject } from "cloudflare:workers";
 import { aiHandle, isOwnerToken, tokenClaims, OWNER } from "./ai-code.js";
 import { hikariHandle } from "./hikari.js";
@@ -305,6 +306,8 @@ async function notes(action, request, env, origin) {
   // 役割は、会員管理と同じ箱から毎回読む（外すと、次に開いた時から渡さない）。site は、そのプロジェクトの役割で決める
   const project = action === "site" ? String((b || {}).site || "") : "triathlon-game";
   if (!user.owner && email) user.role = (await env.BOX.get(env.BOX.idFromName("hiyoko")).hiyoko("pp_mine", { project }, { email })).role;
+  // REMITECH と NACHA は、REMITECH の「役割と権限」で入った人も関係者にする（2026-12-29 本人「とわなにかログインにそろえる」）
+  if (action === "site" && !user.owner && email && !user.role) user.role = await boardRole(env, project, request.headers.get("Authorization"));
   const out = await env.BOX.get(env.BOX.idFromName("notes")).notes(action, b || {}, user);
   const res = json(out, out.error === "forbidden" ? 403 : out.error === "none" ? 404 : out.error ? 400 : 200, origin);
   res.headers.set("Cache-Control", "no-store");
