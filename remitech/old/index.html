@@ -6994,10 +6994,10 @@
   function lkDayDone(k) { return (chores && chores.done && chores.done[k]) || lkOld.done[k] || {}; }
   // 仮チェック：同じ日の記録に "ai:<id>" を一緒に立てる（サーバーの形は変えない）。人が押すと ai: だけ外して確定（緑）
   var AI_PRE = "ai:";
-  // フォロー追加・解除は、AI がやっても仮チェックにせず緑（確定）（2026-12-28 remitech「フォロー解除、追加はタスクのダッシュボードでAIチェックではなく、緑チェックとする」）。"ai:<id>" は「AI がした」記録として残し、✓ の説明に「AI」と出す
-  function lkIsFw(id) { return /\|fm?\d+$/.test(id); }
-  function lkTmp(k, id) { return !lkIsFw(id) && !!lkDayDone(k)[AI_PRE + id]; }
-  function lkFwAi(k, id) { return lkIsFw(id) && lkDayDone(k)[AI_PRE + id] ? "（AI）" : ""; }
+  // フォロー追加・解除は、AI がやっても仮チェックにせず緑（確定）（2026-12-28 remitech「フォロー解除、追加はタスクのダッシュボードでAIチェックではなく、緑チェックとする」）。いいね作業も同じ（2026-12-29 remitech「良いね作業はおわったら緑チェックにして」「つぎから」）。"ai:<id>" は「AI がした」記録として残し、✓ の説明に「AI」と出す
+  function lkIsGreen(id) { return /\|(X|IG)\|(fm?)?\d+$/.test(id); }
+  function lkTmp(k, id) { return !lkIsGreen(id) && !!lkDayDone(k)[AI_PRE + id]; }
+  function lkGreenAi(k, id) { return lkIsGreen(id) && lkDayDone(k)[AI_PRE + id] ? "（AI）" : ""; }
   // AI が済ませたときはこれで書く（タスクの枠の中で）：await lkAiDone('hiyoko|X|reply-am'[, '2026-12-10'][, { url: '予約か元投稿のURL', when: '2026-12-28 13:00' }])。リプライは url が必須（なければ仮チェックにしない）
   // url（2026-12-17 remitech「A案でやってみよう」）：リプライした元投稿。仮チェックのすぐ横に小さな「↗」が出て、押すと新しいタブで開く。チェックは今までどおり押すと緑。
   //   置き場は予約タブのリンクと同じ /book の kind l、鍵は "rep:<日付>|<id>"（サーバーの形は変えない）
@@ -7038,7 +7038,7 @@
         schedule.links = schedule.links || {}; schedule.links[REP_PRE + d + "|" + id] = v;
         return bookPush("l", REP_PRE + d + "|" + id, v);
       })
-      .then(function () { renderLikes(); return { date: d, id: id, tmp: !lkIsFw(id), url: url || undefined }; });
+      .then(function () { renderLikes(); return { date: d, id: id, tmp: !lkIsGreen(id), url: url || undefined }; });
   };
   // 作業中（緑の点滅。2026-12-11 remitech「タスクダッシュボードでいま作業中のものは緑の点滅にして」）：同じ日の記録に "run:<id>" を立てる（サーバーの形は変えない）。
   // 立てた時刻（at）から LK_RUN_MS 過ぎたら作業中とみなさない。作業が長いときは lkAiRun をもう一度呼ぶと時刻が新しくなる。lkAiDone（済み＝仮チェック）でも外れる
@@ -7238,7 +7238,7 @@
             var on = !!dd[tk.id], np = !on && lkNoPlan(k, tk.id), off = (lkIsOff(tk) && !lkHasPlan(k, tk.id)) || np;
             if (!future && !off) { w.all++; if (on) w.on++; }
             return lkGoWrap('<button class="lkc' + (off ? " lkoff" : "") + '"' + (np ? ' data-np="true"' : "") + ' data-d="' + k + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && lkTmp(k, tk.id)) + '" data-late="' + (k === today && lkLate(tk, on, off)) + '" data-run="' + (k === today && !on && lkRun(k, tk.id)) + '" data-now="' + (k === today && !on && !off && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '"' +
-              (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) + lkFwAi(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : (!lkLabel(tk) && /like/i.test(tk.task) ? LK_HEART : "") + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : np ? lkNpSmall() : "") + '</button>', k, tk.id, on && !!dd[AI_PRE + tk.id]);
+              (future ? " disabled" : "") + (off ? ' data-off="true"' : "") + ' title="' + esc(tk.task + (on && lkAtText(k, tk.id) ? "\n\u2713 " + lkAtText(k, tk.id) + lkGreenAi(k, tk.id) : "")) + '">' + (/follow\s*[+-]\s*\d+/i.test(tk.task) ? lkFwHTML(tk) : (!lkLabel(tk) && /like/i.test(tk.task) ? LK_HEART : "") + esc(lkLabel(tk, true) || tk.time.replace(/^0/, "").replace(":30", "\u00bd").replace(":00", ""))) + (on ? lkAtSmall(k, tk.id) : np ? lkNpSmall() : "") + '</button>', k, tk.id, on && !!dd[AI_PRE + tk.id]);
           }).join("") + '</td>';
       });
       return h + '</tr>';
@@ -7274,7 +7274,7 @@
           var tk = li.tasks.filter(function (x) { return lkSlot(x) === k; })[0];
           if (!tk) return '<span class="lkgap" aria-hidden="true"></span>';
           var on = !!td[tk.id], np = !on && lkNoPlan(today, tk.id), off = (lkIsOff(tk) && !lkHasPlan(today, tk.id)) || np, late = lkLate(tk, on, off); if (!off) { tAll++; if (on) tDone++; }
-          return lkGoWrap('<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + (np ? ' data-np="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && lkTmp(today, tk.id)) + '" data-early="' + (nm0 < toMin(tk.time)) + '" data-now="' + (!on && !off && !late && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '" data-late="' + late + '" data-run="' + (!on && lkRun(today, tk.id)) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) + lkFwAi(today, tk.id) : "")) + '">' +
+          return lkGoWrap('<button class="lkc lkbig' + (lkLabel(tk) ? " lkwide" : "") + (off ? " lkoff" : "") + '"' + (off ? ' data-off="true"' : "") + (np ? ' data-np="true"' : "") + ' data-d="' + today + '" data-id="' + esc(tk.id) + '" data-on="' + on + '" data-tmp="' + (on && lkTmp(today, tk.id)) + '" data-early="' + (nm0 < toMin(tk.time)) + '" data-now="' + (!on && !off && !late && !lkAnyTime(tk) && nm0 >= toMin(tk.time)) + '" data-late="' + late + '" data-run="' + (!on && lkRun(today, tk.id)) + '" title="' + esc(tk.task + (on && lkAtText(today, tk.id) ? "\n\u2713 " + lkAtText(today, tk.id) + lkGreenAi(today, tk.id) : "")) + '">' +
             (np ? lkBtnLabel(tk).replace(/<small>[\s\S]*<\/small>$/, "") + lkNpSmall() : lkBtnLabel(tk)) + (on ? lkAtSmall(today, tk.id) : "") + '</button>', today, tk.id, on && lkTmp(today, tk.id));
         }).join("") + '</div></div>';
     }).join("");
@@ -7367,7 +7367,7 @@
     var on = b.getAttribute("data-on") === "true";
     var st = on ? (b.getAttribute("data-tmp") === "true" ? "tmp" : "ok") : (b.getAttribute("data-run") === "true" ? "run" : "none");
     var np = b.getAttribute("data-np") === "true", off = b.getAttribute("data-off") === "true" && !np;
-    var states = [["ok", "ok"], ["tmp", "tmp"], ["none", ""]].filter(function (s) { return s[0] !== "tmp" || !lkIsFw(id); });
+    var states = [["ok", "ok"], ["tmp", "tmp"], ["none", ""]].filter(function (s) { return s[0] !== "tmp" || !lkIsGreen(id); });
     if (!on && !np && d === ymd(new Date())) states.unshift(["run", "ok"]);
     var m = document.createElement("div"); m.id = "lkMenu"; m.className = "lkmenu"; m.setAttribute("role", "menu");
     var rowEl = b.closest(".lkrow") || b.closest("tr"), nmEl = rowEl && rowEl.querySelector(".lkname b, th.lkacc b");
