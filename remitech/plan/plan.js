@@ -19,7 +19,7 @@
   var mode = 'one';
   // シンプルな画面（2026-12-29 remitech「投稿UIの改善。もっとシンプルでも見やすくする」→「カレンダーがいい。ただ、ほかの方法もいいので、選択できるようにする」）
   // form：cal カレンダー（はじめ）／list 一覧＋1日／day 1日ずつ。端末に覚える。classic＝いままでの画面を「⋯」から開いている間だけ
-  var FORMS = ['cal', 'list', 'day'], form = 'cal', classic = false, opened = false, edge = 0;
+  var FORMS = ['cal', 'list', 'day'], form = 'cal', classic = false, opened = false, edge = 0, run = [];  // run＝カレンダーに続けて出している月（下へスクロールすると次の月を足す）
   try { if (FORMS.indexOf(localStorage.getItem('pm-form')) >= 0) form = localStorage.getItem('pm-form'); } catch (e) {}
   function isSimple() { return !classic && !(pending && pending.view); }
   var MON = new WeakMap();  // 日 → その日の入っている月（週が月をまたぐとき用）
@@ -128,7 +128,7 @@
     loadDoc();
   }
   function loadDoc() {
-    opened = edge !== 0; editing = null;
+    opened = edge !== 0; editing = null; run = [month];
     $('pmList').textContent = T('読み込み中…', '불러오는 중…');
     Promise.all([C.get(proj, sns + '-' + month), loadBook()]).then(function (a) { var j = a[0];
       if (j.status !== 200 || !j.days) { edge = 0; $('pmList').textContent = T('読み込めませんでした', '불러오지 못했습니다') + err(j); return; }
@@ -922,16 +922,41 @@
     if (editing === i) { mo.open = true; more(); } mo.addEventListener('toggle', function () { if (mo.open) more(); }); b.appendChild(mo);
     return b;
   }
+  // カレンダー：月を続けて並べる。いちばん下が見えたら、次の月を読んで足す
+  // （2026-12-29 remitech「来月のところもスクロールしてロード、表示されるように」）
+  function nextMonths(w, docOf, grid) {
+    var p = proj, s = sns;
+    run.forEach(function (m, i) { add(docOf(m), i); }); foot();
+    function add(j, i) { if (!j || !j.days) return; if (i) w.appendChild(el('h2', 'sm-mh', ym(j.month))); w.appendChild(grid(j)); }
+    function foot() {
+      var ms = snsMonths(), m = ms[ms.indexOf(run[run.length - 1]) + 1];
+      if (!m) { w.appendChild(el('p', 'sm-mend', T('この先の月はまだありません', '다음 달은 아직 없습니다'))); return; }
+      var b = el('button', 'sm-mnext', ym(m) + T('を表示', ' 보기')); b.type = 'button'; w.appendChild(b);
+      b._load = function () {
+        if (b.disabled) return; b.disabled = true; b.textContent = ym(m) + T('を読み込み中…', ' 불러오는 중…');
+        var c = cache[s + '-' + m];
+        (c && c.days ? Promise.resolve(c) : C.get(p, s + '-' + m).then(function (j) { if (j.status !== 200 || !j.days) throw j; delete j.status; return j; })).then(function (j) {
+          if (p !== proj || s !== sns) return; if (!(cache[s + '-' + m] || {}).days) cache[s + '-' + m] = j;
+          if (!w.isConnected || run.indexOf(m) >= 0) return;
+          b.remove(); run.push(m); add(cache[s + '-' + m], 1); foot();
+        }).catch(function () { b.disabled = false; b.textContent = T('読み込めませんでした。もう一度', '불러오지 못했습니다. 다시') + '（' + ym(m) + '）'; });
+      };
+      b.addEventListener('click', b._load); if (SEE) SEE.observe(b);
+    }
+  }
   function drawSimple(L, d, keep) {
     var t = C.todayKst(), ix = {}; d.days.forEach(function (x, i) { ix[C.iso(x, d.month)] = i; });
     drawTodo(t);
     if (!d.days.length) { document.body.classList.remove('sm-open'); L.appendChild(el('p', 'card note2', T('この月の投稿はまだありません', '이 달의 게시물이 아직 없습니다'))); return; }
     if (!(sel in ix)) sel = firstSel(Object.keys(ix), t) || C.iso(d.days[0], d.month);
     document.body.classList.toggle('sm-open', opened || form === 'day');
-    var cal = form === 'cal', free = cal && wkly(), w = el('div', 'sm-w sm-' + form + '-w'), g = el('div', cal ? 'pm-cal' + (free ? ' free' : '') : form === 'day' ? 'sm-strip' : 'card sm-list'), rows = [];
+    var cal = form === 'cal', free = cal && wkly(), w = el('div', 'sm-w sm-' + form + '-w'), g = null;
+    var grid = function (d) {
+    var g = el('div', cal ? 'pm-cal' + (free ? ' free' : '') : form === 'day' ? 'sm-strip' : 'card sm-list'), rows = [];
     // カレンダーは月曜はじまり。週1のプロジェクト（RET）は曜日の列を作らず、投稿日だけを大きく並べる
     if (cal && !free) T(['月', '火', '水', '木', '金', '土', '日'], ['월', '화', '수', '목', '금', '토', '일']).forEach(function (x) { g.appendChild(el('b', 'pm-calh', x)); });
     d.days.forEach(function (day) {
+      MON.set(day, d.month);
       var di = C.iso(day, d.month), wd = new Date(di + 'T00:00:00Z').getUTCDay(), wm = monOf(di), b = el('button', (cal ? 'pm-calc' : form === 'day' ? 'sm-si' : 'sm-li') + (di === sel ? ' on' : '') + (di === t ? ' now' : '')); b.type = 'button'; if (di === sel) b.setAttribute('aria-current', 'date');
       if (rows.indexOf(wm) < 0) rows.push(wm);
       var dd = el('b', 'sm-d', day.date); dd.appendChild(el('small', null, dowOf(di))); if (di === t) dd.appendChild(el('em', 'sm-now', T('今日', '오늘')));
@@ -941,9 +966,12 @@
       else { b.appendChild(oneThumb(day)); var k = oneSt(day); dd.appendChild(el('i', 'sm-dot ' + k[0])); b.appendChild(dd); b.title = k[1]; b.setAttribute('aria-label', day.date + ' ' + k[1]); }
       b.addEventListener('click', function () { goDay(di); }); g.appendChild(b);
     });
+    return g; };
     // カレンダーで日を開いていない間は、1日の箱を作らない（隠れた画像を読まないため）
-    w.appendChild(g); var box = null; if (!cal || opened) { box = dayBox(d.days[ix[sel]], ix[sel], d); w.appendChild(box); } L.appendChild(w); fitScreen();
-    var o = g.querySelector('.on'); if (o && form === 'day') g.scrollLeft = o.offsetLeft - g.offsetLeft - g.clientWidth / 2 + 60; else if (o && form === 'list') g.scrollTop = o.offsetTop - g.offsetTop - 60;
+    if (cal) { if (run.indexOf(d.month) < 0) run = [d.month]; if (!opened) nextMonths(w, function (m) { return m === d.month ? d : cache[sns + '-' + m]; }, grid); }
+    else { g = grid(d); w.appendChild(g); }
+    var box = null; if (!cal || opened) { box = dayBox(d.days[ix[sel]], ix[sel], d); w.appendChild(box); } L.appendChild(w); fitScreen();
+    var o = g && g.querySelector('.on'); if (o && form === 'day') g.scrollLeft = o.offsetLeft - g.offsetLeft - g.clientWidth / 2 + 60; else if (o && form === 'list') g.scrollTop = o.offsetTop - g.offsetTop - 60;
     if (box && keep) box.scrollTop = keep;
     if (editing !== null && $('smMore')) $('smMore').scrollIntoView({ block: 'start' });
   }
