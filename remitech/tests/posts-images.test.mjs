@@ -140,3 +140,21 @@ test('candidate full size expires 30 days after the post day; the one-a-day imag
  await send('&n=1');await send('');
  assert.equal(opts[0][1].expiration,Date.parse('2099-01-31T00:00:00Z')/1000);assert.equal(opts[1][1].expiration,undefined);
 });
+// 入れる専用の合言葉（15分・その月だけ・まだない番号だけ。2026-12-29）
+test('upload ticket: writers only, one month, empty slots only, no read, pick or delete',async()=>{
+ const a=setup('na'),req={op:'uplink',project:'nacha',sns:'x',month:'2027-01'};
+ assert.equal((await setup('nm',a.kvd).call(req)).status,403);
+ assert.equal((await setup(null,a.kvd).call(req)).status,401);
+ const {token,sec}=await a.call(req);assert.match(token,/^[0-9a-f]{48}$/);assert.equal(sec,900);assert.equal(a.kvd.get('pimgu:'+token).ttl,900);
+ const o=setup(null,a.kvd),u='u='+token+'&project=nacha&sns=x&date=2027-01-05&n=2';
+ assert.equal((await o.put(u,PNG)).ok,true);assert.equal((await o.put(u+'&th=1&size=7',PNG,'image/jpeg')).ok,true);
+ assert.equal((await o.put(u,PNG)).status,409);
+ assert.equal((await o.put(u.replace('2027-01-05','2027-02-05'),PNG)).status,401);
+ assert.equal((await o.put(u.replace('=nacha','=hiyoko'),PNG)).status,401);
+ assert.equal((await o.put(u.replace('&n=2',''),PNG)).status,400);
+ assert.equal((await o.put(u.replace(token,'0'.repeat(48)),PNG)).status,401);
+ assert.equal((await o.get(u)).status,400);
+ assert.equal((await o.put('u='+token,JSON.stringify({op:'delete',project:'nacha',sns:'x',date:'2027-01-05',n:2}),'application/json')).status,400);
+ assert.equal((await o.put(u+'&slot=video',PNG,'video/mp4')).status,400);
+ assert.equal((await o.call({op:'pick',project:'nacha',sns:'x',date:'2027-01-05',n:2})).status,401);
+});
