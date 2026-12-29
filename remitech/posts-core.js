@@ -38,22 +38,28 @@
     });
   }
   function imgList(project, name) { return imgCall({ op: 'list', project: project, name: name }); }
-  function imgGet(project, sns, date) {
+  // n = 候補の番号（1〜4。なし＝1日1枚の画像）、th = 軽い画像
+  function imgGet(project, sns, date, n, th) {
     return token().then(function (t) {
-      return fetch(API + '/posts-img?project=' + project + '&sns=' + sns + '&date=' + date, { cache: 'no-store', headers: t ? { Authorization: 'Bearer ' + t } : {} })
+      return fetch(API + '/posts-img?project=' + project + '&sns=' + sns + '&date=' + date + (n ? '&n=' + n : '') + (th ? '&th=1' : ''), { cache: 'no-store', headers: t ? { Authorization: 'Bearer ' + t } : {} })
         .then(function (r) { if (!r.ok) throw { status: r.status }; return r.blob(); });
     });
   }
   // file: File（w・h は画面で測った大きさ）
-  function imgPut(project, sns, date, file, w, h) {
+  // more = { n, th, size, type, file }（候補の番号。th は軽い画像で、size・type・file は元の画像のもの）
+  function imgPut(project, sns, date, file, w, h, more) {
+    more = more || {};
     return token().then(function (t) {
-      var q = 'project=' + project + '&sns=' + sns + '&date=' + date + '&file=' + encodeURIComponent(file.name || '') + '&w=' + (w || 0) + '&h=' + (h || 0);
+      var q = 'project=' + project + '&sns=' + sns + '&date=' + date + '&file=' + encodeURIComponent(more.file || file.name || '') + '&w=' + (w || 0) + '&h=' + (h || 0) + (more.n ? '&n=' + more.n : '') + (more.th ? '&th=1&size=' + (more.size || 0) + '&type=' + encodeURIComponent(more.type || '') : '');
       return fetch(API + '/posts-img?' + q, { method: 'POST', headers: Object.assign({ 'Content-Type': file.type || 'image/png' }, t ? { Authorization: 'Bearer ' + t } : {}), body: file })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.status = r.status; return j; }); });
     });
   }
-  function imgDel(project, sns, date) { return imgCall({ op: 'delete', project: project, sns: sns, date: date }); }
-  function imgLink(project, sns, date) { return imgCall({ op: 'link', project: project, sns: sns, date: date }); }
+  function imgDel(project, sns, date, n) { return imgCall({ op: 'delete', project: project, sns: sns, date: date, n: n || 0 }); }
+  function imgPick(project, sns, date, n) { return imgCall({ op: 'pick', project: project, sns: sns, date: date, n: n || 0 }); }
+  // 画像の名前 → 日と番号。「1-2.png」「1日-2.png」のどちらも読める（合わなければ null）
+  function imgName(name) { var m = /^(\d{1,2})日?-([1-4])\.(png|jpe?g|webp)$/i.exec(String(name || '').trim()); return m && +m[1] >= 1 && +m[1] <= 31 ? { day: +m[1], n: +m[2] } : null; }
+  function imgLink(project, sns, date, n) { return imgCall({ op: 'link', project: project, sns: sns, date: date, n: n || 0 }); }
   // 規格（2026-11-23 remitech：画像 1080x1440。X だけ 1920x1080（2026-12-02））
   // REEL・YUYU は自分の規格（2026-12-18 投稿管理の統一で移した。REEL X 1672×941・IG 1080×1350、YUYU 4:5 の 1080×1350）
   var SPEC = { reel: { x: [1672, 941], ig: [1080, 1350] }, yuyu: { x: [1080, 1350], ig: [1080, 1350] } };
@@ -136,7 +142,7 @@
     put: function (project, doc) { return call('put', { project: project, name: nameOf(doc), doc: doc }); },
     nameOf: nameOf, todayKst: todayKst, iso: iso, hasImage: hasImage, counts: counts, valid: valid, merge: merge,
     blankMonth: blankMonth, BOARD: BOARD, onImport: onImport,
-    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgSpec: imgSpec,
+    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgPick: imgPick, imgName: imgName, imgSpec: imgSpec,
     vidPut: vidPut, vidInfo: vidInfo, vidLink: vidLink, vidDel: vidDel
   };
 })();
