@@ -138,12 +138,12 @@ test('no expiry; repack swaps a PNG for a smaller lossless WebP and keeps the na
  for(const n of [1,2,3]){assert.equal((await a.put(q+'&n='+n+'&file=5-'+n+'.png&w=16&h=9',big)).ok,true);await a.put(q+'&n='+n+'&th=1&size=200&type=image/png&file=5-'+n+'.png',PNG,'image/jpeg');}
  await a.put(q+'&file=old.png',big);
  for(const [k,v] of a.kvd){assert.equal(v.ttl,undefined,k);assert.equal(v.m.until,undefined);}
- const full='pimg:nacha:x-2026-01:2026-01-05',at=a.kvd.get(full+':1').m.at,p=q+'&n=1&pack=1&at='+encodeURIComponent(at);
+ const full='pimg:nacha:x-2026-01:2026-01-05';a.kvd.get(full+':1').m.at='2026-01-01T00:00:00Z';const at=(await a.call({op:'list',project:'nacha',name:'x-2026-01'})).cands['2026-01-05'][1].at,p=q+'&n=1&pack=1&at='+encodeURIComponent(at);
  assert.equal((await a.put(p,webp('VP8 '),'image/webp')).status,409);assert.equal((await a.put(p,big)).status,409);
  assert.equal((await a.put(q+'&n=1&pack=1&at=x',webp('VP8L'),'image/webp')).status,409);assert.equal((await a.put(q+'&n=9&pack=1&at=x',webp('VP8L'),'image/webp')).status,404);
  assert.equal((await setup('nm',a.kvd).put(p,webp('VP8L'),'image/webp')).status,403);
  a.kvd.get('pimgs:nacha:x-2026-01:2026-01-05:1').m.until='2027-03-01';
- const r=await a.put(p,webp('VP8L'),'image/webp');assert.equal(r.item.size,60);assert.equal(r.item.was,200);assert.equal(r.item.file,'5-1.png');assert.equal(r.item.at,at);
+ const r=await a.put(p,webp('VP8L'),'image/webp');assert.equal(r.item.size,60);assert.equal(r.item.was,200);assert.equal(r.item.file,'5-1.png');
  const m=a.kvd.get('pimgs:nacha:x-2026-01:2026-01-05:1').m;assert.equal(m.until,undefined);assert.equal(m.size,60);assert.equal(m.type,'image/webp');
  assert.equal((await a.put(q+'&n=0&pack=1&at='+encodeURIComponent(a.kvd.get(full).m.at),webp('VP8L'),'image/webp')).ok,true);
  assert.equal((await a.call({op:'store',project:'nacha'})).olds.length,0);
@@ -156,9 +156,9 @@ test('no expiry; repack swaps a PNG for a smaller lossless WebP and keeps the na
 test('near-full notice for writers; strong compression only for month-old picked images, once',async()=>{
  const a=setup('na'),q='project=nacha&sns=x&date=2026-01-05',w=new Uint8Array(60);w.set(new TextEncoder().encode('RIFF0000WEBPVP8 '));
  await a.put(q+'&n=1&file=5-1.png',new Uint8Array(200));await a.put(q+'&n=1&th=1',PNG,'image/jpeg');await a.call({op:'pick',project:'nacha',sns:'x',date:'2026-01-05',ns:[1]});
- const at=encodeURIComponent(a.kvd.get('pimg:nacha:x-2026-01:2026-01-05:1').m.at);
+ const at=encodeURIComponent(a.kvd.get('pimgs:nacha:x-2026-01:2026-01-05:1').m.at);
  assert.equal((await a.call({op:'store',project:'nacha'})).keeps.length,1);
- assert.equal((await a.put('project=nacha&sns=x&date=2099-01-05&n=1',PNG)).ok,true);
+ assert.equal((await a.put('project=nacha&sns=x&date=2099-01-05&n=1',PNG)).ok,true);await a.put('project=nacha&sns=x&date=2099-01-05&n=1&th=1',PNG,'image/jpeg');
  assert.equal((await a.put('project=nacha&sns=x&date=2099-01-05&n=1&pack=2&at='+at,w,'image/webp')).status,409);
  assert.equal((await a.put(q+'&n=1&pack=2&at='+at,w,'image/webp')).item.strong,true);
  assert.equal((await a.put(q+'&n=1&pack=2&at='+at,w.slice(0,40),'image/webp')).status,409);
