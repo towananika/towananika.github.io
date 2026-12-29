@@ -22,6 +22,8 @@ test('通知を読んだ期間：すき間があれば「読んだ」としな�
   const s = [['2026-12-29', '2026-12-31'], ['2026-12-31', '2027-01-06']];
   assert.equal(covered(s, '2026-12-30', '2027-01-06'), true); assert.equal(covered(s, '2026-12-30', '2027-01-07'), false); assert.equal(covered(s, '2026-12-28', '2027-01-04'), false);
   assert.equal(covered([['2026-12-29', '2026-12-30'], ['2027-01-02', '2027-01-06']], '2026-12-29', '2027-01-05'), false);
+  const daily = (a) => a.map((d) => ['2026-12-' + d, '2026-12-' + d]);
+  assert.equal(covered(daily([18, 19, 20, 21]), '2026-12-18', '2026-12-21'), true); assert.equal(covered(daily([18, 19, 21]), '2026-12-18', '2026-12-21'), false);
   assert.equal(covered([], '2026-12-29', '2027-01-05'), false);
   assert.equal(addSeen(addSeen([], '2026-12-29', '2026-12-30'), '2026-12-29', '2026-12-30').length, 1);
 });

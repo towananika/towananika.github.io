@@ -6,7 +6,7 @@
 //   ・条件（言語・見つけ方・規模・フォロー比・タグ・いいねだけか）ごとの効きも、同じ順にならしてから足す。重なる分は DAMP で割り引く
 // 選び方：20人なら15人は点数の高い順（top）、5人は残りからくじ（lot）。あとで返し率を比べ、おすすめに効果があったかを見る。
 import { PRIOR, SHRINK, DAMP, wilson } from './odds-core.js?v=20';
-import { people, sizeOf, ratioOf } from './react-core.js?v=1';
+import { people, sizeOf, ratioOf } from './react-core.js?v=2';
 
 export const TOP_SHARE = 0.75, LEARN_N = 100, CMP_MIN = 50;   // LEARN_N＝機械学習を試す目安（返してくれた人）、CMP_MIN＝比べ始める人数（1組）
 const lim = (p) => Math.min(0.99, Math.max(0.001, p));

@@ -28,10 +28,11 @@ export function cleanWho(it) {
 }
 
 // 通知を読んだ期間 seen = [[いつの分から, 読んだ日], …]。from から to までを、すき間なく読んだか
+// 1日ずつ入れた記録（[18日,18日]・[19日,19日]）も続きとみなす（2026-12-29）
 // 読んでいない日があると「反応なし」とは言えないので、その人は率に入れない
 export function covered(seen, from, to) {
   let cur = '';
-  for (const [f, d] of [...(seen || [])].sort((a, b) => (a[0] < b[0] ? -1 : 1))) { if (f > (cur || from)) break; if (d > cur) cur = d; }
+  for (const [f, d] of [...(seen || [])].sort((a, b) => (a[0] < b[0] ? -1 : 1))) { if (f > (cur ? plusDays(cur, 1) : from)) break; if (d > cur) cur = d; }
   return !!cur && cur >= to;
 }
 export function addSeen(seen, from, day) {
