@@ -37,7 +37,7 @@ import { hikariHandle } from "./hikari.js";
 import { towanaHandle, TOWANA_MAX } from "./towana.js";
 import { towanaSeen, towanaStats } from "./towana-stats.js";
 import { cityHandle, CITY_MAX, CITY_ID } from "./play-city.js";
-import { hiyokoHandle, hiyokoRank, HIYOKO_OWNER_EMAILS } from "./hiyoko.js";
+import { hiyokoHandle, hiyokoRank, isOwnerMail } from "./hiyoko.js";
 import { yuyuHandle } from "./yuyu.js";
 import { notesHandle } from "./notes.js";
 import { igHandle, igRun } from "./hiyoko-ig.js";
@@ -48,6 +48,7 @@ import { peopleHandle } from "./people.js";
 import { autoaiHandle, FILES as AUTOAI_FILES } from "./autoai.js";
 import { playCount } from "./play-count.js";
 import { held, heldStore } from "./kma.js";
+import { watchHandle, watchKind, watchHold } from "./watch.js";
 
 const ALLOWED = ["https://towananika.github.io", "http://localhost:8899", "http://127.0.0.1:8899"];
 const MAX_BODY = 512 * 1024;
@@ -64,7 +65,28 @@ export default {
     const box = env.BOX.get(env.BOX.idFromName("hiyoko"));
     ctx.waitUntil(event.cron === "*/10 * * * *" ? box.hiyokoCmRun() : box.hiyokoIgRun());
   },
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
+    const res = await route(request, env);
+    // 断ったアクセスと、権限の変更を記録する（watch.js）。記録で失敗しても、返事は変えない
+    try { if (request.method !== "OPTIONS") watch(request, res, env, ctx); } catch (e) {}
+    return res;
+  },
+};
+
+function watch(request, res, env, ctx) {
+  const path = new URL(request.url).pathname, opened = res.status === 200 && path === "/notes/keys";
+  if (!opened && ![401, 403, 429].includes(res.status) && !watchKind(path, res.status)) return;
+  const copy = res.status === 403 ? res.clone() : null;
+  ctx.waitUntil((async () => {
+    const who = await sha(request.headers.get("CF-Connecting-IP") || "none"), box = env.BOX.get(env.BOX.idFromName("watch"));
+    if (opened) return box.watch("ok", { who }, {});
+    const e = watchKind(path, res.status, copy ? await copy.json().catch(() => ({})) : {});
+    const n = e && (e.k === "login" ? 1 : watchHold(`${who} ${e.k} ${e.p}`)); // login は、10回で止まるので毎回書く
+    if (n) await box.watch("add", { ...e, who, n, c: (request.cf && request.cf.country) || "" }, {});
+  })().catch(() => {}));
+}
+
+async function route(request, env) {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") {
       const h = cors(origin);
@@ -101,6 +123,7 @@ export default {
     if (url.pathname.startsWith("/hiyoko/") && request.method === "POST") return hiyoko(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/yuyu/") && request.method === "POST") return yuyu(url.pathname.slice(6), request, env, origin);
     if (url.pathname.startsWith("/notes/") && request.method === "POST") return notes(url.pathname.slice(7), request, env, origin);
+    if (url.pathname.startsWith("/watch/") && request.method === "POST") return watchApi(url.pathname.slice(7), request, env, origin);
     if (url.pathname.startsWith("/hikari/") && request.method === "POST") return hikari(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/towana/") && request.method === "POST") return towana(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/city/") && request.method === "POST") return city(url.pathname.slice(6), request, env, origin);
@@ -129,8 +152,7 @@ export default {
     const out = await box.handle(url.pathname, body);
     if (url.pathname === "/pull" && out.keys && !Object.keys(out.keys).length) await guard.miss(who);
     return json(out, out.error ? 400 : 200, origin);
-  },
-};
+}
 
 // AI用の確認番号。発行・状態・取消は本人の Google ログインだけ。読むのは番号だけ（ヘッダー）
 async function ai(action, request, env, origin) {
@@ -279,11 +301,36 @@ async function notes(action, request, env, origin) {
   let b = {}; try { b = text ? JSON.parse(text) : {}; } catch (e) { return json({ error: "bad_json" }, 400, origin); }
   const verified = claims.email_verified === true;
   const email = verified ? String(claims.email || "").toLowerCase() : "";
-  const user = { owner: verified && (claims.sub === OWNER.uid || HIYOKO_OWNER_EMAILS.includes(email)), role: "" };
+  const user = { owner: verified && (claims.sub === OWNER.uid || (await isOwnerMail(email))), role: "" };
   // 役割は、会員管理と同じ箱から毎回読む（外すと、次に開いた時から渡さない）
   if (!user.owner && email) user.role = (await env.BOX.get(env.BOX.idFromName("hiyoko")).hiyoko("pp_mine", { project: "triathlon-game" }, { email })).role;
   const out = await env.BOX.get(env.BOX.idFromName("notes")).notes(action, b || {}, user);
   const res = json(out, out.error === "forbidden" ? 403 : out.error === "none" ? 404 : out.error ? 400 : 200, origin);
+  res.headers.set("Cache-Control", "no-store");
+  return res;
+}
+
+// 保安の記録を見る（管理者以上）と、合言葉の欄からの知らせ。判定は watch.js
+async function watchApi(action, request, env, origin) {
+  if (!["list", "form"].includes(action)) return json({ error: "bad" }, 400, origin);
+  if (!ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+  const guard = env.BOX.get(env.BOX.idFromName("guard")), box = env.BOX.get(env.BOX.idFromName("watch"));
+  const who = await sha(request.headers.get("CF-Connecting-IP") || "none");
+  if (await guard.blocked(who)) return json({ error: "blocked" }, 429, origin);
+  if (action === "form") {
+    const text = await request.text();
+    let b = {}; try { b = text.length < 200 ? JSON.parse(text) : {}; } catch (e) {}
+    const n = watchHold(`${who} form ${b.r}`);
+    if (n && (b.r === "miss" || b.r === "box")) await box.watch("add", { k: b.r === "box" ? "box" : "form", p: "notes/form", who, n, c: (request.cf && request.cf.country) || "" }, {});
+    return json({ ok: true }, 200, origin);
+  }
+  const claims = await tokenClaims((request.headers.get("Authorization") || "").replace(/^Bearer /, ""));
+  if (!claims) { await guard.miss(who); return json({ error: "login" }, 401, origin); }
+  const verified = claims.email_verified === true, email = verified ? String(claims.email || "").toLowerCase() : "";
+  const user = { owner: verified && (claims.sub === OWNER.uid || (await isOwnerMail(email))), role: "" };
+  if (!user.owner && email) user.role = (await env.BOX.get(env.BOX.idFromName("hiyoko")).hiyoko("pp_mine", { project: "triathlon-game" }, { email })).role;
+  const out = await box.watch("list", {}, user);
+  const res = json(out, out.error ? 403 : 200, origin);
   res.headers.set("Cache-Control", "no-store");
   return res;
 }
@@ -309,7 +356,7 @@ async function hiyoko(action, request, env, origin) {
   let b = {}; try { b = text ? JSON.parse(text) : {}; } catch (e) { return json({ error: "bad_json" }, 400, origin); }
   const verified = !!claims && claims.email_verified === true;
   const email = verified ? String(claims.email || "").toLowerCase() : "";
-  const user = { owner: verified && (claims.sub === OWNER.uid || HIYOKO_OWNER_EMAILS.includes(email)), email,
+  const user = { owner: verified && (claims.sub === OWNER.uid || (await isOwnerMail(email))), email,
     name: claims ? String(claims.name || "") : "", key: (request.headers.get("X-Hiyoko-Key") || "").slice(0, 100) };
   const out = await env.BOX.get(env.BOX.idFromName("hiyoko")).hiyoko(action, b || {}, user);
   // 招待コードのまちがい・止められた鍵は当てずっぽう扱い（1時間に10回で止める）
@@ -369,6 +416,9 @@ export class SyncBox extends DurableObject {
 
   // "yuyu" の箱だけが使う
   async yuyu(action, input, who) { return yuyuHandle(this.ctx.storage, action, input, who); }
+
+  // "watch" の箱だけが使う（保安の記録）
+  async watch(action, input, who) { return watchHandle(this.ctx.storage, action, input, who); }
 
   // "notes" の箱だけが使う
   async notes(action, input, who) { return notesHandle(this.ctx.storage, action, input, who); }

@@ -4,7 +4,7 @@
 //   POST /people/role  { email, project, role }    → { roles }   オーナーだけ。project は ROLE_PROJECTS か "all"（全プロジェクト一律）
 //        role: "member"（関係者）| "admin"（管理者）| ""（外す）。HIYOKO はこの箱の members/admins を直接変える（会員管理と同じ）
 // 置き場は HIYOKO と同じ箱（"hiyoko"）。pp:list = { email: { name, first, last, sites: { site: 最後に来た時刻 } } }、pp:roles = { email: { project: role } }
-import { hiyokoHandle, hiyokoEmail, hiyokoName, HIYOKO_OWNER_EMAILS } from "./hiyoko.js";
+import { hiyokoHandle, hiyokoEmail, hiyokoName, isOwnerMail, ownerMails } from "./hiyoko.js";
 
 export const PEOPLE_SITES = ["hiyoko", "nacha", "remitech", "reel", "yuyu", "triathlon", "hibiki", "lang", "uso", "drive", "tool", "login", "triathlon-game", "triathlon-notes"];
 export const ROLE_PROJECTS = ["hiyoko", "nacha", "remitech", "reel", "yuyu", "triathlon", "triathlon-game"];   // triathlon＝九つの光、triathlon-game＝新しいゲーム「トライアスロン」（2026-12-27）
@@ -54,12 +54,12 @@ export async function peopleHandle(storage, action, input = {}, who = {}, now = 
     // HIYOKO の関係者で、まだ名簿に来ていない人も1行にする
     for (const e of Object.keys(await hiyokoRoles(storage))) if (!people[e]) people[e] = { first: (minfo[e] || {}).at || 0, last: (minfo[e] || {}).last || 0, sites: {} };
     for (const e of Object.keys(people)) if (names[e]) people[e].name = names[e];
-    return { people, roles: await merged(), projects: ROLE_PROJECTS, owners: HIYOKO_OWNER_EMAILS };
+    return { people, roles: await merged(), projects: ROLE_PROJECTS, owners: await ownerMails([who.email || "", ...Object.keys(people)]) };
   }
   if (action === "role") {
     const e = hiyokoEmail(input.email);
     if (!e) return { error: "bad_email" };
-    if (HIYOKO_OWNER_EMAILS.includes(e)) return { error: "owner" };
+    if (await isOwnerMail(e)) return { error: "owner" };
     const role = input.role === "admin" || input.role === "member" ? input.role : "";
     if (input.role && !role) return { error: "bad" };
     const targets = input.project === "all" ? ROLE_PROJECTS : ROLE_PROJECTS.includes(input.project) ? [input.project] : null;

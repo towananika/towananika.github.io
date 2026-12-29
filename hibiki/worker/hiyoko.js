@@ -33,9 +33,21 @@
 //   POST /hiyoko/share_get { id }                       → { access, people?, mine: view|edit|admin }  見られる人（people は管理者以上にだけ）
 //   POST /hiyoko/share_set { id, access? , email?, role? } → { access, people }  管理者以上。role: view|edit|""（""＝外す）。相手は関係者だけ
 //   put（資料の上書き）は管理者以上か、その資料の編集者。
-// 関係者はメール（Googleで確認ずみのもの）で決める。オーナーは ai-code.js の OWNER（uid）と HIYOKO_OWNER_EMAILS。
+// 関係者はメール（Googleで確認ずみのもの）で決める。オーナーは ai-code.js の OWNER（uid）と OWNER_HASHES。
 // オーナーのメール（Googleで確認ずみのとき）。ai-code.js の OWNER（uid）に加えて、ここの人もオーナー（2026-11-23）
-export const HIYOKO_OWNER_EMAILS = ["jaykim.can@gmail.com"];
+// メールそのものは公開リポジトリに書かず、"owner|" を付けた SHA-256 だけを置く（remitech の worker と同じ形、2026-12-29）
+export const OWNER_HASHES = ["f9dbdb3e9795094a0e7db84739912b727fcd7baaf56b236d457dd01346b61f4a"];
+export async function isOwnerMail(email) {
+  if (!email) return false;
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("owner|" + String(email).toLowerCase()));
+  return OWNER_HASHES.includes([...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join(""));
+}
+// 渡したメールのうち、オーナーのものだけを返す（画面の「オーナー」の印のため）
+export async function ownerMails(emails) {
+  const out = [];
+  for (const e of new Set(emails)) if (await isOwnerMail(e)) out.push(e);
+  return out;
+}
 // 権限の順位（2026-11-30）。上の権限は下の権限でできることを全部できる。チェックはいつも「順位 >= 必要な順位」。
 //   一般（外部の人）0 ＜ AI（掲示板に書くだけ）1 ＜ 関係者（内部の人）2 ＜ 管理者（管理・編集してよい人）3 ＜ オーナー 4
 //   管理者はオーナーが関係者の中から選ぶ（storage "admins"）。管理者を選ぶ・外すのはオーナーだけ。
@@ -324,7 +336,7 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     const inv = await storage.get("invite");
     return { members, admins, docs, names, ais, invite: inv ? inv.code : "", inv: invPub(inv, now), rank, role: HIYOKO_ROLE_NAMES[rank],
       log: (await storage.get("rolelog")) || [], minfo: (await storage.get("minfo")) || {}, paused: (await storage.get("paused")) || [],
-      me: who.email || "", owners: HIYOKO_OWNER_EMAILS };
+      me: who.email || "", owners: await ownerMails([who.email || "", ...members, ...Object.keys(names)]) };
   }
   if (action === "invite") {
     if (input.off) { await storage.delete("invite"); return { invite: "", inv: null }; }
@@ -337,11 +349,11 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     return { invite: inv.code, inv: invPub(inv, now) };
   }
   // 守る人：オーナーのメールと自分自身は、外す・止める・戻すができない
-  const guard = (e) => (HIYOKO_OWNER_EMAILS.includes(e) ? "owner" : e === who.email ? "self" : "");
+  const guard = async (e) => ((await isOwnerMail(e)) ? "owner" : e === who.email ? "self" : "");
   if (action === "pause") {
     const e = hiyokoEmail(input.email);
     if (!e || !members.includes(e)) return { error: "bad_email" };
-    if (input.on && guard(e)) return { error: guard(e) };
+    if (input.on && (await guard(e))) return { error: (await guard(e)) };
     if (admins.includes(e) && rank < R.owner) return { error: "forbidden" };
     const paused = (await storage.get("paused")) || [];
     const next = paused.filter((x) => x !== e);
@@ -360,7 +372,7 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     if (!e) return { error: "bad_email" };
     // 管理者を関係者から外せるのはオーナーだけ（外すと管理者でもなくなる）
     if (!input.on && admins.includes(e) && rank < R.owner) return { error: "forbidden" };
-    if (!input.on && guard(e)) return { error: guard(e) };
+    if (!input.on && (await guard(e))) return { error: (await guard(e)) };
     if (!input.on && admins.includes(e)) {
       await storage.put("admins", admins.filter((x) => x !== e));
     }
@@ -383,7 +395,7 @@ export async function hiyokoHandle(storage, action, input = {}, who = {}, now = 
     if (rank < R.owner) return { error: "forbidden" };
     const e = hiyokoEmail(input.email);
     if (!e) return { error: "bad_email" };
-    if (!input.on && guard(e)) return { error: guard(e) };
+    if (!input.on && (await guard(e))) return { error: (await guard(e)) };
     let next = admins.filter((x) => x !== e);
     if (input.on) {
       if (!members.includes(e)) return { error: "not_member" };

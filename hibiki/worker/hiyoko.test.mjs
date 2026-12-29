@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hiyokoHandle, hiyokoEmail, HIYOKO_OWNER_EMAILS } from './hiyoko.js';
+import { hiyokoHandle, hiyokoEmail, OWNER_HASHES, isOwnerMail, ownerMails } from './hiyoko.js';
+// 試験用のオーナー（本物のメールは書かない）
+const OE = 'boss@example.com';
+OWNER_HASHES.push(Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('owner|' + OE))).toString('hex'));
 
 function store() { const m = new Map(); return { m, get: async k => m.get(k), put: async (k, v) => { m.set(k, structuredClone(v)); }, delete: async k => { m.delete(k); } }; }
 const OWNER = { owner: true, email: 'owner@example.com' };
@@ -38,10 +41,11 @@ test('知らない資料・おかしなメール・大きすぎる資料は断�
   assert.deepEqual(await hiyokoHandle(s, 'doc', { id: 'strategy' }, OWNER), { error: 'none' });
 });
 
-test('オーナーのメールは小文字で正しい形', () => {
-  assert.ok(HIYOKO_OWNER_EMAILS.length > 0);
-  for (const e of HIYOKO_OWNER_EMAILS) assert.equal(hiyokoEmail(e), e);
-  assert.ok(HIYOKO_OWNER_EMAILS.includes('jaykim.can@gmail.com'));
+test('オーナーのメールは、ハッシュだけで見分ける', async () => {
+  assert.equal(await isOwnerMail(OE), true); assert.equal(await isOwnerMail('Boss@Example.com'), true);
+  for (const e of ['', undefined, 'boss@example.co', 'x@example.com']) assert.equal(await isOwnerMail(e), false);
+  assert.deepEqual(await ownerMails(['a@example.com', OE, OE]), [OE]);
+  for (const h of OWNER_HASHES) assert.match(h, /^[0-9a-f]{64}$/);
 });
 
 // ---- レポート掲示板（2026-11-25）----
@@ -265,7 +269,7 @@ test('会員管理：登録日・最終ログイン・一時停止・オーナ�
   assert.deepEqual(await hiyokoHandle(s, 'member', { email: 'adm@example.com', on: false }, ADM), { error: 'forbidden' });
   assert.deepEqual(await hiyokoHandle(s, 'admin', { email: 'adm@example.com', on: false }, { owner: true, email: 'adm@example.com' }), { error: 'self' });
   // オーナーのメールは外せない
-  const oe = HIYOKO_OWNER_EMAILS[0];
+  const oe = OE;
   await hiyokoHandle(s, 'member', { email: oe, on: true }, OWNER);
   assert.deepEqual(await hiyokoHandle(s, 'member', { email: oe, on: false }, ADM), { error: 'owner' });
   assert.deepEqual(await hiyokoHandle(s, 'pause', { email: oe, on: true }, ADM), { error: 'owner' });
