@@ -77,7 +77,7 @@ const assets = async (html, here) => {
   return files;
 };
 // 関係者用の版：メニューを関係者のものに替え、見られないページへのリンクと、記録（AIL）、オーナーの一覧の場所を外す
-const menu = now => `<nav class="rail" aria-label="ページ"><div>${STAFF.menu.map(([id, t]) => `<a href="/triathlon-notes/${id}/"${id === now ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div></nav>`;
+const menu = (now, items = STAFF.menu) => `<nav class="rail" aria-label="ページ"><div>${items.map(([id, t]) => `<a href="/triathlon-notes/${id}/"${id === now ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div></nav>`;
 const forStaff = (html, id) => {
   const ok = u => { const m = u.match(/^(?:\/triathlon-notes\/|(?:\.\.\/)+)([^#?]*?)\/?(?:[#?].*)?$/); return !m || !m[1] || STAFF.pages.includes(m[1]); };
   html = html.replace(/<nav class="rail"[\s\S]*?<\/nav>/, menu(id)).replace(/<aside class="near">[\s\S]*?<\/aside>/, '').replace(/<details class="ail">[\s\S]*?<\/details>/g, '').replace(/<div id="more"[^>]*><\/div>/, '')
@@ -115,6 +115,15 @@ for (const p of OWNER) {
   await seal(ownerKey, p.id, JSON.stringify({ html, files })); stubs[p.id + '/index.html'] = p.id;
 }
 await seal(ownerKey, 'list', list(OWNER));
+// 合言葉ごとの箱（q0、q1…）。合言葉から作った鍵で、その合言葉で開く版の鍵を入れておく。版の中身と合言葉は、資料のフォルダの omote/ に置く
+{ const O = `${dir}/omote`, V = json(`${O}/pages.json`), raw = await spare('k3'), key = await aes(raw), seen = {};
+  for (const p of V.pages) seen[p.id] = JSON.stringify({ html: hook(lighten(docPage(p, text(`${O}/${p.id}.md`), {}, []).replace(/<nav class="rail"[\s\S]*?<\/nav>/, menu(p.id, V.menu)))), files: {} });
+  for (const name of Object.values(stubs)) await seal(key, 't--' + name, seen[name] || seen[V.home]);
+  for (const [i, w] of json(`${O}/pass.json`).entries()) {
+    const b = await C.subtle.importKey('raw', te.encode(w), 'PBKDF2', false, ['deriveKey']);
+    await seal(await C.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: Buffer.from(conf.salt, 'hex'), iterations: conf.iter }, b, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']), 'q' + i, raw);
+  }
+  conf.q = json(`${O}/pass.json`).length; writeFileSync(S, JSON.stringify(conf)); }
 for (const f of readdirSync(E)) if (!used.has(f)) rmSync(new URL(f, E));
 
 // 3. 入れ物。どのページも同じ形で、題名も、だれが見られるかも書かない
@@ -132,7 +141,7 @@ for (const [f, name] of Object.entries(stubs)) {
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="/triathlon-game/brand.css?v=1"><link rel="stylesheet" href="${up}notes.css?v=6">${AHEAD(up)}</head><body><main class="lock"><div data-tri-account></div>
 <h1>読みこんでいます</h1><p id="s" role="status"></p><noscript><p>JavaScriptを使える設定にしてください。</p></noscript></main>
-<script src="${up}lock.js?v=8" data-page="${name}"></script></body></html>
+<script src="${up}lock.js?v=9" data-page="${name}"></script></body></html>
 `);
 }
 for (const f of walk(N.pathname.replace(/\/$/, '')).map(f => f.slice(N.pathname.length))) if (/(^|\/)index\.html$/.test(f) && !stubs[f]) rmSync(new URL(f, N)); // 元がなくなったページ
