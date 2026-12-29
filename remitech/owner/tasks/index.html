@@ -182,6 +182,7 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .ana .lgd{list-style:none;margin:8px 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13px}.ana .lgd i{display:inline-block;width:10px;height:10px;margin-right:5px;border-radius:3px;border:1px solid var(--line);background:var(--panel2)}.ana .lgd .a i{background:var(--ok)}.ana .lgd .b i{background:var(--muted)}
 .ana .duo .rt{margin:0;font-size:14px;line-height:1.6}
 .ana .gos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:16px 0 0;padding:0;list-style:none}.ana .gos a{display:block;height:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);text-decoration:none;line-height:1.5}.ana .gos a:hover{border-color:var(--link)}.ana .gos b{color:var(--link)}.ana .gos span{display:block;font-size:13px;color:var(--muted)}
+.ana .whot thead th{white-space:nowrap}
 .ana .whot td.br{width:34%;min-width:84px}.ana .whot .br span{display:block;height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}.ana .whot .br i{display:block;height:100%;background:var(--link);border-radius:5px}
 .ana .whot tbody th small{margin-left:6px}.ana .whot .few{color:var(--muted)}.ana .whot h3{margin:4px 0 0;font-size:15px}
 .ana .whot h3+table{margin-top:2px}.ana .whot tbody th small,.ana .whot .few{white-space:nowrap}
@@ -936,7 +937,7 @@ function showSub() {
   if (now === 'likes' || now === 'likes-all') drawLikes();
   if (now === 'hiworks') drawHw();
   if (now === 'confirm') drawConfirm(true);
-  const like = () => import('./like-log.js?v=42'), fol = () => like().then(() => import('./follow-log.js?v=62'));
+  const like = () => import('./like-log.js?v=43'), fol = () => like().then(() => import('./follow-log.js?v=63'));
   ({ analysis: () => like().then((m) => m.drawAnalysis(again)), 'like-log': () => like().then((m) => m.drawLog(true)),
     follow: () => fol().then((m) => m.drawWork(true)), 'follow-analysis': () => fol().then((m) => m.drawAnalysis(again)), 'follow-log': () => fol().then((m) => m.drawLog(true)),
     'follow-check': () => fol().then((m) => m.drawCheck(again)), 'follow-list': () => fol().then((m) => m.drawList(true)), 'follow-rules': () => fol().then((m) => m.drawRules(document.getElementById('folRulesBody'))) })[now]?.();
@@ -1023,7 +1024,7 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=42').catch(() => {});
+import('./like-log.js?v=43').catch(() => {});
 // AIの作業記録（aiLog.add など。/remitech/owner/ai/）
 import('/remitech/owner/ai/ailog.js?v=4').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる

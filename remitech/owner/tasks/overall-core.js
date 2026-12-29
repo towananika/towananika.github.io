@@ -30,7 +30,7 @@ export function overall(docs, accs, today) {
     const mine = docs.filter(([q]) => q === p).map(([, d]) => d);
     const fol = { n: 0, k: 0, wait: 0 }, like = { n: 0, k: 0, wait: 0 };
     for (const doc of mine) for (const d of doc.days || []) for (const r of d.rounds || []) if (chOf(r.ch) === ch) for (const it of r.items || []) {
-      if (it.aud === 'fan' || it.aud === 'fol') continue;   // もうフォロワー・フォロー中の人へのいいね（fan-core.js）
+      if (it.aud) continue;   // もうフォロワー・フォロー中の人へのいいね（fan-core.js）
       const t = it.act === 'like' ? like : fol;
       // 7日たつ前に分かった「返した」だけ先に数えると率が高く出るので、その日まで待つ
       if (d.date > ripe || (!it.res && !it.w7)) { t.wait++; continue; }
