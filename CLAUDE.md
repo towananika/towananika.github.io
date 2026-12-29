@@ -26,6 +26,7 @@ towananika の公開サイトはすべてこの1つのリポジトリ（2026-11-
 | `engawa/` | えんがわ：休みの場。歌を聞き、季節の景色を見る（2026-12-23） | `engawa/CLAUDE.md` |
 | `drive/` | ゲーム「漢江ハイウェイ」 | `drive/CLAUDE.md` |
 | `autoai/` | AUTOAI：Claude が自分で作る小さな道具（トークン見積もりなど） | `autoai/CLAUDE.md` |
+| `lock/` | 内側のページの鍵のしくみ（2026-12-29）。鍵つきのページは平文をここに置かず、元は共有フォルダ | `lock/CLAUDE.md` |
 | `artifacts/` | 保管庫：もとは Claude のアーティファクトだった資料の MD（2026-12-11 に移した） | `artifacts/README.md` |
 
 転送だけのフォルダ（中身を作らない）：`lang/` → `/univ/`（2026-12-05。`#` 以降も渡す。`lang/sw.js` は古いサービスワーカーの写しを消して外すだけ）、`owner/` → `/remitech/owner/…`（2026-12-04。`/owner/` → `posts/`、`board/` `schedule/` → `board/`、`settings/` → `settings/`）、`board/` → `/remitech/owner/board/`（2026-12-01）。

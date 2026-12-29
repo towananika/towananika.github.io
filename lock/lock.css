@@ -1,0 +1,4 @@
+:root{color-scheme:light dark;--bg:#eef4ee;--ink:#1f3328;--btn:#2f5d45}@media(prefers-color-scheme:dark){:root{--bg:#18211c;--ink:#dfe9e2;--btn:#a9cfb8}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:36em;margin:0 auto;padding:20px}h1{font-size:26px;line-height:1.4;margin:48px 0 8px}
+main>button{font:inherit;font-weight:700;min-height:48px;padding:8px 24px;border:0;border-radius:8px;background:var(--btn);color:var(--bg);cursor:pointer}
