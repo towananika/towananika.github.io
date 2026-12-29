@@ -45,3 +45,18 @@ test('理由の最初が「フォロワー」のいいねは、フォロワー�
   for (const w of ['フォロワー300人', 'フォロワー 1,200', 'フォロワー：800', 'フォロワー約500', 'フォロワー1.2万', 'フォロワー数が近い', 'フォロワー少なめ', 'フォロワーが少ない作家', '個人の作家']) assert.equal(on(w), false, w);
   assert.equal(on('フォロワー：返信', '2026-12-28'), false); assert.equal(on('フォロワー：返信', '2026-12-29', 'both'), false);
 });
+const { isFol, folShare, pickFols } = await import(pathToFileURL(join(dir, 'fan-core.mjs')));
+test('フォロー中の人の枠は1割で、フォロワーの2割は変えない', () => {
+  assert.deepEqual([20, 40, 60].map(folShare), [2, 4, 6]);
+});
+test('フォロー中の人を選ぶ：フォローして14日以内の人を先に。解除する人・週1回をこえる人・確かめていない人は入れない', () => {
+  const S = { a: { st: 'following', since: '2026-11-01' }, b: { st: 'following', since: '2026-12-22' }, c: { st: 'cut' }, d: { st: 'following', since: '2026-12-22' }, f: { st: 'following', since: '2026-12-01' } };
+  const r = pickFols([{ acct: '@a' }, { acct: '@C' }, { acct: '@d' }, { acct: '@x' }, { acct: '@y', me: true }, { acct: '@b', post: 'p' }, { acct: '@f' }, { acct: '@b' }], { size: 3, today: '2026-12-29', state: (k) => S[k] || { st: '' }, last: (k) => (k === 'd' ? '2026-12-23' : '') });
+  assert.deepEqual(r.list, [{ acct: '@b', post: 'p', act: 'like', aud: 'fol' }, { acct: '@a', act: 'like', aud: 'fol' }, { acct: '@y', act: 'like', aud: 'fol' }]);
+  assert.deepEqual(r.skip, [{ acct: '@C', why: 'cut' }, { acct: '@d', why: 'week' }, { acct: '@x', why: 'not-following' }, { acct: '@f', why: 'full' }]);
+});
+test('理由の最初が「フォロー中」のいいねは、フォロー中の人として読む', () => {
+  const on = (why) => isFol(markFans({ days: [{ date: '2026-12-29', rounds: [{ items: [{ acct: '@a', act: 'like', why }] }] }] }).days[0].rounds[0].items[0]);
+  for (const w of ['フォロー中', 'フォロー中：ゆるい絵', 'フォロー中の人', 'フォロー中（12/20にフォロー）']) assert.equal(on(w), true, w);
+  for (const w of ['フォロー中300人', 'フォロー中 1,200', 'フォロー中が多い', 'フォロー中のほうが多い', 'フォロー中＞フォロワー', 'フォロワー：返信']) assert.equal(on(w), false, w);
+});

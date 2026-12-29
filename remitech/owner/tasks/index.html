@@ -936,7 +936,7 @@ function showSub() {
   if (now === 'likes' || now === 'likes-all') drawLikes();
   if (now === 'hiworks') drawHw();
   if (now === 'confirm') drawConfirm(true);
-  const like = () => import('./like-log.js?v=41'), fol = () => like().then(() => import('./follow-log.js?v=61'));
+  const like = () => import('./like-log.js?v=42'), fol = () => like().then(() => import('./follow-log.js?v=62'));
   ({ analysis: () => like().then((m) => m.drawAnalysis(again)), 'like-log': () => like().then((m) => m.drawLog(true)),
     follow: () => fol().then((m) => m.drawWork(true)), 'follow-analysis': () => fol().then((m) => m.drawAnalysis(again)), 'follow-log': () => fol().then((m) => m.drawLog(true)),
     'follow-check': () => fol().then((m) => m.drawCheck(again)), 'follow-list': () => fol().then((m) => m.drawList(true)), 'follow-rules': () => fol().then((m) => m.drawRules(document.getElementById('folRulesBody'))) })[now]?.();
@@ -1023,7 +1023,7 @@ setTimeout(loadNoPlan, 800);
 setInterval(() => { if (!document.hidden && Date.now() - NP_AT > 10 * 60000) loadNoPlan(); }, 60000);
 f.addEventListener('load', () => { try { f.contentWindow?.lkNoPlanSet?.(); } catch {} });
 // いいね分析の記録用（likeLog.add など）は、どのタブでも使えるように読んでおく
-import('./like-log.js?v=41').catch(() => {});
+import('./like-log.js?v=42').catch(() => {});
 // AIの作業記録（aiLog.add など。/remitech/owner/ai/）
 import('/remitech/owner/ai/ailog.js?v=4').catch(() => {});
 // ⓘ：押すと色の意味、もう一度か外を押すと閉じる
