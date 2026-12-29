@@ -95,21 +95,24 @@ test('server: staff read only, admins write, only the owner deletes; no role and
   assert.equal((await out(h.boardInquiries(req(), '', OWNER))).items.length, 0);
 });
 
-test('server: a share link opens without login until it is revoked, and only its hash is stored', async () => {
+test('server: a share link opens without login until it is revoked; only the owner list shows it, and revoking erases it', async () => {
   const { h, rows } = hub();
   await h.boardInquiries(req({ op: 'save', item: item() }), '', OWNER);
   const m = await out(h.inquiryShares(req({ op: 'make', days: 30, note: 'テスト' }), ''));
   assert.match(m.token, /^[0-9a-f]{48}$/); assert.equal('hash' in m.shares[0], false);
-  assert.ok(!JSON.stringify([...rows]).includes(m.token));
+  assert.equal(m.shares[0].token, m.token);
   const view = (token) => out(h.fetch(req({ token }, '/inquiry-view')));
   const v = await view(m.token);
+  assert.ok(!JSON.stringify(v).includes(m.token));
+  const [k, old] = ['board:inqshares', rows.get('board:inqshares')]; rows.set(k, old.map(({ token, ...x }) => x));   // 合言葉を残していなかったころのリンク
+  assert.equal((await out(h.inquiryShares(req(), ''))).shares[0].token, ''); await view(m.token); assert.equal((await out(h.inquiryShares(req(), ''))).shares[0].token, m.token);
   assert.equal(v.status, 200); assert.equal(v.items[0].name.ja, 'Aさん'); assert.equal('memo' in v.items[0], false);
   assert.equal((await view('0'.repeat(48))).status, 404); assert.equal((await view('x')).status, 404);
   const id = m.shares[0].id, e = await out(h.inquiryShares(req({ op: 'edit', id, note: '直した', until: '' }), ''));
   assert.equal(e.shares[0].note, '直した'); assert.equal(e.shares[0].exp, 0); assert.equal('token' in e, false); assert.equal((await view(m.token)).status, 200);
   const n = await out(h.inquiryShares(req({ op: 'edit', id, renew: true }), ''));
   assert.equal(n.shares.length, 1); assert.equal((await view(m.token)).status, 404); assert.equal((await view(n.token)).status, 200);
-  assert.ok(!JSON.stringify([...rows]).includes(n.token));
+  assert.equal(n.shares[0].token, n.token);
   const d = await out(h.inquiryShares(req({ op: 'revoke', id }), ''));
-  assert.equal(d.shares[0].state, 'revoked'); assert.equal((await view(n.token)).status, 404);
+  assert.ok(!JSON.stringify([...rows]).includes(n.token)); assert.equal(d.shares[0].state, 'revoked'); assert.equal((await view(n.token)).status, 404);
 });

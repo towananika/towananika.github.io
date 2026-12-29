@@ -29,7 +29,7 @@
 //   nd:<id>            NACHA 毎日のおくりもの（/nacha/daily）。会いに来た日 { dates: ["YYYY-MM-DD"] }（2026-12-09）
 //   board:org          組織図 { sections:[{name,boxes:[{name,members:[{name,pos}]}]}], updated }（2026-12-08。関係者以上だけ読める・オーナーだけ書く）
 //   inq:d:<id>         HIYOKO の問い合わせ（1人・1社＝1件。inquiries.mjs。2026-12-24。関係者以上だけ読める・管理者とオーナーが書く）
-//   board:inqshares    問い合わせの共有リンク（合言葉の sha256・期限・取り消し。見るだけ）
+//   board:inqshares    問い合わせの共有リンク（合言葉とその sha256・期限・取り消し。見るだけ。合言葉を返すのはオーナーの一覧だけ）
 //   社内の文書は KV の in:<名前>（wrangler で直接入れる。リポジトリには置かない）
 //
 // 読む:  GET  /chores → { done }   GET /book → { holidays, assignees, slots, newSlots }
@@ -1124,7 +1124,7 @@ export class HubDO extends DurableObject {
     let b; try { b = JSON.parse(text); } catch (e) { return json({ error: "bad-json" }, 400, origin); }
     if (b && b.op === "revoke") {
       if (!list.some((v) => v.id === b.id)) return json({ error: "not-found" }, 404, origin, nc);
-      list = list.map((v) => (v.id === b.id ? { ...v, revokedAt: v.revokedAt || now } : v));
+      list = list.map((v) => (v.id === b.id ? { ...v, token: "", revokedAt: v.revokedAt || now } : v));
       await this.ctx.storage.put("board:inqshares", list);
       return json({ shares: views() }, 200, origin, nc);
     }
@@ -1135,7 +1135,7 @@ export class HubDO extends DurableObject {
       const token = b.renew === true ? newToken() : "";
       const ed = editShare(old, b, token && await sha256Hex("inquiry:" + token), now);
       if (ed.error) return json({ error: ed.error }, 400, origin, nc);
-      list = list.map((v) => (v === old ? ed.share : v));
+      list = list.map((v) => (v === old ? { ...ed.share, ...(token ? { token } : {}) } : v));
       await this.ctx.storage.put("board:inqshares", list);
       return json({ ...(token ? { token } : {}), shares: views() }, 200, origin, nc);
     }
@@ -1143,7 +1143,7 @@ export class HubDO extends DurableObject {
     const token = newToken();
     const made = makeShare(b, await sha256Hex("inquiry:" + token), now);
     if (made.error) return json({ error: made.error }, 400, origin, nc);
-    list = cleanShares([...list, made.share], now);
+    list = cleanShares([...list, { ...made.share, token }], now);
     await this.ctx.storage.put("board:inqshares", list);
     return json({ token, shares: views() }, 200, origin, nc);
   }
@@ -1156,8 +1156,10 @@ export class HubDO extends DurableObject {
     if (text.length > 512) return json({ error: "too-large" }, 413, origin);
     let b; try { b = JSON.parse(text); } catch (e) { return json({ error: "bad-json" }, 400, origin); }
     if (!b || !isToken(b.token)) return json({ error: "invalid" }, 404, origin, nc);
-    const share = findShare(await this.ctx.storage.get("board:inqshares"), await sha256Hex("inquiry:" + b.token));
+    const hash = await sha256Hex("inquiry:" + b.token), list = await this.ctx.storage.get("board:inqshares"), share = findShare(list, hash);
     if (!share) return json({ error: "invalid" }, 404, origin, nc);
+    // 合言葉を残していなかったころのリンクは、開かれたときに入れる（オーナーが編集で見られるように）
+    if (!share.token) await this.ctx.storage.put("board:inqshares", list.map((v) => (v === share ? { ...v, token: b.token } : v)));
     return json({ items: (await this.inquiryItems()).map(sharedView), exp: share.exp }, 200, origin, nc);
   }
   // 共有リンクで入る（ログインした人なら誰でも）：POST { token }
