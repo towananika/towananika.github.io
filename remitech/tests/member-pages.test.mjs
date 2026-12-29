@@ -32,7 +32,7 @@ function hub() {
     transaction: (fn) => fn(s),
   };
   const docs = new Map(['x-2026-12', 'aisite-2026-12', 'likes-2026-12', 'lkrun-2026-12', 'other-2026-12'].map((n) => ['posts:hiyoko:' + n, { days: [], n }]));
-  const kv = { get: async (k) => docs.get(k) || null, put: async (k, v) => docs.set(k, JSON.parse(v)), delete: async (k) => docs.delete(k), list: async ({ prefix }) => ({ keys: [...docs.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
+  const kv = { get: async (k) => docs.get(k) || null, put: async (k, v) => docs.set(k, JSON.parse(v)), delete: async (k) => docs.delete(k), getWithMetadata: async (k) => ({ value: docs.get(k) || null, metadata: null }), list: async ({ prefix }) => ({ keys: [...docs.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }) };
   const h = new mod.HubDO({ storage: s, getWebSockets: () => [], setWebSocketAutoResponse() {} }, { CHORES: kv });
   return async (path, tk, body, head = {}) => { const r = await h.fetch(new Request('https://x' + path, { method: body ? 'POST' : 'GET', headers: { ...head, ...(tk ? { Authorization: 'Bearer ' + tk } : {}) }, body: body && JSON.stringify(body) })); return { status: r.status, ...(await r.json()) }; };
 }
