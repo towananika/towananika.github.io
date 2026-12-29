@@ -56,29 +56,21 @@
     });
   }
   // PNG を、画素が元と同じまま軽い WebP（可逆）にする。元と1つずつ比べ、同じで小さいときだけ使う。だめなら元のファイルを返す（2026-12-29 remitech「画質がもどればいい」）
-  function pix(b) {
-    return createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }).then(function (m) {
-      var c = document.createElement('canvas'); c.width = m.width; c.height = m.height; var x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(m, 0, 0); if (m.close) m.close();
-      return { c: c, d: new Uint32Array(x.getImageData(0, 0, c.width, c.height).data.buffer) };
-    });
-  }
-  function plainPng(buf) {  // 8bit で、色の特別な指定・動きのない PNG だけ
-    var v = new DataView(buf), i = 8, s = {}; if (v.byteLength < 33 || v.getUint32(0) !== 0x89504e47 || v.getUint8(24) > 8) return false;
-    while (i + 8 <= v.byteLength) { var t = String.fromCharCode(v.getUint8(i + 4), v.getUint8(i + 5), v.getUint8(i + 6), v.getUint8(i + 7)); if (t === 'IDAT') break; s[t] = 1; i += 12 + v.getUint32(i); }
-    return !(s.iCCP || s.cICP || s.acTL || ((s.gAMA || s.cHRM) && !s.sRGB));
+  // 作業は plan/webp/ の裏方（worker）がする。canvas は Brave が画素を少し変えるので使わない
+  var PW = null, PWQ = {}, PWN = 0;
+  function pw(op, blob) {  // → ArrayBuffer か null（できない・同じにならない）
+    if (!window.Worker || !window.ImageDecoder || !window.CompressionStream) return Promise.resolve(null);
+    return blob.arrayBuffer().then(function (buf) {
+      if (!PW) { PW = new Worker('/remitech/plan/webp/pack-worker.js?v=1', { type: 'module' }); PW.onmessage = function (e) { var f = PWQ[e.data.id]; delete PWQ[e.data.id]; if (f) f(e.data.buf); }; PW.onerror = function () { var q = PWQ; PWQ = {}; PW = null; Object.keys(q).forEach(function (k) { q[k](null); }); }; }
+      return new Promise(function (ok) { var id = ++PWN; PWQ[id] = ok; PW.postMessage({ id: id, op: op, buf: buf, type: blob.type }, [buf]); });
+    }).catch(function () { return null; });
   }
   function imgPack(file) {
     if (!file || file.type !== 'image/png') return Promise.resolve(file);
-    return file.arrayBuffer().then(function (buf) {
-      if (!plainPng(buf)) return file;
-      return pix(file).then(function (a) {
-        for (var i = 0; i < a.d.length; i++) if (a.d[i] >>> 24 !== 255) return file;
-        return new Promise(function (ok) { a.c.toBlob(ok, 'image/webp', 1); }).then(function (w) {
-          if (!w || w.type !== 'image/webp' || w.size >= file.size) return file;
-          return pix(w).then(function (b) { if (b.d.length !== a.d.length || b.c.width !== a.c.width) return file; for (var i = 0; i < b.d.length; i++) if (b.d[i] !== a.d[i]) return file; return w; });
-        });
-      });
-    }).catch(function () { return file; });
+    return pw('pack', file).then(function (b) { return b ? new Blob([b], { type: 'image/webp' }) : file; });
+  }
+  function imgPng(blob) {  // 画素そのままで PNG に戻す。できないブラウザでは null
+    return pw('png', blob).then(function (b) { return b ? new Blob([b], { type: 'image/png' }) : null; });
   }
   // もう入っている原寸を軽い形に置きかえる（n＝番号。m＝一覧の説明）。{ ok, item } か { skip }
   function imgRepack(project, sns, date, n, m) {
@@ -182,7 +174,7 @@
     put: function (project, doc) { return call('put', { project: project, name: nameOf(doc), doc: doc }); },
     nameOf: nameOf, todayKst: todayKst, iso: iso, hasImage: hasImage, counts: counts, valid: valid, merge: merge,
     blankMonth: blankMonth, BOARD: BOARD, onImport: onImport,
-    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgPick: imgPick, imgPicks: imgPicks, imgUplink: imgUplink, imgPack: imgPack, imgRepack: imgRepack, imgStore: imgStore, imgStrong: imgStrong, imgName: imgName, imgSpec: imgSpec,
+    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgPick: imgPick, imgPicks: imgPicks, imgUplink: imgUplink, imgPack: imgPack, imgPng: imgPng, imgRepack: imgRepack, imgStore: imgStore, imgStrong: imgStrong, imgName: imgName, imgSpec: imgSpec,
     vidPut: vidPut, vidInfo: vidInfo, vidLink: vidLink, vidDel: vidDel
   };
 })();
