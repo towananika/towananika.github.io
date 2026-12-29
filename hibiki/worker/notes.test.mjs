@@ -43,3 +43,15 @@ test('段階：関係者、管理者、オーナーに、それぞれの鍵だ�
   for (const who of [admin, member]) for (const a of ['key', 'put']) assert.deepEqual(await notesHandle(s, a, { key: A, for: 'admin' }, who), { error: 'forbidden' });
   for (const f of ['', null, 'constructor', 'user']) assert.deepEqual(await notesHandle(s, 'put', { key: A, for: f }, OWNER), { error: 'bad' });
 });
+
+test('site：そのプロジェクトの段階の鍵だけを渡す。鍵はオーナーの鍵から毎回同じに作る', async () => {
+  const m = new Map(), s = { get: async k => m.get(k), put: async (k, v) => { m.set(k, v); } }, S = { site: 'nacha' };
+  assert.deepEqual(await notesHandle(s, 'site', S, { owner: true }), { error: 'none' });
+  m.set('key', { key: 'ab'.repeat(32) });
+  const o = await notesHandle(s, 'site', S, { owner: true }), a = await notesHandle(s, 'site', S, { role: 'admin' }), b = await notesHandle(s, 'site', S, { role: 'member' });
+  assert.deepEqual(Object.keys(b.keys), ['member']); assert.deepEqual(a.keys, o.keys); assert.equal(a.keys.member, b.keys.member); assert.notEqual(a.keys.admin, a.keys.member);
+  assert.notEqual((await notesHandle(s, 'site', { site: 'hiyoko' }, { role: 'member' })).keys.member, b.keys.member);
+  for (const w of [{}, { role: '' }, { role: 'x' }]) assert.deepEqual(await notesHandle(s, 'site', S, w), { error: 'forbidden' });
+  assert.deepEqual(await notesHandle(s, 'site', { site: '../x' }, { owner: true }), { error: 'bad' });
+  for (const n of ['member', 'admin']) assert.match(o.keys[n], /^[0-9a-f]{64}$/);
+});

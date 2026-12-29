@@ -74,7 +74,7 @@ export default {
 };
 
 function watch(request, res, env, ctx) {
-  const path = new URL(request.url).pathname, opened = res.status === 200 && path === "/notes/keys";
+  const path = new URL(request.url).pathname, opened = res.status === 200 && (path === "/notes/keys" || path === "/notes/site");
   if (!opened && ![401, 403, 429].includes(res.status) && !watchKind(path, res.status)) return;
   const copy = res.status === 403 ? res.clone() : null;
   ctx.waitUntil((async () => {
@@ -289,7 +289,7 @@ async function yuyu(action, request, env, origin) {
 
 // トライアスロンの資料の鍵。札で本人を確かめ、段階に合う鍵だけ渡す。判定は notes.js
 async function notes(action, request, env, origin) {
-  if (!["keys", "key", "put"].includes(action)) return json({ error: "bad" }, 400, origin);
+  if (!["keys", "key", "put", "site"].includes(action)) return json({ error: "bad" }, 400, origin);
   if (!ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
   const guard = env.BOX.get(env.BOX.idFromName("guard"));
   const who = await sha(request.headers.get("CF-Connecting-IP") || "none");
@@ -302,8 +302,9 @@ async function notes(action, request, env, origin) {
   const verified = claims.email_verified === true;
   const email = verified ? String(claims.email || "").toLowerCase() : "";
   const user = { owner: verified && (claims.sub === OWNER.uid || (await isOwnerMail(email))), role: "" };
-  // 役割は、会員管理と同じ箱から毎回読む（外すと、次に開いた時から渡さない）
-  if (!user.owner && email) user.role = (await env.BOX.get(env.BOX.idFromName("hiyoko")).hiyoko("pp_mine", { project: "triathlon-game" }, { email })).role;
+  // 役割は、会員管理と同じ箱から毎回読む（外すと、次に開いた時から渡さない）。site は、そのプロジェクトの役割で決める
+  const project = action === "site" ? String((b || {}).site || "") : "triathlon-game";
+  if (!user.owner && email) user.role = (await env.BOX.get(env.BOX.idFromName("hiyoko")).hiyoko("pp_mine", { project }, { email })).role;
   const out = await env.BOX.get(env.BOX.idFromName("notes")).notes(action, b || {}, user);
   const res = json(out, out.error === "forbidden" ? 403 : out.error === "none" ? 404 : out.error ? 400 : 200, origin);
   res.headers.set("Cache-Control", "no-store");
