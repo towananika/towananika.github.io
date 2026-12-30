@@ -1,6 +1,6 @@
 // 科目の「中身の質」を測る（2026-12-16、自由七科の質をさらに上げる企画。物差し quality.js は「あるか」を数えるので95%で止まる。こちらは中身を数える）。
 //   ひびき「昔から考えた本質のことであって…現在と現代に例えるとか、身近に感じられるように教養を学べる科目があればいいな」→ カード「両方やる」。
-//   企画書 https://claude.ai/artifact/81e99qis1xwu1cStHQLqmd 。次の版（data/ed/）も入れて測る（quality.js --next と同じ）。
+//   企画書 保管庫（/artifacts/）の「自由七科の質をさらに上げる企画」。次の版（data/ed/）も入れて測る（quality.js --next と同じ）。
 // 使い方：univ フォルダで  node tools/substance.js            … 自由七科7科目
 //                          node tools/substance.js las190     … その科目（id）。くわしく
 //                          --links をつけると、課題のリンクを開いて確かめる（約1分）
