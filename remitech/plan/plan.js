@@ -26,7 +26,11 @@
   function mOf(day) { return MON.get(day) || (doc && doc.month) || ''; }
   // 予約済みは予約管理ボードと同じ記録（ハブの /book）を読む・書く（2026-12-09 remitech「９日投稿済みなの？」「治して」）
   var BOOK = 'https://remitech-chores.jaykim-can.workers.dev/book', R = null, BK = { slots: {}, memos: {} }, ROWS = null, BM = null;
-  var PF = { x: ['X'], ig: ['IG', 'IGS'], fb: ['FB'], tt: ['TT'], yt: ['YT'], tg: ['TG'] };
+  // REEL は IG のストーリーを別の1つ（igs）にする（2026-12-30 remitech「REELはX IG IGストーリー3つなのでのせてね」）。ほかのプロジェクトは今までどおり ig にまとめる
+  var STORY = { reel: true };
+  function pfOf(s) { return s === 'ig' && STORY[proj] ? ['IG'] : PF[s] || []; }
+  var PF = { x: ['X'], ig: ['IG', 'IGS'], igs: ['IGS'], fb: ['FB'], tt: ['TT'], yt: ['YT'], tg: ['TG'] };
+  function snsName(k) { return k === 'igs' ? T('IGストーリー', 'IG 스토리') : C.SNS[k] || k; }
   var DOWS = ['日', '月', '火', '水', '木', '金', '土'];
   var NOSHOW = /次善|プロンプト\s*[（(]?B\b|^\s*B\b|^\s*B[：:（(・ 　]|photoshop|フォトショ|ps\s*指示/i;
 
@@ -73,7 +77,7 @@
       var KIND = { X: 'x', Instagram: 'ig', Facebook: 'fb', TikTok: 'tt', YouTube: 'yt', Threads: 'th', Telegram: 'tg' };
       var acc = (((ACC.channels || []).filter(function (c) { return c.id === proj; })[0] || {}).links || []).map(function (l) { return KIND[l.kind]; });
       var has = function (k) { return names.some(function (n) { return n.indexOf(k + '-') === 0; }); };
-      var snsList = Object.keys(C.SNS).filter(function (k) { return has(k) || acc.indexOf(k) >= 0; });
+      var snsList = Object.keys(C.SNS).filter(function (k) { return has(k) || acc.indexOf(k) >= 0 || (k === 'igs' && STORY[proj]); });
       if (sns && !has(sns) && snsList.indexOf(sns) >= 0) { /* 企画のない SNS を選んだまま */ } else if (!has(sns)) sns = snsList.filter(has)[0] || snsList[0] || '';
       if (pick) { sns = pick.split('-')[0]; month = pick.slice(sns.length + 1); }
       if (snsList.indexOf(sns) < 0) sns = snsList[0] || '';
@@ -109,7 +113,7 @@
     snsNow = { list: list, has: has };
     // SNS は外のプルダウンでなく、ここのタブで選ぶ（2026-12-18 案 A「SNS は上のタブで横に並べる」）。全SNSを並べる表示のときは出さない
     var t = $('pmSns'); t.textContent = ''; t.hidden = !list.length || (view === 'work' && mode === 'all');  // 企画のない SNS はうすく
-    list.forEach(function (k) { var b = el('button', has && !has(k) ? 'na' : null, C.SNS[k] || k); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === sns)); b.addEventListener('click', function () { sns = k; cache = {}; drawSns(list, has); drawMonths(); }); t.appendChild(b); });
+    list.forEach(function (k) { var b = el('button', has && !has(k) ? 'na' : null, snsName(k)); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === sns)); b.addEventListener('click', function () { sns = k; cache = {}; drawSns(list, has); drawMonths(); }); t.appendChild(b); });
   }
   function drawMonths() {
     var s = $('pmMonth'); s.textContent = '';
@@ -174,7 +178,7 @@
   }
   function bookRows(day) {
     if (!R || !ROWS || !doc) return [];
-    var pfs = PF[doc.sns] || [], di = C.iso(day, mOf(day));
+    var pfs = pfOf(doc.sns), di = C.iso(day, mOf(day));
     return R.rowsIn(ROWS.groups || [], proj).filter(function (r) { return pfs.indexOf((r.platforms || ['X'])[0]) >= 0; })
       .map(function (r) { var o = { r: r, st: R.stateIn({ slots: BK.slots, memos: BK.memos, local: {}, yuyu: { months: new Set(), days: {} } }, proj, r, di) };
         // 担当がいる行（rules.js の OWNER。例 NACHA IG 動画）は、こちらは予約せず「アップロードされたか確認」だけ（2026-12-10 remitech「動画投稿はウニョンが担当…私たちはアップロードされているかを確認すればよい」）
@@ -370,7 +374,7 @@
     if (bTmp && rOk) return 'tmp';
     return 'todo';
   }
-  var SNS_SHORT = { x: 'X', ig: 'IG', fb: 'FB', tt: 'TT', yt: 'YT', th: 'TH', tg: 'TG' };
+  var SNS_SHORT = { x: 'X', ig: 'IG', igs: 'IGS', fb: 'FB', tt: 'TT', yt: 'YT', th: 'TH', tg: 'TG' };
   var ST_MARK = { ok: '✓', tmp: '仮', late: '!', todo: '・', na: '–' };
   function drawWorkAll(L, t) {
     if (wkW !== wkly()) { wk = ''; sel = ''; wkN = 2; wkSc = 0; wkW = wkly(); }  // 週1⇔毎日のプロジェクトに替えたときは今日の期間から
@@ -384,7 +388,7 @@
     if (!sel || ds.indexOf(sel) < 0) sel = ds.indexOf(t) >= 0 ? t : (ds.filter(function (d) { return d >= t && t >= wk; })[0] || ds[0] || wk);
     // やり残し（全部の SNS をまとめて）
     var tl = [], al = $('pmAlert');
-    list.forEach(function (k) { if (snsHas(k)) withSns(k, null, function () { todo(t).forEach(function (x) { tl.push([x[0], (C.SNS[k] || k) + '：' + x[1]]); }); }); });
+    list.forEach(function (k) { if (snsHas(k)) withSns(k, null, function () { todo(t).forEach(function (x) { tl.push([x[0], (snsName(k)) + '：' + x[1]]); }); }); });
     al.hidden = !tl.length; al.textContent = T('やり残し ', '남은 작업 ') + tl.length; al.title = tl.map(function (x) { return x[1]; }).join('\n');
     al.onclick = function () { if (tl[0]) { wk = anch(tl[0][0]); sel = tl[0][0]; draw(); } };
     // 左：週の一覧（1日1行に SNS ごとの印）
@@ -398,7 +402,7 @@
       var row = el('button', 'pm-wr' + (iso === sel ? ' on' : '') + (iso < t ? ' past' : '')); row.type = 'button';
       var dt = new Date(iso + 'T00:00:00Z'), dd = el('b', null, +iso.slice(5, 7) + '/' + +iso.slice(8)); dd.appendChild(el('small', null, DOWS[dt.getUTCDay()] + (iso === t ? T('・今日', '·오늘') : ''))); row.appendChild(dd);
       var sd = el('span', 'pm-sd');
-      list.forEach(function (k) { var st = withSns(k, null, function () { return snsState(iso, t); }); var i = el('i', st, ST_MARK[st]); i.title = (C.SNS[k] || k) + '：' + ({ ok: T('済み', '완료'), tmp: T('仮チェック', '임시 체크'), late: T('過ぎたのにまだ', '시간 지남'), todo: T('これから', '예정'), na: T('企画なし', '기획 없음') })[st]; sd.appendChild(i); });
+      list.forEach(function (k) { var st = withSns(k, null, function () { return snsState(iso, t); }); var i = el('i', st, ST_MARK[st]); i.title = (snsName(k)) + '：' + ({ ok: T('済み', '완료'), tmp: T('仮チェック', '임시 체크'), late: T('過ぎたのにまだ', '시간 지남'), todo: T('これから', '예정'), na: T('企画なし', '기획 없음') })[st]; sd.appendChild(i); });
       row.appendChild(sd);
       row.addEventListener('click', function () { sel = iso; keepOpen = ''; draw(); if (!doc) drawAllOnly(); });
       left.appendChild(row);
@@ -417,7 +421,7 @@
     g.appendChild(el('div'));
     cols.forEach(function (c) {
       var hb = el('button', 'pm-ch' + (c.x ? '' : ' na')); hb.type = 'button'; hb.title = T('この SNS だけで開く（くわしく・編集・画像）', '이 SNS만 열기 (자세히·편집·이미지)');
-      hb.appendChild(el('b', null, C.SNS[c.k] || c.k));
+      hb.appendChild(el('b', null, snsName(c.k)));
       var tms = c.x ? (c.x.day.slots || []).filter(function (s) { return !NOSHOW.test(s.label || ''); }).map(function (s) { return s.time || ''; }).filter(Boolean).join('・') : '';
       hb.appendChild(el('small', null, tms || (c.x ? '' : T('企画なし', '기획 없음'))));
       hb.addEventListener('click', function () { setMode('one', c.k); });
@@ -572,7 +576,7 @@
     var r = el('div', 'pm-row'); r.appendChild(cpBtn(T('記録をコピー', '기록 복사'), thumbText(day))); b.appendChild(r);
     return b;
   }
-  function thumbText(day) { var t = day.thumb || {}; return [(doc && doc.project || proj) + ' ' + (C.SNS[sns] || sns) + ' ' + C.iso(day, mOf(day))].concat(THUMB.filter(function (k) { return t[k[0]]; }).map(function (k) { return k[1] + ': ' + t[k[0]]; })).join('\n'); }
+  function thumbText(day) { var t = day.thumb || {}; return [(doc && doc.project || proj) + ' ' + (snsName(sns)) + ' ' + C.iso(day, mOf(day))].concat(THUMB.filter(function (k) { return t[k[0]]; }).map(function (k) { return k[1] + ': ' + t[k[0]]; })).join('\n'); }
   // AI が書き込むための口（記録はふだん AI が入れる。2026-12-10 remitech「いつもAIで記録するけど、入力しやすく、また投稿生成もしやすい形にする」）
   // 投稿管理を開いたブラウザ（書ける人のログイン）で：await pmThumb.set('nacha', 'tt', '2026-12-13', { cands, pick, by, why, url, views })
   // 決まった項目だけ入る（ほかは捨てる）。空文字の項目は消す。その月の企画がなければ、空の月を作ってから入れる。pmThumb.get(proj, sns, month) でその月の記録の一覧
@@ -593,7 +597,7 @@
   };
   // 予約する場所（posts.json の channels[].bookTools[sns] = {name,url}）
   function toolEl() {
-    var t = ((((ACC || {}).channels || []).filter(function (c) { return c.id === proj; })[0] || {}).bookTools || {})[sns]; if (!t || !t.url) return null;
+    var t = ((((ACC || {}).channels || []).filter(function (c) { return c.id === proj; })[0] || {}).bookTools || {})[sns === 'igs' ? 'ig' : sns]; if (!t || !t.url) return null;
     var d = el('div', 'pm-tool'); d.appendChild(el('span', null, T('予約する場所', '예약하는 곳')));
     var a = el('a', null, T(t.name + ' を開く ↗', t.name + ' 열기 ↗')); a.href = t.url; a.target = '_blank'; a.rel = 'noopener'; d.appendChild(a); return d;
   }
@@ -806,7 +810,7 @@
   // 画像の容量と片づけ（「⋯」から）。消すのは押したときだけ。出すのは、投稿確認（青）から1か月たった日の、選ばなかった画像
   function mb(b) { return (b / 1e6).toFixed(b < 1e7 ? 1 : 0) + 'MB'; }
   function shown(s, di) {  // 投稿確認が全部すんだ日だけ。確認メモに公開日が書いてあれば、おそいほうから数える
-    var rows = R && ROWS ? R.rowsIn(ROWS.groups || [], proj).filter(function (r) { return (PF[s] || []).indexOf((r.platforms || ['X'])[0]) >= 0 && ['off', 'skip'].indexOf(R.stateIn({ slots: BK.slots, memos: BK.memos, local: {}, yuyu: { months: new Set(), days: {} } }, proj, r, di)) < 0; }) : [], last = di;
+    var rows = R && ROWS ? R.rowsIn(ROWS.groups || [], proj).filter(function (r) { return pfOf(s).indexOf((r.platforms || ['X'])[0]) >= 0 && ['off', 'skip'].indexOf(R.stateIn({ slots: BK.slots, memos: BK.memos, local: {}, yuyu: { months: new Set(), days: {} } }, proj, r, di)) < 0; }) : [], last = di;
     if (!rows.length || !rows.every(function (r) { var k = R.slotKeyOf(proj, r, di), m = String(BK.memos['note|' + k] || '').match(/(20\d\d)[-\/.年](\d{1,2})[-\/.月](\d{1,2})/); if (m) { var v = m[1] + '-' + ('0' + m[2]).slice(-2) + '-' + ('0' + m[3]).slice(-2); if (v > last) last = v; } return BK.memos['post|' + k] === 'done'; })) return false;
     return addD(last, 30) <= C.todayKst();
   }
@@ -835,7 +839,7 @@
       w.appendChild(el('b', null, T('消してもよい画像', '삭제해도 되는 이미지'))); w.appendChild(el('p', 'pm-meta', T('投稿を確認してから1か月たった日の、選ばなかった案です。押すまで消えません。', '게시 확인 후 1개월이 지난 날의, 고르지 않은 시안입니다. 누르기 전에는 삭제되지 않습니다.')));
       if (!Object.keys(by).length) w.appendChild(el('p', null, T('いまはありません', '지금은 없습니다')));
       Object.keys(by).sort().forEach(function (k) {
-        var a = by[k], r = el('div', 'pm-row'), lab = ({ x: 'X', ig: 'Instagram', fb: 'Facebook', tt: 'TikTok', yt: 'YouTube' }[k.split('-')[0]] || k.split('-')[0]) + ' ' + k.split('-')[1] + '/' + +k.split('-')[2] + '：' + a.length + T('枚・', '장·') + mb(a.reduce(function (t, o) { return t + o.size; }, 0));
+        var a = by[k], r = el('div', 'pm-row'), lab = ({ x: 'X', ig: 'Instagram', igs: T('IGストーリー', 'IG 스토리'), fb: 'Facebook', tt: 'TikTok', yt: 'YouTube' }[k.split('-')[0]] || k.split('-')[0]) + ' ' + k.split('-')[1] + '/' + +k.split('-')[2] + '：' + a.length + T('枚・', '장·') + mb(a.reduce(function (t, o) { return t + o.size; }, 0));
         var b = el('button', 'pm-cp', T('消す', '삭제')); b.type = 'button'; r.appendChild(el('span', null, lab)); r.appendChild(b); w.appendChild(r);
         w.appendChild(el('p', 'pm-meta', a.map(function (o) { return +o.date.slice(8) + '-' + o.n; }).join('  ')));
         b.addEventListener('click', function () {
@@ -884,7 +888,7 @@
     // 選ぶ（まだ保存しない）→ 下の「確定する」で決まる（2026-12-29 remitech「イメージ確定機能があればいいな」）
     var cur = null;
     function choice(x, n, pick) {
-      var m = x.c[n], w = el('div', 'pm-tile'), b = el('button', 'pm-ci'), v = el('button', 'pm-cp pm-sw', T('大きく見る', '크게 보기')); b.type = v.type = 'button'; b.dataset.n = n;
+      var m = x.c[n], w = el('div', 'pm-tile'), b = fitBox(el('button', 'pm-ci')), v = el('button', 'pm-cp pm-sw', T('大きく見る', '크게 보기')); b.type = v.type = 'button'; b.dataset.n = n;
       b.setAttribute('aria-label', (n ? T('案', '시안') + n : m.file || '') + T(' を選ぶ', ' 선택')); b.appendChild(smallImg(di, n, m)); if (n) b.appendChild(el('span', 'pm-cn no', T('案', '시안') + n)); if (x.s.indexOf(n) >= 0) b.appendChild(el('span', 'pm-cn tmp', T('おすすめ', '추천')));
       b.appendChild(el('span', 'pm-ck', '✓')); b.addEventListener('click', function () { pick(n); }); v.addEventListener('click', function () { big(n); });
       w.appendChild(b); w.appendChild(v); return w;
@@ -936,8 +940,10 @@
     show(); return box;
   }
   // 小さい画像（カレンダー・一覧・帯）：選んだ1枚、なければ1日1枚の画像。見えるところに来てから読む。txt＝画像がない日に出す文
+  // 縦長の SNS は、箱もその比率にする（切らずに全体が大きく見える。2026-12-30）
+  function fitBox(e) { var q = C.imgSpec(sns, proj); if (q[1] > q[0]) { e.style.aspectRatio = q[0] + '/' + q[1]; e.classList.add('tall'); } return e; }
   function oneThumb(day, txt) {
-    var di = C.iso(day, mOf(day)), name = sns + '-' + mOf(day), p = proj, s = sns, w = el('span', 'pm-th');
+    var di = C.iso(day, mOf(day)), name = sns + '-' + mOf(day), p = proj, s = sns, w = fitBox(el('span', 'pm-th'));
     var none = function (msg) { w.textContent = ''; w.classList.add('none'); if (txt) w.appendChild(el('span', 'pm-thx', txt)); w.appendChild(el('small', null, msg)); };
     imgItems(name).then(function () {
       var x = dayImgs(name, di, p), n = x.s.length ? x.s[0] : x.ks[0];
@@ -1394,7 +1400,7 @@
   // ---- 新しい月（書ける人だけ）----
   function showNew() {
     var f = $('pmNew'); f.hidden = !f.hidden; if (f.hidden) return; f.textContent = '';
-    f.appendChild(el('label', null, 'SNS')); var ss = el('select'); Object.keys(C.SNS).forEach(function (k) { var o = el('option', null, C.SNS[k]); o.value = k; ss.appendChild(o); }); ss.value = sns || 'x'; f.appendChild(ss);
+    f.appendChild(el('label', null, 'SNS')); var ss = el('select'); Object.keys(C.SNS).forEach(function (k) { var o = el('option', null, snsName(k)); o.value = k; ss.appendChild(o); }); ss.value = sns || 'x'; f.appendChild(ss);
     f.appendChild(el('label', null, '月')); var mi = el('input'); mi.type = 'month'; var nx = new Date(Date.now() + 9 * 36e5); nx.setUTCDate(1); nx.setUTCMonth(nx.getUTCMonth() + 1); mi.value = nx.toISOString().slice(0, 7); f.appendChild(mi);
     f.appendChild(el('label', null, T('投稿の時刻（韓国時間。あとで日ごとに直せます）', '게시 시각 (한국 시간. 나중에 날마다 고칠 수 있습니다)'))); var ti = el('input'); ti.type = 'time'; ti.value = '21:00'; f.appendChild(ti);
     var r = el('div', 'pm-row'); r.style.marginTop = '8px'; var go = el('button', 'btn sm', T('つくる', '만들기')); go.type = 'button'; r.appendChild(go); f.appendChild(r);

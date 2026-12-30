@@ -74,6 +74,7 @@ h1{margin:0 0 4px;font-size:1.5rem;line-height:1.4}
 .pm-cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pm-ci{position:relative;display:block;aspect-ratio:16/9;padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel2);color:var(--muted);font:inherit;cursor:zoom-in}
 .pm-ci img{display:block;width:100%;height:100%;object-fit:contain}
+.pm-th.tall{max-height:300px;margin:0 auto;width:100%}.sm-li .pm-th.tall,.sm-si .pm-th.tall{max-height:110px}.pm-ci.tall{width:100%;max-height:420px}
 .pm-ci.on{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}
 .pm-ci.none{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;cursor:default}label.pm-ci.none{cursor:pointer}label.pm-ci.none small{margin:0;color:var(--link);font-weight:700}
 .pm-cn{position:absolute;left:5px;bottom:5px;font-size:12px;font-weight:700;line-height:1.5;padding:0 7px;border-radius:6px;background:rgba(0,0,0,.66);color:#fff}.pm-ci.on .pm-cn{background:#1d6b3a}
@@ -278,7 +279,7 @@ if (window.top !== window) document.querySelector('body>header').hidden = true;
 document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
-<script src="/remitech/posts-core.js?v=11"></script>
-<script src="plan.js?v=49"></script>
+<script src="/remitech/posts-core.js?v=12"></script>
+<script src="plan.js?v=50"></script>
 </body>
 </html>
