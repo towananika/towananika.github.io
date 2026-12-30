@@ -265,7 +265,7 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .fol .warn{color:#8a6a0c;background:color-mix(in srgb,#C9A227 22%,transparent);padding:0 6px;border-radius:6px}
 .fol .tbl .foot{margin-top:6px}
 .fol th[scope="row"]{white-space:nowrap}
-.fol thead .ts{display:none}
+.fol thead .ts{display:none}.fol tbody .ts{display:none}
 /* フォロー管理でやること・フォロー点検（2026-12-17）。数があるものは黄（注意）。赤はタスクでは使わない */
 .fol ul.fctodo{list-style:none;margin:0;padding:0;font-size:14px;line-height:1.6}
 .fol ul.fctodo li{padding:6px 0;border-top:1px solid var(--line);color:var(--muted)}.fol ul.fctodo li:first-child{border-top:0}
@@ -285,6 +285,8 @@ h1{margin:0 0 4px;font-size:1.7rem;line-height:1.4}
 .fol ul.fcl{margin:0}.fol ul.fcl li:first-child{border-top:0}
 .fol ul.fcl .its-acts{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 @media (max-width:640px){.fol thead .tl{display:none}.fol thead .ts{display:inline}.fol th[scope="row"]{white-space:nowrap}}
+/* まとめの割合：スマホではフォロー数の下に小さく */
+@media (max-width:640px){.fol .rc{display:none}.fol tbody td small.ts{display:block}.fol thead th{white-space:nowrap}}
 /* フォローの判断と見込み（2026-12-17 remitech「フォローしたとき、どういう判断でフォローしたかを記録する」「予想と実際をあとの記録でみれるように」）。色は信号：緑＝効いている・返した、黄＝途中・傾き、赤＝逆効果、灰＝まだ分からない */
 .ana .judge{border:1px solid var(--line);border-radius:10px;padding:8px 10px 10px;margin:0;display:grid;gap:8px;min-width:0}
 .ana .judge legend{font-size:13px;font-weight:700;padding:0 4px;color:var(--text)}
@@ -939,7 +941,7 @@ function showSub() {
   if (now === 'likes' || now === 'likes-all') drawLikes();
   if (now === 'hiworks') drawHw();
   if (now === 'confirm') drawConfirm(true);
-  const like = () => import('./like-log.js?v=43'), fol = () => like().then(() => import('./follow-log.js?v=64'));
+  const like = () => import('./like-log.js?v=43'), fol = () => like().then(() => import('./follow-log.js?v=65'));
   ({ analysis: () => like().then((m) => m.drawAnalysis(again)), 'like-log': () => like().then((m) => m.drawLog(true)),
     follow: () => fol().then((m) => m.drawWork(true)), 'follow-analysis': () => fol().then((m) => m.drawAnalysis(again)), 'follow-log': () => fol().then((m) => m.drawLog(true)),
     'follow-check': () => fol().then((m) => m.drawCheck(again)), 'follow-list': () => fol().then((m) => m.drawList(true)), 'follow-rules': () => fol().then((m) => m.drawRules(document.getElementById('folRulesBody'))) })[now]?.();
