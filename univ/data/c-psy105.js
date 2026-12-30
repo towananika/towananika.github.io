@@ -600,8 +600,8 @@ Rats that wandered through a maze without food later ran it quickly once food ap
       ['生まれつきの限界', '甘い水を飲んだあと気分が悪くなったネズミは、何時間あとのことでも、その味をさけました（味覚嫌悪学習）。気分の悪さは、光や音より味と結びつきやすいのです。どんな合図でも同じように学べるわけではありません。硬貨をためるように教えたアライグマが、硬貨をこすり合わせて「洗う」動きにもどった例もあります（本能的逸脱）。'],
       ['洞察学習', 'ケーラーのチンパンジーは、箱を積むなどして、急に問題を解いたように見えました。のちの研究では、道具を前に使った経験が大きく効くことが分かっています。']],
     qa: [
-      ['After a stomach illness that followed a dish of oysters, Yui feels sick at the smell of oysters. What is the conditioned stimulus?', 'The smell of oysters', ['The stomach illness', 'Yui’s feeling sick', 'The restaurant’s name'], 'The smell was harmless before. It became a signal.',
-        'カキを食べたあと、おなかをこわしたユイは、カキのにおいだけで気持ちが悪くなる。条件刺激はどれ？', 'カキのにおい', ['おなかをこわしたこと', 'においで気持ちが悪くなること', '食べた店の名前'], 'もとは何でもなかったにおいが、合図になった。'],
+      ['After a stomach illness that followed a dish of oysters, Yui feels sick when she walks past an oyster shop with her eyes closed. What is the conditioned stimulus?', 'The smell of oysters', ['The stomach illness', 'Yui’s feeling sick', 'The restaurant’s name'], 'The smell was harmless before. It became a signal.',
+        'カキを食べたあと、おなかをこわしたユイは、カキの店の前を、目をつぶって通っても気持ちが悪くなる。条件刺激はどれ？', 'カキのにおい', ['おなかをこわしたこと', 'においで気持ちが悪くなること', '食べた店の名前'], 'もとは何でもなかったにおいが、合図になった。'],
       ['Your seat-belt beep stops when you fasten the belt, so you fasten it sooner each day. What is this?', 'Negative reinforcement', ['Positive punishment', 'Extinction', 'Positive reinforcement'], 'Something unpleasant is removed, and the action increases.',
         'シートベルトをしめると警告音が止まる。だから、日ごとに早くしめるようになった。これは？', '負の強化', ['正の罰', '消去', '正の強化'], 'いやなものが取りさられ、行動がふえている。'],
       ['A teacher scolds a boy whenever he jokes, but he jokes more. What should the teacher conclude?', 'For him the scolding works as reinforcement', ['Scolding is always a punishment, so he must be joking less often', 'He cannot learn anything', 'The scolding should be louder'], 'What counts is the effect on behavior, not the intention.',
