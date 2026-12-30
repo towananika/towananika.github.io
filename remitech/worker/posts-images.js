@@ -23,6 +23,7 @@ const keyOf = (p, sns, date) => `pimg:${p}:${sns}-${date.slice(0, 7)}:${date}`;
 //   POST /posts-img?…&n=2&th=1&size=<原寸のバイト数>&w=&h=&file=（本文は軽い画像。400KB まで）
 //   POST /posts-img { op:'pick', project, sns, date, n, tent } → 投稿する1枚を選ぶ（n:0 で取り消し。tent:true は仮の採用＝あとで選び直す印）
 //   POST /posts-img { op:'pick', …, ns:[3,1], tent } → 何枚でも選ぶ。並びが投稿の順。[] は「どれも選ばない」。0 は1日1枚の画像
+//   POST /posts-img { op:'pick', …, ns, tent, bad:[2] } → bad はバツ（使わない画像の印。消さない。2026-12-30 remitech）。書かなければ前のまま。list は bads { 日付: [n…] }
 //   GET  /posts-img?…&n=2（原寸）、&n=2&th=1（軽い画像）
 //   op:'list' は cands { 日付: { n: 説明 } } と picks { 日付: 1枚目の n }、sels { 日付: [n…] }（選んだ全部、投稿の順）、tents { 日付: true }（仮の採用）も返す。n なしの link・GET は、選んだ1枚 → 1日1枚の画像 の順にさがす
 //   POST /posts-img { op:'uplink', project, sns, month, hash } → { sec }（書ける人だけ。15分だけの「入れる専用」の合言葉を認める。合言葉は送る側が作り、ここには SHA-256 だけ渡す＝画面から合言葉を取り出さない。2026-12-29 remitech「PC使わず、ブラウザで完結できるように」）
@@ -271,13 +272,13 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   if (b.op === 'list') {
     const name = typeof b.name === 'string' ? b.name : '';
     if (!/^[a-z]{1,8}-\d{4}-\d{2}$/.test(name)) return send({ error: 'bad-name' }, 400);
-    const items = {}, cands = {}, picks = {}, sels = {}, tents = {}, tail = `:${p}:${name}:`;
+    const items = {}, cands = {}, picks = {}, sels = {}, tents = {}, bads = {}, tail = `:${p}:${name}:`;
     const [full, small, picked] = await Promise.all(['pimg', 'pimgs', 'pimgp'].map((k) => st.list(k + tail)));
     for (const [k, m] of full) if (okDate(k)) items[k] = m;
     for (const [k, m] of small) (cands[k.slice(0, 10)] ||= {})[k.slice(11)] = m;
-    for (const [k, m] of picked) { sels[k] = m.ns || (m.n ? [m.n] : []); if (sels[k].length) picks[k] = sels[k][0]; if (m.tent) tents[k] = true; }
+    for (const [k, m] of picked) { sels[k] = m.ns || (m.n ? [m.n] : []); if (sels[k].length) picks[k] = sels[k][0]; if (m.tent) tents[k] = true; if (m.bad && m.bad.length) bads[k] = m.bad; }
     let near; if (who.canWrite(p)) { const u = await usedBytes(kv, projects); if (u > NEAR) near = { bytes: u, cap: CAP }; }
-    return send({ items, cands, picks, sels, tents, write: who.canWrite(p), near });
+    return send({ items, cands, picks, sels, tents, bads, write: who.canWrite(p), near });
   }
   if (b.op === 'store') {
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
@@ -303,11 +304,14 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     if (b.ns === undefined && !n) { await kv.delete(pickKey(p, b.sns, b.date)); return send({ ok: true, n: 0 }); }
     const ns = b.ns === undefined ? [n] : b.ns;
     if (!Array.isArray(ns) || ns.length > NMAX + 1 || new Set(ns).size !== ns.length || !ns.every((x) => Number.isInteger(x) && x >= 0 && x <= NMAX)) return send({ error: 'bad-key' }, 400);
+    if (b.bad !== undefined && (!Array.isArray(b.bad) || b.bad.length > NMAX + 1 || new Set(b.bad).size !== b.bad.length || !b.bad.every((x) => Number.isInteger(x) && x >= 0 && x <= NMAX))) return send({ error: 'bad-key' }, 400);
     const have = await Promise.all(ns.map((x) => st.meta(x ? smallKey(p, b.sns, b.date, x) : keyOf(p, b.sns, b.date))));
     if (have.some((x) => !x)) return send({ error: 'not-found' }, 404);
     const tent = b.tent === true && ns.length > 0;
-    await kv.put(pickKey(p, b.sns, b.date), ns.join(',') || '-', { metadata: tent ? { ns, tent: true } : { ns } });
-    return send({ ok: true, n: ns.length ? ns[0] : 0, ns, tent });
+    const was = b.bad === undefined ? ((await kv.getWithMetadata(pickKey(p, b.sns, b.date))) || {}).metadata : null;
+    const bad = (b.bad || (was && was.bad) || []).filter((x) => !ns.includes(x));   // 選んだ画像はバツにしない
+    await kv.put(pickKey(p, b.sns, b.date), ns.join(',') || '-', { metadata: { ns, ...(tent ? { tent: true } : {}), ...(bad.length ? { bad } : {}) } });
+    return send({ ok: true, n: ns.length ? ns[0] : 0, ns, tent, bad });
   }
   if (b.op === 'link') {
     const key = await pickedKey(kv, p, b.sns, b.date, n);
@@ -323,9 +327,10 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     if (n) await st.del(smallKey(p, b.sns, b.date, n));
     USED = null;
     const old = await kv.getWithMetadata(pickKey(p, b.sns, b.date)), ns = readPick(old && old.value);
-    if (ns && ns.includes(n || 0)) {   // 消した番号を選んだ中から外す（ほかの選んだ画像は残す）
+    const om = (old && old.metadata) || {}, bad = (om.bad || []).filter((x) => x !== (n || 0));
+    if (ns && (ns.includes(n || 0) || bad.length !== (om.bad || []).length)) {   // 消した番号を、選んだ中とバツから外す（ほかは残す）
       const left = ns.filter((x) => x !== (n || 0));
-      if (left.length) await kv.put(pickKey(p, b.sns, b.date), left.join(','), { metadata: old.metadata && old.metadata.tent ? { ns: left, tent: true } : { ns: left } });
+      if (left.length || bad.length) await kv.put(pickKey(p, b.sns, b.date), left.join(',') || '-', { metadata: { ns: left, ...(om.tent && left.length ? { tent: true } : {}), ...(bad.length ? { bad } : {}) } });
       else await kv.delete(pickKey(p, b.sns, b.date));
     }
     return send({ ok: true });
