@@ -213,3 +213,15 @@ test('several picks: order kept, legacy image is number 0, none can be chosen, d
  assert.equal((await pick([])).ok,true);assert.deepEqual(await list(),[[],undefined,undefined]);assert.equal(await link(),404);assert.equal((await a.get(q)).status,404);
  a.kvd.set('pimgp:nacha:x-2027-01:2027-01-02',{v:'1',m:{n:1}});assert.deepEqual(await list(),[[1],1,undefined]);assert.equal(await link(),'2-1.png');
 });
+// 予約管理に出す日ごとの状態（2026-12-30「全部罰になったらイメージ必要、確定されたらGO」）
+test('states: confirmed, tentative or unpicked, all rejected; readers only',async()=>{
+ const a=setup('na'),day=(d)=>({project:'nacha',sns:'x',date:d}),st=async()=>(await a.call({op:'states',project:'nacha'})).days['x-2027-02'];
+ for(const d of ['2027-02-01','2027-02-02','2027-02-03'])for(const n of [1,2]){await a.put(`project=nacha&sns=x&date=${d}&n=${n}&file=a.png`,PNG);await a.put(`project=nacha&sns=x&date=${d}&n=${n}&th=1&file=a.png`,PNG,'image/jpeg');}
+ await a.put('project=nacha&sns=x&date=2027-02-04&file=old.png',PNG);
+ await a.call({...day('2027-02-01'),op:'pick',ns:[2]});await a.call({...day('2027-02-02'),op:'pick',ns:[1],tent:true});
+ assert.deepEqual(await st(),{'2027-02-01':'ok','2027-02-02':'tmp','2027-02-03':'tmp','2027-02-04':'ok'});
+ await a.call({...day('2027-02-03'),op:'pick',ns:[],bad:[1,2]});assert.equal((await st())['2027-02-03'],'no');
+ assert.equal((await setup('nm',a.kvd).call({op:'states',project:'nacha'})).status,200);
+ assert.equal((await setup('fan',a.kvd).call({op:'states',project:'nacha'})).status,403);
+ assert.equal((await setup(null,a.kvd).call({op:'states',project:'nacha'})).status,401);
+});
