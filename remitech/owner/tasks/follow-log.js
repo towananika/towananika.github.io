@@ -17,8 +17,10 @@ const PER_DAY = 10;
 // あと何人フォローできるか（2026-12-17 本人「その基準案を採用する」）：ふだんは フォロワー＞フォロー（フォロワー−フォロー−1）。
 // X はフォロー数が500を超えたら「フォロー ≦ フォロワー×0.6」も目安にする（X の Tweepcred の規則：フォロー>500 かつ フォロー/フォロワー>0.6 で評価を割り引く）。IG は対象外
 export const X_FOLLOW_SOFT = 500, X_RATIO = 0.6;
+// よい割合（うちの目安）：フォロー÷フォロワー
+export const GOOD_RATIO = 0.9;
 export function roomOf(ch, followers, following) {
-  const base = followers - following - 1;
+  const base = Math.min(Math.floor(followers * GOOD_RATIO), followers - 1) - following;
   if (ch !== 'X') return { room: base, ratio: false };
   const cap = Math.max(X_FOLLOW_SOFT - following, Math.floor(followers * X_RATIO) - following);
   return cap < base ? { room: cap, ratio: true } : { room: base, ratio: false };
@@ -186,13 +188,14 @@ function renderWork(el, docs) {
     const rm = c && typeof c.following === 'number' ? roomOf(a.ch, c.followers, c.following) : null, room = rm ? rm.room : null;
     const warn = room !== null && room < PER_DAY;
     const why = rm && rm.ratio ? tr(`X はフォロー${X_FOLLOW_SOFT}超で「フォロー≦フォロワー×${X_RATIO}」を目安に（超えると評価が下がる）。解除を先に`, `X는 팔로우 ${X_FOLLOW_SOFT} 초과 시 "팔로우≦팔로워×${X_RATIO}"를 기준으로(넘으면 평가가 내려감). 언팔로우 먼저`) : tr('フォロワー＞フォローを保つため、解除を先に', '팔로워>팔로우를 지키려면 언팔로우 먼저');
-    const roomTxt = room === null ? '<small>—</small>' : warn ? `<b class="warn" title="${esc(why)}">${room < 0 ? 0 : room}${tr('人', '명')} ⚠</b>` : `<b${rm.ratio ? ` title="${esc(why.replace(/。.*$/, ''))}"` : ''}>${room}</b>${tr('人', '명')}`;
+    const roomTxt = room === null ? '<small>—</small>' : room <= 0 ? `<b class="warn" title="${esc(why)}">${tr('休む', '쉬기')}</b>` : warn ? `<b class="warn" title="${esc(why)}">${room}${tr('人', '명')} ⚠</b>` : `<b${rm.ratio ? ` title="${esc(why.replace(/。.*$/, ''))}"` : ''}>${room}</b>${tr('人', '명')}`;
+    const ratioTxt = rm && c.followers ? `${Math.round(c.following / c.followers * 100)}%` : '<small>—</small>';
     if (c) { asOfs.add(c.date); if (c.fdate) asOfs.add(c.fdate); }
-    return `<tr><th scope="row">${esc(chName(a.p, a.ch))}</th><td>${nf(c?.followers)}</td><td>${nf(c?.following)}</td><td>${roomTxt}</td><td>${todayN}<small>/${a.add || PER_DAY}</small></td><td>${fbTxt}</td></tr>`;
+    return `<tr><th scope="row">${esc(chName(a.p, a.ch))}</th><td>${nf(c?.followers)}</td><td>${nf(c?.following)}${rm ? `<small class="ts">${ratioTxt}</small>` : ''}</td><td class="rc">${ratioTxt}</td><td>${roomTxt}</td><td>${todayN}<small>/${a.add || PER_DAY}</small></td><td>${fbTxt}</td></tr>`;
   }).join('');
   // フォロー返し率の列は外した（2026-12-30 remitech「フォロー返しは中期に検証が必要なので、このページでは不要かも」）。記録と計算はそのまま、率は #follow-analysis-group のSNSごと
-  const tAcc = accs.length ? `<h3>${tr('アカウント', '계정')}</h3><div class="card tbl"><table><thead><tr><th>SNS</th><th>${tr('フォロワー', '팔로워')}</th><th>${tr('フォロー', '팔로우')}</th><th title="${tr(`フォロワー＞フォローを保ったまま、あと何人フォローできるか（X はフォロー${X_FOLLOW_SOFT}超なら フォロワー×${X_RATIO} まで）`, `팔로워>팔로우를 지키면서 몇 명 더 팔로우할 수 있는지(X는 팔로우 ${X_FOLLOW_SOFT} 초과면 팔로워×${X_RATIO}까지)`)}"><span class="tl">${tr('あとフォローできる', '더 팔로우 가능')}</span><span class="ts">${tr('あと', '여유')}</span></th><th><span class="tl">${tr('今日フォロー', '오늘 팔로우')}</span><span class="ts">${tr('今日', '오늘')}</span></th><th title="${tr(`今日のフォロバ（相手が先にフォローしてくれたので、うちがフォロー。1アカウント1日 IG ${FB_LIMIT.IG}人・X ${FB_LIMIT.X}人まで。フォロー追加とは別に数える）`, `오늘 맞팔(상대가 먼저 팔로우해서 우리가 팔로우. 계정당 하루 IG ${FB_LIMIT.IG}명·X ${FB_LIMIT.X}명까지. 팔로우 추가와 따로 셈)`)}"><span class="tl">${tr('今日フォロバ', '오늘 맞팔')}</span><span class="ts">${tr('フォロバ', '맞팔')}</span></th></tr></thead><tbody>${rows}</tbody></table>` +
-    `<p class="foot">${asOfs.size ? tr(`数は ${[...asOfs].sort().map(md).join('・')} 時点。`, `숫자는 ${[...asOfs].sort().map(md).join('・')} 기준. `) : ''}${tr('運用アカウントはいつも フォロワー＞フォロー。「あとフォローできる」が1日の人数より少ないときは ⚠（フォロー解除を先に、追加を減らす）。', '운영 계정은 항상 팔로워>팔로우. "더 팔로우 가능"이 하루 인원보다 적으면 ⚠(언팔로우 먼저, 추가는 줄이기).')} <a href="#follow-analysis-group">${tr('フォローを返してくれた率は「分析」で', '맞팔해 준 비율은 「분석」에서')}</a></p></div>` : '';
+  const tAcc = accs.length ? `<h3>${tr('アカウント', '계정')}</h3><div class="card tbl"><table><thead><tr><th>SNS</th><th>${tr('フォロワー', '팔로워')}</th><th>${tr('フォロー', '팔로우')}</th><th class="rc" title="${tr('フォロー÷フォロワー', '팔로우÷팔로워')}">${tr('割合', '비율')}</th><th title="${tr(`フォロワー＞フォローを保ったまま、あと何人フォローできるか（X はフォロー${X_FOLLOW_SOFT}超なら フォロワー×${X_RATIO} まで）`, `팔로워>팔로우를 지키면서 몇 명 더 팔로우할 수 있는지(X는 팔로우 ${X_FOLLOW_SOFT} 초과면 팔로워×${X_RATIO}까지)`)}"><span class="tl">${tr('あとフォローできる', '더 팔로우 가능')}</span><span class="ts">${tr('あと', '여유')}</span></th><th><span class="tl">${tr('今日フォロー', '오늘 팔로우')}</span><span class="ts">${tr('今日', '오늘')}</span></th><th title="${tr(`今日のフォロバ（相手が先にフォローしてくれたので、うちがフォロー。1アカウント1日 IG ${FB_LIMIT.IG}人・X ${FB_LIMIT.X}人まで。フォロー追加とは別に数える）`, `오늘 맞팔(상대가 먼저 팔로우해서 우리가 팔로우. 계정당 하루 IG ${FB_LIMIT.IG}명·X ${FB_LIMIT.X}명까지. 팔로우 추가와 따로 셈)`)}"><span class="tl">${tr('今日フォロバ', '오늘 맞팔')}</span><span class="ts">${tr('フォロバ', '맞팔')}</span></th></tr></thead><tbody>${rows}</tbody></table>` +
+    `<p class="foot">${asOfs.size ? tr(`数は ${[...asOfs].sort().map(md).join('・')} 時点。`, `숫자는 ${[...asOfs].sort().map(md).join('・')} 기준. `) : ''}${tr(`%＝フォロー÷フォロワー。目安は${Math.round(GOOD_RATIO * 100)}%まで。「休む」はフォロー追加を休み、解除を先に。`, `%=팔로우÷팔로워. 기준은 ${Math.round(GOOD_RATIO * 100)}%까지. 「쉬기」는 팔로우 추가를 쉬고 언팔로우를 먼저.`)} <a href="#follow-analysis-group">${tr('フォローを返してくれた率は「分析」で', '맞팔해 준 비율은 「분석」에서')}</a></p></div>` : '';
 
   const cntBtn = `<div class="logbar"><button type="button" class="logbtn" data-act="toggle-cnt">${tr('フォロワー・フォロー数を記録する', '팔로워·팔로우 수 기록하기')}</button></div>` +
     `<div class="card" id="fol-cntBox" hidden><form class="logf" data-form="cnt"><div class="row">` +
