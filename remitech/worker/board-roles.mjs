@@ -263,7 +263,7 @@ export function publicBook(book) {
   const replies = Object.fromEntries(Object.entries(book.replies || {}).map(([k, v]) => [k, { st: (v && v.st) || "", memo: "" }]));
   return { holidays: book.holidays || {}, assignees: {}, slots: book.slots || {}, newSlots, telegram: book.telegram || {}, links: {}, labels: [], memos, replies, hideRows: book.hideRows || [], addRows: book.addRows || [] };
 }
-export const isSns = (name) => /^(x|ig|fb|tt|yt|th|tg)-/.test(String(name || ""));
+export const isSns = (name) => /^(x|ig|igs|fb|tt|yt|th|tg)-/.test(String(name || ""));
 // /posts の文書のうち、付けた権限で読めるもの。投稿の企画・AI記録・いいねの記録が同じ口に入っているので、名前の頭で分ける
 export function grantReads(granted, name) {
   const head = String(name || "").split("-")[0];

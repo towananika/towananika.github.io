@@ -773,10 +773,15 @@
       return new Promise(function (ok, ng) { c.toBlob(function (o) { if (!o) { ng({ error: 'image' }); return; } r.blob = o; ok(r); }, 'image/jpeg', 0.82); });
     });
   }
+  // 軽い画像（品質90、約10分の1）だけを置くプロジェクト。元の画像は Google Drive に置き、日の drive: { 案の番号: 'https://drive.google.com/…' } のリンクで開く
+  // （2026-12-30 remitech「Google driveってところで高画質を保存するのがいいかも」。ナチャも同じ形にするときは LIGHT に足す）
+  var LIGHT = { reel: true };
+  function driveUrl(day, n) { var u = String((day.drive || {})[n] || ''); return /^https:\/\/drive\.google\.com\//.test(u) ? u : ''; }
+  function driveLink(day, n) { var u = driveUrl(day, n); if (!u) return null; var a = el('a', 'pm-cp', T('元の画像を開く（Drive）↗', '원본 이미지 열기 (Drive) ↗')); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a; }
   // 画素が同じ軽い形にしてから、原寸 → 軽い画像 の順に送る（軽い画像が入って初めて一覧に出る）
   function sendCand(p, s, di, n, f) {
     return makeSmall(f).then(function (t) {
-      return C.imgPack(f).then(function (g) { return C.imgPut(p, s, di, g, t.w, t.h, { n: n, file: f.name }).then(function (j) { if (!j.ok) throw j; return C.imgPut(p, s, di, t.blob, t.w, t.h, { n: n, th: true, size: g.size, type: g.type, file: f.name }); }); });
+      return (LIGHT[p] ? C.imgLight(f) : C.imgPack(f)).then(function (g) { return C.imgPut(p, s, di, g, t.w, t.h, { n: n, file: f.name }).then(function (j) { if (!j.ok) throw j; return C.imgPut(p, s, di, t.blob, t.w, t.h, { n: n, th: true, size: g.size, type: g.type, file: f.name }); }); });
     }).then(function (j) { if (!j.ok) throw j; var cd = CAND[p + '|' + s + '-' + di.slice(0, 7)] || (CAND[p + '|' + s + '-' + di.slice(0, 7)] = { c: {}, p: {}, t: {}, i: {} }); (cd.c[di] = cd.c[di] || {})[n] = j.item; return j.item; });
   }
   function candFile(name, di) { var x = dayImgs(name, di); return x.s.map(function (n) { return x.c[n].file || ''; }).filter(Boolean).join(', '); }
@@ -902,6 +907,7 @@
       imgItems(name).then(function () {
         var x = dayImgs(name, di), rest = x.ks.filter(function (n) { return x.s.indexOf(n) < 0; }); box.textContent = '';
         var h = el('div', 'pm-o1h'); h.appendChild(el('b', null, T('投稿する画像', '게시할 이미지'))); h.appendChild(stTag(name, di)); box.appendChild(h);
+        if (can && LIGHT[p]) box.appendChild(el('p', 'pm-meta', T('ここには軽い画像だけが入ります。元の画像は消さずに残してください。', '여기에는 가벼운 이미지만 들어갑니다. 원본은 지우지 말고 남겨 두세요.')));
         if (!x.ks.length) {
           var e = el(can ? 'label' : 'div', 'pm-o1n'); e.appendChild(el('span', null, T('この日の画像はまだありません', '이 날 이미지는 아직 없습니다')));
           if (can) { e.appendChild(el('small', null, T('＋ 画像を入れる（何枚でも）', '＋ 이미지 넣기 (여러 장 가능)'))); e.appendChild(fileIn(put, true)); } box.appendChild(e); return;
@@ -923,7 +929,7 @@
           var g1 = el('div', 'pm-sel' + (x.s.length > 1 ? ' many' : '')); x.s.forEach(function (n) { g1.appendChild(tile(x, n, true)); }); box.appendChild(g1);
           var r = el('div', 'pm-row'), n1 = x.s[0], v = el('button', 'pm-cp', T('FULL SIZEを保存', 'FULL SIZE 저장') + (x.s.length > 1 ? '（' + x.s.length + T('枚', '장') + '）' : '')); v.type = 'button';
           if (x.s.length === 1) { var q = el('button', 'pm-cp', T('画像をコピー', '이미지 복사')); q.type = 'button'; q.addEventListener('click', function () { copyImg(function () { return fullBlob(p, s, di, n1, x.c[n1]); }); }); r.appendChild(q); }
-          v.addEventListener('click', function () { x.s.reduce(function (z, n, i) { return z.then(function () { return saveImg(function () { return fullBlob(p, s, di, n, x.c[n]); }, x.c[n].file || di + '-' + n + '.png'); }).then(function () { return new Promise(function (ok) { setTimeout(ok, i < x.s.length - 1 ? 400 : 0); }); }); }, Promise.resolve()); }); r.appendChild(v);
+          v.addEventListener('click', function () { x.s.reduce(function (z, n, i) { return z.then(function () { return saveImg(function () { return fullBlob(p, s, di, n, x.c[n]); }, x.c[n].file || di + '-' + n + '.png'); }).then(function () { return new Promise(function (ok) { setTimeout(ok, i < x.s.length - 1 ? 400 : 0); }); }); }, Promise.resolve()); }); r.appendChild(v); x.s.forEach(function (n) { var a = driveLink(day, n); if (a) r.appendChild(a); });
           r.appendChild(el('small', 'pm-hint', x.s.length > 1 ? T('数字が投稿の順。画像を押すとFULL SIZEとコピー', '숫자가 게시 순서. 이미지를 누르면 FULL SIZE·복사') : T('画像を押すとFULL SIZE', '이미지를 누르면 FULL SIZE'))); box.appendChild(r);
           if (PERPOST[s] && x.s.length > PERPOST[s]) box.appendChild(el('p', 'pm-meta pm-warn', T('X は1つの投稿に画像4枚までです（いま ', 'X 는 게시물 하나에 이미지 4장까지입니다 (지금 ') + x.s.length + T('枚）', '장)')));
           var off = x.s.filter(function (n) { var m = x.c[n]; return m.w && m.h && Math.abs(m.w / m.h / (spec[0] / spec[1]) - 1) > 0.02; }); if (off.length) box.appendChild(el('p', 'pm-meta pm-warn', T('たて横の比率が規格（', '가로세로 비율이 규격(') + spec[0] + '×' + spec[1] + T('）と違います：', ')과 다릅니다: ') + off.map(function (n) { return x.c[n].w + '×' + x.c[n].h; }).join(', ')));
@@ -1181,6 +1187,7 @@
       acts.push(btn(T('画像をコピー', '이미지 복사'), function () { copyImg(function () { return got; }); }));
       acts.push(btn(T('FULL SIZEを保存', 'FULL SIZE 저장'), function () { saveImg(function () { return got; }, m.file || (di + '-' + n + '.png')); }));
       acts.forEach(function (b) { r.appendChild(b); });
+      var dl = driveLink(day, n); if (dl) r.appendChild(dl);
       if (write) {
         if (n) { var rp = el('label', 'pm-cp', T('入れかえる', '바꾸기')); rp.appendChild(fileIn(function (f) {
           if (!f) return; d.classList.add('busy');
