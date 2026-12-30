@@ -78,8 +78,9 @@
     return imgGet(project, sns, date, n).then(function (b) { return imgPack(b).then(function (w) { return w === b ? { skip: true } : imgPut(project, sns, date, w, m.w, m.h, { n: n, pack: m.at, file: m.file }); }); });
   }
   // 強い圧縮（たて横は同じ、品質90の WebP。元には戻せない）。置き場所が少なくなったとき、古い確定画像に人が押して使う
+  function imgLight(b) { return createImageBitmap(b).then(function (i) { var c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return new Promise(function (ok) { c.toBlob(ok, 'image/webp', 0.9); }); }).then(function (w) { return !w || w.type !== 'image/webp' || w.size >= b.size ? b : w; }); }
   function imgStrong(project, sns, date, n, m) {
-    return imgGet(project, sns, date, n).then(function (b) { return createImageBitmap(b).then(function (i) { var c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return new Promise(function (ok) { c.toBlob(ok, 'image/webp', 0.9); }); }).then(function (w) { return !w || w.type !== 'image/webp' || w.size >= b.size ? { skip: true } : imgPut(project, sns, date, w, m.w, m.h, { n: n, pack: m.at, strong: true, file: m.file }); }); });
+    return imgGet(project, sns, date, n).then(function (b) { return imgLight(b).then(function (w) { return w === b ? { skip: true } : imgPut(project, sns, date, w, m.w, m.h, { n: n, pack: m.at, strong: true, file: m.file }); }); });
   }
   function imgStore(project) { return imgCall({ op: 'store', project: project }); }
   function imgDel(project, sns, date, n) { return imgCall({ op: 'delete', project: project, sns: sns, date: date, n: n || 0 }); }
@@ -174,7 +175,7 @@
     put: function (project, doc) { return call('put', { project: project, name: nameOf(doc), doc: doc }); },
     nameOf: nameOf, todayKst: todayKst, iso: iso, hasImage: hasImage, counts: counts, valid: valid, merge: merge,
     blankMonth: blankMonth, BOARD: BOARD, onImport: onImport,
-    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgPick: imgPick, imgPicks: imgPicks, imgUplink: imgUplink, imgPack: imgPack, imgPng: imgPng, imgRepack: imgRepack, imgStore: imgStore, imgStrong: imgStrong, imgName: imgName, imgSpec: imgSpec,
+    imgList: imgList, imgGet: imgGet, imgPut: imgPut, imgDel: imgDel, imgLink: imgLink, imgPick: imgPick, imgPicks: imgPicks, imgUplink: imgUplink, imgPack: imgPack, imgPng: imgPng, imgRepack: imgRepack, imgStore: imgStore, imgStrong: imgStrong, imgLight: imgLight, imgName: imgName, imgSpec: imgSpec,
     vidPut: vidPut, vidInfo: vidInfo, vidLink: vidLink, vidDel: vidDel
   };
 })();
