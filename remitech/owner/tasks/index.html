@@ -939,7 +939,7 @@ function showSub() {
   if (now === 'likes' || now === 'likes-all') drawLikes();
   if (now === 'hiworks') drawHw();
   if (now === 'confirm') drawConfirm(true);
-  const like = () => import('./like-log.js?v=43'), fol = () => like().then(() => import('./follow-log.js?v=63'));
+  const like = () => import('./like-log.js?v=43'), fol = () => like().then(() => import('./follow-log.js?v=64'));
   ({ analysis: () => like().then((m) => m.drawAnalysis(again)), 'like-log': () => like().then((m) => m.drawLog(true)),
     follow: () => fol().then((m) => m.drawWork(true)), 'follow-analysis': () => fol().then((m) => m.drawAnalysis(again)), 'follow-log': () => fol().then((m) => m.drawLog(true)),
     'follow-check': () => fol().then((m) => m.drawCheck(again)), 'follow-list': () => fol().then((m) => m.drawList(true)), 'follow-rules': () => fol().then((m) => m.drawRules(document.getElementById('folRulesBody'))) })[now]?.();
