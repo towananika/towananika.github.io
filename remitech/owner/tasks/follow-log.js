@@ -11,20 +11,11 @@ import { REFOLLOW_DAYS, FB_WAIT_DAYS, refollowAt, loadRegs, syncBack, summarize,
 import { REASONS, kindOf, MIN_N, model as oddsModel, predict as oddsPredict, fmtPct, showPct, showScore, wilson, trustOf, features, SRC, TRUST_HIGH_N, folStage, needCheck, settled, matchDue, followersComplete, FOLLOWERS_MIN_RATIO, plusDays } from './odds-core.js?v=21';
 import { overall, sureOf, effectOf, DAYS as OV_DAYS } from './overall-core.js?v=10';
 
+import { roomOf, freshRows, X_FOLLOW_SOFT, X_RATIO, GOOD_RATIO } from './room-core.js?v=1';
 const C = window.PostsCore;
 C.setToken(() => (window.triToken ? window.triToken() : ''));
 const PER_DAY = 10;
-// あと何人フォローできるか（2026-12-17 本人「その基準案を採用する」）：ふだんは フォロワー＞フォロー（フォロワー−フォロー−1）。
-// X はフォロー数が500を超えたら「フォロー ≦ フォロワー×0.6」も目安にする（X の Tweepcred の規則：フォロー>500 かつ フォロー/フォロワー>0.6 で評価を割り引く）。IG は対象外
-export const X_FOLLOW_SOFT = 500, X_RATIO = 0.6;
-// よい割合（うちの目安）：フォロー÷フォロワー
-export const GOOD_RATIO = 0.9;
-export function roomOf(ch, followers, following) {
-  const base = Math.min(Math.floor(followers * GOOD_RATIO), followers - 1) - following;
-  if (ch !== 'X') return { room: base, ratio: false };
-  const cap = Math.max(X_FOLLOW_SOFT - following, Math.floor(followers * X_RATIO) - following);
-  return cap < base ? { room: cap, ratio: true } : { room: base, ratio: false };
-}
+export { roomOf, X_FOLLOW_SOFT, X_RATIO, GOOD_RATIO };
 const isFol = (it) => it.act === 'follow' || it.act === 'both';
 const kOf = (a) => String(a || '').trim().replace(/^@/, '').toLowerCase();
 const nf = (n) => (typeof n === 'number' ? n.toLocaleString('ja-JP') : '—');
@@ -155,8 +146,8 @@ function accounts(docs) {
 function lastCount(docs, p, ch) {
   let best = null;
   for (const [q, doc] of docs) if (q === p) for (const [d, v] of Object.entries(doc.counts?.[ch] || {})) if (!best || d > best.date) best = { date: d, ...v };
-  const k = (docs.kpi?.rows || []).filter((r) => r.channel === p && r.platform === ch && typeof r.followers === 'number').sort((a, b) => (a.date < b.date ? 1 : -1))[0];
-  if (k && (!best || k.date > best.date)) return { date: k.date, followers: k.followers, following: best ? best.following : null, fdate: best ? best.date : null };
+  const k = freshRows((docs.kpi?.rows || []).filter((r) => r.channel === p && r.platform === ch && typeof r.followers === 'number')).pop();
+  if (k && (!best || k.date > best.date)) return { date: k.date, followers: k.followers, ...(typeof k.following === 'number' ? { following: k.following, fdate: k.date } : { following: best ? best.following : null, fdate: best ? best.date : null }) };
   return best ? { ...best, fdate: best.date } : null;
 }
 function flatAll(docs) {
@@ -187,7 +178,7 @@ function renderWork(el, docs) {
     todo.push({ a, sm });
     const rm = c && typeof c.following === 'number' ? roomOf(a.ch, c.followers, c.following) : null, room = rm ? rm.room : null;
     const warn = room !== null && room < PER_DAY;
-    const why = rm && rm.ratio ? tr(`X はフォロー${X_FOLLOW_SOFT}超で「フォロー≦フォロワー×${X_RATIO}」を目安に（超えると評価が下がる）。解除を先に`, `X는 팔로우 ${X_FOLLOW_SOFT} 초과 시 "팔로우≦팔로워×${X_RATIO}"를 기준으로(넘으면 평가가 내려감). 언팔로우 먼저`) : tr('フォロワー＞フォローを保つため、解除を先に', '팔로워>팔로우를 지키려면 언팔로우 먼저');
+    const why = rm && rm.ratio ? tr(`X はフォロー${X_FOLLOW_SOFT}超で「フォロー≦フォロワー×${X_RATIO}」を目安に（X の前の公開コードから。いまも使われているかは不明）。解除を先に`, `X는 팔로우 ${X_FOLLOW_SOFT} 초과 시 "팔로우≦팔로워×${X_RATIO}"를 기준으로(X의 예전 공개 코드에서. 지금도 쓰이는지는 불명). 언팔로우 먼저`) : tr(`フォローをフォロワーの${Math.round(GOOD_RATIO * 100)}%までにするため、解除を先に`, `팔로우를 팔로워의 ${Math.round(GOOD_RATIO * 100)}%까지로 하려면 언팔로우 먼저`);
     const roomTxt = room === null ? '<small>—</small>' : room <= 0 ? `<b class="warn" title="${esc(why)}">${tr('休む', '쉬기')}</b>` : warn ? `<b class="warn" title="${esc(why)}">${room}${tr('人', '명')} ⚠</b>` : `<b${rm.ratio ? ` title="${esc(why.replace(/。.*$/, ''))}"` : ''}>${room}</b>${tr('人', '명')}`;
     const ratioTxt = rm && c.followers ? `${Math.round(c.following / c.followers * 100)}%` : '<small>—</small>';
     if (c) { asOfs.add(c.date); if (c.fdate) asOfs.add(c.fdate); }
@@ -250,7 +241,7 @@ export function drawRules(el) {
   const rules = `<ul class="rules">` +
     `<li>${tr('<b>押すのは人</b>：フォロー・フォロバ・解除は、X も Instagram も人が押す。AI は記録・点数・分析をする。<a href="guide/#scope">任せられる範囲</a>・<a href="guide/#follow">フォローの手順</a>', '<b>누르는 것은 사람</b>: 팔로우·맞팔·언팔로우는 X도 Instagram도 사람이 누른다. AI는 기록·점수·분석을 한다. <a href="guide/#scope">맡길 수 있는 범위</a>·<a href="guide/#follow">팔로우 순서</a>')}</li>` +
     `<li>${tr(`<b>フォロー追加</b>：1アカウント1日<b>${PER_DAY}人</b>（12/12から。NACHA X だけ20人、12/21から）。時間は決めない。フォローする相手には先にいいね。`, `<b>팔로우 추가</b>: 계정당 하루 <b>${PER_DAY}명</b>(12/12부터. NACHA X만 20명, 12/21부터). 시간은 정하지 않는다. 팔로우할 상대에게는 먼저 좋아요.`)}</li>` +
-    `<li>${tr(`<b>フォロー数の目安</b>：運用アカウントは フォロワー＞フォロー。<b>X はフォローが${X_FOLLOW_SOFT}人を超えたら「フォロー ≦ フォロワー×${X_RATIO}」</b>まで（超えると X の評価が下がる）。表の「あと」はこの線で数える。IG は対象外。`, `<b>팔로우 수 기준</b>: 운영 계정은 팔로워>팔로우. <b>X는 팔로우가 ${X_FOLLOW_SOFT}명을 넘으면 "팔로우 ≦ 팔로워×${X_RATIO}"</b>까지(넘으면 X 평가가 내려감). 표의 "여유"는 이 선으로 센다. IG는 대상 아님.`)}</li>` +
+    `<li>${tr(`<b>フォロー数の目安</b>：運用アカウントは<b>フォロワーの${Math.round(GOOD_RATIO * 100)}%まで</b>（12/30から。公式の数ではなく、うちの目安）。<b>X はフォローが${X_FOLLOW_SOFT}人を超えたら「フォロー ≦ フォロワー×${X_RATIO}」</b>まで（X の2023年の公開コードから。いまも使われているかは不明。IG は対象外）。「まとめ」の「あと」はこの線で数え、0人なら「休む」。`, `<b>팔로우 수 기준</b>: 운영 계정은 <b>팔로워의 ${Math.round(GOOD_RATIO * 100)}%까지</b>(12/30부터. 공식 숫자가 아니라 우리 기준). <b>X는 팔로우가 ${X_FOLLOW_SOFT}명을 넘으면 "팔로우 ≦ 팔로워×${X_RATIO}"</b>까지(X의 2023년 공개 코드에서. 지금도 쓰이는지는 불명. IG는 대상 아님). 「요약」의 "여유"는 이 선으로 세고, 0명이면 「쉬기」.`)}</li>` +
     `<li>${tr(`<b>フォロバ（フォローバック）</b>：相手が先にフォローしてくれたため、ボタンが活性化している人（お知らせ・通知）を<b>うちがフォローすること</b>（IG はホーム → お知らせ →「すべて見る」のフォローバックボタン）。最近フォローしてくれたありがたい人たちなので、<b>全員返す</b>（暗号資産・BOTかも・成人向けも。残すかは点数で決める）。平日の${FB_TIMES.join('時と')}時の2回（8時間以上あける）、X も IG も<b>1回${FB_ROUND.X}人まで</b>（1アカウント1日${FB_LIMIT.X}人）。超えた分は次の回へ。返す相手がいなければ休む。警告が出たら24時間止める。<b>フォロー追加（1日${PER_DAY}人）とは別に数える</b>（タスクには別の項目で出さない）。フォロバした人はフォロー管理に入れる。X は通知の返信・メンションにもいいね（いいね作業の件数には入れない）。`, `<b>맞팔(우리가 팔로우)</b>: 상대가 먼저 팔로우해서 버튼이 활성화된 사람(알림)을 <b>우리가 팔로우하는 것</b>(IG는 홈 → 알림 → "모두 보기"의 맞팔로우 버튼). 최근 팔로우해 준 고마운 사람들이므로 <b>모두 맞팔</b>(암호화폐·BOT일 수도·성인물도. 남길지는 점수로 정한다). 평일 ${FB_TIMES.join('시와 ')}시 2회(8시간 이상 간격), X도 IG도 <b>1회 ${FB_ROUND.X}명까지</b>(계정당 하루 ${FB_LIMIT.X}명). 넘으면 다음 회로. 맞팔할 상대가 없으면 쉰다. 경고가 나오면 24시간 멈춘다. <b>팔로우 추가(하루 ${PER_DAY}명)와 따로 센다</b>(태스크에는 따로 항목으로 내지 않음). 맞팔한 사람은 팔로우 관리에 넣는다. X는 알림의 답글·멘션에도 좋아요(좋아요 작업 횟수에는 넣지 않음).`)}</li>` +
     `<li>${tr('<b>フォロー返し</b>：うちのいいね・フォローなどの行動で、<b>相手がうちをフォローしてくれること</b>。<b>フォロー返し率が高い行動を分析して強化</b>し、フォロワーを増やす。', '<b>팔로우 답례</b>: 우리의 좋아요·팔로우 같은 행동으로 <b>상대가 우리를 팔로우해 주는 것</b>. <b>팔로우 답례율이 높은 행동을 분석·강화</b>해 팔로워를 늘린다.')}</li>` +
     `<li>${tr(`<b>A 先にフォローした相手</b>：言語は問わない。フォローした日から<b>${UNF_DAYS}日後</b>に見る。フォローを返した → B へ。返さなくても、こちらの投稿への反応（いいね・返信・リポストなど）が${REACT_MIN}回以上あれば続け、<b>${HOLD_DAYS}日ごとに見て、最近${SCORE_DAYS}日に反応があるかぎり残す</b>（フォローしてくれなくてもありがたい人）。なくなったら解除。どちらもない → まだ決めずに待ち、<b>${FOLLOW_DAYS}日後</b>にもう一度見て、それでもなければ解除する。返し率の答えもこのとき確定する。`, `<b>A 먼저 팔로우한 상대</b>: 언어는 상관없다. 팔로우한 날부터 <b>${UNF_DAYS}일 후</b> 본다. 맞팔함 → B로. 맞팔은 없어도 우리 게시물에 반응(좋아요·답글·리포스트 등)이 ${REACT_MIN}회 이상이면 유지하고, <b>${HOLD_DAYS}일마다 보며 최근 ${SCORE_DAYS}일에 반응이 있는 한 남긴다</b>(팔로우해 주지 않아도 고마운 사람). 없어지면 언팔로우. 둘 다 없음 → 아직 정하지 않고 기다렸다가 <b>${FOLLOW_DAYS}일 후</b> 다시 보고, 그래도 없으면 언팔로우. 맞팔률 결과도 이때 확정.`)}</li>` +
