@@ -1188,7 +1188,7 @@
     var from = cal && !calPast && d.month === t.slice(0, 7) ? monOf(t) : '';
     d.days.forEach(function (day) {
       MON.set(day, d.month); if (from && C.iso(day, d.month) < from) return;
-      var di = C.iso(day, d.month), wd = new Date(di + 'T00:00:00Z').getUTCDay(), wm = monOf(di), b = el(cal ? 'div' : 'button', (cal ? 'pm-calc' : form === 'day' ? 'sm-si' : 'sm-li') + (di === sel ? ' on' : '') + (di === t ? ' now' : '')), hit = cal ? el('button', 'pm-co') : b; hit.type = 'button'; if (di === sel) hit.setAttribute('aria-current', 'date'); if (cal) { hit.setAttribute('aria-label', day.date + ' ' + oneSt(day)[1]); b.appendChild(hit); }
+      var di = C.iso(day, d.month), wd = new Date(di + 'T00:00:00Z').getUTCDay(), wm = monOf(di), b = el(cal ? 'div' : 'button', (cal ? 'pm-calc' : form === 'day' ? 'sm-si' : 'sm-li') + (di === sel ? ' on' : '') + (di === t ? ' now' : di < t ? ' past' : '')), hit = cal ? el('button', 'pm-co') : b; hit.type = 'button'; if (di === sel) hit.setAttribute('aria-current', 'date'); if (cal) { hit.setAttribute('aria-label', day.date + ' ' + oneSt(day)[1]); b.appendChild(hit); }
       if (rows.indexOf(wm) < 0) rows.push(wm);
       var dd = el('b', 'sm-d', day.date); dd.appendChild(el('small', null, dowOf(di))); if (cal && di.slice(8) === '01') { b.classList.add('m1'); dd.appendChild(el('em', 'sm-m1', +di.slice(5, 7) + T('月', '월'))); } if (di === t) dd.appendChild(el('em', 'sm-now', T('今日', '오늘')));
       var line = day.theme || textOf(day).split('\n')[0] || '';
