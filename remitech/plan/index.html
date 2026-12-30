@@ -239,6 +239,9 @@ body.sm .pm-head{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;borde
 .pm-calt{gap:2px 4px}.pm-calt .sm-d{white-space:nowrap}.pm-calt .sm-now,.pm-calt .sm-m1{margin-left:3px;padding:1px 4px;font-size:10px}.pm-calc.now .pm-cs svg{width:12px;height:12px}.pm-calc.now .pm-cs{gap:1px}
 /* 過ぎた日は状態に関係なく薄く（2026-12-30 remitech「投稿状況かんけいなく 過去のことは薄い」）。指す・選ぶと元の濃さ */
 .pm-calc.past,.sm-li.past{opacity:.5}.pm-calc.past:hover,.pm-calc.past:focus-within,.sm-li.past:hover,.sm-li.past.on{opacity:1}
+/* 「予約済み」は、日の幅が足りないときだけ「済み」（2026-12-30 remitech） */
+.pm-calt{container-type:inline-size}.pm-cs .sh{display:none}@container (max-width:128px){.pm-cs .lg{display:none}.pm-cs .sh{display:inline}}@container (max-width:145px){.now .pm-cs .lg,.m1 .pm-cs .lg{display:none}.now .pm-cs .sh,.m1 .pm-cs .sh{display:inline}}
+@media (max-width:760px){@container (max-width:145px){.pm-cs .lg{display:none}.pm-cs .sh{display:inline}}@container (max-width:185px){.now .pm-cs .lg,.m1 .pm-cs .lg{display:none}.now .pm-cs .sh,.m1 .pm-cs .sh{display:inline}}}
 </style>
 </head>
 <body>
@@ -289,6 +292,6 @@ document.addEventListener('tri-user', (e) => renderWho(e.detail));
 import('/triathlon/login/auth.js?v=0.28').then(() => { if (window.TRI_USER !== undefined) renderWho(window.TRI_USER); }).catch(() => renderWho(null));
 </script>
 <script src="/remitech/posts-core.js?v=14"></script>
-<script src="plan.js?v=56"></script>
+<script src="plan.js?v=57"></script>
 </body>
 </html>
