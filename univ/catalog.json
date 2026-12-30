@@ -26,8 +26,8 @@
   "editions": "Course content may change once a month (edition YYYY-MM); goals and the pass mark never change."
  },
  "counts": {
-  "courses": 102,
-  "lectures": 1428,
+  "courses": 103,
+  "lectures": 1442,
   "faculties": 5,
   "departments": 18
  },
@@ -4283,6 +4283,54 @@
         "考えの近道と、落とし穴：思考",
         "人を動かすもの：動機づけ",
         "泣くから悲しい？：感情"
+       ],
+       "grading": {
+        "finalExam": 100,
+        "lectureQuizzes": "practice (missed questions are asked again until answered)"
+       }
+      },
+      {
+       "id": "psy115",
+       "code": "PSY 115",
+       "title": "心理学概論Ⅱ：人と社会",
+       "titleEn": "Survey of Psychology II: People and Society",
+       "credits": 3,
+       "category": "教養",
+       "year": 1,
+       "edition": "2026-12",
+       "status": "open",
+       "description": "「心理学概論Ⅰ」の続き。1人の心から、人と社会へ進む14講。性格の理論と検査、赤ちゃんから老年までの発達、心の不調の考え方と診断、心理療法、集団と服従、人の見方と態度、ストレスとその対処、仕事、買い物。人だけでなく状況を見る力と、古い説を今の研究で確かめる見方を学ぶ。Ⅰを受けていなくても始められる。",
+       "outcomes": [
+        "Compare main theories of personality and judge tests by reliability and validity",
+        "Separate the effect of age from that of generation, and explain how people grow with others",
+        "Explain where the line of disorder is drawn, and when and how to look for help",
+        "Analyze everyday behavior by both person and situation",
+        "Choose ways of coping that fit what can and cannot be changed",
+        "Apply psychology to improve work and to make wiser purchases"
+       ],
+       "outcomesJa": [
+        "性格のおもな理論を比べ、検査を信頼性と妥当性から判断できる",
+        "年齢の影響と世代の影響を分け、人が関係の中で育つことを説明できる",
+        "心の不調の線がどう引かれるか、いつ、どう助けを求めるかを説明できる",
+        "日常の行動を、人と状況の両方から説明できる",
+        "変えられること、変えられないことに合う対処を選べる",
+        "心理学を使って、仕事をよくし、かしこく買い物ができる"
+       ],
+       "lectures": [
+        "自分でも知らない自分？：精神分析とその後",
+        "性格は、型か、目盛りか：特性と検査",
+        "人は、自分で変わっていける？：育つ・学ぶ・見る",
+        "赤ちゃんは、何を知っている？：発達の始まり",
+        "考え方は、いつ大人になる？：子どもから老年まで",
+        "「ふつう」の線は、だれが引く？：心の不調の考え方",
+        "診断は、名札ではなく地図：おもな心の病気",
+        "話すだけで、なぜ変わる？：相談と心理療法",
+        "人がいると、人は変わる：集団と服従",
+        "人をどう見て、自分をどう直す？：帰属と態度",
+        "重荷は、どこで重くなる？：ストレスのしくみ",
+        "変えられること、変えられないこと：対処と回復",
+        "だれを選び、どう動かす？：仕事の心理学",
+        "なぜ、それを選んだ？：買い物の心理学"
        ],
        "grading": {
         "finalExam": 100,
