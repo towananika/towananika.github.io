@@ -76,6 +76,8 @@ async function listAll(kv, prefix) {
   return out.map((k) => [k.name.slice(prefix.length), k.metadata || {}]);
 }
 
+export { listAll, keyOf, fullKey, smallKey, pickKey, readPick };   // 共有リンク（posts-shares.mjs）も同じ鍵で読む
+
 // ---- 動画の一時置き場（2026-12-09 remitech「動画一つを一時に保管するもの」）----
 // プロジェクトごとに動画1本だけ。新しく入れると前のは消える。3日で自動で消える（KV の期限）。
 // デザイナーが入れる → Claude がブラウザだけで TikTok などのアップロード画面に入れる（PC の操作をしないため）。

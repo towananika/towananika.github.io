@@ -42,6 +42,7 @@ import { DurableObject } from "cloudflare:workers";
 import { editor } from "./reel-editor.js";
 import { reelImages } from "./reel-images.js";
 import { postsImages } from "./posts-images.js";
+import { makePostShare, postShareView, sharedDoc, sharedImgs, sharedImg } from "./posts-shares.mjs";
 import { provisionAccount } from "./provision-account.mjs";
 import { tokenClaims, cleanConfig, whoIs, allowWrite, meOf, cleanInvites, makeInvite, inviteView, joinInvite, cleanOrg, cleanGrants, setGrant, grantsOf, pagesOf, grantReads, projectsOf, publicBook, isSns } from "./board-roles.mjs";
 import { applyWrite, okId, MAX_ITEMS, MAX_ITEM_CHARS, isToken, cleanShares, makeShare, editShare, shareView, findShare, sharedView } from "./inquiries.mjs";
@@ -60,7 +61,7 @@ export default {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { headers: cors(origin) });
     const url = new URL(request.url);
-    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/posts", "/posts-img", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org", "/board/members", "/board/inquiries", "/board/inquiry-shares", "/inquiry-view"].includes(url.pathname) &&
+    if (!["/chores", "/book", "/code", "/ws", "/editor", "/reel-img", "/posts", "/posts-img", "/board/me", "/board/roles", "/board/invites", "/board/join", "/board/org", "/board/members", "/board/inquiries", "/board/inquiry-shares", "/inquiry-view", "/board/posts-shares", "/posts-view"].includes(url.pathname) &&
         !/^\/(auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|google|googlelink|google-config)|internal\/[a-z0-9_-]{1,30}|nacha\/auth\/(register|login|renew|logout|logoutall|password|reset|resetcode|delete|users|member|suspend|revoke|admin|superadmin|dev|hits|devdocs|devput|devdel|google|googlelink|google-config)|nacha\/internal\/[a-z0-9_-]{1,30}|nacha\/theme|nacha\/daily|nacha\/hit\/[a-z0-9_-]{1,20}|fetchreq(\/state)?)$/.test(url.pathname)) {
       return json({ ok: true, service: "remitech-chores" }, 200, origin);
     }
@@ -118,8 +119,9 @@ export class HubDO extends DurableObject {
     if (url.pathname === "/nacha/daily") return this.nacha().daily(request, origin);
     if (url.pathname.startsWith("/auth/")) return this.auth(url.pathname.slice(6), request, origin);
     if (url.pathname.startsWith("/internal/")) return this.internal(url.pathname.slice(10), request, origin);
-    if (/^\/board\/(me|roles|invites|join|org|members|inquiries|inquiry-shares)$/.test(url.pathname)) return this.board(url.pathname.slice(7), request, origin);
+    if (/^\/board\/(me|roles|invites|join|org|members|inquiries|inquiry-shares|posts-shares)$/.test(url.pathname)) return this.board(url.pathname.slice(7), request, origin);
     if (url.pathname === "/inquiry-view") return this.inquiryView(request, origin);
+    if (url.pathname === "/posts-view") return this.postsView(request, origin);
     if (url.pathname === "/book") {
       if (request.method === "GET") return this.bookList(request, origin);
       if (request.method === "POST") return this.bookSave(request, origin);
@@ -1060,6 +1062,7 @@ export class HubDO extends DurableObject {
     if (op === "inquiries") return this.boardInquiries(request, origin, who, granted.includes("inquiries"));
     if (!who || !who.owner) return json({ error: "owner" }, 403, origin);
     if (op === "inquiry-shares") return this.inquiryShares(request, origin);
+    if (op === "posts-shares") return this.postsShares(request, origin);
     if (op === "invites") return this.boardInvites(request, origin);
     if (op === "members") return this.boardMembers(request, origin, cfg);
     if (request.method === "GET") return json(cfg, 200, origin, { "Cache-Control": "no-store" });
@@ -1205,6 +1208,64 @@ export class HubDO extends DurableObject {
     // 合言葉を残していなかったころのリンクは、開かれたときに入れる（オーナーが編集で見られるように）
     if (!share.token) await this.ctx.storage.put("board:inqshares", list.map((v) => (v === share ? { ...v, token: b.token } : v)));
     return json({ items: (await this.inquiryItems()).map(sharedView), exp: share.exp }, 200, origin, nc);
+  }
+  // 投稿管理の共有リンク（オーナーだけ。posts-shares.mjs）：GET＝一覧、POST { op:"make", project, days, note } ／ { op:"revoke", id }
+  async postsShares(request, origin) {
+    const now = Date.now(), nc = { "Cache-Control": "no-store" };
+    let list = cleanShares(await this.ctx.storage.get("board:postshares"), now);
+    const views = () => list.map((v) => postShareView(v, now)).reverse();
+    if (request.method === "GET") return json({ shares: views() }, 200, origin, nc);
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    const b = await readJson(request, 2048);
+    if (b && b.op === "revoke") {
+      if (!list.some((v) => v.id === b.id)) return json({ error: "not-found" }, 404, origin, nc);
+      list = list.map((v) => (v.id === b.id ? { ...v, token: "", revokedAt: v.revokedAt || now } : v));
+      await this.ctx.storage.put("board:postshares", list);
+      return json({ shares: views() }, 200, origin, nc);
+    }
+    if (!b || b.op !== "make") return json({ error: "op" }, 400, origin, nc);
+    const token = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, "0")).join("");
+    const made = makePostShare(b, await sha256Hex("posts:" + token), POST_PROJECTS, now);
+    if (made.error) return json({ error: made.error }, 400, origin, nc);
+    list = cleanShares([...list, { ...made.share, token }], now);
+    await this.ctx.storage.put("board:postshares", list);
+    return json({ token, shares: views() }, 200, origin, nc);
+  }
+  // 投稿管理の共有リンクを開いた人（ログインなし・見るだけ）：POST { token } ＝ 月の一覧、{ token, name } ＝ 1か月分、{ token, sns, date, n, th } ＝ 画像
+  // リンクが使えるかは毎回確かめる（止めたらすぐ見られなくなる）。プロジェクトはリンクのほうに書いてあり、開いた人は選べない
+  async postsView(request, origin) {
+    const nc = { "Cache-Control": "private, no-store" }, kv = this.env.CHORES;
+    if (origin && !ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+    if (request.method !== "POST") return json({ error: "method" }, 405, origin);
+    const b = await readJson(request, 512);
+    if (!b || !isToken(b.token)) return json({ error: "invalid" }, 404, origin, nc);
+    const share = findShare(await this.ctx.storage.get("board:postshares"), await sha256Hex("posts:" + b.token));
+    if (!share || !POST_PROJECTS.includes(share.project)) return json({ error: "invalid" }, 404, origin, nc);
+    if (!kv) return json({ error: "none" }, 503, origin);
+    const p = share.project, pre = p === "nacha" ? "nin:posts-" : "posts:" + p + ":";
+    if ("date" in b) {
+      if (!isSns(b.sns + "-") || !/^\d{4}-\d{2}-\d{2}$/.test(String(b.date)) || !Number.isInteger(b.n) || b.n < 0 || b.n > 20) return json({ error: "bad-key" }, 400, origin, nc);
+      const v = await sharedImg(kv, p, b.sns, b.date, b.n, b.th === true);
+      if (!v) return json({ error: "not-found" }, 404, origin, nc);
+      return new Response(v.body, { status: 200, headers: { "Content-Type": v.type, ...nc, ...cors(origin) } });
+    }
+    // KV の一覧は無料枠で1日1000回なので、共有の読み取りは2分おぼえる
+    const memo = (this.pvMemo ||= new Map());
+    const keep = async (key, f) => { const o = memo.get(key); if (o && Date.now() - o.at < 120000) return o.v; const v = await f(); if (memo.size > 60) memo.clear(); memo.set(key, { at: Date.now(), v }); return v; };
+    if (!("name" in b)) {
+      const names = await keep(p, async () => {
+        const out = []; let cursor;
+        do { const page = await kv.list({ prefix: pre, cursor }); for (const k of page.keys) out.push(k.name.slice(pre.length)); cursor = page.list_complete ? null : page.cursor; } while (cursor);
+        return out.filter((n) => isSns(n) && /^[a-z]{1,8}-\d{4}-\d{2}$/.test(n));
+      });
+      return json({ project: p, names, exp: share.exp }, 200, origin, nc);
+    }
+    if (typeof b.name !== "string" || !isSns(b.name) || !/^[a-z]{1,8}-\d{4}-\d{2}$/.test(b.name)) return json({ error: "bad-name" }, 400, origin, nc);
+    const got = await keep(p + "|" + b.name, async () => {
+      const [doc, imgs] = await Promise.all([kv.get(pre + b.name, "json"), sharedImgs(kv, p, b.name)]);
+      return doc ? { doc: sharedDoc({ ...doc, sns: b.name.split("-")[0], month: b.name.slice(-7) }), imgs } : null;
+    });
+    return got ? json(got, 200, origin, nc) : json({ error: "none" }, 404, origin, nc);
   }
   // 共有リンクで入る（ログインした人なら誰でも）：POST { token }
   async boardJoin(request, origin, claims) {

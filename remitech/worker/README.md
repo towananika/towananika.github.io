@@ -158,6 +158,12 @@ RET本文はX・IG共通の1ページ。本文のSNS切り替えは表示しま�
 投稿管理（/reel/admin/posts/）で、その日に SNS で予約した画像を入れて・見るための置き場。ハブの社員・管理者だけ読める（公開リポジトリには画像を置かない）。HubDO のストレージに `reel:img:<X|IG>:<日付>`、一覧は `reel:imgidx`。画質を落とさないよう原寸のまま、1枚 7.5MB まで。
 Worker は `.github/workflows/remitech-deploy-worker.yml` で、`remitech/worker/` が main に入ると自動で公開される（Secrets の CLOUDFLARE_API_TOKEN を使う）。
 
+## 投稿管理の共有リンク `/posts-view`・`/board/posts-shares`（2026-12-30）
+本人「投稿管理は関係者以上から。共有リンクを作って」。1リンク＝1プロジェクト、ログインなし・見るだけ。中身は `posts-shares.mjs`、開くページは `/remitech/share/posts/#合言葉`。
+- `/board/posts-shares`（オーナーだけ）：GET＝一覧、POST `{ op:"make", project, days:7|30|90|0, note }`・`{ op:"revoke", id }`。置き場は `board:postshares`。
+- `/posts-view`（合言葉だけ）：POST `{ token }`＝月の一覧、`{ token, name }`＝1か月分、`{ token, sns, date, n, th }`＝画像。書く口はない。
+- 出すのは日・時刻・投稿文・リプの文・テーマ・選んだ画像（仮もふくむ）だけ。メモ・プロンプト・ほかの案・Drive のリンク・書いた人は出さない。文書に欄を足しても `sharedDoc` に書くまで共有には出ない。
+
 ## 投稿管理の画像 `/posts-img`（2026-12-09）
 投稿管理（/remitech/plan/）で、その日の投稿画像を1枚ずつ入れて・見て・コピーする置き場（全プロジェクト共通）。権限は `/posts` と同じ（ハブの関係者・オーナー＝全部、NACHA の関係者＝見る、NACHA の管理者＝入れる・消す）。KV `pimg:<project>:<sns>-<YYYY-MM>:<YYYY-MM-DD>`（メタデータに file・w・h・at・by）。`op:'link'` で1時間だけ使えるリンク `GET /posts-img?t=…`（ログインなし・CORS *。KV `pimgl:<token>`、TTL 3600）。中身は `posts-images.js`。
 
