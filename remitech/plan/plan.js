@@ -1008,7 +1008,7 @@
     if (all.length && !br.length) return ['none', T('投稿しない', '게시 안 함')];
     if (br.length && br.every(function (x) { return BK.memos['post|' + R.slotKeyOf(proj, x.r, di)] === 'done'; })) return ['pub', T('公開', '공개')];
     var mine = br.filter(function (x) { return !x.chk; });
-    if (mine.length && mine.every(function (x) { return x.st !== 'todo'; })) return ['book', T('済み', '예약')];  // 仮の予約（人の確認待ち）も予約はできているので「済み」
+    if (mine.length && mine.every(function (x) { return x.st !== 'todo'; })) return ['book', T('予約済み', '예약 완료'), T('済み', '예약')];  // 仮の予約（人の確認待ち）も予約はできているので「予約済み」。3つめは場所が足りないときの短い言葉（12/30 remitech）
     var x = dayImgs(name, di), k = x.s.length > 1 ? ' ' + x.s.length + T('枚', '장') : '';
     return !x.ks.length ? ['none', T('空き', '비어 있음')] : !okLeft(x).length ? ['bad', T('バツ', '제외')] : !x.s.length || tent(name, di) ? ['tmp', T('仮', '임시') + k] : ['fix', T('確定', '확정') + k];
   }
@@ -1016,7 +1016,7 @@
     var w = el('span', 'pm-cs'), p = proj, s = sns;
     imgItems(sns + '-' + mOf(day)).then(function () {
       if (p !== proj || s !== sns) return; var k = calKey(day); w.className = 'pm-cs ' + k[0]; box.dataset.s = k[0]; box.title = [k[1], hasText(day) ? '' : T('文なし', '문구 없음')].filter(Boolean).join('・');
-      w.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + ICO[k[0]] + '"/></svg>'; w.appendChild(document.createTextNode(k[1]));
+      w.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="' + ICO[k[0]] + '"/></svg>'; w.appendChild(el('span', k[2] ? 'lg' : null, k[1])); if (k[2]) w.appendChild(el('span', 'sh', k[2]));
       var h = box.querySelector('.pm-co') || box; h.setAttribute('aria-label', day.date + ' ' + box.title);
     });
     return w;
