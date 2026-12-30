@@ -972,7 +972,7 @@
   // 小さい画像（カレンダー・一覧・帯）：選んだ1枚、なければ1日1枚の画像。見えるところに来てから読む。txt＝画像がない日に出す文
   // 縦長の SNS は、箱もその比率にする（切らずに全体が大きく見える。2026-12-30）
   function fitBox(e) { var q = C.imgSpec(sns, proj); if (q[1] > q[0]) { e.style.aspectRatio = q[0] + '/' + q[1]; e.classList.add('tall'); } return e; }
-  function oneThumb(day, txt, xb) {
+  function oneThumb(day, txt) {
     var di = C.iso(day, mOf(day)), name = sns + '-' + mOf(day), p = proj, s = sns, w = fitBox(el('span', 'pm-th'));
     var none = function (msg) { w.textContent = ''; w.classList.add('none'); if (txt) w.appendChild(el('span', 'pm-thx', txt)); w.appendChild(el('small', null, msg)); };
     imgItems(name).then(function () {
@@ -981,15 +981,6 @@
       w.appendChild(smallImg(di, n, x.c[n], p, s)); if (!x.s.length || ((CAND[p + '|' + name] || {}).t || {})[di]) w.appendChild(el('span', 'pm-cn tmp', T('仮', '임시'))); else w.appendChild(el('span', 'pm-cn fix', T('✓ 確定', '✓ 확정')));
       if (x.s.length > 1) w.appendChild(el('span', 'pm-cn cnt', x.s.length + T('枚', '장')));
       var all = !okLeft(x).length; if (all) { w.classList.add('bad'); w.querySelector('.pm-cn').className = 'pm-cn no2'; w.querySelector('.pm-cn').textContent = T('バツ', '제외'); }
-      if (!xb || !write || (pending && pending.view)) return;
-      // カレンダーのまま押せるバツ。案が何枚もある日は、この1枚か全部かを聞く
-      var go = function (ns, on) { setBad(day, di, name, ns, on, function () { if (FS && FS.isConnected) FS._add(day); }); var nw = oneThumb(day, txt, true); w.replaceWith(nw); if (FS && FS.isConnected) FS._add(day); };
-      var b = el('button', 'pm-xb' + (all ? ' on' : ''), '✕'); b.type = 'button'; b.setAttribute('aria-pressed', String(all)); b.title = all ? T('バツを取り消す', '제외 취소') : T('バツにする', '제외'); b.setAttribute('aria-label', day.date + ' ' + b.title); w.appendChild(b);
-      b.addEventListener('click', function () {
-        if (all) { go(x.ks, false); return; } if (okLeft(x).length < 2) { go([n], true); return; }
-        var o = w.querySelector('.pm-xq'); if (o) { o.remove(); return; } o = el('span', 'pm-xq');
-        [[T('この1枚をバツ', '이 1장 제외'), [n]], [T('全部バツ', '모두 제외'), x.ks]].forEach(function (a) { var c = el('button', null, a[0]); c.type = 'button'; c.addEventListener('click', function () { go(a[1], true); }); o.appendChild(c); }); w.appendChild(o); o.firstChild.focus();
-      });
     });
     return w;
   }
@@ -1182,7 +1173,7 @@
       var dd = el('b', 'sm-d', day.date); dd.appendChild(el('small', null, dowOf(di))); if (cal && di.slice(8) === '01') { b.classList.add('m1'); dd.appendChild(el('em', 'sm-m1', +di.slice(5, 7) + T('月', '월'))); } if (di === t) dd.appendChild(el('em', 'sm-now', T('今日', '오늘')));
       var line = day.theme || textOf(day).split('\n')[0] || '';
       if (form === 'list') { b.appendChild(oneThumb(day)); var x = el('span', 'sm-x'), tp = el('span', 'sm-tp'); tp.appendChild(dd); tp.appendChild(stEl(day)); x.appendChild(tp); x.appendChild(el('span', 'sm-tx', textOf(day).split('\n')[0] || day.theme || '')); b.appendChild(x); }
-      else if (cal) { if (!free) { b.style.setProperty('--c', (wd + 6) % 7 + 1); b.style.setProperty('--r', rows.length + 1); } var h = el('span', 'pm-calt'); h.appendChild(dd); h.appendChild(stEl(day)); b.appendChild(h); b.appendChild(oneThumb(day, line, true)); }
+      else if (cal) { if (!free) { b.style.setProperty('--c', (wd + 6) % 7 + 1); b.style.setProperty('--r', rows.length + 1); } var h = el('span', 'pm-calt'); h.appendChild(dd); h.appendChild(stEl(day)); b.appendChild(h); b.appendChild(oneThumb(day, line)); }
       else { b.appendChild(oneThumb(day)); var k = oneSt(day); dd.appendChild(el('i', 'sm-dot ' + k[0])); b.appendChild(dd); b.title = k[1]; b.setAttribute('aria-label', day.date + ' ' + k[1]); }
       hit.addEventListener('click', function () { goDay(di); }); g.appendChild(b);
     });
