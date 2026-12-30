@@ -1076,26 +1076,36 @@
     if (editing === i) { mo.open = true; more(); } mo.addEventListener('toggle', function () { if (mo.open) more(); }); b.appendChild(mo);
     return b;
   }
-  // 月の上：画像の確定が何日ぶんすんだか。まだの日は押すとその日へ（きょうから先だけ。候補が1枚もない月には出さない）
-  function fixSum(d) {
-    var w = el('div', 'pm-fs'), name = sns + '-' + d.month, p = proj, t = C.todayKst(); w.hidden = true;
-    imgItems(name).then(function () {
-      if (p !== proj) return; var ds = d.days.map(function (x) { MON.set(x, d.month); var di = C.iso(x, d.month); return { di: di, x: dayImgs(name, di, p), day: x }; }).filter(function (o) { return o.di >= t && (o.x.ks.length || hasText(o.day)); });
-      if (!ds.some(function (o) { return o.x.ks.length; })) return;
-      var ng = ds.filter(function (o) { return !o.x.s.length || tent(name, o.di); }); w.hidden = false; w.classList.toggle('all', !ng.length);
-      w.appendChild(el('b', null, T('画像の確定 ', '이미지 확정 ') + (ds.length - ng.length) + ' / ' + ds.length + T('日', '일') + (ng.length ? '' : ' ✓'))); if (!ng.length) return;
-      w.appendChild(el('span', null, T('まだの日：', '아직인 날: ')));
-      ng.forEach(function (o) { var b = el('button', 'pm-cp', o.day.date + (o.x.ks.length ? T(' 仮', ' 임시') : T(' 画像なし', ' 이미지 없음'))); b.type = 'button'; b.addEventListener('click', function () { goDay(o.di); }); w.appendChild(b); });
-    });
+  // カレンダーの上：画像の確定が月ごとに何日ぶんすんだか。まだの日は開くと並び、押すとその日へ（きょうから先だけ。候補が1枚もない月には出さない）
+  // 出ている月をまとめて1行にする（月の間に入れると、カレンダーがそこで切れるため。2026-12-30）
+  function fixSum() {
+    var w = el('div', 'pm-fs'), p = proj, t = C.todayKst(), by = {}; w.hidden = true;
+    w._add = function (d) {
+      var name = sns + '-' + d.month;
+      imgItems(name).then(function () {
+        if (p !== proj) return; var ds = d.days.map(function (x) { MON.set(x, d.month); var di = C.iso(x, d.month); return { di: di, x: dayImgs(name, di, p), day: x }; }).filter(function (o) { return o.di >= t && (o.x.ks.length || hasText(o.day)); });
+        if (!ds.some(function (o) { return o.x.ks.length; })) return;
+        by[d.month] = { all: ds.length, ng: ds.filter(function (o) { return !o.x.s.length || tent(name, o.di); }) }; show();
+      });
+    };
+    function show() {
+      var ms = Object.keys(by).sort(), ng = [], was = w.querySelector('details'), op = !!was && was.open; w.textContent = ''; w.hidden = false;
+      w.appendChild(el('b', null, T('画像の確定 ', '이미지 확정 ') + ms.map(function (m) { var o = by[m]; ng = ng.concat(o.ng); return (+m.slice(5)) + T('月 ', '월 ') + (o.all - o.ng.length) + '/' + o.all + T('日', '일') + (o.ng.length ? '' : ' ✓'); }).join('・')));
+      w.classList.toggle('all', !ng.length); if (!ng.length) return;
+      var dt = el('details'), r = el('div'); dt.open = op; dt.appendChild(el('summary', null, T('まだの日 ', '아직인 날 ') + ng.length + T('日', '일')));
+      ng.forEach(function (o) { var b = el('button', 'pm-cp', o.day.date + (o.x.ks.length ? T(' 仮', ' 임시') : T(' 画像なし', ' 이미지 없음'))); b.type = 'button'; b.addEventListener('click', function () { goDay(o.di); }); r.appendChild(b); });
+      dt.appendChild(r); w.appendChild(dt);
+    }
     return w;
   }
   // カレンダー：月を続けて並べる。いちばん下が見えたら、次の月を読んで足す
   // （2026-12-29 remitech「来月のところもスクロールしてロード、表示されるように」）
+  // 月の間は切らず、1つの表のまま続ける。月の1日に「1月」の札（2026-12-30 remitech「カレンダーで12月と1月が自然につなぐのがいいかも」）
   var calPast = false;
   function nextMonths(w, docOf, grid) {
-    var p = proj, s = sns;
-    run.forEach(function (m, i) { add(docOf(m), i); }); foot();
-    function add(j, i) { if (!j || !j.days) return; if (i) w.appendChild(el('h2', 'sm-mh', ym(j.month))); w.appendChild(fixSum(j)); pastBtn(j); w.appendChild(grid(j)); }
+    var p = proj, s = sns, fs = fixSum(), g = null; w.appendChild(fs);
+    run.forEach(function (m) { add(docOf(m)); }); foot();
+    function add(j) { if (!j || !j.days) return; fs._add(j); if (g) { grid(j, g); return; } pastBtn(j); g = grid(j); w.appendChild(g); }
     function pastBtn(j) {
       var t = C.todayKst(); if (j.month !== t.slice(0, 7) || !j.days.some(function (x) { return C.iso(x, j.month) < monOf(t); })) return;
       var b = el('button', 'pm-cp sm-past', calPast ? T('▼ 今日の週から見る', '▼ 이번 주부터 보기') : T('▲ 前の日程を見る', '▲ 지난 일정 보기')); b.type = 'button'; b.addEventListener('click', function () { calPast = !calPast; draw(); }); w.appendChild(b);
@@ -1110,7 +1120,7 @@
         (c && c.days ? Promise.resolve(c) : C.get(p, s + '-' + m).then(function (j) { if (j.status !== 200 || !j.days) throw j; delete j.status; return j; })).then(function (j) {
           if (p !== proj || s !== sns) return; if (!(cache[s + '-' + m] || {}).days) cache[s + '-' + m] = j;
           if (!w.isConnected || run.indexOf(m) >= 0) return;
-          b.remove(); run.push(m); add(cache[s + '-' + m], 1); foot();
+          b.remove(); run.push(m); add(cache[s + '-' + m]); foot();
         }).catch(function () { b.disabled = false; b.textContent = T('読み込めませんでした。もう一度', '불러오지 못했습니다. 다시') + '（' + ym(m) + '）'; });
       };
       b.addEventListener('click', b._load); if (SEE) SEE.observe(b);
@@ -1123,17 +1133,17 @@
     if (!(sel in ix)) sel = firstSel(Object.keys(ix), t) || C.iso(d.days[0], d.month);
     document.body.classList.toggle('sm-open', opened || form === 'day');
     var cal = form === 'cal', free = cal && wkly(), w = el('div', 'sm-w sm-' + form + '-w'), g = null;
-    var grid = function (d) {
-    var g = el('div', cal ? 'pm-cal' + (free ? ' free' : '') : form === 'day' ? 'sm-strip' : 'card sm-list'), rows = [];
+    var rows = [], grid = function (d, into) {
+    var g = into || el('div', cal ? 'pm-cal' + (free ? ' free' : '') : form === 'day' ? 'sm-strip' : 'card sm-list');
     // カレンダーは月曜はじまり。週1のプロジェクト（RET）は曜日の列を作らず、投稿日だけを大きく並べる
-    if (cal && !free) T(['月', '火', '水', '木', '金', '土', '日'], ['월', '화', '수', '목', '금', '토', '일']).forEach(function (x) { g.appendChild(el('b', 'pm-calh', x)); });
+    if (cal && !free && !into) T(['月', '火', '水', '木', '金', '土', '日'], ['월', '화', '수', '목', '금', '토', '일']).forEach(function (x) { g.appendChild(el('b', 'pm-calh', x)); });
     // 今月は今日の週から（2026-12-29 remitech「カレンダで今日からのカレンダーをみせること」）。過ぎた日は「前の日程を見る」で出す
     var from = cal && !calPast && d.month === t.slice(0, 7) ? monOf(t) : '';
     d.days.forEach(function (day) {
       MON.set(day, d.month); if (from && C.iso(day, d.month) < from) return;
       var di = C.iso(day, d.month), wd = new Date(di + 'T00:00:00Z').getUTCDay(), wm = monOf(di), b = el('button', (cal ? 'pm-calc' : form === 'day' ? 'sm-si' : 'sm-li') + (di === sel ? ' on' : '') + (di === t ? ' now' : '')); b.type = 'button'; if (di === sel) b.setAttribute('aria-current', 'date');
       if (rows.indexOf(wm) < 0) rows.push(wm);
-      var dd = el('b', 'sm-d', day.date); dd.appendChild(el('small', null, dowOf(di))); if (di === t) dd.appendChild(el('em', 'sm-now', T('今日', '오늘')));
+      var dd = el('b', 'sm-d', day.date); dd.appendChild(el('small', null, dowOf(di))); if (cal && di.slice(8) === '01') { b.classList.add('m1'); dd.appendChild(el('em', 'sm-m1', +di.slice(5, 7) + T('月', '월'))); } if (di === t) dd.appendChild(el('em', 'sm-now', T('今日', '오늘')));
       var line = day.theme || textOf(day).split('\n')[0] || '';
       if (form === 'list') { b.appendChild(oneThumb(day)); var x = el('span', 'sm-x'), tp = el('span', 'sm-tp'); tp.appendChild(dd); tp.appendChild(stEl(day)); x.appendChild(tp); x.appendChild(el('span', 'sm-tx', textOf(day).split('\n')[0] || day.theme || '')); b.appendChild(x); }
       else if (cal) { if (!free) { b.style.setProperty('--c', (wd + 6) % 7 + 1); b.style.setProperty('--r', rows.length + 1); } var h = el('span', 'pm-calt'); h.appendChild(dd); h.appendChild(stEl(day)); b.appendChild(h); b.appendChild(oneThumb(day, line)); }
@@ -1151,7 +1161,19 @@
     if (editing !== null && $('smMore')) $('smMore').scrollIntoView({ block: 'start' });
   }
   function fileIn(cb, many) { var fi = el('input'); fi.type = 'file'; fi.multiple = !!many; fi.accept = 'image/png,image/jpeg,image/webp'; fi.className = 'pm-fi'; fi.addEventListener('change', function () { cb(many ? fi.files : fi.files && fi.files[0]); fi.value = ''; }); return fi; }
-  // 大きく見る（まず軽い画像、原寸が届いたら入れかえる）
+  // 開いた窓を、いま見えているところの上にそろえる。REMITECH の投稿管理では枠が中身と同じ高さなので、そのままだと枠のまん中（画面の外）に出る
+  function openAtTop(d) {
+    var x = scr(), y0 = x.w === window ? null : x.w.scrollY;
+    if (y0 !== null) {
+      if (x.at > y0) x.w.scrollTo(0, x.at);  // 上のメニューの分も画像に使う（閉じたら元の位置へ）
+      var top = Math.max(0, x.w.scrollY - x.at), h = Math.min(x.w.innerHeight, innerHeight - top);
+      if (h < 420) { top = Math.max(0, innerHeight - 420); h = Math.min(420, innerHeight); }
+      d.style.setProperty('--vh', h + 'px'); d.style.marginTop = top + 12 + 'px';
+      d.addEventListener('close', function () { x.w.scrollTo(0, y0); });
+    }
+    d.showModal();
+  }
+  // 大きく見る（まず軽い画像、原寸が届いたら入れかえる）。画像がいちばん上（2026-12-30 remitech「大きく見るで上にイメージがみれるのがいい」）
   function bigView(day, di, name, n0, done) {
     var d = el('dialog', 'pm-big'), p = proj, s = sns, n = n0, seq = 0, chg = false; document.body.appendChild(d);
     d.addEventListener('close', function () { d.remove(); if (done) done(chg); });
@@ -1164,8 +1186,9 @@
     function show() {
       var cd = candOf(name), x = dayImgs(name, di), m = x.c[n], at = x.s.indexOf(n), q = ++seq; if (!m) { d.close(); return; }
       d.textContent = '';
-      var top = el('div', 'pm-bt'); top.appendChild(el('b', null, md(day, di) + (n ? T(' 案', ' 시안') + n : '') + (at < 0 ? '' : (tent(name, di) ? T('・仮（おすすめ）', '·임시 (추천)') : T('・✓ 確定', '·✓ 확정')) + (x.s.length > 1 ? ' ' + (at + 1) + ' / ' + x.s.length : '')))); top.appendChild(btn(T('閉じる', '닫기'), function () { d.close(); })); d.appendChild(top);
-      var im = el('img'); im.alt = m.file || ''; d.appendChild(im);
+      var x0 = btn('✕', function () { d.close(); }, 'pm-bx'); x0.setAttribute('aria-label', T('閉じる', '닫기')); d.appendChild(x0);
+      var im = el('img'); im.alt = m.file || ''; if (m.w && m.h) { im.style.aspectRatio = m.w + '/' + m.h; im.style.width = 'min(100%, ' + m.w + 'px, calc((var(--vh, 100dvh) - 190px) * ' + m.w / m.h + '))'; } d.appendChild(im);
+      var top = el('div', 'pm-bt'); top.appendChild(el('b', null, md(day, di) + (n ? T(' 案', ' 시안') + n : '') + (at < 0 ? '' : (tent(name, di) ? T('・仮（おすすめ）', '·임시 (추천)') : T('・✓ 確定', '·✓ 확정')) + (x.s.length > 1 ? ' ' + (at + 1) + ' / ' + x.s.length : '')))); d.appendChild(top);
       var st = el('p', 'pm-meta', T('FULL SIZEを読み込み中…', '원본을 불러오는 중…')); st.setAttribute('role', 'status'); d.appendChild(st);
       smallUrl(p, s, di, n, m.at).then(function (u) { if (!im.src) im.src = u; }, function () {});
       var got = fullBlob(p, s, di, n, m), acts = [];
@@ -1201,7 +1224,7 @@
       }
       d.appendChild(r);
     }
-    show(); d.showModal();
+    show(); openAtTop(d);
   }
   // 1か月ぶんをまとめて入れる：名前（1-2.png／1日-2.png）で日と番号に分ける
   function bulkBox() {
