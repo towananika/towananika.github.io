@@ -134,7 +134,7 @@
   }
   var wantDay = '';
   function loadDoc() {
-    opened = edge !== 0; editing = null; run = [month];
+    opened = edge !== 0; editing = null; run = [month]; calBase = month;
     $('pmList').textContent = T('読み込み中…', '불러오는 중…');
     Promise.all([C.get(proj, sns + '-' + month), loadBook()]).then(function (a) { var j = a[0];
       if (j.status !== 200 || !j.days) { edge = 0; $('pmList').textContent = T('読み込めませんでした', '불러오지 못했습니다') + err(j); return; }
@@ -1148,14 +1148,40 @@
   // カレンダー：月を続けて並べる。いちばん下が見えたら、次の月を読んで足す
   // （2026-12-29 remitech「来月のところもスクロールしてロード、表示されるように」）
   // 月の間は切らず、1つの表のまま続ける。月の1日に「1月」の札（2026-12-30 remitech「カレンダーで12月と1月が自然につなぐのがいいかも」）
-  var calPast = false;
-  function nextMonths(w, docOf, grid) {
+  // 今月を開いたときは今日の週から。「前の日程を見る」を押すたびに1か月ずつさかのぼる（2026-12-30 remitech「今日以前のは前の日程を見るで確認できるようにする」）
+  // calFrom＝さかのぼって出している最初の日（''＝今日の週から）、calBase＝開いた月。週が月をまたぐとき（1/1 の週など）は前の月も読む
+  var calFrom = '', calBase = '', preBusy = {};
+  function calCut(m0, t) {  // → 出す最初の日（''＝切らない）。run の前に、要る月を足す
+    if (run.indexOf(m0) < 0) { run = [m0]; calBase = m0; }
+    if (calBase !== t.slice(0, 7)) return '';
+    var w = monOf(t), cut = calFrom && calFrom < w ? calFrom : w;
+    run = snsMonths().filter(function (m) { return m >= cut.slice(0, 7) && m < calBase; }).concat(run.filter(function (m) { return m >= calBase; }));
+    return cut;
+  }
+  function calPrev(cut) {  // もう1つ前の区切り（なければ ''）
+    var m = addD(cut, -1).slice(0, 7), ms = snsMonths(), c = cache[sns + '-' + m];
+    if (ms.indexOf(m) >= 0 && !(c && c.days && !c.days.some(function (x) { return C.iso(x, m) < cut; }))) return m + '-01';
+    var o = ms.filter(function (x) { return x < m; }).pop(); return o ? o + '-01' : '';
+  }
+  function nextMonths(w, docOf, grid, cut) {
     var p = proj, s = sns, fs = FS = fixSum(), g = null; w.appendChild(fs);
-    run.forEach(function (m) { add(docOf(m)); }); foot();
-    function add(j) { if (!j || !j.days) return; fs._add(j); if (g) { grid(j, g); return; } pastBtn(j); g = grid(j); w.appendChild(g); }
-    function pastBtn(j) {
-      var t = C.todayKst(); if (j.month !== t.slice(0, 7) || !j.days.some(function (x) { return C.iso(x, j.month) < monOf(t); })) return;
-      var b = el('button', 'pm-cp sm-past', calPast ? T('▼ 今日の週から見る', '▼ 이번 주부터 보기') : T('▲ 前の日程を見る', '▲ 지난 일정 보기')); b.type = 'button'; b.addEventListener('click', function () { calPast = !calPast; draw(); }); w.appendChild(b);
+    $('pmMonth').value = calBase;  // ほかの月の日を開いて戻っても、上の月は開いた月のまま
+    if (cut) pastBtns();
+    run.forEach(function (m) { var j = docOf(m); if (j && j.days) add(j); else if (m < calBase) pre(m); }); foot();
+    function add(j) { if (!j || !j.days) return; fs._add(j); if (g) { grid(j, g); return; } g = grid(j); w.appendChild(g); }
+    function pastBtns() {
+      var r = el('div', 'sm-past'), pv = calPrev(cut), wait = run.some(function (m) { return m < calBase && !docOf(m); });
+      function bt(tx, to) { var b = el('button', 'pm-cp', tx); b.type = 'button'; b.addEventListener('click', function () { calFrom = to; draw(); }); r.appendChild(b); return b; }
+      if (wait) bt(T('読み込み中…', '불러오는 중…'), calFrom).disabled = true;
+      else if (pv) bt(calFrom && cut === calFrom ? T('▲ もっと前の日程を見る', '▲ 더 이전 일정 보기') : T('▲ 前の日程を見る', '▲ 지난 일정 보기'), pv);
+      if (cut < monOf(C.todayKst())) bt(T('✕ 前の日程を閉じる', '✕ 지난 일정 닫기'), '');
+      if (r.childNodes.length) w.appendChild(r);
+    }
+    function pre(m) {
+      var k = p + '|' + s + '-' + m; if (preBusy[k]) return; preBusy[k] = true;
+      C.get(p, s + '-' + m).then(function (j) { if (j.status !== 200 || !j.days) throw j; delete j.status; return j; }).then(function (j) {
+        preBusy[k] = false; if (p !== proj || s !== sns) return; if (!(cache[s + '-' + m] || {}).days) cache[s + '-' + m] = j; if (!opened && form === 'cal') draw();
+      }).catch(function () { preBusy[k] = false; if (p !== proj || s !== sns) return; var b = w.querySelector('.sm-past button:disabled'); if (b) { b.disabled = false; b.textContent = T('読み込めませんでした。もう一度', '불러오지 못했습니다. 다시'); } });
     }
     function foot() {
       var ms = snsMonths(), m = ms[ms.indexOf(run[run.length - 1]) + 1];
@@ -1180,14 +1206,13 @@
     if (!(sel in ix)) sel = firstSel(Object.keys(ix), t) || C.iso(d.days[0], d.month);
     document.body.classList.toggle('sm-open', opened || form === 'day');
     var cal = form === 'cal', free = cal && wkly(), w = el('div', 'sm-w sm-' + form + '-w'), g = null;
-    var rows = [], grid = function (d, into) {
+    // 今月は今日の週から（2026-12-29 remitech「カレンダで今日からのカレンダーをみせること」）
+    var cut = cal ? calCut(d.month, t) : '', rows = [], grid = function (d, into) {
     var g = into || el('div', cal ? 'pm-cal' + (free ? ' free' : '') : form === 'day' ? 'sm-strip' : 'card sm-list');
     // カレンダーは月曜はじまり。週1のプロジェクト（RET）は曜日の列を作らず、投稿日だけを大きく並べる
     if (cal && !free && !into) T(['月', '火', '水', '木', '金', '土', '日'], ['월', '화', '수', '목', '금', '토', '일']).forEach(function (x) { g.appendChild(el('b', 'pm-calh', x)); });
-    // 今月は今日の週から（2026-12-29 remitech「カレンダで今日からのカレンダーをみせること」）。過ぎた日は「前の日程を見る」で出す
-    var from = cal && !calPast && d.month === t.slice(0, 7) ? monOf(t) : '';
     d.days.forEach(function (day) {
-      MON.set(day, d.month); if (from && C.iso(day, d.month) < from) return;
+      MON.set(day, d.month); if (cut && C.iso(day, d.month) < cut) return;
       var di = C.iso(day, d.month), wd = new Date(di + 'T00:00:00Z').getUTCDay(), wm = monOf(di), b = el(cal ? 'div' : 'button', (cal ? 'pm-calc' : form === 'day' ? 'sm-si' : 'sm-li') + (di === sel ? ' on' : '') + (di === t ? ' now' : di < t ? ' past' : '')), hit = cal ? el('button', 'pm-co') : b; hit.type = 'button'; if (di === sel) hit.setAttribute('aria-current', 'date'); if (cal) { hit.setAttribute('aria-label', day.date + ' ' + oneSt(day)[1]); b.appendChild(hit); }
       if (rows.indexOf(wm) < 0) rows.push(wm);
       var dd = el('b', 'sm-d', day.date); dd.appendChild(el('small', null, dowOf(di))); if (cal && di.slice(8) === '01') { b.classList.add('m1'); dd.appendChild(el('em', 'sm-m1', +di.slice(5, 7) + T('月', '월'))); } if (di === t) dd.appendChild(el('em', 'sm-now', T('今日', '오늘')));
@@ -1199,7 +1224,7 @@
     });
     return g; };
     // カレンダーで日を開いていない間は、1日の箱を作らない（隠れた画像を読まないため）
-    if (cal) { if (run.indexOf(d.month) < 0) run = [d.month]; if (!opened) nextMonths(w, function (m) { return m === d.month ? d : cache[sns + '-' + m]; }, grid); }
+    if (cal) { if (!opened) nextMonths(w, function (m) { return m === d.month ? d : cache[sns + '-' + m]; }, grid, cut); }
     else { g = grid(d); w.appendChild(g); }
     var box = null; if (!cal || opened) { box = dayBox(d.days[ix[sel]], ix[sel], d); w.appendChild(box); } L.appendChild(w); fitScreen();
     var o = g && g.querySelector('.on'); if (o && form === 'day') g.scrollLeft = o.offsetLeft - g.offsetLeft - g.clientWidth / 2 + 60; else if (o && form === 'list') g.scrollTop = o.offsetTop - g.offsetTop - 60;
@@ -1537,6 +1562,14 @@
     sns = e.data.sns; cache = {}; drawSns(snsNow.list, snsNow.has); drawMonths();
   });
   $('pmProj').addEventListener('change', function () { proj = this.value; sns = ''; month = ''; history.replaceState(null, '', '#p=' + proj); loadList(); });
+  // 日付（韓国時間）が変わったら、開いたままの画面も今日に合わせる。日を開いている・書いている間は待つ
+  var dayNow = C.todayKst();
+  function dayTick() {
+    var t = C.todayKst(), a = document.activeElement; if (t === dayNow || !doc || !isSimple() || opened || editing !== null || document.querySelector('dialog[open]') || (a && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName))) return;
+    var m0 = dayNow.slice(0, 7), m1 = t.slice(0, 7); dayNow = t;
+    if (m0 !== m1 && calBase === m0 && snsMonths().indexOf(m1) >= 0) goMonth(m1); else draw();
+  }
+  setInterval(dayTick, 60000); document.addEventListener('visibilitychange', function () { if (!document.hidden) dayTick(); });
   $('pmMonth').addEventListener('change', function () { if (this.value) { month = this.value; loadDoc(); } });
   // はじめ：NACHA・ハブの鍵があればすぐ。なければ共通ログインの結果（tri-user）を待つ
   var started = false;
