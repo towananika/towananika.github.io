@@ -173,7 +173,7 @@
            ただし本人が登録を変えた時刻（r.at、regTouch）がどちらかにあれば、そちらを先に見て新しいほう（2026-12-11 ひびき「とわな大学、科目変更したのに戻る」：
            勉強した科目を外して別の科目に変えると、勉強した科目が多い古い登録がクラウドから勝って、変更が戻っていた） */
         const studied = (k, x) => { try { const cs = ((x && x.terms) || {})[x.term] || [], p = PACKS[k]; return cs.filter(sid => { const i = p && infoOf(p, sid); return i && i.sj.units.some(u => S.units[k + '|' + u.id]); }).length; } catch (e) { return 0; } };
-        if (r.reg) { S.reg = S.reg || {}; const sc = x => x ? (x.term || 0) * 1000 + Object.keys(x.closed || {}).length * 10 + Object.keys(x.terms || {}).length : -1; Object.entries(r.reg).forEach(([k, v]) => { const a = sc(v), b = sc(S.reg[k]), sa = a === b ? studied(k, v) : 0, sb = a === b ? studied(k, S.reg[k]) : 0, ta = (v && v.at) || 0, tb = (S.reg[k] && S.reg[k].at) || 0; if (a > b || (a === b && (ta || tb ? ta > tb : (sa > sb || (sa === sb && rNew))))) S.reg[k] = Object.assign({}, S.reg[k] || {}, v); else if (S.reg[k]) S.reg[k] = Object.assign({}, v, S.reg[k]); }); }
+        if (r.reg) { S.reg = S.reg || {}; const sc = x => x ? (x.term || 0) * 1000 + Object.keys(x.closed || {}).length * 10 + Object.keys(x.terms || {}).length : -1; Object.entries(r.reg).forEach(([k, v]) => { const run0 = (S.reg[k] || {}).run, a = sc(v), b = sc(S.reg[k]), sa = a === b ? studied(k, v) : 0, sb = a === b ? studied(k, S.reg[k]) : 0, ta = (v && v.at) || 0, tb = (S.reg[k] && S.reg[k].at) || 0; if (a > b || (a === b && (ta || tb ? ta > tb : (sa > sb || (sa === sb && rNew))))) S.reg[k] = Object.assign({}, S.reg[k] || {}, v); else if (S.reg[k]) S.reg[k] = Object.assign({}, v, S.reg[k]); if (run0 && v && v.run) S.reg[k].run = runMerge(S.reg[k].run, S.reg[k].run === run0 ? v.run : run0); }); }
         // 期末試験・練習テスト・合格した日・講の回数（科目ごと）：よいほう・先のほう
         if (r.fin) { S.fin = S.fin || {}; Object.entries(r.fin).forEach(([k, v]) => { const a = S.fin[k]; if (!a || (v.best || 0) > (a.best || 0)) S.fin[k] = Object.assign({}, v, { tries: Math.max(v.tries || 0, (a && a.tries) || 0) }); }); }
         if (r.prac) { S.prac = S.prac || {}; Object.entries(r.prac).forEach(([k, v]) => { const a = S.prac[k]; if (!a || (v.d || '') > (a.d || '')) S.prac[k] = v; }); }
@@ -1170,7 +1170,7 @@
   }
   /* ---------- 大学のしくみ（英語学科）：アメリカ式の学期・科目選択・単位・学位（2026-12-02 ひびき） ----------
      学期は 秋・春。term 1＝1年秋 … 8＝4年春。学期ごとに 18 単位（6科目）まで申請。申請していない科目に受かっても「単位外」（記録だけ）。
-     申請した科目がすべて合格すると学期が終わる。学年暦の最終日を過ぎても終わる（autoEnd。その時まだの科目は F。「学期を終える」ボタンは 2026-12-06 になくした）。
+     申請した科目がすべて合格すると学期が終わる。学年暦の最終日を過ぎても区切る（autoEnd。途中の科目は次の学期へ続く。期限は科目ごと＝runOf、2026-12-30。「学期を終える」ボタンは 2026-12-06 になくした）。
      4学期のあと：準学士（60）がそろえば取得して3年へ（アメリカの制度：出口のテストなし）。そろわなければ「2年 延長学期」で続ける。
      B2 チェック（もとの編入学テスト）はメニューから任意で。落ちたら弱い分野を表で見せ、その分野の語を復習に入れる。 */
   const SHOW_LV = false;
@@ -1187,7 +1187,8 @@
   const MAX_COURSES = 6;
   /* 履修済みの科目は6科目にも単位の上限にも数えない（2026-12-23 ひびき「受講する科目は修了した科目を除き、６科目を勉強できる」）：
      1つ終えたら、学期の途中でも1つ足せる。liveIds＝いま学んでいる科目だけ。学位に要る学期の数（termsNeed）は変わらない */
-  const finished = (p, id) => { const x = infoOf(p, id); return !!x && (subjectDone(p, x.sj) || hasCr(p, x.sj)); };
+  const finished = (p, id) => { const x = infoOf(p, id); return !!x && (subjectDone(p, x.sj) || hasCr(p, x.sj) || lateF(p, id)); };
+  const lateF = (p, id) => { const r = regOf(p); return !!r.term && ((r.fails || {})[r.term] || []).includes(id); };   // 今学期、その科目の期限（runOf）を過ぎて F になった。取り直しは次の学期から
   const liveIds = (p, ids) => (ids || []).filter(id => !finished(p, id));
   const MAX_CR = 18, STD_CR = 15, FT_CR = 12, XFER_WAIT = 3, ADD_DROP = 14, CBE_MAX = 15;   // 追加・取り消し期間（2週）と、試験で単位の上限（2026-12-03 ひびき：アメリカの方針どおり）   // アメリカの制度：期限どおり 15、フルタイムの最低 12、18 まで。1単位＝自習もふくめ15時間（週1時間）（2026-12-02 ひびき）
   const CATS = { req: '専攻必須', maj: '専攻選択', gen: '教養', min: '副専攻' };   // 副専攻＝Minor。どの区分にも入らない単位は総単位にだけ数える
@@ -1293,7 +1294,7 @@
     const month = today().slice(0, 7); let added = false;
     Object.values(r.terms).forEach(ids => (ids || []).forEach(id => { if (!r.eds[id]) { const x = infoOf(p, id); if (x) { r.eds[id] = edFor(x.sj, month); added = true; } } }));
     if (added) edApply(p);
-    sinceSync(p, r); exmSync(p);
+    sinceSync(p, r); runSync(p, r); exmSync(p);
   }
   /* ---------- 学習データと講ごとの免除（2026-12-12 ひびき「科目を免除されることはできるが、メインとしては講義の章単位で免除ができるようにしよ」→ カード「この設計で作る」） ----------
      学習データ：講ごとに、学んだか・最後に答えた日・答えた回数・いま覚えている度合い（%）。新しい記録は足さず、いまある S.items（問いごとの復習の箱と日）・S.units・S.passOn から出す。
@@ -1324,7 +1325,8 @@
     const cur = ((r.terms || {})[r.term] || []).concat((r.audit || {})[r.term] || []);
     if (!r.since) { r.since = {}; cur.forEach(id => { r.since[id] = { t: r.term, d: '0' }; }); return; }
     const d0 = (r.dates || {})[r.term] ? r.dates[r.term].s : termSpan(today()).s;
-    cur.forEach(id => { const s = r.since[id]; if (!s || s.t !== r.term) r.since[id] = { t: r.term, d: d0 }; });
+    // 途中で外した科目（r.run[id].off）を、あとの学期でまた足した時は、前の始めの日のまま：終えた講は、やり直しにしない（2026-12-30）
+    cur.forEach(id => { const s = r.since[id]; if (!s || s.t !== r.term) r.since[id] = { t: r.term, d: s && ((r.run || {})[id] || {}).off ? s.d : d0 }; });
   }
   // 講の状態：null（今までどおり）・took（この学期に合格）・ex（免除ずみ）・keep（覚えている → 免除に）・chk（うすれた → 確認テストか受け直し）・take（受ける）
   function lecSt(p, sj, u) {
@@ -1417,22 +1419,48 @@
      秋 9/22〜12/12 · 冬 1/5〜3/20 · 春 3/30〜6/12 · 夏 6/22〜8/22。あいだは休み。
      今学期＝申請した日が入るクォーター（休みの間なら次のクォーター）から、その次のクォーターの終わりまで（例：12月6日に申請 → 秋〜冬、3月20日まで）
      表示は1つ（2026-12-20 ひびき「学期表示を秋学期、冬学期など１つにする。また、受講する科目は、１学期は自動延長できる。これは、秋学期の期末に受講するなど、受講する期間に関係なく勉強できるようにするため」）：
-     学期の名前は申請したクォーターだけ（n＝「秋学期」）。そのクォーターの終わり（qe）までに終わらない科目は、自動で次のクォーター（xn）の終わり（e）まで1回だけ延長。
-     期限（e・autoEnd）は前と同じ。週の計画の目標（planEnd）は、クォーターが6週以上のこっていれば qe、短い時（期末の申請）と延長中は e */
+     学期の名前は申請したクォーターだけ（n＝「秋学期」）。
+     学期は成績表の区切りだけ（2026-12-30）：週と期限は科目ごと（下の r.run）。e（次のクォーターの終わり）を過ぎると学期を区切り、学んでいる途中の科目は次の学期へそのまま続く（autoEnd） */
   const QTR = [['冬', '01-05', '03-20'], ['春', '03-30', '06-12'], ['夏', '06-22', '08-22'], ['秋', '09-22', '12-12']];
   const qtrsAround = d => { const y = +d.slice(0, 4), out = []; for (let yy = y - 1; yy <= y + 1; yy++) QTR.forEach(([n, a, b]) => out.push({ n, s: yy + '-' + a, e: yy + '-' + b })); return out; };
   function termSpan(s0) {
     const qs = qtrsAround(s0), i = qs.findIndex(q => q.e >= s0), q = qs[i], nx = qs[i + 1];   // q：s0 が入るか、休みなら次のクォーター
-    return { s: s0 > q.s ? s0 : q.s, e: nx.e, qe: q.e, n: t('{0}学期', t(q.n)), xn: t('{0}学期', t(nx.n)) };
+    return { s: s0 > q.s ? s0 : q.s, e: nx.e, n: t('{0}学期', t(q.n)) };
   }
-  const PLAN_MIN_DAYS = 42;   // クォーターの残りがこれより短い時は、延長の終わりまでで計画する
-  const extOn = d => !!d && today() > termSpan(d.s).qe && today() <= d.e;   // 延長中（申請したクォーターは終わり、次のクォーターの終わりまで）
-  const planEnd = d => { const sp = termSpan(d.s); return !extOn(d) && today() <= sp.qe && dayDiff(d.s, sp.qe) + 1 >= PLAN_MIN_DAYS ? sp.qe : d.e; };
-  const extNote = d => { const sp = termSpan(d.s); return t('{0}：{1} → {2}。終わらない科目は、自動で{3}の終わり（{4}）まで延長', sp.n, dShort(d.s), dShort(sp.qe), sp.xn, dShort(d.e)); };
+  /* 週と期限は科目ごと（2026-12-30 ひびき「科目追加したら、追加時点から1週目など周目をまわすようにするのはどう？」→「そうしよ」）：
+     r.run[科目] = { s: 足した日, off: 外した日（学んでいる間はない）, x: 前の決まりの期限（移した科目だけ）, at: 足した・外した時刻 }。
+     週は月〜日にそろえる（科目ごとに締め切りの曜日がちがわないように）。足した日の週が1週目。木〜日に足した時は、次の日曜までを1週目に（足してすぐ遅れないように）。
+     RUN_W 15週（14講＋期末）＋ 余裕 RUN_SPARE 4週（案）。そこで終わらない科目だけ F。外している間は週も期限も止まり、また足すと続きの週から */
+  const RUN_W = 15, RUN_SPARE = 4;
+  const runMon = d => { const m = weekStart(d); return dayDiff(m, d) >= 3 ? shiftDay(m, 7) : m; };   // 1週目を数える月曜
+  function runOf(r, id) {
+    const o = (r.run || {})[id]; if (!o || o.off) return null;
+    const m = runMon(o.s), k = Math.max(1, Math.floor(dayDiff(m, today()) / 7) + 1), due = shiftDay(m, RUN_W * 7 - 1), e = shiftDay(due, RUN_SPARE * 7), end = o.x && o.x > e ? o.x : e;
+    return { w: Math.min(RUN_W, k), n: RUN_W, s: o.s, due, end, spare: k > RUN_W, over: today() > end };
+  }
+  const runTo = (L, w) => w <= 0 ? 0 : w >= RUN_W ? L : Math.min(L, Math.ceil(L * w / (RUN_W - 1)));   // w 週目の終わりまでに合格していたい講の数（最後の週は期末）
+  // いまの登録に r.run を合わせる：足した科目は1週目から、外した科目は止め、また足した科目は続きの週から
+  function runSync(p, r) {
+    const n = r && r.term; if (!n || (r.closed || {})[n]) return false;
+    const cur = [...new Set(((r.terms || {})[n] || []).concat((r.audit || {})[n] || []))], d = termDates(r), old = !r.run && !!d && d.s < today(), now = Date.now();
+    let ch = !r.run; r.run = r.run || {};
+    cur.forEach(id => {
+      const o = r.run[id], x = infoOf(p, id); if (!x || (!o && (subjectDone(p, x.sj) || lateF(p, id)))) return;
+      if (!o) {   // この仕組みより前からの科目（old）は足した日が分からない：今学期にはじめて合格した日から、まだなら今日から。期限は前より早くしない
+        const ds = old ? (x.sj.units || []).map(u => (S.passOn || {})[p.id + '|' + u.id]).filter(v => v && v >= d.s).sort() : [];
+        r.run[id] = old ? { s: ds[0] || today(), x: d.e, at: 0 } : { s: today(), at: now }; ch = true;
+      } else if (o.off) { const k = dayDiff(weekStart(o.off), weekStart(today())); o.s = shiftDay(o.s, k); if (o.x) o.x = shiftDay(o.x, k); delete o.off; o.at = now; ch = true; }
+    });
+    Object.keys(r.run).forEach(id => { const o = r.run[id]; if (!cur.includes(id) && !o.off) { o.off = today(); o.at = now; ch = true; } });
+    return ch;
+  }
+  // ほかの端末と合わせる：足した・外した時刻の新しいほう。同じなら（移した科目）早い日
+  const runMerge = (a, b) => { const o = {}; Object.keys(a || {}).forEach(id => { const x = a[id], y = (b || {})[id]; o[id] = y && ((y.at || 0) > (x.at || 0) || ((y.at || 0) === (x.at || 0) && y.s < x.s)) ? y : x; }); return o; };
+  const runNote = () => t('週は科目ごとに、足した週を1週目として数えます。15週で終わる目安で、期限はそのあと {0} 週。', RUN_SPARE);
   const termDates = r => { const d = (r.dates || {})[r.term]; if (d) { const sp = termSpan(d.s); if (d.e !== sp.e || d.s !== sp.s) { d.s = sp.s; d.e = sp.e; } } return d; };   // 前の決まりの記録も、クォーターに合わせる
   function termName(p) {
     const ph = phase(p), r = regOf(p), d = r && r.term ? termDates(r) : null;
-    if (d && (ph === 'study' || ph === 'ext')) return t('{0}年', Math.min(4, Math.ceil(curSem(p) / 2))) + ' ' + termSpan(d.s).n + (extOn(d) ? ' · ' + t('延長中') : '');
+    if (d && (ph === 'study' || ph === 'ext')) return t('{0}年', Math.min(4, Math.ceil(curSem(p) / 2))) + ' ' + termSpan(d.s).n;
     return ph === 'new' ? t('入学前') : ph === 'grad' ? t('卒業') : ph === 'xfer' ? t('準学士 · 編入学テスト待ち') : tlName(p, tlCode(p));
   }
   /* 成績は期末試験を終えてから（2026-12-06 ひびき「成績は期末試験を完了したら確認できる。その前までは確認できないように」）。
@@ -1476,6 +1504,7 @@
     if ((cbeOk(p, sj.id) && crFull(sj)) || (r.xcr || {})[sj.id]) return 'T';   // 試験で単位・ほかの大学の成績の読み込み
     const reg = Object.keys(r.terms).filter(k => r.terms[k].includes(sj.id)), done = subjectDone(p, sj);
     if (reg.length && done) return crFull(sj) ? 'C' : 'A';   // 14講に足りない科目は、終えても単位外
+    if (reg.length && lateF(p, sj.id)) return 'F';
     if (reg.some(k => +k === r.term && !r.closed[k])) return 'IP';
     if ((r.inc || {})[sj.id]) return 'I';
     if (done) return 'A';
@@ -1682,12 +1711,17 @@
     if (year >= 2 && !r.prevSchool && S.apl && S.apl.dept === p.id && S.apl.school) r.prevSchool = S.apl.school;   // 編入の認定単位に書く前の大学の名前
     S.openLv = S.openLv || {}; S.openLv[p.id] = 'S' + r.term;
   }
-  function termReady(p) { const r = regOf(p), list = r.terms[r.term]; return !!(list && list.length && !r.closed[r.term] && list.every(id => subjectDone(p, infoOf(p, id).sj) || (r.inc || {})[id] === r.term || cbeOk(p, id))); }
-  function closeTerm(p) {
-    const r = regOf(p), n = r.term, list = r.terms[n] || [], name = tlName(p, r.tl[n] || tlCode(p));
+  function termReady(p) { const r = regOf(p), list = r.terms[r.term]; return !!(list && list.length && !r.closed[r.term] && list.every(id => subjectDone(p, infoOf(p, id).sj) || (r.inc || {})[id] === r.term || cbeOk(p, id) || lateF(p, id))); }
+  // keep（学年暦の区切り、autoEnd）：学んでいる途中の科目は F にせず、週も期限もそのままで次の学期へ。単位外の科目は、いつもそのまま続く
+  const liveNow = (p, id) => !subjectDone(p, infoOf(p, id).sj) && !cbeOk(p, id) && !lateF(p, id) && (regOf(p).inc || {})[id] !== regOf(p).term;   // 今学期に、まだ学んでいる途中
+  function closeTerm(p, keep) {
+    const r = regOf(p), n = r.term, all = r.terms[n] || [], go = keep ? all.filter(id => liveNow(p, id)) : [], list = all.filter(id => !go.includes(id)),
+      au0 = (r.audit || {})[n] || [], goA = au0.filter(id => { const o = runOf(r, id); return !subjectDone(p, infoOf(p, id).sj) && o && !o.over; }), name = tlName(p, r.tl[n] || tlCode(p));
+    if (go.length) r.terms[n] = list; if (goA.length) r.audit[n] = au0.filter(id => !goA.includes(id));
     r.inc = r.inc || {};
     Object.keys(r.inc).forEach(id => { if (subjectDone(p, infoOf(p, id).sj)) delete r.inc[id]; else if (r.inc[id] < n) { const t0 = r.inc[id]; r.fails[t0] = (r.fails[t0] || []).concat(id); delete r.inc[id]; } });   // I の期限：次の学期の終わり
-    r.fails[n] = list.filter(id => !subjectDone(p, infoOf(p, id).sj) && r.inc[id] !== n && !cbeOk(p, id));
+    r.fails[n] = [...new Set((r.fails[n] || []).concat(list.filter(id => !subjectDone(p, infoOf(p, id).sj) && r.inc[id] !== n && !cbeOk(p, id))))];
+    list.concat(au0).forEach(id => { if (r.run && !goA.includes(id)) delete r.run[id]; });   // 終わった科目・F の科目は、次にとる時は1週目から
     const att = attendance(p, n, shiftDay(today(), 7)); if (att) { r.att = r.att || {}; r.att[n] = att; }   // 学期を終えた週までふくめて記録
     r.closed[n] = true; r.term = n + 1; r.deg = r.deg || {};
     if (r.mplanNext) { r.mplan = r.mplanNext; delete r.mplanNext; }   // 学期の途中に届け出た専攻は、学期の区切りで入れかえる
@@ -1695,12 +1729,16 @@
     if (!r.deg.aa && !(r.xfer && r.xfer.entry) && termsOk(p, aa) && degreeMet(aa, e, p)) { r.deg.aa = today(); got.push(aa); }
     if (!r.deg.ba && termsOk(p, ba) && (!langDept(p) || r.xfer && r.xfer.ok) && degreeMet(ba, e, p)) { r.deg.ba = today(); got.push(ba); }
     S.openLv = S.openLv || {}; S.openLv[p.id] = 'S' + curSem(p);
-    return { name, fails: r.fails[n].map(id => infoOf(p, id)), got, e };
+    go.concat(goA).forEach(id => { if ((r.since || {})[id]) r.since[id].t = n + 1; const f = (S.fin || {})[p.id + '|' + id]; if (f && f.term === n) f.term = n + 1; });   // 合格した講・期末を受けた回数も続き
+    if (goA.length) (r.audit = r.audit || {})[n + 1] = goA;
+    if (go.length) { r.terms[n + 1] = go; r.tl[n + 1] = tlCode(p); const sp = termSpan(today()); (r.dates = r.dates || {})[n + 1] = { s: sp.s, e: sp.e }; }
+    return { name, on: go.length, fails: r.fails[n].map(id => infoOf(p, id)), got, e };
   }
   function termEndHtml(p, c) {
     return `<p class="levelup">${t('{0} 修了！', esc(c.name))}</p>
       ${c.got.map(d => `<p class="levelup">🎓 ${t('{0} を取得！', esc(nm(d)))}</p>`).join('')}
       ${c.fails.length ? `<p class="can">${t('F（次の学期に取り直せます）：')}${c.fails.map(x => esc(x.code + ' ' + nm(x.sj))).join(t('・'))}</p>` : ''}
+      ${c.on ? `<p class="can">${t('学んでいる途中の {0} 科目は、週も期限もそのままで、次の学期に続きます。', c.on)}</p>` : ''}
       ${c.got.some(d => d.id === 'aa') ? `<p class="can">${t('準学士がそろったので、3年（学士の課程）へ進みます。')}</p>` : ''}`;
   }
   const xferReady = p => { const x = regOf(p).xfer; return !x || !x.last || shiftDay(x.last, XFER_WAIT) <= today(); };
@@ -2019,12 +2057,13 @@
     if (blockedFor(pack(), 'reg')) return integBlock(pack());
     if (enrollOut(pack())) return statusPage();   // 除籍のあいだは、学籍のページで再入学してから
     const p = pack(), r = regOf(p), list = regChoices(p), rec = recommend(p), cs = curSem(p);
-    const locked = new Set();   // 科目はどれも自由に外せる（2026-12-05 ひびき「科目選択で科目は自由に解除できる」。前は今の学期の必須をロックしていた）。外しても、それまでの点は消えない
+    const locked = new Set((r.terms[r.term] || []).filter(id => lateF(p, id)));   // 期限を過ぎて F になった科目は、今学期の成績に残る。ほかの
+    // 科目はどれも自由に外せる（2026-12-05 ひびき「科目選択で科目は自由に解除できる」。前は今の学期の必須をロックしていた）。外しても、それまでの点は消えない
     const sel = new Map();   // id → 'cr'（単位）/ 'au'（単位外）
     let fullTry = false;   // 6科目の時に足そうとした → 1回だけ言う
     const dk = p.id + '|' + r.term;
     if (regScreen.draft && regScreen.draft.k === dk) regScreen.draft.sel.forEach(([id, v]) => sel.set(id, v));   // シラバスを見てもどった時は、選びかけをそのまま
-    else { (r.terms[r.term] || rec).forEach(id => sel.set(id, 'cr')); ((r.audit || {})[r.term] || []).forEach(id => sel.set(id, 'au')); }
+    else { const au0 = (r.audit || {})[r.term] || []; (r.terms[r.term] || rec.filter(id => !au0.includes(id)).slice(0, Math.max(0, MAX_COURSES - liveIds(p, au0).length))).forEach(id => sel.set(id, 'cr')); au0.forEach(id => sel.set(id, 'au')); }   // 前の学期から続く単位外の科目も、6科目に数える
     regScreen.draft = null;
     // あなたへのおすすめ（2026-12-22 ひびき「科目追加で、学生の分析により、おすすめの科目を提供するのはどうだろうか？」）：中身は js/rec.js。画面を開いた時に1回だけ決める（足しても並びは動かない）
     const mineRec = (() => { if (regScreen.rec && regScreen.rec.k === dk && regScreen.rec.keep) { regScreen.rec.keep = false; return regScreen.rec.v; }
@@ -2056,12 +2095,12 @@
           <div class="chipsrow">${CUES.map(c => `<button class="fchip ${plan.cue === c ? 'on' : ''}" data-cue="${esc(c)}">${t(c)}</button>`).join('')}</div>
           <p class="small">${t('1回')}</p>
           <div class="chipsrow">${[10, 15, 20, 30, 45, 60].map(m => `<button class="fchip ${plan.min === m ? 'on' : ''}" data-min="${m}">${t('{0} 分', m)}</button>`).join('')}</div>
-          <p class="small">${esc(extNote(dates))}</p>
+          <p class="small">${esc(runNote())}</p>
           ${plan.days.length ? `<p class="small">${t('この予定で、アプリで週 約{0}分。のこりは読む・聞くなどの自習で。', plan.days.length * plan.min)}</p>` : `<p class="small">${t('曜日を選ばなくても申請できます。あとでメニューから決められます。')}</p>`}
         </div>`;
     };
     const paint = () => {
-      const live = [...sel].filter(([id]) => !finished(p, id)), doneN = sel.size - live.length;   // 履修済みは数えない（2026-12-23）
+      const live = [...sel].filter(([id]) => !finished(p, id)), doneN = sel.size - live.length - [...sel].filter(([id]) => lateF(p, id)).length;   // 履修済みは数えない（2026-12-23）
       const sum = xs => xs.filter(([, v]) => v === 'cr').reduce((a, [id]) => a + infoOf(p, id).sj.credits, 0), cr = sum(live), crAll = sum([...sel]), au = live.filter(([, v]) => v === 'au').length;
       const recL = list.filter(x => rec.includes(x.sj.id)), more = list.filter(x => !rec.includes(x.sj.id) && !x.sj.xl && (filter === 'all' || (filter === 'core' ? x.sj.core : x.sj.cat === filter)));
       const xl = list.filter(x => x.sj.xl && !rec.includes(x.sj.id) && (filter === 'all' || filter === 'gen'));
@@ -2074,9 +2113,9 @@
       const keyOf = ([id, v]) => id + '|' + v, saved = new Set((r.terms[r.term] || []).map(id => id + '|cr').concat(((r.audit || {})[r.term] || []).map(id => id + '|au')));
       const registered = !!r.terms[r.term], changed = !registered || saved.size !== sel.size || [...sel].some(e => !saved.has(keyOf(e)));
       const selHtml = `<div class="regsel" id="regsel"><p class="rsh"><b>${t('選択した科目')}</b><span>${t('{0} / {1} 単位', cr, maxCr(p))}</span>${registered ? (changed ? `<span class="tag warn">${t('未確定の変更')}</span>` : `<span class="tag ok">${t('確定済み')}</span>`) : `<span class="tag warn">${t('未確定')}</span>`}</p>
-        ${mine.length ? `<ul>${mine.map(x => `<li><span class="code">${esc(x.code)}</span><b>${esc(nm(x.sj))}</b>${sel.get(x.sj.id) === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}<span class="cr">${t('{0} 単位', x.sj.credits)}</span><button class="rx" data-id="${esc(x.sj.id)}" aria-label="${esc(t('外す') + ' ' + nm(x.sj))}">✕</button></li>`).join('')}</ul>` : `<p class="small">${t('下の一覧から科目を選んでください。')}</p>`}
+        ${mine.length ? `<ul>${mine.map(x => `<li><span class="code">${esc(x.code)}</span><b>${esc(nm(x.sj))}</b>${sel.get(x.sj.id) === 'au' ? `<span class="tag">${t('単位外')}</span>` : ''}<span class="cr">${t('{0} 単位', x.sj.credits)}</span>${locked.has(x.sj.id) ? '<span class="tag f">F</span>' : `<button class="rx" data-id="${esc(x.sj.id)}" aria-label="${esc(t('外す') + ' ' + nm(x.sj))}">✕</button>`}</li>`).join('')}</ul>` : `<p class="small">${t('下の一覧から科目を選んでください。')}</p>`}
         <p class="small">${t('同時に学べるのは {0} 科目まで（単位外もふくむ。履修済みは数えません）。', MAX_COURSES)}${doneN ? `<b>${t('今学期の履修済み {0} 科目。', doneN)}</b>` : ''}${t('目安は {0}〜{1} 単位（1単位＝毎週1時間）。', CR_GUIDE[0], CR_GUIDE[1])}${deanOf(p) ? t('前の学期の成績が優秀（GPA {0}）なので、今学期は {1} 単位までとれます。', deanOf(p).gpa.toFixed(2), HONOR_CR) : t('上限は {0} 単位。前の学期の GPA が {1} 以上なら {2} 単位まで。', MAX_CR, HONOR_GPA, HONOR_CR)}</p>
-        <p class="small">${t('選んだだけでは登録されません。「確定する」を押すと今学期の科目になります。確定のあとも、科目はいつでも外せます（それまでの点は消えません）。')}</p></div>`;
+        <p class="small">${t('選んだだけでは登録されません。「確定する」を押すと今学期の科目になります。確定のあとも、科目はいつでも外せます（それまでの点は消えません）。')}${t('また足した時は、続きの週から始まります。')}</p></div>`;
       /* 科目選択＝新しい興味を探して、選んで、試してみるページ（2026-12-05 ひびき「科目選択ページでは、新しい興味あるものを探して選んで勉強してみる。
          この経験は、一つの講座をやり通すより、自分の好きなものを探すためにでもある」）。
          上に「今学期にとる科目」（押せば外れる）と申請ボタン。下は探すための棚：おすすめ・まだ試していない分野・分野ごと・ほかの学科。
@@ -2182,7 +2221,7 @@
     const canRedo = next && was && semNo(was) <= 6 && was.cefr && langDept(p);   // 英語の6段階（A1〜B2+）だけ
     const redoHtml = !canRedo ? '' : redone ? `<div class="redo on"><p>${t('OK！ 次の学期も {0} です。2回目は、きっと楽に感じます。', esc(was.cefr))}</p><button class="linkb" id="redo">${t('やっぱり次のレベルへ進む')}</button></div>`
       : `<div class="redo"><p>${t('むずかしかった？ 同じレベルをもう1学期やってもいいです。単位と記録はそのまま。')}</p><button class="go ghost" id="redo">${t('{0} をもう1学期やる', esc(was.cefr))}</button></div>`;
-    app.innerHTML = `<section class="result">${termEndHtml(p, c)}${redoHtml}<div class="row"><button class="go ghost" id="home">${t('ホームへ')}</button>${next ? `<button class="go" id="again">${t('次の学期の科目選択へ')}</button>` : ''}</div></section>`;
+    app.innerHTML = `<section class="result">${termEndHtml(p, c)}${redoHtml}<div class="row"><button class="go ghost" id="home">${t('ホームへ')}</button>${next ? `<button class="go" id="again">${c.on ? t('科目を追加・変更') : t('次の学期の科目選択へ')}</button>` : ''}</div></section>`;
     if (canRedo) document.getElementById('redo').onclick = () => { r.redo = r.redo || {};
       if (redone) { r.rep = Math.max(0, (r.rep || 0) - 1); delete r.redo[r.term]; } else { r.rep = (r.rep || 0) + 1; r.redo[r.term] = was.id; }
       S.openLv = S.openLv || {}; S.openLv[p.id] = 'S' + curSem(p); save(); termEndScreen(c); };
@@ -3548,11 +3587,11 @@
   function contUnit(p) {
     if (!isUni(p)) return nextUnit(p);
     const r = regOf(p), ids = r.closed[r.term] ? [] : liveIds(p, (r.terms[r.term] || []).concat((r.audit || {})[r.term] || [])), day = u => (S.lp || {})[p.id + '|' + u.id] || (S.passOn || {})[p.id + '|' + u.id] || '';
-    const c = [...new Set(ids)].map(id => infoOf(p, id)).filter(Boolean).map(({ sj }) => {
+    const wt = weekTodo(p, r).by, c = [...new Set(ids)].map(id => infoOf(p, id)).filter(Boolean).map(({ sj }) => {
       const us = sj.units || [], n = us.find(u => unitOpen(u) && !passed(p.id, u)), here = S.cont && us.some(u => u.id === S.cont.u);
-      return { n, d: us.reduce((a, u) => day(u) > a ? day(u) : a, here ? S.cont.d + '+' : '') };   // 同じ日なら、最後に開いた科目を先に
-    }).filter(x => x.n);
-    return c.length ? c.reduce((a, b) => b.d > a.d ? b : a).n : null;
+      return { n, on: ((wt[sj.id] || {}).left || 0) > 0 || !!(n && fixOf(n)), d: us.reduce((a, u) => day(u) > a ? day(u) : a, here ? S.cont.d + '+' : '') };   // 同じ日なら、最後に開いた科目を先に
+    }).filter(x => x.n), wk = c.filter(x => x.on);   // 今週の分がのこっている科目（とまちがい直しの途中）を先に（2026-12-30）
+    return c.length ? (wk.length ? wk : c).reduce((a, b) => b.d > a.d ? b : a).n : null;
   }
   const credits = (p, l) => l.subjects.reduce((a, sj) => [a[0] + ((isUni(p) ? crCnt(p, sj) : subjectDone(p, sj)) ? sj.credits : 0), a[1] + sj.credits], [0, 0]);
   const LOGO = `<img class="logo seal" src="seal.svg" alt="" width="40" height="40">`, SEAL = `<img class="logo seal" src="seal.svg" alt="" width="40" height="40">`;   // 正式な書類（合格通知など）は円の印
@@ -4418,6 +4457,7 @@
       <h1 class="syt">${esc(nm(sj))}</h1>
       ${endedBox(p, sj)}
       <div class="cprog2"><span class="cseg ${us.length > 20 ? 'many' : ''}" aria-hidden="true">${us.map(u => `<i class="${passed(p.id, u) ? 'on' : ''}"></i>`).join('')}</span><span class="small">${t('できた講 {0} / {1}', got, us.length)}</span></div>
+      ${((o) => lateF(p, id) && !subjectDone(p, sj) ? `<p class="small runl">${t('期限を過ぎたので F になりました。次の学期に取り直せます。')}</p>` : !o || !(inCur || aud) || subjectDone(p, sj) || (r.closed || {})[r.term] ? '' : `<p class="small runl"><b>${t('{0}週目', o.w)}</b> / ${o.n} · ${t('15週目は {0} まで', esc(dShort(o.due)))}${aud ? '' : ' · ' + t('期限 {0}', esc(dShort(o.end)))}</p>`)(runOf(r, id))}
       ${nx && !gone ? `<button class="go big" id="cNext">▶ ${t('次の講：{0}', esc(nm(nx)))}</button>` : finTop ? finalBtn(p, sj) : ''}
       ${sj.cram ? `<a class="go ghost cram" href="${esc(sj.cram)}">📝 ${uiLang() === 'ja' ? '試験前のまとめ・模擬テスト' : 'Exam review and practice test (Japanese)'}</a>` : ''}
       ${preOpen ? `<ul class="cl one">${row({ n: '🧭', x: t('はじめの力チェック'), s: t('学ぶ前に {0} 問・約{1}分・成績に入りません', preN, Math.max(3, Math.round(preN / 2))), at: 'id="cPre"', v: go(t('はじめる')) })}</ul>`
@@ -4541,12 +4581,13 @@
     const ymd = x => x.replace(/-/g, ''), now = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', uid = (r.student ? r.student.id : 'tu') + '-' + r.term;
     const ev = [];
     const day = (dt, title, k) => ev.push(['BEGIN:VEVENT', `UID:${uid}-${k}@towana`, `DTSTAMP:${now}`, `DTSTART;VALUE=DATE:${ymd(dt)}`, `DTEND;VALUE=DATE:${ymd(shiftDay(dt, 1))}`, `SUMMARY:${title}`, 'END:VEVENT'].join('\r\n'));
-    day(d.s, 'Genrai Academy: term starts', 's'); day(d.e, 'Genrai Academy: term ends', 'e');
+    const live = (r.terms[r.term] || []).filter(id => liveNow(p, id)).map(id => ({ c: infoOf(p, id).code, id, o: runOf(r, id) })).filter(x => x.o), last = live.reduce((a, x) => x.o.due > a ? x.o.due : a, '') || d.e;
+    day(d.s, 'Genrai Academy: term starts', 's'); live.forEach(x => { day(x.o.due, `Genrai Academy: ${x.c} week 15 ends`, 'w15-' + x.id); day(x.o.end, `Genrai Academy: ${x.c} deadline`, 'due-' + x.id); });   // 期限は科目ごと（2026-12-30）
     const pl = r.plan, tt = timetable(p, r);
     if (pl && pl.fixed && pl.time) pl.days.forEach(wd => {
       let first = d.s; for (let k = 0; k < 7; k++) { const [y, m, x] = first.split('-').map(Number); if (new Date(y, m - 1, x).getDay() === wd) break; first = shiftDay(first, 1); }
       const hm = pl.time.replace(':', ''), codes = (tt[wd] || []).map(id => infoOf(p, id).code).join(', ');
-      ev.push(['BEGIN:VEVENT', `UID:${uid}-w${wd}@towana`, `DTSTAMP:${now}`, `DTSTART:${ymd(first)}T${hm}00`, `DURATION:PT${pl.min}M`, `RRULE:FREQ=WEEKLY;UNTIL=${ymd(d.e)}T235959`, `SUMMARY:English class${codes ? ': ' + codes : ''}`, 'URL:https://towananika.github.io/lang/', 'END:VEVENT'].join('\r\n'));
+      ev.push(['BEGIN:VEVENT', `UID:${uid}-w${wd}@towana`, `DTSTAMP:${now}`, `DTSTART:${ymd(first)}T${hm}00`, `DURATION:PT${pl.min}M`, `RRULE:FREQ=WEEKLY;UNTIL=${ymd(last)}T235959`, `SUMMARY:English class${codes ? ': ' + codes : ''}`, 'URL:https://towananika.github.io/lang/', 'END:VEVENT'].join('\r\n'));
     });
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Genrai Academy//Lang//EN', 'CALSCALE:GREGORIAN'].concat(ev, ['END:VCALENDAR']).join('\r\n');
   }
@@ -4567,11 +4608,6 @@
     return { pct: kept.length ? Math.round(kept.reduce((a, b) => a + b, 0) / (kept.length * plan) * 100) : 100, weeks: weeks.length, ex, plan };
   }
   const attWhy = () => `<details class="attwhy"><summary>${t('なぜ毎日少しずつ？')}</summary><p class="small">${t('同じ時間なら、まとめて1回より、間をあけて何回かに分けたほうが長く覚えています（Cepeda ほか 2006）。習慣は毎日のくり返しでできますが、1日休んでもこわれません（Lally ほか 2010）。だから連続記録ではなく、週ごとの出席にしています。')}</p><p class="small">${t('出席：週の予定の日数まで、学んだ日を数えます（どの曜日でも）。学期に2週は、やむを得ない欠席として数えません。出席は成績表に出ますが、GPA には入りません。')}</p></details>`;
-  function termWeek(r) {
-    const d = termDates(r); if (!d) return null;
-    const pe = planEnd(d), n = Math.max(2, Math.ceil((dayDiff(d.s, pe) + 1) / 7));   // 学期の週の数（クォーターの終わりまで。期末の申請・延長中は延長の終わりまで）
-    return { w: Math.max(1, Math.min(n, Math.floor(dayDiff(d.s, today()) / 7) + 1)), n, s: d.s, e: pe, over: today() > d.e };
-  }
   // おかえりモード：前に学んだ日から3日以上あいたら。3日学ぶか、7日たつと終わる
   function lightOn(p) {
     const r = regOf(p), ds = S.days || [], prev = ds.filter(d => d < today()).sort().pop();
@@ -4591,20 +4627,18 @@
     if (nx) { const sj = subjectOf(p, nx); left = sj.units.slice(0, sj.units.indexOf(nx)).filter(u => !passed(p.id, u)).length; }
     return { last, nx, left, open: nx && unitOpen(nx) };
   }
-  // 週のペース（2026-12-04 ひびき「学期のように期限を、週ごとにやることを見せる」）：15週のうち 8週目は追いつく週、15週目は期末。
-  // 授業は残りの13週に均等に。週の締めは日曜だが、遅れても受けられる（やわらかい締め切り）。かたい締め切りは期末だけ
-  // 2026-12-06 から学期は季節で長さが変わる（13〜26週）：最後の週が期末、その前の週に授業を均等に
-  function pace(p, r, tw) {
-    if (!tw) return null;
-    const us = (r.terms[r.term] || []).flatMap(id => infoOf(p, id).sj.units || []), n = us.length; if (!n) return null;
-    const sw = Math.max(1, tw.n - 1), due = w => Math.ceil(n * Math.min(w, sw) / sw), done = us.filter(u => passed(p.id, u)).length;
-    const wkN = due(tw.w) - due(tw.w - 1), left = Math.max(0, due(tw.w) - done);
-    return { n, done, left, wkN, late: Math.max(0, due(tw.w - 1) - done), catchup: false, finals: tw.w >= tw.n, wLeft: tw.n - tw.w };
-  }
-  function behind(p, r, tw) {   // 学期の進みより授業の進みが大きく遅れている
-    if (!tw || tw.w < 4) return false;
-    const us = (r.terms[r.term] || []).flatMap(id => infoOf(p, id).sj.units);
-    return us.length && us.filter(u => passed(p.id, u)).length / us.length + 0.25 < tw.w / tw.n;
+  /* 今週やること（2026-12-30）：週の数字は科目ごとにちがうので、ホームでは今週の分を1つに合わせて出す。
+     want＝その科目の今週の日曜までの講、left＝のこり、late＝先週までの分ののこり（遅れても受けられる）。余裕の週は、のこりを期限までの週で等分、did＝今週合格した講。15週目からは期末も1つと数える */
+  function weekTodo(p, r) {
+    const n = r.term, ws = weekStart(today()), o = { left: 0, late: 0, did: 0, fin: 0, by: {} };
+    if ((r.closed || {})[n]) return o;
+    [...new Set(((r.terms || {})[n] || []).concat((r.audit || {})[n] || []))].forEach(id => {
+      const w = runOf(r, id), x = infoOf(p, id); if (!w || !x || finished(p, id)) return;
+      const us = x.sj.units || [], got = us.filter(u => passed(p.id, u)).length, did = us.filter(u => passed(p.id, u) && ((S.passOn || {})[p.id + '|' + u.id] || '') >= ws).length,
+        wl = Math.max(1, Math.ceil((dayDiff(ws, w.end) + 1) / 7)), left = w.spare ? Math.max(0, Math.ceil((us.length - got + did) / wl) - did) : Math.max(0, runTo(us.length, w.w) - got), fin = w.w >= RUN_W && needFinal(p, x.sj) ? 1 : 0;
+      o.by[id] = { w, left, fin }; o.left += left; o.fin += fin; o.did += did; if (!w.spare) o.late += Math.max(0, runTo(us.length, w.w - 1) - got);
+    });
+    return o;
   }
   // 次の授業の「つかみ」：好奇心があると覚えやすい（Gruber et al. 2014）。授業の hook、なければ本文の最初の問いかけ
   const WHENS = ['Morning', 'Lunch', 'Evening', 'Night'];
@@ -4804,7 +4838,8 @@
     const r = r0, ph = phase(p), e = earned(p), light = lightOn(p), wk = weekLog(), sto = storyInfo(p);
     const reg = !!(r.terms[r.term] && !r.closed[r.term]);
     if (reg) { r.dates = r.dates || {}; if (!r.dates[r.term]) { const sp = termSpan(today()); r.dates[r.term] = { s: sp.s, e: sp.e }; } }
-    const tw = reg ? termWeek(r) : null, att = reg ? attendance(p, r.term) : null;
+    if (reg && runSync(p, r)) save();
+    const wt = reg ? weekTodo(p, r) : null, att = reg ? attendance(p, r.term) : null;
     const aa = degOf(p, 'aa'), ba = degOf(p, 'ba'), target = r.deg && r.deg.aa || (r.xfer && r.xfer.entry) ? ba : aa;
     const cur = reg ? r.terms[r.term] : [], crReg = cur.reduce((a, id) => a + infoOf(p, id).sj.credits, 0), crGot = cur.filter(id => subjectDone(p, infoOf(p, id).sj)).reduce((a, id) => a + infoOf(p, id).sj.credits, 0);
     const needReg = (ph === 'study' || ph === 'ext') && !r.terms[r.term];
@@ -4818,11 +4853,10 @@
       : ['unit', nm(nu), (subjectOf(p, nu) ? (infoOf(p, subjectOf(p, nu).id) || {}).code + ' ' + nm(subjectOf(p, nu)) : '')];
     const name = myName(), yr = Math.min(4, Math.ceil(curSem(p) / 2));
     const planDays = (r.plan && r.plan.days.length) || 3, todayPlan = r.plan && r.plan.days.includes(new Date().getDay());
-    const studied = (S.log || {})[today()], pc = reg ? pace(p, r, tw) : null;
+    const studied = (S.log || {})[today()], pc = wt;
     const homeLine = studied && (studied.u || studied.r || studied.s) ? ['rest', t('Nice work today. See you tomorrow!')]
       : act[0] === 'reg' ? ['hi', t('A new term! Pick your courses with me.')]
       : act[0] === 'final' ? ['try', t('Final exam time. You have practiced for this.')]
-      : pc && pc.catchup ? ['hi', t('Catch-up week. No new lessons are due. Finish what is left, or rest.')]
       : pc && pc.left && pc.late ? ['hi', t('A few lessons are waiting. Late is OK. One at a time.')]
       : act[0] === 'rv' ? ['hi', t('A few words want to see you again.')]
       : todayPlan ? ['hi', t("It's a class day. Just one short class?")]
@@ -4835,7 +4869,7 @@
     const items = light ? [
       ['rv', t('復習を1回'), studied && (studied.r || studied.u) ? '✓ ' + t('今日') : rv.length ? t('{0}問', Math.min(rv.length, ROUND)) : t('なし'), !!(studied && (studied.r || studied.u)), !rv.length && !nu]
     ] : [
-      ...(pc && !pc.finals && !needReg ? [['unit', t('Lessons'), pc.left ? (pc.late ? t('{0} to catch up · late is OK', pc.left) : t('{0} left · by Sunday', pc.left)) : '✓ ' + t('on pace'), !pc.left, !nu]] : []),
+      ...(pc && !needReg ? [['unit', t('Lessons'), pc.left ? (pc.late ? t('{0} to catch up · late is OK', pc.left) : t('{0} left · by Sunday', pc.left)) : '✓ ' + t('on pace'), !pc.left, !nu]] : []),
       ['rv', t('復習'), wk.r ? '✓' : rv.length ? t('{0}問', rv.length) : t('なし'), !!wk.r || !rv.length, !rv.length],
       ['unit', t('授業の日'), t('{0} / {1} 日', Math.min(wk.days, planDays), planDays), wk.days >= planDays, needReg],
       ...(sto ? [['story', t('ストーリー'), wk.s ? '✓' : sto && sto.open ? nm(sto.nx) : sto && sto.nx ? t('あと {0} 回', sto.left) : t('なし'), !!wk.s, !(sto && (sto.open || sto.last))]] : [])
@@ -4845,42 +4879,31 @@
        今日の復習は別のページ（#review）、今週・目標は成績のタブ */
     const incIds = Object.keys(r.inc || {}).filter(id => r.inc[id] < r.term && !subjectDone(p, infoOf(p, id).sj));
     const audIds = reg ? ((r.audit || {})[r.term] || []).filter(id => !cur.includes(id)) : [];
-    /* 修了日と今週の分（2026-12-06 ひびき「学習完了日付を設定して、今週までやるべきところをおしえてくれれば」「説明が多いとだめ」「グラフでシンプルに」）：
-       終わらせる日（r.goal.due）を決めると、科目ごとに「今週の日曜までに第N講まで」を出す。週のはじめ（月曜）までの合格数から、残りを残りの週で等分。
-       グラフは進み具合の棒に、今週の分を色を変えて重ねるだけ。言葉は日付と「今週 あと N 講」だけ */
-    // 修了日は学期（春夏秋冬）の終わりに自動で（2026-12-06 ひびき「学習完了日は学期によって区分される。春夏秋冬」「自動に」）
-    const td = reg ? termDates(r) : null, gl = td ? { sc: 'all', due: planEnd(td) } : null, gIds = gl ? goalIds(p, gl) : [];
-    const wLeft = gl && tw ? Math.max(1, tw.n - tw.w + 1) : 0;   // ブロックの数と合わせる（今週をふくむ残りの週）
-    // 学期の週ごとの計画（2026-12-06 ひびき「学期によってグラフをブロックに」「学期期間により、ブロックはことなる」）：
-    // 学期の週の数だけブロック。講は最後の週（期末）の前までに等分、最後のブロックは期末
-    const planTo = (L, w) => { const N = tw ? tw.n : 1, lw = Math.max(1, N - 1); return w <= 0 ? 0 : w >= N ? L : Math.min(L, Math.ceil(L * w / lw)); };
-    // 月の表示はなし（2026-12-06 ひびき「月表示はいらなくていい」「ブロックもシンプルに並べる」）：週のブロックを同じ間かくで並べるだけ。月の目もり・月の区切りのすき間・期末の前のすき間はなくした
-    const wkT = (id, us) => (!gl || !tw || !gIds.includes(id)) ? null : planTo(us.length, tw.w);   // 今週の終わりまでに合格していたい講の数
-    let gTot = 0, gGot = 0, gTgt = 0;
     /* 分野の色（2026-12-21 ひびき「マイ学習ページで、色デザインと形の改善」→ カード B）：科目番号の頭の字で分野を決め、行の左に細い色の帯。
        押すボタンは紺・できた＝緑・今週の分＝黄のまま（色の役割は変えない）。色は style.css の .srow.f-* */
     const FIELD = { LA: 'la', LAS: 'la', GEN: 'la', ENG: 'lang', SPA: 'lang', FRE: 'lang', LIN: 'lang', HUM: 'hum', PHI: 'hum', LIT: 'hum', REL: 'hum', ART: 'hum', HIS: 'hum', ECO: 'soc', PSY: 'soc', SOC: 'soc', POL: 'soc', ANT: 'soc', SCI: 'sci', PHY: 'sci', BIO: 'sci', ENV: 'sci', STA: 'sci', DAT: 'sci', AI: 'sci', KOR: 'ea', JPN: 'ea', CHN: 'ea' };
     const fieldOf = code => FIELD[String(code || '').split(' ')[0]] || 'la';
     const rowIds = cur.concat(incIds.filter(id => !cur.includes(id)), audIds), rowOf = id => {
       const x = infoOf(p, id), us = x.sj.units || [], got = us.filter(u => passed(p.id, u)).length, ni = us.findIndex(u => !passed(p.id, u) && unitOpen(u)), nx = us[ni];
-      const tg = wkT(id, us); if (tg != null) { gTot += us.length; gGot += got; gTgt += Math.max(got, tg); }
+      const tw = runOf(r, id), lost = lateF(p, id);   // 週は科目ごと（2026-12-30）
       const pc0 = n => us.length ? Math.round(n / us.length * 100) : 0;
-      const fin = needFinal(p, x.sj), done = subjectDone(p, x.sj), tag = incIds.includes(id) ? 'I' : audIds.includes(id) ? t('単位外') : '';
+      const fin = needFinal(p, x.sj), done = subjectDone(p, x.sj), tag = lateF(p, id) && !done ? 'F' : incIds.includes(id) ? 'I' : audIds.includes(id) ? t('単位外') : '';
       // 1科目1行（2026-12-06 ひびき「科目がひと目で見えない」）：名前・進み具合、右に「次の講」のボタン。科目番号・「6/14」・％は出さず週のブロックだけ、単位外の科目にだけ名前の右に小さな印（2026-12-06 ひびき）
       const btn = done ? `<span class="sdone">✓ ${t('履修済み')}</span>`
+        : lost ? `<span class="slost">${t('次の学期に取り直せます')}</span>`
         : fin ? `<button class="sgo tocrs" data-crs="${esc(id)}">${t('期末')} ›</button>`   // 期末は科目のページで受ける（2026-12-21 ひびき「期末は、科目詳細ページでやるようにしよ。」）：ここは科目のページへ行くだけ
         : nx ? ((tr, x) => `<button class="sgo${tr ? ' retry' : ''}" data-tu="${esc(nx.id)}" title="${esc(nm(nx))}">${tr ? '↻' : '▶'} ${t('第{0}講', ni + 1)}${x ? ` <small>${t('あと {0} 問', x.ks.length)}</small>` : ''}</button>`)((S.units[p.id + '|' + nx.id] || 0) === 1, fixOf(nx)) : '';   // まちがい直しが残っている講は「↻ 第N講 あと 2 問」。点は出さない（2026-12-23。前は「↻ 第N講 67%」：2026-12-06 ひびき「1講勉強したのに、1講のままになっている」）
       // 進み具合は科目ごと（2026-12-06 ひびき「学習進捗は科目ごとに持つべき」）。今週の目標は文ではなくグラフで（「テキストではなく、グラフに」）：
       // 学期の週＝ブロック。合格した講でブロックが左から緑に埋まり、今週のブロックは枠で示す。最後のブロックは期末
-      const tb = tw && reg ? planTo(us.length, tw.w) : null;   // ブロックは単位外の科目にも
-      const lbl = tb == null || done ? '' : tb > got ? t('今週 第{0}講まで（あと {1}）', tb, tb - got) : t('今週の分はおわり');
+      const tb = tw && reg && !lost ? runTo(us.length, tw.w) : null;   // ブロックは単位外の科目にも
+      const lbl = tb == null || done ? '' : tw.spare ? t('期限 {0}', dShort(tw.end)) : tb > got ? t('今週 第{0}講まで（あと {1}）', tb, tb - got) : t('今週の分はおわり');
       const bar = tb == null && !done ? `<span class="cbar"><i style="width:${pc0(got)}%"></i></span>`
-        : `<span class="wblk"${lbl ? ` role="img" aria-label="${esc(lbl)}" title="${esc(lbl)}"` : ''}>${Array.from({ length: tw ? tw.n : 1 }, (_, k) => {
-            const w = k + 1, lo = planTo(us.length, w - 1), hi = planTo(us.length, w), last = tw && w === tw.n;
+        : `<span class="wblk"${lbl ? ` role="img" aria-label="${esc(lbl)}" title="${esc(lbl)}"` : ''}>${Array.from({ length: RUN_W }, (_, k) => {
+            const w = k + 1, lo = runTo(us.length, w - 1), hi = runTo(us.length, w), last = tw && w === tw.n;
             const f = done ? 1 : last ? 0 : hi > lo ? Math.max(0, Math.min(1, (got - lo) / (hi - lo))) : got >= hi ? 1 : 0;
             return `<i class="${tw && w === tw.w && !done ? 'now' : ''} ${tw && w <= tw.w && f < 1 && !done ? 'due' : ''} ${last ? 'fx' : ''}" style="--f:${Math.round(f * 100)}%"></i>`; }).join('')}</span>`;
-      return `<li class="srow f-${fieldOf(x.code)}${done ? ' done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}" title="${esc(x.code)}"><span class="sname"><b>${esc(nm(x.sj))}</b>${done || !us.length ? '' : `<span class="scnt">${got} / ${us.length}</span>`}${tag ? `<span class="stag">${esc(tag)}</span>` : ''}</span></button>${btn}</div>
-        ${bar}</li>`;
+      return `<li class="srow f-${fieldOf(x.code)}${done ? ' done' : ''}"><div class="srow1"><button class="shead" data-crs="${esc(id)}" title="${esc(x.code)}"><span class="sname"><b>${esc(nm(x.sj))}</b>${done || !us.length ? '' : `<span class="scnt">${tb == null ? '' : `<b>${t('{0}週目', tw.w)}</b> · `}${got} / ${us.length}</span>`}${tag ? `<span class="stag">${esc(tag)}</span>` : ''}</span></button>${btn}</div>
+        ${bar}${tb != null && !done && tw.spare && !audIds.includes(id) ? `<p class="sdue">${t('期限 {0}', esc(dShort(tw.end)))}</p>` : ''}</li>`;
     };
     /* 履修中を上に、履修済みは下に分けて、かくす・出すを自分で選べる（2026-12-23 ひびき「しゅうりょうした科目は非表示にできる」「しゅうりょうよりりしゅうがいいのでは」）。
        S.hideDone：かくすのは見た目だけ。成績・単位・復習はそのまま。数え方は liveIds */
@@ -4890,12 +4913,11 @@
     const must = needReg ? ['reg', t('科目選択'), t('この学期の科目を選ぶ')] : canX ? ['xfer', t('編入学テスト'), t('3年へ進むテスト')] : null;
     app.innerHTML = `
       <section class="home shelf-home">
-        ${tw && !(reg && shelf) ? `<p class="small sterm">${esc(termName(p))} · ${t('第{0}週 / {1}', tw.w, tw.n)}${pc && pc.finals ? ' · ' + t('Finals week') : ''}</p>` : ''}
+        ${reg && !shelf ? `<p class="small sterm">${esc(termName(p))}</p>` : ''}
         ${S.liveNote ? `<div class="inote soft"><p>${t('前のテストは、終わる前にページが閉じられたので、1回受けたと数えました（答えていない問いはまちがい）。')}</p></div>` : ''}
         ${suspended(p) ? `<div class="inote"><p><b>${t('謹慎中')}</b></p></div>` : ''}
         ${must ? `<button class="nextc" id="go"><span class="k">${t('次にやること')}</span><span class="nt">▶ ${esc(must[1])}</span><span class="small">${esc(must[2])}</span></button>` : ''}
-        ${reg && shelf ? goalLine(gl, gTot, gGot, gTgt, wLeft, termName(p)) : ''}
-        ${shelf && !must ? contCard(p) : ''}
+        ${reg && shelf ? weekCard(p, wt, must ? '' : contCard(p)) : shelf && !must ? contCard(p) : ''}
         ${shelf ? revLine(p) : ''}
         ${shelf ? `<div class="shelfh"><h2 class="group">${t('履修中の科目')}</h2><button class="addl" id="toReg2">＋ ${t('追加・変更')}</button></div>${rowsOn ? `<ul class="shelf">${rowsOn}</ul>` : `<p class="small">${t('今学期の科目はすべて履修済みです。「＋ 追加・変更」から次の科目を足せます。')}</p>`}${doneHtml}` : ''}
         ${ph === 'xfer' || ph === 'ext' ? uniHome(p, unitCard, null) : ''}
@@ -5321,11 +5343,15 @@
     if (R) { try { history.pushState(null, '', location.href); } catch (e) { /* なし */ } return; }   // 課・テストの途中は、もどるで抜けない
     route();
   });
-  /* 学期は学年暦の最終日のあと、自動で終わる（2026-12-06「学期を終える」ボタンをなくしたため）。まだの科目は F（closeTerm と同じ。I は次の学期まで） */
+  /* 期限は科目ごと（2026-12-30）：期限（runOf の end）を過ぎた科目だけ F。学期は成績表の区切り：
+     学年暦の最終日（次のクォーターの終わり）を過ぎ、終えた科目か F が1つでもあれば区切り、途中の科目は次の学期へ続く。1つも終わっていなければ、終わるまで区切らない（空の学期を作らない） */
   function autoEnd(p) {
-    if (!isUni(p)) return null; const r = regOf(p), d = (r.dates || {})[r.term];
-    if (!r.terms[r.term] || !r.terms[r.term].length || r.closed[r.term] || !d || !(d.e < today())) return null;
-    const c = closeTerm(p); save(); return c;
+    if (!isUni(p)) return null; const r = regOf(p), n = r.term, d = (r.dates || {})[n], list = (r.terms || {})[n];
+    if (!list || !list.length || r.closed[n]) return null;
+    let ch = runSync(p, r); const late = list.filter(id => liveNow(p, id) && (runOf(r, id) || {}).over);
+    if (late.length) { r.fails[n] = (r.fails[n] || []).concat(late); ch = true; }
+    const c = late.length && termReady(p) ? closeTerm(p) : d && d.e < today() && list.some(id => !liveNow(p, id)) ? closeTerm(p, true) : null;
+    if (c || ch) save(); return c;
   }
   /* 学習ダッシュボード（2026-12-13 生涯学習基盤の計画 08・09・11〜15）：中身は js/dash.js（新しい機能は別のファイルに。計画 02）。
      ここは画面の枠と、dash.js に渡す小さな窓口（twApi）だけ */
@@ -5787,7 +5813,8 @@
     const crOf = q => { const y = infoOf(p, q); return y ? y.sj.credits || 0 : 0; }, n = liveIds(p, cur).length + liveIds(p, au).length, crNow = liveIds(p, cur).reduce((a, q) => a + crOf(q), 0), c = x.sj.credits, mx = maxCr(p);
     const reg = !!r.terms[r.term], inC = cur.includes(id), inA = au.includes(id), fits = crNow + c <= mx;
     let msg = '', btn = '';
-    if ((inC || inA) && finished(p, id)) msg = '履修済みの科目です。';
+    if (inC && lateF(p, id)) msg = '期限を過ぎた科目です（F）。次の学期に取り直せます。';
+    else if ((inC || inA) && finished(p, id)) msg = '履修済みの科目です。';
     else if (inC || inA) { msg = done ? 'とりました。' : ''; msg += inA ? '今学期に単位外でとっています。' : '今学期にとっています。'; btn = `<button class="go ghost" id="trDrop">外す</button>`; }
     else if (!ok) msg = (done ? '外しました。' : '') + (hasCr(p, x.sj) ? '単位をとった科目です。' : '今学期は選べない科目です（準備中・閉講など）。');
     else if (n >= MAX_COURSES) msg = `同時に学べるのは ${MAX_COURSES} 科目までです（単位外もふくむ。履修済みは数えません）。1つ終えるか、<a href="${urlOf('register')}">科目選択</a>で外してから足してください。`;
@@ -6094,7 +6121,7 @@
         ${tb('pro')}
         <p><a class="go ghost" href="${urlOf('academics')}">学部と学科をくわしく見る →</a></p>`; })(),
         calendar: `        <table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
-        <p class="small">年4回（クォーター制）。学期のあいだは休みです。学期は申請した日の学期1つ（秋学期など）。その学期に終わらない科目は、自動で次の学期の終わりまで1回延長されます（学期の終わりに申請しても、期間を気にせず学べるように）。</p>`
+        <p class="small">年4回（クォーター制）。学期のあいだは休みです。学期は申請した日の学期1つ（秋学期など）。学期は成績表の区切りで、週と期限は科目ごとです。科目を足した週が1週目で、15週（14講と期末）で終わるのが目安、期限はそのあと${RUN_SPARE}週です。学期が変わっても、途中の科目は続きから学べます。</p>`
       };
       if (sub) {
         h = AB[sub];   // 前へ・次へ はなし（2026-12-06 ひびき「次へ使命　これ要らない」）
@@ -6250,7 +6277,7 @@
         <div class="ucards four">${L4.map(([kk, ic, nmx, d]) => `<a class="ucard ${mine || kk === 'mypage' ? '' : 'off'}" href="${urlOf(kk)}"><span class="ui" aria-hidden="true">${ic}</span><b>${nmx}</b><small>${d}</small></a>`).join('')}</div>
         ${mine ? '' : acctHtml()}`,
         registration: `<h2 class="group">科目の登録</h2><ul class="strl"><li>マイ学習の「＋ 科目を追加・変更」から、学期ごとに登録します。</li><li>同時に学べるのは <b>${MAX_COURSES} 科目まで</b>です（単位外の科目もふくみます。マイ学習の1画面にそろって見える数です）。<b>履修済みの科目は数えない</b>ので、1つ終えたら学期の途中でも1つ足せます。</li><li>単位は、履修中の科目を合わせて <b>${MAX_CR} 単位まで</b>です。目安は ${CR_GUIDE[0]}〜${CR_GUIDE[1]} 単位です。こえる分は「単位外」（単位にならない受講）でとれます。</li><li><b>成績優秀</b>：前の学期に ${HONOR_MIN} 単位以上の成績がつき、GPA が ${HONOR_GPA} 以上（4.0 満点）で F がなければ、次の学期は <b>${HONOR_CR} 単位まで</b>とれます。入学して最初の学期は対象外です。</li><li>科目の単位は 2・3・4・6 のどれかで、ふつうは 3 単位です。<b>1単位は毎週1時間</b>の学習が目安です（時間は目安で、単位は学習目標を身につけたかで決まります）。</li><li>登録できるのは、14講とテストがそろった科目です。<b>単位になるのは14講以上の科目だけ</b>で、14講に足りない科目は終えても単位外です。</li></ul>
-        <h2 class="group">変更と取り消し</h2><ul class="strl"><li>学期の途中でも、科目を足したり外したりできます。外しても、それまでの点は消えません。</li></ul>
+        <h2 class="group">変更と取り消し</h2><ul class="strl"><li>学期の途中でも、科目を足したり外したりできます。外しても、それまでの点は消えません。</li><li>週は科目ごとに、足した週を1週目として数えます。外している間は止まり、また足すと続きの週から始まります。</li><li>期限も科目ごとです。15週とそのあとの${RUN_SPARE}週で終わらない科目は F になります。</li></ul>
         <h2 class="group">関係するページ</h2><p><a href="${urlOf('students/courses/calendar')}">学年暦</a> · <a href="${urlOf('students/status/requirements')}">卒業要件</a> · <a href="catalog/">科目カタログ</a></p>`,
         grades: `<h2 class="group">成績のつけ方</h2><p>期末試験は学習目標ごとに出題し、点で成績をつけます。80 点から合格です。</p>
         <table class="tr grades"><tr class="gch"><th>成績</th><td>点</td><td>GPA の点</td></tr>${LETTERS.map((L, i) => `<tr><th>${L[1]}</th><td>${L[0]}〜${i ? LETTERS[i - 1][0] - 1 : 100}</td><td>${L[2].toFixed(1)}</td></tr>`).join('')}<tr><th>F</th><td>〜79</td><td>0.0（単位なし）</td></tr></table>
@@ -6262,8 +6289,8 @@
         <h2 class="group">認定の上限</h2><ul class="strl"><li>学位の単位のうち最低30単位と、それぞれの専攻・副専攻の半分以上は、現来書院で修得します。くわしくは<a href="${urlOf('students/status/requirements')}">卒業要件</a>へ。</li></ul>`,
         basics: statusSections(['enter', 'stay'], false), leave: statusSections(['leave']), quit: statusSections(['quit', 'out']), disc: statusSections(['disc'], false),
         requirements: `<ul class="strl">${STATUS_ITEMS.filter(x => x[0] === 'grad').map(([, t0, x]) => `<li><b>${t0}</b>：${x}</li>`).join('')}</ul>` + gradRulesHtml(),   // 卒業要件は 学籍 の下（2026-12-06 ひびき「学籍に卒業要件をいれたい」）。古い academics/requirements/ は転送
-        calendar: `${mine && (regOf(mine).dates || {})[regOf(mine).term] && (regOf(mine).terms[regOf(mine).term] || []).length ? `<p><button class="go ghost" data-ics="1">📅 今学期をカレンダーに入れる</button></p><p class="small">学期の初日と最終日（学ぶ曜日と時間を決めた人は、毎週の予定も）を、スマホやパソコンのカレンダーに入れるファイルです。</p>` : ''}<table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
-        <p class="small">年4回（クォーター制）。学期のあいだは休みです。学期は申請した日の学期1つ（秋学期など）。その学期に終わらない科目は、自動で次の学期の終わりまで1回延長されます（学期の終わりに申請しても、期間を気にせず学べるように）。</p>`,
+        calendar: `${mine && (regOf(mine).dates || {})[regOf(mine).term] && (regOf(mine).terms[regOf(mine).term] || []).length ? `<p><button class="go ghost" data-ics="1">📅 今学期をカレンダーに入れる</button></p><p class="small">学期の初日と、科目ごとの15週目の終わりと期限（学ぶ曜日と時間を決めた人は、毎週の予定も）を、スマホやパソコンのカレンダーに入れるファイルです。</p>` : ''}<table class="tr ucal"><tr><th>学期</th><th>期間</th></tr>${yr.map(q => `<tr${q.s <= today() && today() <= q.e ? ' class="now"' : ''}><td>${esc(q.n)}学期</td><td>${esc(dShort(q.s))} 〜 ${esc(dShort(q.e))}</td></tr>`).join('')}</table>
+        <p class="small">年4回（クォーター制）。学期のあいだは休みです。学期は申請した日の学期1つ（秋学期など）。学期は成績表の区切りで、週と期限は科目ごとです。科目を足した週が1週目で、15週（14講と期末）で終わるのが目安、期限はそのあと${RUN_SPARE}週です。学期が変わっても、途中の科目は続きから学べます。</p>`,
         certificates: `<ul class="strl"><li><b>成績証明書</b>：「記録」の成績のメニュー「印刷」から。PDF にも保存できます。</li><li><b>卒業証明書</b>：卒業すると、「記録」の卒業に印刷のボタンが出ます。</li><li>証明書には、現来書院がまだ公的な認定を受けていないことを書いています。単位・成績・学位は、現来書院の正直な学びの記録です。</li></ul>`,
         learning: `<h2 class="group">時間の使い方</h2><ul class="strl"><li>マイページの「わたしの週」で、学ぶ曜日を決めておくと続けやすくなります。授業は週ごとに分かれていて、遅れても受けられます。</li><li>長く1回より、短く何回も。1回20〜30分で区切ると、覚えたことが残りやすくなります。</li></ul>
         <h2 class="group">覚えて、思い出す</h2><ul class="strl"><li>読み返すより、思い出すほうが記憶に残ります（テスト効果）。講のおわりのクイズと「今日の復習」を使ってください。</li><li>まちがえた問題は、数日あけてもう一度。間をあけるほど長く残ります。</li></ul>
@@ -6421,10 +6448,13 @@
      予定の線（はじめ → 締切にゴール）・実績の線・このペースの予想の線を1つのグラフに出し、「締切に間に合いそうか」を1行で言う。
      根拠：具体的な目標と締切（Locke & Latham 2002）、進み具合を見て記録すると目標に届きやすい（Harkin ほか 2016、138の研究のメタ分析）。
      数えるのは合格した講（S.passOn の日付）。期末試験は数えない。r.goal = { sc: 'all' | 科目id, from, due } */
-  // 学習ページの上：学期・修了日・全体の棒（今週の分はしましま）・「今週 あと N 講」だけ
-  function goalLine(g, tot, got, tgt, wl, term) {   // 学習ページの上は1行：学期・修了日・残りの週（進み具合は科目ごと）
-    if (!g || !tot) return '';
-    return `<p class="gline1"><b>${esc(term)}</b> · ${t('{0} まで', esc(dShort(g.due)))} · ${t('あと {0} 週', wl)}</p>`;
+  // 学習ページの上：学期の名前と「今週やること」1つ（2026-12-30）。のこりの講・日曜まで・今週の棒・つづきから。科目ごとの週は、下の科目の行に
+  function weekCard(p, o, cont) {
+    const all = o.did + o.left + o.fin, rest = o.left + o.fin, any = Object.keys(o.by).length;
+    const txt = [o.left ? t('あと {0} 講', o.left) : '', o.fin ? t('期末 {0} 科目', o.fin) : ''].filter(Boolean).join(' · ');
+    return `<p class="gline1"><b>${esc(termName(p))}</b></p>${any ? `<section class="wkc" aria-labelledby="wkcH"><div class="wkh"><h2 id="wkcH">${t('今週やること')}</h2><p>${rest ? `<b>${txt}</b> <span>${t('日曜まで')}</span>` : `<b class="ok">✓ ${t('今週の分はおわり')}</b>`}</p></div>
+      <span class="cbar" aria-hidden="true"><i style="width:${all ? Math.round(o.did / all * 100) : 100}%"></i></span>
+      ${o.late ? `<p class="small">${t('うち {0} 講は先週までの分。遅れても受けられます。', o.late)}</p>` : ''}${cont}</section>` : cont}`;
   }
   const goalIds = (p, g) => { const r = regOf(p), ids = (r.terms || {})[r.term] || []; return g.sc === 'all' ? ids : ids.includes(g.sc) ? [g.sc] : []; };
   function goalData(p, g) {
@@ -6460,11 +6490,11 @@
   function goalHtml(p, edit) {
     const r = regOf(p); if (!r || !r.term) return '';
     const ids = (r.terms || {})[r.term] || []; if (!ids.length) return '';
-    const g = r.goal, dates = (r.dates || {})[r.term];
+    const g = r.goal;
     if (edit || !g) {
       if (!edit) return `<button class="rndc goalc0" id="goalSet"><span class="ri" aria-hidden="true">🎯</span><span><b>${t('目標と締切日を決める')}</b><span class="small">${t('進み具合をグラフで追って、締切に間に合いそうかがわかります')}</span></span></button>`;
-      const pe = dates && dates.e > today() ? planEnd(dates) : null, sc = (g && g.sc) || 'all', due = (g && g.due) || pe || shiftDay(today(), 30);
-      const quick = [[t('2週間後'), shiftDay(today(), 14)], [t('1か月後'), shiftDay(today(), 30)]].concat(pe ? [[t('学期の終わり'), pe]] : []).concat(pe && pe !== dates.e ? [[t('延長の終わり'), dates.e]] : []);
+      const pe = ids.map(id => runOf(r, id)).filter(o => o && o.due > today()).map(o => o.due).sort().pop() || null, sc = (g && g.sc) || 'all', due = (g && g.due) || pe || shiftDay(today(), 30);
+      const quick = [[t('2週間後'), shiftDay(today(), 14)], [t('1か月後'), shiftDay(today(), 30)]].concat(pe ? [[t('15週目の終わり'), pe]] : []);
       return `<div class="goalc" id="goalBox"><p class="k">🎯 ${t('わたしの目標')}</p>
         <p class="small">${t('何を')}</p><div class="chipsrow">${['all'].concat(ids).map(id => { const x = id === 'all' ? null : infoOf(p, id); return `<button class="fchip ${sc === id ? 'on' : ''}" data-gsc="${esc(id)}">${id === 'all' ? t('今学期の全科目') : esc(x ? x.code : id)}</button>`; }).join('')}</div>
         <p class="small">${t('いつまでに')}</p><div class="chipsrow">${quick.map(([l, v]) => `<button class="fchip ${due === v ? 'on' : ''}" data-gdue="${v}">${l}</button>`).join('')}
@@ -6536,7 +6566,7 @@
         <div class="chipsrow">${CUES.map(c => `<button class="fchip ${plan.cue === c ? 'on' : ''}" data-wcue="${esc(c)}">${t(c)}</button>`).join('')}</div>
         <p class="small">${t('1回')}</p>
         <div class="chipsrow">${[10, 15, 20, 30, 45, 60].map(m => `<button class="fchip ${plan.min === m ? 'on' : ''}" data-wmin="${m}">${t('{0} 分', m)}</button>`).join('')}</div>
-        ${dates ? `<p class="small">${esc(extNote(dates))}</p>` : ''}
+        ${dates ? `<p class="small">${esc(runNote())}</p>` : ''}
         ${plan.days.length ? `<p class="small">${t('この予定で、アプリで週 約{0}分。のこりは読む・聞くなどの自習で。', plan.days.length * plan.min)}</p>` : ''}
       </div></details>`;
   }

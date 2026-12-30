@@ -18,7 +18,7 @@ let fails = 0;
 const ok = (c, name, info) => { console.log((c ? '✓ ' : '✗ ') + name + (info ? '  ' + info : '')); if (!c) fails++; };
 // app.js の中（閉じた関数の中）を外から触れるように、最後の route(); の前に window.__T を差しこむ（テストの時だけ）
 const hook = ctx => ctx.route('**/univ/app.js', r => {
-  const s = fs.readFileSync(path.join(ROOT, 'univ/app.js'), 'utf8').replace(/\n {2}route\(\);\n(?![\s\S]*\n {2}route\(\);\n)/, '\n  window.__T = { S, get R() { return R; }, quickStart, PACKS, regOf, startUnit, nextUnit, sjInfo, begin, finalQs, showQ, earned };\n  route();\n');
+  const s = fs.readFileSync(path.join(ROOT, 'univ/app.js'), 'utf8').replace(/\n {2}route\(\);\n(?![\s\S]*\n {2}route\(\);\n)/, '\n  window.__T = { S, get R() { return R; }, quickStart, PACKS, regOf, startUnit, nextUnit, sjInfo, begin, finalQs, showQ, earned, runOf, runSync, weekTodo, lateF, autoEnd, edSync, lecSt, infoOf, sjState, contUnit };\n  route();\n');
   return r.fulfill({ body: s, contentType: 'application/javascript' });
 });
 const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElementById('app') && !document.querySelector('#app > .sk'), null, { timeout: 60000 });
@@ -197,6 +197,35 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       ok(n === 7 && sc > 10 && done && !errs.length, '週の章：一覧・最後まで進む・済みの印', JSON.stringify({ n, sc, done }) + (errs[0] || ''));
       const cr = await p.evaluate(() => { const T = window.__T, e = T.earned(T.PACKS.la); return { total: e.total, H: e.H, gpa: e.gpa }; });
       ok(cr.total === 0 && cr.H === 3 && cr.gpa === 4, '単位は準備中：合計0・成績（GPA）は残る', JSON.stringify(cr)); await ctx.close();
+    }
+    // 7e. 週と期限は科目ごと（2026-12-30、runOf）：途中で足した科目は1週目から・遅れにならない → 外して足すと続きの週 → 期限を過ぎた科目だけ F → 学期が変わっても途中の科目は続く → 前の決まりの記録・ほかの端末
+    {
+      const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+      const at = async (d, q) => { await p.clock.setFixedTime(new Date(d + 'T10:00:00')); await p.goto(B + 'univ/learn/?' + q + '#home'); await ready(p); await p.waitForFunction(() => window.__T); };
+      const look = () => p.evaluate(() => { const T = window.__T, P = T.PACKS.la, r = T.regOf(P), o = { term: r.term, now: (r.terms[r.term] || []).join(), F: r.fails }; ['las160', 'las101'].forEach(id => { const x = T.runOf(r, id); o[id] = x && x.w; o[id + 'end'] = x && x.end; }); const w = T.weekTodo(P, r); o.left = w.left; o.late = w.late; o.by = Object.fromEntries(Object.entries(w.by).map(([k, v]) => [k, v.left])); return o; });
+      const setCur = ids => p.evaluate(ids => { const T = window.__T, P = T.PACKS.la, r = T.regOf(P); r.terms[r.term] = ids; T.edSync(P); localStorage.setItem('towana-lang-v1', JSON.stringify(T.S)); }, ids);
+      await p.clock.setFixedTime(new Date('2027-01-06T10:00:00')); await p.goto(B + 'univ/admissions/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
+      await p.evaluate(() => { localStorage.clear(); const T = window.__T; T.S.lang = 'la'; T.S.clang = 'ja'; T.quickStart(T.PACKS.la); T.regOf(T.PACKS.la).pledge = { d: '2027-01-06' }; }); await setCur(['las160']);
+      await at('2027-02-03', 'a'); await setCur(['las160', 'las101']); const a = await look();
+      ok(a.las160 === 5 && a.las101 === 1 && a.by.las160 === 5 && a.by.las101 === 1 && a.late === 4 && a.las160end === '2027-05-16', '途中で足した科目は1週目から（前の科目は5週目のまま）', JSON.stringify(a));
+      const hm = await (async () => { await at('2027-02-03', 'a2'); return p.evaluate(() => ({ card: (document.querySelector('.wkc') || {}).innerText, n: document.querySelectorAll('.wkc').length, rows: [...document.querySelectorAll('.srow .scnt b')].map(x => x.textContent) })); })();
+      ok(hm.n === 1 && /あと 6 講/.test(hm.card) && hm.rows.join() === '5週目,1週目', 'ホームの「今週やること」は1つ', JSON.stringify(hm));
+      await p.evaluate(() => { const T = window.__T, u = T.infoOf(T.PACKS.la, 'las101').sj.units[0], k = 'la|' + u.id; T.S.units[k] = 3; (T.S.passOn = T.S.passOn || {})[k] = '2027-02-03'; (T.S.lp = T.S.lp || {})[k] = '2027-02-03'; localStorage.setItem('towana-lang-v1', JSON.stringify(T.S)); });
+      const cu = await p.evaluate(() => { const T = window.__T, P = T.PACKS.la; T.S.cont = { u: T.infoOf(P, 'las101').sj.units[1].id, d: '2027-02-03' }; const u = T.contUnit(P); return T.infoOf(P, 'las160').sj.units.some(x => x.id === u.id); });
+      ok(cu, '「つづきから」は、今週の分がのこっている科目を先に');
+      await at('2027-02-10', 'b'); const b1 = await look(); await setCur(['las160']); await at('2027-03-10', 'c'); await setCur(['las160', 'las101']); const b2 = await look();
+      const kept = await p.evaluate(() => { const T = window.__T, P = T.PACKS.la, sj = T.infoOf(P, 'las101').sj; return T.S.units['la|' + sj.units[0].id] >= 2 && T.lecSt(P, sj, sj.units[0]).st; });
+      ok(b1.las101 === 2 && b2.las101 === 2 && b2.las160 === 10 && kept === 'took', '外して4週間後に足すと、続きの週から。終えた講はそのまま', JSON.stringify([b1.las101, b2.las101, b2.las101end, kept]));
+      await at('2027-05-16', 'd'); const c0 = await look(); await at('2027-05-17', 'e'); const c1 = await look(), st = await p.evaluate(() => window.__T.sjState(window.__T.PACKS.la, window.__T.infoOf(window.__T.PACKS.la, 'las160').sj));
+      ok(!(c0.F[1] || []).length && c1.F[1].join() === 'las160' && c1.term === 1 && c1.las101 === 12 && st === 'F', '期限を過ぎた科目だけ F（ほかの科目は続く）', JSON.stringify([c0.F, c1.F, c1.las101, st]));
+      const slost = await p.evaluate(() => (document.querySelector('.slost') || {}).textContent);
+      await at('2027-06-13', 'f'); const d1 = await look(), k2 = await p.evaluate(() => { const T = window.__T, P = T.PACKS.la, sj = T.infoOf(P, 'las101').sj; return [T.lecSt(P, sj, sj.units[0]).st, T.regOf(P).terms[1].join()]; });
+      ok(slost && d1.term === 2 && d1.now === 'las101' && d1.F[1].join() === 'las160' && !(d1.F[2] || []).length && d1.las101 === 15 && d1.las101end === c1.las101end && k2[0] === 'took' && k2[1] === 'las160', '学期が変わっても、途中の科目は週も期限もそのまま続く', JSON.stringify([d1, k2]));
+      // 前の決まりの記録（r.run がない）：合格した日から数え、期限は前より早くしない。合わせる時は、あとで変えたほう
+      const mg = await p.evaluate(() => { const T = window.__T, P = T.PACKS.la, r = T.regOf(P); delete r.run; r.dates[2] = { s: '2027-03-30', e: '2027-08-22' }; const k = 'la|' + T.infoOf(P, 'las101').sj.units[0].id; T.S.passOn[k] = '2027-06-01'; T.runSync(P, r); const o = Object.assign({}, r.run.las101), e = T.runOf(r, 'las101').end;
+        r.run.las101 = { s: '2027-06-01', at: 5 }; const v = JSON.parse(JSON.stringify(r)); v.run.las101 = { s: '2027-04-01', at: 9 }; window.LANG_STATE.merge({ reg: { la: v }, at: 1 }, {}); const n = T.regOf(P).run.las101.s; v.run.las101 = { s: '2027-02-01', at: 2 }; window.LANG_STATE.merge({ reg: { la: v }, at: 1 }, {}); return { o, e, n, n2: T.regOf(P).run.las101.s }; });
+      ok(mg.o.s === '2027-06-01' && mg.e >= '2027-08-22' && mg.n === '2027-04-01' && mg.n2 === '2027-04-01', '前の記録の移しかえ・ほかの端末と合わせる', JSON.stringify(mg));
+      ok(!errs.length, '科目ごとの週：JS エラーなし', errs.slice(0, 2).join(' | ')); await ctx.close();
     }
     // 8. オフライン：サービスワーカーが入れば、ネットなしでも開く（app.js は自動操作のブラウザでは登録しないので、その印を消す）
     {

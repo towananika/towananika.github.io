@@ -3129,3 +3129,18 @@ body:has(.play.reading) > header.top { display: none; }
 .psg-text .wkres p:last-child { margin: 0; }
 .psg-text .nowbox { padding-left: 12px; }   /* 青い線と文字がくっついていた */
 .psg-text .chclock { text-align: center; font-size: 44px; line-height: 1.4; margin: 24px 0; color: var(--sea); font-variant-numeric: tabular-nums; }
+
+/* 今週やること（2026-12-30、app.js weekCard）：週は科目ごと、今週の分は1つに合わせて */
+.wkc { margin: 4px 0 10px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--card); }
+.wkc .wkh { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+.wkc h2 { margin: 0; font-size: 16px; }
+.wkc .wkh p { margin: 0; font-size: 14px; color: var(--muted); }
+.wkc .wkh b { font-size: 18px; color: var(--ink); }
+.wkc .wkh b.ok { font-size: 16px; color: var(--ok); }
+.wkc .cbar { display: block; max-width: none; margin: 10px 0 0; }
+.wkc > .small { margin: 8px 0 0; }
+.wkc .contc { margin: 12px 0 0; }
+.srow .scnt b { font-weight: 700; color: var(--ink); }
+.srow .sdue, .srow .slost { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.course .runl { margin: 4px 0 8px; }
+@media (max-width: 600px) { .shelf-home .srow .sname { flex-wrap: wrap; row-gap: 0; } .shelf-home .srow .sname > b { flex: 0 1 auto; max-width: 100%; } .shelf-home .srow .scnt { flex-basis: 100%; margin-left: 0; order: 2; } }
