@@ -4,7 +4,7 @@
  "motto": "Lux et Nexus",
  "url": "https://towananika.github.io/univ/",
  "catalog": "https://towananika.github.io/univ/catalog/",
- "asOf": "2026-12-27",
+ "asOf": "2026-12-30",
  "policies": {
   "terms": "https://towananika.github.io/univ/terms/",
   "privacy": "https://towananika.github.io/univ/privacy/",
@@ -26,8 +26,8 @@
   "editions": "Course content may change once a month (edition YYYY-MM); goals and the pass mark never change."
  },
  "counts": {
-  "courses": 101,
-  "lectures": 1414,
+  "courses": 102,
+  "lectures": 1428,
   "faculties": 5,
   "departments": 18
  },
@@ -4235,6 +4235,54 @@
         "命令にしたがう心",
         "性格はどこまで変わる？",
         "ストレスは敵か味方か"
+       ],
+       "grading": {
+        "finalExam": 100,
+        "lectureQuizzes": "practice (missed questions are asked again until answered)"
+       }
+      },
+      {
+       "id": "psy105",
+       "code": "PSY 105",
+       "title": "心理学概論Ⅰ：心のしくみ",
+       "titleEn": "Survey of Psychology I: How the Mind Works",
+       "credits": 3,
+       "category": "教養",
+       "year": 1,
+       "edition": "2026-12",
+       "status": "open",
+       "description": "心理学の土台を、分野の順に見わたす14講。哲学からの始まり、学派、研究法、統計と倫理、神経、脳、感覚、知覚、学習、記憶、言語、思考、動機づけ、感情。用語を身近な場面で使いながら覚え、古い説が今の研究でどう直されたかも学ぶ。「心理学入門」が有名な研究の物語なら、こちらは全体の地図。",
+       "outcomes": [
+        "Explain where today’s psychology comes from and compare its main views of one person",
+        "Judge what a study can and cannot show, using method, numbers and ethics",
+        "Use the working of neurons and the brain to explain feelings and movement without overclaiming",
+        "Analyze everyday seeing and hearing as measurement and interpretation",
+        "Apply learning and memory research to change a habit or plan study",
+        "Analyze language, thinking, motivation and emotion in everyday scenes"
+       ],
+       "outcomesJa": [
+        "今の心理学がどこから来たかを説明し、1人の人を見るおもな見方を比べられる",
+        "方法・数字・倫理から、研究に言えることと言えないことを判断できる",
+        "神経と脳の働きを使い、感情や動きを、言いすぎずに説明できる",
+        "日常の「見える・聞こえる」を、測ることと解釈に分けて説明できる",
+        "学習と記憶の研究を、習慣を変えることや勉強の計画に使える",
+        "日常の場面の中で、言語・思考・動機づけ・感情の働きを説明できる"
+       ],
+       "lectures": [
+        "心をどう調べるか：哲学から科学へ",
+        "6つの見方：学派と今の心理学",
+        "くらべて確かめる：研究の方法",
+        "数字の読み方と、守るべきこと",
+        "考えは電気と薬でできている？：神経細胞",
+        "こわがる脳、動く脳",
+        "どこからが「見えた」？：感覚の測り方",
+        "見えているのは、写真ではない：知覚",
+        "行動は、どうやって身につくか：学習",
+        "覚える、しまう、取り出す：記憶と忘却",
+        "言葉が通じるのは、なぜ？：言語",
+        "考えの近道と、落とし穴：思考",
+        "人を動かすもの：動機づけ",
+        "泣くから悲しい？：感情"
        ],
        "grading": {
         "finalExam": 100,
