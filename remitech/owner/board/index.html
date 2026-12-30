@@ -922,7 +922,7 @@ let made = {}, planned = {}, docs = {};
 // 前に読んだ結果をこの端末に覚えておき（localStorage 'board-made'、7日まで）、最初の表からそれで描く。読み終わったら黙って新しいものに替える。ログアウトしていたら消す
 const MADE_KEY = 'board-made';
 try { const c = JSON.parse(localStorage.getItem(MADE_KEY) || 'null'); if (c && c.at > Date.now() - 7 * 864e5) { made = c.made || {}; planned = c.planned || {}; docs = c.docs || {}; } } catch {}
-const SNS_PF = { x: 'X', ig: 'IG', fb: 'FB', tt: 'TT', yt: 'YT', tg: 'TG' };
+const SNS_PF = { x: 'X', ig: 'IG', igs: 'IGS', fb: 'FB', tt: 'TT', yt: 'YT', tg: 'TG' };
 // 同じ時刻にフィードと動画の行がある（HIYOKO IG 17:00）ので、鍵に種類（f＝フィード・投稿／v＝動画）を足して分ける
 const VID = /動画|リール|ショート|reel|video|short|投稿確認/i;
 const kindOf = (label, pf) => (pf === 'TT' || pf === 'YT' || VID.test(label || '') ? 'v' : 'f');
@@ -1102,7 +1102,7 @@ document.addEventListener('pointerdown', (e) => { if (grpFor && !e.target.closes
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && grpFor && !menuFor) closeGrp(); });
 $('board').addEventListener('scroll', () => { if (grpFor && !menuFor) closeGrp(); });
 // 指示の印を押したとき：何をしてほしいかを大きく出し、投稿管理のその日と関連リンクへのボタンを並べる（2026-12-29）
-const ASK_SNS = { X: 'x', IG: 'ig', IGS: 'ig', FB: 'fb', TT: 'tt', YT: 'yt', TG: 'tg' };
+const ASK_SNS = { X: 'x', IG: 'ig', IGS: 'igs', FB: 'fb', TT: 'tt', YT: 'yt', TG: 'tg' };
 let askBtn = null;
 function openAsk(btn) {
   if (!fresh) return;
