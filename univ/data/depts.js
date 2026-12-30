@@ -30,7 +30,7 @@
   /* ---------- 心理学科 ---------- */
   P.psy = Object.assign(base('psy', '心理学', 'Psychology', '心理学科', 'Department of Psychology', '心のしくみを、証拠で学ぶ。', 'Learn how the mind works, with evidence.', ['psy101', 'psy110'], ['psy310', 'psy490']), {
     levels: levels([
-      [share('psy101', { cat: 'req', core: true }), share('eco120', { code: 'PSY 120', cat: 'maj' }), share('la101', { cat: 'gen', area: 'thinking' }), share('hum100', { cat: 'gen', core: false, area: 'society' }), share('bio110', { cat: 'gen', area: 'science' })],
+      [share('psy101', { cat: 'req', core: true }), share('eco120', { code: 'PSY 120', cat: 'maj' }), share('psy105', { cat: 'maj' }), share('la101', { cat: 'gen', area: 'thinking' }), share('hum100', { cat: 'gen', core: false, area: 'society' }), share('bio110', { cat: 'gen', area: 'science' })],
       [soon('psy110', 'PSY 110', '心理学研究法入門', 'Introduction to Research Methods in Psychology', 'req', { core: true, descT: 'How do psychologists know what they know? Experiments, surveys and the famous studies that changed the field.', desc: '心理学者はどうやって確かめるのか。実験、調査、そして分野を変えた有名な研究。' }),
         share('psy130', { cat: 'req' }), soon('psy140', 'PSY 140', '社会心理学入門', 'Introduction to Social Psychology', 'req'), share('sta110', { cat: 'gen', area: 'math' }), share('la105', { cat: 'gen', core: false, area: 'writing' })],
       [soon('psy201', 'PSY 201', '認知心理学', 'Cognitive Psychology', 'req'), soon('psy210', 'PSY 210', '学習と記憶の心理学', 'Psychology of Learning and Memory', 'req'), soon('psy220', 'PSY 220', '感情の心理学', 'Psychology of Emotion', 'maj'), soon('psy230', 'PSY 230', 'パーソナリティ心理学', 'Personality Psychology', 'maj')],
