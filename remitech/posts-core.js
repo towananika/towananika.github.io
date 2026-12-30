@@ -89,7 +89,8 @@
   // tent = 仮の採用（あとで選び直す日の印）
   function imgPick(project, sns, date, n, tent) { return imgCall({ op: 'pick', project: project, sns: sns, date: date, n: n || 0, tent: !!tent }); }
   // ns = 選んだ番号の並び（投稿の順。[] はどれも選ばない）
-  function imgPicks(project, sns, date, ns, tent) { return imgCall({ op: 'pick', project: project, sns: sns, date: date, ns: ns, tent: !!tent }); }
+  // bad = バツ（使わない）の番号。渡さなければ、今のバツはそのまま
+  function imgPicks(project, sns, date, ns, tent, bad) { return imgCall({ op: 'pick', project: project, sns: sns, date: date, ns: ns, tent: !!tent, bad: bad }); }
   // 画像の名前 → 日と番号。「1-2.png」「1日-2.png」のどちらも読める（合わなければ null）
   function imgName(name) { var m = /^(\d{1,2})日?-([1-9]|1\d|20)\.(png|jpe?g|webp)$/i.exec(String(name || '').trim()); return m && +m[1] >= 1 && +m[1] <= 31 ? { day: +m[1], n: +m[2] } : null; }
   function imgLink(project, sns, date, n) { return imgCall({ op: 'link', project: project, sns: sns, date: date, n: n || 0 }); }

@@ -124,6 +124,12 @@ test('candidates: full + small, pick decides what link returns, delete clears th
  assert.equal((await a.call({...pick,n:2,tent:true})).tent,true);assert.deepEqual(await tents(),{'2027-01-02':true});
  assert.equal((await m.call(link)).file,'2-2.png');
  assert.equal((await a.call({...pick,n:2})).tent,false);assert.deepEqual(await tents(),{});
+ // バツ：付けても画像は残り、書かなければ前のまま、選ぶと外れる
+ const bads=async()=>(await m.call({op:'list',project:'nacha',name:'x-2027-01'})).bads;
+ assert.equal((await a.call({...pick,ns:[],bad:[2]})).ok,true);assert.deepEqual(await bads(),{'2027-01-02':[2]});assert.equal((await m.get(q+'&n=2')).status,200);
+ assert.deepEqual((await a.call({...pick,ns:[]})).bad,[2]);assert.equal((await a.call({...pick,ns:[],bad:['x']})).status,400);assert.equal((await m.call({...pick,ns:[],bad:[]})).status,403);
+ assert.deepEqual((await a.call({...pick,ns:[2],tent:true})).bad,[]);assert.deepEqual(await bads(),{});
+ await a.call({...pick,ns:[],bad:[2]});
  assert.equal((await a.call({...link,op:'delete',n:2})).ok,true);
  assert.deepEqual([...a.kvd.keys()].filter(k=>!k.startsWith('pimgl:')),[]);
  for(const n of ['0','21','x','1:2'])assert.equal((await a.put(q+'&n='+n,PNG)).status,400);
