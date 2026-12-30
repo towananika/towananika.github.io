@@ -42,10 +42,29 @@ const SMALL_AVG = 60_000;
 const imgStore = (kv) => ({
   get: (key) => kv.getWithMetadata(key, 'arrayBuffer'),
   meta: async (key) => { const v = await kv.getWithMetadata(key, 'stream'); if (!v || !v.value) return null; try { await v.value.cancel(); } catch {} return v.metadata || {}; },
-  put: (key, buf, metadata) => kv.put(key, buf, { metadata }),
-  del: (key) => kv.delete(key),
+  put: (key, buf, metadata) => { touched(key); return kv.put(key, buf, { metadata }); },
+  del: (key) => { touched(key); return kv.delete(key); },
   list: (prefix) => listAll(kv, prefix),
 });
+// 予約管理に出す、日ごとの画像の状態（op:'states'。2026-12-30 remitech「予約管理と投稿管理を連動する」「全部罰になったらイメージ必要、確定されたらGO」）。
+// ok＝確定、tmp＝仮か未選択、no＝全部バツ（画像が1枚もない日は出さない）。KV の一覧は無料枠で1日1000回なので30分おぼえる。
+// 書いた直後の一覧は1分ほど古いことがあるので、最後に書いてから90秒はおぼえない
+const STATES = new Map(), WROTE = new Map();
+const touched = (key) => { const p = String(key).split(':')[1]; STATES.delete(p); WROTE.set(p, Date.now()); };
+async function dayStates(kv, p) {
+  const hit = STATES.get(p); if (hit && hit.kv === kv && Date.now() - hit.at < 1800_000) return hit.days;
+  const at = Date.now(), st = imgStore(kv), [full, small, picked] = await Promise.all(['pimg', 'pimgs', 'pimgp'].map((k) => st.list(`${k}:${p}:`)));
+  const have = {}, days = {}, add = (k, n) => { const m = /^([a-z]{1,8}-\d{4}-\d{2}):(\d{4}-\d{2}-\d{2})(?::(\d+))?$/.exec(k); if (m && (n === undefined || !m[3])) ((have[m[1]] ||= {})[m[2]] ||= []).push(n === undefined ? +(m[3] || 0) : n); };
+  for (const [k] of full) add(k, 0);
+  for (const [k] of small) add(k);
+  const pick = Object.fromEntries(picked);
+  for (const [name, ds] of Object.entries(have)) for (const [d, ns] of Object.entries(ds)) {
+    const m = pick[`${name}:${d}`], bad = (m && m.bad) || [], sel = (m ? m.ns || (m.n ? [m.n] : []) : ns.includes(0) ? [0] : []).filter((n) => ns.includes(n) && !bad.includes(n));
+    (days[name] ||= {})[d] = !ns.some((n) => !bad.includes(n)) ? 'no' : sel.length && !(m && m.tent) ? 'ok' : 'tmp';
+  }
+  if (at - (WROTE.get(p) || 0) > 90_000) STATES.set(p, { kv, at, days });
+  return days;
+}
 // 使っている量（動画の一時置き場もふくむ）。KV の一覧は無料枠で1日1000回なので30分おぼえる
 let USED = null;
 async function usedBytes(kv, projects, fresh) {
@@ -280,6 +299,7 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
     let near; if (who.canWrite(p)) { const u = await usedBytes(kv, projects); if (u > NEAR) near = { bytes: u, cap: CAP }; }
     return send({ items, cands, picks, sels, tents, bads, write: who.canWrite(p), near });
   }
+  if (b.op === 'states') return send({ days: await dayStates(kv, p) });
   if (b.op === 'store') {
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
     const cut = new Date(Date.now() - 30 * 86400_000).toISOString().slice(0, 10), split = (k) => { const m = /^([a-z]{1,8})-\d{4}-\d{2}:(\d{4}-\d{2}-\d{2})(?::(\d+))?$/.exec(k); return m && { sns: m[1], date: m[2], n: +(m[3] || 0) }; };
@@ -301,6 +321,7 @@ export async function postsImages(kv, who, status, request, origin, respond, cor
   if (Number.isNaN(n)) return send({ error: 'bad-key' }, 400);
   if (b.op === 'pick') {
     if (!who.canWrite(p)) return send({ error: 'admin' }, 403);
+    touched(pickKey(p, b.sns, b.date));
     if (b.ns === undefined && !n) { await kv.delete(pickKey(p, b.sns, b.date)); return send({ ok: true, n: 0 }); }
     const ns = b.ns === undefined ? [n] : b.ns;
     if (!Array.isArray(ns) || ns.length > NMAX + 1 || new Set(ns).size !== ns.length || !ns.every((x) => Number.isInteger(x) && x >= 0 && x <= NMAX)) return send({ error: 'bad-key' }, 400);
