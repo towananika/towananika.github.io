@@ -71,9 +71,11 @@
     return flip(o[0], o[1]);
   }
   // 結果：順位と、特徴ごとの好み（強さ2=はっきり、1=やや、0=こだわりなし）
-  function result(X, log) {
-    const f = fit(X, log);
-    return { rank: f.u.map((v, i) => i).sort((a, b) => f.u[b] - f.u[a]), axes: f.w.map((w, i) => { const z = Math.abs(w) / f.sd[i]; return { w, level: z > 1.3 ? 2 : z > 0.6 ? 1 : 0 }; }) };
+  // Q・mind は性格（答えた時だけ）。mind = [1, -1, 0, …]。見た目が主で、性格は1つ合うごとに標準偏差の半分を足す。
+  function result(X, log, Q, mind) {
+    const f = fit(X, log), m = f.u.reduce((s, v) => s + v, 0) / f.u.length, sd = Math.sqrt(f.u.reduce((s, v) => s + (v - m) ** 2, 0) / f.u.length) || 1;
+    const t = f.u.map((v, i) => v / sd + (mind ? 0.5 * mind.reduce((s, a, k) => s + a * Q[i][k], 0) : 0));
+    return { rank: t.map((v, i) => i).sort((a, b) => t[b] - t[a]), axes: f.w.map((w, i) => { const z = Math.abs(w) / f.sd[i]; return { w, level: z > 1.3 ? 2 : z > 0.6 ? 1 : 0 }; }) };
   }
   const o = { fit, next, result, N1, TOTAL };
   if (typeof module !== 'undefined') module.exports = o; else g.Taste = o;
