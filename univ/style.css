@@ -3157,3 +3157,8 @@ body:has(.play.reading) > header.top { display: none; }
 .psg-text .hlp .hlpk { margin: 0; font-size: .82em; font-weight: 700; color: var(--sea); }
 .psg-text .hlp h5 { margin: 2px 0 10px; font-size: 1.05em; line-height: 1.45; }
 .psg-text .hlp svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 12px; color: var(--ink); }
+/* 講の始まり：なぜ学ぶ・先に見る問題・いちばん大きなこと（2026-12-31） */
+.psg-text .opw { margin: 0 0 12px; font-size: .95em; line-height: 1.6; }
+.psg-text .opw b { color: var(--sea); margin-right: 4px; }
+.psg-text .ahead .aheadn { margin: 8px 0 0; }
+.psg-text .aheadA summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--sea); font-weight: 700; }
