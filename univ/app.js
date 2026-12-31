@@ -2614,7 +2614,13 @@
     const L = F.lab || {}, lab = (k, d) => L[k] ? L[k][ja ? 1 : 0] : d, pre = ja ? F.prej : F.pre, tr = ja ? F.trj : F.tr;
     const preH = pre ? `<section class="prebox"><h3>${esc(lab('pre', t('まず考えよう')))}</h3><p>${esc(pre[0])}</p><div class="preo"${pre[3] >= 0 ? ` data-a="${pre[3]}"` : ''}>${pre[1].map((o, i) => `<button type="button" class="preb" data-i="${i}"><span class="key">${i + 1}</span><span>${esc(o)}</span></button>`).join('')}</div><div class="prer" role="status" hidden><p class="prev"></p><p>${esc(pre[2])}</p></div></section>` : '';
     const trH = tr ? `<section class="sumbox trybox"><h3>${esc(lab('tr', t('ためしてみよう')))}</h3><p>${boldK(esc(tr), ks)}</p>${wrHtml(u, F, ja)}</section>` : '';
-    return `${preH}${b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : ''}<h3 class="ph">${esc(lab('ph', t('物語と説明')))}</h3>${body}${more}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${trH}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}${hwHtml(u, F, ja)}`;
+    /* 講の始まり（2026-12-31 本人「それを心理学概論でやってみよう」）：F.op / F.opj = { w: なぜ学ぶか, q: 先に見る問題, o: [選択肢], a: 正解の番号, x: 答えの説明, b: いちばん大きなこと }。
+       ある講では、まず考える（pre）と「この講の答え」の代わりに出す。選んでも正解は出さず、本文のあと（aheadA）で答え合わせ。記録にも点にも入れない。data/ed/<科目>-open-<版>.js */
+    const op = ja ? F.opj : F.op, opH = !op ? '' : `<p class="opw"><b>${ja ? 'なぜ学ぶ？' : 'Why learn this?'}</b> ${esc(op.w)}</p>
+      <section class="prebox ahead"><h3>${ja ? '先に見る問題' : 'Look at this first'}</h3><p>${esc(op.q)}</p><div class="preo">${op.o.map((o, i) => `<button type="button" class="preb" aria-pressed="false" data-i="${i}"><span class="key">${i + 1}</span><span>${esc(o)}</span></button>`).join('')}</div><p class="small aheadn" role="status">${ja ? '予想でかまいません。点にも記録にも入りません。' : 'A guess is fine. It is not scored or recorded.'}</p></section>
+      <section class="bluf big"><h3>${ja ? 'いちばん大きなこと' : 'The biggest idea'}</h3><p>${esc(op.b)}</p></section>`;
+    const opA = !op ? '' : `<section class="prebox aheadA"><h3>${ja ? '先に見た問題の答え' : 'Answer to the first question'}</h3><p>${esc(op.q)}</p><p class="aheady" hidden></p><details><summary>${t('答えを見る')}</summary><p>${esc(op.x)}</p></details></section>`;
+    return `${op ? opH : preH + (b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : '')}<h3 class="ph">${esc(lab('ph', t('物語と説明')))}</h3>${body}${more}${opA}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${trH}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}${hwHtml(u, F, ja)}`;
   }
   function bindGloss(u, box) {
     const g = {}; u.gloss.forEach(([w, m, , def]) => { g[w.toLowerCase()] = [def, m]; });
@@ -2850,6 +2856,13 @@
   const srcHtml0 = u => jaU(u.id) && jaU(u.id).src ? `<p class="src">出典：${esc(jaU(u.id).src)}</p>` : jaU(u.id) ? `<p class="src">出典：現来書院のオリジナル（AI を使って作成）。広く教えられている内容をもとに書いています。</p>` : `<p class="src">${t('出典：')}${u.src ? esc(u.src) : t(u.lines ? '現来書院のオリジナル（AI を使って作成）。人物と出来事は架空です。' : '現来書院のオリジナル（AI を使って作成）。')}</p>`;
   /* まず考える（パズルなど）で選んだとき：正解が決まっている問いは、正解・不正解を言葉と印で出す。番号は消さない（説明が「2番」と指すため） */
   function prePick(b) {
+    if (b.closest('.ahead')) {   // 先に見る問題：予想を印すだけ。正解は言わない。本文のあとの答えの所に、予想を写す
+      const ja = !!jaU(R.passage.id), y = app.querySelector('.aheady');
+      b.closest('.preo').querySelectorAll('.preb').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      b.closest('.ahead').querySelector('.aheadn').textContent = ja ? '答えは、本文の中にあります。さがしながら読んでみましょう。' : 'The answer is in the text. Look for it as you read.';
+      if (y) { y.textContent = (ja ? 'あなたの予想：' : 'Your guess: ') + b.lastElementChild.textContent; y.hidden = false; }
+      return;
+    }
     const o = b.closest('.preo'), r = b.closest('.prebox').querySelector('.prer'), v = r.querySelector('.prev'), bs = [...o.querySelectorAll('.preb')], a = o.dataset.a ? bs[+o.dataset.a] : null;
     const tag = (x, c, s) => { x.classList.add(c); x.insertAdjacentHTML('beforeend', `<span class="pret">${s}</span>`); };
     bs.forEach(x => { x.disabled = true; x.classList.toggle('on', x === b); });
