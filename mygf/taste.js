@@ -2,7 +2,7 @@
 // 1人の魅力 u = 5つの特徴の重み w・x ＋ その人だけの分 e。2択の答えから u を推定し、
 // 「まだ分からないが、1番かもしれない2人」を次に出す（1番の人 と、トンプソン抽出で選んだ相手）。
 (function (g) {
-  const SW = 1.6, SE = 1.2, N1 = 8, TOTAL = 16; // 重みと e のばらつき・全員を1回ずつ見せる回数・ふつうの回数
+  const SW = 1.6, SE = 1.2, N1 = 8, TOTAL = 16; // 重みと e のばらつき・初めての2人を出す回数・ふつうの回数
   const sig = z => 1 / (1 + Math.exp(-z));
   function inv(A) {
     const n = A.length, M = A.map((r, i) => r.concat(r.map((_, j) => +(i === j))));
@@ -50,12 +50,12 @@
   }
   const top = u => u.indexOf(Math.max(...u));
 
-  // 次の2人。はじめの N1 回で全員を1回ずつ、そのあとは1番の候補どうし。
+  // 次の2人。はじめの N1 回は初めての2人。そのあとは、いまの1番と、それを抜くかもしれない人（まだ出ていない人も、特徴から見こみがあれば出る）。
   function next(X, log, rnd = Math.random) {
     const n = X.length, seen = new Set(log.flatMap(l => [l[0], l[1]]));
     const flip = (a, b) => rnd() < 0.5 ? [a, b] : [b, a];
     const un = X.map((_, i) => i).filter(i => !seen.has(i));
-    if (un.length > 1) { const a = un.splice(Math.floor(rnd() * un.length), 1)[0]; return flip(a, un[Math.floor(rnd() * un.length)]); }
+    if (log.length < N1 && un.length > 1) { const a = un.splice(Math.floor(rnd() * un.length), 1)[0]; return flip(a, un[Math.floor(rnd() * un.length)]); }
     const f = fit(X, log), draw = sampler(f, rnd);
     const cnt = (a, b) => log.filter(l => (l[0] === a && l[1] === b) || (l[0] === b && l[1] === a)).length;
     const best = top(f.u); // いまの1番と、それを抜くかもしれない人
