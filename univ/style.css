@@ -3144,3 +3144,16 @@ body:has(.play.reading) > header.top { display: none; }
 .srow .sdue, .srow .slost { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
 .course .runl { margin: 4px 0 8px; }
 @media (max-width: 600px) { .shelf-home .srow .sname { flex-wrap: wrap; row-gap: 0; } .shelf-home .srow .sname > b { flex: 0 1 auto; max-width: 100%; } .shelf-home .srow .scnt { flex-basis: 100%; margin-left: 0; order: 2; } }
+
+@media (max-width: 959px) { .play .sheet { max-height: 82vh; overflow-y: auto; } }   /* 理由をひらいても「つぎへ」に届くように */
+/* 選択肢ごとの理由（js/why.js）と、つまずきやすい所の箱（2026-12-31） */
+.hintwhy { display: block; margin-top: 2px; color: var(--ink); line-height: 1.6; }
+.whyx { margin: 8px 0 0; font-size: 14px; line-height: 1.6; }
+.whyx > b { font-size: 13px; color: var(--muted); }
+.whyx summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--sea); font-weight: 700; }
+.whyx ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.whyx s { display: block; color: var(--muted); font-size: 13px; text-decoration-thickness: 1px; }
+.psg-text .hlp { border: 1px solid var(--line); border-top: 4px solid var(--sea); border-radius: 10px; background: var(--card); padding: 12px 14px 2px; margin: 4px 0 1.4em; }
+.psg-text .hlp .hlpk { margin: 0; font-size: .82em; font-weight: 700; color: var(--sea); }
+.psg-text .hlp h5 { margin: 2px 0 10px; font-size: 1.05em; line-height: 1.45; }
+.psg-text .hlp svg { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto 12px; color: var(--ink); }
