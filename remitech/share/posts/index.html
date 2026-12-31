@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>投稿予定 · REMITECH</title>
+<link rel="icon" href="/remitech/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1F26" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="/remitech/owner/owner.css?v=5">
+<script>try{const t=localStorage.getItem('owner-theme');if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}
+try{const v=localStorage.getItem('remitech-inq-lang')||localStorage.getItem('board-lang');document.documentElement.lang=v==='ja'||v==='ko'?v:(/^ko/i.test(navigator.language||'')?'ko':'ja')}catch(e){}</script>
+<style>
+/* 投稿管理の共有リンクのページ（2026-12-30 remitech「共有リンクを作って」）。/remitech/share/posts/#合言葉。ログインなし・見るだけ。
+   合言葉はアドレスの # の後ろ（サーバーのログや他のサイトに送られない）。サーバーは POST /posts-view（worker/posts-shares.mjs）。
+   投稿管理（plan.js）とは別に作る：直す機能もメニューも、このページには最初からない */
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.8 var(--f);letter-spacing:.02em;-webkit-font-smoothing:antialiased;min-height:100svh;display:flex;flex-direction:column}
+.wrap{width:100%;max-width:1200px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;min-height:56px}
+.ro{font-size:13px;color:var(--muted)}
+main{flex:1}
+main.wrap{padding-top:18px}
+h1{margin:0;font-size:1.4rem;line-height:1.4}
+button,select{font:700 14px var(--f);color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:40px;padding:0 14px;cursor:pointer}
+button:hover{background:var(--panel2)}button:disabled{opacity:.4;cursor:default}
+:is(button,select):focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.tabs button{flex:none}
+.tabs [aria-selected="true"]{border-color:var(--link);box-shadow:inset 0 0 0 1px var(--link)}
+.mon{display:flex;gap:6px;margin-left:auto}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cal .h{font-size:12px;color:var(--muted);text-align:center}
+.d{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;min-height:0;padding:8px;border-radius:10px;font-weight:400;line-height:1.5;min-width:0}
+.d.now{border-color:var(--link)}
+.d .t{display:flex;align-items:baseline;gap:6px;font-size:13px}.d .t b{font-size:15px}.d .t span{color:var(--muted)}
+.d .w{display:none}
+.d .x{font-size:12px;color:var(--muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.im{position:relative;display:block;aspect-ratio:var(--r,16/9);border-radius:7px;background:var(--panel2);overflow:hidden}
+.im img{width:100%;height:100%;object-fit:contain;display:block}
+.im .no{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.tag{font-size:11px;font-weight:700;border:1px dashed currentColor;border-radius:99px;padding:0 7px;color:var(--muted)}
+.msg{color:var(--muted)}
+dialog{width:min(880px,calc(100vw - 24px));max-height:calc(100svh - 24px);padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);overflow:auto}
+dialog::backdrop{background:rgba(20,24,30,.55)}
+.dh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dh h2{flex:1;margin:0;font-size:1.05rem}
+.db{padding:14px 16px 20px;display:grid;gap:14px}
+.db img{display:block;max-width:100%;max-height:70svh;margin:0 auto;border-radius:9px}
+.db h3{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.tx{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;border-radius:9px;background:var(--panel2);font-size:15px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
+@media (max-width:760px){
+  .mon{margin-left:0;width:100%}.mon select{flex:1}
+  .cal{grid-template-columns:1fr}.cal .h{display:none}.d{grid-column:auto!important;display:grid;grid-template-columns:120px 1fr;gap:2px 12px}
+  .d .im{grid-row:1/3;align-self:start;max-height:150px;width:100%}.d .w{display:inline}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="logo"><img class="mark" src="/remitech/favicon.svg" alt="" width="26" height="26">REMITECH</span><span class="ro" id="ro"></span></div></header>
+<main class="wrap">
+  <p class="msg" id="msg" role="status"></p>
+  <div id="box" hidden>
+    <div class="bar"><h1 id="ttl"></h1><div class="tabs" id="sns" role="tablist" aria-label="SNS"></div>
+      <div class="mon"><button type="button" id="prev">◀</button><select id="mon"></select><button type="button" id="next">▶</button></div></div>
+    <div class="cal" id="cal"></div>
+  </div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button type="button" id="dp">◀</button><button type="button" id="dn">▶</button><button type="button" id="dx">✕</button></div><div class="db" id="db"></div></dialog>
+<footer><div class="wrap"><span>© 2026 REMITECH</span></div></footer>
+<script type="module">
+const API = (() => { try { return (localStorage.getItem('remitech-chore-api') || 'https://remitech-chores.jaykim-can.workers.dev').replace(/\/chores.*$/, ''); } catch { return 'https://remitech-chores.jaykim-can.workers.dev'; } })();
+const KO = document.documentElement.lang === 'ko', T = (ja, ko) => (KO ? ko : ja), $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const PROJ = { hiyoko: 'HIYOKO', nacha: 'NACHA', reel: 'REEL', yuyu: 'YUYU', ret: 'RET' };
+const SNS = { x: 'X', ig: 'Instagram', igs: T('IGストーリー', 'IG 스토리'), fb: 'Facebook', tt: 'TikTok', yt: 'YouTube', th: 'Threads', tg: 'Telegram' };
+const DOW = T('日月火水木金土', '일월화수목금토');
+const RATIO = (s) => (s === 'x' ? '16/9' : s === 'igs' ? '9/16' : '4/5');
+let token = '', names = [], proj = '', sns = '', mon = '', days = [], cur = -1, seq = 0, seen = null;
+const cache = new Map(), pics = new Map();
+$('ro').textContent = T('閲覧専用の共有ページ', '보기 전용 공유 페이지'); document.title = T('投稿予定', '게시 예정') + ' · REMITECH';
+[['prev', T('前の月', '이전 달')], ['next', T('次の月', '다음 달')], ['mon', T('月', '월')], ['dp', T('前の日', '이전 날')], ['dn', T('次の日', '다음 날')], ['dx', T('閉じる', '닫기')]].forEach(([i, l]) => $(i).setAttribute('aria-label', l));
+const post = (b) => fetch(API + '/posts-view', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, ...b }) });
+async function ask(b) { const r = await post(b), j = await r.json().catch(() => ({})); if (!r.ok) throw j.error === 'invalid' ? 'invalid' : 'server'; return j; }
+const ERR = { invalid: T('このリンクは使えません。期限が切れたか、取り消された可能性があります。共有元の方に新しいリンクをご依頼ください。', '이 링크는 사용할 수 없습니다. 만료되었거나 해제되었을 수 있습니다. 공유해 준 분에게 새 링크를 요청해 주세요.'), server: T('読み込めませんでした。少ししてから開き直してください。', '불러오지 못했습니다. 잠시 후 다시 열어 주세요.') };
+const fail = (e) => { $('box').hidden = true; if ($('dlg').open) $('dlg').close(); $('msg').hidden = false; $('msg').textContent = ERR[e === 'invalid' ? 'invalid' : 'server']; };
+const months = () => names.filter((n) => n.startsWith(sns + '-')).map((n) => n.slice(sns.length + 1)).sort();
+const today = () => new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+// 画像は1枚ずつ POST で読む（合言葉をアドレスに出さない）
+function pic(di, n, at, th) {
+  const k = [sns, di, n, at, th].join('|');
+  if (!pics.has(k)) pics.set(k, post({ sns, date: di, n, th }).then((r) => (r.ok ? r.blob() : Promise.reject(r.status))).then((b) => URL.createObjectURL(b)).catch((e) => { pics.delete(k); throw e; }));
+  return pics.get(k);
+}
+function img(di, n, x, th, alt) { const i = el('img'); i.alt = alt; const go = () => pic(di, n, x.at, th).then((u) => { i.src = u; }, () => i.replaceWith(el('span', 'no', T('画像を読めませんでした', '이미지를 읽지 못했습니다')))); return [i, go]; }
+
+function tabs() {
+  const list = Object.keys(SNS).filter((k) => names.some((n) => n.startsWith(k + '-')));
+  if (!list.includes(sns)) sns = list[0];
+  $('sns').replaceChildren(...list.map((k) => { const b = el('button', '', SNS[k]); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(k === sns)); b.onclick = () => { sns = k; tabs(); load(); }; return b; }));
+  const ms = months(), now = today().slice(0, 7);
+  if (!ms.includes(mon)) mon = ms.includes(now) ? now : ms.at(-1);
+  $('mon').replaceChildren(...ms.map((m) => { const o = el('option', '', +m.slice(0, 4) + T('年', '년 ') + +m.slice(5) + T('月', '월')); o.value = m; return o; }));
+}
+async function load() {
+  const q = ++seq, name = sns + '-' + mon, ms = months();
+  $('mon').value = mon; $('prev').disabled = ms.indexOf(mon) <= 0; $('next').disabled = ms.indexOf(mon) >= ms.length - 1;
+  if (!cache.has(name)) $('cal').replaceChildren(el('p', 'msg', T('読み込み中…', '불러오는 중…')));
+  try { const j = cache.get(name) || await ask({ name }); if (q !== seq) return; cache.set(name, j); draw(j); } catch (e) { if (q === seq) fail(e); }
+}
+function draw(j) {
+  if (seen) seen.disconnect();
+  const acts = new Map(); seen = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { seen.unobserve(e.target); acts.get(e.target)(); } }), { rootMargin: '300px' });
+  days = j.doc.days.map((d) => { const [m, x] = d.date.split('/').map((v) => String(v).padStart(2, '0')), di = mon.slice(0, 5) + m + '-' + x; return { ...d, di, wd: new Date(di + 'T00:00:00Z').getUTCDay(), im: j.imgs[di] }; }).filter((d) => !Number.isNaN(d.wd));
+  const out = [...DOW.slice(1), DOW[0]].map((x) => el('span', 'h', x));
+  days.forEach((d, i) => {
+    const b = el('button', 'd' + (d.di === today() ? ' now' : '')); b.type = 'button'; b.style.gridColumn = (d.wd + 6) % 7 + 1; b.style.setProperty('--r', RATIO(sns));
+    const t = el('span', 't'), tm = d.slots.find((s) => s.time)?.time; t.append(el('b', '', d.date), el('span', 'w', DOW[d.wd])); if (tm) t.append(el('span', '', tm)); if (d.im?.tent) t.append(el('span', 'tag', T('仮', '임시')));
+    const box = el('span', 'im'); if (d.im) { const [i, go] = img(d.di, d.im.ns[0], d.im, true, d.date); box.append(i); acts.set(box, go); seen.observe(box); } else box.append(el('span', 'no', T('画像なし', '이미지 없음')));
+    const s = d.slots.find((s) => s.en || s.ja || s.ko) || {};
+    b.append(t, box, el('span', 'x', (s.en || s.ja || s.ko || d.theme || '').split('\n')[0]));
+    b.onclick = () => open(i); out.push(b);
+  });
+  $('cal').replaceChildren(...out);
+}
+function open(i) {
+  cur = i; const d = days[i], out = [];
+  $('dt').textContent = `${+mon.slice(0, 4)}/${d.date}（${DOW[d.wd]}） ${SNS[sns]}`; $('dp').disabled = i <= 0; $('dn').disabled = i >= days.length - 1;
+  if (d.im) { if (d.im.tent) out.push(el('p', 'msg', T('画像は仮です。変わることがあります。', '이미지는 임시입니다. 바뀔 수 있습니다.'))); d.im.ns.forEach((n) => { const [im, go] = img(d.di, n, d.im, false, d.date); out.push(im); go(); }); }
+  const sec = (h, text) => { const s = el('section'); s.append(el('h3', '', h), el('div', 'tx', text)); out.push(s); };
+  d.slots.forEach((s) => { const h = [s.time, s.label].filter(Boolean).join(' '); [['en', ''], ['ja', T('日本語', '일본어')], ['ko', T('韓国語', '한국어')]].forEach(([k, l]) => { if (s[k].trim()) sec([h, l].filter(Boolean).join('・'), s[k]); }); if (s.reply.trim()) sec(T('リプ', '답글'), s.reply); });
+  if (d.reply.trim()) sec(T('リプ', '답글'), d.reply);
+  if (!out.length) out.push(el('p', 'msg', T('この日の内容はまだありません。', '이 날의 내용은 아직 없습니다.')));
+  $('db').replaceChildren(...out); if (!$('dlg').open) $('dlg').showModal(); $('dlg').scrollTop = 0;
+}
+$('dp').onclick = () => cur > 0 && open(cur - 1); $('dn').onclick = () => cur < days.length - 1 && open(cur + 1); $('dx').onclick = () => $('dlg').close();
+$('dlg').addEventListener('click', (e) => { if (e.target === $('dlg')) $('dlg').close(); });
+$('dlg').addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') $('dp').click(); if (e.key === 'ArrowRight') $('dn').click(); });
+const step = (n) => { const ms = months(), i = ms.indexOf(mon) + n; if (ms[i]) { mon = ms[i]; load(); } };
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1); $('mon').onchange = () => { mon = $('mon').value; load(); };
+async function start() {
+  token = (/^#([0-9a-f]{48})$/.exec(location.hash) || [])[1] || ''; cache.clear(); pics.clear();
+  $('box').hidden = true; $('msg').hidden = false; $('msg').textContent = T('読み込み中…', '불러오는 중…');
+  if (!token) return fail('invalid');
+  try {
+    const j = await ask({}); names = j.names; proj = j.project; $('ttl').textContent = (PROJ[proj] || proj) + ' ' + T('投稿予定', '게시 예정');
+    if (!names.length) { $('msg').textContent = T('まだ投稿の予定がありません。', '아직 게시 예정이 없습니다.'); return; }
+    $('msg').hidden = true; $('box').hidden = false; tabs(); await load();
+  } catch (e) { fail(e); }
+}
+addEventListener('hashchange', start); start();
+</script>
+</body>
+</html>

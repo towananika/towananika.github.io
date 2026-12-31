@@ -76,6 +76,12 @@ h2{margin:32px 0 12px;font-size:14px;letter-spacing:.1em;color:var(--muted)}
 .links{display:flex;flex-wrap:wrap;gap:8px}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding-block:16px}
 .more{display:none}
+/* 共有リンク（share-links.js） */
+.shb{min-height:36px;font-size:14px;padding:0 14px;cursor:pointer}
+.shl{display:grid;gap:10px;margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.shl h2{margin:0;font-size:1.02rem;letter-spacing:.02em;color:var(--text)}.shl p{margin:0;font-size:14px;color:var(--muted)}.shl .say:empty{display:none}.shl .say{color:var(--text);font-weight:700}
+.shl .f{display:flex;flex-wrap:wrap;gap:8px}.shl input,.shl select{min-height:42px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:14px var(--f)}.shl input{flex:1 1 200px;min-width:0}
+.shl ul{margin:0;padding:0;list-style:none}.shl li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.shl li .g{flex:1 1 120px;min-width:0;overflow-wrap:anywhere;font-weight:700}.shl li .btn{min-height:38px;font-size:14px;padding:0 12px;cursor:pointer}.shl li .q{flex:1 0 100%}
 /* スマホ（2026-12-08「わかりやすく」）：1画面目で投稿の一覧が見えるように。プロジェクトは1行で横にすべらせ、SNS とボタンは「くわしく」でたたむ */
 @media (max-width:640px){
   main{padding-block:14px 32px}
@@ -97,7 +103,9 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 </div></header>
 
 <main class="wrap">
-  <div class="phead"><h1 data-ko="게시물 관리">投稿管理</h1><select class="psel" id="pick" aria-label="プロジェクト" data-ko-label="프로젝트"></select><a class="pguide" href="guide/" data-ko="설명서(일본어)">📖 説明書</a></div>
+  <div class="phead"><h1 data-ko="게시물 관리">投稿管理</h1><select class="psel" id="pick" aria-label="プロジェクト" data-ko-label="프로젝트"></select><button class="btn shb" type="button" id="shBtn" aria-expanded="false" aria-controls="shBox" hidden data-ko="공유 링크">共有リンク</button><a class="pguide" href="guide/" data-ko="설명서(일본어)">📖 説明書</a></div>
+
+  <section class="shl" id="shBox" hidden></section>
 
   <div id="gate" class="gate" hidden></div>
 
@@ -111,6 +119,7 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;paddin
 
 <script type="module">
 import { renderWho, loginHref, tr } from '/remitech/owner/owner-nav.js?v=17';
+import { mountShares } from './share-links.js?v=1';
 import { yuyuPlan } from '/remitech/owner/yuyu-plan.js?v=1';
 // プロジェクトとSNSは、リミテクハブの posts.json（公開）から読む。
 // 投稿管理ページがあるプロジェクトは POSTS に足していく（REEL・YUYU）。
@@ -138,6 +147,7 @@ async function load() {
   choose(first, /^[a-z]{1,3}$/.test(sns || '') && /^\d{4}-\d\d-\d\d$/.test(date || '') ? `&s=${sns}&d=${date}` : '');
 }
 let CHANS = [];
+const shares = mountShares($('shBtn'), $('shBox'), () => { const id = $('pick').value; return { id, name: CHANS.find((c) => c.id === id)?.name || id }; });
 // 選んだプロジェクト：上に SNS・今月の数、下にそのプロジェクトの投稿管理（同じサイトのページを枠の中に出し、ヘッダーと足もとだけ隠す）
 function choose(id, day = '') {
   const c = CHANS.find((x) => x.id === id); if (!c) return;
@@ -153,7 +163,7 @@ function choose(id, day = '') {
   const f = $('pane');
   if (page) { if (f.dataset.src !== page) { f.dataset.src = page; f.src = page; } f.hidden = false; } else { f.hidden = true; f.removeAttribute('src'); f.dataset.src = ''; }
 }
-$('pick').addEventListener('change', (e) => choose(e.target.value));
+$('pick').addEventListener('change', (e) => { choose(e.target.value); shares.draw(); });
 // SNS は中の投稿管理のタブで選ぶ（2026-12-18 案 A。前はここにプルダウン）
 $('pane').addEventListener('load', () => {
   try {
@@ -211,7 +221,7 @@ async function yuyuStat() {
 let started = false;
 function onUser(u) {
   // ログインなしでも見られる（2026-12-08 公開。中の投稿管理はそれぞれのページのログインのまま）
-  renderWho(u);
+  renderWho(u); shares.user(u);
     $('gate').hidden = true; $('body').hidden = false;
   if (!started) { started = true; load(); }
 }
