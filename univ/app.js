@@ -116,6 +116,9 @@
   const BUDDY = '🦦';
   const buddy = (mood, line) => `<div class="buddy m-${mood}"><span class="bf" aria-hidden="true">${BUDDY}<i>${{ joy: '🎉', ok: '✨', try: '💪', hi: '', rest: '🌙' }[mood] || ''}</i></span><p class="bb"><b>Nex</b> ${esc(line)}</p></div>`;
   const dayPick = a => a[Math.floor(Date.now() / 864e5) % a.length];
+  // 自分で閉じるまで残す画面：課・テストの結果（.result）と「使ってみる」（.chuse）。結果が出た時は R がもう null なので、R だけでは見分けられない
+  // （2026-12-31 本人「講義の後のテスト結果がすぐ閉じられる」：終わった直後のクラウド保存で記録が合わさると、描き直しで結果が消えていた）
+  const keepScr = () => !!document.querySelector('#app .result, .chuse');
   let frozen = false;   // 記録を読み込む・消す時：ページを閉じる前の save で古い記録を書きもどさないように
   function save() {
     if (frozen) return;
@@ -211,8 +214,8 @@
           v.v.forEach(x => { if (!seen.has(x.d + x.mode + x.sj)) a.v.push(x); }); a.v.sort((x, y) => x.d < y.d ? -1 : 1); a.xf = Object.assign({}, v.xf, a.xf);
           ['susp', 'dis', 'placeBlock'].forEach(f => { if ((v[f] || '') > (a[f] || '')) a[f] = v[f]; }); if (v.past && !a.past) a.past = v.past; S.integ[k] = a; }); }
         try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* なし */ }
-        // 変わった時だけ、いまのページを描き直す（課・テストの途中は描き直さない）
-        if (!R && !frozen && !document.querySelector('.chuse') && (stab(S) !== before || sideCh)) { Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); }); edPreMark(); route(); }
+        // 変わった時だけ、いまのページを描き直す（課・テストの途中と、結果の画面では描き直さない）
+        if (!R && !frozen && !keepScr() && (stab(S) !== before || sideCh)) { Object.keys(S.reg || {}).forEach(id => { if (PACKS[id]) edApply(PACKS[id]); }); edPreMark(); route(); }
       }
       return S;
     }
@@ -420,7 +423,7 @@
   }
   if (hasSynth) {
     loadVoices();
-    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R) { if (view === 'chart') { route(); } else if (PAGE === 'learn' && /^(home)?$/.test(curHash())) home(); } }); } catch (e) { /* 古いブラウザ */ }
+    try { speechSynthesis.addEventListener('voiceschanged', () => { loadVoices(); if (!R && !keepScr()) { if (view === 'chart') { route(); } else if (PAGE === 'learn' && /^(home)?$/.test(curHash())) home(); } }); } catch (e) { /* 古いブラウザ */ }
   }
   const buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* なし */ } };
 
