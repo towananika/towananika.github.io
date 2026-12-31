@@ -310,6 +310,46 @@ const ready = p => p.waitForFunction(() => window.LANG_STATE && document.getElem
       await p.goto(B + 'univ/learn/?t#transcript/me'); await p.waitForSelector('.msbar', { timeout: 10000 }).catch(() => null);
       ok(await p.evaluate(() => /65%/.test((document.querySelector('.msleg') || {}).textContent || '')) && !errs.length, 'まちがい方：自己分析に、わかり方の割合が出る', errs[0] || await p.evaluate(() => location.href + ' ' + document.getElementById('app').innerText.slice(0, 200).replace(/\n/g, ' '))); await ctx.close();
     }
+    // 12. ログイン中の結果画面（2026-12-31 本人「講義の後のテスト結果がすぐ閉じられる」）：終わった直後のクラウド保存（sync.js）で記録が合わさっても、結果は自分で押すまで閉じない。
+    //     Firebase と hibiki-sync は、にせものに差しかえる（外にはつながない）。結果の画面でなければ、今までどおり描き直す
+    {
+      const ctx = await b.newContext({ serviceWorkers: 'block' }); await hook(ctx); const cloud = { s: null, x: {}, puts: 0 };
+      const fake = { app: 'export const initializeApp = () => ({});', firestore: 'const no = () => Promise.reject(new Error("off")); export const getFirestore = () => ({}), doc = () => ({}), getDoc = no, setDoc = no, deleteDoc = no, serverTimestamp = () => 0;',
+        auth: 'const u = { uid: "t", displayName: "Test", email: "", getIdToken: async () => "t" }, a = { currentUser: u }, f = async () => {}; export const getAuth = () => a, onAuthStateChanged = (_, cb) => { setTimeout(() => cb(u), 0); }, deleteUser = f, signInWithPopup = f, signInWithRedirect = f, signOut = f, signInWithEmailAndPassword = f, createUserWithEmailAndPassword = f, sendPasswordResetEmail = f; export class GoogleAuthProvider { setCustomParameters() {} }' };
+      await ctx.route('https://www.gstatic.com/firebasejs/**', r => r.fulfill({ contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: fake[/firebase-(\w+)\.js/.exec(r.request().url())[1]] }));
+      await ctx.route('https://hibiki-sync.jaykim-can.workers.dev/**', async r => {
+        const h = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, q = r.request(); if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
+        if (/\/put$/.test(q.url())) { const o = q.postDataJSON(); cloud.s = o.s; cloud.x = o.x; cloud.puts++; }
+        return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify(/\/get$/.test(q.url()) ? { s: cloud.s, x: cloud.x } : { ok: true }) });
+      });
+      const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+      await p.goto(B + 'univ/admissions/'); await p.waitForFunction(() => window.__T, null, { timeout: 60000 });
+      await p.evaluate(() => { localStorage.clear(); const T = window.__T; T.S.lang = 'la'; T.quickStart(T.PACKS.la); T.regOf(T.PACKS.la).pledge = { d: '2026-12-13' }; if (T.R) T.R.qs = []; localStorage.setItem('towana-lang-v1', JSON.stringify(T.S)); });
+      const synced = async n => { for (let i = 0; i < 100 && cloud.puts <= n; i++) await p.waitForTimeout(100); await p.waitForTimeout(400); return cloud.puts > n; };
+      await p.goto(B + 'univ/learn/#home'); await p.reload(); await ready(p); const s0 = await synced(0);
+      const play = async right => { for (let s = 0; s < 120; s++) {
+        if (await p.evaluate(() => !window.__T.R)) return;
+        await p.evaluate(rt => {
+          const R = window.__T.R, q = R.qs && R.qs[R.i], opts = [...document.querySelectorAll('#app button.opt:not([disabled])')];
+          if (q && opts.length && !R.done) { const good = b => b.textContent.replace(/^\d/, '').trim() === String(q.answer).trim(); opts.find(b => good(b) === rt).click(); return; }
+          const nb = [...document.querySelectorAll('#app button')].filter(b => !b.disabled && !['quit', 'aprepb', 'apsend'].includes(b.id) && !b.classList.contains('fchip') && !b.classList.contains('opt'));
+          if (nb.length) nb[nb.length - 1].click();
+        }, right); await p.waitForTimeout(80);
+      } };
+      const shown = () => p.evaluate(() => !!document.querySelector('#app .result #again')), out = [];
+      for (const [name, right, other, same] of [['合格', true, false], ['不合格', false, false], ['同じ講をまちがえる', false, false, true], ['ほかの端末の記録', true, true]]) {
+        await p.evaluate(same => { const T = window.__T, k = Object.keys(T.S.units).find(x => T.S.units[x] >= 2); T.startUnit(same ? k.slice(3) : T.nextUnit(T.PACKS.la).id); }, !!same); await p.waitForFunction(() => window.__T.R, null, { timeout: 10000 });   // まちがい直しは、少しおいて始まる
+        if (other) { const o = JSON.parse(cloud.s); o.units = Object.assign({}, o.units, { 'la|zz-test': 2 }); cloud.s = JSON.stringify(o); }
+        await play(right); const n = cloud.puts, a = await shown(), sy = await synced(n - 1), c = await shown(); out.push([name, a, sy, c].join(':'));
+        if (c) { await p.click('#again'); await p.waitForTimeout(300); if (await p.evaluate(() => window.__T.R)) { await p.goto(B + 'univ/learn/?' + out.length + '#home'); await ready(p); await synced(cloud.puts); } }
+      }
+      const got = await p.evaluate(() => window.__T.S.units['la|zz-test']);
+      await p.goto(B + 'univ/learn/?h#home'); await ready(p); await synced(cloud.puts); await p.evaluate(() => { document.getElementById('app').firstElementChild.id = 'old12'; window.LANG_STATE.merge({ units: { 'la|zz-test2': 2 } }, {}); });
+      const redraw = await p.evaluate(() => !document.getElementById('old12'));
+      ok(s0 && got === 2 && redraw && out.every(x => /:true:true:true$/.test(x)) && !errs.length, 'ログイン中：同期のあとも結果の画面が閉じない（ホームは描き直す）', JSON.stringify({ out, got, redraw }) + (errs[0] || ''));
+      if (process.env.SHOT12) await p.screenshot({ path: process.env.SHOT12 });
+      await ctx.close();
+    }
   } catch (e) { ok(false, 'テストの途中で止まった', e.message.split('\n')[0]); }
   await b.close(); server.close();
   console.log(fails ? `\n${fails} 件の失敗` : '\nすべて通りました'); process.exit(fails ? 1 : 0);
