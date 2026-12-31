@@ -2463,6 +2463,7 @@
     if (['final', 'cbe'].includes(r.mode) && isUni(p) && !signedOk(p)) return signScreen(() => begin(r));   // 成績のつく試験も、署名のあと
     if (CLOSED.includes(r.mode) && isUni(p) && !r.oath) return oathScreen(r);
     R = Object.assign({ t00: Date.now(), i: 0, ok: 0, combo: 0, maxCombo: 0, xp: 0, miss: [], marks: [], lv0: level(lxpOf(S.lang)) }, r);
+    if (window.TW_WHYX) window.TW_WHYX.load((R.qs || []).map(q => q && q.it && q.it.kind === 'c' ? q.it.unit : ''));   // 選択肢ごとの理由（js/why.js）
     liveSet(); showQ();
   }
   const mult = c => c >= 8 ? 3 : c >= 5 ? 2 : c >= 3 ? 1.5 : 1;
@@ -2594,7 +2595,11 @@
     const J = jaU(u.id), F = (window.LA_FMT || {})[u.id] || {}, ja = !!J;
     const b = ja ? F.bj : F.b, sm = (ja ? F.sj : F.s) || [], ks = ja ? F.kj : F.k;
     const bd = ja ? F.bdj : F.bd;   // しるしつきの本文（2026-12-23、data/ed/edq.js TW_EDP）
-    const body = bd ? bodyHtml(bd, ks, ja) : J ? chunks(J.x, true).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
+    /* つまずきやすい所（2026-12-31 本人、p値の問いで「５％をこえたらどうなる」）：F.hlp / F.hlpj = [[何番めの小見出しのあとか（0から）, 題, しるしつきの文, 図（SVG、なくてよい）], …]。
+       しるしつきの本文（bd）の、その小見出しの節の終わりに箱で入れる。data/ed/<科目>-help-<版>.js */
+    const hlp = (ja ? F.hlpj : F.hlp) || [], hlpH = ([, h, x, fig]) => `<aside class="hlp"><p class="hlpk">${ja ? 'つまずきやすい所' : 'Sticking point'}</p><h5>${esc(h)}</h5>${fig || ''}${bodyHtml(x, ks, ja)}</aside>`;
+    const bdH = () => { const P = bd.split(/\n(?=# )/); return P.map((s, i) => bodyHtml(s, ks, ja) + hlp.filter(z => z[0] === i).map(hlpH).join('')).join(''); };
+    const body = bd ? (hlp.length ? bdH() : bodyHtml(bd, ks, ja)) : J ? chunks(J.x, true).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
       : u.noGloss ? chunks(u.text).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
       : chunks(u.text).map(x => `<p>${glossHtml(x, u.gloss)}</p>`).join('');
     // 厚くした講の続きの節（2026-12-05 ひびき「経済の３つ科目のみ厚く」）：u.more / LA_JA[id].m = [[見出し, 本文], …]
@@ -3106,7 +3111,7 @@
     if (!ok && q.opts && q.opts.length > 2 && !R.retried && (R.mode === 'unit' || R.mode === 'review')) {
       R.retried = true; R.wrongTxt = (btn && q.opts[+btn.dataset.i]) || (btn ? btn.textContent : ''); if (!(R.pre && R.pre === btn)) sfx.bad(); buzz(30);
       if (btn) { btn.classList.add('wrong'); btn.disabled = true; }
-      const h = document.getElementById('hinttext'); if (h) { h.textContent = t('おしい！ もう一度。'); h.hidden = false; }
+      const h = document.getElementById('hinttext'); if (h) { h.textContent = t('おしい！ もう一度。'); h.hidden = false; const w = window.TW_WHYX && q.it.kind === 'c' ? window.TW_WHYX.of(q.it.unit, R.wrongTxt) : ''; if (w) { h.insertAdjacentHTML('beforeend', `<span class="hintwhy">${esc(w)}</span>`); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
       return;
     }
     R.done = true;
@@ -3143,6 +3148,7 @@
       ${!ok ? whyLine(q, btn) : ''}
       ${ok && q.it.kind === 'c' ? '' : second && q.it.kind === 'c' ? evLine(q.it) : `<p class="detail">${detailOf(q)}${canSpeakNow() && q.say ? ` <button class="say small" id="sayAns" aria-label="${t('読み上げ')}">🔊</button>` : ''}</p>`}
       ${whyHtml(q.it)}
+      ${window.TW_WHYX && q.it.kind === 'c' ? window.TW_WHYX.html(q.it.unit, [R.retried ? R.wrongTxt : '', !ok && btn && q.opts ? q.opts[+btn.dataset.i] : ''], q.opts, q.answer, esc) : ''}
       <button class="go" id="next">${R.i + 1 < R.qs.length || (R.mode === 'unit' && R.miss.length && fixOn(R.unit)) ? t('つぎへ') : t('けっかを見る')}</button>`;
     sheet.hidden = false;
     const sa = document.getElementById('sayAns'); if (sa) sa.onclick = () => speak(q.say);
