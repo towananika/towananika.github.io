@@ -36,6 +36,8 @@ function curve(label, H, points, foot, W) {
 }
 // 雨・雪の印（しずくと結晶。形で見分ける）
 function rainIcon(kind) {
+  // 雨か雪：しずくと結晶を半分の大きさで並べる
+  if (kind.indexOf('mix') === 0) { var two = svg('svg', { viewBox: '0 0 24 24', 'class': 'wx-ico ' + kind, 'aria-hidden': 'true' }); [['rain', 'translate(-1.500 0) scale(.56)'], ['snow', 'translate(11 10.500) scale(.54)']].forEach(function (p) { var g = svg('g', { transform: p[1], 'class': p[0] }); g.append(rainIcon(p[0]).firstChild); two.append(g); }); return two; }
   var s = svg('svg', { viewBox: '0 0 24 24', 'class': 'wx-ico ' + kind, 'aria-hidden': 'true' });
   s.append(svg('path', { d: kind.indexOf('snow') === 0 ? 'M12 2v20M3.300 7l17.400 10M20.700 7L3.300 17M9.500 3.500L12 6l2.500-2.500M9.500 20.500L12 18l2.500 2.500M3.500 10.500L7 9.500 6.200 6M20.500 10.500L17 9.500l.8-3.500M3.500 13.500L7 14.500 6.200 18M20.500 13.500L17 14.500l.8 3.500' : 'M12 2.500C9 7 5.500 11 5.500 15a6.500 6.500 0 0 0 13 0C18.500 11 15 7 12 2.500Z' })); return s;
 }
@@ -53,13 +55,13 @@ function week(o) {
     s.append(g, svg('text', { x: x, y: y1 - 8, 'text-anchor': 'middle', 'class': 'wx-c-num' + (d.main ? ' main' : '') }, deg(d.max))); if (d.past) g.setAttribute('opacity', '.45');
     if (d.main) s.append(svg('text', { x: x, y: y1 + h + 21, 'text-anchor': 'middle', 'class': 'wx-c-num low' }, deg(d.min)));
     var hit = svg('rect', { x: i / n * W, y: 0, width: W / n, height: H, 'class': 'wx-c-hit' + (on ? ' sel' : '') }), b = el('button', 'wx-tile' + (d.main ? ' main' : '') + (on ? ' sel' : ''));
-    hit.addEventListener('click', pick); s.append(hit); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', say(d)); b.append(el('span', 'wx-dow' + dow(d.date) + (d.past ? ' ago' : ''), d.week)); if (d.wet) { var m = el('span', 'wx-marks'); for (var q = 0; q < Math.max(1, d.wet.level); q++) m.append(rainIcon(d.wet.kind + (d.wet.level ? '' : ' maybe'))); b.append(m); } b.addEventListener('click', pick); row.append(b);
+    hit.addEventListener('click', pick); s.append(hit); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', say(d)); b.append(el('span', 'wx-dow' + dow(d.date) + (d.past ? ' ago' : ''), d.week)); if (d.wet) { var m = el('span', 'wx-marks'); for (var q = 0; q < Math.max(1, d.wet.level); q++) m.append(rainIcon(d.wet.kind === 'mix' && d.wet.level > 1 ? ['rain', 'snow'][q % 2] : d.wet.kind + (d.wet.level ? '' : ' maybe'))); b.append(m); } b.addEventListener('click', pick); row.append(b);
   });
   // 主役の日の地だけ、うすく。日の間の線は置かない（2026-12-27 本人）
   var ground = svg('g', { 'class': 'wx-cols' }); o.days.forEach(function (d, i) { if (d.main && look !== 'block') ground.append(svg('rect', { x: i * W / n, y: 0, width: W / n, height: H + 12, rx: 12 })); }); s.insertBefore(ground, s.children[1]);
   box.append(s, row); return box;
 }
-var KIND = { clear: '快晴', fair: '晴れ', cloud: 'くもり', rain: '雨', snow: '雪' };
+var KIND = { clear: '快晴', fair: '晴れ', cloud: 'くもり', rain: '雨', snow: '雪', mix: '雨か雪' };
 function say(d) { return d.label + ' ' + R.band(d.max).name + ' 昼' + Math.round(d.max) + '度 朝' + Math.round(d.min) + '度' + (d.wet ? ' ' + KIND[d.wet.kind] + (d.wet.level ? '（' + R.DAYWET[d.wet.level] + '）' : '') : '') + (d.past ? ' 観測した値' : ' 体への負担 ' + R.LEVELS[d.level].name + (d.far ? ' 先の予報' : '')); }
 // 空の印：太陽・月・雲・雨・雪を形で見分ける（空の帯の上に置くので、色はどの見た目でも同じ）
 var CLOUD = 'M-6.500 7a4.500 4.500 0 0 1-.6-9 6.500 6.500 0 0 1 12.400-1.600A5.300 5.300 0 0 1 5.500 7Z';
@@ -67,7 +69,7 @@ function skyMark(h, x, y) {
   var g = svg('g', { transform: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') scale(1.500)' }), k = h.wet || h.sky, full = k === 'clear';
   if (full || k === 'fair') g.append(h.night ? svg('path', { d: 'M3.500-8.500A9 9 0 1 0 8.500 4 7.500 7.500 0 0 1 3.500-8.500Z', fill: '#ffe9a8', transform: full ? '' : 'translate(4 -4) scale(.8)' }) : svg('circle', { r: full ? 8.5 : 7, cx: full ? 0 : 4, cy: full ? 0 : -4, fill: '#ffd34d' }));
   if (!full) g.append(svg('path', { d: CLOUD, fill: '#eef3f8', transform: k === 'fair' ? 'translate(-2 4) scale(.8)' : h.wet ? 'scale(.85)' : '' }));
-  if (h.wet) [-5, 0, 5].forEach(function (a) { g.append(k === 'snow' ? svg('circle', { cx: a, cy: 10, r: 1.7, fill: '#fff' }) : svg('path', { d: 'M' + (a + .8) + ' 7.800l-1.600 4', stroke: '#fff', 'stroke-width': 1.8, 'stroke-linecap': 'round' })); });
+  if (h.wet) [-5, 0, 5].forEach(function (a) { g.append(k === 'snow' || k === 'mix' && !a ? svg('circle', { cx: a, cy: 10, r: 1.7, fill: '#fff' }) : svg('path', { d: 'M' + (a + .8) + ' 7.800l-1.600 4', stroke: '#fff', 'stroke-width': 1.8, 'stroke-linecap': 'round' })); });
   return g;
 }
 // 1時間ごと：横に動かして見る。一度に6〜8時間、時刻は実際の時刻。上＝空の帯（昼の青・夕焼け・夜の紺、雲が多いほど灰色）、下＝気温の線
@@ -90,7 +92,7 @@ function strip(o) {
     text(i, 236, 'wx-s-hr' + (h.now || h.next ? ' now' : h.past ? ' past' : ''), h.edge ? h.at : h.next || h.hr + '時');
     if (h.edge) { s.append(svg('path', { d: 'M' + (x(i) - 17) + ' ' + SKY + 'a17 17 0 0 1 34 0Z', fill: '#ffe08a' })); return; }
     if (h.wet) {
-      s.append(skyMark(h, x(i), 18)); if (h.much) { var tall = Math.max(4, 40 * Math.sqrt(Math.min(1, h.much / (h.wet === 'snow' ? 5 : 20)))); s.append(svg('rect', { x: x(i) - col * .3, y: SKY - tall, width: col * .6, height: tall, 'class': 'wx-s-fall ' + h.wet })); text(i, SKY - tall - 6, 'wx-s-amount', h.amount); }
+      s.append(skyMark(h, x(i), 18)); if (h.much) { var tall = Math.max(4, 40 * Math.sqrt(Math.min(1, h.much / (h.bar === 'snow' ? 5 : 20)))); s.append(svg('rect', { x: x(i) - col * .3, y: SKY - tall, width: col * .6, height: tall, 'class': 'wx-s-fall ' + h.bar })); text(i, SKY - tall - 6, 'wx-s-amount', h.amount); }
     } else if (h.sky) s.append(skyMark(h, x(i), h.night || h.sky === 'cloud' ? 48 : 68 - 34 * (h.high || 0)));
     text(i, y(h.t) - (h.now ? 15 : 12), 'wx-s-num' + (h.now ? ' now' : ''), deg(h.t)); if (h.now) s.append(svg('circle', { cx: x(i), cy: y(h.t), r: 8, fill: tone(R.band(h.t)), 'class': 'wx-s-here' }));
   });

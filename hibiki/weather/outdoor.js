@@ -101,12 +101,15 @@ function day(h, date, L, from) {
 function shell() { return { time: [], temperature_2m: [], relative_humidity_2m: [], precipitation: [], precipitation_probability: [], weather_code: [], wind_speed_10m: [], est: [] }; }
 function push(h, time, t, hum, p, pp, c, w, est) { h.time.push(time); h.temperature_2m.push(t); h.relative_humidity_2m.push(hum); h.precipitation.push(p); h.precipitation_probability.push(pp); h.weather_code.push(c); h.wind_speed_10m.push(w); h.est.push(!!est); }
 function pick(h, i) { var c = { time: h.time[i] }; ['temperature_2m', 'relative_humidity_2m', 'precipitation', 'weather_code', 'wind_speed_10m'].forEach(function (k) { c[k] = h[k][i]; }); return c; }
-function word(s) { return /눈/.test(s) ? (/비/.test(s) ? 66 : 73) : /비|소나기/.test(s) ? 63 : /흐림|구름/.test(s) ? 3 : 0; }
+function word(s) { return /눈/.test(s) ? (/비/.test(s) ? 66 : 73) : /비|소나기/.test(s) ? 63 : /흐림|구름/.test(s) ? 3 : s ? 0 : null; } // 天気の言葉がない日（8日より先など）は、晴れと書かない
 // 気象庁（worker/kma.js の形）。時間ごとの予報は5日まで。その先の日は最低・最高から時間の形を作る（est）
 function fromKma(j) {
   var h = shell(); h.snowfall = []; var D = { time: [], temperature_2m_min: [], temperature_2m_max: [], precipitation_sum: [], precipitation_probability_max: [], wet_code: [] }, seen = {};
   if (j.now) { var first = j.hours[0], z = j.now.time.slice(0, 13) + ':00'; if (first && z < first.time) { push(h, z, j.now.t, j.now.hum, j.now.rain || 0, first.pop, code(first), j.now.wind); h.snowfall.push(0); seen[z] = 1; } }
   function code(x) { return x.pty === 3 || (x.snow > 0 && x.pty !== 2) ? (x.snow >= 3 ? 75 : 73) : x.pty === 2 ? 66 : x.pty === 4 ? 80 : x.pty === 1 ? (x.rain < 1 ? 61 : 63) : x.sky >= 4 ? 3 : x.sky === 3 ? 2 : 0; }
+  // 発表のすぐあとは、つぎの1〜2時間が表にない（23時の発表は1時から）。気温はいまと次の予報の間、空は次の予報に合わせ、雨や雪は足さない
+  var head = j.now && h.time.length && j.hours[0], from = head && Date.parse(h.time[0] + 'Z'), gap = head ? Math.round((Date.parse(head.time + 'Z') - from) / 36e5) : 0;
+  if (gap > 1 && gap <= 3) for (var g = 1; g < gap; g++) { var mid = function (a, b) { return ok(a) && ok(b) ? a + (b - a) * g / gap : b; }, when = new Date(from + g * 36e5).toISOString().slice(0, 16); push(h, when, mid(j.now.t, head.t), mid(j.now.hum, head.hum), 0, head.pop, head.pty ? 3 : code(head), mid(j.now.wind, head.wind)); h.snowfall.push(0); seen[when] = 1; }
   // 予報の表は1時間前から始まることがあるので、いまより前の時間は飛ばす（先頭の行＝いま）
   j.hours.forEach(function (x) { if (seen[x.time] || (j.now && x.time < j.now.time.slice(0, 13))) return; push(h, x.time, x.t, x.hum, x.rain || 0, x.pop, code(x), x.wind); h.snowfall.push(x.snow || 0); });
   // いまの時間は、予報でなく測った値を使う（予報の表にも同じ時間の行があり、そちらが出ていた。2026-12-27）

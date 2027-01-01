@@ -2,7 +2,7 @@
 // 気象庁のページはブラウザからじかに読めない（CORS なし）ので、ここで読んで小さい JSON にする。鍵はいらない。記録は残さない。
 //   GET /wx?code=<洞の番号10桁>          → { issued, now, hours, days }
 //     持っている値（1時間以内）を先に返す。age=取ってからの秒。&new=1 なら気象庁から取り直す（5分以内の値があればそれを返す）
-//   GET /wx?stn=<観測所>                 → { days:[{date,min,max}], yesterday, today:[{hr,t}] }（今月の過ぎた日の観測。ページが今月しか返さないので、前の月は読めない）
+//   GET /wx?stn=<観測所>                 → { days:[{date,min,max}], yesterday, today:[{hr,t}] }（今月の過ぎた日の観測。月の初めは前の月も）
 const BASE = "https://www.weather.go.kr/w/";
 const UA = { "User-Agent": "Mozilla/5.0 (compatible; weather-relay/1.0)" };
 const num = (v) => { const n = parseFloat(String(v ?? "").replace("−", "-")); return Number.isFinite(n) && n > -90 ? n : null; };
@@ -85,6 +85,15 @@ async function awsMonth(stn, read) {
   // 24時間のうち20回より少ない日は、最低・最高が正しくないので出さない
   return Object.keys(all).filter((d) => d.startsWith(month) && d <= month + pad(last)).sort().map((d) => ({ d, v: pages.map((p) => p[d] || []).sort((a, b) => b.length - a.length)[0] })).filter((x) => x.v.length >= 20).map((x) => ({ date: x.d, ...range(x.v) }));
 }
+// 今月の過ぎた日。月の初め（7日まで）は、今週に入る前の月の分も読む。住所は 2026-12 に weather/land/ へ変わった（古い住所は転送で観測所の番号が消え、どこでもソウルの値になる）
+export async function pastDays(stn, need, now = Date.now()) {
+  const d = new Date(now + 9 * 36e5), list = [d]; if (d.getUTCDate() <= 7) list.unshift(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 0)));
+  const one = (x) => need(`weather/land/past-obs/obs-by-day.do?stn=${stn}&yy=${x.getUTCFullYear()}&mm=${x.getUTCMonth() + 1}&obs=1`, 3600).then((html) => {
+    if (!flat(html).includes(`value="${stn}" selected`)) throw new Error("station"); // ほかの観測所の値は出さない
+    return parsePast(html);
+  });
+  return (await Promise.all(list.map((x, i) => i < list.length - 1 ? one(x).catch(() => []) : one(x)))).flat();
+}
 export async function kma(params, get = fetch) {
   const read = async (path, ttl) => { const r = await get(path.startsWith("https:") ? path : BASE + path, { headers: UA, signal: AbortSignal.timeout(12000), cf: { cacheTtl: ttl, cacheEverything: true } }); if (!r.ok) throw new Error("upstream " + r.status); return r.text(); };
   // 気象庁のページは、たまに1回目だけ失敗するので、1回だけやり直す
@@ -92,14 +101,14 @@ export async function kma(params, get = fetch) {
   const code = params.get("code") || "", stn = params.get("stn") || "";
   if (/^\d{10}$/.test(code)) {
     const q = `code=${code}&unit=m%2Fs`;
-    const [x, d, n, sky] = await Promise.all([need("rss/dfs/hr1-forecast.do?zone=" + code, 600), need("wnuri-fct2021/main/digital-forecast.do?" + q + "&hr1=Y", 600), read("wnuri-fct2021/main/current-weather.do?" + q + "&aws=N", 300).catch(() => ""), SKY[code.slice(0, 2)] ? read("observation/land/city-obs.do", 600).catch(() => "") : ""]);
+    const [x, d, n, sky] = await Promise.all([need("rss/dfs/hr1-forecast.do?zone=" + code, 600), need("wnuri-fct2021/main/digital-forecast.do?" + q + "&hr1=Y", 600), read("wnuri-fct2021/main/current-weather.do?" + q + "&aws=N", 300).catch(() => ""), SKY[code.slice(0, 2)] ? read("weather/land/city-obs.do", 600).catch(() => "") : ""]);
     const h = parseHours(x), days = parseDays(d);
     if (!h || !h.hours.length || !days.length) throw new Error("format");
     const here = parseNow(n); if (here) here.cloud = parseCloud(sky, SKY[code.slice(0, 2)]);
     return { source: "kma", issued: h.issued, now: here, hours: h.hours, days };
   }
   if (/^\d{2,3}$/.test(stn)) {
-    const [days, y, today] = await Promise.all([/^[4-9]\d\d$/.test(stn) ? awsMonth(stn, read) : need(`observation/land/past-obs/obs-by-day.do?stn=${stn}&obs=1`, 3600).then(parsePast), yesterday(stn, read).catch(() => null), todaySoFar(stn, read).catch(() => [])]);
+    const [days, y, today] = await Promise.all([/^[4-9]\d\d$/.test(stn) ? awsMonth(stn, read) : pastDays(stn, need).catch(() => []), yesterday(stn, read).catch(() => null), todaySoFar(stn, read).catch(() => [])]);
     return { source: "kma", days, yesterday: y, today };
   }
   return null;
