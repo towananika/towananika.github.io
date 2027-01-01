@@ -74,7 +74,7 @@ function skyMark(h, x, y) {
 }
 // 1時間ごと：横に動かして見る。一度に6〜8時間、時刻は実際の時刻。上＝空の帯（昼の青・夕焼け・夜の紺、雲が多いほど灰色）、下＝気温の線
 // 気温は下がり方が見える線、雨と雪は量の棒（2026-12-28 本人「気温下がりなどは下がるグラフなどが見やすく、雨雪なら、棒がいいかも」）。棒は空の帯の中なので、降らない日も場所が空かない
-// hours=[{hr,t,sky,high: 太陽の高さ0〜1,wet,amount,much: 量(cm・mm),night,now,past,next}]。日の出・日の入りは {edge:'up'か'down', at:'17:20', t} を間に入れる
+// hours=[{hr,t,sky,high: 太陽の高さ0〜1,wet,amount,much: 量(cm・mm),wind: m/s,night,now,past,next}]。日の出・日の入りは {edge:'up'か'down', at:'17:20', t} を間に入れる
 function strip(o) {
   var room = Math.min(document.documentElement.clientWidth, 680), col = Math.max(40, Math.round(wide() ? room / 8.5 : room / 6.4)), n = o.hours.length, W = col * n, SKY = 104, FOOT = 214, H = 248, v = o.hours.map(function (h) { return h.t; }), lo = Math.min.apply(null, v), hi = Math.max.apply(null, v), gap = Math.max(0, 6 - (hi - lo)) / 2; lo -= gap; hi += gap;
   var y = function (t) { return 141 + (hi - t) / (hi - lo) * 64; }, x = function (i) { return (i + .5) * col; }, s = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, 'aria-hidden': 'true' }), box = el('div', 'wx-strip'), defs = svg('defs'); s.classList.add('wx-chart'); s.append(defs);
@@ -88,6 +88,9 @@ function strip(o) {
   }) }));
   var line = o.hours.map(function (h, i) { return (i ? 'L' : 'M') + x(i) + ' ' + y(h.t).toFixed(1); }).join(''), warm = across('wx-strip-line', function (h) { return tone(R.band(h.t)); });
   s.append(svg('path', { d: line + 'V' + FOOT + 'H' + x(0) + 'Z', fill: warm, opacity: .24 }), svg('path', { d: line, 'class': 'wx-s-line', stroke: warm }));
+  // 風：5・7・9m/s で線が1・2・3本（2027-01-01 本人が「空に風の線」を選んだ）。つづく時間は線もつなぎ、印のうしろに置く。日の出・日の入りの列は前の時間と同じ
+  var blow = o.hours.map(function (h, i) { var q = h.edge && i ? o.hours[i - 1] : h; return q.wind >= 9 ? 3 : q.wind >= 7 ? 2 : q.wind >= 5 ? 1 : 0; });
+  [40, 54, 26].forEach(function (at, k) { for (var a = 0; a < n; a++) if (blow[a] > k) { var z = a; while (z + 1 < n && blow[z + 1] > k && z - a < 2) z++; s.append(svg('path', { d: 'M' + ((a + .1 + k * .12) * col).toFixed(1) + ' ' + at + 'H' + ((z + .78 + k * .06) * col).toFixed(1) + 'a5.500 5.500 0 1 0-5.500-5.500', 'class': 'wx-s-wind' })); a = z; } });
   o.hours.forEach(function (h, i) {
     text(i, 236, 'wx-s-hr' + (h.now || h.next ? ' now' : h.past ? ' past' : ''), h.edge ? h.at : h.next || h.hr + '時');
     if (h.edge) { s.append(svg('path', { d: 'M' + (x(i) - 17) + ' ' + SKY + 'a17 17 0 0 1 34 0Z', fill: '#ffe08a' })); return; }
@@ -96,7 +99,7 @@ function strip(o) {
     } else if (h.sky) s.append(skyMark(h, x(i), h.night || h.sky === 'cloud' ? 48 : 68 - 34 * (h.high || 0)));
     text(i, y(h.t) - (h.now ? 15 : 12), 'wx-s-num' + (h.now ? ' now' : ''), deg(h.t)); if (h.now) s.append(svg('circle', { cx: x(i), cy: y(h.t), r: 8, fill: tone(R.band(h.t)), 'class': 'wx-s-here' }));
   });
-  box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', o.label); box.append(s, el('span', 'wx-hide', o.hours.map(function (h) { return h.edge ? (h.edge === 'up' ? '日の出 ' : '日の入り ') + h.at : (h.next ? h.next + ' ' : '') + h.hr + '時 ' + Math.round(h.t) + '度' + (h.wet || h.sky ? ' ' + KIND[h.wet || h.sky] + (h.amount || '') : ''); }).join('、'))); box.col = col; return box;
+  box.tabIndex = 0; box.setAttribute('role', 'group'); box.setAttribute('aria-label', o.label); box.append(s, el('span', 'wx-hide', o.hours.map(function (h) { return h.edge ? (h.edge === 'up' ? '日の出 ' : '日の入り ') + h.at : (h.next ? h.next + ' ' : '') + h.hr + '時 ' + Math.round(h.t) + '度' + (h.wet || h.sky ? ' ' + KIND[h.wet || h.sky] + (h.amount || '') : '') + (h.wind >= 5 ? ' 風' + Math.round(h.wind) + 'メートル' : ''); }).join('、'))); box.col = col; return box;
 }
 // 時間ごとの気温。hours=[{hr,t,f}] を左から順に。数字は、いちばん高い所と低い所だけ（o.now なら、いまの点にも）
 function hourly(o) {
