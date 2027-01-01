@@ -21,3 +21,10 @@ test('持っている値：1時間以内は先に返し、new=1 なら5分で取
   assert.deepEqual(await held({ wxHeld: async () => { throw Error('x'); } }, q('stn=108'), load, T), { v: n, age: 0 });
 });
 test('いまの雲の量：その観測所の行だけ、空欄は null', () => { const row = (n, c) => `<tr>\n<td><a href="x?a=1&amp;stn=${n}">x</a></td> <td>맑음</td> <td>20 이상</td> <td>${c}</td> <td>1</td></tr>`, page = row(108, '7') + row(159, '&nbsp;'); assert.equal(parseCloud(page, '108'), 7); assert.equal(parseCloud(page, '159'), null); assert.equal(parseCloud(page, '10'), null); assert.equal(parseCloud('', undefined), null); });
+test('過ぎた日：月の初めは前の月も読み、ちがう観測所のページは使わない', async () => {
+  const { pastDays } = await import('./kma.js'), urls = [], page = (stn, y, m) => `<select><option value="${stn}" selected="selected">x</option></select><select id="select-yy"><option value="${y}" selected="selected">y</option></select><select id="select-mm"><option value="${m}" selected="selected">m</option></select><table><tr><td><span>1일</span></td></tr><tr><td>최고기온:3.0 최저기온:-6.8</td></tr></table>`;
+  const need = async (u) => { urls.push(u); const q = new URLSearchParams(u.split('?')[1]); return page(q.get('stn'), q.get('yy'), q.get('mm')); };
+  assert.deepEqual((await pastDays('159', need, Date.parse('2027-01-02T00:00Z'))).map((d) => d.date), ['2026-12-01', '2027-01-01']);
+  assert.equal(urls.length, 2); urls.length = 0; await pastDays('159', need, Date.parse('2027-01-20T00:00Z')); assert.equal(urls.length, 1);
+  await assert.rejects(pastDays('159', async () => page('108', 2027, 1), Date.parse('2027-01-20T00:00Z')));
+});
