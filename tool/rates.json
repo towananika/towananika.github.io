@@ -1,73 +1,73 @@
 {
-  "updated": "2026-12-31T22:52:40+09:00",
+  "updated": "2027-01-01T14:18:55+09:00",
   "source": "open.er-api.com",
   "hasCash": false,
   "note": "KRW建て。unit 単位あたりの韓国ウォン。この取得元では基準レートのみ。現金の売買レートは入らない。",
   "rates": {
     "USD": {
       "unit": 1,
-      "base": 1333.33,
+      "base": 1329.79,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "미국 달러",
-      "date": "31 Dec 2026",
+      "date": "01 Jan 2027",
       "time": ""
     },
     "JPY": {
       "unit": 100,
-      "base": 820.74,
+      "base": 817.32,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "일본 옌",
-      "date": "31 Dec 2026",
+      "date": "01 Jan 2027",
       "time": ""
     },
     "EUR": {
       "unit": 1,
-      "base": 1414.43,
+      "base": 1406.47,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "유로",
-      "date": "31 Dec 2026",
+      "date": "01 Jan 2027",
       "time": ""
     },
     "CNY": {
       "unit": 1,
-      "base": 199.36,
+      "base": 199.88,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "중국 위안",
-      "date": "31 Dec 2026",
+      "date": "01 Jan 2027",
       "time": ""
     },
     "GBP": {
       "unit": 1,
-      "base": 1694.92,
+      "base": 1689.19,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "영국 파운드",
-      "date": "31 Dec 2026",
+      "date": "01 Jan 2027",
       "time": ""
     },
     "AUD": {
       "unit": 1,
-      "base": 863.56,
+      "base": 861.33,
       "cashBuy": null,
       "cashSell": null,
       "ttBuy": null,
       "ttSell": null,
       "name": "호주 달러",
-      "date": "31 Dec 2026",
+      "date": "01 Jan 2027",
       "time": ""
     }
   },
@@ -984,6 +984,17 @@
         "GBP": 1694.92,
         "AUD": 863.56
       }
+    },
+    {
+      "date": "2027-01-01",
+      "base": {
+        "USD": 1329.79,
+        "JPY": 817.32,
+        "EUR": 1406.47,
+        "CNY": 199.88,
+        "GBP": 1689.19,
+        "AUD": 861.33
+      }
     }
   ],
   "yields": {
@@ -1014,10 +1025,10 @@
         "30": 5.47
       }
     },
-    "updated": "2026-12-31T22:52:41+09:00"
+    "updated": "2027-01-01T14:18:58+09:00"
   },
   "stocks": {
-    "updated": "2026-12-31T22:52:43+09:00",
+    "updated": "2027-01-01T14:19:00+09:00",
     "source": "Yahoo Finance (adjclose)",
     "note": "배당 포함. 과거 실적이며 미래 수익률이 아니다. 기간에 따라 크게 달라진다.",
     "items": [
