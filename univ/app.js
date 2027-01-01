@@ -6885,5 +6885,10 @@
   c1ToB2();
   unifyDepts();
   liveRecover();
+  /* 用語のふりがな（js/yomi.js）：いまの画面がどの科目か。解いている時は、いまの問いの科目（復習は科目がまざるため）。日本語で受けている時だけ */
+  if (window.TW_YOMI) window.TW_YOMI.cur = () => {
+    if (uiLang() !== 'ja') return ''; const q = R && R.qs && R.qs[R.i], u = R ? (q && q.it && q.it.unit) || (R.passage && R.passage.id) || R.unit && R.unit.id : '';
+    return R ? String(u || '').replace(/u\d+$/, '') : (location.hash.match(/^#(?:course|syllabus)\/([a-z0-9]+)/) || [])[1] || '';
+  };
   route();
 })();

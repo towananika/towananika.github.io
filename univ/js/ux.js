@@ -22,7 +22,7 @@
   }
   function apply() {
     const a = document.getElementById('app'); if (a) { const z = U.fs && U.fs !== 100 ? U.fs / 100 : ''; a.style.zoom = z; a.style.setProperty('--z', z || 1); }   // --z：画面の高さ（dvh）も zoom で大きくなるので、style.css で割りもどす
-    theme(U.th);
+    theme(U.th); document.documentElement.dataset.yo = U.yo || 'on';   // 用語のふりがな（js/yomi.js）
   }
   // 読書モードの見た目（このファイルが入れる。style.css にはさわらない）
   const css = `body.rdmode header.top, body.rdmode nav.tabs, body.rdmode .whereb, body.rdmode .where, body.rdmode .goaltag, body.rdmode .gtag { display: none !important; }
@@ -57,11 +57,13 @@
     const mo = new MutationObserver(() => { if (!document.body.contains(sec)) { rdOff(); mo.disconnect(); } }); mo.observe(document.getElementById('app') || document.body, { childList: true });
   }
   // マイページ → 設定 に置く「表示」（文字の大きさ・画面の明るさ）
+  const DEF = { fs: 100, th: 'auto', yo: 'on' };
   function setHtml(t) {
-    const c = (k, v, l) => `<button class="fchip${(U[k] || (k === 'fs' ? 100 : 'auto')) == v ? ' on' : ''}" data-ux="${k}" data-v="${v}" aria-pressed="${(U[k] || (k === 'fs' ? 100 : 'auto')) == v}">${t(l)}</button>`;
+    const c = (k, v, l) => `<button class="fchip${(U[k] || DEF[k]) == v ? ' on' : ''}" data-ux="${k}" data-v="${v}" aria-pressed="${(U[k] || DEF[k]) == v}">${t(l)}</button>`;
     return `<div class="uxset"><p><b>${t('表示')}</b></p>
       <p class="small">${t('文字の大きさ')}</p><div class="chipsrow">${c('fs', 100, '標準')}${c('fs', 115, '大きめ')}${c('fs', 130, 'とても大きい')}</div>
       <p class="small">${t('画面の明るさ')}</p><div class="chipsrow">${c('th', 'auto', '端末に合わせる')}${c('th', 'light', '明るい')}${c('th', 'dark', '暗い')}</div>
+      ${document.documentElement.lang === 'en' ? '' : `<p class="small">${t('用語のふりがな（いまは心理学概論Ⅰ・Ⅱ）')}</p><div class="chipsrow">${c('yo', 'on', '出す')}${c('yo', 'off', '出さない')}</div>`}
       <p class="small">${t('この端末だけの設定です。講を読む画面の「Aa」（読書モード）で、背景（白・セピア・暗い）と行間も変えられます。')}</p></div>`;
   }
   document.addEventListener('click', e => {

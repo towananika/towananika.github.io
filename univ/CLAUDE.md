@@ -11,6 +11,7 @@
 - 決まりと経緯は `METHOD.md`、科目のテーマは `THEMES.md`。
 - 新しい機能は `js/<機能>.js` に分けて置き、app.js からは小さな窓口 `twApi()` だけを渡す（2026-12-13、app.js をこれ以上大きくしない）。いまは `js/dash.js`（学習ダッシュボード #dash）・`js/know.js`（ライブラリ #know：横断検索・知識図鑑・つながり・ノート、講を読む画面のノート、科目ページの前提知識）・`js/ux.js`（表示の設定 towana-ui：文字の大きさ・明るさ、読書モード）・`js/rec.js`（科目選択の「あなたへのおすすめ」：深める・つながる・広げる を理由つきで）・`js/lab.js`（研究・実践 #lab：シミュレーター・研究ノート・参考文献・実践課題・ポートフォリオ・出力・AI まとめ・響との共有 hibiki-from-towana）。
 - `js/why.js`（まちがえた選択肢ごとの理由。文は `data/why/<科目>.js`。選択肢の文を変えたら `node tools/why-check.js`。METHOD.md「まちがえた選択肢ごとに理由を出す」）。
+- `js/yomi.js`（用語のふりがな。いまは PSY 105・115 の日本語だけ。読みは `data/yomi/psy.js`。語や文を変えたら `node tools/yomi-check.js`。METHOD.md「用語にふりがなを付ける」）。
 - `js/miss.js`（自己分析の わかり方・まちがい方）。まちがいの選択肢の種類は `data/mk.js`。問いを新しく作ったら `node tools/miss-kinds.js <科目>` で種類を付ける。
 - `js/bgm.js`（学習ページの ♪＝学習BGM。ミュージックの校歌・BGM も同じ音）。音と作り方・権利は `audio/README.md`。
 - `js/chapter.js`（1章＝約25分の形：場面 → 予想 → 1節ずつ・途中の確認 → クイズ → 使ってみる → ひと休み）。版のデータに `sc`・`ck`・`us` などがある講だけに出る。いまは 2027-03 の LAS 160・AI 101・LIN 110（`data/ed/<科目>-ch-2027-03.js`）。書き方は METHOD.md「1章＝約25分の形」、数えるのは `node tools/chapter.js <ファイル>`。
