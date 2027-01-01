@@ -8865,7 +8865,7 @@
       "channel": "hiyoko",
       "platform": "TT",
       "followers": 205,
-      "hearts": 2479,
+      "hearts": 2478,
       "videos": 244,
       "source": "auto"
     },
@@ -8873,8 +8873,11 @@
       "date": "2027-01-01",
       "channel": "hiyoko",
       "platform": "X",
-      "followers": 419,
-      "following": 327,
+      "followers": 451,
+      "following": 399,
+      "views7": 1799,
+      "eng7": 183,
+      "posts7": 14,
       "source": "auto"
     },
     {
@@ -8892,15 +8895,18 @@
       "platform": "TT",
       "followers": 56,
       "hearts": 3725,
-      "videos": 172,
+      "videos": 177,
       "source": "auto"
     },
     {
       "date": "2027-01-01",
       "channel": "nacha",
       "platform": "X",
-      "followers": 145,
-      "following": 141,
+      "followers": 143,
+      "following": 157,
+      "views7": 247,
+      "eng7": 29,
+      "posts7": 7,
       "source": "auto"
     },
     {
@@ -8916,8 +8922,11 @@
       "date": "2027-01-01",
       "channel": "reel",
       "platform": "X",
-      "followers": 775,
-      "following": 827,
+      "followers": 773,
+      "following": 826,
+      "views7": 251,
+      "eng7": 16,
+      "posts7": 7,
       "source": "auto"
     },
     {
@@ -8926,18 +8935,24 @@
       "platform": "X",
       "followers": 372,
       "following": 2153,
+      "views7": 65,
+      "eng7": 1,
+      "posts7": 1,
       "source": "auto"
     },
     {
       "date": "2027-01-01",
       "channel": "yuyu",
       "platform": "X",
-      "followers": 34,
-      "following": 33,
+      "followers": 38,
+      "following": 35,
+      "views7": 106,
+      "eng7": 11,
+      "posts7": 2,
       "source": "auto"
     }
   ],
-  "updated": "2026-12-31T17:57:22.756996+00:00",
+  "updated": "2027-01-01T02:45:48.369413+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -8947,14 +8962,8 @@
     ]
   },
   "daily": {
-    "ran": "2027-01-01T02:53:03+09:00",
+    "ran": "2027-01-01T11:44:52+09:00",
     "ok": 9,
-    "failed": [
-      "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "nacha X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "reel X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "yuyu X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "ret X: この7日の投稿の数が取れなかった（フォロワーは記録）"
-    ]
+    "failed": []
   }
 }
