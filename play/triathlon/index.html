@@ -2,68 +2,21 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>トライアスロン</title>
 <meta name="description" content="こわれた町を、自分の言葉で作りなおすゲーム。あなたは、1人の子にだけ聞こえる声になります。">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b3355">
-<link rel="canonical" href="https://towananika.github.io/play/triathlon/">
+<link rel="canonical" href="https://towananika.github.io/triathlon-map/">
 <meta property="og:title" content="トライアスロン">
 <meta property="og:description" content="こわれた町を、自分の言葉で作りなおす。">
 <meta property="og:image" content="https://towananika.github.io/triathlon-game/img/og.jpg">
 <link rel="icon" href="/triathlon-game/img/icon.svg">
-<link rel="stylesheet" href="/triathlon-game/brand.css?v=1">
-<link rel="stylesheet" href="game.css?v=6">
+<!-- 公式ゲームの画面は /triathlon-map/（2027-01-02 本人「これが公式ゲーム」）。ここは送るだけ。会話と記録の部品（talk.js、engine.js、site.js、save.js）はこのフォルダにある -->
+<script>location.replace('/triathlon-map/')</script>
+<meta http-equiv="refresh" content="0;url=/triathlon-map/">
 </head>
-<body>
-<main id="title">
-  <picture><source media="(max-width:700px)" srcset="/triathlon-game/img/tria-town-p.webp"><img src="/triathlon-game/img/tria-town.webp" alt="雨上がりの、坂と海の町"></picture>
-  <h1>トライアスロン</h1>
-  <div class="in">
-    <p class="lead">こわれた町を、<br>あなたの言葉で作りなおす。</p>
-    <p class="sub">あなたは、1人の子にだけ聞こえる「声」になります。だれに届くかは、始めるまでわかりません。</p>
-    <a id="login" class="go" href="/login/?next=%2Fplay%2Ftriathlon%2F">ログインして始める</a>
-    <button id="start" class="alt" type="button">ログインしないで始める</button>
-    <p id="who" role="status"></p>
-  </div>
-</main>
-
-<div id="game" hidden>
-  <section id="map" aria-label="雨坂の町">
-    <img id="still" src="/triathlon-game/img/tria-town-m.webp" alt="">
-    <p id="wait" role="status" hidden></p>
-    <small id="cred">標高 © DLR, Airbus（Copernicus）ほか</small>
-    <div id="top"><b>雨坂</b><span id="date"></span><span id="ppl"></span></div>
-    <div id="now" role="group" aria-label="町のいま" hidden><p id="hold" role="status" hidden></p><ul id="works"></ul><div id="facts"></div></div>
-    <img id="kid" alt="">
-    <button id="menu" type="button" aria-haspopup="dialog">町の記録</button>
-  </section>
-  <section id="talk" aria-label="会話">
-    <ol id="log" aria-live="polite"></ol>
-    <div id="quick" hidden><button id="ok" type="button">これでたのむ</button><button id="whyb" type="button">理由を聞く</button><button id="stop" type="button">やめる</button><button id="go" type="button" hidden>時間を進める</button><span id="pace" role="group" aria-label="時間の速さ"><button type="button" value="stop">止める</button><button type="button" value="slow">ゆっくり</button><button type="button" value="mid">ふつう</button><button type="button" value="fast">はやい</button></span></div>
-    <form id="form"><label class="sr" for="say">あなたの言葉</label><input id="say" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="どこに、何がほしい？"><button id="send" type="submit">話す</button></form>
-  </section>
-</div>
-
-<dialog id="book" aria-labelledby="bh">
-  <h2 id="bh">雨坂の記録</h2>
-  <p id="bk"></p>
-  <h3>願いの札</h3><p id="bw"></p>
-  <h3>できた物</h3><ol id="bl"></ol>
-  <h3>記録の置き場</h3><p id="bs"></p>
-  <p class="row"><a id="blogin" href="/login/?next=%2Fplay%2Ftriathlon%2F">ログイン</a><button id="wipe" type="button">はじめからにする</button></p>
-  <fieldset id="ql"><legend>3Dの町の画質</legend><label><input type="radio" name="ql" value="auto">自動</label><label><input type="radio" name="ql" value="light">軽い</label><label><input type="radio" name="ql" value="mid">ふつう</label><label><input type="radio" name="ql" value="high">きれい</label></fieldset>
-  <h3>このゲームについて</h3>
-  <p class="s" id="hour"></p>
-  <p class="s">書いた言葉は、この端末の中だけで読みます。サーバーにもAIにも送りません。返事は、作者が用意したせりふから選ばれます。</p>
-  <p class="s">今は最初の小さな形です。声が届くのは、ミオ、ゲンタ、ソラの3人です。地図の地形のデータの出どころは、<a href="/triathlon-map/" target="_blank" rel="noopener">地図のページ</a>の「この地図について」にあります。</p>
-  <p class="s">前にここにあった「よるの灯」は、<a href="/play/yoru/">こちらへ引っこしました</a>。</p>
-  <button id="bx" type="button">閉じる</button>
-</dialog>
-<noscript><p>このゲームは、JavaScriptを使います。</p></noscript>
-<script src="engine.js?v=11"></script>
-<script src="map.js?v=5"></script>
-<script src="save.js?v=3"></script>
-<script src="game.js?v=10"></script>
+<body style="font-family:sans-serif;padding:24px;color:#0b3355">
+<p><a href="/triathlon-map/">トライアスロンを開く</a></p>
+<p><a href="/play/yoru/">よるの灯はこちら</a></p>
 </body>
 </html>

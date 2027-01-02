@@ -10,8 +10,10 @@
   A.chat = () => { const c = get(CHAT); return Array.isArray(c) ? c.filter((x) => x && typeof x.t === 'string' && typeof x.w === 'string').slice(-40) : []; };
   A.putChat = (c) => set(CHAT, c.slice(-40));
   A.wipe = async () => { if (A.user) await call('wipe'); try { localStorage.removeItem(KEY); localStorage.removeItem(CHAT); } catch (e) {} };
-  async function call(action, body) { const t = await window.triToken(); if (!t) throw new Error('login'); const r = await fetch(API + action, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ game: 'triathlon', ...body }) }); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }
+  async function call(action, body, last) { const t = await window.triToken(); if (!t) throw new Error('login'); const r = await fetch(API + action, { method: 'POST', keepalive: !!last, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ game: 'triathlon', ...body }) }); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }
   const ring = () => document.dispatchEvent(new Event('tri-save')); // game.js が聞いて、A.sync をよぶ
+  // 閉じる時や、ほかの画面へ行く時は、最後の日をすぐ送る（ほかの端末で、いない間の分を進めるため）
+  A.leave = () => { if (!A.user) return; clearTimeout(timer); const s = A.load(); if (s) call('town', { s }, true).catch(() => {}); };
   let timer = 0; const later = () => { clearTimeout(timer); timer = setTimeout(ring, 2500); };
   // この端末の町が、だれの町か（ログインの番号）。別の人がログインした時に、前の人の町をその人の記録へまぜないため
   const uidOf = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } };
