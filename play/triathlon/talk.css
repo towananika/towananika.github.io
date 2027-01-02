@@ -19,3 +19,6 @@
 .menu #tkp{display:none}.menu #tk{z-index:5}
 /* できごとの知らせが子に重なっても、押せるように */
 .talk #note{pointer-events:none}
+
+/* 話している間は、できごとの知らせを子に重ねない */
+.talking #note{display:none}
