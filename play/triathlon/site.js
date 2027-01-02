@@ -11,8 +11,9 @@
   const inPoly = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
   const ck = (x, y) => Math.round(x / STEP) * 4096 + Math.round(y / STEP);
   // g: 地図からもらう物 { h(x,y), kawa, use, plan, lots, fields, parts, roads }、base: 町の中心
-  function site(g, base) {
-    const near0 = (x, y) => Math.hypot(x - base[0], y - base[1]) < 36, near = (x, y) => Math.hypot(x - base[0], y - base[1]) < FAR, H = new Map(), h = (x, y) => { const k = ck(x, y); let v = H.get(k); if (v === undefined) H.set(k, v = g.h(x, y)); return v; };
+  // far：中心から調べる広さ（m）。遠い道をさがす時だけ大きくする
+  function site(g, base, far) {
+    far = far || FAR; const near0 = (x, y) => Math.hypot(x - base[0], y - base[1]) < 36, near = (x, y) => Math.hypot(x - base[0], y - base[1]) < far, H = new Map(), h = (x, y) => { const k = ck(x, y); let v = H.get(k); if (v === undefined) H.set(k, v = g.h(x, y)); return v; };
     const use = new Map(), keep = [], next = [], field = new Set(), wet = new Map();
     for (const [c, x, y, n] of (g.use && g.use.r) || []) for (let i = 0; i < n; i++) if (near(x + i * STEP, y)) use.set(ck(x + i * STEP, y), c);
     for (const a of (g.use && g.use.a) || []) if (a.k === 6) keep.push(a.p);
