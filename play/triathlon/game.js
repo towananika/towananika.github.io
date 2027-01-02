@@ -60,9 +60,9 @@
       else { $('login').hidden = false; $('start').className = has ? 'go' : 'alt'; $('login').className = has ? 'alt' : 'go'; $('start').textContent = has ? '続きから' : 'ログインしないで始める'; $('login').textContent = has ? 'ログインする' : 'ログインして始める'; $('who').textContent = ''; }
     }
     $('blogin').hidden = !!u;
-    $('bs').textContent = A.cloud && u ? (A.state === 'ng' ? 'いまはサーバーに残せませんでした。次に話した時に、もう一度ためします。' : 'ログイン中です。ほかの端末でも、同じ町の続きから遊べます。') : u ? 'ログイン中です。町の記録は、いまはこの端末にだけ残ります。' : '町の記録は、この端末にだけ残ります。';
+    $('bs').textContent = u ? (A.state === 'ng' ? 'いまはサーバーに残せませんでした。次に話した時に、もう一度ためします。' : 'ログイン中です。ほかの端末でも、同じ町の続きから遊べます。') : '町の記録は、この端末にだけ残ります。ログインすると、ほかの端末でも続きから遊べます。';
   }
-  document.addEventListener('tri-save', async () => { account(); if (A.user) { const n = await A.sync(); if (n && on) { flush(); S = n; chat = []; $('log').textContent = ''; open(false); } account(); } });
+  document.addEventListener('tri-save', async () => { account(); if (A.user) { const n = await A.sync(); if (n && n.gone) { if (on) return location.reload(); } else if (n && on) { flush(); S = n; chat = []; $('log').textContent = ''; open(false); } account(); } });
 
   $('start').onclick = start;
   $('form').onsubmit = (e) => { e.preventDefault(); const v = $('say').value; $('say').value = ''; send(v); };

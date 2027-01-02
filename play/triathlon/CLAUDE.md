@@ -6,7 +6,7 @@
 
 - `engine.js`：しくみだけ（画面なし、node でも動く）。言葉を読む `read`、物 `O`、場所 `P`、賛成と反対 `opinions`、せりふ `C`、願いの札 `W`、地図用の町 `town`。**物や場所を足す時はここ。**
 - `map.js`：3Dマップ `/triathlon-map/index.html` を枠に借りる。地図のファイルは直さず、読む時に3か所だけ書きかえる（`PATCH`）。地図側でその3か所が変わると、絵だけで遊ぶ形に落ちる。**地図を作り直したら `test/page.cjs` を通す。** 雨坂の `town.json`（みんなが見る町）は読まず、遊ぶ人ごとの町を出す。
-- `save.js`：記録。この端末の `tri-town-v1`（町）と `tri-town-chat`（会話）。サーバーへ送るのは町の形だけで、会話は送らない。`CLOUD` が false の間は、ログインしても端末だけ。形を変えても、前の記録を消さない（`okSave`）。
+- `save.js`：記録。この端末の `tri-town-v1`（町）と `tri-town-chat`（会話）。サーバーへ送るのは町の形だけで、会話は送らない。ログインの人だけ `hibiki/worker/save.js` へ（2027-01-02、本人がカードで「残す」）。同じ町（`born`）なら新しいほう、別の町ならたくさん話したほうが残る。`tri-town-who` は、端末の町がだれの町か。形を変えても、前の記録を消さない（`okSave`）。
 - `game.js`・`index.html`・`game.css`：画面。色と書体は `/triathlon-game/brand.css`。黄色のボタンは1画面に1つ。
 - `img/`：ミニキャラの基準の絵（2027-01-01、本人「まずはかわいいな」）から切り抜いた物。絵はコードで描かない。
 - ほかの `.html`：よるの灯（`/play/yoru/`）へ送るだけ。消すと、前のリンクが切れる。
@@ -21,6 +21,7 @@
 
 ## 確かめ方
 - `node play/triathlon/test/engine.cjs`（言葉の読みとり、反対から直すまで、でたらめに3000回）
+- `node play/triathlon/test/save.cjs`（2つの端末と2人のログインで、町が続くか。本物のサーバーの `save.js` を使い、ログインは仮）
 - `node play/triathlon/test/page.cjs /tmp/tri`（スマホとPCの幅、地図、前のリンク、よるの灯。約45秒）
 
 ## AIL
