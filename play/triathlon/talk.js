@@ -3,7 +3,7 @@
 (async () => {
   'use strict';
   const M = window.MAP, DIR = '/play/triathlon/'; if (!M || !M.mine || !M.clock || window.TRI_TALK) return; window.TRI_TALK = 1;
-  const V = '5', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
+  const V = '6', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
   try { await Promise.all([add('link', { rel: 'stylesheet', href: DIR + 'talk.css?v=' + V }), add('script', { src: DIR + 'site.js?v=5' })]); await add('script', { src: DIR + 'engine.js?v=15' }); await add('script', { src: DIR + 'save.js?v=4' }); } catch (e) { return; } // 読めない時は、地図だけで動く
   const T = window.TRI, A = window.TRI_SAVE, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const box = el('section'); box.id = 'tk'; box.hidden = true; box.setAttribute('aria-label', '会話');
@@ -35,7 +35,7 @@
   function step() { timer = 0; const m = queue.shift(); if (!m) { busy = 0; head(); return; } m.run && m.run(); line(m); timer = setTimeout(step, (calm ? 250 : Math.min(1700, 420 + m.t.length * 26)) / fast); }
   function flush() { clearTimeout(timer); timer = 0; for (const m of queue.splice(0)) { m.run && m.run(); line(m, 1); } busy = 0; }
   const opened = () => !box.hidden;
-  function open(v) { box.hidden = !v; stage.classList.toggle('talking', v); if (v) { call = ''; if (stage.classList.contains('carded')) $('cardx').click(); A.login(); if (!S) begin(); $('tkl').scrollTop = 1e7; } head(); }
+  function open(v) { if (v) $('ta').hidden = true; box.hidden = !v; stage.classList.toggle('talking', v); if (v) { call = ''; if (stage.classList.contains('carded')) $('cardx').click(); A.login(); if (!S) begin(); $('tkl').scrollTop = 1e7; } head(); }
   function begin() { const o = { w: 'tip', t: '例：「坂の途中に、座れる所がほしい」' }; S = fresh(); chat = []; sync(); const c = T.C[S.id], out = [{ w: 'tip', t: 'あなたの声は、' + c.n + '（' + c.age + '歳）に届きました。' }, ...c.hi2.map((t) => ({ w: S.id, t })), o]; out.forEach(keep); save(); play(out); }
   function save() { const ok = A.put(S); A.putChat(chat); if (!ok && !S.warned) { S.warned = 1; line({ w: 'tip', t: 'この端末には記録を残せません。閉じると、たのんだ物は消えます。' }); } }
   let jobs = '';
@@ -72,6 +72,16 @@
   $('tkx').onclick = () => { $('tks').blur(); open(false); };
   // 声が届く子を地図で押すと、カードの代わりに会話が開く
   new MutationObserver(() => { if (stage.classList.contains('carded') && !opened() && $('ct').textContent === T.C[mate()].n) open(true); }).observe(stage, { attributes: true, attributeFilter: ['class'] });
+  // 橋本の住民（AI3体）。地図の灯を押すと、案内の小さな欄が開く（2027-01-02 本人「はしもとの住民どこにいるの」）。声が届く子の会話とは別で、記録しない
+  const ai = el('section'); ai.id = 'ta'; ai.hidden = true; ai.setAttribute('aria-label', '橋本の住民'); ai.innerHTML = '<div id="tah"><b id="taw"></b><button id="tax" type="button" aria-label="閉じる">×</button></div><p id="tat" aria-live="polite"></p><div id="taq"></div>'; stage.append(ai);
+  let who = '', told = {}; const shut = () => { ai.hidden = true; if (!opened()) stage.classList.remove('talking'); };
+  async function guide(k) {
+    who = k; try { if (!window.TRI_HASHI) await add('script', { src: DIR + 'hashi.js?v=1' }); } catch (e) { return; } if (who !== k) return; const H = window.TRI_HASHI, c = H.C[k];
+    if (opened()) open(false); if (stage.classList.contains('carded')) $('cardx').click(); $('taw').textContent = c.n + '（橋本のAI・' + c.role + '）'; ai.style.setProperty('--c', c.c); $('tat').textContent = c.hi; $('taq').textContent = '';
+    for (const q in H.Q) { const b = el('button', '', H.Q[q]); b.type = 'button'; b.onclick = () => { const i = told[k + q] = (told[k + q] || 0) + 1; $('tat').textContent = H.ask(k, q, M.town, M.clock.d, (d) => T.date(BASE() + d), i - 1); }; $('taq').append(b); }
+    ai.hidden = false; stage.classList.add('talking');
+  }
+  $('tax').onclick = shut; document.addEventListener('map-ai', (e) => { const k = e.detail && e.detail.k; if (!['tsukuru', 'mamoru', 'kurashi'].includes(k)) return; e.preventDefault(); guide(k); });
   // 頭の上の印。地図が動いた時だけ、置き直す
   const spotOf = () => { if (M.head) return M.head(mate()); const c = (M.town.chars || {})[mate()], K = 111195; return c && M.at([M.home[0] + c[0] / (K * Math.cos(M.home[1] * Math.PI / 180)), M.home[1] + c[1] / K]); };
   let drawn = -1; function pinned() { const on = call && !opened() && M.s.mpp < 3 && !stage.classList.contains('carded'); if (on) { if (M.frames !== drawn || mark.hidden) { drawn = M.frames; const p = spotOf(), ok = p && p[2] !== -1 && p[0] > 20 && p[0] < innerWidth - 20 && p[1] > 120 && p[1] < innerHeight - 40; mark.hidden = !ok; if (ok) { mark.textContent = call; mark.setAttribute('aria-label', T.C[mate()].n + 'が話したそう'); mark.style.transform = 'translate(' + (p[0] - 22).toFixed(1) + 'px,' + (p[1] - (M.head ? 50 : 62)).toFixed(1) + 'px)'; } } requestAnimationFrame(pinned); } else { mark.hidden = true; setTimeout(pinned, 300); } }
