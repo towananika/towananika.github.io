@@ -271,7 +271,7 @@
     if (p.water) out.push(say('ai', O[p.o].n + 'は、水のある所にしか作れないので、川べりで考えます。'));
     for (const x of a) out.push(say(x.w, x.t, x.y));
     const what = O[p.o].road ? P[p.from].n + 'から' + P[p.p].n + 'まで、約' + p.len + 'mの' + (p.m.straight ? 'まっすぐな' : 'ゆっくり曲がる') + '道' : P[p.p].n + 'に、' + O[p.o].n;
-    out.push(say('ai', what + (p.with.length ? '。' + p.with.map((k) => O[k].n).join('と') + 'もつけます' : '') + '。' + p.h + 'すなの仕事です。12人で分けて、' + (p.h < DAY ? span(Math.max(1, Math.ceil(p.h / DAY * 11 - 1e-6))) : big(p.d)) + 'かかります。', null, { ask: 1 }));
+    out.push(say('ai', what + (p.with.length ? '。' + p.with.map((k) => O[k].n).join('と') + 'もつけます' : '') + '。作業' + p.h + '時間です。12人で分けて、' + (p.h < DAY ? span(Math.max(1, Math.ceil(p.h / DAY * 11 - 1e-6))) : big(p.d)) + 'かかります。', null, { ask: 1 }));
     if (a.some((x) => /手が足りなく/.test(x.t))) S.saidBig = 1;
     if (a.some((x) => /テントじゃない/.test(x.t))) S.saidHome = 1;
   }
@@ -332,13 +332,15 @@
   function sync(S) { for (const j of at(S)) { j.b.r = j.r; j.b.t = S.day; if (!j.r) j.b.d = Math.min(j.d, S.day); } const js = jobs(S).filter((b) => b.r > 0), c = js.map((b) => ({ r: b.r, h: b.h })); run(c, wk(S.day), 1e7); c.forEach((x, i) => { js[i].d = x.d; }); }
   // 画面にならべる用：名前、組、進み具合、あと何時間か
   const works = (S) => { const js = at(S), a = busyOf(js); return js.map((j) => ({ n: O[j.o].n, team: TEAM[j.o] || '町', f: 1 - j.r / j.h, on: a.includes(j), b: j.b, left: left(S, j.b) })); };
+  // 仕事のグラフの横軸：いちばん早い始まりから、いちばんおそい終わりまで。a は始まり、z は終わり、now は今日（どれも0〜1）
+  const chart = (S, ws) => { const r = ws.map((w) => { const z = Math.max(w.b.d, S.day), q = Math.max(0, z - S.day); return [Math.min(S.day, w.b.b || S.day - q * w.f / Math.max(.02, 1 - w.f)), z]; }), a = Math.min(...r.map((x) => x[0])), z = Math.max(...r.map((x) => x[1]), a + .5), p = (x) => (x - a) / (z - a); return { from: a, to: z, now: p(S.day), rows: r.map((x) => [p(x[0]), p(x[1])]) }; };
   function build(S, out) {
     const c = C[S.id], p = S.plan, force = p.bad; S.plan = null;
     if (S.stress >= 3) { out.push(say(S.id, pick(S, c.no))); out.push(say('ai', '工事は始めませんでした。' + c.n + 'さんには、休みがいるようです。')); return null; }
     out.push(say(S.id, pick(S, force ? c.bear : c.go)));
     if (force) S.stress++;
     nudge(S);
-    sync(S); const b = { o: p.o, p: p.p, s: p.s || 0, d: S.day, h: p.h, r: p.h, t: S.day, wait: 1 }; if (p.from) b.from = p.from; if (p.m.straight) b.st = 1; if (p.with.length) b.w = p.with; if (force) b.f = 1; if (p.mv != null) b.mv = 1;
+    sync(S); const b = { o: p.o, p: p.p, s: p.s || 0, b: S.day, d: S.day, h: p.h, r: p.h, t: S.day, wait: 1 }; if (p.from) b.from = p.from; if (p.m.straight) b.st = 1; if (p.with.length) b.w = p.with; if (force) b.f = 1; if (p.mv != null) b.mv = 1;
     if (p.mv != null) S.built.splice(p.mv, 1);
     S.built.push(b); sync(S); const me = works(S).find((w) => w.b === b), n = works(S).filter((w) => w.on).length;
     out.push(say('ai', (me.on ? me.team + 'の組が、仕事を始めます。' : '大きな工事は、同時に' + BIGS + 'つまでです。1つ終わったら、' + me.team + 'の組が始めます。') + stamp(b.d) + 'ごろ、あと' + span(me.left) + 'でできます。' + (me.on && n > 1 ? 'いま' + n + 'つを同時に進めるので、1つずつは少しゆっくりになります。' : ''), null, { up: 1 }));
@@ -465,6 +467,6 @@
   function spot(b) { const q = O[b.o]; if (q.road) { const l = roadLine(b.from, b.p, b.st), a = l[0], z = l[l.length - 1]; return [(a[0] + z[0]) / 2, (a[1] + z[1]) / 2, Math.max(330, len(l) * 3.2)]; } const s = P[b.p].s[b.s] || P[b.p].at, k = q.mk(s[0], s[1]), at = k.at || s; return [at[0], at[1], 330]; }
   const okSave = (s) => !!(s && s.v === 1 && C[s.id] && s.day > 0 && s.day < 1e6 && Array.isArray(s.built) && s.built.length < 200 && s.built.every((b) => b && O[b.o] && !O[b.o].no && P[b.p] && (!O[b.o].road || P[b.from])) && Array.isArray(s.done) && Array.isArray(s.log) && (!s.plan || O[s.plan.o] && P[s.plan.p] && Array.isArray(s.plan.with) && s.plan.m));
 
-  const api = { stageWord, named, sized, works, jobs, sync, SPEED, NORMAL, REST, WAS, held, nudge, atEnd, seasonSay, seasonEnd, setClock: (v) => { clock = v; }, passed, stage, stageText, advance, settle, dawn, skip, back, stamp, doing, left, span, P, O, C, W, WHO, ROAD, read, mood, hear, newGame, town, spot, date, people, wishOf, okSave, opinions, makePlan };
+  const api = { chart, stageWord, named, sized, works, jobs, sync, SPEED, NORMAL, REST, WAS, held, nudge, atEnd, seasonSay, seasonEnd, setClock: (v) => { clock = v; }, passed, stage, stageText, advance, settle, dawn, skip, back, stamp, doing, left, span, P, O, C, W, WHO, ROAD, read, mood, hear, newGame, town, spot, date, people, wishOf, okSave, opinions, makePlan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TRI = api;
 })(typeof window !== 'undefined' ? window : globalThis);

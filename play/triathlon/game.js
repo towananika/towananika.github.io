@@ -31,14 +31,22 @@
     $('pace').hidden = p; $('go').hidden = p || busy > 0 || !(h === 'season' || h === 'free'); for (const b of $('pace').children) b.setAttribute('aria-pressed', b.value === speed); $('hold').textContent = speed === 'stop' ? '時間を止めています' : HOLD[h] || ''; $('hold').hidden = !$('hold').textContent; board();
   }
   // 町のいま：進んでいる仕事、次にできる物、願いの札、さいきんの出来事。文字だけなので軽い
-  let shown = '';
+  let shown = '', shownW = [];
   function board() {
-    const ws = T.works(S).sort((a, b) => b.on - a.on || a.left - b.left), nx = ws.find((w) => w.on), wi = T.wishOf(S), k = ws.map((w) => w.n + w.on + T.span(w.left) + Math.round(w.f * 50)).join() + (wi ? wi.id : '') + S.log.length + (S.log.length && S.log[S.log.length - 1].d); if (k === shown) return; shown = k;
+    const ws = T.works(S).sort((a, b) => b.on - a.on || a.left - b.left), nx = ws.find((w) => w.on), wi = T.wishOf(S), k = ws.map((w) => w.n + w.on + T.span(w.left) + Math.round(w.f * 50)).join() + (wi ? wi.id : '') + S.log.length + (S.log.length && S.log[S.log.length - 1].d); if (k === shown) { today(); return; } shown = k; shownW = ws.slice(0, 4);
     const u = $('works'); u.textContent = ''; $('now').hidden = false;
     for (const w of ws.slice(0, 4)) { const li = el('li', w.on ? '' : 'next'), bar = el('i'); bar.style.setProperty('--f', Math.round(w.f * 100) + '%'); li.append(el('b', '', w.n), el('span', '', w.on ? T.stageWord(S, w.b) + '　あと' + T.span(w.left) : '順番を待っています'), bar); u.append(li); }
+    if (ws.length) { const ax = el('li', 'axis'); ax.append(el('span', '', ''), el('em', '', '今日'), el('span', '', '')); u.append(ax); } today();
     if (ws.length > 4) u.append(el('li', 'more', 'ほかに' + (ws.length - 4) + 'つ')); 
     const dl = $('facts'); dl.textContent = ''; const row = (c, t, x) => { const p = el('p', c); p.append(el('b', '', t), el('span', '', x)); dl.append(p); };
-    if (nx) row('', '次にできる', T.stamp(nx.b.d).replace(/^\d+年 /, '') + '　' + T.named(nx.b)); if (wi) row('', '願いの札', wi.t); S.log.slice(-3).reverse().forEach((g, n) => row(n ? 'past' : '', n ? '' : 'さいきん', T.date(g.d).replace(/^\d+年 /, '') + '　' + g.x));
+    if (nx) row(ws.length > 1 ? 'past' : '', '次にできる', T.stamp(nx.b.d).replace(/^\d+年 /, '') + '　' + T.named(nx.b)); if (wi) row('', '願いの札', wi.t); S.log.slice(-3).reverse().forEach((g, n) => row(n ? 'past' : '', n ? '' : 'さいきん', T.date(g.d).replace(/^\d+年 /, '') + '　' + g.x));
+  }
+  // 帯の場所と、今日の線。文字を作り直さず、場所の数字だけ変える
+  const day = (d) => T.date(d).replace(/^\d+年 /, '');
+  function today() {
+    if (!shownW.length) return; const g = T.chart(S, shownW), u = $('works'), pc = (v) => (v * 100).toFixed(1) + '%', ax = u.querySelector('.axis'); u.style.setProperty('--now', pc(g.now));
+    g.rows.forEach((r, n) => { const s = u.children[n].lastChild.style; s.setProperty('--a', pc(r[0])); s.setProperty('--w', pc(Math.max(.02, r[1] - r[0]))); });
+    ax.firstChild.textContent = g.now > .3 ? day(g.from) : ''; ax.lastChild.textContent = g.now < .7 ? day(g.to) : '';
   }
   // 町の時計を、いまに合わせる
   const tick = () => { const n = Date.now(), d = T.passed(S, n, rate()); S.at = n; if (!busy) T.advance(S, Math.min(d, T.REST), roam); };
@@ -117,7 +125,7 @@ later3d(1200);
 
   $('start').onclick = start;
   $('form').onsubmit = (e) => { e.preventDefault(); const v = $('say').value; $('say').value = ''; send(v); };
-  $('ok').onclick = () => send('それでいいよ'); $('whyb').onclick = () => send('どうして？'); $('stop').onclick = () => send('やめる'); $('go').onclick = press; for (const b of $('pace').children) b.onclick = () => pace(b.value); $('hour').textContent = '開いた時は「はやい」で始まります。「ゆっくり」にすると、時刻も見えます。仕事の量は「すな」で数えます。1人が1時間働くと、1すなです。相談の時、次に作る物を決める時、季節の終わりでは、時間が止まります。はなれている間に進むのは、多くて' + T.REST + '日です。何日来なくても、悪いことは起きません。';
+  $('ok').onclick = () => send('それでいいよ'); $('whyb').onclick = () => send('どうして？'); $('stop').onclick = () => send('やめる'); $('go').onclick = press; for (const b of $('pace').children) b.onclick = () => pace(b.value); $('hour').textContent = '開いた時は「はやい」で始まります。「ゆっくり」にすると、時刻も見えます。「作業10時間」は、1人で働くと10時間かかる仕事のことです。相談の時、次に作る物を決める時、季節の終わりでは、時間が止まります。はなれている間に進むのは、多くて' + T.REST + '日です。何日来なくても、悪いことは起きません。';
   $('menu').onclick = () => {
     const c = T.C[S.id], w = T.wishOf(S); $('bk').textContent = T.stamp(S.day) + '、' + T.people(S) + '人。あなたの声が届くのは、' + c.n + '（' + c.age + '歳）。' + c.one;
     $('bw').textContent = w ? '「' + w.t + '」' : 'いまは、出ていません。'; const l = $('bl'); l.textContent = ''; for (const g of S.log.slice().reverse()) { const li = el('li'); li.append(el('span', '', T.date(g.d)), el('b', '', g.x)); l.append(li); } if (!S.log.length) l.append(el('li', '', 'まだ、ありません。'));
