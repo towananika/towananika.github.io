@@ -1568,6 +1568,7 @@ claim: 復習の箱 (js/warm.js) は、前の講を受けた記録がある時�
 ```
 ail@0.4 doc:METHOD#figures asof:2027-01-02
 claim: PSY 105 に13枚 (3,4,5,6,7×2,8,9,10,11,12,13,14講); 1,2講は入れない | src: data/fig/psy105.js | conf: high
+claim: PSY 115 に11枚 (1,3,4,5,8,9×2,10,11,12,14講); 2,6,7,13講は図があるか絵がなくても分かるので入れない | src: data/fig/psy115.js | conf: high
 claim: 絵=Gemini, 文字=js/fig.js, グラフ=SVG | src: 本人「すごいすてき」2027-01-02 | conf: high
 claim: 体の図は位置を目で確かめる; 医学の専門家の確認はしていない | conf: high
 ```
