@@ -24,7 +24,9 @@
         rt.dataset.r = d.m.get(m[0]); rt.setAttribute('aria-hidden', 'true'); r.append(m[0], rt);
         f.append(n.data.slice(at, m.index), r); at = m.index + m[0].length;
       }
-      if (at) { f.append(n.data.slice(at)); n.replaceWith(f); }
+      if (!at) return; f.append(n.data.slice(at));
+      // 横に並べる箱（flex・grid）の中の文は、そのまま ruby を入れると1語ずつ別の列に分かれる（2027-01-02 本人「講座ファイルがこわれている？」）。1つの span に包む
+      if (/flex|grid/.test(getComputedStyle(n.parentElement).display)) { const s = document.createElement('span'); s.className = 'yw'; s.append(f); n.replaceWith(s); } else n.replaceWith(f);
     });
   }
   const mo = new MutationObserver(run), api = window.TW_YOMI = { cur: () => '', run };
