@@ -256,7 +256,7 @@
   }
 
   // ---------- 進める ----------
-  function newGame(rnd) { const ids = Object.keys(C); return { v: 1, id: ids[Math.floor((rnd || Math.random)() * ids.length) % ids.length], day: 1, n: 0, near: 0, stress: 0, built: [], plan: null, wish: null, done: [], told: 0, log: [] }; }
+  function newGame(rnd) { const ids = Object.keys(C); return { v: 1, born: Date.now(), id: ids[Math.floor((rnd || Math.random)() * ids.length) % ids.length], day: 1, n: 0, near: 0, stress: 0, built: [], plan: null, wish: null, done: [], told: 0, log: [] }; }
   const say = (w, t, side, more) => Object.assign({ w, t }, side != null ? { side } : {}, more || {});
   function propose(S, p, out, lead) {
     const c = C[S.id];

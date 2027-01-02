@@ -2,20 +2,32 @@
 // 送るのは町の形と日数だけ。書いた言葉（会話）は、この端末から出さない
 (() => {
   'use strict';
-  const KEY = 'tri-town-v1', CHAT = 'tri-town-chat', API = 'https://hibiki-sync.jaykim-can.workers.dev/save/';
-  const CLOUD = window.TRI_CLOUD === true; // サーバーの置き場ができたら true にする（今は、ログインしても記録は端末だけ）
+  const KEY = 'tri-town-v1', CHAT = 'tri-town-chat', WHO = 'tri-town-who', API = 'https://hibiki-sync.jaykim-can.workers.dev/save/';
   const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
-  const A = { user: undefined, cloud: CLOUD, state: '' };
-  A.load = () => { const s = get(KEY); return TRI.okSave(s) ? s : null; };
-  A.put = (s) => { s.at = Date.now(); const ok = set(KEY, s); if (CLOUD && A.user) later(); return ok; };
+  const A = { user: undefined, state: '' };
+  A.load = () => { const s = get(KEY); if (!TRI.okSave(s)) return null; if (!s.born) { s.born = Date.now(); set(KEY, s); } return s; };
+  A.put = (s) => { s.at = Date.now(); const ok = set(KEY, s); if (A.user) later(); return ok; };
   A.chat = () => { const c = get(CHAT); return Array.isArray(c) ? c.filter((x) => x && typeof x.t === 'string' && typeof x.w === 'string').slice(-40) : []; };
   A.putChat = (c) => set(CHAT, c.slice(-40));
-  A.wipe = async () => { if (CLOUD && A.user) await call('wipe'); try { localStorage.removeItem(KEY); localStorage.removeItem(CHAT); } catch (e) {} };
+  A.wipe = async () => { if (A.user) await call('wipe'); try { localStorage.removeItem(KEY); localStorage.removeItem(CHAT); } catch (e) {} };
   async function call(action, body) { const t = await window.triToken(); if (!t) throw new Error('login'); const r = await fetch(API + action, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }, body: JSON.stringify({ game: 'triathlon', ...body }) }); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }
-  let timer = 0; const later = () => { clearTimeout(timer); timer = setTimeout(A.sync, 2500); };
-  // 新しいほうを残す。返すのは、置きかわった時の記録
-  A.sync = async () => { if (!CLOUD || !A.user) return null; const mine = A.load(); try { const o = await call('town', mine ? { s: mine } : {}); A.state = 'ok'; if (TRI.okSave(o.s) && (!mine || o.s.at > mine.at)) { set(KEY, o.s); set(CHAT, []); return o.s; } } catch (e) { A.state = 'ng'; } return null; };
-  document.addEventListener('tri-user', (e) => { A.user = e.detail; document.dispatchEvent(new Event('tri-save')); });
-  import('/triathlon/login/auth.js?v=0.29').catch(() => { A.user = null; A.state = 'off'; document.dispatchEvent(new Event('tri-save')); });
+  const ring = () => document.dispatchEvent(new Event('tri-save')); // game.js が聞いて、A.sync をよぶ
+  let timer = 0; const later = () => { clearTimeout(timer); timer = setTimeout(ring, 2500); };
+  // この端末の町が、だれの町か（ログインの番号）。別の人がログインした時に、前の人の町をその人の記録へまぜないため
+  const uidOf = (t) => { try { return JSON.parse(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; } };
+  // 残すほうをサーバーが決める。返すのは、この端末の町が置きかわった時の記録。町がなくなった時は { gone: true }
+  A.sync = async () => {
+    if (!A.user) return null;
+    try {
+      const uid = uidOf(await window.triToken()), who = get(WHO), other = !!(who && uid && who !== uid), sent = other ? null : A.load();
+      const o = await call('town', sent ? { s: sent } : {}), now = A.load(); A.state = 'ok'; set(WHO, uid);
+      if (TRI.okSave(o.s) && (other || !now || o.s.born !== now.born || o.s.at > now.at)) { set(KEY, o.s); set(CHAT, []); return o.s; }
+      if (other) { localStorage.removeItem(KEY); localStorage.removeItem(CHAT); return { gone: true }; }
+    } catch (e) { A.state = 'ng'; }
+    return null;
+  };
+  addEventListener('visibilitychange', () => { if (!document.hidden && A.user) ring(); }); // ほかの端末で進んだ分を、もどった時に受けとる
+  document.addEventListener('tri-user', (e) => { A.user = e.detail; ring(); });
+  import('/triathlon/login/auth.js?v=0.29').catch(() => { A.user = null; A.state = 'off'; ring(); });
   window.TRI_SAVE = A;
 })();
