@@ -360,8 +360,10 @@
      押したら1回だけ確かめる：ボタンが「もう一度押すとやめる」に変わり、下に「記録は消えません」。もう一度押すとやめる */
   const QUIT_NOTE = () => t('やめても、ここまでの記録は消えません。');
   function quitAsk(btn, note) {
+    const was = btn.innerHTML;
     btn.classList.add('sure'); btn.innerHTML = '✕ <span class="ql">' + t('もう一度押すとやめる') + '</span>';
     const bar = btn.closest('.bar'); if (bar && !bar.nextElementSibling?.classList.contains('quitnote')) { const n = document.createElement('p'); n.className = 'quitnote'; n.setAttribute('role', 'status'); n.textContent = note || QUIT_NOTE(); bar.after(n); }
+    setTimeout(() => { if (!btn.isConnected || !btn.classList.contains('sure')) return; btn.classList.remove('sure'); btn.innerHTML = was; const n = bar && bar.nextElementSibling; if (n && n.classList.contains('quitnote')) n.remove(); }, 6000);   // 押しただけで続ける人のために、6秒で元にもどす（2027-01-02）
   }
   function quitGuard(btn, go, note) { if (btn) btn.onclick = () => btn.classList.contains('sure') ? go() : quitAsk(btn, note); }
   const sfx = {
