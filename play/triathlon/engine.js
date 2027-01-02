@@ -295,13 +295,13 @@
   // 季節の終わり：3月、6月、9月、12月の1日の0時。そこで時間が止まり、遊ぶ人が進めるまで待つ
   const mon = (d) => new Date(Date.UTC(2001, 3, d)), atEnd = (S) => { const n = Math.round(S.day), m = mon(n); return Math.abs(S.day - n) < 1e-6 && m.getUTCDate() === 1 && m.getUTCMonth() % 3 === 2; };
   const seasonEnd = (day) => { for (let n = Math.floor(day + 1e-6) + 1; ; n++) { const m = mon(n); if (m.getUTCDate() === 1 && m.getUTCMonth() % 3 === 2) return n; } };
-  const seasonName = (S) => ['冬', '春', '夏', '秋'][Math.floor(mon(Math.round(S.day) - 1).getUTCMonth() / 3 + 1 / 3) % 4];
-  // なぜ止まっているか：相談中、季節の終わり、手があいている（roam は、作る物がなくても進める時）
-  const held = (S, roam) => (S.plan ? 'plan' : atEnd(S) ? 'season' : !roam && !S.built.some((b) => b.wait) ? 'free' : '');
+  const seasonName = (day) => ['冬', '春', '夏', '秋'][Math.floor(mon(Math.round(day) - 1).getUTCMonth() / 3 + 1 / 3) % 4];
+  // なぜ止まっているか：相談中、手があいている（roam は、作る物がなくても進める時）
+  const held = (S, roam) => (S.plan ? 'plan' : !roam && !S.built.some((b) => b.wait) ? 'free' : '');
   // days 日ぶん進める。大事な決定の前（仕事がぜんぶ終わった時）と季節の終わりより先へは行かない
-  function advance(S, days, roam) { if (!(days > 0) || held(S, roam)) return; const js = doing(S); S.day = Math.max(S.day, Math.min(9e5, S.day + days, seasonEnd(S.day), roam ? 1e9 : js[js.length - 1].d)); }
-  const nudge = (S) => { if (atEnd(S)) S.day = Math.round(S.day) + 7 / 24; };
-  const seasonSay = (S) => say('ai', seasonName(S) + 'が終わりました。町は' + people(S) + '人、できた物は' + S.built.filter((b) => !b.wait).length + 'つです。次の季節へ進む前に、たのみたいことはありますか。', null, { up: 1 });
+  function advance(S, days, roam) { if (!(days > 0) || held(S, roam)) return; const js = doing(S); S.day = Math.max(S.day, Math.min(9e5, S.day + days, roam ? 1e9 : js[js.length - 1].d)); }
+  const monthEnd = (day) => { for (let n = Math.floor(day + 1e-6) + 1; ; n++) if (mon(n).getUTCDate() === 1) return n; }; // 次の月の1日
+  const seasonSay = (S, e) => say('ai', seasonName(e || S.day) + 'が終わりました。町は' + people(S) + '人、できた物は' + S.built.filter((b) => !b.wait).length + 'つです。', null, { up: 1 });
   // at から now までに、町では何日たつか。rate はいまの1日の長さ
   const passed = (S, now, rate) => { let n = 0, p = S.at || now; if (!S.now) for (const [t, r] of WAS) if (p < t) { const e = Math.min(now, t); if (e > p) { n += (e - p) / r; p = e; } } S.now = 1; return n + Math.max(0, now - p) / rate; };
   // 作っている物の形：0 くいとなわ、1 土台、2 柱、3 屋根。建物でない物は、半分、もう少し
@@ -339,7 +339,6 @@
     if (S.stress >= 3) { out.push(say(S.id, pick(S, c.no))); out.push(say('ai', '工事は始めませんでした。' + c.n + 'さんには、休みがいるようです。')); return null; }
     out.push(say(S.id, pick(S, force ? c.bear : c.go)));
     if (force) S.stress++;
-    nudge(S);
     sync(S); const b = { o: p.o, p: p.p, s: p.s || 0, b: S.day, d: S.day, h: p.h, r: p.h, t: S.day, wait: 1 }; if (p.from) b.from = p.from; if (p.m.straight) b.st = 1; if (p.with.length) b.w = p.with; if (force) b.f = 1; if (p.mv != null) b.mv = 1;
     if (p.mv != null) S.built.splice(p.mv, 1);
     S.built.push(b); sync(S); const me = works(S).find((w) => w.b === b), n = works(S).filter((w) => w.on).length;
@@ -364,7 +363,7 @@
   // 何も作っていない時の、朝
   function dawn(S) { const out = [say('day', stamp(S.day), null, { up: 1 })]; morning(S, out); return { out, built: null, changed: true }; }
   // 次にできる時まで進める
-  function skip(S) { nudge(S); const b = doing(S)[0], e = seasonEnd(S.day); if (!b) return { out: [], built: null }; if (b.d > e) { S.day = e; return { out: [seasonSay(S)], built: null, changed: true }; } S.day = Math.max(S.day, b.d); return settle(S); }
+  function skip(S) { const b = doing(S)[0]; if (!b) return { out: [], built: null }; S.day = Math.max(S.day, b.d); return settle(S); }
   // 来ていない間のこと。おかえりと、変わったことを3つまで。悪いことは起きない
   const MONTH = ['霜ばしらの立つ朝があります', '梅のにおいがします', '土がやわらかくなりました', '草の色がこくなってきました', '風があたたかくなりました', '雨の日がふえました', 'せみの声がします', '夕立が来るようになりました', '虫の声がします', '空が高くなりました', '木の葉の色が変わりました', '息が白くなりました'];
   function back(S, days) {
@@ -375,7 +374,7 @@
     const out = [say('day', stamp(S.day), null, { up: 1 }), say(S.id, { mio: 'あ。……おかえり、って言っていいのかな、声にも。', genta: '声！ 帰ってきたな！', sora: 'おかえりなさい。席は、あけてあります。声だけど。' }[S.id])];
     out.push(say('ai', 'いない間のことです。' + list.join('。') + '。'));
     out.push(...r.out.filter((m) => m.w === 'fuda' || m.granted || m.tell));
-    if (atEnd(S) && S.day > was) out.push(seasonSay(S));
+    const e = seasonEnd(was); if (e <= S.day) out.push(seasonSay(S, e));
     return { out, built: r.built, changed: true };
   }
 
@@ -467,6 +466,6 @@
   function spot(b) { const q = O[b.o]; if (q.road) { const l = roadLine(b.from, b.p, b.st), a = l[0], z = l[l.length - 1]; return [(a[0] + z[0]) / 2, (a[1] + z[1]) / 2, Math.max(330, len(l) * 3.2)]; } const s = P[b.p].s[b.s] || P[b.p].at, k = q.mk(s[0], s[1]), at = k.at || s; return [at[0], at[1], 330]; }
   const okSave = (s) => !!(s && s.v === 1 && C[s.id] && s.day > 0 && s.day < 1e6 && Array.isArray(s.built) && s.built.length < 200 && s.built.every((b) => b && O[b.o] && !O[b.o].no && P[b.p] && (!O[b.o].road || P[b.from])) && Array.isArray(s.done) && Array.isArray(s.log) && (!s.plan || O[s.plan.o] && P[s.plan.p] && Array.isArray(s.plan.with) && s.plan.m));
 
-  const api = { chart, stageWord, named, sized, works, jobs, sync, SPEED, NORMAL, REST, WAS, held, nudge, atEnd, seasonSay, seasonEnd, setClock: (v) => { clock = v; }, passed, stage, stageText, advance, settle, dawn, skip, back, stamp, doing, left, span, P, O, C, W, WHO, ROAD, read, mood, hear, newGame, town, spot, date, people, wishOf, okSave, opinions, makePlan };
+  const api = { chart, stageWord, named, sized, works, jobs, sync, SPEED, NORMAL, REST, WAS, held, monthEnd, atEnd, seasonSay, seasonEnd, setClock: (v) => { clock = v; }, passed, stage, stageText, advance, settle, dawn, skip, back, stamp, doing, left, span, P, O, C, W, WHO, ROAD, read, mood, hear, newGame, town, spot, date, people, wishOf, okSave, opinions, makePlan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TRI = api;
 })(typeof window !== 'undefined' ? window : globalThis);
