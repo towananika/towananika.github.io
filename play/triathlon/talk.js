@@ -4,7 +4,7 @@
   'use strict';
   const M = window.MAP, DIR = '/play/triathlon/'; if (!M || !M.mine || !M.clock || window.TRI_TALK) return; window.TRI_TALK = 1;
   const V = '4', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
-  try { await Promise.all([add('link', { rel: 'stylesheet', href: DIR + 'talk.css?v=' + V }), add('script', { src: DIR + 'site.js?v=3' })]); await add('script', { src: DIR + 'engine.js?v=14' }); await add('script', { src: DIR + 'save.js?v=4' }); } catch (e) { return; } // 読めない時は、地図だけで動く
+  try { await Promise.all([add('link', { rel: 'stylesheet', href: DIR + 'talk.css?v=' + V }), add('script', { src: DIR + 'site.js?v=4' })]); await add('script', { src: DIR + 'engine.js?v=14' }); await add('script', { src: DIR + 'save.js?v=4' }); } catch (e) { return; } // 読めない時は、地図だけで動く
   const T = window.TRI, A = window.TRI_SAVE, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const box = el('section'); box.id = 'tk'; box.hidden = true; box.setAttribute('aria-label', '会話');
   box.innerHTML = '<div id="tkp"><div id="tkh"><b id="tkw"></b><button id="tkx" type="button" aria-label="会話を閉じる">×</button></div><ol id="tkl" aria-live="polite"></ol><p id="tkj" hidden></p><div id="tkq" hidden><button id="tkok" type="button">これでたのむ</button><button id="tkwhy" type="button">理由を聞く</button><button id="tkno" type="button">やめる</button></div></div><form id="tkf"><img id="tkk" alt=""><label class="vh" for="tks">あなたの言葉</label><input id="tks" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="どこに、何がほしい？"><button type="submit">話す</button></form>';
@@ -16,7 +16,7 @@
 
   // 下に会話の欄は出さない（2027-01-02 本人「下にチャットは不要。ニュースが流れるように」）。声が届く子を押した時だけ開き、閉じたら何も残らない
   // その子はランダム（本人の決定）。まだ話していない時も先に決めておき、頭の上の印で、話したいことを知らせる
-  const KIDS = Object.keys(T.C), luck = M.here ? KIDS[Math.floor(Math.random() * KIDS.length)] : 'genta' /* 地図に入口がない間は、いつも雨坂にいる子 */, mate = () => (S ? S.id : luck), fresh = () => T.newGame(() => KIDS.indexOf(luck) / KIDS.length + .01);
+  const KIDS = Object.keys(T.C), luck = KIDS[Math.floor(Math.random() * KIDS.length)], mate = () => (S ? S.id : luck), fresh = () => T.newGame(() => KIDS.indexOf(luck) / KIDS.length + .01);
   let S = A.load(), chat = S ? A.chat() : [], busy = 0, key = '';
   const BASE = () => { const q = (M.clock.d0 || [2, 9, 1]); return 1 + Math.round((Date.UTC(2000 + q[0], q[1] - 1, q[2]) - Date.UTC(2001, 3, 1)) / 864e5); }; // engine の1日目 = 1年4月1日
   const sync = () => { if (S) T.setDay(S, BASE() + M.clock.d); }, ground = () => T.ground({ ...M.town, people: M.clock.people, h: M.h, kawa: M.kawa });
