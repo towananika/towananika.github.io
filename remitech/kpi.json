@@ -8956,7 +8956,7 @@
       "channel": "hiyoko",
       "platform": "TT",
       "followers": 206,
-      "hearts": 2484,
+      "hearts": 2488,
       "videos": 245,
       "source": "auto"
     },
@@ -9005,12 +9005,23 @@
     },
     {
       "date": "2027-01-02",
+      "channel": "reel",
+      "platform": "X",
+      "followers": 773,
+      "following": 825,
+      "views7": 257,
+      "eng7": 18,
+      "posts7": 7,
+      "source": "auto"
+    },
+    {
+      "date": "2027-01-02",
       "channel": "ret",
       "platform": "X",
-      "followers": 372,
-      "following": 2153,
-      "views7": 65,
-      "eng7": 1,
+      "followers": 371,
+      "following": 2150,
+      "views7": 8,
+      "eng7": 0,
       "posts7": 1,
       "source": "auto"
     },
@@ -9018,12 +9029,15 @@
       "date": "2027-01-02",
       "channel": "yuyu",
       "platform": "X",
-      "followers": 34,
-      "following": 33,
+      "followers": 38,
+      "following": 35,
+      "views7": 116,
+      "eng7": 11,
+      "posts7": 2,
       "source": "auto"
     }
   ],
-  "updated": "2027-01-01T18:15:39.922063+00:00",
+  "updated": "2027-01-02T02:45:43.356806+00:00",
   "refreshSummary": {
     "updated": 9,
     "warnings": 0,
@@ -9033,13 +9047,11 @@
     ]
   },
   "daily": {
-    "ran": "2027-01-02T03:12:24+09:00",
+    "ran": "2027-01-02T11:43:02+09:00",
     "ok": 8,
     "failed": [
       "hiyoko X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "nacha X: この7日の投稿の数が取れなかった（フォロワーは記録）",
-      "reel X: 取れなかった（api.fxtwitter.com HTTP Error 404: Not Found; api.fxtwitter.com HTTP Error 404: Not Found; api.vxtwitter.com HTTP Error 500: Internal Server Error）",
-      "yuyu X: この7日の投稿の数が取れなかった（フォロワーは記録）"
+      "nacha X: 取れなかった（api.fxtwitter.com HTTP Error 404: Not Found; api.fxtwitter.com HTTP Error 404: Not Found; api.vxtwitter.com HTTP Error 500: Internal Server Error）"
     ]
   }
 }
