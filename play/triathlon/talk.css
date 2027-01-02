@@ -28,5 +28,9 @@
 #tat{margin:0 14px 10px;padding:9px 13px;border-radius:4px 14px 14px 14px;background:#e8f1f8;line-height:1.7;min-height:4.4em}
 #taq{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px}#taq button{min-height:44px;padding:0 15px;border-radius:22px;background:#e8f1f8;color:var(--main);font-weight:700}
 .using #ta,.working #ta,.menu #ta{display:none}
-/* 橋本の住民の灯を、地図の上で押せるように（名札の層は、ふだん押せない） */
-.hsa.on button{pointer-events:auto}.hsa button{min-height:32px}
+#taw2{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 8px}#taw2 button{min-height:40px;padding:0 13px;border-radius:20px;background:#fff;border:2px solid #c9d9e5;font-weight:700;color:var(--main)}#taw2 [aria-pressed=true]{border-color:var(--c)}
+/* 暮らしと経済 */
+.kn{font-weight:600;color:#1d5a3f}#tkn p{margin:0;padding:0 16px 7px;font-size:13px;line-height:1.5}
+#kbt{display:flex;gap:6px}#kbt button{flex:1;padding:0 6px;background:#e8f1f8;color:var(--main)}#kbt [aria-pressed=true]{background:var(--main);color:#fff}
+#kbb table{border-collapse:collapse;width:100%;font-size:13px}#kbb th,#kbb td{text-align:left;padding:6px 6px 6px 0;border-bottom:1px solid #dbe7f0;vertical-align:top;font-weight:500;line-height:1.45}#kbb tr:first-child th{font-weight:700;color:var(--sub);font-size:12px}#kbb td:last-child,#kbb th:last-child{text-align:right;padding-right:0}#kbb ul{margin:0 0 8px;padding:0;list-style:none}#kbb li{padding:5px 0;border-bottom:1px solid #eef4f8;line-height:1.55;font-size:14px}#kb{min-width:min(520px,calc(100vw - 28px))}
+#kbb td{white-space:nowrap}
