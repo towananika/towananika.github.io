@@ -24,9 +24,16 @@
   }
   const keep = (m) => { chat.push({ w: m.w, t: m.t, side: m.side }); chat = chat.slice(-40); };
   function head() { $('date').textContent = T.stamp(S.day); $('ppl').textContent = T.people(S) + '人'; const w = T.doing(S)[0], p = !!S.plan; $('quick').hidden = busy > 0; for (const i of ['ok', 'whyb', 'stop']) $(i).hidden = !p; $('skip').hidden = p; $('skip').textContent = ff ? '止める' : '早送り'; board(); }
-  // 進んでいる仕事を、地図の上にならべる
+  // 町のいま：進んでいる仕事、次にできる物、願いの札、さいきんの出来事。文字だけなので軽い
   let shown = '';
-  function board() { const ws = T.works(S).sort((a, b) => b.on - a.on || a.left - b.left), k = ws.map((w) => w.n + w.on + w.left + Math.round(w.f * 50)).join(); if (k === shown) return; shown = k; const u = $('works'); u.textContent = ''; u.hidden = !ws.length; for (const w of ws.slice(0, 4)) { const li = el('li', w.on ? '' : 'next'), bar = el('i'); bar.style.setProperty('--f', Math.round(w.f * 100) + '%'); li.append(el('b', '', w.n), el('span', '', w.on ? 'あと' + T.span(w.left) : '順番を待っています'), bar); u.append(li); } if (ws.length > 4) u.append(el('li', 'more', 'ほかに' + (ws.length - 4) + 'つ')); }
+  function board() {
+    const ws = T.works(S).sort((a, b) => b.on - a.on || a.left - b.left), nx = ws.find((w) => w.on), wi = T.wishOf(S), k = ws.map((w) => w.n + w.on + w.left + Math.round(w.f * 50)).join() + (wi ? wi.id : '') + S.log.length + (S.log.length && S.log[S.log.length - 1].d); if (k === shown) return; shown = k;
+    const u = $('works'); u.textContent = ''; $('now').hidden = false;
+    for (const w of ws.slice(0, 4)) { const li = el('li', w.on ? '' : 'next'), bar = el('i'); bar.style.setProperty('--f', Math.round(w.f * 100) + '%'); li.append(el('b', '', w.n), el('span', '', w.on ? T.stageWord(S, w.b) + '　あと' + T.span(w.left) : '順番を待っています'), bar); u.append(li); }
+    if (ws.length > 4) u.append(el('li', 'more', 'ほかに' + (ws.length - 4) + 'つ')); if (!ws.length) u.append(el('li', 'more', 'いま進んでいる仕事は、ありません'));
+    const dl = $('facts'); dl.textContent = ''; const row = (c, t, x) => { const p = el('p', c); p.append(el('b', '', t), el('span', '', x)); dl.append(p); };
+    if (nx) row('', '次にできる', T.stamp(nx.b.d).replace(/^\d+年 /, '') + '　' + T.named(nx.b)); if (wi) row('', '願いの札', wi.t); S.log.slice(-3).reverse().forEach((g, n) => row(n ? 'past' : '', n ? '' : 'さいきん', T.date(g.d).replace(/^\d+年 /, '') + '　' + g.x));
+  }
   // 町の時計を、いまに合わせる
   const tick = () => { const n = Date.now(); T.advance(S, T.passed(S.at || n, n)); S.at = n; };
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, slow = navigator.webdriver ? 20 : 1;
@@ -69,9 +76,16 @@
   }
   setInterval(live, 1000);
 
+  // 3Dの町は、会話が出てから読む。30秒見ていなければ消して、もどったら読みなおす。それまでは絵のまま
+  const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 2000 }) : (f) => setTimeout(f, 200);
+  let gone3d = 0, wait3d = 0;
+  function later3d(ms) { clearTimeout(wait3d); if (M.fail) return; wait3d = setTimeout(() => idle(() => { if (on && !document.hidden) M.load($('map'), (ok) => { if (ok) { $('still').hidden = true; $('wait').hidden = true; } else { $('wait').hidden = false; $('wait').textContent = 'この端末では、立体の地図が出せません。会話はそのまま遊べます'; } }); }), ms); }
+  document.addEventListener('visibilitychange', () => { clearTimeout(gone3d); if (!on) return; if (document.hidden) { gone3d = setTimeout(() => { M.drop(); $('still').hidden = false; }, 30000); if (ff) halt(); } else if (!M.ready) later3d(300); });
+  for (const b of document.querySelectorAll('input[name=ql]')) { b.checked = b.value === M.choice; b.onchange = () => M.quality(b.value); }
+
   function open(fresh) {
     on = true; T.sync(S); $('title').hidden = true; $('game').hidden = false; $('kid').src = 'img/' + S.id + '.webp'; $('kid').alt = T.C[S.id].n; head(); M.town(T.town(S));
-    if (!M.ready && !M.fail) M.load($('frame'), (ok) => { if (ok) { $('frame').classList.add('on'); $('still').hidden = true; $('wait').hidden = true; } else { $('wait').textContent = 'この端末では、立体の地図が出せません。会話はそのまま遊べます'; } });
+later3d(1200);
     if (fresh) {
       const c = T.C[S.id], out = [{ w: 'tip', t: 'あなたの声は、' + c.n + '（' + c.age + '歳）に届きました。' }, ...c.hi.map((t) => ({ w: S.id, t })), { w: 'tip', t: '例：「坂の途中に、座れる所がほしい」' }];
       out.forEach(keep); A.put(S); A.putChat(chat); play(out);
@@ -106,6 +120,6 @@
   $('bx').onclick = () => $('book').close();
   let sure = 0; $('wipe').onclick = async () => { const b = $('wipe'); if (Date.now() - sure > 6000) { sure = Date.now(); b.textContent = 'もう一度押すと、町が消えます'; setTimeout(() => { b.textContent = 'はじめからにする'; }, 6000); return; } sure = 0; try { await A.wipe(); location.reload(); } catch (e) { b.textContent = '消せませんでした'; } };
   account();
-  // 地図は、はじめの画面が出てから、手があいた時に読んでおく（通信をおさえる設定の時は、始めてから）
-  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300)); addEventListener('load', () => { if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => idle(() => M.prepare().catch(() => {})), 400); });
+  // 地図のファイルは、はじめの画面で手があいた時に、ブラウザの置き場へだけ入れておく（メモリーは使わない。通信をおさえる設定の時はしない）
+  addEventListener('load', () => { if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => { const l = el('link'); l.rel = 'prefetch'; l.href = M.src; document.head.append(l); }, 1200); });
 })();
