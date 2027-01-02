@@ -3,16 +3,20 @@
 (async () => {
   'use strict';
   const M = window.MAP, DIR = '/play/triathlon/'; if (!M || !M.mine || !M.clock || window.TRI_TALK) return; window.TRI_TALK = 1;
-  const V = '7', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
+  const V = '8', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
   try { await Promise.all([add('link', { rel: 'stylesheet', href: DIR + 'talk.css?v=' + V }), add('script', { src: DIR + 'site.js?v=5' })]); await add('script', { src: DIR + 'engine.js?v=16' }); await add('script', { src: DIR + 'save.js?v=4' }); } catch (e) { return; } // 読めない時は、地図だけで動く
   const T = window.TRI, A = window.TRI_SAVE, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const box = el('section'); box.id = 'tk'; box.hidden = true; box.setAttribute('aria-label', '会話');
-  box.innerHTML = '<div id="tkp"><div id="tkh"><b id="tkw"></b><button id="tkx" type="button" aria-label="会話を閉じる">×</button></div><ol id="tkl" aria-live="polite"></ol><p id="tkj" hidden></p><div id="tkq" hidden><button id="tkok" type="button">これでたのむ</button><button id="tkwhy" type="button">理由を聞く</button><button id="tkno" type="button">やめる</button></div></div><form id="tkf"><img id="tkk" alt=""><label class="vh" for="tks">あなたの言葉</label><input id="tks" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="どこに、何がほしい？"><button type="submit">話す</button></form>';
+  box.innerHTML = '<div id="tkp"><div id="tkh"><b id="tkw"></b><button id="tkx" type="button" aria-label="会話を閉じる">×</button></div><div id="tkn"></div><ol id="tkl" aria-live="polite"></ol><p id="tkj" hidden></p><div id="tkq" hidden><button id="tkok" type="button">これでたのむ</button><button id="tkwhy" type="button">理由を聞く</button><button id="tkno" type="button">やめる</button></div></div><form id="tkf"><img id="tkk" alt=""><label class="vh" for="tks">あなたの言葉</label><input id="tks" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="どこに、何がほしい？"><button type="submit">話す</button></form>';
   const book = el('dialog'); book.id = 'tkb';
   book.innerHTML = '<h2>町の記録</h2><p id="tb1"></p><p><button id="tbt" type="button">話す</button></p><h2>願いの札</h2><p id="tb2"></p><h2>あなたがたのんで、できた物</h2><ol id="tb3"></ol><h2>記録の置き場</h2><p id="tb4"></p><p><a id="tbl" href="/login/?next=%2Ftriathlon-map%2F">ログイン</a></p><p class="s">会話でたのんだ物は、あなたの町にだけ建ちます。ほかの人の町は変わりません。</p><p class="s">書いた言葉は、この端末の中だけで読みます。サーバーにもAIにも送りません。返事は、作者が用意したせりふから選ばれます。</p><p class="s">前にここの近くにあった「よるの灯」は、<a href="/play/yoru/">こちら</a>です。</p><button id="tbw" type="button" class="x">たのんだ物と会話を消す</button><button id="tbx" type="button">閉じる</button>';
   const stage = document.getElementById('stage'); const mark = el('button', '', '…'); mark.id = 'tkm'; mark.type = 'button'; mark.hidden = true; stage.append(mark, box); document.body.append(book); stage.classList.add('talk');
   const $ = (i) => document.getElementById(i), face = (k) => DIR + 'img/' + k + '-face.webp';
-  const mb = el('button', '', '町の記録とログイン'); mb.type = 'button'; $('mlist').prepend(mb);
+  const mb = el('button', '', '町の記録とログイン'); mb.type = 'button'; $('mlist').prepend(mb); const kb = el('button', '', '町の暮らしと経済'); kb.type = 'button'; mb.after(kb);
+  // 暮らしと経済（life.js と kurashi.js）は、地図が落ち着いてから読む。先に押された時は、その時に読む
+  let kp = 0; const kurashi = () => kp || (kp = add('script', { src: DIR + 'life.js?v=1' }).then(() => add('script', { src: DIR + 'kurashi.js?v=1' })).then(() => window.TRI_KURASHI).catch(() => { kp = 0; }));
+  kb.onclick = () => { stage.classList.remove('menu'); kurashi().then((k) => k && k.open()); };
+  const today = (name, to) => kurashi().then((k) => k && k.card(name, to));
 
   // 下に会話の欄は出さない（2027-01-02 本人「下にチャットは不要。ニュースが流れるように」）。声が届く子を押した時だけ開き、閉じたら何も残らない
   // その子はランダム（本人の決定）。まだ話していない時も先に決めておき、頭の上の印で、話したいことを知らせる
@@ -35,7 +39,7 @@
   function step() { timer = 0; const m = queue.shift(); if (!m) { busy = 0; head(); return; } m.run && m.run(); line(m); timer = setTimeout(step, (calm ? 250 : Math.min(1700, 420 + m.t.length * 26)) / fast); }
   function flush() { clearTimeout(timer); timer = 0; for (const m of queue.splice(0)) { m.run && m.run(); line(m, 1); } busy = 0; }
   const opened = () => !box.hidden;
-  function open(v) { if (v) $('ta').hidden = true; box.hidden = !v; stage.classList.toggle('talking', v); if (v) { call = ''; if (stage.classList.contains('carded')) $('cardx').click(); A.login(); if (!S) begin(); $('tkl').scrollTop = 1e7; } head(); }
+  function open(v) { if (v) $('ta').hidden = true; box.hidden = !v; stage.classList.toggle('talking', v); if (v) { call = ''; if (stage.classList.contains('carded')) $('cardx').click(); A.login(); if (!S) begin(); $('tkl').scrollTop = 1e7; today(T.C[S.id].n, $('tkn')); } head(); }
   function begin() { const o = { w: 'tip', t: '例：「坂の途中に、座れる所がほしい」' }; S = fresh(); chat = []; sync(); const c = T.C[S.id], out = [{ w: 'tip', t: 'あなたの声は、' + c.n + '（' + c.age + '歳）に届きました。' }, ...c.hi2.map((t) => ({ w: S.id, t })), o]; out.forEach(keep); save(); play(out); }
   function save() { const ok = A.put(S); A.putChat(chat); if (!ok && !S.warned) { S.warned = 1; line({ w: 'tip', t: 'この端末には記録を残せません。閉じると、たのんだ物は消えます。' }); } }
   let jobs = '';
@@ -71,13 +75,13 @@
   $('tkf').onsubmit = (e) => { e.preventDefault(); const v = $('tks').value; $('tks').value = ''; send(v); };
   $('tkx').onclick = () => { $('tks').blur(); open(false); };
   // 声が届く子を地図で押すと、カードの代わりに会話が開く
-  new MutationObserver(() => { if (stage.classList.contains('carded') && !opened() && $('ct').textContent === T.C[mate()].n) open(true); }).observe(stage, { attributes: true, attributeFilter: ['class'] });
+  new MutationObserver(() => { if (stage.classList.contains('carded') && !opened() && $('ct').textContent === T.C[mate()].n) open(true); else if (stage.classList.contains('carded')) today($('ct').textContent, $('card').querySelector('.tx')); }).observe(stage, { attributes: true, attributeFilter: ['class'] });
   // 橋本の住民（AI3体）。地図の灯を押すと、案内の小さな欄が開く（2027-01-02 本人「はしもとの住民どこにいるの」）。声が届く子の会話とは別で、記録しない
-  const ai = el('section'); ai.id = 'ta'; ai.hidden = true; ai.setAttribute('aria-label', '橋本の住民'); ai.innerHTML = '<div id="tah"><b id="taw"></b><button id="tax" type="button" aria-label="閉じる">×</button></div><p id="tat" aria-live="polite"></p><div id="taq"></div>'; stage.append(ai);
+  const ai = el('section'); ai.id = 'ta'; ai.hidden = true; ai.setAttribute('aria-label', '橋本の住民'); ai.innerHTML = '<div id="tah"><b id="taw"></b><button id="tax" type="button" aria-label="閉じる">×</button></div><div id="taw2" role="group" aria-label="話す相手"></div><p id="tat" aria-live="polite"></p><div id="taq"></div>'; stage.append(ai);
   let who = '', told = {}; const shut = () => { ai.hidden = true; if (!opened()) stage.classList.remove('talking'); };
   async function guide(k) {
     who = k; try { if (!window.TRI_HASHI) await add('script', { src: DIR + 'hashi.js?v=2' }); } catch (e) { return; } if (who !== k) return; const H = window.TRI_HASHI, c = H.C[k];
-    if (opened()) open(false); if (stage.classList.contains('carded')) $('cardx').click(); $('taw').textContent = c.n + '（橋本のAI・' + c.role + '）'; ai.style.setProperty('--c', c.c); $('tat').textContent = c.hi; $('taq').textContent = '';
+    if (opened()) open(false); if (stage.classList.contains('carded')) $('cardx').click(); $('taw').textContent = c.n + '（橋本のAI・' + c.role + '）'; ai.style.setProperty('--c', c.c); $('tat').textContent = c.hi; $('taq').textContent = ''; $('taw2').textContent = ''; for (const j in H.C) if (!(H.C[j].from > M.clock.d)) { const b = el('button', '', H.C[j].n); b.type = 'button'; b.setAttribute('aria-pressed', j === k); b.style.setProperty('--c', H.C[j].c); b.onclick = () => guide(j); $('taw2').append(b); }
     for (const q in H.Q) { const b = el('button', '', H.Q[q]); b.type = 'button'; b.onclick = () => { const i = told[k + q] = (told[k + q] || 0) + 1; $('tat').textContent = H.ask(k, q, M.town, M.clock.d, (d) => T.date(BASE() + d), i - 1); }; $('taq').append(b); }
     ai.hidden = false; stage.classList.add('talking');
   }
@@ -100,5 +104,6 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden && S) { sync(); A.put(S); A.putChat(chat); A.leave(); } });
 
   if (S) { sync(); chat.forEach((m) => line(m, 1)); overlay(); head(); const b = T.doing(S).pop(); if (b) goes(b, 1); } else { $('tkk').src = face(luck); $('tkw').textContent = T.C[luck].n + 'と話す'; }
+  setTimeout(() => kurashi().then((k) => k && k.stroll(mate)), 4000); // 地図が落ち着いてから
   account(); come(); setInterval(live, 250); pinned();
 })();

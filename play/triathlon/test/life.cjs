@@ -1,0 +1,10 @@
+// 暮らしと経済の確かめ：30年まわして、飢え、値段の暴走、だれも働かない、お金のふえすぎが起きないか。不作が続く時も
+const assert = require('assert'), L = require('../life.js');
+const go = (bad, days) => { L.bad = bad; const s = L.start(0), r = { food: 1e9, lo: 9, hi: 0, cash: 0, debt: 0, work: 1e9, late: 0, fund: 1e9 };
+  for (let i = 0; i < days; i++) { L.step(s); for (const k of ['ame', 'moto']) { const t = s.t[k]; r.food = Math.min(r.food, t.food / t.n); r.cash = Math.max(r.cash, t.wallet / t.g); r.fund = Math.min(r.fund, t.fund); for (const x of L.GK) { const v = t.price[x] / L.base(x); r.lo = Math.min(r.lo, v); r.hi = Math.max(r.hi, v); } for (const a of L.LIFE) r.late = Math.max(r.late, t.late[a]); if (i > 60) r.work = Math.min(r.work, L.LIFE.reduce((a, b) => a + t.hours[b], 0) / t.n); } for (const k in s.debt) r.debt = Math.max(r.debt, Math.abs(s.debt[k])); }
+  L.bad = null; r.hunger = s.log.hunger; return r; };
+const a = go(null, 10950); assert.equal(a.hunger, 0); assert(a.food > 15 && a.lo >= .799 && a.hi <= 1.301 && a.cash < 15 && a.debt <= 100 && a.work > .8 && a.late < 1 && a.fund > -10, JSON.stringify(a));
+for (const f of [() => .65, (y) => (y / 3 % 8 < 3 ? .5 : 1), (y) => ((y / 3 | 0) === 4 ? .3 : 1)]) assert.equal(go(f, 5475).hunger, 0);
+const one = JSON.stringify(L.to(5000).s); L.to(200); assert.equal(JSON.stringify(L.to(5000).s), one); L.to(4990); assert.equal(JSON.stringify(L.to(5000).s), one); // 同じ日付なら同じ結果
+const s = L.to(700).s; for (const p of L.PEOPLE) { const n = s.now[p.i]; if (p.a === 'c' && n) assert(!L.ACT[n[0]].pay, 'children do not do paid work'); }
+console.log('OK 30年', JSON.stringify(Object.fromEntries(Object.entries(a).map(([k, v]) => [k, +v.toFixed(2)]))));
