@@ -298,6 +298,8 @@
   const ratio = (S, b) => { const j = at(S).find((x) => x.b === b); return j ? Math.max(0, Math.min(1, 1 - j.r / j.h)) : 1; };
   const stage = (S, b) => { const f = ratio(S, b); return f < .12 ? 0 : f < .4 ? 1 : f < .72 ? 2 : 3; };
   const stageText = (S, b) => { const k = stage(S, b); return named(b) + (sized(b) ? ['は、場所にくいを打ちました', 'は、土台ができました', 'は、柱が立ちました', 'は、屋根がのりました'][k] : ['は、仕事を始めました', 'は、3分の1まで進みました', 'は、半分をこえました', 'は、もう少しです'][k]); };
+  // 進み具合を、短い言葉で
+  const stageWord = (S, b) => (sized(b) ? ['くい打ち', '土台', '柱', '屋根'] : ['始めた所', '3分の1', '半分すぎ', 'もう少し'])[stage(S, b)];
   const nextMorning = (S) => { S.day = Math.floor(S.day) + 1 + 7 / 24; };
   // ---------- 同時に進む仕事 ----------
   // 町の仕事の時間（1日 DAY 時間、7時から18時）を、進んでいる仕事で等しく分ける。多く始めるほど、1つずつはゆっくり。合計は変わらない
@@ -441,7 +443,6 @@
         const s = P[b.p].s[b.s] || P[b.p].at, k = q.mk(s[0], s[1]); at = k.at || s; if (b.wait) half(t, k, at, sized(b), stage(S, b)); else { t.parts.push(...(k.parts || [])); t.fields.push(...(k.fields || [])); if (k.pad) t.pads.push([at[0], at[1], k.pad]); }
       }
       if (!b.wait) (b.w || []).forEach((k, j) => { const g = O[k].mk(at[0] + 9, at[1] + 9 + j * 7); t.parts.push(...g.parts); });
-      if (!b.wait) return; // 名前の札は、作っている物だけ
       const id = 'g' + i; t.pins.push({ k: id, n: q.n, x: at[0], y: at[1], min: .03, max: 1.4, z: 330 }); t.cards[id] = { t: q.n, s: b.wait ? stamp(b.d) + 'ごろ、できます。' : date(b.d) + 'にできました。' };
     });
     return t;
@@ -450,6 +451,6 @@
   function spot(b) { const q = O[b.o]; if (q.road) { const l = roadLine(b.from, b.p, b.st), a = l[0], z = l[l.length - 1]; return [(a[0] + z[0]) / 2, (a[1] + z[1]) / 2, Math.max(330, len(l) * 3.2)]; } const s = P[b.p].s[b.s] || P[b.p].at, k = q.mk(s[0], s[1]), at = k.at || s; return [at[0], at[1], 330]; }
   const okSave = (s) => !!(s && s.v === 1 && C[s.id] && s.day > 0 && s.day < 1e6 && Array.isArray(s.built) && s.built.length < 200 && s.built.every((b) => b && O[b.o] && !O[b.o].no && P[b.p] && (!O[b.o].road || P[b.from])) && Array.isArray(s.done) && Array.isArray(s.log) && (!s.plan || O[s.plan.o] && P[s.plan.p] && Array.isArray(s.plan.with) && s.plan.m));
 
-  const api = { sized, works, jobs, sync, HOUR, WAS, passed, stage, stageText, advance, settle, dawn, skip, back, stamp, doing, left, span, P, O, C, W, WHO, ROAD, read, mood, hear, newGame, town, spot, date, people, wishOf, okSave, opinions, makePlan };
+  const api = { stageWord, named, sized, works, jobs, sync, HOUR, WAS, passed, stage, stageText, advance, settle, dawn, skip, back, stamp, doing, left, span, P, O, C, W, WHO, ROAD, read, mood, hear, newGame, town, spot, date, people, wishOf, okSave, opinions, makePlan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TRI = api;
 })(typeof window !== 'undefined' ? window : globalThis);
