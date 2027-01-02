@@ -332,7 +332,9 @@
   const date = (day) => { const d = new Date(Date.UTC(2001, 3, day)); return d.getUTCFullYear() - 2000 + '年 ' + (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日'; };
   // 公式の町（3Dマップの雨坂）の上で遊ぶ時の、土台。ground() で受けとるまでは、前の形（ゲームだけの町）のまま
   let G = null;
-  const ground = (g) => { DAY = g && g.people ? Math.max(27, Math.round(g.people * HAND)) : 27; G = g && { parts: g.parts || [], roads: g.roads || [], people: g.people || 15, h: SITE && g.h, kawa: g.kawa, use: g.use, plan: g.plan, lots: g.lots, fields: g.fields }; };
+  // 102年目の町では、はじめのテントがないので、言い方だけかえる
+  const AFTER = { mio: 'ここ、雨坂。家、いっぱいあるでしょう。……でもね、まだ足りない物も、いっぱいあるの。', genta: 'ここは雨坂！ もう、こんなにでっかい町だ！ でも、まだ作る物がある！', sora: 'ここは雨坂。ずいぶん大きくなったけど、坂と雨は、そのままです。' };
+  const ground = (g) => { if (g && g.era && P.tento.n !== '町のまん中') { P.tento.n = '町のまん中'; for (const k in AFTER) C[k].hi2[2] = AFTER[k]; } DAY = g && g.people ? Math.max(27, Math.min(120, Math.round(g.people * HAND))) : 27; G = g && { parts: g.parts || [], roads: g.roads || [], people: g.people || 15, h: SITE && g.h, kawa: g.kawa, use: g.use, plan: g.plan, lots: g.lots, fields: g.fields }; };
   const WIDE = { rice: 34, veg: 24, house: 12, hall: 14, clinic: 12, market: 15, shop: 10, works: 14, station: 9, park: 13, tree: 20, road: 0 }, wide = (o) => WIDE[o] || 8;
   // 町にもうある物や道と重ならない所。はじめの点がふさがっていたら、近くの空いた所へ（川べりは、川と反対の北側だけ）
   const busyAt = (x, y, r) => G.parts.some((p) => !['trees', 'plan', 'mark'].includes(p[0]) && Math.hypot(p[1] - x, p[2] - y) < r + 6) || G.roads.some((l) => l.p.some((q, i) => { const a = l.p[i - 1] || q, dx = q[0] - a[0], dy = q[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * k - x, a[1] + dy * k - y) < Math.min(r, 14) * .8 + 2; }));
@@ -344,6 +346,10 @@
   const KIND = { ferry: 'ferry', pier: 'pier', wash: 'wash', stairs: 'stairs' }, already = (o) => !!(G && KIND[o] && G.parts.some((p) => p[0] === KIND[o]));
   // 町の日を、地図の時計に合わせる。もどった時や大きく飛んだ時は、進んでいる仕事の日もいっしょにずらす（残りは変わらない）
   function setDay(S, day) { const d = day - S.day; if (!(Math.abs(d) > 1e-9)) return; if (d < 0 || d > 40 || !S.map) for (const b of S.built) if (b.wait) { b.t += d; b.d += d; b.b = (b.b || S.day) + d; } S.map = 1; S.day = day; }
+  // 公式の町の始まりが変わった時（2年目 → 102年目）：いまの日を地図の日に合わせ、たのんだ物、できごと、決まりの日を、同じだけずらす（何日前だったかは変わらない）。新しい建物と重なる物は、となりの空いた所へ
+  function moveTo(S, day) {
+    const d = Math.floor(day) - Math.floor(S.day); for (const b of S.built) for (const k of ['d', 'b', 't']) if (b[k] != null) b[k] += d; for (const g of S.log) g.d += d; S.done = S.done.map((x) => (/^r\//.test(x) ? x.split('/').map((v, i) => (i === 3 ? +v + d : v)).join('/') : x)); S.day += d; S.plan = null; S.ask = null; S.map = 1;
+    for (const b of S.built) { const r = wide(b.o); if (!b.xy || !busyAt(b.xy[0], b.xy[1], r)) continue; let hit = null; for (let e = 10; e <= 160 && !hit; e += 10) for (let k = 0; k < 12 && !hit; k++) { const a = k * Math.PI / 6, x = Math.round(b.xy[0] + Math.cos(a) * e), y = Math.round(b.xy[1] + Math.sin(a) * e); if (!busyAt(x, y, r) && !(G.h && Math.abs(G.h(x, y) - G.h(b.xy[0], b.xy[1])) > 4)) hit = [x, y]; } if (hit) { b.xy = hit; delete b.l; } } }
   const people = (S) => { if (G) return G.people; const a = S.built.filter((b) => !b.wait); return 12 + Math.min(18, a.filter((b) => b.o === 'house').length * 3 + (a.length >= 5 ? 1 : 0) + (a.length >= 9 ? 2 : 0)); };
   function newWish(S) { if (S.wish || !S.built.some((b) => !b.wait)) return null; const w = W.find((x) => !S.done.includes(x.id) && !(x.o && S.built.some((b) => meets(x, b.o, b.w || [], b.st)))); if (w) S.wish = w.id; return w; }
   // 願いに合う物か。もうある物は、願いの札に出さない
@@ -383,7 +389,7 @@
   const nextMorning = (S) => { S.day = Math.floor(S.day) + 1 + 7 / 24; };
   // ---------- 同時に進む仕事 ----------
   // 町の仕事の時間（1日 DAY 時間、7時から18時）を、進んでいる仕事で等しく分ける。多く始めるほど、1つずつはゆっくり。合計は変わらない
-  // 本人「全文明、開発をいつも最大最速にする」（2027-01-02）：同時に進める数の上限はない。限りは手だけ。1つ終わると、その手はすぐ残りの工事へ移る。1日の時間は人数でふえる（12人で27時間）。作っている物は r 残りの時間、h ぜんぶの時間、t その r を数えた時、d できあがる見こみ
+  // 本人「全文明、開発をいつも最大最速にする」（2027-01-02）：同時に進める数の上限はない。限りは手だけ。1つ終わると、その手はすぐ残りの工事へ移る。1日の時間は人数でふえる（12人で27時間、1日120時間まで。1つの場所に入れる人数には限りがある）。作っている物は r 残りの時間、h ぜんぶの時間、t その r を数えた時、d できあがる見こみ
   const TEAM = { works: '町', station: '道', rice: '畑', veg: '畑', tree: '畑', house: '家', hut: '家', hall: '家', clinic: '家', school: '家', tower: '家', road: '道', stairs: '道', lamp: '道' };
   const wk = (day) => (Math.floor(day) + Math.max(0, Math.min(1, ((day % 1) * 24 - 7) / 11))) * DAY, unwk = (w) => { let n = Math.floor(w / DAY + 1e-9), f = w / DAY - n; if (f < 1e-7) { n--; f = 1; } return n + (7 + 11 * f) / 24; };
   const busyOf = (js) => js.filter((b) => b.r > 1e-3);
@@ -595,6 +601,6 @@
   const xy = (q) => Array.isArray(q) && q.length === 2 && q.every((v) => Number.isFinite(v) && Math.abs(v) < 9e3);
   const okSave = (s) => !!(s && s.v === 1 && C[s.id] && s.day > 0 && s.day <= REST && Array.isArray(s.built) && s.built.length < 200 && s.built.every((b) => b && O[b.o] && P[b.p] && (!O[b.o].road || P[b.from]) && (!b.xy || [b.xy].every(xy)) && (!b.l || Array.isArray(b.l) && b.l.length > 1 && b.l.length < 60 && b.l.every(xy))) && Array.isArray(s.done) && Array.isArray(s.log) && (!s.plan || O[s.plan.o] && P[s.plan.p] && Array.isArray(s.plan.with) && s.plan.m));
 
-  const api = { DRAW, again, ground, mine, walk, setDay, busyAt, slotOf, chart, stageWord, named, sized, works, jobs, sync, SPEED, NORMAL, REST, WAS, held, monthEnd, atEnd, seasonSay, seasonEnd, setClock: (v) => { clock = v; }, passed, stage, stageText, advance, settle, dawn, skip, back, stamp, doing, left, span, P, O, C, W, WHO, ROAD, read, mood, hear, newGame, town, spot, date, people, wishOf, okSave, opinions, makePlan };
+  const api = { moveTo, DRAW, again, ground, mine, walk, setDay, busyAt, slotOf, chart, stageWord, named, sized, works, jobs, sync, SPEED, NORMAL, REST, WAS, held, monthEnd, atEnd, seasonSay, seasonEnd, setClock: (v) => { clock = v; }, passed, stage, stageText, advance, settle, dawn, skip, back, stamp, doing, left, span, P, O, C, W, WHO, ROAD, read, mood, hear, newGame, town, spot, date, people, wishOf, okSave, opinions, makePlan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TRI = api;
 })(typeof window !== 'undefined' ? window : globalThis);

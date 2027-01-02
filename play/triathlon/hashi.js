@@ -38,10 +38,10 @@
   // 橋本の工事。日は、地図の時計の日（2年目の9月1日が0）
   const jobs = (t) => [...(t.hw || []), ...(t.y15 || []).filter((j) => j.t === '橋本')].filter((j) => j.n && j.b > j.a).sort((a, b) => a.a - b.a);
   // k：だれ、q：now、vote、next、day：地図の日、date：日 → '2年 9月1日'、i：何回目に聞いたか
-  function ask(k, q, t, day, date, i) {
+  function ask(k, q, t, day, date, i, era) {
     const c = C[k], l = jobs(t), left = (d) => Math.max(1, Math.ceil(d - day));
-    if (q === 'who') return people(day, date); if (q === 'vote' && c.can) return day < c.can ? 'わたしは、まだ投票できません。1年働いてからです。いまは、みんなの話を聞いています。' : '投票は、話し合う前に、別々に書きます。同じ数なら、何もしません。わたしも1票、持っています。';
-    if (q === 'vote') return c.vote[(i || 0) % c.vote.length];
+    const old = era ? 1e5 : day; if (q === 'who') return people(old, date); if (q === 'vote' && c.can) return old < c.can ? 'わたしは、まだ投票できません。1年働いてからです。いまは、みんなの話を聞いています。' : '投票は、話し合う前に、別々に書きます。同じ数なら、何もしません。わたしも1票、持っています。';
+    if (q === 'vote') return (era ? '町ができたころの投票です。' : '') + c.vote[(i || 0) % c.vote.length];
     if (q === 'next') { const j = l.find((j) => j.a > day); return j ? c.next(j.n, left(j.a), date(Math.round(j.a))) : c.none; }
     const on = l.filter((j) => j.a <= day && day < j.b).sort((a, b) => a.b - b.b); return on.length ? c.now(on[0].n, left(on[0].b)) + (on[1] ? '「' + on[1].n + '」も、進めています。' : '') : c.idle;
   }

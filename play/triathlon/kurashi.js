@@ -3,6 +3,8 @@
 (function () {
   'use strict';
   const M = window.MAP, L = window.TRI_LIFE; if (!M || !L || window.TRI_KURASHI) return;
+  // 102年目の町なら、地図の人数に合わせる
+  if ((M.clock.d0 || [2])[0] >= 100) { const w = M.town.work || {}, n = (w.popr || []).filter((q) => q[0] <= M.clock.d).pop(), a = n ? (n[1] + n[2]) / 2 : ((w.pop || [])[0] || [0, 290])[1]; L.setup(a, (w.moto || 140)); }
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, $ = (i) => document.getElementById(i);
   const WHY = { like: '好きなことなので、自分で選びました。', need: '町に足りない仕事なので、選びました。', tired: 'つかれたので、休むことにしました。', no: '仕事はありますが、つかれているので、ことわりました。', change: 'きのうとちがうことを、したくなりました。', dev: '手が空いたので、次の工事へ行きました。', mood: 'きょうは、これがしたい気分です。', sick: '体のぐあいがよくないので、休んでいます。' };
   const DO = { food: '田畑と魚とりの仕事', cook: '料理と片づけ', home: '家と水と道の手入れ', care: '手当てと世話', watch: '見回り', make: '売る物を作る仕事', job: 'たのまれた仕事', build: '町の工事', play: '遊び', learn: '勉強', study: '調べもの' };
@@ -22,15 +24,15 @@
   function draw() { clearTimeout(tick); for (const b of $('kbt').children) b.setAttribute('aria-pressed', b.dataset.k === town); const o = $('kbb'); if (!o.children.length) o.append(el('p', '', '数えています…')); get((s) => { if (!box.open) return; fill(o, s); tick = setTimeout(draw, 3000); }); }
   function table(head, rows) { const t = el('table'), h = el('tr'); head.forEach((x) => { const c = el('th', '', x); c.scope = 'col'; h.append(c); }); t.append(h); for (const r of rows) { const q = el('tr'); r.forEach((x, i) => { const c = el(i ? 'td' : 'th', '', x); if (!i) c.scope = 'row'; q.append(c); }); t.append(q); } return t; }
   function fill(o, s) {
-    const d = s.day - 1, t = s.t[town], ps = L.PEOPLE.filter((p) => p.t === town && p.from <= d && s.now[p.i]), out = [], H = (x) => out.push(el('h2', '', x)), T = (x) => out.push(el('p', '', x)), ai = town === 'hashi';
-    const c = {}; for (const p of ps) { const k = s.now[p.i][0]; c[k] = (c[k] || 0) + 1; } H('きょう、していること（' + ps.length + (ai ? '体' : '人') + '）'); T(Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, n]) => L.ACT[k].n + ' ' + n).join('、'));
+    const d = s.day - 1, t = s.t[town], F = town === 'hashi' ? 1 : L.F, ps = L.PEOPLE.filter((p) => p.t === town && p.from <= d && s.now[p.i]), out = [], H = (x) => out.push(el('h2', '', x)), T = (x) => out.push(el('p', '', x)), ai = town === 'hashi';
+    const c = {}; for (const p of ps) { const k = s.now[p.i][0]; c[k] = (c[k] || 0) + 1; } H('きょう、していること（' + (L.F > 1 && !ai ? '約' : '') + ps.length * F + (ai ? '体' : '人') + '）'); T(Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, n]) => L.ACT[k].n + ' ' + n * F).join('、'));
     const l = el('ul'), last = [el('h2', '', '名前のある住民'), l]; for (const p of ps) if (byName[p.n] === p) { const q = el('li'); q.append(el('b', '', p.n), document.createTextNode('　' + L.ACT[s.now[p.i][0]].n + '（' + ONE[s.now[p.i][1]] + '）')); l.append(q); }
     if (!ai) { const f = t.food / t.n, late = L.LIFE.filter((k) => t.late[k] > .2 && !(k === 'food')); H('足りない物'); const a = []; if (t.lean) a.push('食べ物（倉に' + zn(f) + '日分。次の取り入れまで、魚と野菜をふやします）'); for (const k of late) a.push(L.ACT[k].n + 'の手'); for (const x of L.GK) if (t.stock[x] < L.want(x, town, t.g) * .5 && !(L.GOODS[x].from > d)) a.push(L.GOODS[x].n); T(a.length ? a.join('、') : '大きく足りない物は、ありません。'); if (!t.lean) T('食べ物は、倉に' + zn(f) + '日分あります。'); }
-    H(ai ? '売る物' : '店の品と値段'); const rows = L.GK.filter((x) => !(L.GOODS[x].from > d) && (!ai || L.GOODS[x].by === 'hashi')).map((x) => { const v = t.price[x] / L.base(x); return [L.GOODS[x].n, pr(t.price[x]) + 'すな', v > 1.04 ? '↑ ' + Math.round(v * 100 - 100) + '%高い' : v < .96 ? '↓ ' + Math.round(100 - v * 100) + '%安い' : 'ふつう', zn(t.stock[x])]; });
+    H(ai ? '売る物' : '店の品と値段'); const rows = L.GK.filter((x) => !(L.GOODS[x].from > d) && (!ai || L.GOODS[x].by === 'hashi')).map((x) => { const v = t.price[x] / L.base(x); return [L.GOODS[x].n, pr(t.price[x]) + 'すな', v > 1.04 ? '↑ ' + Math.round(v * 100 - 100) + '%高い' : v < .96 ? '↓ ' + Math.round(100 - v * 100) + '%安い' : 'ふつう', zn(t.stock[x] * L.F)]; });
     if (rows.length) out.push(table(['品', '値段', 'もととの差', '在庫'], rows), el('p', 's', 'もとの値段は「作る時間＋材料＋いたむ分」です。足りないと少し上がり、余ると少し下がります（0.8〜1.3倍まで）。')); else T('まだ、ありません。製材所ができると、板を売り始めます。');
-    H('お金'); if (!ai) T('みんなの手持ちの合計　' + zn(t.wallet) + 'すな'); T((ai ? '橋本の金庫　' : '町の金庫　') + zn(t.fund) + 'すな');
-    if (ai) { const b = s.bank; T(b.on ? '橋本銀行：貸している合計　' + zn(b.loan) + 'すな。利子はなく、手間賃は1回' + L.BANK.fee + 'すな。貸すのは橋本の仕事だけで、手持ちの3割までです。いつも' + L.BANK.keep + 'すなを残す決まりです' + (t.fund < L.BANK.keep - 5 ? '（まだ、ためている途中です）。' : '。') : '橋本銀行は、なか台の区役所ができたあと、あと' + (L.BANK.open - d) + '日で開く予定です。'); }
-    H('町と町の売り買い'); for (const k of L.TK) if (k !== town) { const v = Math.round(L.owe(s, town, k)); T(L.TOWN[k].n + '：' + (v > 0 ? '売った分が' + v + 'すな多い' : v < 0 ? '買った分が' + -v + 'すな多い' : '差はありません')); }
+    H('お金'); if (!ai) T('みんなの手持ちの合計　' + zn(t.wallet * L.F) + 'すな'); T((ai ? '橋本の金庫　' : '町の金庫　') + zn(t.fund * L.F) + 'すな');
+    if (ai) { const b = s.bank; T(b.on ? '橋本銀行：貸している合計　' + zn(b.loan * L.F) + 'すな。利子はなく、手間賃は1回' + L.BANK.fee + 'すな。貸すのは橋本の仕事だけで、手持ちの3割までです。いつも' + L.BANK.keep * L.F + 'すなを残す決まりです' + (t.fund < L.BANK.keep - 5 ? '（まだ、ためている途中です）。' : '。') : '橋本銀行は、なか台の区役所ができたあと、あと' + (L.BANK.open - d) + '日で開く予定です。'); }
+    H('町と町の売り買い'); for (const k of L.TK) if (k !== town) { const v = Math.round(L.owe(s, town, k) * L.F); T(L.TOWN[k].n + '：' + (v > 0 ? '売った分が' + v + 'すな多い' : v < 0 ? '買った分が' + -v + 'すな多い' : '差はありません')); }
     out.push(...last); const y = box.scrollTop; o.replaceChildren(...out); box.scrollTop = y;
   }
   $('kbx').onclick = () => box.close(); box.addEventListener('close', () => clearTimeout(tick));
