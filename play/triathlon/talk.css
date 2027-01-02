@@ -12,3 +12,6 @@
 #tkb ol{margin:0;padding-left:1.3em}#tkb #tbw{margin:0 8px 0 0}
 .carded #tkp,.talking #card{display:none!important}
 @media(prefers-reduced-motion:reduce){#tkl li{animation:none}}
+/* 土地の色分け、区画、工事の表を開いている間は、会話の欄を出さない */
+.using #tk,.working #tk,.logging #tkp{display:none}.using.talk .foot{bottom:0}
+.menu #tkp{display:none}.menu #tk{z-index:5}
