@@ -2,6 +2,7 @@
 // 書いた言葉は、ここで読む。サーバーにもAIにも送らない。せりふと数字は案
 (function (root) {
   'use strict';
+  const HOUR = 60e3; // 町の1時間 = 本当の何ミリ秒か。町の時間の速さは、ここだけで変える（60e3 = 1分。1日24分、1年約6日。2027-01-02 の案）
   const DAY = 27; // 町作りに使える時間（12人で1日27時間）
 
   // ---------- 場所：[名前, 読みとる言葉, 中心, 物を置く点, 低い所か] ----------
@@ -204,7 +205,7 @@
   ];
 
   // ---------- 計画と、賛成・反対 ----------
-  const pick = (S, a) => a[(S.n * 7 + S.day * 3 + a.length) % a.length];
+  const pick = (S, a) => a[(S.n * 7 + Math.floor(S.day) * 3 + a.length) % a.length];
   const fill = (s, p) => (O[p.o].road ? s.replace('{p}に', '{p}まで') : s).replace('{o}', O[p.o].n).replace('{p}', p.p ? P[p.p].n : 'いい所');
   const nextSlot = (S, p) => { const u = new Set(S.built.filter((b) => b.p === p && !O[b.o].fix && !O[b.o].road).map((b) => b.s)); return P[p].s.findIndex((_, i) => !u.has(i)); };
   function makePlan(S, r, old) {
@@ -256,7 +257,7 @@
   }
 
   // ---------- 進める ----------
-  function newGame(rnd) { const ids = Object.keys(C); return { v: 1, born: Date.now(), id: ids[Math.floor((rnd || Math.random)() * ids.length) % ids.length], day: 1, n: 0, near: 0, stress: 0, built: [], plan: null, wish: null, done: [], told: 0, log: [] }; }
+  function newGame(rnd) { const ids = Object.keys(C); return { v: 1, born: Date.now(), id: ids[Math.floor((rnd || Math.random)() * ids.length) % ids.length], day: 1 + 7 / 24, n: 0, near: 0, stress: 0, built: [], plan: null, wish: null, done: [], told: 0, log: [] }; }
   const say = (w, t, side, more) => Object.assign({ w, t }, side != null ? { side } : {}, more || {});
   function propose(S, p, out, lead) {
     const c = C[S.id];
@@ -267,13 +268,13 @@
     if (p.water) out.push(say('ai', O[p.o].n + 'は、水のある所にしか作れないので、川べりで考えます。'));
     for (const x of a) out.push(say(x.w, x.t, x.y));
     const what = O[p.o].road ? P[p.from].n + 'から' + P[p.p].n + 'まで、約' + p.len + 'mの' + (p.m.straight ? 'まっすぐな' : 'ゆっくり曲がる') + '道' : P[p.p].n + 'に、' + O[p.o].n;
-    out.push(say('ai', what + (p.with.length ? '。' + p.with.map((k) => O[k].n).join('と') + 'もつけます' : '') + '。' + p.h + '時間の仕事です。12人で分けて、' + big(p.d) + 'かかります。', null, { ask: 1 }));
+    out.push(say('ai', what + (p.with.length ? '。' + p.with.map((k) => O[k].n).join('と') + 'もつけます' : '') + '。' + p.h + '時間の仕事です。12人で分けて、' + span(Math.max(1, Math.ceil(p.h / DAY * 24 - 1e-6))) + 'かかります。', null, { ask: 1 }));
     if (a.some((x) => /手が足りなく/.test(x.t))) S.saidBig = 1;
     if (a.some((x) => /テントじゃない/.test(x.t))) S.saidHome = 1;
   }
   const date = (day) => { const d = new Date(Date.UTC(2001, 3, day)), y = d.getUTCFullYear() - 2001 - (d.getUTCMonth() < 3 ? 1 : 0); return (y > 0 ? y + 1 + '年目の' : '') + (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日'; };
-  const people = (S) => 12 + Math.min(18, S.built.filter((b) => b.o === 'house').length * 3 + (S.built.length >= 5 ? 1 : 0) + (S.built.length >= 9 ? 2 : 0));
-  function newWish(S) { if (S.wish || S.built.length < 1) return null; const w = W.find((x) => !S.done.includes(x.id) && !(x.o && S.built.some((b) => meets(x, b.o, b.w || [], b.st)))); if (w) S.wish = w.id; return w; }
+  const people = (S) => { const a = S.built.filter((b) => !b.wait); return 12 + Math.min(18, a.filter((b) => b.o === 'house').length * 3 + (a.length >= 5 ? 1 : 0) + (a.length >= 9 ? 2 : 0)); };
+  function newWish(S) { if (S.wish || !S.built.some((b) => !b.wait)) return null; const w = W.find((x) => !S.done.includes(x.id) && !(x.o && S.built.some((b) => meets(x, b.o, b.w || [], b.st)))); if (w) S.wish = w.id; return w; }
   // 願いに合う物か。もうある物は、願いの札に出さない
   const meets = (w, o, more, straight) => !!w.o && (w.o.includes(o) || more.some((k) => w.o.includes(k))) && !(w.id === 'cart' && straight);
   const wishOf = (S) => W.find((x) => x.id === S.wish);
@@ -282,23 +283,52 @@
     if (S.near >= (S.told + 1) * 3 && S.told < c.tell.length && S.stress < 3) { out.push(say(S.id, c.tell[S.told], null, { tell: 1 })); S.told++; }
     const w = newWish(S); if (w) out.push(say('fuda', w.t, null, { wish: 1 }));
   }
+  // ---------- 時計：S.day は小数（1.5 = 4月1日の12時）。作っている物は built の wait:1 で、d にできあがる ----------
+  const h0 = (day) => Math.floor((day % 1) * 24 + 1e-6), stamp = (day) => date(day) + 'の' + h0(day) + '時', left = (S, b) => Math.max(1, Math.ceil((b.d - S.day) * 24 - 1e-6));
+  const span = (h) => (h < 24 ? h + '時間' : Math.round(h / 24) + '日'), doing = (S) => S.built.filter((b) => b.wait).sort((a, b) => a.d - b.d);
+  const named = (b) => (O[b.o].road ? P[b.from].n + 'から' + P[b.p].n + 'への道' : P[b.p].n + 'の' + O[b.o].n);
+  const advance = (S, ms) => { if (ms > 0) S.day = Math.min(9e5, S.day + ms / HOUR / 24); };
+  const nextMorning = (S) => { S.day = Math.floor(S.day) + 1 + 7 / 24; };
+  // できあがるのは昼（7時から18時）。夜に当たったら、次の朝
+  const daytime = (d) => { const h = (d % 1) * 24; return h < 7 ? Math.floor(d) + 7 / 24 : h > 18 ? Math.floor(d) + 1 + 7 / 24 : d; };
   function build(S, out) {
-    const c = C[S.id], p = S.plan, force = p.bad, was = people(S); S.plan = null;
+    const c = C[S.id], p = S.plan, force = p.bad; S.plan = null;
     if (S.stress >= 3) { out.push(say(S.id, pick(S, c.no))); out.push(say('ai', '工事を止めました。' + c.n + 'さんには、休みがいるようです。')); return null; }
     out.push(say(S.id, pick(S, force ? c.bear : c.go)));
     if (force) S.stress++;
-    S.day += p.d;
-    const b = { o: p.o, p: p.p, s: p.s || 0, d: S.day }; if (p.from) b.from = p.from; if (p.m.straight) b.st = 1; if (p.with.length) b.w = p.with;
+    const q = doing(S), from = q.length ? q[q.length - 1].d : S.day, b = { o: p.o, p: p.p, s: p.s || 0, d: daytime(from + p.h / DAY), wait: 1 }; if (p.from) b.from = p.from; if (p.m.straight) b.st = 1; if (p.with.length) b.w = p.with; if (force) b.f = 1; if (p.mv != null) b.mv = 1;
     if (p.mv != null) S.built.splice(p.mv, 1);
-    S.built.push(b); S.log.push({ d: S.day, x: (O[p.o].road ? P[p.from].n + 'から' + P[p.p].n + 'への道' : P[p.p].n + 'の' + O[p.o].n) + (p.mv != null ? 'を、動かしました' : 'ができました') }); S.log = S.log.slice(-40);
-    out.push(say('day', date(S.day)));
-    out.push(say(S.id, O[p.o].road ? c.road : pick(S, c.done)));
-    if (force) { const h = O[p.o].hard || p.o === 'veg' ? say('hoken', 'ゆうべの雨で、ゆかが少しぬれたよ。けがはない。「動かして」と言ってくれたら、みんなで運ぶ。') : O[p.o].road ? say('oji', '下りは速いぞ。上りは……荷を半分にして、2回行くよ。') : say('hata', 'できたものは、大事に使うよ。こまったら、また言う。'); out.push(h); }
-    const w = wishOf(S);
-    if (w && meets(w, p.o, p.with, p.m.straight)) { out.push(say(w.who, w.ok, null, { granted: 1 })); S.done.push(w.id); S.wish = null; S.near++; }
-    if (people(S) > was) out.push(say('ai', '新しい人が来ました。雨坂は、' + people(S) + '人になりました。'));
-    morning(S, out);
+    S.built.push(b);
+    out.push(say('ai', (q.length ? 'いまの仕事のあとに始めて、' : '仕事を始めます。') + stamp(b.d) + 'ごろ、あと' + span(left(S, b)) + 'でできます。', null, { up: 1 }));
     return b;
+  }
+  // できあがった物を、知らせに変える。返すのは { out, built, changed }
+  function settle(S) {
+    const c = C[S.id], out = []; let built = null;
+    for (const b of doing(S)) {
+      if (b.d > S.day + 1e-9) break; const was = people(S), force = b.f, mv = b.mv; delete b.wait; delete b.f; delete b.mv; built = b;
+      S.log.push({ d: b.d, x: named(b) + (mv ? 'を、動かしました' : 'ができました') }); S.log = S.log.slice(-40);
+      out.push(say('day', stamp(b.d) + '、' + named(b), null, { up: 1 }), say(S.id, O[b.o].road ? c.road : pick(S, c.done)));
+      if (force) out.push(O[b.o].hard || b.o === 'veg' ? say('hoken', 'ゆうべの雨で、ゆかが少しぬれたよ。けがはない。「動かして」と言ってくれたら、みんなで運ぶ。') : O[b.o].road ? say('oji', '下りは速いぞ。上りは……荷を半分にして、2回行くよ。') : say('hata', 'できたものは、大事に使うよ。こまったら、また言う。'));
+      const w = wishOf(S);
+      if (w && meets(w, b.o, b.w || [], b.st)) { out.push(say(w.who, w.ok, null, { granted: 1 })); S.done.push(w.id); S.wish = null; S.near++; }
+      if (people(S) > was) out.push(say('ai', '新しい人が来ました。雨坂は、' + people(S) + '人になりました。'));
+    }
+    if (built) morning(S, out);
+    return { out, built, changed: !!built };
+  }
+  // 次にできる時まで進める
+  function skip(S) { const b = doing(S)[0]; if (!b) return { out: [], built: null }; S.day = Math.max(S.day, b.d); return settle(S); }
+  // 来ていない間のこと。おかえりと、変わったことを3つまで。悪いことは起きない
+  const MONTH = ['霜ばしらの立つ朝があります', '梅のにおいがします', '土がやわらかくなりました', '草の色がこくなってきました', '風があたたかくなりました', '雨の日がふえました', 'せみの声がします', '夕立が来るようになりました', '虫の声がします', '空が高くなりました', '木の葉の色が変わりました', '息が白くなりました'];
+  function back(S, ms) {
+    const was = S.day, n = people(S); advance(S, ms); const r = settle(S), got = S.built.filter((b) => !b.wait && b.d > was && b.d <= S.day).sort((a, b) => b.d - a.d), mon = (d) => new Date(Date.UTC(2001, 3, d)).getUTCMonth(), news = [];
+    if (people(S) > n) news.push('新しい人が来て、' + people(S) + '人になりました'); if (mon(was) !== mon(S.day) || S.day - was > 31) news.push(MONTH[mon(S.day)]);
+    const list = got.slice(0, 3 - news.length).map((b) => named(b) + 'ができました').concat(news);
+    const out = [say('day', stamp(S.day), null, { up: 1 }), say(S.id, { mio: 'あ。……おかえり、って言っていいのかな、声にも。', genta: '声！ 帰ってきたな！', sora: 'おかえりなさい。席は、あけてあります。声だけど。' }[S.id])];
+    if (list.length) out.push(say('ai', '変わったことです。' + list.join('。') + '。'));
+    out.push(...r.out.filter((m) => m.w === 'fuda' || m.granted || m.tell));
+    return { out, built: r.built, changed: true };
   }
 
   function hear(S, text) {
@@ -323,13 +353,14 @@
       }
       if (yes || m === 'thanks') { built = build(S, out); return { out, built }; }
     }
+    if (!S.plan && doing(S).length && t.length < 20 && /進め|早送り|(できる|完成する?)まで|^(待つ|まつ|待ってる|待とう)/.test(t) && !r.o) return skip(S);
     function bridge() { S.plan = null; out.push(say(S.id, { mio: '橋。……いつか、って、みんな言ってる。', genta: '橋！ でっかいな！', sora: '橋かあ。ぼくの水筒の、1000倍は重いね。' }[S.id]), say('ai', '12人では、橋に1年以上かかります。渡し舟なら、4日でわたれるようになります。', 0)); S.plan = null; return { out, built }; }
 
     if ((r.del || r.move) && (r.o || S.built.length)) {
       let i = -1; for (let k = S.built.length - 1; k >= 0; k--) if (!r.o || S.built[k].o === r.o) { i = k; break; }
       if (i < 0) { out.push(say('ai', O[r.o].n + 'は、まだ町にありません。')); return { out, built }; }
       const b = S.built[i], q = O[b.o];
-      if (r.del) { S.built.splice(i, 1); S.day++; S.log.push({ d: S.day, x: q.n + 'を、片づけました' }); out.push(say('day', date(S.day)), say(S.id, '片づけたよ。使っていた木は、つぎの物に使うって。'.replace('片づけたよ', { mio: '片づけたよ', genta: '片づけたぞ', sora: '片づけました' }[S.id]))); return { out, built, changed: true }; }
+      if (r.del) { S.built.splice(i, 1); S.log.push({ d: S.day, x: q.n + 'を、片づけました' }); out.push(say('day', stamp(S.day), null, { up: 1 }), say(S.id, '片づけたよ。使っていた木は、つぎの物に使うって。'.replace('片づけたよ', { mio: '片づけたよ', genta: '片づけたぞ', sora: '片づけました' }[S.id]))); return { out, built, changed: true }; }
       if (q.fix || q.road) { out.push(say('ai', q.n + 'は、ここから動かせません。なくすことなら、できます。')); return { out, built }; }
       const np = makePlan(S, Object.assign(r, { o: b.o, p: r.p && r.p !== b.p ? r.p : (q.d !== b.p ? q.d : 'tento') })); np.mv = i; np.h = Math.ceil(q.h / 2); np.d = Math.max(1, Math.ceil(np.h / DAY)); propose(S, np, out); return { out, built };
     }
@@ -345,29 +376,29 @@
     }
     const w = wishOf(S);
     if (w && w.word && !['hello', 'who', 'help', 'wish', 'rest'].includes(m) && t.length >= 4) {
-      S.done.push(w.id); S.wish = null; S.near += 2; S.day++;
-      out.push(say(S.id, { mio: 'わかった。声さんの言葉のまま、札の横に書いておくね。', genta: '書いた！ ……でっかい字に、なっちゃった。', sora: 'うん。そのまま書いておく。ぼくの冗談は、つけません。' }[S.id]), say('day', date(S.day)), say('fuda', w.ok, null, { granted: 1 }));
+      S.done.push(w.id); S.wish = null; S.near += 2;
+      out.push(say(S.id, { mio: 'わかった。声さんの言葉のまま、札の横に書いておくね。', genta: '書いた！ ……でっかい字に、なっちゃった。', sora: 'うん。そのまま書いておく。ぼくの冗談は、つけません。' }[S.id]), say('fuda', w.ok, null, { granted: 1 }));
       morning(S, out); return { out, built, changed: true };
     }
-    if (m === 'rest') { S.stress = 0; S.near++; S.day++; S.plan = null; out.push(say(S.id, pick(S, c.rest)), say('day', date(S.day))); morning(S, out); return { out, built, changed: true }; }
+    if (m === 'rest') { S.stress = 0; S.near++; nextMorning(S); S.plan = null; out.push(say(S.id, pick(S, c.rest)), say('day', stamp(S.day), null, { up: 1 })); const r = settle(S); if (r.built) out.push(...r.out); else morning(S, out); return { out, built: r.built, changed: true }; }
     if (m === 'wish') { const v = w || newWish(S); out.push(v ? say('fuda', v.t, null, { wish: 1 }) : say(S.id, { mio: 'いまは、札は出てないみたい。1つ作ると、だれかが書くと思う。', genta: '札は、まだない！ 何か作ると、みんな言いやすくなるぞ！', sora: 'いまは白い札だけ。何かできると、書く人が出てくるよ。' }[S.id])); return { out, built }; }
     if (m === 'help') { out.push(say(S.id, { mio: '「坂の途中に、座れる所がほしい」みたいに、場所と物を言ってくれたら、みんなに聞いてくるね。', genta: '場所と、物！ たとえば「川まで、まがる道！」だ！', sora: 'たとえば「小山の上で、夕日が見たい」。それくらいで、町は動きます。' }[S.id])); if (w) out.push(say('fuda', w.t, null, { wish: 1 })); return { out, built }; }
-    if (m) { if (['thanks', 'care', 'sorry', 'want', 'praise', 'sad', 'laugh'].includes(m) && S.kd !== S.day + m) { S.near++; S.kd = S.day + m; } if (['thanks', 'sorry', 'care'].includes(m)) S.stress = Math.max(0, S.stress - 1); out.push(say(S.id, pick(S, c[m]))); return { out, built, changed }; }
+    if (m) { if (['thanks', 'care', 'sorry', 'want', 'praise', 'sad', 'laugh'].includes(m) && S.kd !== Math.floor(S.day) + m) { S.near++; S.kd = Math.floor(S.day) + m; } if (['thanks', 'sorry', 'care'].includes(m)) S.stress = Math.max(0, S.stress - 1); out.push(say(S.id, pick(S, c[m]))); return { out, built, changed }; }
     out.push(say(S.id, pick(S, c.ask))); if (S.plan) out.push(say('ai', 'いまの計画は、「それでいい」か「やめる」で教えてください。場所や形を言うと、変えられます。'));
     return { out, built };
   }
 
   // ---------- 町の形：地図（/triathlon-map/）の town.json と同じ形にする ----------
   function town(S) {
-    const t = { v: 1, rev: 'game-' + S.n + '-' + S.day + '-' + S.built.length, news: '', log: [], chars: { mio: [86.5, -197], genta: [89.2, -197.6], sora: [93, -195.5] }, parts: [['tent', 84, -180, -1.2, 0], ['tent', 91, -177, -1.5, 1], ['tent', 98, -180, -1.9, 2], ['fire', 90, -191, 0], ['house', 70, -186, -.35]], pads: [[90, -190, 9]], roads: [], fields: [], lots: [], lot: { t: '', p: '' }, use: { t: '', p: '', r: [], c: [['', '', '#ffffff']], a: [] }, zones: { t: '', p: '', z: [] }, pins: [], cards: {} };
+    const t = { v: 1, rev: 'game-' + S.n + '-' + S.built.length + '-' + doing(S).length, news: '', log: [], chars: { mio: [86.5, -197], genta: [89.2, -197.6], sora: [93, -195.5] }, parts: [['tent', 84, -180, -1.2, 0], ['tent', 91, -177, -1.5, 1], ['tent', 98, -180, -1.9, 2], ['fire', 90, -191, 0], ['house', 70, -186, -.35]], pads: [[90, -190, 9]], roads: [], fields: [], lots: [], lot: { t: '', p: '' }, use: { t: '', p: '', r: [], c: [['', '', '#ffffff']], a: [] }, zones: { t: '', p: '', z: [] }, pins: [], cards: {} };
     S.built.forEach((b, i) => {
       let at; const q = O[b.o];
-      if (q.road) { const l = roadLine(b.from, b.p, b.st); t.roads.push({ n: '道', w: 3, p: l }); at = l[Math.floor(l.length / 2)]; if (l.length === 2) at = [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2]; } else {
-        const s = P[b.p].s[b.s] || P[b.p].at, k = q.mk(s[0], s[1]); at = k.at || s; t.parts.push(...(k.parts || [])); t.fields.push(...(k.fields || [])); if (k.pad) t.pads.push([at[0], at[1], k.pad]);
+      if (q.road) { const l = roadLine(b.from, b.p, b.st); if (!b.wait) t.roads.push({ n: '道', w: 3, p: l }); at = l[Math.floor(l.length / 2)]; if (l.length === 2) at = [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2]; } else {
+        const s = P[b.p].s[b.s] || P[b.p].at, k = q.mk(s[0], s[1]); at = k.at || s; if (b.wait) { t.pads.push([at[0], at[1], k.pad || 4]); } else { t.parts.push(...(k.parts || [])); t.fields.push(...(k.fields || [])); if (k.pad) t.pads.push([at[0], at[1], k.pad]); }
       }
-      (b.w || []).forEach((k, j) => { const g = O[k].mk(at[0] + 9, at[1] + 9 + j * 7); t.parts.push(...g.parts); });
+      if (!b.wait) (b.w || []).forEach((k, j) => { const g = O[k].mk(at[0] + 9, at[1] + 9 + j * 7); t.parts.push(...g.parts); });
       b.at = undefined; delete b.at;
-      const id = 'g' + i; t.pins.push({ k: id, n: q.n, x: at[0], y: at[1], min: .03, max: 1.4, z: 330 }); t.cards[id] = { t: q.n, s: date(b.d) + 'にできました。' };
+      const id = 'g' + i; t.pins.push({ k: id, n: b.wait ? q.n + '（作っています）' : q.n, x: at[0], y: at[1], min: .03, max: 1.4, z: 330 }); t.cards[id] = { t: q.n, s: b.wait ? stamp(b.d) + 'ごろ、できます。' : date(b.d) + 'にできました。' };
     });
     return t;
   }
@@ -375,6 +406,6 @@
   function spot(b) { const q = O[b.o]; if (q.road) { const l = roadLine(b.from, b.p, b.st), a = l[0], z = l[l.length - 1]; return [(a[0] + z[0]) / 2, (a[1] + z[1]) / 2, Math.max(330, len(l) * 3.2)]; } const s = P[b.p].s[b.s] || P[b.p].at, k = q.mk(s[0], s[1]), at = k.at || s; return [at[0], at[1], 330]; }
   const okSave = (s) => !!(s && s.v === 1 && C[s.id] && s.day > 0 && s.day < 1e6 && Array.isArray(s.built) && s.built.length < 200 && s.built.every((b) => b && O[b.o] && !O[b.o].no && P[b.p] && (!O[b.o].road || P[b.from])) && Array.isArray(s.done) && Array.isArray(s.log) && (!s.plan || O[s.plan.o] && P[s.plan.p] && Array.isArray(s.plan.with) && s.plan.m));
 
-  const api = { P, O, C, W, WHO, ROAD, read, mood, hear, newGame, town, spot, date, people, wishOf, okSave, opinions, makePlan };
+  const api = { HOUR, advance, settle, skip, back, stamp, doing, left, span, P, O, C, W, WHO, ROAD, read, mood, hear, newGame, town, spot, date, people, wishOf, okSave, opinions, makePlan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TRI = api;
 })(typeof window !== 'undefined' ? window : globalThis);

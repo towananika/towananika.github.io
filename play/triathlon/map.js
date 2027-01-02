@@ -8,7 +8,7 @@
     ['window.MAP={', 'window.MAP={useTown,okTown,hideCard:()=>hide(),go:(x,y,z,o)=>{spin=0;to(...a2ll(x,y),dOf(z*PXM),{b:-.25,f:.9,...o})},'],
     ['const soraAme=()=>', 'const soraAme=()=>true||'],                                      // ソラも毎日ここにいる
   ];
-  const CSS = '#stage h1,.foot,#logb,#logl,#zones,#use,#town,#end,#tilt,#comp,#land,#note,#load{display:none!important}.side{top:auto!important;bottom:12px!important}body,html{background:#b9d8ee}';
+  const CSS = '#stage h1,.foot,.side,#mlist,#trip,#logb,#logl,#zones,#use,#town,#end,#tilt,#comp,#land,#note,#load{display:none!important}body,html{background:#b9d8ee}';
   const M = { ready: false, fail: false };
   let win = null, want = null, aim = null;
   const put = () => { if (!win || !want) return; try { if (!win.MAP.okTown(want)) throw new Error('town'); win.MAP.useTown(want, 1); } catch (e) { console.warn('地図に町を出せません', e); } };
