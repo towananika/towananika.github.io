@@ -25,10 +25,10 @@
     if (c && !quiet) { const k = $('kid'); k.classList.remove('nod'); void k.offsetWidth; k.classList.add('nod'); }
   }
   const keep = (m) => { chat.push({ w: m.w, t: m.t, side: m.side }); chat = chat.slice(-40); };
-  const HOLD = { plan: '相談のあいだ、時間は止まっています', season: '季節の終わりです。時間は止まっています', free: '次に作る物を決めると、時間が進みます' };
+  const HOLD = { plan: '相談のあいだ、時間は止まっています', free: '進んでいる仕事がないので、時間は止まっています。下に作りたい物を書くか、「時間を進める」を押すと動きます' };
   function head() {
     $('date').textContent = T.stamp(S.day); $('ppl').textContent = T.people(S) + '人'; const p = !!S.plan, h = T.held(S, roam); $('quick').hidden = busy > 0 && p; for (const i of ['ok', 'whyb', 'stop']) $(i).hidden = !p || busy > 0;
-    $('pace').hidden = p; $('go').hidden = p || busy > 0 || !(h === 'season' || h === 'free'); for (const b of $('pace').children) b.setAttribute('aria-pressed', b.value === speed); $('hold').textContent = speed === 'stop' ? '時間を止めています' : HOLD[h] || ''; $('hold').hidden = !$('hold').textContent; board();
+    $('pace').hidden = p; $('go').hidden = p || busy > 0 || h !== 'free'; for (const b of $('pace').children) b.setAttribute('aria-pressed', b.value === speed); $('hold').textContent = speed === 'stop' ? '「止める」を押したので、時間は止まっています' : HOLD[h] || (rest > Date.now() ? T.date(S.day).replace(/^\d+年 |1日$/g, '') + 'になりました' : ''); $('hold').hidden = !$('hold').textContent; board();
   }
   // 町のいま：進んでいる仕事、次にできる物、願いの札、さいきんの出来事。文字だけなので軽い
   let shown = '', shownW = [];
@@ -49,7 +49,12 @@
     ax.firstChild.textContent = g.now > .3 ? day(g.from) : ''; ax.lastChild.textContent = g.now < .7 ? day(g.to) : '';
   }
   // 町の時計を、いまに合わせる
-  const tick = () => { const n = Date.now(), d = T.passed(S, n, rate()); S.at = n; if (!busy) T.advance(S, Math.min(d, T.REST), roam); };
+  // 月が変わる所では、3秒だけ休んでから進む
+  let rest = 0; const REST = 3000;
+  const tick = () => {
+    const n = Date.now(); let d = Math.min(T.passed(S, n, rate()), T.REST); S.at = n; if (busy || n < rest) return;
+    const e = T.monthEnd(S.day); T.advance(S, Math.min(d, e - S.day), roam); if (S.day > e - 1e-6) rest = n + REST;
+  };
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, slow = navigator.webdriver ? 20 : 1;
   // 返事を、読める速さで1つずつ出す。もう一度送ると、残りは全部すぐ出る
   let queue = [], timer = 0;
@@ -76,13 +81,13 @@
   function grow() { let any = false; for (const w of T.works(S)) { const b = w.b, k = b.o + b.p + b.s + (b.from || ''), g = T.stage(S, b), was = seen.get(k); if (was === g) continue; seen.set(k, g); any = true; if (was != null && g > was && T.sized(b)) { const m = { w: 'day', t: T.stageText(S, b) }; keep(m); line(m); } } if (any) M.town(T.town(S)); }
   function pace(v) { tick(); speed = v; T.setClock(v === 'slow'); try { localStorage.setItem('tri-speed', v); } catch (e) {} shown = ''; A.put(S); head(); }
   // 止まっている時に、先へ進める
-  function press() { tick(); T.nudge(S); roam = !T.doing(S).length; S.at = Date.now(); A.put(S); head(); }
+  function press() { tick(); roam = !T.doing(S).length; S.at = Date.now(); A.put(S); head(); }
   let asked = 0;
   async function live() {
     if (!on || busy || wait || document.hidden) return; const end = T.atEnd(S); tick(); head(); grow(); const b = T.doing(S)[0], fin = b && b.d <= S.day + 1e-9, sea = !end && T.atEnd(S); if (S.plan || !(fin || sea)) return;
     wait = true; try {
       const s = S; if (A.user && Date.now() - asked > 60e3) { asked = Date.now(); const n = await A.sync(); if (n && n.gone) return location.reload(); if (n) return swap(n); } if (busy || S.plan || s !== S) return;
-      const r = fin ? T.settle(S) : { out: [], built: null, changed: true }; if (sea) { roam = false; r.out.push(T.seasonSay(S)); } else if (!T.doing(S).length && !r.out.some((m) => m.wish)) r.out.push({ w: 'ai', t: 'みんなの手があいています。次に作る物を、教えてください。' });
+      const r = fin ? T.settle(S) : { out: [], built: null, changed: true }; if (sea) r.out.push(T.seasonSay(S)); if (!roam && !T.doing(S).length && !r.out.some((m) => m.wish)) r.out.push({ w: 'ai', t: 'みんなの手があいています。次に作る物を、教えてください。' });
       r.out.forEach(keep); onMap(r); A.put(S); A.putChat(chat); play(r.out);
     } finally { wait = false; }
   }
@@ -125,7 +130,7 @@ later3d(1200);
 
   $('start').onclick = start;
   $('form').onsubmit = (e) => { e.preventDefault(); const v = $('say').value; $('say').value = ''; send(v); };
-  $('ok').onclick = () => send('それでいいよ'); $('whyb').onclick = () => send('どうして？'); $('stop').onclick = () => send('やめる'); $('go').onclick = press; for (const b of $('pace').children) b.onclick = () => pace(b.value); $('hour').textContent = '開いた時は「はやい」で始まります。「ゆっくり」にすると、時刻も見えます。「作業10時間」は、1人で働くと10時間かかる仕事のことです。相談の時、次に作る物を決める時、季節の終わりでは、時間が止まります。はなれている間に進むのは、多くて' + T.REST + '日です。何日来なくても、悪いことは起きません。';
+  $('ok').onclick = () => send('それでいいよ'); $('whyb').onclick = () => send('どうして？'); $('stop').onclick = () => send('やめる'); $('go').onclick = press; for (const b of $('pace').children) b.onclick = () => pace(b.value); $('hour').textContent = '開いた時は「はやい」で始まります。「ゆっくり」にすると、時刻も見えます。「作業10時間」は、1人で働くと10時間かかる仕事のことです。相談の時、進んでいる仕事がない時は、時間が止まります。はなれている間に進むのは、多くて' + T.REST + '日です。何日来なくても、悪いことは起きません。';
   $('menu').onclick = () => {
     const c = T.C[S.id], w = T.wishOf(S); $('bk').textContent = T.stamp(S.day) + '、' + T.people(S) + '人。あなたの声が届くのは、' + c.n + '（' + c.age + '歳）。' + c.one;
     $('bw').textContent = w ? '「' + w.t + '」' : 'いまは、出ていません。'; const l = $('bl'); l.textContent = ''; for (const g of S.log.slice().reverse()) { const li = el('li'); li.append(el('span', '', T.date(g.d)), el('b', '', g.x)); l.append(li); } if (!S.log.length) l.append(el('li', '', 'まだ、ありません。'));
