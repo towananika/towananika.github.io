@@ -2601,13 +2601,16 @@
     /* つまずきやすい所（2026-12-31 本人、p値の問いで「５％をこえたらどうなる」）：F.hlp / F.hlpj = [[何番めの小見出しのあとか（0から）, 題, しるしつきの文, 図（SVG、なくてよい）], …]。
        しるしつきの本文（bd）の、その小見出しの節の終わりに箱で入れる。data/ed/<科目>-help-<版>.js */
     const hlp = (ja ? F.hlpj : F.hlp) || [], hlpH = ([, h, x, fig]) => `<aside class="hlp"><p class="hlpk">${ja ? 'つまずきやすい所' : 'Sticking point'}</p><h5>${esc(h)}</h5>${fig || ''}${bodyHtml(x, ks, ja)}</aside>`;
-    const bdH = () => { const P = bd.split(/\n(?=# )/); return P.map((s, i) => bodyHtml(s, ks, ja) + hlp.filter(z => z[0] === i).map(hlpH).join('')).join(''); };
-    const body = bd ? (hlp.length ? bdH() : bodyHtml(bd, ks, ja)) : J ? chunks(J.x, true).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
+    /* 講の絵（2027-01-02、js/fig.js・data/fig/）：小見出しのあとの決まった行か、続きの節の初めに入れる */
+    const fig = (window.TW_FIG_H && window.TW_FIG_H(u.id, ja)) || { b: {}, m: {} };
+    const secH = (s, i) => { const F2 = fig.b[i]; if (!F2) return bodyHtml(s, ks, ja); const ls = s.split('\n').filter(x => x.trim()); let o = '', p = 0; F2.forEach(([n, h]) => { o += bodyHtml(ls.slice(p, n + 1).join('\n'), ks, ja) + h; p = n + 1; }); return o + bodyHtml(ls.slice(p).join('\n'), ks, ja); };
+    const bdH = () => { const P = bd.split(/\n(?=# )/); return P.map((s, i) => secH(s, i) + hlp.filter(z => z[0] === i).map(hlpH).join('')).join(''); };
+    const body = bd ? (hlp.length || Object.keys(fig.b).length ? bdH() : bodyHtml(bd, ks, ja)) : J ? chunks(J.x, true).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
       : u.noGloss ? chunks(u.text).map(x => `<p>${boldK(esc(x), ks)}</p>`).join('')
       : chunks(u.text).map(x => `<p>${glossHtml(x, u.gloss)}</p>`).join('');
     // 厚くした講の続きの節（2026-12-05 ひびき「経済の３つ科目のみ厚く」）：u.more / LA_JA[id].m = [[見出し, 本文], …]
     const mo = (J ? J.m : u.more) || [];
-    const more = mo.map(([h, x]) => `<h3 class="ph">${esc(h)}</h3>${chunks(x, ja).map(y => `<p>${boldK(esc(y), ks)}</p>`).join('')}`).join('');
+    const more = mo.map(([h, x], i) => `<h3 class="ph">${esc(h)}</h3>${fig.m[i] || ''}${chunks(x, ja).map(y => `<p>${boldK(esc(y), ks)}</p>`).join('')}`).join('');
     if (!full || (!b && !sm.length)) return body + more;
     const st = (J && J.st) || u.steps;   // 手順（番号つき）：暮らしの科目など
     /* 科目ごとの形（2026-12-06 ひびき「講座は以前とはことなり、科目ごとに学習者が理解しやすく興味を持てるように構成すべき」）：
