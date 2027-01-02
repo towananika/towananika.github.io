@@ -35,6 +35,9 @@ let bad = 0; for (const [t, o, p] of R) { const r = T.read(t); if (r.o !== o || 
   say(s, 'それでいい'); const b = s.built[0]; assert.deepEqual(b.xy, p.xy); assert(T.okSave(JSON.parse(JSON.stringify(s)))); assert(T.walk(b).length === 2); T.skip(s); assert(T.mine(s).roads.length === 1 && T.mine(s).parts.some((q) => q[0] === 'house' && q[1] === b.xy[0]));
   say(s, '川べりに家'); assert(s.plan.no && Math.hypot(s.plan.xy[0] - b.xy[0], s.plan.xy[1] - b.xy[1]) > 20 && s.plan.xy[0] < 150); say(s, 'やめる'); say(s, '店を作ろう'); assert(s.plan.o === 'shop' && s.plan.xy); say(s, 'やめる');
   say(s, '西の高い所まで道'); assert(s.plan.l && s.plan.l.every((q) => at.h(...q) > 1)); say(s, 'それでいい'); T.skip(s); assert(/つながっています|もうあります/.test(say(s, '西の高い所まで道').out.map((x) => x.t).join())); 
+  // 作業場は家からはなす。田は水を引ける低い平地、畑は水がつかない所
+  { const y = 90, low = SITE({ ...g, kawa: [], use: null, h: () => 4 }, [90, -188]), high = SITE({ ...g, kawa: [], use: null, h: () => 15 }, [90, -188]), homes = [[0, 0]]; assert.equal(low.why(-100, y, 24, 4), 'flood'); assert.equal(low.why(-100, y, 34, 8), ''); assert.equal(high.why(-100, y, 34, 8), 'dry'); assert.equal(high.why(20, 20, 14, 3, { homes }), 'noise'); const w = high.find(3, 14, { homes: [[90, -188]] }); assert(Math.hypot(w.x - 90, w.y + 188) >= 60); }
+  for (const [t, o] of [['作業場を作ろう', 'works'], ['畑がほしい', 'veg'], ['公園がほしい', 'park'], ['駅がほしい', 'station'], ['田んぼを作ろう', 'rice']]) { say(s, 'やめる'); say(s, t); assert(s.plan && s.plan.o === o && s.plan.xy, t); } say(s, 'やめる');
   // 平地を必ず先に選び、山には建てない
   { const at = SITE({ ...g, kawa: [], use: null, h: (x, y) => 20 + Math.max(0, x) * .06 }, [90, -188]); assert(at.find(1, 12, {}).x <= 0); assert.equal(SITE({ ...g, kawa: [], use: null, h: (x, y) => 20 + Math.abs(x) * .1 + Math.abs(y) * .1 }, [90, -188]).find(1, 12, { at: [100, -100] }).why, 'hill'); say(s, 'やめる'); say(s, '小山の上に家'); assert(s.plan.no === 'hill' && s.plan.p !== 'oka' && s.plan.xy); say(s, 'やめる'); }
   // 坂：進む向きは8%まで（短い所だけ12%）、横切る向きの坂で作業がふえる。家は8%をこえると少しふえる
@@ -43,7 +46,7 @@ let bad = 0; for (const [t, o, p] of R) { const r = T.read(t); if (r.o !== o || 
   const zig = hill(.1).route([0, 0], [100, 0]); assert(zig && zig.total > 105 && zig.steep <= .12); assert.equal(hill(.5).route([0, 0], [100, 0]), null);
   T.ground(null); }
 // 6. でたらめに3000回。こわれない、ぜんぶの物が地図の形になる
-const words = [...R.map((x) => x[0]), 'うん', 'それでいい', 'やめる', 'なんで？', '高い所にして', '休もう', 'ありがとう', '急げ', '動かして', '家をこわして', '窓口を作って', '店がほしい', '洗い場がほしい', '井戸', '太陽の板', 'たき火', '小屋を坂に', '無人の店', '舟着き場', '階段がほしい', '札を見せて', 'だれ？', 'いま何時', '進めて', '進めて', '進めて'];
+const words = [...R.map((x) => x[0]), 'うん', 'それでいい', 'やめる', 'なんで？', '高い所にして', '休もう', 'ありがとう', '急げ', '動かして', '家をこわして', '窓口を作って', '店がほしい', '作業場を作ろう', '駅がほしい', '洗い場がほしい', '井戸', '太陽の板', 'たき火', '小屋を坂に', '無人の店', '舟着き場', '階段がほしい', '札を見せて', 'だれ？', 'いま何時', '進めて', '進めて', '進めて'];
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, all = new Set(), far = (v) => Number.isFinite(v) && Math.abs(v) < 9e3;
 for (const id in T.C) { let s = S(id); for (let i = 0; i < 1000; i++) { const r = say(s, words[Math.floor(rnd() * words.length)]); for (const x of r.out) assert(x.t && !/undefined|NaN|\{|\}/.test(x.t), x.t); const t = T.town(s); assert(t.parts.every((p) => p.slice(1).every(far)) && t.roads.every((q) => q.p.length > 1 && q.p.every((p) => p.every(far))) && t.pins.every((p) => far(p.x) && far(p.y))); s.built.forEach((b) => all.add(b.o)); if (r.built) assert(T.spot(r.built).every(far)); if (s.built.length > 60) s = S(id); } }
 assert.deepEqual(Object.keys(T.O).filter((o) => o !== 'bridge' && !all.has(o)), []);
