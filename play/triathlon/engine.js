@@ -346,8 +346,9 @@
   const KIND = { ferry: 'ferry', pier: 'pier', wash: 'wash', stairs: 'stairs' }, already = (o) => !!(G && KIND[o] && G.parts.some((p) => p[0] === KIND[o]));
   // 町の日を、地図の時計に合わせる。もどった時や大きく飛んだ時は、進んでいる仕事の日もいっしょにずらす（残りは変わらない）
   function setDay(S, day) { const d = day - S.day; if (!(Math.abs(d) > 1e-9)) return; if (d < 0 || d > 40 || !S.map) for (const b of S.built) if (b.wait) { b.t += d; b.d += d; b.b = (b.b || S.day) + d; } S.map = 1; S.day = day; }
-  // 公式の町の始まりが変わった時（2年目 → 102年目）：いまの日を地図の日に合わせ、たのんだ物、できごと、決まりの日を、同じだけずらす（何日前だったかは変わらない）。新しい建物と重なる物は、となりの空いた所へ
+  // 公式の町の始まりが変わった時（100年後の町）：途中の仕事はできあがりにする。いまの日を地図の日に合わせ、たのんだ物、できごと、決まりの日を、同じだけずらす（何日前だったかは変わらない）。新しい建物と重なる物は、となりの空いた所へ
   function moveTo(S, day) {
+    for (const b of S.built) if (b.wait) { for (const k of ['wait', 'r', 'h', 't', 'f', 'mv']) delete b[k]; b.d = S.day; S.log.push({ d: S.day, x: named(b) + 'ができました' }); }
     const d = Math.floor(day) - Math.floor(S.day); for (const b of S.built) for (const k of ['d', 'b', 't']) if (b[k] != null) b[k] += d; for (const g of S.log) g.d += d; S.done = S.done.map((x) => (/^r\//.test(x) ? x.split('/').map((v, i) => (i === 3 ? +v + d : v)).join('/') : x)); S.day += d; S.plan = null; S.ask = null; S.map = 1;
     for (const b of S.built) { const r = wide(b.o); if (!b.xy || !busyAt(b.xy[0], b.xy[1], r)) continue; let hit = null; for (let e = 10; e <= 160 && !hit; e += 10) for (let k = 0; k < 12 && !hit; k++) { const a = k * Math.PI / 6, x = Math.round(b.xy[0] + Math.cos(a) * e), y = Math.round(b.xy[1] + Math.sin(a) * e); if (!busyAt(x, y, r) && !(G.h && Math.abs(G.h(x, y) - G.h(b.xy[0], b.xy[1])) > 4)) hit = [x, y]; } if (hit) { b.xy = hit; delete b.l; } } }
   const people = (S) => { if (G) return G.people; const a = S.built.filter((b) => !b.wait); return 12 + Math.min(18, a.filter((b) => b.o === 'house').length * 3 + (a.length >= 5 ? 1 : 0) + (a.length >= 9 ? 2 : 0)); };

@@ -28,7 +28,7 @@
     ['miha', '見はり役', 'moto', 'a', 'watch', 'study'], ['kan', '看護の人', 'moto', 'a', 'care', 'meet'], ['mhata', 'もとまちの畑の人', 'moto', 'a', 'food', 'rest'], ['chichi', '漁に出るお父さん', 'moto', 'a', 'food', 'play'], ['nigu', '荷車の人', 'moto', 'a', 'job', 'meet'], ['hayate', 'ハヤテ', 'moto', 'c', 'play', 'learn'],
     ['tsukuru', 'つくる', 'hashi', 'i', 'make', 'home'], ['mamoru', 'まもる', 'hashi', 'i', 'watch', 'home'], ['kurashi', 'くらし', 'hashi', 'i', 'meet', 'food'], ['naosu', 'なおす', 'hashi', 'i', 'job', 'home', 684], ['shiraberu', 'しらべる', 'hashi', 'i', 'study', 'watch', 684], ['hakobu', 'はこぶ', 'hashi', 'i', 'job', 'make', 1277], ['sodateru', 'そだてる', 'hashi', 'i', 'food', 'study', 1277], ['tsutaeru', 'つたえる', 'hashi', 'i', 'meet', 'study', 1277],
   ];
-  // 102年目の町（2027-01-02 本人「100年後から以前の街データは削除してよい」）：人が多いので、全員を1人ずつは計算しない。80人ほどを見本にして、F 倍で見せる。店も銀行も開いた後（OFF 日目）から数える
+  // 100年後の町（2027-01-02 本人「100年後から以前の街データは削除してよい」）：人が多いので、全員を1人ずつは計算しない。80人ほどを見本にして、F 倍で見せる。店も銀行も開いた後（OFF 日目）から数える
   let F = 1, OFF = 0;
   let GROW = [[273, 16], [700, 21], [1065, 24], [1430, 28], [1795, 32]]; // 雨坂の人数の見こみ（地図の work.popr のまん中）。そのあとは同じ
   let MOTO = 45;
@@ -47,7 +47,7 @@
   const mon = (d) => new Date(Date.UTC(2002, 8, 1 + Math.floor(d))), rain = (d) => rnd(Math.floor(d), 5, 9) < (/^[5689]$/.test(mon(d).getUTCMonth()) ? .38 : .24);
   const crop = (y) => { const r = rnd(y, 77, 4); return L.bad ? L.bad(y) : r < .08 ? .65 : .85 + r * .25; }; // その年のでき。約12年に1回は不作
   let cnt = {}, edge = []; const edges = () => { cnt = {}; edge = [...new Set(PEOPLE.map((p) => p.from))].sort((a, b) => b - a); }; edges();
-  function setup(ame, moto) { F = Math.max(1, Math.ceil((ame + moto) / 80)); OFF = 3653; MOTO = Math.max(8, Math.round(moto / F)); GROW = [[0, Math.max(16, Math.round(ame / F))]]; PEOPLE = make(); edges(); S = null; L.PEOPLE = PEOPLE; L.F = F; L.OFF = OFF; }
+  function setup(ame, moto, off) { F = Math.max(1, Math.ceil((ame + moto) / 80)); OFF = 3653 + (off || 0); MOTO = Math.max(8, Math.round(moto / F)); GROW = [[0, Math.max(16, Math.round(ame / F))]]; PEOPLE = make(); edges(); S = null; L.PEOPLE = PEOPLE; L.F = F; L.OFF = OFF; }
   const era = (day) => edge.find((e) => e <= day), memo = (k, t, day, f) => { const q = k + t + era(day); return cnt[q] || (cnt[q] = f(era(day))); };
   const live = (t, day) => memo('l', t, day, (e) => PEOPLE.filter((p) => p.t === t && p.from <= e)), num = (t, day) => live(t, day).length;
 

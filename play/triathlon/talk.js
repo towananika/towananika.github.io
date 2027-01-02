@@ -3,8 +3,8 @@
 (async () => {
   'use strict';
   const M = window.MAP, DIR = '/play/triathlon/'; if (!M || !M.mine || !M.clock || window.TRI_TALK) return; window.TRI_TALK = 1;
-  const V = '13', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
-  try { await Promise.all([add('link', { rel: 'stylesheet', href: DIR + 'talk.css?v=' + V }), add('script', { src: DIR + 'soudan.js?v=1' }), add('script', { src: DIR + 'dekigoto.js?v=1' }), add('script', { src: DIR + 'site.js?v=6' })]); await add('script', { src: DIR + 'engine.js?v=21' }); await add('script', { src: DIR + 'save.js?v=4' }); } catch (e) { return; } // 読めない時は、地図だけで動く
+  const V = '14', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
+  try { await Promise.all([add('link', { rel: 'stylesheet', href: DIR + 'talk.css?v=' + V }), add('script', { src: DIR + 'soudan.js?v=1' }), add('script', { src: DIR + 'dekigoto.js?v=1' }), add('script', { src: DIR + 'site.js?v=6' })]); await add('script', { src: DIR + 'engine.js?v=22' }); await add('script', { src: DIR + 'save.js?v=4' }); } catch (e) { return; } // 読めない時は、地図だけで動く
   const H = window.TRI_SOUDAN, E = window.TRI_DEKIGOTO, T = window.TRI, A = window.TRI_SAVE, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const box = el('section'); box.id = 'tk'; box.hidden = true; box.setAttribute('aria-label', '会話');
   box.innerHTML = '<div id="tkp"><div id="tkh"><b id="tkw"></b><button id="tkx" type="button" aria-label="会話を閉じる">×</button></div><div id="tkn"></div><ol id="tkl" aria-live="polite"></ol><p id="tkj" hidden></p><div id="tkq" hidden><button id="tkok" type="button">これでたのむ</button><button id="tkwhy" type="button">理由を聞く</button><button id="tkno" type="button">やめる</button></div></div><form id="tkf"><img id="tkk" alt=""><label class="vh" for="tks">あなたの言葉</label><input id="tks" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="どこに、何がほしい？"><button type="submit">話す</button></form>';
@@ -14,17 +14,17 @@
   const $ = (i) => document.getElementById(i), face = (k) => DIR + 'img/' + k + '-face.webp';
   const mb = el('button', '', '町の記録とログイン'); mb.type = 'button'; $('mlist').prepend(mb); const kb = el('button', '', '町の暮らしと経済'); kb.type = 'button'; mb.after(kb);
   // 暮らしと経済（life.js と kurashi.js）は、地図が落ち着いてから読む。先に押された時は、その時に読む
-  let kp = 0; const kurashi = () => kp || (kp = add('script', { src: DIR + 'life.js?v=4' }).then(() => add('script', { src: DIR + 'kurashi.js?v=5' })).then(() => window.TRI_KURASHI).catch(() => { kp = 0; }));
+  let kp = 0; const kurashi = () => kp || (kp = add('script', { src: DIR + 'life.js?v=5' }).then(() => add('script', { src: DIR + 'kurashi.js?v=6' })).then(() => window.TRI_KURASHI).catch(() => { kp = 0; }));
   kb.onclick = () => { stage.classList.remove('menu'); kurashi().then((k) => k && k.open()); };
   const today = (name, to) => kurashi().then((k) => k && k.card(name, to));
 
   // 下に会話の欄は出さない（2027-01-02 本人「下にチャットは不要。ニュースが流れるように」）。声が届く子を押した時だけ開き、閉じたら何も残らない
   // その子はランダム（本人の決定）。まだ話していない時も先に決めておき、頭の上の印で、話したいことを知らせる
-  const KIDS = Object.keys(T.C), luck = KIDS[Math.floor(Math.random() * KIDS.length)], mate = () => (S ? S.id : luck), fresh = () => T.newGame(() => KIDS.indexOf(luck) / KIDS.length + .01);
+  const KIDS = Object.keys(T.C), luck = KIDS[Math.floor(Math.random() * KIDS.length)], mate = () => (S ? S.id : luck), fresh = () => { const s = T.newGame(() => KIDS.indexOf(luck) / KIDS.length + .01); if (era) s.done.push(MARK); return s; };
   let S = A.load(), chat = S ? A.chat() : [], busy = 0, key = '';
   const BASE = () => { const q = (M.clock.d0 || [2, 9, 1]); return 1 + Math.round((Date.UTC(2000 + q[0], q[1] - 1, q[2]) - Date.UTC(2001, 3, 1)) / 864e5); }; // engine の1日目 = 1年4月1日
-  // 102年目の町で、前の町（2年目から）の記録を開いた時。たのんだ物は消さない
-  const era = (M.clock.d0 || [2])[0] >= 100, renew = () => { if (!era || !S || S.day >= BASE() - 1) return false; ground(); T.moveTo(S, BASE() + M.clock.d); chat.push({ w: 'tip', t: '雨坂は、' + M.clock.d0[0] + '年目になりました。あなたがたのんだ物は、残っています。' }); A.put(S); A.putChat(chat); return true; };
+  // 100年後の町で、前の町の記録を開いた時。たのんだ物は消さない。引っこしたしるしは S.done に 'e/年' で残す（前の町で何年まで進んでいても、1回だけ）
+  const era = (M.clock.d0 || [2])[0] >= 100, MARK = 'e/' + (M.clock.d0 || [2])[0], renew = () => { if (!era || !S || S.done.includes(MARK)) return false; ground(); T.moveTo(S, BASE() + M.clock.d); S.done.push(MARK); chat.push({ w: 'tip', t: '雨坂は、' + M.clock.d0[0] + '年目になりました。あなたがたのんだ物は、残っています。' }); A.put(S); A.putChat(chat); return true; };
   const sync = () => { if (S) T.setDay(S, BASE() + M.clock.d); }, 
     // 人数は、地図の札と同じ見こみ（work.popr）を使う
     crowd = () => { const w = M.town.work || {}, d = M.clock.d, e = (w.popr || []).filter((q) => q[0] <= d).pop(), a = (w.pop || []).filter((q) => q[0] <= d).pop(); return e ? { people: Math.round((e[1] + e[2]) / 2), about: e[1] + '〜' + e[2] } : { people: a ? a[1] : M.clock.people }; },
@@ -87,7 +87,7 @@
     if (b.d <= S.day + 1e-9) { const r = T.settle(S); r.out.forEach(keep); onMap(r); save(); if (opened()) play(r.out); else { r.out.forEach((m) => { m.run && m.run(); line(m, 1); }); call = '！'; head(); } return; }
     const g = T.works(S).map((w) => w.b.o + T.stage(S, w.b)).join(); if (g !== seen) { seen = g; overlay(); } if (Date.now() - saved > 5e3) { saved = Date.now(); A.put(S, 1); }
   }
-  function swap(n) { flush(); call = ''; if (M.clock.set && !(era && n.day < BASE() - 1)) M.clock.set(n.day - BASE(), n.at); /* ほかの端末で進んだ日から、いない間の分も進める */ if (foot) { M.put(foot.k); foot = null; } S = n; chat = []; key = seen = ''; $('tkl').textContent = ''; if (renew()) chat.forEach((m) => line(m, 1)); sync(); A.put(S, 1); overlay(); head(); }
+  function swap(n) { flush(); call = ''; if (M.clock.set && !(era && !n.done.includes(MARK))) M.clock.set(n.day - BASE(), n.at); /* ほかの端末で進んだ日から、いない間の分も進める */ if (foot) { M.put(foot.k); foot = null; } S = n; chat = []; key = seen = ''; $('tkl').textContent = ''; if (renew()) chat.forEach((m) => line(m, 1)); sync(); A.put(S, 1); overlay(); head(); }
   function account() { const u = A.user; $('tbl').hidden = !!u; $('tb4').textContent = u ? (A.state === 'ng' ? 'いまはサーバーに残せませんでした。次に話した時に、もう一度ためします。' : 'ログイン中です。ほかの端末でも、同じ続きから遊べます。') : 'この端末にだけ残ります。ログインすると、ほかの端末でも続きから遊べます。'; }
   document.addEventListener('tri-save', async () => { account(); if (A.user) { const n = await A.sync(); if (n && n.gone) { S = null; return location.reload(); } if (n) swap(n); account(); } });
 
