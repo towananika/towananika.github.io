@@ -8,3 +8,5 @@ for (const f of [() => .65, (y) => (y / 3 % 8 < 3 ? .5 : 1), (y) => ((y / 3 | 0)
 const one = JSON.stringify(L.to(5000).s); L.to(200); assert.equal(JSON.stringify(L.to(5000).s), one); L.to(4990); assert.equal(JSON.stringify(L.to(5000).s), one); // 同じ日付なら同じ結果
 const s = L.to(700).s; for (const p of L.PEOPLE) { const n = s.now[p.i]; if (p.a === 'c' && n) assert(!L.ACT[n[0]].pay, 'children do not do paid work'); }
 console.log('OK 30年', JSON.stringify(Object.fromEntries(Object.entries(a).map(([k, v]) => [k, +v.toFixed(2)]))));
+// 相談で決まった決まりがあっても、飢えない（どの組み合わせでも）
+for (const o of [{ rain: 0 }, { work: 0 }, { week: 0 }, { rain: 0, week: 0 }]) { L.rule(o); const r = go(null, 10950), b = go(() => .65, 5475); assert(!r.hunger && !b.hunger && r.late < 2.5 && r.hi <= 1.301, JSON.stringify([o, r])); console.log('決まり', JSON.stringify(o), 'いちばんたまった仕事', r.late.toFixed(2), '食べ物', r.food.toFixed(0)); } L.rule(null);

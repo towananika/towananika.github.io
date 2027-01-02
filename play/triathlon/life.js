@@ -38,6 +38,8 @@
     let j = 0; for (const [d, n] of GROW) while (l.filter((p) => p.t === 'ame').length < n) more('ame', 0, d, j++, '新しく来た' + { a: '大人', c: '子', o: 'お年寄り' }[mix[(j - 1) % 7]]);
     l.forEach((p, i) => { p.i = i; p.like = AK.map((k, x) => (k === p.love[0] ? .5 : k === p.love[1] ? .36 : rnd(i, x, 3) * .26)); }); return l;
   })();
+  // あなたの言葉で決まった町の決まり（soudan.js の sim）：{ rain: 決めた日, work: …, week: … }。決めた日から先だけに効く
+  let RU = {}; function rule(o) { const k = JSON.stringify(o || {}); if (k !== JSON.stringify(RU)) { RU = o || {}; S = null; } } const ru = (k, d) => RU[k] != null && d >= RU[k];
   const DEV = .42; // 工事の選びやすさ（案）。つかれたら休む、は変えない
   const mon = (d) => new Date(Date.UTC(2002, 8, 1 + Math.floor(d))), rain = (d) => rnd(Math.floor(d), 5, 9) < (/^[5689]$/.test(mon(d).getUTCMonth()) ? .38 : .24);
   const crop = (y) => { const r = rnd(y, 77, 4); return L.bad ? L.bad(y) : r < .08 ? .65 : .85 + r * .25; }; // その年のでき。約12年に1回は不作
@@ -64,7 +66,7 @@
       const k = AK[i], a = ACT[k]; if (kid && (a.pay || a.work || a.life && k !== 'cook' && k !== 'food')) continue; // 子どもは遊びと学びが中心。お金の仕事はしない
       let need = 0; if (a.work) need = old ? .1 : ai ? .6 : DEV; else if (a.life) { if (left[k] <= 0) continue; need = Math.min(1.1, .32 + left[k] / (t.n * a.need + 1) * .32 + t.late[k] * .12 + (k === top ? .12 : 0)) * (kid ? .25 : old ? .6 : 1); if (k === 'food' && p.t !== 'hashi' && t.food < t.n * 40) need += kid ? 0 : .3; }
       else if (a.pay) { if (left[k] <= 0 || old && k === 'job') continue; need = .3 + Math.min(.3, left[k] / (t.n + 4) * .3); } else need = kid ? (k === 'play' || k === 'learn' ? .4 : .18) : k === 'rest' ? 0 : .1;
-      let v = p.like[i] + need + (r0 * (i * 1.37 + 1)) % 1 * .24 - (a.e > 0 ? z * a.e * (ai ? 1 : 4.2) : 0) + (k === 'rest' ? z * (ai ? .2 : .95) : 0) - (s.last[p.i] === i ? .17 : 0) - (wet && a.out ? .22 : 0);
+      let v = p.like[i] + need + (r0 * (i * 1.37 + 1)) % 1 * .24 - (a.e > 0 ? z * a.e * (ai ? 1 : 4.2) : 0) + (k === 'rest' ? z * (ai ? .2 : .95) : 0) - (s.last[p.i] === i ? .17 : 0) - (wet && a.out ? ru('work', s.day) ? 0 : ru('rain', s.day) && !(k === 'food' && t.food < t.n * 40) ? .9 : .22 : 0) - (!kid && !ai && s.day % 7 === 6 && ru('week', s.day) && (a.pay || a.work || k === 'home' || k === 'watch') ? .9 : 0);
       if (v > best) { best = v; pick = k; why = k === 'rest' ? 'tired' : a.work ? 'dev' : p.like[i] >= .36 ? 'like' : need > .42 && !kid ? 'need' : s.last[p.i] >= 0 && ACT[AK[s.last[p.i]]].e > .1 && a.e <= .04 ? 'change' : 'mood'; }
     }
     // 町にいちばん足りない仕事を、ことわって休んだ時
@@ -125,5 +127,5 @@
   // day の日まで進めた形。ms：1回に使ってよい時間（ミリ秒）。まだ着いていなければ done は false
   let S = null;
   function to(day, ms) { day = Math.max(0, Math.floor(day)); const s0 = Math.floor(day / SPAN) * SPAN; if (!S || S.day > day + 1 || S.day < s0) S = start(s0); const end = ms ? Date.now() + ms : Infinity; while (S.day <= day) { step(S); if (S.day % 16 === 0 && Date.now() > end) break; } return { s: S, done: S.day > day }; }
-  const L = { ACT, GOODS, GK, TOWN, TK, PEOPLE, BANK, LOW, HIGH, SPAN, LIFE, FUN, base, want, start, step, to, owe, grown, num }; if (typeof module !== 'undefined' && module.exports) module.exports = L; root.TRI_LIFE = L;
+  const L = { ACT, GOODS, GK, TOWN, TK, PEOPLE, BANK, LOW, HIGH, SPAN, LIFE, FUN, base, want, start, step, rule, to, owe, grown, num }; if (typeof module !== 'undefined' && module.exports) module.exports = L; root.TRI_LIFE = L;
 })(typeof window !== 'undefined' ? window : globalThis);

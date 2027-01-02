@@ -40,5 +40,5 @@
   function walk(skip) { if (!M.act || !M.people || document.hidden || M.s.mpp > 6) return; const l = M.people.map((q) => byName[q.n]).filter((p) => p && p.t === 'ame' && p.k !== skip() && !(till[p.k] > Date.now())); if (!l.length) return; const p = l[turn++ % l.length]; get((s) => { const n = s.now[p.i]; if (!n) return; const a = AT[n[0]], say = L.ACT[n[0]].n + '（' + ONE[n[1]] + '）'; const g = M.act({ k: p.k, to: a[(s.day + p.i) % a.length], say: say.length > 24 ? L.ACT[n[0]].n : say }); till[p.k] = Date.now() + ((g ? g.sec : 0) + 15) * 1000; }); }
   // 子がせりふで言う、きょうのこと
   const brief = (k) => { const p = L.PEOPLE.find((q) => q.k === k), r = p && L.to(M.clock.d, 10), n = r && r.done && r.s.now[p.i]; return n ? { food: '畑の手伝い', cook: '台所の手伝い', play: '外で遊ぶ日', learn: '勉強', meet: '人に会いに行く日', sing: '歌の練習', study: '調べもの', rest: '休む日' }[n[0]] || L.ACT[n[0]].n : ''; };
-  window.TRI_KURASHI = { brief, stroll(skip) { setInterval(() => walk(skip), 4000); }, card, get, act, WHY, byName, open() { box.showModal(); draw(); } };
+  window.TRI_KURASHI = { brief, rule: (o) => L.rule(o), stroll(skip) { setInterval(() => walk(skip), 4000); }, card, get, act, WHY, byName, open() { box.showModal(); draw(); } };
 })();
