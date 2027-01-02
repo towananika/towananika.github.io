@@ -2,6 +2,7 @@
 (() => {
   'use strict';
   const $ = (i) => document.getElementById(i), T = window.TRI, A = window.TRI_SAVE, M = window.TRI_MAP;
+  const AWAY = 10 * 60e3; // これより長くはなれたら「おかえり」
   let S = null, chat = [], busy = 0, on = false;
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 
@@ -22,7 +23,9 @@
     if (c && !quiet) { const k = $('kid'); k.classList.remove('nod'); void k.offsetWidth; k.classList.add('nod'); }
   }
   const keep = (m) => { chat.push({ w: m.w, t: m.t, side: m.side }); chat = chat.slice(-40); };
-  function head() { $('date').textContent = T.date(S.day); $('ppl').textContent = T.people(S) + '人'; $('quick').hidden = !S.plan || busy > 0; }
+  function head() { $('date').textContent = T.stamp(S.day); $('ppl').textContent = T.people(S) + '人'; const w = T.doing(S)[0], p = !!S.plan; $('quick').hidden = busy > 0 || !(p || w); for (const i of ['ok', 'whyb', 'stop']) $(i).hidden = !p; $('skip').hidden = p || !w; if (w) $('skip').textContent = 'できるまで進める（あと' + T.span(T.left(S, w)) + '）'; }
+  // 町の時計を、いまに合わせる
+  const tick = () => { const n = Date.now(); T.advance(S, n - (S.at || n)); S.at = n; };
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, slow = navigator.webdriver ? 20 : 1;
   // 返事を、読める速さで1つずつ出す。もう一度送ると、残りは全部すぐ出る
   let queue = [], timer = 0;
@@ -33,13 +36,23 @@
   function send(text) {
     text = text.trim(); if (!text || !S) return; flush();
     const me = { w: 'me', t: text.slice(0, 200) }; line(me); keep(me);
-    const r = T.hear(S, text); if (r.sos) { chat.pop(); r.out.push({ w: 'help', t: '' }); }
+    tick(); const r = T.hear(S, text); if (r.sos) { chat.pop(); r.out.push({ w: 'help', t: '' }); }
     r.out.forEach((m) => { if (m.w !== 'help') keep(m); });
-    // 「できた」の前、日付が出た時に、地図の町も変わる
-    const d = r.out.find((m) => m.w === 'day'), b = r.built; if (d && (b || r.changed)) { const town = T.town(S); d.run = () => { M.town(town); if (b) M.look(...T.spot(b)); }; }
+    onMap(r);
     if (!A.put(S) && !S.warned) { S.warned = 1; r.out.push({ w: 'tip', t: 'この端末には記録を残せません。閉じると、町は消えます。' }); } A.putChat(chat);
     play(r.out);
   }
+
+  // その知らせが出た時に、地図の町も変わる
+  function onMap(r) { const d = r.out.find((m) => m.up), b = r.built; if (d && (b || r.changed)) { const town = T.town(S); d.run = () => { M.town(town); if (b) M.look(...T.spot(b)); }; } }
+  const swap = (n) => { flush(); S = n; chat = []; $('log').textContent = ''; open(false); };
+  // 見ている間の時計。できあがったら知らせる。ほかの端末で先に進んでいたら、そちらを採る。相談の途中では、終わるまで待つ
+  let wait = false;
+  async function live() {
+    if (!on || busy || wait || document.hidden) return; tick(); head(); const b = T.doing(S)[0]; if (S.plan || !b || b.d > S.day) return;
+    wait = true; try { const s = S, n = A.user ? await A.sync() : null; if (n && n.gone) return location.reload(); if (n) return swap(n); if (busy || S.plan || s !== S) return; tick(); const r = T.settle(S); r.out.forEach(keep); onMap(r); A.put(S); A.putChat(chat); play(r.out); } finally { wait = false; }
+  }
+  setInterval(live, 3000);
 
   function open(fresh) {
     on = true; $('title').hidden = true; $('game').hidden = false; $('kid').src = 'img/' + S.id + '.webp'; $('kid').alt = T.C[S.id].n; head(); M.town(T.town(S));
@@ -47,7 +60,10 @@
     if (fresh) {
       const c = T.C[S.id], out = [{ w: 'tip', t: 'あなたの声は、' + c.n + '（' + c.age + '歳）に届きました。' }, ...c.hi.map((t) => ({ w: S.id, t })), { w: 'tip', t: '例：「坂の途中に、座れる所がほしい」' }];
       out.forEach(keep); A.put(S); A.putChat(chat); play(out);
-    } else { chat.forEach((m) => line(m, 1)); if (!chat.length) { const m = { w: S.id, t: { mio: 'あ。……おかえり、って言っていいのかな、声にも。', genta: '声！ 帰ってきたな！', sora: 'おかえりなさい。席は、あけてあります。声だけど。' }[S.id] }; keep(m); play([m]); } head(); }
+    } else {
+      chat.forEach((m) => line(m, 1)); const n = Date.now(), ms = n - (S.at || n);
+      if (!chat.length || ms > AWAY) { const r = T.back(S, ms); S.at = n; r.out.forEach(keep); onMap(r); A.put(S); A.putChat(chat); play(r.out); } head();
+    }
     if (matchMedia('(hover:hover)').matches) $('say').focus({ preventScroll: true });
   }
   function start() { if (on) return; S = A.load(); const fresh = !S; if (fresh) { S = T.newGame(); chat = []; } else chat = A.chat(); open(fresh); }
@@ -62,13 +78,13 @@
     $('blogin').hidden = !!u;
     $('bs').textContent = u ? (A.state === 'ng' ? 'いまはサーバーに残せませんでした。次に話した時に、もう一度ためします。' : 'ログイン中です。ほかの端末でも、同じ町の続きから遊べます。') : '町の記録は、この端末にだけ残ります。ログインすると、ほかの端末でも続きから遊べます。';
   }
-  document.addEventListener('tri-save', async () => { account(); if (A.user) { const n = await A.sync(); if (n && n.gone) { if (on) return location.reload(); } else if (n && on) { flush(); S = n; chat = []; $('log').textContent = ''; open(false); } account(); } });
+  document.addEventListener('tri-save', async () => { account(); if (A.user) { const n = await A.sync(); if (n && n.gone) { if (on) return location.reload(); } else if (n && on) swap(n); account(); } });
 
   $('start').onclick = start;
   $('form').onsubmit = (e) => { e.preventDefault(); const v = $('say').value; $('say').value = ''; send(v); };
-  $('ok').onclick = () => send('それでいいよ'); $('whyb').onclick = () => send('どうして？'); $('stop').onclick = () => send('やめる');
+  $('ok').onclick = () => send('それでいいよ'); $('whyb').onclick = () => send('どうして？'); $('stop').onclick = () => send('やめる'); $('skip').onclick = () => send('できるまで進める'); $('hour').textContent = '町の1時間は、本当の' + (T.HOUR >= 6e4 ? +(T.HOUR / 6e4).toFixed(1) + '分' : T.HOUR / 1e3 + '秒') + 'です。はなれている間も、町は進みます。何日来なくても、悪いことは起きません。';
   $('menu').onclick = () => {
-    const c = T.C[S.id], w = T.wishOf(S); $('bk').textContent = T.date(S.day) + '、' + T.people(S) + '人。あなたの声が届くのは、' + c.n + '（' + c.age + '歳）。' + c.one;
+    const c = T.C[S.id], w = T.wishOf(S); $('bk').textContent = T.stamp(S.day) + '、' + T.people(S) + '人。あなたの声が届くのは、' + c.n + '（' + c.age + '歳）。' + c.one;
     $('bw').textContent = w ? '「' + w.t + '」' : 'いまは、出ていません。'; const l = $('bl'); l.textContent = ''; for (const g of S.log.slice().reverse()) { const li = el('li'); li.append(el('span', '', T.date(g.d)), el('b', '', g.x)); l.append(li); } if (!S.log.length) l.append(el('li', '', 'まだ、ありません。'));
     account(); $('book').showModal();
   };

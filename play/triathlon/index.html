@@ -13,7 +13,7 @@
 <meta property="og:image" content="https://towananika.github.io/triathlon-game/img/og.jpg">
 <link rel="icon" href="/triathlon-game/img/icon.svg">
 <link rel="stylesheet" href="/triathlon-game/brand.css?v=1">
-<link rel="stylesheet" href="game.css?v=1">
+<link rel="stylesheet" href="game.css?v=2">
 </head>
 <body>
 <main id="title">
@@ -34,13 +34,14 @@
     <img id="still" src="/triathlon-game/img/tria-town-m.webp" alt="">
     <iframe id="frame" title="雨坂の立体の地図"></iframe>
     <p id="wait" role="status">町の地図を読みこんでいます</p>
+    <small id="cred">標高 © DLR, Airbus（Copernicus）ほか</small>
     <div id="top"><b>雨坂</b><span id="date"></span><span id="ppl"></span></div>
     <img id="kid" alt="">
     <button id="menu" type="button" aria-haspopup="dialog">町の記録</button>
   </section>
   <section id="talk" aria-label="会話">
     <ol id="log" aria-live="polite"></ol>
-    <div id="quick" hidden><button id="ok" type="button">これでたのむ</button><button id="whyb" type="button">理由を聞く</button><button id="stop" type="button">やめる</button></div>
+    <div id="quick" hidden><button id="ok" type="button">これでたのむ</button><button id="whyb" type="button">理由を聞く</button><button id="stop" type="button">やめる</button><button id="skip" type="button" hidden>できるまで進める</button></div>
     <form id="form"><label class="sr" for="say">あなたの言葉</label><input id="say" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="どこに、何がほしい？"><button id="send" type="submit">話す</button></form>
   </section>
 </div>
@@ -53,14 +54,15 @@
   <h3>記録の置き場</h3><p id="bs"></p>
   <p class="row"><a id="blogin" href="/login/?next=%2Fplay%2Ftriathlon%2F">ログイン</a><button id="wipe" type="button">はじめからにする</button></p>
   <h3>このゲームについて</h3>
+  <p class="s" id="hour"></p>
   <p class="s">書いた言葉は、この端末の中だけで読みます。サーバーにもAIにも送りません。返事は、作者が用意したせりふから選ばれます。</p>
-  <p class="s">今は最初の小さな形です。声が届くのは、ミオ、ゲンタ、ソラの3人です。地図の地形のデータの出どころは、<a href="/triathlon-map/" target="_blank" rel="noopener">地図のページ</a>の「説明」にあります。</p>
+  <p class="s">今は最初の小さな形です。声が届くのは、ミオ、ゲンタ、ソラの3人です。地図の地形のデータの出どころは、<a href="/triathlon-map/" target="_blank" rel="noopener">地図のページ</a>の「この地図について」にあります。</p>
   <button id="bx" type="button">閉じる</button>
 </dialog>
 <noscript><p>このゲームは、JavaScriptを使います。</p></noscript>
-<script src="engine.js?v=2"></script>
-<script src="map.js?v=1"></script>
+<script src="engine.js?v=3"></script>
+<script src="map.js?v=2"></script>
 <script src="save.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>
