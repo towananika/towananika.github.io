@@ -32,7 +32,7 @@ Psychology is the science of mind and behavior. What makes it a science is not t
 - Mind: inner processes such as thinking, feeling and remembering, studied through behavior
 # Two old roads
 Long before laboratories, philosophers asked where knowledge comes from.
-> Reason first: Plato, later Descartes and Kant
+> Reason first: Plato, later Descartes
 > Experience first: Aristotle, later Locke
 Descartes held that mind and body are two different things that affect each other. This is called dualism. Locke compared the newborn mind to blank paper on which experience writes. Kant answered that a mind needs built-in ways of organizing, or experience would be only noise.
 ? “Babies learn faces only because they see many of them.” Whose side is this? ｜ Locke’s. Experience does the writing.
@@ -44,10 +44,10 @@ Modern psychology kept both halves. It respects experience, so it collects data.
 - 行動：外から観察できるすべて。話す、歩くのほか、心拍や脳の活動も入る
 - 心：考える、感じる、覚えるなどの内側の働き。行動を手がかりに調べる
 # 古くからある2つの道
-実験室ができるずっと前から、哲学者は「知識はどこから来るか」を問いました。
-> 頭で考える力を重く見る：プラトン、のちのデカルト、カント
+実験室ができるずっと前から、哲学者は「知識はどこから来るか」を問いました。答えは、大きく2つに分かれます。
+> 頭で考える力を重く見る：プラトン、のちのデカルト
 > 経験を重く見る：アリストテレス、のちのロック
-デカルトは、心と体は別のもので、たがいに影響し合うと考えました。これを心身二元論と言います。ロックは、生まれた時の心を白紙にたとえ、経験がそこに書きこむと考えました。カントは、心には初めから整理する働きがあり、それがなければ経験はばらばらのままだと答えました。
+デカルトは、心と体は別のもので、たがいに影響し合うと考えました。これを心身二元論と言います。ロックは、生まれた時の心を白紙にたとえ、経験がそこに書きこむと考えました。カントは、この2つをつなごうとしました。知識は経験から始まります。でも、心に初めから整理する働きがなければ、経験はばらばらのままだと考えたのです。
 ? 「赤ちゃんが顔を見分けるのは、たくさん見たからだ」。だれの側の考え？ ｜ ロック。経験が書きこむ、という考え。
 # 今に残ったもの
 今の心理学は、両方を受けつぎました。経験を大切にするので、データを集めます。同時に、心が生まれた時から何を持っているのかも、問いつづけています。
@@ -106,14 +106,14 @@ Few psychologists now belong to a school. They choose the level that fits the qu
 > 構成主義：意識は、何でできているか
 > 機能主義（ジェームズ）：意識は、何の役に立つか
 # 内観への4つの答え
-内側の報告は人によって食い違い、ほかの人が確かめられません。そこで、別の所に目を向ける学派が出ました。
+内観には、弱点がありました。自分の心の中についての報告が人によって食い違っても、どちらが正しいかを、ほかの人が確かめられません。そこで、別の所に目を向ける学派が出ました。
 - 精神分析（フロイト）：自分で気づかない願いや葛藤、つまり無意識を見る
 - 行動主義（ワトソン、スキナー）：外から観察できる行動だけを調べる
 - ゲシュタルト心理学：全体は、部分の寄せ集めとは違う
 - 認知心理学：心を、情報を処理するしくみとして調べる
 ? 曲を高く歌うと、音は全部変わるのに同じ曲に聞こえる。この例を好むのは？ ｜ ゲシュタルト心理学。1つ1つの音でなく、まとまりを聞いている。
 # 今は、1つの問いをいくつもの高さから
-今、1つの学派だけに属する心理学者は多くありません。脳、学習、考え方、社会のうち、問いに合う高さを選びます。
+今、1つの学派だけに属する心理学者は多くありません。同じ行動も、脳の働き、学習、考え方、社会のように、細かい所から広い所まで、いくつもの「高さ」で見ることができます。その中から、問いに合う高さを選びます。
 ! 新しい見方が、古い見方をむだだと証明したわけではありません。どの学派も、今も使う道具を残しました。`,
     m: [['Was Wundt a structuralist?', 'Many short histories say so. Historians now object: the name “structural psychology” comes from Titchener, and Wundt himself cared more about how the mind actively combines things. He also wrote ten volumes on language, custom and myth.'],
       ['Humanistic and biological views', 'Two more views are common today. The humanistic view (Rogers, Maslow) tries to understand how a person experiences the world here and now, and trusts the power to grow. The biological view looks for causes in the brain, hormones and genes.'],
@@ -129,7 +129,7 @@ Few psychologists now belong to a school. They choose the level that fits the qu
       ['Which question would a functionalist ask about anxiety?', '“What does feeling anxious help a person to do?”', ['“Which simple feelings is anxiety made of?”', '“Which childhood wish is anxiety hiding from the person?”', '“How many seconds does anxiety last?”'], 'Functionalism asks what a mental process is for.',
         '機能主義の人が「不安」について立てる問いはどれ？', '「不安を感じることは、何の役に立っているか」', ['「不安は、どんな単純な感覚の組み合わせか」', '「不安は、子どもの時のどんな願いを隠しているのか」', '「不安は、合図のあと何秒で始まって、何秒続くのか」'], '機能主義は、心の働きが何のためにあるかを問う。'],
       ['Dots in a row look like one line, not like twelve dots. What does this show?', 'We perceive organized wholes, not just separate parts', ['Our eyes are too weak to see small dots one by one', 'We learned the word “line” as children', 'The dots are really joined together'], 'The arrangement creates something that no single dot has.',
-        '点が12個並ぶと、12個の点でなく1本の線に見える。ここから言えることは？', '私たちは、部分でなく、まとまりを見ている', ['目が弱いので、小さな点を1つずつは見られない', '子どもの時に「線」という言葉を習ったせいだ', '点と点は、本当はつながっている'], '並び方が、1つの点にはないものを生み出している。'],
+        '12個の点を1列に並べると、ばらばらの点ではなく、1本の線に見える。ここから言えることは？', '私たちは、部分でなく、まとまりを見ている', ['目が弱いので、小さな点を1つずつは見られない', '子どもの時に「線」という言葉を習ったせいだ', '点と点は、本当はつながっている'], '並び方が、1つの点にはないものを生み出している。'],
       ['A student cannot sleep before exams. Which plan uses today’s way of mixing views?', 'Look at body rhythm, worries and study habits together', ['Choose one school first and reject any fact that does not fit it', 'Use the newest theory', 'Ask about early childhood'], 'Different levels answer different parts of the question.',
         '試験前に眠れない学生がいる。いくつもの見方を合わせる、今の心理学らしい進め方は？', '体のリズム、心配ごと、勉強の習慣を合わせて見る', ['学派を1つ決めて、それに合わない事実は取り上げない', 'いちばん新しい理論を選び、古い理論は使わないことにする', '小さい時のことだけを聞く'], '高さの違う見方が、問いの違う部分に答える。']],
     xa: [
@@ -198,9 +198,9 @@ Only an experiment shows causes well. The researcher changes one thing and keeps
       ['Which correlation shows the strongest link?', 'r = −0.80', ['r = +0.65', 'r = +0.10', 'r = 0.00'], 'Strength is the distance from zero. The sign only shows the direction.',
         '2つのもののつながりが、いちばん強いことを示す相関係数は？', 'r＝−0.80', ['r＝+0.65', 'r＝+0.10', 'r＝0.00'], '強さは0からの遠さで決まる。符号は、向きを示すだけ。'],
       ['A teacher lets students choose: music while studying, or silence. The music group scores higher. What is the main problem?', 'The groups may have differed from the start', ['Test scores cannot be used as a dependent variable', 'Music is not an independent variable', 'There should be only one group'], 'Students who choose music may already differ. Chance, not choice, should decide.',
-        '先生が「音楽を聞きながら」か「静かに」かを、生徒に選ばせた。音楽の組のほうが点が高かった。いちばんの問題は？', '2つの組が、初めから違っていたかもしれない', ['テストの点は、従属変数として使うことができない', '音楽は、独立変数にならない', '組は1つにして、全員に音楽を聞かせるべきだった'], '音楽を選ぶ生徒は、もともと違うかもしれない。選ばせず、くじで決める。'],
+        '勉強のしかたを「音楽を聞きながら」と「静かに」から、生徒が自分で選んだ。テストの点は、音楽の組のほうが高かった。「音楽のおかげだ」と言うには、何がいちばんの問題？', '2つの組が、初めから違っていたかもしれない', ['テストの点は、従属変数として使うことができない', '音楽は、独立変数にならない', '組は1つにして、全員に音楽を聞かせるべきだった'], '音楽を選ぶ生徒は、もともと違うかもしれない。選ばせず、くじで決める。'],
       ['A researcher gives half the class a nap and then tests everyone’s memory. What is the independent variable?', 'Having a nap or not', ['The memory score', 'The number of students', 'The students’ usual sleep'], 'It is the thing the researcher changes. The score is what is measured.',
-        'クラスの半分に昼寝をさせ、そのあと全員の記憶を調べた。独立変数はどれ？', '昼寝をしたか、しなかったか', ['記憶テストで思い出せた数', 'クラスの人数', '生徒のふだんの睡眠'], '研究者が変えるのが独立変数。点数は、測る側（従属変数）。'],
+        'クラスの半分には昼寝をさせ、残りの半分は起きていてもらった。そのあと、全員に同じ記憶テストをした。独立変数はどれ？', '昼寝をしたか、しなかったか', ['記憶テストで思い出せた数', 'クラスの人数', '生徒のふだんの睡眠'], '研究者が変えるのが独立変数。点数は、測る側（従属変数）。'],
       ['You want to know how wild monkeys share food. Which method fits best, and what is its limit?', 'Natural observation; it cannot show causes well', ['An experiment; it is never natural enough to be useful', 'A survey; monkeys may not answer honestly', 'A case study; it covers too many animals'], 'Natural behavior is the question here, so watch it. Just do not claim causes.',
         '野生のサルが食べ物をどう分けるかを知りたい。合う方法と、その限界は？', '自然観察。ただし、原因まではよく分からない', ['実験。ただし、不自然なので何の役にも立たない', '調査。ただし、正直に答えないかもしれない', '事例研究。ただし、数が多くなりすぎる'], '自然な行動を知りたいので、観察が合う。原因を言い切らないこと。']],
     xa: [
@@ -246,40 +246,40 @@ Participants must agree freely after an explanation. This is informed consent. T
 とび抜けた値が1つあると、平均は引っぱられますが、中央値はあまり動きません。標準偏差は、値が平均からふつうどれくらい離れているか、つまり散らばりを表します。平均が同じでも、似た値ばかりの組と、ばらばらの組があります。
 ? 上の40は、4の打ちまちがいだった。平均・中央値・最頻値のうち、いちばん変わるのは？ ｜ 平均。9から約3.9に下がる。
 # 標本の外へ広げる
-推測統計は、標本の結果が偶然だけでも出やすいものかを調べます。
+実際に調べられるのは、たいてい一部の人（標本）だけです。その結果を、調べていない人にも広げてよいのでしょうか。推測統計は、標本の結果が、偶然だけでも出やすいものかを調べます。
 - 統計的に有意：本当は差がないとしたら、これほどの結果はめったに出ない
 - 実質的な意味：その差が、生活の中で役に立つほど大きい
 何千人も調べると、ごく小さな差でも統計的に有意になります。
 ! p＝0.03は「偶然である確率が3%」という意味ではありません。「本当は差がない」とした時に、こんなデータがどれほど珍しいかを表します。
 # 参加する人を守る
-説明を聞いて、自分の意思で参加を決めます（インフォームド・コンセント）。いつでもやめられ、個人の情報は守られます。だます必要があった時は、終わったあとに本当のことを説明します（デブリーフィング）。`,
+数字の後ろには、調べられた人がいます。研究に参加する人は、先に説明を聞いて、自分の意思で参加を決めます（インフォームド・コンセント）。いつでもやめられ、個人の情報は守られます。だます必要があった時は、終わったあとに本当のことを説明します（デブリーフィング）。`,
     m: [['Animals in research', 'Researchers study animals when heredity or early experience must be controlled, or when a study on people would be impossible. The common rule is called the 3Rs: replace animals when you can, reduce the number, and refine the method so that they suffer less. Whether human benefit justifies it is still debated.'],
       ['Who checks?', 'Before a study starts, an ethics committee reads the plan. For children, a parent or guardian agrees, and the child is asked too. Societies of psychologists publish ethics codes, but a rule cannot foresee every new topic, so researchers must also think for themselves.'],
       ['Range', 'The range is the simplest measure of spread: the largest value minus the smallest. In the row above it is 38. One extreme value changes it completely, so the standard deviation is used more often.']],
     mj: [['動物の研究', '遺伝や育ちの条件をそろえる必要がある時や、人では調べられない時に、動物を研究します。広く使われる決まりが「3つのR」です。動物を使わない方法に替える、数をへらす、苦しみを小さくする。人の利益のためにどこまで許されるかは、今も議論が続いています。'],
       ['だれが確かめるか', '研究を始める前に、倫理委員会が計画を読みます。子どもの場合は保護者の同意をとり、本人の気持ちも聞きます。学会にも倫理の決まりがあります。ただ、決まりは新しい題材のすべてを先回りできないので、研究者自身も考えつづける必要があります。'],
-      ['範囲', '範囲は、いちばん大きい値から小さい値を引いた、最も簡単な散らばりの数です。上の例では38です。とび抜けた値1つで大きく変わるので、標準偏差のほうがよく使われます。']],
+      ['散らばりを表す、もう1つの数：範囲', '範囲は、いちばん大きい値からいちばん小さい値を引いた数で、散らばりを最も簡単に表します。初めに見た「2、3、3、4、5、6、40」では、40−2で38です。とび抜けた値1つで大きく変わるので、標準偏差のほうがよく使われます。']],
     qa: [
       ['A company says, “Our average pay is high.” One director earns fifty times more than the others. Which number tells a new worker more?', 'The median pay', ['The mean pay', 'The highest pay', 'The number of workers'], 'The median hardly moves when one value is extreme.',
         '会社が「平均給与は高い」と言う。役員1人が、ほかの人の50倍もらっている。新しく入る人の参考になる数は？', '給与の中央値', ['給与の平均値', '給与の最高額', '働く人の数'], '中央値は、とび抜けた値が1つあってもほとんど動かない。'],
       ['An app improves test scores by 0.2 points out of 100. With 50,000 users, the result is statistically significant. What should a school conclude?', 'The gain may be real but too small to matter', ['The gain must be large, because it is significant', 'The result is false, because 0.2 is small', 'The app works for every student'], 'Significance is not size. Ask how big the effect is.',
         '5万人で調べたら、あるアプリを使った生徒の平均点は、使わない生徒より0.2点高かった（100点満点）。この差は統計的に有意だった。学校は、この結果をどう受け取るとよい？', '差は本当でも、小さすぎて役に立たないかもしれない', ['有意なのだから、大きな効果があるにちがいない', '0.2点は小さいので、結果はまちがいだ', 'どの生徒にも、必ず効く'], '有意かどうかと、差の大きさは別の話。'],
       ['A study reports p = 0.03. Which reading is right?', 'If there were no real effect, such data would be rare', ['There is a 97% chance that the theory is true', 'The effect is 3% in size', 'Three percent of the people lied in the study'], 'The p-value assumes “no effect” and asks how surprising the data are.',
-        '研究に「p＝0.03」とあった。正しい読み方は？', '本当は効果がないなら、こんなデータは珍しい', ['この結果から、理論が正しい確率は97%である', '効果の大きさが、もとの3%である', '参加した人の3%が、うそを答えた'], 'p値は「効果がない」と仮定した時の、データの珍しさ。'],
+        '新しい勉強法の効果を調べた研究に「p＝0.03」とあった。正しい読み方は？', '本当は効果がないなら、こんなデータは珍しい', ['この結果から、理論が正しい確率は97%である', '効果の大きさが、もとの3%である', '参加した人の3%が、うそを答えた'], 'p値は「効果がない」と仮定した時の、データの珍しさ。'],
       ['Two classes both average 70 points. Class A has a standard deviation of 3, class B of 20. What does this tell a teacher?', 'Class B has both very high and very low scores', ['Class B studied harder than class A did this year', 'Class A has more students', 'The two classes are the same in every way'], 'A larger standard deviation means that scores are spread out.',
         '2つのクラスの平均は、どちらも70点。標準偏差は、A組が3、B組が20。先生に分かることは？', 'B組には、とても高い点も低い点もある', ['B組のほうが、A組よりよく勉強していた', 'A組のほうが、生徒の数が多い', '平均が同じなので、2つの組に違いはない'], '標準偏差が大きいほど、点が散らばっている。'],
       ['Researchers must hide the real aim of a study for it to work. What must they do?', 'Keep harm small and explain the truth afterwards', ['Say nothing, because people would feel hurt', 'Ask their own students to join', 'Pay a larger sum instead of explaining'], 'Deception is a last resort. Debriefing repairs trust.',
         '研究の本当の目的を先に言うと、実験が成り立たない。研究者がするべきことは？', '害を小さくし、終わったら本当のことを説明する', ['知ると傷つくので、最後まで何も言わないでおく', '自分の学生だけに、参加をたのむ', '説明の代わりに、お金を多く払う'], 'だますのは、ほかに方法がない時だけ。デブリーフィングで信頼を取りもどす。']],
     xa: [
       ['A reporter writes, “Significant difference between men and women!” The gap is 1 point out of 200. What is misleading?', '“Significant” sounds like “large,” but here it is not', ['Men and women can never be compared', 'A gap as small as 1 point cannot be measured', 'The reporter should have used the mode'], 'In statistics the word is about chance, not about size.',
-        '記事に「男女に有意な差！」とある。差は200点中1点だった。誤解をまねくのは、どこ？', '「有意」が「大きい」と読まれるが、差は小さい', ['男女を比べること自体が、してはいけないことだ', '1点の差は、測ることができない', '平均でなく、最頻値を使うべきだった'], '統計の「有意」は、偶然で出やすいかの話で、大きさの話ではない。'],
+        '記事の見出しに「男女に有意な差！」とある。中を読むと、テストの平均点の差は、200点満点で1点だった。見出しが誤解をまねくのは、どこ？', '「有意」が「大きい」と読まれるが、差は小さい', ['男女を比べること自体が、してはいけないことだ', '1点の差は、測ることができない', '平均でなく、最頻値を使うべきだった'], '統計の「有意」は、偶然で出やすいかの話で、大きさの話ではない。'],
       ['A counselor writes a book using a client’s story. The name is changed, but the client was not asked. Is this acceptable?', 'No, the client had to agree to this use', ['Yes, because the name was changed', 'Yes, because the book helps many people', 'Only if the book is not sold'], 'Hiding a name does not replace consent.',
         '相談員が、相談者の話を本に書いた。名前は変えたが、本人には聞いていない。これでよい？', 'よくない。使うことに、本人の同意が要る', ['よい。名前を変えてあるので、だれの話か分からない', 'よい。同じ悩みを持つ多くの人の役に立つから', '本を売らないなら、よい'], '名前を隠すことは、同意の代わりにならない。']],
     f: { b: 'Statistics tell how data spread and how surprising a result is. They do not tell whether it matters. Ethics protects the people behind the numbers.', bj: '統計は、散らばりと結果の珍しさを教える。大事かどうかは別に考える。数字の後ろの人は、倫理が守る。',
       s: ['One extreme value pulls the mean.', 'Significant does not mean large.', 'Consent first, debriefing after.'], sj: ['とび抜けた値は、平均を引っぱる。', '「有意」は「大きい」ではない。', '前に同意、後に説明。'],
       k: ['median', 'Statistically significant', 'informed consent'], kj: ['中央値', '統計的に有意', 'インフォームド・コンセント'],
       pre: ['Six friends have about 1,000 yen each. A millionaire joins them. Which number jumps?', ['The median', 'The mean', 'Both equally'], 'The mean. The middle person still has about 1,000 yen.', 1],
-      prej: ['1000円ほど持つ友だちが6人。そこに大富豪が来た。大きくはね上がる数は？', ['中央値', '平均', '両方とも同じくらい'], '平均。真ん中の人は、今も1000円ほど。', 1],
+      prej: ['1000円ほど持っている友だちが6人いる。そこに大富豪が加わった。7人が持っているお金で、大きくはね上がる数は？', ['中央値', '平均', '両方とも同じくらい'], '平均。真ん中の人は、今も1000円ほど。', 1],
       tr: 'Find an “average” in the news. Write who might be pulling it up or down.', trj: 'ニュースの「平均」を1つ選び、だれがそれを引っぱっていそうかを書く。',
       tm: 'Average savings of households. A few very rich families pull it up, so the median would be lower.', tmj: '世帯の平均貯蓄額。とても豊かな家が引き上げているので、中央値はもっと低いはずだ。',
       now: ['Product reviews: 4.0 stars can hide many 5s and many 1s.', 'Look at the spread, not only the mean.'], nowj: ['口コミの星4.0には、5と1が半々に近い店もある。', '平均だけでなく、散らばりも見よう。'] },
@@ -303,7 +303,7 @@ Neurons do not quite touch. At the synapse, the pulse releases chemicals called 
 Experience changes these connections for life. This is plasticity. In London, trainees who learned the city’s streets and passed the taxi exam showed growth in the back of the hippocampus. Those who failed did not.
 ! “We use only ten percent of the brain” is false. So is “the adult brain cannot change.”`,
     bdj: `# 1つの細胞、1つの向き
-脳は、ニューロン（神経細胞）の働きで動きます。受け取り、足し合わせ、送る細胞です。
+脳は、ニューロン（神経細胞）の働きで動きます。ニューロンは、信号を受け取り、足し合わせ、次へ送る細胞です。
 > 樹状突起が受け取る → 細胞体が足し合わせる → 軸索が送る → 終末が次へ渡す
 信号の向きは、ふつうこのとおりです。休んでいる時、細胞の内側は外側より約70ミリボルト低くなっています。届いた信号でこの差が縮まり、ある線（閾値）をこえると発火します。
 - 活動電位：軸索を走る短い電気の波。起きるか起きないかの、どちらか
@@ -374,8 +374,9 @@ In Parkinson’s disease, cells that supply dopamine to the basal ganglia die. M
 - 副交感神経：体を休む状態にもどす
 ? 試験が終わり、心臓が落ち着いて、おなかがすいた。働いているのは？ ｜ 副交感神経。
 # 感情は、選ぶのを助ける
-前頭前野の下の内側が傷ついた人は、話も計算もよくできます。ところがカードの遊びでは、大きく勝つが、もっと大きく負ける山を選びつづけました。ふつうなら感じる「いやな予感」が、働かないようです。
+前頭前野の下の内側が傷ついた人は、話も計算もよくできます。ところが、いくつかの山からカードを引いてお金をふやす遊びでは、損な山を選びつづけました。1回のもうけは大きいけれど、時々もっと大きく負け、続けると損をする山です。ふつうなら感じる「いやな予感」が、働かないようです。
 # 動く
+体を動かす時は、脳のいくつもの場所が仕事を分け合います。
 > 運動野：命令を出す
 > 大脳基底核：動きを始め、力を加減するのを助ける
 > 小脳：タイミングとバランスを見て、ずれを直す
@@ -392,7 +393,7 @@ In Parkinson’s disease, cells that supply dopamine to the basal ganglia die. M
       ['共感にも限りがある', '共感は、親切のもとになります。ただ、近くの人や自分に似た人にかたよりやすい働きでもあります。公平であるためには、感じるだけでなく、考えることも要ります。']],
     qa: [
       ['You jump at a loud bang, then see that it was a balloon and calm down. Which pair fits, in this order?', 'Amygdala, then prefrontal cortex', ['Prefrontal cortex, then amygdala', 'Cerebellum, then basal ganglia', 'Spinal cord, then motor cortex'], 'A quick alarm comes first, and then a check that can quiet it.',
-        '大きな音にとび上がり、風船だと分かって落ち着いた。主に働いたものを、この順に並べると？', '扁桃体、それから前頭前野', ['前頭前野、それから扁桃体', '小脳、それから大脳基底核', '脊髄、それから運動野'], 'まず速い警報が鳴り、そのあと、状況の確かめがそれをしずめる。'],
+        '大きな音にとび上がり、そのあと、風船が割れただけだと分かって落ち着いた。とび上がった時と落ち着いた時に、主に働いたのは？', '扁桃体、それから前頭前野', ['前頭前野、それから扁桃体', '小脳、それから大脳基底核', '脊髄、それから運動野'], 'まず速い警報が鳴り、そのあと、状況の確かめがそれをしずめる。'],
       ['A man with damage to part of the prefrontal cortex scores well on intelligence tests but keeps making ruinous choices. What may be missing?', 'Feelings that warn him about bad outcomes', ['The ability to understand what words mean', 'The strength to move his hands', 'The memory of his own name'], 'Emotion helps to weigh choices, even when logic is intact.',
         '前頭前野の一部が傷ついた人が、知能検査の点は高いのに、損な選択をくり返す。足りないと考えられるものは？', '悪い結果を知らせてくれる感情', ['人が話す言葉の意味を、正しく理解する力', 'カードを引く手を動かすための筋力', '自分の名前や、昔の出来事の記憶'], '論理が無事でも、感情がないと、選択の重みを量りにくい。'],
       ['A guitarist’s hands know the chords, but after drinking alcohol the timing slips and she sways. Which part is most affected?', 'The cerebellum', ['The amygdala', 'The hippocampus', 'The optic nerve'], 'Timing, balance and error correction depend on the cerebellum, which is sensitive to alcohol.',
@@ -410,7 +411,7 @@ In Parkinson’s disease, cells that supply dopamine to the basal ganglia die. M
       s: ['Amygdala alarms, prefrontal cortex checks.', 'Sympathetic: go. Parasympathetic: rest.', 'Basal ganglia start, cerebellum corrects.'], sj: ['扁桃体が警報、前頭前野が確かめ。', '交感神経は動く、副交感神経は休む。', '基底核は始め、小脳は直す。'],
       k: ['amygdala', 'prefrontal cortex', 'Cerebellum'], kj: ['扁桃体', '前頭前野', '小脳'],
       pre: ['Do good decisions need emotion?', ['No, emotion only disturbs them', 'Yes, feelings help to weigh choices', 'Only in games'], 'Yes. People who lose such feelings often choose badly.', 1],
-      prej: ['よい判断に、感情は要る？', ['要らない。じゃまになるだけ', '要る。選ぶのを助けている', '遊びの時だけ要る'], '要る。この感情を失った人は、損な選択をしやすくなる。', 1],
+      prej: ['よい判断に、感情は要る？', ['要らない。じゃまになるだけ', '要る。選ぶのを助けている', '遊びの時だけ要る'], '要る。脳の傷で感情の知らせを受け取れなくなった人は、損な選択をしやすくなる。', 1],
       tr: 'Recall a time your body reacted before you understood. What was the alarm, and what calmed it?', trj: '分かるより先に体が反応したことを1つ思い出す。何が警報で、何がしずめた？',
       tm: 'My phone buzzed at midnight and my heart jumped. When I read that it was only a sale, I calmed down in a minute.', tmj: '夜中にスマホが鳴り、心臓がはねた。読んだらただのセールの知らせで、1分ほどで落ち着いた。',
       now: ['Angry messages are typed during the alarm.', 'Waiting ten minutes gives the slower check time to work.'], nowj: ['怒った返信は、警報の最中に打っている。', '10分待つと、確かめる働きが追いつく。'] },
@@ -576,7 +577,7 @@ In operant conditioning, what follows an action changes how often it happens.
 Rats that wandered through a maze without food later ran it quickly once food appeared. They had learned a map without showing it. People also learn by watching others.
 ! Negative reinforcement is not punishment. It makes an action more frequent.`,
     bdj: `# 1つのことが、次を知らせる
-学習とは、経験によって起こる、長く続く変化です。古典的条件づけでは、ある合図が、次の出来事を知らせるようになります。
+学習とは、経験によって起こる、長く続く変化です。古典的条件づけでは、ある合図が、次の出来事を知らせるようになります。有名なのは、パブロフが犬で調べた実験です。犬は、えさを口に入れると、だ液を出します。えさを出す時に、いつもベルを鳴らすと、どうなるでしょう。
 > えさ（無条件刺激）→ だ液（無条件反応）
 > ベルとえさを何度も一緒に出す → ベルだけ（条件刺激）→ だ液（条件反応）
 えさなしでベルだけを続けると、反応は弱まります。これが消去です。少し休むと、一時的にもどることがあります（自発的回復）。
@@ -589,7 +590,7 @@ Rats that wandered through a maze without food later ran it quickly once food ap
 > ボタンを押すと目覚ましが止まる → 押すことがふえる：負の強化
 ? 子どもが泣きわめき、親が静かにさせようとお菓子を買った。強化されたのは？ ｜ 両方。子はお菓子を、親は静けさを得た。
 # ほうびなしの学習
-えさのない迷路を歩いたネズミは、あとでえさが置かれると、すぐに速く走れました。見せていなかっただけで、頭の中に地図（認知地図）ができていたのです。人は、ほかの人を見るだけでも学びます（観察学習）。
+では、ほうびがなければ、学べないのでしょうか。えさのない迷路を何日も歩いたネズミは、あとで出口にえさが置かれると、すぐに迷わず走れるようになりました。えさがない間も、頭の中に迷路の地図（認知地図）ができていたのです。人は、ほかの人を見るだけでも学びます（観察学習）。
 ! 負の強化は、罰ではありません。行動をふやすほうの働きです。`,
     m: [['Generalization and discrimination', 'A child bitten by a small dog may fear all small dogs (generalization). When the child learns that the neighbor’s dog is safe, that is discrimination. A conditioned signal can even become the base for a new one (higher-order conditioning).'],
       ['Schedules of reinforcement', 'Rewarding every action teaches fast, but the action also stops fast. Partial reward lasts longer. Fixed ratio: every tenth item earns pay. Variable ratio: slot machines, which give the highest and steadiest rate. Fixed interval: we work harder just before a deadline. Variable interval: checking for messages that come at unknown times.'],
@@ -597,8 +598,8 @@ Rats that wandered through a maze without food later ran it quickly once food ap
       ['Nature sets limits', 'Rats that became sick after drinking sweet water avoided the taste, even hours later. They linked sickness with taste, not with lights or sounds. So not every signal joins every event equally well. Trained raccoons, too, slid back into “washing” coins instead of saving them (instinctive drift).'],
       ['Insight', 'Köhler’s chimpanzees seemed to solve problems suddenly, for example by stacking boxes. Later work showed that earlier experience with the tools matters a great deal.']],
     mj: [['般化と弁別', '小さな犬にかまれた子が、小さな犬をみなこわがるのが般化です。となりの家の犬は安全だと分かるようになるのが弁別です。条件刺激を土台にして、また新しい条件づけができることもあります（高次条件づけ）。'],
-      ['強化スケジュール', '毎回ほうびを出すと早く身につきますが、やめるとすぐ消えます。時々のほうびは、長く続きます。固定比率は「10個作るごとに支払い」。変動比率はスロットマシンで、回数がいちばん多く安定します。固定間隔では、締め切りの前にがんばります。変動間隔は、いつ来るか分からない連絡の確認です。'],
-      ['シェイピングと迷信行動', 'シェイピングは、目標に近い小さな行動から順に強化して、新しい行動を作る方法です。ほうびが偶然来た時は、その直前の行動がくり返されることもあります。スキナーはハトでこれを報告しました。「勝てるペン」も、同じしくみかもしれません。'],
+      ['強化スケジュール', '毎回ほうびを出すと早く身につきますが、やめるとすぐ消えます。時々のほうびは、長く続きます。出し方は4つあります。固定比率は、決まった回数ごと（10個作るごとの支払い）。変動比率は、何回目か分からない（スロットマシン）。行動の回数がいちばん多く、安定するのはこれです。固定間隔は、決まった時間ごとで、その時が近づくと行動がふえます（締め切り前の勉強）。変動間隔は、いつか分からない（来ているかもしれない連絡の確認）。'],
+      ['シェイピングと迷信行動', 'シェイピングは、目標に近い小さな行動から順に強化して、新しい行動を作る方法です。ほうびが偶然来た時は、その直前の行動がくり返されることもあります。スキナーはハトでこれを報告しました。「このペンを使うと、試験がうまくいく」というげんかつぎも、同じしくみかもしれません。'],
       ['生まれつきの限界', '甘い水を飲んだあと気分が悪くなったネズミは、何時間あとのことでも、その味をさけました（味覚嫌悪学習）。気分の悪さは、光や音より味と結びつきやすいのです。どんな合図でも同じように学べるわけではありません。硬貨をためるように教えたアライグマが、硬貨をこすり合わせて「洗う」動きにもどった例もあります（本能的逸脱）。'],
       ['洞察学習', 'ケーラーのチンパンジーは、箱を積むなどして、急に問題を解いたように見えました。のちの研究では、道具を前に使った経験が大きく効くことが分かっています。']],
     qa: [
@@ -621,7 +622,7 @@ Rats that wandered through a maze without food later ran it quickly once food ap
       s: ['Classical: signal and event.', 'Operant: action and result.', 'Reinforcement increases, punishment decreases.'], sj: ['古典的条件づけ：合図と出来事。', 'オペラント条件づけ：行動と結果。', '強化はふやす、罰はへらす。'],
       k: ['classical conditioning', 'operant conditioning', 'Reinforcement'], kj: ['古典的条件づけ', 'オペラント条件づけ', '強化'],
       pre: ['An unpleasant sound stops when you act, and you act more often. What happened?', ['Punishment', 'Extinction', 'Reinforcement'], 'Reinforcement. The action became more frequent.', 2],
-      prej: ['行動したら、いやな音が止まった。その行動がふえた。起きたのは？', ['罰', '消去', '強化'], '強化。行動がふえている。', 2],
+      prej: ['ボタンを押したら、いやな音が止まった。それから、ボタンを押すことがふえた。起きたのは？', ['罰', '消去', '強化'], '強化。行動がふえている。', 2],
       tr: 'Pick a habit. Write what comes just before it and what comes just after it.', trj: '習慣を1つ選び、その直前にあることと、直後に得ていることを書く。',
       tm: 'Before: I sit on the sofa. After: a funny video sometimes appears. The sofa is the signal, and the video is the reward.', tmj: '直前：ソファにすわる。直後：たまにおもしろい動画が出る。ソファが合図で、動画がほうび。',
       now: ['Notifications are signals, and new messages are rewards that come at unknown times.', 'Turning off the signal is often easier than fighting the habit.'], nowj: ['通知は合図、新しい連絡は、いつ来るか分からないほうび。', '習慣とたたかうより、合図を消すほうがやさしいことが多い。'] },
@@ -648,12 +649,12 @@ Remembering depends on cues. A cue works well when it was there when you learned
 ! Forgetting is not always loss. Often the memory remains, and only the path is missing.`,
     bdj: `# 3つの入れ物
 > 感覚記憶：見たもの、聞いたものが、ほんの一瞬残る
-> 短期記憶：少しの数を、くり返さなければ30秒足らず
+> 短期記憶：少しの数だけ。くり返さなければ、30秒足らずで消える
 > 長期記憶：一生残ることもある
 感覚記憶のうち、注意を向けたものだけが短期記憶に入ります。短期記憶は小さく、昔は「7つほど」と言われました。今は「4つほどのまとまり」と考える研究が多くあります。
 - チャンク化：ばらばらのものを、大きなまとまりにすること
 - 作業記憶：情報を置いておきながら、同時に使う働き
-? 「19452001」が、でたらめな8つの数字より覚えやすいのは？ ｜ 知っている2つの年、という2つのまとまりになるから。
+? 「19452001」は、でたらめに並んだ8つの数字より覚えやすい。なぜ？ ｜ 「1945年」と「2001年」という、知っている2つの年に分けると、2つのまとまりですむから。
 # 取り出す
 思い出せるかは、手がかりしだいです。覚えた時にもあった手がかりが、よく効きます（符号化特定性）。用事を忘れても、もとの部屋にもどると思い出すことがあります。昔の友だちの名前も、写真を見るとふと出てくることがあります。記憶は、思い出すたびに、かけらと予想から組み立て直されます。だから、自信があってもまちがうことがあります。
 # なぜ忘れるか
@@ -669,7 +670,7 @@ Remembering depends on cues. A cue works well when it was there when you learned
       ['What helps', 'Test yourself instead of rereading. Spread practice over days. Give the material meaning and several cues. Overlearning, practice after you can already do it, helps, but part of the gain fades within weeks.']],
     mj: [['作業記憶の部品', 'バドリーのモデルには、音と言葉をくり返す「音韻ループ」、絵や場所を置く「視空間スケッチパッド」、注意を割りふる「中央実行系」があります。のちに、情報をまとめる「エピソード・バッファ」が足されました。2つの話を同時に聞くのはむずかしいのに、絵をかきながら話を聞けるのは、使う部品が違うからです。'],
       ['長期記憶の種類', '言葉にできるのが宣言的（顕在）記憶で、知識（意味記憶）と出来事（エピソード記憶）があります。自転車の乗り方のように、することで表れるのが非宣言的（潜在）記憶です。両側の海馬の多くを手術で失った患者H.M.は、新しい出来事を覚えられなくなりました。それでも、鏡を見ながら線をなぞる練習は、日ごとに上手になりました。'],
-      ['2つの向き', '前向性健忘は、けがのあとの新しい出来事を覚えられないこと。逆向性健忘は、けがの前の出来事を失うこと。順向干渉は、古い学習が新しい学習をじゃますることで、前のパスワードを打ってしまう時です。逆向干渉は、新しい学習が古い学習をじゃますることです。'],
+      ['2つの向き', '記憶の失い方にも、じゃまのされ方にも、2つの向きがあります。けがなどで記憶を失う時、そのあとの新しい出来事を覚えられないのが前向性健忘、それより前の出来事を思い出せないのが逆向性健忘です。干渉では、古い学習が新しい学習のじゃまをするのが順向干渉です。パスワードを変えたのに、前のものを打ってしまう時がそうです。反対に、新しい学習が古い学習のじゃまをするのが逆向干渉です。'],
       ['場所と気分', '1975年の有名な研究では、ダイバーは覚えた場所で思い出すほうが成績がよいとされました。2021年にていねいにくり返した研究では、同じ結果になりませんでした。気分が手がかりになるという結果も、報告したバウアー自身が、あとで再現できませんでした。場所や気分の効果は、教科書で言われるほど大きくも確かでもなさそうです。'],
       ['役に立つ覚え方', '読み直すより、自分に問題を出す。日を分けて練習する。意味をつけ、手がかりをふやす。できるようになってからも続ける「過剰学習」も役に立ちますが、その効果の一部は数週間で薄れます。']],
     qa: [
@@ -678,7 +679,7 @@ Remembering depends on cues. A cue works well when it was there when you learned
       ['After changing your phone’s passcode, your fingers keep entering the old one. What is this?', 'Old learning gets in the way of the new', ['New learning wipes out the old one', 'The new passcode was never encoded', 'The old passcode has decayed'], 'This is proactive interference.',
         'スマホの暗証番号を変えたのに、つい前の番号を打ってしまう。何が起きている？', '古い学習が、新しいほうのじゃまをしている', ['新しい学習が、古いほうを消してしまっている', '新しい番号が、一度も頭に入っていない', '古い番号が、時間とともに薄れている'], 'これを順向干渉と言う。'],
       ['Which plan gives the best memory two weeks later, with the same total time?', 'Four short self-tests on different days', ['One long evening of rereading', 'Reading four times on the last morning', 'Copying the text neatly once'], 'Retrieval practice and spacing both help lasting memory.',
-        '合計の時間は同じ。2週間後に、いちばんよく覚えていると考えられる勉強は？', '日を分けて4回、自分に短い問題を出す', ['ひと晩、長い時間をかけて何度も読み直す', '最後の朝に、続けて4回読む', '文章を1回、時間をかけてきれいに書き写す'], '思い出す練習と、間をあけることの、両方が効く。'],
+        'どの勉強も、合計の時間は同じだとする。2週間後に、いちばんよく覚えていると考えられるのは？', '日を分けて4回、自分に短い問題を出す', ['ひと晩、長い時間をかけて何度も読み直す', '最後の朝に、続けて4回読む', '文章を1回、時間をかけてきれいに書き写す'], '思い出す練習と、間をあけることの、両方が効く。'],
       ['A patient cannot remember meeting you yesterday, but gets better each day at a puzzle. What does this suggest?', 'Memory for events and memory for skills are separate', ['The patient remembers you but is pretending to have forgotten', 'Skills are not kept in memory at all', 'The puzzle itself becomes a little easier with each new day'], 'One system can fail while another still works.',
         'ある患者は、昨日会ったことを覚えていない。それなのに、パズルは日ごとに上手になる。ここから考えられることは？', '出来事の記憶と、技の記憶は、別のしくみである', ['この人は、本当は覚えていて、忘れたふりをしている', '技は、記憶とは関係がない', 'パズルが、日ごとにやさしくなっている'], '片方がこわれても、もう片方は働くことがある。'],
       ['A witness was asked, “How fast was the car when it smashed into the other?” Why is this wording a problem?', 'It can change the memory that is rebuilt', ['It is too short to understand', 'Witnesses cannot remember speed', 'It erases all the witness’s other memories'], 'A leading word becomes one of the pieces used in rebuilding.',
@@ -718,11 +719,13 @@ If any layer fails, the message suffers.
 Letters build words, and words also help us see letters. After reading “doctor,” we recognize “nurse” faster. This is priming. In a story we go further. “Mina slipped. She held her knee.” We supply that she is Mina and that the fall hurt the knee. Most of us never notice that we filled the gap.
 ! Understanding is not adding up words. The reader builds a scene, using what is not written.`,
     bdj: `# 言葉を、言葉にしているもの
+人間の言葉には、大事な特徴が3つあります。
 > 超越性：昨日のこと、遠くの場所のことも話せる
 > 恣意性：「いぬ」という音は、犬に似ていない
 > 生産性：少しの音から、新しい文を限りなく作れる
 動物も伝え合いますが、これらすべてを人間と同じほど備えたものは、知られていません。
 # 重なった層
+言葉は、小さな音から使い方まで、5つの層が重なってできています。
 - 音素：意味を変える、いちばん小さな音。「かさ」と「ささ」の k と s
 - 形態素：意味を持つ、いちばん小さな単位。「お茶」は「お」と「茶」の2つ
 - 統語：語を並べて文にする決まり
@@ -861,6 +864,7 @@ Self-determination theory says that people grow when three needs are met: autono
     bdj: `# 向きと、強さ
 動機づけとは、行動に向きと強さを与え、続けさせる働きです。
 # 昔からの答え
+人は、なぜ動くのでしょう。昔から、いくつもの答えが出されてきました。
 > 本能：進化が用意した行動がある。ただ、名前をつけただけでは説明にならない
 > 動因低減：体はバランス（ホメオスタシス）を保とうとする。足りないと動因が生まれ、それをへらすために動く
 > 覚醒：私たちは刺激も求める。少なすぎても、多すぎてもいけない
@@ -888,7 +892,7 @@ Self-determination theory says that people grow when three needs are met: autono
       ['Leo already loves reading. His father promises money for each book. Later the money stops and Leo reads less than before. What is the best explanation?', 'He came to see reading as something done for pay', ['He had read the interesting books in the house by then', 'Money destroys the ability to read', 'He had never really enjoyed reading, even before the money'], 'An expected, tangible reward can crowd out interest.',
         'もともと本が好きなレオに、父が1冊ごとにお金を約束した。やがてお金がなくなると、レオは前より読まなくなった。いちばんよい説明は？', '読書を「お金のためにすること」と見るようになった', ['おもしろい本を、その間に全部読み終えてしまった', 'お金は、読む力をこわす', '初めから、読書を楽しめなかった'], '約束された、形のあるごほうびが、興味を押しのけた。'],
       ['A manager must motivate people to sort ten thousand old papers by date. Which plan fits the evidence?', 'Explain why it matters and pay for the amount done', ['Give no pay, because rewards always ruin interest', 'Tell them that the work is fun', 'Punish the slowest person each day'], 'With dull work there is little interest to lose, and rewards help quantity.',
-        '古い書類1万枚を日付順に並べる仕事がある。研究の結果に合う進め方は？', '必要な理由を伝え、進んだ量に応じて払う', ['ごほうびは興味をこわすので、何も払わない', '「楽しい仕事だ」と言って聞かせる', '毎日、いちばん遅い人に罰を与える'], '退屈な仕事には、失う興味があまりない。量をふやすには報酬が役立つ。'],
+        '古い書類1万枚を日付順に並べる、退屈な仕事を人にたのむ。研究の結果に合うたのみ方は？', '必要な理由を伝え、進んだ量に応じて払う', ['ごほうびは興味をこわすので、何も払わない', '「楽しい仕事だ」と言って聞かせる', '毎日、いちばん遅い人に罰を与える'], '退屈な仕事には、失う興味があまりない。量をふやすには報酬が役立つ。'],
       ['A coach wants to support all three needs. Which sentence does this best?', '“Choose one drill. You improved your pass. We are with you.”', ['“Do exactly what I say today and you will win the match.”', '“You are the best player here by far.”', '“Train hard or lose your place.”'], 'It offers choice, information about progress, and belonging.',
         'コーチが、自律性・有能感・関係性の3つを支えたい。いちばん合う言葉は？', '「練習を1つ選んで。パスがよくなったね。みんなで見ているよ」', ['「私の言うとおりにだけ動きなさい。そうすれば、必ず次の試合に勝てる」', '「君は、この中でだんぜん上手だ」', '「がんばらないと、試合に出さない」'], '選べること、上達の知らせ、つながりの3つが入っている。'],
       ['In hard times, people in a shelter still sing together and help each other. What does this say about a strict “ladder” of needs?', 'Belonging matters even before lower needs are fully met', ['Food and safety are not real needs, because people can sing', 'Friendship matters to people who already have enough to eat', 'Singing removes hunger'], 'Needs can matter at the same time.',
@@ -933,6 +937,7 @@ Ekman argued that six emotions have faces known everywhere: joy, sadness, anger,
 感情には役目があります。恐れは危険から遠ざけ、笑顔は人を招きます。
 ? 「今週ずっと、なんとなく重い。理由は分からない」。感情？ 気分？ ｜ 気分。長く続き、原因がはっきりしない。
 # どちらが先か
+こわい時、心臓がどきどきします。体の変化と「こわい」という感じは、どちらが先なのでしょう。
 > ジェームズ＝ランゲ説：体が先に変わり、それに気づくことが感情になる
 > キャノン＝バード説：体の変化と感じは、同時に始まる
 > シャクター＝シンガー説（2要因説）：体が高ぶり、状況を見て名前をつける
