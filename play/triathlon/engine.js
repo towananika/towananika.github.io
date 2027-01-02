@@ -2,7 +2,7 @@
 // 書いた言葉は、ここで読む。サーバーにもAIにも送らない。せりふと数字は案
 (function (root) {
   'use strict';
-  const SITE = typeof module !== 'undefined' && module.exports ? require('./site.js') : root.TRI_SITE; // 道、家、店を置ける所をさがす
+  const SITE = typeof module !== 'undefined' && module.exports ? require('./site.js') : root.TRI_SITE, SOUDAN = typeof module !== 'undefined' && module.exports ? require('./soudan.js') : root.TRI_SOUDAN; // 道、家、店を置ける所をさがす
   // 町の1日 = 本当の何ミリ秒か。速さはここだけで変える。NORMAL はいつもの速さ（2027-01-02 本人「いまは初期の開発時期なのではやめて」→ 1日1秒。落ちついたら mid に戻す案）
   const SPEED = { slow: 60e3, mid: 10e3, fast: 1e3 }, NORMAL = 'fast';
   const REST = 9e7; // はなれている間も、見ている時と同じ速さで進む（本人「できれば時間おなじにして」）。上限は日付を計算できる所まで
@@ -498,8 +498,14 @@
     if (m === 'sos') return { out: [say(S.id, { mio: 'いまの声、聞こえたよ。……ここにいるね。でも、わたしだけで聞いちゃ、だめだと思う。', genta: '……聞こえた。ちゃんと、聞こえた。おれだけじゃなくて、近くの大人にも言ってほしい。', sora: '聞こえたよ。冗談は言わない。ぼくより近くにいる人にも、いまのを言ってほしいな。' }[S.id])], built, sos: 1 };
     if (m === 'private') return { out: [say(S.id, pick(S, ['それは、ここでは言わないことになってるんだ。声は、声のままがいい。'])), say('ai', '名前、住所、電話番号は、ここに書かないでください。')], built };
     if (m === 'nope') { S.stress = Math.min(4, S.stress + 1); return { out: [say(S.id, 'その話は、しない。')], built }; }
-    if (m === 'rude' || m === 'push') { S.stress = Math.min(4, S.stress + 1); out.push(say(S.id, pick(S, c[m]))); if (S.stress >= 3) out.push(say('ai', c.n + 'さんの声が、いつもとちがいます。きょうは休みにしませんか。')); return { out, built }; }
+    if (m === 'rude' || m === 'push' && !(S.ask && S.ask.on)) { S.stress = Math.min(4, S.stress + 1); out.push(say(S.id, pick(S, c[m]))); if (S.stress >= 3) out.push(say('ai', c.n + 'さんの声が、いつもとちがいます。きょうは休みにしませんか。')); return { out, built }; }
 
+    // 相談の返事を待っている時（soudan.js）。たのみ事や質問なら、いつもどおりに聞く
+    if (S.ask && S.ask.on && !S.plan && SOUDAN) {
+      const a = SOUDAN.answer(S, t); if (a && a.no && (m && m !== 'rest' || r.o && r.want || answer(S, t, r, out))) { if (out.length) return { out, built }; } else if (a) {
+        for (const [w, x] of a.out) out.push(say(w, x)); if (a.o && !S.built.some((b) => b.o === a.o && b.p === a.p)) propose(S, makePlan(S, Object.assign(read(''), { o: a.o, p: a.p })), out, false); return { out, built, ruled: a.done ? 1 : 0 };
+      }
+    }
     if (S.del) { const b = S.built.find((x) => x.b === S.del.b && x.o === S.del.o && x.p === S.del.p); S.del = null; if (b && /^(うん|はい|ok|お願い|おねがい|そう|片づけて|なくして|こわして|いいよ|本当に)/i.test(t)) return clear(b); if (/^(いいえ|いや|だめ|やめ|やっぱり|待って|ううん)/.test(t)) { out.push(say(S.id, { mio: 'うん、のこしておくね。', genta: 'おう、のこす！', sora: '了解。のこしておくよ。' }[S.id])); return { out, built }; } }
     if (!(S.plan && /なぜ|なんで|どうして/.test(t)) && answer(S, t, r, out)) return { out, built };
     const quit = r.o && /やめ(て|よう|る|とく)|いらな|消して|キャンセル|なしで/.test(t) && !/やめないで/.test(t);
