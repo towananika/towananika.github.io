@@ -52,7 +52,7 @@ Many of Freud’s claims are hard to test, and his childhood stages have little 
 > 合理化：「もともと、あの仕事はほしくなかった」
 > 昇華：攻撃したい気持ちが、スポーツや芸術になる
 # はなれていった人たち
-弟子や後の人は、中心を動かしました。アドラーは、人は劣等感を乗りこえ、仲間の中に居場所を求めると見ました。ユングは、人類が共通に持つ集合的無意識を加えました。エリクソンは、一生を8つの段階に分け、それぞれに乗りこえる課題があるとしました。
+フロイトの弟子や、あとに続いた人たちは、「人を動かす中心は何か」に、別の答えを出しました。アドラーは、人は劣等感を乗りこえ、仲間の中に居場所を求めると見ました。ユングは、人類が共通に持つ集合的無意識を加えました。エリクソンは、一生を8つの段階に分け、それぞれに乗りこえる課題があるとしました。
 # 今の見方
 フロイトの主張には、確かめにくいものが多くあります。子どもの時の段階の説は、あまり支持されていません。それでも「心の多くは、気づかない所で働く」という大きな考えは、今の研究でも支持されています。
 ! 無意識とは、かくれたもう1人の自分ではありません。気づかないうちに進む働きのことです。`,
@@ -81,10 +81,10 @@ Many of Freud’s claims are hard to test, and his childhood stages have little 
       ['A 17-year-old tries three clubs and two part-time jobs and says, “I want to know who I am.” How would Erikson see this?', 'As the work of building an identity', ['As a sign that the first year went wrong', 'As a symptom that must be treated', 'As the collective unconscious breaking through'], 'Trying things out is part of the task of youth.',
         '17歳の人が、3つの部活と2つのアルバイトを試し、「自分がどんな人か知りたい」と言う。エリクソンなら？', '自分らしさ（同一性）を作っている途中と見る', ['生まれて1年目に、失敗した印だと見る', '治療が要る症状だと見る', '集合的無意識が、あふれ出したと見る'], '試すことは、若い時期の課題の一部。']],
     f: { b: 'Freud opened the question of what we do not notice in ourselves. Many details failed, but the question stayed.', bj: 'フロイトは「自分では気づかない心」という問いを開いた。細かい説の多くは外れたが、問いは残った。',
-      s: ['Id wants, superego judges, ego arranges.', 'Defenses soften anxiety.', 'Adler, Jung and Erikson moved the center.'], sj: ['イドは求め、超自我は裁き、自我は間を取る。', '防衛機制は、不安をやわらげる。', 'アドラー、ユング、エリクソンは中心を動かした。'],
+      s: ['Id wants, superego judges, ego arranges.', 'Defenses soften anxiety.', 'Adler, Jung and Erikson moved the center.'], sj: ['イドは求め、超自我は裁き、自我は間を取る。', '防衛機制は、不安をやわらげる。', 'アドラー、ユング、エリクソンは、フロイトとは別のものを中心に置いた。'],
       k: ['unconscious', 'defense mechanisms', 'Ego'], kj: ['無意識', '防衛機制', '自我'],
       pre: ['“I did not want it anyway,” says someone who lost. What does this do for the person?', ['It softens the pain', 'It wins the game', 'It proves the prize was bad'], 'It softens the pain. Freud’s school called this a defense.', 0],
-      prej: ['負けた人が「別にほしくなかった」と言う。これは、その人に何をしている？', ['つらさをやわらげる', '勝ったことにする', '賞が悪い物だと証明する'], 'つらさをやわらげる。これを防衛機制の1つと考えた。', 0],
+      prej: ['賞をとれなかった人が「別にほしくなかった」と言う。この言葉は、その人にとって、どんな働きをしている？', ['つらさをやわらげる', '勝ったことにする', '賞が悪い物だと証明する'], 'つらさをやわらげる。これを防衛機制の1つと考えた。', 0],
       tr: 'Recall an excuse you made to yourself. Write what it protected you from.', trj: '自分に言い聞かせた言い訳を1つ思い出し、何から自分を守っていたのかを書く。',
       tm: 'I said the class was useless. It protected me from the thought that I had not studied.', tmj: '「あの授業は役に立たない」と言った。勉強していなかったと認めることから、自分を守っていた。',
       now: ['Online we often “analyze” people we have never met.', 'Use these ideas on your own excuses first.'], nowj: ['ネットでは、会ったこともない人の心を「分析」しがち。', 'この考えは、まず自分の言い訳に使ってみよう。'] },
@@ -117,6 +117,7 @@ Questionnaires are quick and easy to compare, but people can answer to look good
 > 開放性・誠実性・外向性・協調性・神経症傾向
 こうした特性の個人差の約40%は、遺伝の違いと関係しています。特性はかなり安定していますが、若い大人の時期には、平均すると、誠実で落ち着いた方向に変わります。
 # 測る
+性格の検査がよいものかどうかは、2つのことで決まります。
 - 信頼性：何度測っても、似た結果が出る
 - 妥当性：測りたいものを、本当に測れている
 質問紙は、手早く比べやすい検査です。ただ、よく見せようとして答えることもできます。あいまいな絵が何に見えるかを聞く投影法は、ごまかしにくい反面、読み取りがむずかしく、よい証拠があるのは点数の一部だけです。
@@ -149,7 +150,7 @@ Questionnaires are quick and easy to compare, but people can answer to look good
       s: ['Type is a box, trait is a scale.', 'Five broad traits.', 'Same result, and the right thing.'], sj: ['型は箱、特性は目盛り。', '5つの大きな特性。', '「いつも同じ」と「正しく測れている」は別。'],
       k: ['trait', 'Reliability', 'Validity'], kj: ['特性', '信頼性', '妥当性'],
       pre: ['A clock is always exactly ten minutes fast. What is it?', ['Reliable but not valid', 'Valid but not reliable', 'Both'], 'Reliable but not valid. It is stable and wrong.', 0],
-      prej: ['いつもぴったり10分進んでいる時計。これは？', ['安定しているが、正しくない', '正しいが、安定していない', '安定していて、正しい'], '安定しているが、正しくない。信頼性はあり、妥当性はない。', 0],
+      prej: ['いつもちょうど10分進んでいる時計がある。この時計が示す時刻は？', ['安定しているが、正しくない', '正しいが、安定していない', '安定していて、正しい'], '安定しているが、正しくない。信頼性はあり、妥当性はない。', 0],
       tr: 'Describe yourself once with a type and once with a scale. What changed?', trj: '自分を「型」で1回、「目盛り」で1回書いてみる。何が変わった？',
       tm: 'Type: “shy.” Scale: “quiet with strangers, average with friends.” The second one shows when.', tmj: '型：「人見知り」。目盛り：「初めての人には静か、友だちとはふつう」。2つ目は、いつそうなるかも分かる。',
       now: ['Type labels appear in profiles and even in job ads.', 'Ask: would I get the same label next month?'], nowj: ['タイプ名は、自己紹介や求人にまで出てくる。', '「来月受けても、同じ名前になる？」と聞いてみよう。'] },
@@ -171,6 +172,7 @@ Kelly saw everyone as a small scientist. We predict others using our own pairs o
 ! Self-efficacy is not general confidence. A person may be sure about cooking and unsure about speaking. It is about a task.`,
     bdj: `# 人は、育つ
 人間性心理学の人たちは「人を動かすのは、かくれた願いやごほうびだけではない」と言いました。マズローは健康な人を調べ、なれるものになろうとすることを自己実現と呼びました。ロジャーズは、よい関係の中では、人は自分から育つと考えました。
+そのためには、助ける人に3つのことが要ります。
 > 自己一致：助ける人が、仮面をかぶらない
 > 無条件の肯定的関心：「したことには反対でも、あなたは大切だ」
 > 共感的理解：相手の側から分かろうとする
@@ -297,12 +299,12 @@ Young people ask “Who am I?” Some explore before choosing, some accept what 
 > 前操作期（7歳ごろまで）：言葉やごっこ遊びができるが、見た目に引っぱられる
 > 具体的操作期（11歳ごろまで）：実際の物について、筋道を立てられる
 > 形式的操作期：「もし〜なら」を考えられる
-? 4本足の動物をみな「ワンワン」と呼ぶ子が、「ニャンニャン」を覚えた。あとのほうは？ ｜ 調節。分け方のほうを変えた。
+? 4本足の動物をみな「ワンワン」と呼ぶ子が、「ニャンニャン」も覚え、ネコとイヌを分けるようになった。これは、同化と調節のどちら？ ｜ 調節。分け方のほうを変えた。
 のちの研究では、子どもはピアジェが考えたより早くから、多くを知っていると分かりました。育ち方も、階段より、重なり合う季節に近いものです。
 # ヴィゴツキー：人と一緒に
 ヴィゴツキーは、少し助けがあればできることに目を向けました。「1人でできる」と「助けがあればできる」の間が、発達の最近接領域です。よい助けは、少しずつ外していきます。
 # 若者と、そのあと
-若い時は「自分はどんな人か」を問います。試してから選ぶ人、人が決めた道を受け入れる人、まださがしている人がいます。大人になると、速さは早くから落ち始めますが、知っている言葉は、年を重ねてもふえることがあります。
+考え方の育ちは、子どもの時だけでは終わりません。若い時は「自分はどんな人か」を問います。試してから選ぶ人、人が決めた道を受け入れる人、まださがしている人がいます。大人になると、速さは早くから落ち始めますが、知っている言葉は、年を重ねてもふえることがあります。
 ! 自尊感情は、10代でいちばん低くなるわけではありません。平均すると、10代の初めは横ばいで、そのあと60歳ごろまで上がります。`,
     m: [['Conservation and other minds', 'A preoperational child says the tall glass has more juice, because the child looks at height and ignores width (centration). Around age four to five, most children also begin to understand that another person can believe something false.'],
       ['Kohlberg’s moral stages', 'He asked for reasons, not answers: to avoid punishment (preconventional), to be good and keep the rules (conventional), or for principles such as human rights (postconventional). Critics say that the ladder favors one culture’s idea of justice, that care for others is also moral, and that good reasons do not guarantee good acts.'],
@@ -334,7 +336,7 @@ Young people ask “Who am I?” Some explore before choosing, some accept what 
       s: ['Fit it in, or change the frame.', 'Help, then let go.', 'Speed falls early, words keep growing.'], sj: ['当てはめるか、枠を変えるか。', '助けて、少しずつ手をはなす。', '速さは早く落ち、言葉はふえつづける。'],
       k: ['assimilation', 'accommodation', 'zone of proximal development'], kj: ['同化', '調節', '発達の最近接領域'],
       pre: ['When is the best moment to help a learner?', ['When the task is easy alone', 'When the task works with a little help', 'When the task is impossible'], 'When it works with a little help.', 1],
-      prej: ['人を助けるのに、いちばんよいのは？', ['1人で楽にできる時', '少し助ければできる時', 'どうしてもできない時'], '少し助ければできる時。', 1],
+      prej: ['だれかが新しいことを覚えるのを手伝う。助けがいちばん役に立つのは、どんな時？', ['1人で楽にできる時', '少し助ければできる時', 'どうしてもできない時'], '少し助ければできる時。', 1],
       tr: 'Think of something you can do only with help. Write which part of the help could be removed first.', trj: '助けがあればできることを1つ思いうかべ、最初に外せそうな助けを書く。',
       tm: 'Cooking curry with my sister. Next time I will cut the vegetables without asking.', tmj: '姉と作るカレー。次は、野菜の切り方を聞かずに切ってみる。',
       now: ['An AI can give the full answer at once.', 'Ask it for a hint first, and keep the last step for yourself.'], nowj: ['AIは、答えを全部すぐに出せる。', '先にヒントをもらい、最後の一歩は自分に残そう。'] },
@@ -342,7 +344,7 @@ Young people ask “Who am I?” Some explore before choosing, some accept what 
 
   // ---- 6. ふつうの線引き ----
   L(6, { ic: '📏', t: ['「ふつう」の線は、だれが引く？：心の不調の考え方', 'Who draws the line? Thinking about disorder'],
-    hk: ['Homosexuality was once listed as an illness. What changed, the people or the line?', '同性愛は、昔は病気の一覧に入っていた。変わったのは、人？ 線？'],
+    hk: ['Homosexuality was once listed as an illness. What changed, the people or the line?', '同性愛は、昔は病気の一覧に入っていた。変わったのは、人？ それとも、病気の線の引き方？'],
     bd: `# Four rulers, none perfect
 What makes a state of mind a disorder? People have used several rulers.
 > Rare in number: but a genius is rare, too
@@ -430,7 +432,7 @@ The manuals are boxes, but suffering comes in degrees. So newer editions also ra
 - 神経発達症群：自閉スペクトラム症、ADHDなど。小さい時から見られる
 ? 「試合のあと、2日間落ちこんだ」。うつ病？ ｜ これだけでは言えない。続く長さと、暮らしへの影響を見る。
 # 箱と、目盛り
-診断は箱ですが、つらさには程度があります。そこで、新しい版では重さも書きます。29の国の調査では、75歳までに約半分の人が何かの心の病気を経験すると見積もられました。若い時に始まることも多くあります。珍しくなく、治療もできます。
+診断は「当てはまる・当てはまらない」の2つに分ける箱ですが、つらさには程度があります。そこで、新しい版では重さも書きます。29の国の調査では、75歳までに約半分の人が何かの心の病気を経験すると見積もられました。若い時に始まることも多くあります。珍しくなく、治療もできます。
 ! ネットの一覧では、自分も友だちも診断できません。つらさが続き、暮らしにくい時は、医師や相談員に話しましょう。`,
     m: [['More groups in the manual', 'The DSM has about twenty chapters. Others include obsessive–compulsive, trauma-related, bodily symptom, eating, sleep, substance use and gambling, neurocognitive (such as dementia), and personality disorders. No one needs to memorize them; professionals look them up.'],
       ['What changed in 2013', 'DSM-5 stopped using five separate “axes.” It joined autism diagnoses into one spectrum, dropped the subtypes of schizophrenia, placed ADHD among neurodevelopmental conditions and recognized that it can continue in adults, and added gambling disorder beside substance use.'],
@@ -439,10 +441,10 @@ The manuals are boxes, but suffering comes in degrees. So newer editions also ra
     mj: [['ほかのグループ', 'DSMには約20の章があります。ほかに、強迫症、心的外傷に関わるもの、体の症状、食べること、眠り、物質使用とギャンブル、認知症などの神経認知障害、パーソナリティ症などがあります。覚える必要はありません。専門家も、本で確かめます。'],
       ['2013年に変わったこと', 'DSM-5は、5つの「軸」に分けて書く方法をやめました。自閉症の仲間を1つのスペクトラムにまとめ、統合失調症の下位分類をなくしました。ADHDを神経発達症に置き、大人でも続くことを認めました。物質使用の隣に、ギャンブル行動症を加えました。'],
       ['悲しみと、うつ病', '2013年より前は、大切な人を亡くしてすぐの時期は、ふつう、うつ病と診断しませんでした。別れが本当のうつ病の引き金になることもあるので、DSM-5はこの決まりをなくしました。2022年には「遷延性悲嘆症」が加わりました。ふつうの悲しみまで病気にしないか、という議論が続いています。'],
-      ['同じ名前でも違う理由', '「9つのうち5つ以上」で診断するなら、2人に共通する症状が1つだけ、ということも起こります。同じ名前の中に、違う道すじがあります。だから、治療はその人に合わせます。']],
+      ['同じ名前でも違う理由', '「9つの症状のうち5つ以上」で診断するなら、2人に共通する症状が1つだけ、ということも起こります。同じ名前の中に、違う道すじがあります。だから、治療はその人に合わせます。']],
     qa: [
       ['A diagnosis needs five of nine signs. Rin has signs 1–5; Sho has signs 5–9. What follows?', 'They share the name but only one sign', ['One of the two must have been diagnosed wrongly by the doctor', 'They need exactly the same treatment', 'They have nothing in common at all'], 'The same box can hold quite different people.',
-        '「9つのうち5つ」で診断される病気がある。リンは1〜5番、ショウは5〜9番の症状がある。言えることは？', '名前は同じでも、共通の症状は1つ', ['2人のうちのどちらかは、医師にまちがって診断されたはずだ', '2人には、まったく同じ治療が合う', '2人には、共通点が何もない'], '同じ箱の中に、かなり違う人が入る。'],
+        '「9つの症状のうち5つ以上」で診断される病気がある。リンには1〜5番、ショウには5〜9番の症状がある。2人について言えることは？', '名前は同じでも、共通の症状は1つ', ['2人のうちのどちらかは、医師にまちがって診断されたはずだ', '2人には、まったく同じ治療が合う', '2人には、共通点が何もない'], '同じ箱の中に、かなり違う人が入る。'],
       ['For three weeks Emi has lost interest in everything, sleeps badly and cannot go to work. What is the best next step?', 'Suggest that she see a doctor, and offer to go along', ['Tell her the name of the illness that you found online last night', 'Wait a few months, because sadness passes for everyone', 'Cheer her up and tell her to try harder at work'], 'It lasts, and daily life is hard. A professional should look.',
         'エミは3週間、何にも興味が持てず、よく眠れず、仕事にも行けない。まずするとよいことは？', '医師に見てもらうようすすめ、一緒に行こうと言う', ['ネットで調べた病気の名前を、本人に教えてあげる', '悲しみはだれでも過ぎるので、何か月か様子を見ていることにする', '元気を出して、もっとがんばるようにと励ます'], '長く続き、暮らしもつらい。専門家に見てもらう時。'],
       ['Why do newer manuals add ratings such as “mild” or “severe”?', 'The same box holds different degrees of trouble', ['So that patients can compare themselves and compete with each other', 'Because the names of illnesses were too long to write', 'Because severe cases cannot be treated'], 'Categories lose information about degree.',
@@ -486,6 +488,7 @@ Some problems have methods with especially good support, for example exposure fo
     bdj: `# おしゃべりとの違い
 心理療法は、訓練を受けた人が、会話と練習で行う、計画のある助けです。目標、時間、料金、秘密を守ることを、先に決めます。カウンセリングは、暮らしの中の悩みや選択を扱うことが多く、2つは重なり合っています。
 # 4つの入り口
+心理療法には、おもに4つの考え方があります。
 > 精神力動的：かくれたくり返しに気づく。治療者との関係の中でも見る
 > 人間性：尊重されて話を聞いてもらい、自分の方向を見つける
 > 行動：練習する。こわいものに、小さな段階で近づく（曝露）
@@ -548,17 +551,18 @@ In Asch’s experiment, people judged the length of lines after a group had give
 Milgram asked people to give shocks to a learner. The shocks were not real, but they did not know this. In the best-known version 26 of 40 went to the end. When the learner was close, or when others refused, far fewer did. In 2009 a safer, partial repeat found similar rates.
 ! This does not show that people are cruel. Many protested and suffered. It shows how much the situation weighs, and that it can be redesigned.`,
     bdj: `# 見られている時、かくれている時
+そばに人がいるだけで、力の出方は変わります。
 > 社会的促進：人が見ていると、簡単なことや慣れたことはうまくいきやすく、むずかしいことは下手になりやすい
 > 社会的手抜き：全体の合計しか見えないと、1人1人の力がへりやすい
 ? 大勢の前で、初心者と名人がビリヤードをする。助けられるのは？ ｜ 名人。初心者には、見られることがじゃまになる。
 手抜きは、1人1人の分が見え、その仕事が本人に大事だと、小さくなります。
 # 合わせる
 - 同調：命令されなくても、まわりに合わせて変えること
-アッシュの実験では、まわりがわざとまちがえたあとに、線の長さを答えました。答えの約3分の1はまわりに合わせたものでしたが、約4分の1の人は、1度も合わせませんでした。本当のことを言う味方が1人いるだけで、圧力は大きく弱まりました。
+アッシュの実験では、見本と同じ長さの線を選ぶ、簡単な問題を出しました。本当の参加者は1人だけで、ほかの人はみな協力者です。協力者は、わざと同じまちがいを答えます。そのあとに答えた参加者の答えは、約3分の1がまわりに合わせたものでした。でも、約4分の1の人は、1度も合わせませんでした。本当のことを言う味方が1人いるだけで、圧力は大きく弱まりました。
 > 情報的影響：「みんなのほうが、正しいのかも」
 > 規範的影響：「1人だけ目立ちたくない」
 # 従う
-ミルグラムは、人に電気ショックを与えるよう指示しました。本物ではありませんが、本人は知りません。有名な条件では、40人中26人が最後まで続けました。相手が近くにいる時や、ほかの人が断った時は、ずっとへりました。2009年に、安全な形で一部だけくり返した研究でも、割合は近いものでした。
+ミルグラムの実験では、参加者は「先生」の役になり、別の部屋の「生徒」がまちがえるたびに、電気ショックを強くするよう言われました。ショックは本物ではなく、生徒も協力者ですが、参加者は知りません。有名な条件では、40人中26人が最後まで続けました。相手が近くにいる時や、ほかの人が断った時は、ずっとへりました。2009年に、安全な形で一部だけくり返した研究でも、割合は近いものでした。
 ! 「人は残酷だ」という証拠ではありません。多くの人は抗議し、苦しみました。分かるのは状況の重さです。状況は、作り直せます。`,
     m: [['The first experiment, looked at again', 'Textbooks say that Triplett showed in 1898 that children wind a fishing reel faster together. When his data were analyzed again in 2005, there was very little evidence of an effect. Later studies support facilitation, but the famous first proof was weak.'],
       ['Culture, gender, secrecy', 'An analysis of 133 studies found more conformity in cultures that value the group. Early claims that women conform much more did not hold up well: differences are small and depend on the topic and on being watched. When answers are secret, conformity falls.'],
@@ -578,10 +582,10 @@ Milgram asked people to give shocks to a learner. The shocks were not real, but 
       ['What do Milgram’s different versions show best?', 'Obedience rises and falls with the situation', ['Some people are born obedient, and the others are born free', 'People enjoy hurting a stranger if it is allowed', 'Shocks are a good way to teach'], 'Distance and other people’s refusal changed the result greatly.',
         'ミルグラムが条件を変えて行った実験から、いちばんよく分かることは？', '従うかどうかは、状況で大きく変わる', ['生まれつき従う人と、生まれつき自由な人に分かれている', '許されるなら、人は他人を傷つけることを楽しむ', '電気ショックは、教えるのによい方法だ'], '相手との近さや、ほかの人が断るかで、結果は大きく変わった。'],
       ['A pianist plays a well-known piece better at a concert than at home, but makes mistakes in a piece she has just begun. Why?', 'An audience helps practiced skills and hurts new ones', ['Concert pianos are easier for old pieces than for new pieces', 'She does not like the new piece', 'The audience knew the old piece'], 'Arousal strengthens the response that comes most easily.',
-        'あるピアニストは、弾き慣れた曲は家より演奏会のほうがうまい。でも、習い始めた曲ではまちがえる。なぜ？', '見られると、慣れたことは伸び、新しいことは乱れる', ['演奏会のピアノは、古い曲より新しい曲のほうが弾きにくく作られている', '新しい曲が、好きではない', '客が、古い曲のほうを知っていた'], '高ぶりは、いちばん出やすい反応を強める。']],
+        'あるピアニストは、弾き慣れた曲は家より演奏会のほうがうまい。でも、習い始めたばかりの曲は、演奏会のほうがまちがいが多い。なぜ？', '見られると、慣れたことは伸び、新しいことは乱れる', ['演奏会のピアノは、古い曲より新しい曲のほうが弾きにくく作られている', '新しい曲が、好きではない', '客が、古い曲のほうを知っていた'], '高ぶりは、いちばん出やすい反応を強める。']],
     xa: [
       ['You faint on a busy street and wake for a moment. What should you say?', '“You with the red bag, please call an ambulance.”', ['“Somebody, please do something! Help! I am hurt!”', '“Is anyone here a kind person?”', 'Nothing, because a crowd always acts'], 'Naming one person ends the spreading of responsibility.',
-        'にぎやかな道でたおれ、少しだけ意識がある。何と言うのがよい？', '「赤いかばんのあなた、救急車をお願いします」', ['「だれか、何とかしてください！」', '「どなたか、親切な方はいませんか」', '何も言わない。人が多いので、だれかが動く'], '1人を指すと、責任が分かれない。'],
+        'あなたは、にぎやかな道でたおれた。意識はあり、少しなら話せる。まわりの人に、何と言うのがよい？', '「赤いかばんのあなた、救急車をお願いします」', ['「だれか、何とかしてください！」', '「どなたか、親切な方はいませんか」', '何も言わない。人が多いので、だれかが動く'], '1人を指すと、責任が分かれない。'],
       ['A nurse is told by a doctor to give a dose that looks wrong. Which hospital rule uses the lesson of this research?', 'Anyone may stop and check, and will be thanked', ['Orders must be followed quickly without questions', 'Only the most obedient nurses are hired', 'Mistakes are announced to shame the person'], 'Change the situation so that refusing is easy.',
         '看護師が、医師から、多すぎるように見える薬の量を指示された。研究の教えを生かした病院の決まりは？', 'だれでも止めて確かめてよく、それに感謝する', ['指示には、質問をせず、急いで従うことにする', 'いちばん素直な看護師を選んで雇う', 'まちがえた人の名前を、みんなの前で発表する'], '断りやすいように、状況のほうを変える。']],
     f: { b: 'Others can lift us, make us lazy, bend our answers, or lead us to obey. Situations can be redesigned.', bj: '人がいると、力が出たり、手を抜いたり、答えを合わせたり、従ったりする。状況は作り直せる。',
@@ -612,6 +616,7 @@ Changing the thought is often easier than changing the act. A repeat of one clas
 In some societies people often describe themselves through relationships, and in others through their own traits. Where “we” is important, people care about face and try to read what is not said. But within every country people differ greatly.
 ! Attitudes do not decide acts by themselves. Tests of hidden bias predict one person’s behavior only weakly.`,
     bdj: `# 人を、すばやく読む
+私たちは、会ったばかりの人のことも、すぐに「こういう人だ」と決めます。その時に、よく働くくせがあります。
 > 初頭効果：先に知ったことが、重く効く
 > ハロー効果：1つよい所があると、ほかもよく見える
 - 帰属：行動の原因を、何かに決めること
@@ -621,10 +626,10 @@ In some societies people often describe themselves through relationships, and in
 # 心と行動が、合わない時
 - 認知的不協和：考えと行動がぶつかる時の、落ち着かなさ
 > 「たばこは体に悪い」＋「私は吸う」→ やめる。または「祖父は吸って90歳まで生きた」と言う
-行動を変えるより、考えを変えるほうが楽なことが多いのです。ただ、有名な実験の1つを39の研究室でくり返すと、結果はまちまちで、細かい所は議論が続いています。
+行動を変えるより、考えを変えるほうが楽なことが多いのです。ただ、自分の考えと反対の作文を書いてもらう有名な実験を、39の研究室でくり返すと、結果はまちまちで、細かい所は議論が続いています。
 # 「私たち」と「私」
 自分を人との関係で語ることの多い社会と、自分の特徴で語ることの多い社会があります。「私たち」を大切にする所では、体面を気にし、言われないことを察しようとします。でも、どの国の中でも、人による違いは大きいものです。
-! 態度だけで、行動は決まりません。かくれた偏見の検査も、1人の行動は弱くしか当てられません。`,
+! 態度だけで、行動は決まりません。本人も気づかない「かくれた偏見」を測る検査もありますが、それでも、1人1人の行動はあまり当てられません。`,
     m: [['Weiner’s three questions', 'After success or failure we ask: Is the cause in me or outside? Will it stay or change? Can I control it? “I did not prepare enough” is inside, changeable and controllable, so it leaves hope. “I am stupid” closes the door.'],
       ['Balance', 'Heider noted that we feel at ease when a friend shares our likes, and uneasy when a friend loves what we hate. Then we change our view of the thing, or of the friend.'],
       ['How large is a self-fulfilling prophecy?', 'A famous 1960s study said that teachers’ expectations raised children’s IQ. Later reviews find real but usually small effects. Teachers’ expectations are often right because they see the pupils’ work.'],
@@ -786,7 +791,7 @@ Exercise, slow breathing, tensing and releasing muscles (progressive relaxation)
       ['You notice “My shoulders are tight, and I am thinking about tomorrow,” and return to your breath without scolding yourself. What is this?', 'Mindfulness', ['Avoidance coping', 'Positive thinking', 'Progressive relaxation'], 'It is noticing without judging, not chasing the thought away.',
         '「肩がかたい。明日のことを考えているな」と気づき、自分を責めずに呼吸へもどる。これは？', 'マインドフルネス', ['さける対処', '前向きに考えること', '漸進的筋弛緩法'], '追いはらうのでなく、よい悪いを決めずに気づく。'],
       ['Which message changes the situation without attacking?', '“The noise after ten keeps me awake. Could you use headphones?”', ['“You are the worst neighbor in the world.”', '“It is fine. Please do not mind me. I can sleep in the daytime.”', '“Everyone in the building hates you.”'], 'It gives the fact, the effect and the request.',
-        '相手を責めずに、状況を変える言い方は？', '「10時すぎの音で眠れません。イヤホンを使ってもらえますか」', ['「あなたは、世界でいちばん迷惑な隣の人です」', '「大丈夫です。私のことは、どうか気にしないでください」', '「この建物の人は、みんなあなたがきらいです」'], '起きたこと、困っていること、お願いを伝えている。']],
+        '隣の部屋の夜おそい音で、眠れない。相手を責めずに、状況を変える言い方は？', '「10時すぎの音で眠れません。イヤホンを使ってもらえますか」', ['「あなたは、世界でいちばん迷惑な隣の人です」', '「大丈夫です。私のことは、どうか気にしないでください」', '「この建物の人は、みんなあなたがきらいです」'], '起きたこと、困っていること、お願いを伝えている。']],
     f: { b: 'Change what you can, care for yourself where you cannot, and do not do it alone.', bj: '変えられることは変え、変えられない所では自分をいたわる。1人でしない。',
       s: ['Problem or emotion?', 'Ties protect.', 'Sometimes the work must change, not you.'], sj: ['問題のほうか、気持ちのほうか。', 'つながりは、人を守る。', '変えるのは、自分でなく仕事のこともある。'],
       k: ['Problem-focused coping', 'Emotion-focused coping', 'mindfulness'], kj: ['問題焦点型の対処', '情動焦点型の対処', 'マインドフルネス'],
@@ -820,6 +825,7 @@ Safety training works best when people practice with their hands.
 - 選抜：だれを採るかを決める
 - 配置：その人に合う仕事を決める
 # 率いる
+よいリーダーとは、どんな人でしょう。研究者は、いくつもの面から調べてきました。
 > 特性：役に立つ性質はあるが、どんなリーダーにも合う一覧はない
 > 行動：はっきり示すことも、人を気づかうことも、学べる
 > 状況：初心者には指示を、慣れた人には自由を
@@ -834,7 +840,7 @@ Safety training works best when people practice with their hands.
       ['Two kinds of factors?', 'Herzberg said that pay and conditions only prevent dissatisfaction, while achievement and growth create satisfaction. His method, asking people to recall good and bad times, may itself have produced this split, since we credit ourselves for good times and blame conditions for bad ones.'],
       ['Fairness', 'Equity theory says that we compare what we give and get with what others give and get. Even good pay can hurt when a colleague receives more for the same work.'],
       ['Ethics of leading', 'We can ask about results (did it help most people?), about duties (were promises kept?), or about character (is this an honest person?). A leader who gets results by fear fails two of the three.']],
-    mj: [['検査は、費用に合う？', '選ぶ方法が役に立つのは、よく当たり、席より応募者がずっと多く、選びまちがいの損が大きい時です。公平かどうかも見ます。よく当たる方法でも、ある集団の人にだけ、とびらを閉ざすことがあるからです。'],
+    mj: [['検査は、費用に合う？', '選ぶ方法が役に立つのは、よく当たり、採用する人数より応募者がずっと多く、選びまちがいの損が大きい時です。公平かどうかも見ます。よく当たる方法でも、ある集団の人にだけ、とびらを閉ざすことがあるからです。'],
       ['リーダーの理論を、短く', 'レヴィンたちは、専制型、民主型、放任型を比べました。オハイオの研究者は「構造づくり」と「配慮」を分けました。フィードラーは、型と状況の相性を考えました。ハウスは、目標までの道をどう通りやすくするかを考えました。ハーシーとブランチャードの、相手の成熟に合わせて型を変えるモデルは、研修で人気がありますが、証拠は多くありません。'],
       ['2種類の要因？', 'ハーズバーグは、給料や条件は不満を防ぐだけで、満足を生むのは達成や成長だと言いました。ただ、よかった時と悪かった時を思い出してもらう調べ方そのものが、この分かれ方を作ったのかもしれません。人は、よい時は自分の力、悪い時は条件のせいにしがちだからです。'],
       ['公平さ', '衡平理論では、人は「出したものと、受け取ったもの」を、ほかの人と比べます。よい給料でも、同じ仕事の同僚がもっともらっていれば、つらくなります。'],
