@@ -13,6 +13,7 @@
 // 守り: 同じ IP から、中身のない id を1時間に10回読んだら（合言葉の当てずっぽう）、1時間すべて止める。
 //       IP は SHA-256 にしてから持つ（2026-10-09 ひびき：ボットの連続試しをブロック）
 // 光さがし: /hikari/sync /hikari/wipe（トライアスロンのログインの人ごと。くわしくは hikari.js、2026-11-16）
+// 小さな作品の見た回数: /save/sync /save/wipe（ログインの人ごと。くわしくは save.js、2027-01-02）
 // あそび場 CITY の町: /city/get /city/put（ログインなし、合言葉ごと。play-city.js、2026-12-13）
 // とわな大学の学習記録: /towana/get /towana/put /towana/wipe（ログインの人ごと。くわしくは towana.js、2026-12-11）
 //   続けて使う人の数: /towana/stats（オーナーだけ。名前・メールなしの人数だけ。towana-stats.js、2026-12-20）
@@ -35,6 +36,7 @@ import { boardRole } from "./board-role.js";
 import { DurableObject } from "cloudflare:workers";
 import { aiHandle, isOwnerToken, tokenClaims, OWNER } from "./ai-code.js";
 import { hikariHandle } from "./hikari.js";
+import { saveHandle } from "./save.js";
 import { towanaHandle, TOWANA_MAX } from "./towana.js";
 import { towanaSeen, towanaStats } from "./towana-stats.js";
 import { cityHandle, CITY_MAX, CITY_ID } from "./play-city.js";
@@ -126,6 +128,7 @@ async function route(request, env) {
     if (url.pathname.startsWith("/notes/") && request.method === "POST") return notes(url.pathname.slice(7), request, env, origin);
     if (url.pathname.startsWith("/watch/") && request.method === "POST") return watchApi(url.pathname.slice(7), request, env, origin);
     if (url.pathname.startsWith("/hikari/") && request.method === "POST") return hikari(url.pathname.slice(8), request, env, origin);
+    if (url.pathname.startsWith("/save/") && request.method === "POST") return save(url.pathname.slice(6), request, env, origin);
     if (url.pathname.startsWith("/towana/") && request.method === "POST") return towana(url.pathname.slice(8), request, env, origin);
     if (url.pathname.startsWith("/city/") && request.method === "POST") return city(url.pathname.slice(6), request, env, origin);
     if (url.pathname === "/ai/read" && request.method === "GET") return aiReadGet(url, request, env);
@@ -224,6 +227,23 @@ async function hikari(action, request, env, origin) {
   let b = {}; try { b = text ? JSON.parse(text) : {}; } catch (e) { return json({ error: "bad_json" }, 400, origin); }
   const box = env.BOX.get(env.BOX.idFromName("hikari:" + claims.sub));
   const out = await box.hikari(action, b || {});
+  return json(out, out.error ? 400 : 200, origin);
+}
+
+// 小さな作品の見た回数。ログインした人の uid ごとの箱にだけ読み書きする
+async function save(action, request, env, origin) {
+  if (!["sync", "wipe"].includes(action)) return json({ error: "bad" }, 400, origin);
+  if (!ALLOWED.includes(origin)) return json({ error: "origin" }, 403, origin);
+  const guard = env.BOX.get(env.BOX.idFromName("guard"));
+  const who = await sha(request.headers.get("CF-Connecting-IP") || "none");
+  if (await guard.blocked(who)) return json({ error: "blocked" }, 429, origin);
+  const claims = await tokenClaims((request.headers.get("Authorization") || "").replace(/^Bearer /, ""));
+  if (!claims) { await guard.miss(who); return json({ error: "login" }, 401, origin); }
+  const text = await request.text();
+  if (text.length > 1024) return json({ error: "too_big" }, 413, origin);
+  let b = {}; try { b = text ? JSON.parse(text) : {}; } catch (e) { return json({ error: "bad_json" }, 400, origin); }
+  const box = env.BOX.get(env.BOX.idFromName("save:" + claims.sub));
+  const out = await box.save(action, b || {});
   return json(out, out.error ? 400 : 200, origin);
 }
 
@@ -462,6 +482,9 @@ export class SyncBox extends DurableObject {
 
   // "hikari:<uid>" の箱だけが使う
   async hikari(action, input) { return hikariHandle(this.ctx.storage, action, input); }
+
+  // "save:<uid>" の箱だけが使う
+  async save(action, input) { return saveHandle(this.ctx.storage, action, input); }
 
   // "ai" の箱だけが使う
   async ai(action, input) { return aiHandle(this.ctx.storage, action, input); }

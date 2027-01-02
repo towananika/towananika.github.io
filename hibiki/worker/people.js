@@ -6,7 +6,7 @@
 // 置き場は HIYOKO と同じ箱（"hiyoko"）。pp:list = { email: { name, first, last, sites: { site: 最後に来た時刻 } } }、pp:roles = { email: { project: role } }
 import { hiyokoHandle, hiyokoEmail, hiyokoName, isOwnerMail, ownerMails } from "./hiyoko.js";
 
-export const PEOPLE_SITES = ["hiyoko", "nacha", "remitech", "reel", "yuyu", "triathlon", "hibiki", "lang", "uso", "drive", "tool", "login", "triathlon-game", "triathlon-notes"];
+export const PEOPLE_SITES = ["hiyoko", "nacha", "remitech", "reel", "yuyu", "triathlon", "hibiki", "lang", "uso", "drive", "tool", "login", "triathlon-game", "triathlon-notes", "densha"];
 export const ROLE_PROJECTS = ["hiyoko", "nacha", "remitech", "reel", "yuyu", "triathlon", "triathlon-game"];   // triathlon＝九つの光、triathlon-game＝新しいゲーム「トライアスロン」（2026-12-27）
 const MAX_PEOPLE = 5000;
 
