@@ -23,7 +23,7 @@
     if (c && !quiet) { const k = $('kid'); k.classList.remove('nod'); void k.offsetWidth; k.classList.add('nod'); }
   }
   const keep = (m) => { chat.push({ w: m.w, t: m.t, side: m.side }); chat = chat.slice(-40); };
-  function head() { $('date').textContent = T.stamp(S.day); $('ppl').textContent = T.people(S) + '人'; const w = T.doing(S)[0], p = !!S.plan; $('quick').hidden = busy > 0; for (const i of ['ok', 'whyb', 'stop']) $(i).hidden = !p; $('skip').hidden = p; $('skip').textContent = ff ? '止める' : w ? '早送り（あと' + T.span(T.left(S, w)) + '）' : '早送り（次の朝まで）'; board(); }
+  function head() { $('date').textContent = T.stamp(S.day); $('ppl').textContent = T.people(S) + '人'; const w = T.doing(S)[0], p = !!S.plan; $('quick').hidden = busy > 0; for (const i of ['ok', 'whyb', 'stop']) $(i).hidden = !p; $('skip').hidden = p; $('skip').textContent = ff ? '止める' : '早送り'; board(); }
   // 進んでいる仕事を、地図の上にならべる
   let shown = '';
   function board() { const ws = T.works(S).sort((a, b) => b.on - a.on || a.left - b.left), k = ws.map((w) => w.n + w.on + w.left + Math.round(w.f * 50)).join(); if (k === shown) return; shown = k; const u = $('works'); u.textContent = ''; u.hidden = !ws.length; for (const w of ws.slice(0, 4)) { const li = el('li', w.on ? '' : 'next'), bar = el('i'); bar.style.setProperty('--f', Math.round(w.f * 100) + '%'); li.append(el('b', '', w.n), el('span', '', w.on ? 'あと' + T.span(w.left) : '順番を待っています'), bar); u.append(li); } if (ws.length > 4) u.append(el('li', 'more', 'ほかに' + (ws.length - 4) + 'つ')); }
@@ -52,7 +52,7 @@
   // 見ている間の時計。できあがったら知らせる。ほかの端末で先に進んでいたら、そちらを採る。相談の途中では、終わるまで待つ
   let wait = false, seen = new Map();
   // 土台、柱、屋根。段が進んだら、地図の形をかえて知らせる
-  function grow() { let any = false; for (const w of T.works(S)) { const b = w.b, k = b.o + b.p + b.s + (b.from || ''), g = T.stage(S, b), was = seen.get(k); if (was === g) continue; seen.set(k, g); any = true; if (was != null && g > was) { const m = { w: 'day', t: T.stageText(S, b) }; keep(m); line(m); } } if (any) M.town(T.town(S)); }
+  function grow() { let any = false; for (const w of T.works(S)) { const b = w.b, k = b.o + b.p + b.s + (b.from || ''), g = T.stage(S, b), was = seen.get(k); if (was === g) continue; seen.set(k, g); any = true; if (was != null && g > was && T.sized(b)) { const m = { w: 'day', t: T.stageText(S, b) }; keep(m); line(m); } } if (any) M.town(T.town(S)); }
   // 早送り：町の時計を目の前で速く回す。次にできる時か、次の朝で、ひとりでに止まる。相談の途中では使えない
   function halt() { clearInterval(ff); ff = 0; S.at = Date.now(); A.put(S); A.putChat(chat); head(); }
   function fast() {
@@ -106,4 +106,6 @@
   $('bx').onclick = () => $('book').close();
   let sure = 0; $('wipe').onclick = async () => { const b = $('wipe'); if (Date.now() - sure > 6000) { sure = Date.now(); b.textContent = 'もう一度押すと、町が消えます'; setTimeout(() => { b.textContent = 'はじめからにする'; }, 6000); return; } sure = 0; try { await A.wipe(); location.reload(); } catch (e) { b.textContent = '消せませんでした'; } };
   account();
+  // 地図は、はじめの画面が出てから、手があいた時に読んでおく（通信をおさえる設定の時は、始めてから）
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300)); addEventListener('load', () => { if (!(navigator.connection && navigator.connection.saveData)) setTimeout(() => idle(() => M.prepare().catch(() => {})), 400); });
 })();
