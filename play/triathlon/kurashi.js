@@ -4,9 +4,9 @@
   'use strict';
   const M = window.MAP, L = window.TRI_LIFE; if (!M || !L || window.TRI_KURASHI) return;
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, $ = (i) => document.getElementById(i);
-  const WHY = { like: '好きなことなので、自分で選びました。', need: '町に足りない仕事なので、選びました。', tired: 'つかれたので、休むことにしました。', no: '仕事はありますが、つかれているので、ことわりました。', change: 'きのうとちがうことを、したくなりました。', mood: 'きょうは、これがしたい気分です。', sick: '体のぐあいがよくないので、休んでいます。' };
-  const DO = { food: '田畑と魚とりの仕事', cook: '料理と片づけ', home: '家と水と道の手入れ', care: '手当てと世話', watch: '見回り', make: '売る物を作る仕事', job: 'たのまれた仕事', play: '遊び', learn: '勉強', study: '調べもの' };
-  const ONE = { like: '好きだから', need: '町に足りないから', tired: 'つかれたから', no: '仕事をことわって', change: 'きのうとちがうことを', mood: 'そういう気分で', sick: '体のぐあいで' };
+  const WHY = { like: '好きなことなので、自分で選びました。', need: '町に足りない仕事なので、選びました。', tired: 'つかれたので、休むことにしました。', no: '仕事はありますが、つかれているので、ことわりました。', change: 'きのうとちがうことを、したくなりました。', dev: '手が空いたので、次の工事へ行きました。', mood: 'きょうは、これがしたい気分です。', sick: '体のぐあいがよくないので、休んでいます。' };
+  const DO = { food: '田畑と魚とりの仕事', cook: '料理と片づけ', home: '家と水と道の手入れ', care: '手当てと世話', watch: '見回り', make: '売る物を作る仕事', job: 'たのまれた仕事', build: '町の工事', play: '遊び', learn: '勉強', study: '調べもの' };
+  const ONE = { like: '好きだから', need: '町に足りないから', tired: 'つかれたから', no: '仕事をことわって', change: 'きのうとちがうことを', dev: '手が空いたから', mood: 'そういう気分で', sick: '体のぐあいで' };
   const act = (k) => (DO[k] ? DO[k] + 'をしています。' : { rest: '休んでいます。', meet: '人に会っています。', sing: '歌っています。' }[k]);
   // 住民のAIは、体がないので、言い方をかえる
   const byName = {}; for (const p of L.PEOPLE) if (!/^(moto|ame)\d/.test(p.k)) byName[p.n] = p; byName['保健の人'] = byName['手当ての人'];
@@ -16,7 +16,7 @@
   // 人のカードに、1行足す。to は、足す所
   function card(name, to) { const p = byName[name]; let e = to.querySelector('.kn'); if (!p) { if (e) e.remove(); return; } if (!e) { e = el('p', 'kn'); to.append(e); } e.textContent = ''; get((s) => { if (e.isConnected) e.textContent = day(p, s); }); }
 
-  const box = el('dialog'); box.id = 'kb'; box.innerHTML = '<h2>町の暮らしと経済</h2><p id="kbt" role="group" aria-label="町"></p><div id="kbb"></div><p class="s">みんな、毎日、好きなこと、町に足りない物、つかれから、することを自分で選びます。ことわってもかまいません。食べ物、家、水、手当ては、だれでも同じだけ受け取れます。</p><p class="s">売る物を作る仕事と、たのまれた仕事は、だれでも1時間1すなです。お金は合計だけを見せます。</p><button id="kbx" type="button">閉じる</button>'; document.body.append(box);
+  const box = el('dialog'); box.id = 'kb'; box.innerHTML = '<h2>町の暮らしと経済</h2><p id="kbt" role="group" aria-label="町"></p><div id="kbb"></div><p class="s">みんな、毎日、好きなこと、町に足りない物、つかれから、することを自分で選びます。ことわってもかまいません。食べ物、家、水、手当ては、だれでも同じだけ受け取れます。</p><p class="s">売る物を作る仕事と、たのまれた仕事は、だれでも1時間1すなです。手が空いた人は、次の工事へ行きます。みんなで使う物を作る仕事なので、すなは付きません。お金は合計だけを見せます。</p><button id="kbx" type="button">閉じる</button>'; document.body.append(box);
   let town = 'ame', tick = 0; const pr = (v) => (Math.round(v * 100) / 100).toFixed(2), zn = (v) => Math.round(Math.max(0, v)).toLocaleString();
   for (const k of L.TK) { const b = el('button', '', L.TOWN[k].n); b.type = 'button'; b.dataset.k = k; b.onclick = () => { town = k; draw(); }; box.querySelector('#kbt').append(b); }
   function draw() { clearTimeout(tick); for (const b of $('kbt').children) b.setAttribute('aria-pressed', b.dataset.k === town); const o = $('kbb'); if (!o.children.length) o.append(el('p', '', '数えています…')); get((s) => { if (!box.open) return; fill(o, s); tick = setTimeout(draw, 3000); }); }
@@ -35,7 +35,7 @@
   }
   $('kbx').onclick = () => box.close(); box.addEventListener('close', () => clearTimeout(tick));
   // 地図の人も、選んだことの場所へ歩いて行く。4秒に1人ずつ、順番に。声が届く子（skip）は動かさない
-  const AT = { food: ['田', '秋の野菜'], cook: ['みんなの長い家'], home: ['直す家', '11月の家'], care: ['みんなの長い家'], watch: ['小山の見はり台', '坂の下の広場'], make: ['市場'], job: ['川の駅', 'お願いの窓口'], rest: ['みんなの長い家', 'あまやどり'], play: ['坂の下の広場', '座れる階段'], learn: ['みんなの長い家'], meet: ['市場', '坂の下の広場'], sing: ['座れる階段'], study: ['小山の見はり台', '柿の木の庭'] };
+  const AT = { food: ['田', '秋の野菜'], cook: ['みんなの長い家'], home: ['直す家', '11月の家'], care: ['みんなの長い家'], watch: ['小山の見はり台', '坂の下の広場'], make: ['市場'], job: ['川の駅', 'お願いの窓口'], build: ['11月の家', '直す家'], rest: ['みんなの長い家', 'あまやどり'], play: ['坂の下の広場', '座れる階段'], learn: ['みんなの長い家'], meet: ['市場', '坂の下の広場'], sing: ['座れる階段'], study: ['小山の見はり台', '柿の木の庭'] };
   let turn = 0; const till = {}; // till：着いて、しばらくいるまで、次へ行かない
   function walk(skip) { if (!M.act || !M.people || document.hidden || M.s.mpp > 6) return; const l = M.people.map((q) => byName[q.n]).filter((p) => p && p.t === 'ame' && p.k !== skip() && !(till[p.k] > Date.now())); if (!l.length) return; const p = l[turn++ % l.length]; get((s) => { const n = s.now[p.i]; if (!n) return; const a = AT[n[0]], say = L.ACT[n[0]].n + '（' + ONE[n[1]] + '）'; const g = M.act({ k: p.k, to: a[(s.day + p.i) % a.length], say: say.length > 24 ? L.ACT[n[0]].n : say }); till[p.k] = Date.now() + ((g ? g.sec : 0) + 15) * 1000; }); }
   // 子がせりふで言う、きょうのこと

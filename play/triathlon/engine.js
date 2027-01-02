@@ -7,7 +7,7 @@
   const SPEED = { slow: 60e3, mid: 10e3, fast: 1e3 }, NORMAL = 'fast';
   const REST = 9e7; // はなれている間も、見ている時と同じ速さで進む（本人「できれば時間おなじにして」）。上限は日付を計算できる所まで
   const WAS = [[Date.UTC(2027, 0, 2, 9, 46), 1440e3], [Infinity, 360e3]]; // [この時まで, その時の1日の長さ]。印（S.now）のない古い記録だけに使う
-  const DAY = 27; // 町作りに使える時間（12人で1日27時間）
+  const HAND = 27 / 12; let DAY = 27; // 町作りに使える時間（12人で1日27時間）
 
   // ---------- 場所：[名前, 読みとる言葉, 中心, 物を置く点, 低い所か] ----------
   const P = {
@@ -23,8 +23,10 @@
   const place = (k) => (P[k].as || k);
 
   // ---------- 作れる物：n 名前, h 時間, d ふつうの場所, hard 大雨に弱い, mk 町の部品 ----------
+  // 高い木の橋（はば2.2m、大水より1m上）の作業時間：240+200×土台（10mごと）+29.4×長さ+40（工事の費用.json 版3、推定）
+  const span5 = (m) => Math.round(280 + 200 * (Math.ceil(m / 10) - 1) + 29.4 * m);
   const O = {
-    bridge: { n: '橋', re: /橋/, no: 1 },
+    bridge: { n: '橋', re: /橋(?!本)/, h: span5(58), fix: 'kawa', once: 1, mk: () => ({ parts: [['ln', 'hashi', 2.2, {}, 340, -204, 340, -262]], at: [340, -204] }) },
     stairs: { n: '座れる階段', re: /階段/, h: 50, fix: 'kawa', once: 1, mk: () => ({ parts: [['stairs', 110, -230, 170, -250]], at: [140, -240] }) },
     ferry: { n: '渡し舟', re: /渡し|わたし舟|向こう岸|対岸|(川|岸)を(渡|わた)/, h: 90, fix: 'kawa', once: 1, mk: () => ({ parts: [['ferry', 366, -208, 362, -268]], at: [364, -236] }) },
     pier: { n: '舟着き場', re: /舟|船|ボート|魚|さかな|釣|つり/, h: 60, fix: 'kawa', once: 1, mk: () => ({ parts: [['pier', 441, -227, -1.571], ['boat', 448, -233, .05]], at: [441, -226] }) },
@@ -95,6 +97,7 @@
       t, o: main && main.k, with: os.filter((o) => o !== main && ['bench', 'tree', 'lamp'].includes(o.k)).map((o) => o.k),
       p: (to || near[near.length - 1] || pl.hit[0] || {}).k, from: from && from.k, sea: pl.hit.some((h) => h.sea),
       straight: /まっすぐ|真っ直ぐ|直線|一直線|近道|最短/.test(t), curve: /曲が|まがる|ゆる|ゆっくり|くねくね|遠回り|カーブ|なだらか/.test(t),
+      up: /(2|二) ?階/.test(t), stone: /石(の渡り|の道|で|に)|飛び石/.test(t), plank: /(板|木)(の橋|で|に)|橋に/.test(t),
       want: WANT.test(t) && !/(帰り|食べ|行き|会い|寝)たい/.test(t), not: NOT.test(t),
       move: /動か|移(し|そ|す)|引っこし|引っ越/.test(t), del: /こわし|壊し|なくし|どけ|片づけ|片付け|取りのぞ|撤去/.test(t),
     };
@@ -232,13 +235,13 @@
   function makePlan(S, r, old) {
     const o = r.o || (old && old.o); if (!o) return null;
     const q = O[o], p = { o, m: Object.assign({}, old && old.o === o ? old.m : {}), with: [...new Set([...(old && old.o === o ? old.with : []), ...r.with])].filter((k) => k !== o) };
-    if (r.straight) { p.m.straight = 1; } if (r.curve) delete p.m.straight;
+    if (r.stone) p.m.stone = 1; else if (r.plank) delete p.m.stone; if (r.straight) { p.m.straight = 1; } if (r.curve) delete p.m.straight;
     if (q.road) {
       p.p = r.p || (old && old.o === o && old.p) || 'hiroba'; p.from = r.from || (old && old.o === o && old.from) || 'tento';
       if (p.p === p.from) p.from = p.p === 'tento' ? 'hiroba' : 'tento';
       if (G && G.h) way(S, p); const l = p.l || roadLine(p.from, p.p, p.m.straight); p.h = Math.max(6, p.w || Math.round(len(l) / 10)); p.len = Math.round(len(l) / 10) * 10;
     } else {
-      p.p = q.fix || r.p || (old && old.p) || q.d; p.h = q.h; const k = again(S, o); if (k < 1) { p.h = Math.max(1, Math.round(q.h * k)); p.quick = [q.h - p.h, made(S, o) ? 1 : 0]; }
+      p.p = q.fix || r.p || (old && old.p) || q.d; p.h = q.h; if (o === 'house' && (r.up || p.m.up)) { p.m.up = 1; p.h = Math.round(p.h * 1.3); } const full = p.h, k = o === 'bridge' ? 1 : again(S, o); if (k < 1) { p.h = Math.max(1, Math.round(full * k)); p.quick = [full - p.h, made(S, o) ? 1 : 0]; }
       if (q.fix && r.p && r.p !== q.fix) p.water = 1;
       if (q.kind && G && G.h) lot(S, p, r.p || (old && old.o === o && old.ask)); else p.s = q.fix ? 0 : nextSlot(S, p.p);
     }
@@ -259,11 +262,14 @@
     const v = look(S), A = P[p.from].at, B = P[p.p].at, st = v.at.straight(A, B); if (p.m.straight) { if (st.why) { delete p.m.straight; p.no = st.why; } else { p.l = [A, B]; p.w = st.work; return; } }
     const o = v.at.route(A, B, { busy: v.busy }), n = v.at.route(A, B, { busy: v.busy, fresh: 1 }); if (!o || !n) { p.none = 1; return; } const ten = (x) => Math.round(x / 10) * 10, was = ten(o.total); let r = null;
     if (o.fresh > 15) { r = o; if (o.fresh < o.total * .7) p.add = ten(o.fresh) || 10; } else if (n.l && n.total < o.total * .85) { r = n; p.cut = [was, ten(n.total)]; if (n.fresh < n.total * .7) p.add = ten(n.fresh) || 10; } else { p.on = was; p.why = st.why; }
-    if (r) { p.l = r.l; p.w = r.work; if (r.total > st.len * 1.12 && (st.why || st.work > r.work)) p.turn = [st.why, Math.round(st.g * 100), st.work, r.work]; }
+    if (r) { p.l = r.l; p.w = r.work; if (r.over.length) { // 沢をわたる：5mまでは板の橋（14×長さ、大雨でもほとんど通れる）、それより広いか、石がいい時は石の渡り（4×はば）
+      p.x = r.over.map((v) => { const k = v.w <= 5 && !p.m.stone ? 1 : 0; return [...v.l, k, v.w, Math.round(k ? 14 * v.w : 4 * v.w)]; }); p.w += p.x.reduce((a, v) => a + v[6], 0); const dry = v.at.route(A, B, { busy: v.busy, dry: 1 }); p.dry = dry ? [Math.max(0, ten(dry.total - r.total)), dry.work] : 0; } if (r.total > st.len * 1.12 && (st.why || st.work > r.work)) p.turn = [st.why, Math.round(st.g * 100), st.work, r.work]; }
   }
   const big = (d) => (d === 1 ? '1日' : d + '日');
   function opinions(S, p) {
     const a = [], q = O[p.o], low = p.xy ? p.o === 'rice' : p.p && P[p.p].low, add = (w, y, t, why, fix) => a.push({ w, y, t, why, fix }), has = (o) => S.built.some((b) => b.o === o);
+    if (p.o === 'bridge') { add('fune', -1, (already('ferry') || has('ferry') ? '渡し舟が、もうある。' : '渡し舟なら、90時間でできる。') + '橋は、舟の何十倍も手がかかるぞ。', '木の橋は、10年から15年でかけかえだ。手入れだけで、毎年200時間くらいかかる。'); add('ai', 0, 'むこう岸は低いので、大水の日はわたれません。いまは、AIだけの区域です。', '大雨の日と次の日は、橋の入口を閉めます。'); }
+    if (p.x) { const l = p.x[0], n = p.x.length, h = p.x.reduce((a, v) => a + v[6], 0); add('ai', 0, '沢を' + n + '回わたります。はば' + Math.round(l[5]) + 'mの所に、' + (l[4] ? '板の橋' : '石の渡り') + 'を作るので、' + h + '時間ふえます。' + (l[4] ? '「石にして」と言えば' + Math.round(p.x.reduce((a, v) => a + 4 * v[5], 0)) + '時間ですみますが、大雨の日は通れません。' : '大雨の日と次の日は、通れません。') + (p.dry && p.dry[0] ? 'よけて回ると、' + p.dry[0] + 'm遠くなります。' : p.dry ? '' : 'よけて回る道は、ありません。'), 'どのわたり場にも、「ここまで水が来たら、わたらない」印を立てます。子どもは、大人といっしょです。'); }
     if (q.road) {
       if (p.m.straight && !p.l && drop(p.from, p.p)) add('oji', -1, 'まっすぐは近い。でも急だ。荷車は、とちゅうで下がってくるよ。', 'ここの坂は、下まで14mくらい低くなるんだ。まがりながら下りれば、押して上がれる。', { curve: 1 });
       else if (drop(p.from, p.p)) add('oji', 1, 'まがる道なら、荷車を押して上がれる。遠回りのぶんは、景色を見るよ。', '坂は、少し長いほうが、体には近いんだ。');
@@ -271,7 +277,7 @@
     }
     if (q.hard && low && !p.xy) add('ai', -1, 'ここは低い土地です。大雨の日に、水がつくことがあります。高い所をすすめます。', '川の水は、強い雨のあとに上がります。流されて困らない物だけを、低い所に置くと安全です。', { p: p.p === 'kawa' ? 'tento' : 'nishi' });
     if (q.hard && P[p.p].hill && !p.xy) add('ai', -1, '山には、平地より費用がかかります。平地がまだ空いています。', '坂では、土を切って平らにする仕事がふえます。平地なら、その時間を建物に使えます。', { p: 'tento' });
-    if (p.no) add('ai', 0, (q.road ? (p.no === 'river' ? 'まっすぐだと、川にあたります。' : 'まっすぐだと、坂が急すぎて、道を作れません。') : P[p.ask].n + 'は、' + WHY[p.no] + '。') + '別の所をえらびました。', q.road ? (p.no === 'river' ? '橋がないので、川をよけて引きます。' : '荷車が通れるように、坂は8%まで、短い所だけ12%までにする決まりです。') : '使える平地を先に使います。' + (p.o === 'rice' ? '田は、川から水を引ける低い平地に作ります。' : '大水の線より低い所、川のそば、山、残す土地には、作らない決まりです。'));
+    if (p.no) add('ai', 0, (q.road ? (p.no === 'river' ? 'まっすぐだと、川にあたります。' : 'まっすぐだと、坂が急すぎて、道を作れません。') : P[p.ask].n + 'は、' + WHY[p.no] + '。') + '別の所をえらびました。', q.road ? (p.no === 'river' ? '大きな川は、道ではわたれません。橋をかけると、作業' + O.bridge.h + '時間です。' : '荷車が通れるように、坂は8%まで、短い所だけ12%までにする決まりです。') : '使える平地を先に使います。' + (p.o === 'rice' ? '田は、川から水を引ける低い平地に作ります。' : '大水の線より低い所、川のそば、山、残す土地には、作らない決まりです。'));
     if (p.o === 'works') add('oji', 1, '屋根の下で直せるなら、荷車も長くもつよ。', '道具を出したまま休める所が、いるんだ。');
     if (p.o === 'station') add('oba', 1, '待つ所に屋根があると、雨の日も出かけられるわ。', '立って待つのは、歩くより、つかれるの。');
     if (p.o === 'shop') add('oba', 1, '近くにお店があると、歩く用事ができるわね。', '買う物がない日も、行くと思うわ。');
@@ -317,7 +323,7 @@
     if (p.water) out.push(say('ai', O[p.o].n + 'は、水のある所にしか作れないので、川べりで考えます。'));
     if (p.quick) out.push(say(S.id, (p.quick[1] ? { mio: '前に作ったから、作りかた、覚えてるよ。', genta: '前に作ったから、早いぞ！　', sora: '前に作ったからね。図面が、もうあるんだ。' } : { mio: '町の人が、前に作った図面を、かしてくれたよ。', genta: '町の図面がある！ 早いぞ！　', sora: '町の図面集に、のってたよ。借りてきた。' })[S.id] + '作業が' + p.quick[0] + '時間、短くなる。'));
     for (const x of a) out.push(say(x.w, x.t, x.y));
-    const what = p.add ? P[p.from].n + 'から' + P[p.p].n + 'まで行けるように、今の道に約' + p.add + 'mを足します' : O[p.o].road ? P[p.from].n + 'から' + P[p.p].n + 'まで、約' + p.len + 'mの' + (p.m.straight ? 'まっすぐな' : 'ゆっくり曲がる') + '道' : near(p) + 'に、' + O[p.o].n + (p.xy ? '。今の道から、小道もつなぎます' : '');
+    const what = p.add ? P[p.from].n + 'から' + P[p.p].n + 'まで行けるように、今の道に約' + p.add + 'mを足します' : O[p.o].road ? P[p.from].n + 'から' + P[p.p].n + 'まで、約' + p.len + 'mの' + (p.m.straight ? 'まっすぐな' : 'ゆっくり曲がる') + '道' : p.o === 'bridge' ? '川べりからむこう岸へ、長さ58mの木の橋' : near(p) + 'に、' + nm(p) + (p.xy ? '。今の道から、小道もつなぎます' : '');
     out.push(say('ai', what + (p.with.length ? '。' + p.with.map((k) => O[k].n).join('と') + 'もつけます' : '') + '。作業' + p.h + '時間です。みんなで分けて、' + (p.h < DAY ? span(Math.max(1, Math.ceil(p.h / DAY * 11 - 1e-6))) : big(p.d)) + 'かかります。', null, { ask: 1 }));
     if (a.some((x) => /手が足りなく/.test(x.t))) S.saidBig = 1;
     if (a.some((x) => /テントじゃない/.test(x.t))) S.saidHome = 1;
@@ -326,7 +332,7 @@
   const date = (day) => { const d = new Date(Date.UTC(2001, 3, day)); return d.getUTCFullYear() - 2000 + '年 ' + (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日'; };
   // 公式の町（3Dマップの雨坂）の上で遊ぶ時の、土台。ground() で受けとるまでは、前の形（ゲームだけの町）のまま
   let G = null;
-  const ground = (g) => { G = g && { parts: g.parts || [], roads: g.roads || [], people: g.people || 15, h: SITE && g.h, kawa: g.kawa, use: g.use, plan: g.plan, lots: g.lots, fields: g.fields }; };
+  const ground = (g) => { DAY = g && g.people ? Math.max(27, Math.round(g.people * HAND)) : 27; G = g && { parts: g.parts || [], roads: g.roads || [], people: g.people || 15, h: SITE && g.h, kawa: g.kawa, use: g.use, plan: g.plan, lots: g.lots, fields: g.fields }; };
   const WIDE = { rice: 34, veg: 24, house: 12, hall: 14, clinic: 12, market: 15, shop: 10, works: 14, station: 9, park: 13, tree: 20, road: 0 }, wide = (o) => WIDE[o] || 8;
   // 町にもうある物や道と重ならない所。はじめの点がふさがっていたら、近くの空いた所へ（川べりは、川と反対の北側だけ）
   const busyAt = (x, y, r) => G.parts.some((p) => !['trees', 'plan', 'mark'].includes(p[0]) && Math.hypot(p[1] - x, p[2] - y) < r + 6) || G.roads.some((l) => l.p.some((q, i) => { const a = l.p[i - 1] || q, dx = q[0] - a[0], dy = q[1] - a[1], k = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(a[0] + dx * k - x, a[1] + dy * k - y) < Math.min(r, 14) * .8 + 2; }));
@@ -352,7 +358,8 @@
   let clock = false; // 時刻を出すのは「ゆっくり」の時だけ（本人「速いので２４：００表示はいらないかも」）
   const two = (n) => String(n).padStart(2, '0'), hm = (day) => { const m = Math.floor((day % 1) * 144 + 1e-6) * 10; return two(Math.floor(m / 60)) + ':' + two(m % 60); }, stamp = (day) => date(day) + (clock ? ' ' + hm(day) : ''), left = (S, b) => Math.max(1, Math.ceil((b.d - S.day) * 24 - 1e-6));
   const span = (h) => (clock && h < 24 ? h + '時間' : Math.max(1, Math.round(h / 24)) + '日'), doing = (S) => S.built.filter((b) => b.wait).sort((a, b) => a.d - b.d);
-  const named = (b) => (O[b.o].road ? P[b.from].n + 'から' + P[b.p].n + 'への道' : near(b) + 'の' + O[b.o].n);
+  const named = (b) => (O[b.o].road ? P[b.from].n + 'から' + P[b.p].n + 'への道' : near(b) + 'の' + nm(b));
+  const nm = (b) => (b.up || b.m && b.m.up ? '2階の家' : O[b.o].n);
   // 季節の終わり：3月、6月、9月、12月の1日の0時。そこで時間が止まり、遊ぶ人が進めるまで待つ
   const mon = (d) => new Date(Date.UTC(2001, 3, d)), atEnd = (S) => { const n = Math.round(S.day), m = mon(n); return Math.abs(S.day - n) < 1e-6 && m.getUTCDate() === 1 && m.getUTCMonth() % 3 === 2; };
   const seasonEnd = (day) => { for (let n = Math.floor(day + 1e-6) + 1; ; n++) { const m = mon(n); if (m.getUTCDate() === 1 && m.getUTCMonth() % 3 === 2) return n; } };
@@ -376,10 +383,10 @@
   const nextMorning = (S) => { S.day = Math.floor(S.day) + 1 + 7 / 24; };
   // ---------- 同時に進む仕事 ----------
   // 町の仕事の時間（1日 DAY 時間、7時から18時）を、進んでいる仕事で等しく分ける。多く始めるほど、1つずつはゆっくり。合計は変わらない
-  // 大きな工事（BIG 時間から）は同時に BIGS つまで。残りは順番を待つ。作っている物は r 残りの時間、h ぜんぶの時間、t その r を数えた時、d できあがる見こみ
-  const BIG = 60, BIGS = 3, TEAM = { works: '町', station: '道', rice: '畑', veg: '畑', tree: '畑', house: '家', hut: '家', hall: '家', clinic: '家', school: '家', tower: '家', road: '道', stairs: '道', lamp: '道' };
+  // 本人「全文明、開発をいつも最大最速にする」（2027-01-02）：同時に進める数の上限はない。限りは手だけ。1つ終わると、その手はすぐ残りの工事へ移る。1日の時間は人数でふえる（12人で27時間）。作っている物は r 残りの時間、h ぜんぶの時間、t その r を数えた時、d できあがる見こみ
+  const TEAM = { works: '町', station: '道', rice: '畑', veg: '畑', tree: '畑', house: '家', hut: '家', hall: '家', clinic: '家', school: '家', tower: '家', road: '道', stairs: '道', lamp: '道' };
   const wk = (day) => (Math.floor(day) + Math.max(0, Math.min(1, ((day % 1) * 24 - 7) / 11))) * DAY, unwk = (w) => { let n = Math.floor(w / DAY + 1e-9), f = w / DAY - n; if (f < 1e-7) { n--; f = 1; } return n + (7 + 11 * f) / 24; };
-  const busyOf = (js) => { let n = 0; return js.filter((b) => b.r > 1e-3 && (b.h < BIG || ++n <= BIGS)); };
+  const busyOf = (js) => js.filter((b) => b.r > 1e-3);
   // js を、仕事の時間 w ぶんだけ進める。終わった物には d が付く
   function run(js, w0, w) {
     for (let now = w0, end = w0 + w; ;) { const a = busyOf(js); if (!a.length || now >= end - 1e-9) return; const each = Math.min((end - now) / a.length, Math.min(...a.map((b) => b.r))); now += each * a.length; for (const b of a) { b.r -= each; if (b.r <= 1e-3) { b.r = 0; b.d = unwk(now); } } }
@@ -400,10 +407,10 @@
     if (S.stress >= 3) { out.push(say(S.id, pick(S, c.no))); out.push(say('ai', '工事は始めませんでした。' + c.n + 'さんには、休みがいるようです。')); return null; }
     out.push(say(S.id, pick(S, force ? c.bear : c.go)));
     if (force) S.stress++;
-    sync(S); const b = { o: p.o, p: p.p, s: p.s || 0, b: S.day, d: S.day, h: p.h, r: p.h, t: S.day, wait: 1 }; if (p.from) b.from = p.from; if (p.xy) b.xy = p.xy; if (p.l) b.l = p.l; if (p.m.straight) b.st = 1; if (p.with.length) b.w = p.with; if (force) b.f = 1; if (p.mv != null) b.mv = 1;
+    sync(S); const b = { o: p.o, p: p.p, s: p.s || 0, b: S.day, d: S.day, h: p.h, r: p.h, t: S.day, wait: 1 }; if (p.from) b.from = p.from; if (p.xy) b.xy = p.xy; if (p.l) b.l = p.l; if (p.m.straight) b.st = 1; if (p.m.up) b.up = 1; if (p.x) b.x = p.x.map((v) => v.slice(0, 5)); if (p.with.length) b.w = p.with; if (force) b.f = 1; if (p.mv != null) b.mv = 1;
     if (p.mv != null) S.built.splice(p.mv, 1);
     S.built.push(b); sync(S); const me = works(S).find((w) => w.b === b), n = works(S).filter((w) => w.on).length;
-    out.push(say('ai', (me.on ? me.team + 'の組が、仕事を始めます。' : '大きな工事は、同時に' + BIGS + 'つまでです。1つ終わったら、' + me.team + 'の組が始めます。') + stamp(b.d) + 'ごろ、あと' + span(me.left) + 'でできます。' + (me.on && n > 1 ? 'いま' + n + 'つを同時に進めるので、1つずつは少しゆっくりになります。' : ''), null, { up: 1 }));
+    out.push(say('ai', me.team + 'の組が、仕事を始めます。' + stamp(b.d) + 'ごろ、あと' + span(me.left) + 'でできます。' + (me.on && n > 1 ? 'いま' + n + 'つを同時に進めています。1つ終わると、その手は次の工事へ行きます。' : ''), null, { up: 1 }));
     return b;
   }
   // できあがった物を、知らせに変える。返すのは { out, built, changed }
@@ -471,10 +478,12 @@
       else if (done) { me({ mio: 'もう、できてるよ。', genta: 'できてるぞ！', sora: 'もう、できてます。' }); ai(named(done) + 'は、' + date(done.d) + 'にできました。'); }
       else if (r.o && already(r.o)) ai(O[r.o].n + 'は、町にもうあります。');
       else if (S.plan) ai('まだ始めていません。「それでいい」と言うと、始めます。');
+      else if (!r.o && !S.built.length) me({ mio: 'まだ、何もたのまれてないよ。作ってほしい物、ある？', genta: 'まだ、何もたのまれてないぞ！ 何を作る？', sora: 'まだ、何もたのまれてないよ。1つ目は、何にする？' });
       else me({ mio: 'まだ、ないよ。' + (r.o ? '作ってほしかったら、言ってね。' : 'たのまれた物は、ぜんぶ終わってる。'), genta: 'まだ、ない！ ' + (r.o ? '作るか？' : 'たのまれた物は、ぜんぶ終わった！'), sora: 'いまは、ないね。' + (r.o ? '作るなら、場所も聞かせて。' : 'たのまれた物は、片づいてるよ。') });
       return true;
     }
     if (/大き(く|い.*に)|広く|でかく|拡張/.test(t) && r.o && (had(r.o) || already(r.o) || S.built.some((b) => b.o === r.o))) { me({ mio: 'いまあるのを大きくするのは、まだ、できないの。……もう1つ、作ることはできるよ。', genta: 'いまのを大きくは、まだできない！ もう1つなら作れる！', sora: 'のびる建物は、まだ発明されてなくて。もう1つなら、作れるよ。' }); ai('中にいる人と道具を、いちど外へ出すことになるからです。'); return true; }
+    if (/大き(く|い.*に)|広く|でかく|拡張/.test(t) && r.o && !O[r.o].road) ai('いまある物を大きくすることは、まだできません。新しく' + O[r.o].n + 'を作ることなら、できます。');
     if (/(人|みんな|住民)(は|が|って)?(何人|なんにん|どれくらい|いくつ)|何人|なんにん|人口/.test(t)) { ai((G && G.about) ? '雨坂は、いま' + G.about + '人の見こみです。' : '雨坂は、いま' + people(S) + '人です。'); me({ mio: 'みんなの名前、もう言えるよ。', genta: 'ぜんいん、友だちだ！', sora: 'ぼくを2人と数えなければ、合ってます。' }); return true; }
     if (/何(月|日|年|曜)|なん(がつ|にち|ねん)|今日は(いつ|何|なん)|日付|いつなの/.test(t)) { ai('きょうは、' + date(S.day) + 'です。'); return true; }
     if (/(なに|何)(を)?(し|やっ)て(る|い)|(きょう|今日|いま|今)(は)?(なに|何)(する|した)|忙し/.test(t)) { const x = G && G.today && G.today(S.id); if (x) out.push(say(S.id, { mio: 'きょうはね、' + x + '。', genta: 'きょうは、' + x + 'だ！', sora: 'きょうは、' + x + '、の予定です。' }[S.id])); else me({ mio: 'みんなの声を、聞いて回ってるところ。', genta: '走ってる！', sora: '散歩。つまり、道の点検です。' }); const w = works(S).filter((v) => v.on)[0]; if (w) ai('町では、' + named(w.b) + 'を作っています。あと' + span(w.left) + 'です。'); return true; }
@@ -501,16 +510,15 @@
       if (why) { S.near++; const x = a.find((v) => v.y < 0) || a[0]; if (x) out.push(say(x.w, x.why)); else out.push(say('ai', '反対はありません。')); if (x && x.fix) out.push(say(S.id, { mio: 'いまの、ほんとに心配してる声だった。……変えてみる？', genta: 'なるほど！ ……いまのは、ほんとにわかった！ 変えるか？', sora: 'だって。どうする？ 変えても、だれも怒らないよ。' }[S.id])); return { out, built }; }
       if (fix && /言うとおり|言う通り|そのとおり|その通り|直そう|直して|変えよ|変えて|そっち|すすめ|なるほど|じゃあ、?(それ|そう)|わかった/.test(t) && !r.o && !r.p) { S.near++; const np = makePlan(S, Object.assign({ with: [] }, fix.fix), p); if (p.mv != null) np.mv = p.mv; propose(S, np, out); return { out, built }; }
       if (no) { S.plan = null; out.push(say(S.id, { mio: 'うん、やめよう。……やめるって言えるの、いいね。', genta: 'おう、なし！ また考えよう！', sora: '了解。図面は、紙ひこうきにしとくね。' }[S.id])); return { out, built }; }
-      const ch = (r.o && r.o !== p.o) || (r.p && r.p !== p.p) || r.straight || r.curve || r.with.some((k) => !p.with.includes(k)) || (r.o && !yes && r.want);
+      const ch = (r.o && r.o !== p.o) || (r.p && r.p !== p.p) || r.straight || r.curve || p.x && (r.stone || r.plank) || r.with.some((k) => !p.with.includes(k)) || (r.o && !yes && r.want);
       if (ch) {
         // 「ベンチもつけて」は、いまの計画に足す
         if (r.o && r.o !== p.o && ['bench', 'tree', 'lamp'].includes(r.o) && /も|つけ|足し|そば|横/.test(t)) { r.with.push(r.o); r.o = p.o; }
-        const np = makePlan(S, r, p); if (p.mv != null && np.o === p.o) np.mv = p.mv; if (O[np.o].no) return bridge(); propose(S, np, out); return { out, built };
+        const np = makePlan(S, r, p); if (p.mv != null && np.o === p.o) np.mv = p.mv; propose(S, np, out); return { out, built };
       }
       if (yes || m === 'thanks') { built = build(S, out); return { out, built }; }
     }
     if (!S.plan && doing(S).length && t.length < 20 && /進め|早送り|(できる|完成する?)まで|^(待つ|まつ|待ってる|待とう)/.test(t) && !r.o) return skip(S);
-    function bridge() { S.plan = null; out.push(say(S.id, { mio: '橋。……いつか、って、みんな言ってる。', genta: '橋！ でっかいな！', sora: '橋かあ。ぼくの水筒の、1000倍は重いね。' }[S.id]), say('ai', people(S) + '人では、橋に1年以上かかります。渡し舟なら、4日でわたれるようになります。', 0)); S.plan = null; return { out, built }; }
 
     if ((r.del || r.move) && (r.o || S.built.length)) {
       let i = -1; for (let k = S.built.length - 1; k >= 0; k--) if (!r.o || S.built[k].o === r.o) { i = k; break; }
@@ -522,7 +530,6 @@
     }
     const noun = r.o && t.length <= 22 && !/[?]/.test(t) && !m;
     if (r.o && !r.not && (r.want || noun) && !(m && ['thanks', 'sad', 'care', 'sorry', 'rest'].includes(m) && !/つく|作|建|置|植/.test(t))) {
-      if (O[r.o].no) return bridge();
       if (S.stress >= 3) { out.push(say(S.id, pick(S, c.no)), say('ai', 'きょうは、休みにしませんか。')); return { out, built }; }
       const q = O[r.o];
       if (already(r.o) || q.once && S.built.some((b) => b.o === r.o)) { out.push(say('ai', q.n + 'は、もうあります。')); return { out, built }; }
@@ -564,9 +571,9 @@
     if (bare) { t.parts = []; t.pads = []; }
     S.built.forEach((b0, i) => {
       if (bare && already(b0.o)) return; const b = all ? { ...b0, wait: 0 } : b0; let at; const q = O[b.o];
-      if (q.road) { const l = b.l || roadLine(b.from, b.p, b.st); const f = b.wait ? ratio(S, b) : 1, m = f < 1 ? l.length > 2 ? l.slice(0, Math.ceil(l.length * f)) : [l[0], [l[0][0] + (l[1][0] - l[0][0]) * f, l[0][1] + (l[1][1] - l[0][1]) * f]] : l; if (m.length > 1 && f > .04) t.roads.push({ n: '道', w: 3, p: m }); at = l[Math.floor(l.length / 2)]; if (l.length === 2) at = [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2]; } else {
+      if (q.road) { const l = b.l || roadLine(b.from, b.p, b.st); const f = b.wait ? ratio(S, b) : 1, m = f < 1 ? l.length > 2 ? l.slice(0, Math.ceil(l.length * f)) : [l[0], [l[0][0] + (l[1][0] - l[0][0]) * f, l[0][1] + (l[1][1] - l[0][1]) * f]] : l; if (m.length > 1 && f > .04) t.roads.push({ n: '道', w: 3, p: m }); if (b.x && f > .5) for (const [x, y, u, v, k] of b.x) t.parts.push(k ? ['ln', 'kobashi', 3, {}, x, y, u, v] : ['stones', x, y, u, v]); at = l[Math.floor(l.length / 2)]; if (l.length === 2) at = [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2]; } else {
         if (b.l) { const f = b.wait ? Math.min(1, ratio(S, b) * 4) : 1, [u, v] = b.l; if (f > .1) t.roads.push({ n: '小道', w: 2, p: [u, [u[0] + (v[0] - u[0]) * f, u[1] + (v[1] - u[1]) * f]] }); }
-        const s = slotOf(b), k = q.mk(s[0], s[1]); at = k.at || s; if (b.wait) half(t, k, at, sized(b), stage(S, b)); else { t.parts.push(...(k.parts || [])); t.fields.push(...(k.fields || [])); if (k.pad) t.pads.push([at[0], at[1], k.pad]); }
+        const s = slotOf(b), k = q.mk(s[0], s[1]); at = k.at || s; if (b.wait) half(t, k, at, sized(b), stage(S, b)); else { t.parts.push(...(b.up ? [['bld', s[0], s[1], -.2, '@-9,-8', 'ie5', 6.4, 5.4, 5, 2]] : k.parts || [])); t.fields.push(...(k.fields || [])); if (k.pad) t.pads.push([at[0], at[1], k.pad]); }
       }
       if (!b.wait) (b.w || []).forEach((k, j) => { const g = O[k].mk(at[0] + 9, at[1] + 9 + j * 7); t.parts.push(...g.parts); });
       const id = 'g' + i; t.pins.push({ k: id, n: q.n, x: at[0], y: at[1], min: .03, max: 1.4, z: 330 }); t.cards[id] = { t: q.n, s: b.wait ? stamp(b.d) + 'ごろ、できます。' : date(b.d) + 'にできました。' };
@@ -580,7 +587,7 @@
   // 子どもが歩いて行く道すじ。家と店は、道から戸口まで。道は、作っている線の上
   const walk = (b) => { if (!b.l) return null; if (O[b.o].road) return b.l; const [u, v] = b.l, s = slotOf(b), e = Math.hypot(s[0] - v[0], s[1] - v[1]) || 1, k = 3 / e; return [u, [v[0] - (s[1] - v[1]) * k, v[1] + (s[0] - v[0]) * k]]; };
   const xy = (q) => Array.isArray(q) && q.length === 2 && q.every((v) => Number.isFinite(v) && Math.abs(v) < 9e3);
-  const okSave = (s) => !!(s && s.v === 1 && C[s.id] && s.day > 0 && s.day <= REST && Array.isArray(s.built) && s.built.length < 200 && s.built.every((b) => b && O[b.o] && !O[b.o].no && P[b.p] && (!O[b.o].road || P[b.from]) && (!b.xy || [b.xy].every(xy)) && (!b.l || Array.isArray(b.l) && b.l.length > 1 && b.l.length < 60 && b.l.every(xy))) && Array.isArray(s.done) && Array.isArray(s.log) && (!s.plan || O[s.plan.o] && P[s.plan.p] && Array.isArray(s.plan.with) && s.plan.m));
+  const okSave = (s) => !!(s && s.v === 1 && C[s.id] && s.day > 0 && s.day <= REST && Array.isArray(s.built) && s.built.length < 200 && s.built.every((b) => b && O[b.o] && P[b.p] && (!O[b.o].road || P[b.from]) && (!b.xy || [b.xy].every(xy)) && (!b.l || Array.isArray(b.l) && b.l.length > 1 && b.l.length < 60 && b.l.every(xy))) && Array.isArray(s.done) && Array.isArray(s.log) && (!s.plan || O[s.plan.o] && P[s.plan.p] && Array.isArray(s.plan.with) && s.plan.m));
 
   const api = { DRAW, again, ground, mine, walk, setDay, busyAt, slotOf, chart, stageWord, named, sized, works, jobs, sync, SPEED, NORMAL, REST, WAS, held, monthEnd, atEnd, seasonSay, seasonEnd, setClock: (v) => { clock = v; }, passed, stage, stageText, advance, settle, dawn, skip, back, stamp, doing, left, span, P, O, C, W, WHO, ROAD, read, mood, hear, newGame, town, spot, date, people, wishOf, okSave, opinions, makePlan };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TRI = api;
