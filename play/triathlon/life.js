@@ -28,22 +28,27 @@
     ['miha', '見はり役', 'moto', 'a', 'watch', 'study'], ['kan', '看護の人', 'moto', 'a', 'care', 'meet'], ['mhata', 'もとまちの畑の人', 'moto', 'a', 'food', 'rest'], ['chichi', '漁に出るお父さん', 'moto', 'a', 'food', 'play'], ['nigu', '荷車の人', 'moto', 'a', 'job', 'meet'], ['hayate', 'ハヤテ', 'moto', 'c', 'play', 'learn'],
     ['tsukuru', 'つくる', 'hashi', 'i', 'make', 'home'], ['mamoru', 'まもる', 'hashi', 'i', 'watch', 'home'], ['kurashi', 'くらし', 'hashi', 'i', 'meet', 'food'], ['naosu', 'なおす', 'hashi', 'i', 'job', 'home', 684], ['shiraberu', 'しらべる', 'hashi', 'i', 'study', 'watch', 684], ['hakobu', 'はこぶ', 'hashi', 'i', 'job', 'make', 1277], ['sodateru', 'そだてる', 'hashi', 'i', 'food', 'study', 1277], ['tsutaeru', 'つたえる', 'hashi', 'i', 'meet', 'study', 1277],
   ];
-  const GROW = [[273, 16], [700, 21], [1065, 24], [1430, 28], [1795, 32]]; // 雨坂の人数の見こみ（地図の work.popr のまん中）。そのあとは同じ
-  const MOTO = 45;
+  // 102年目の町（2027-01-02 本人「100年後から以前の街データは削除してよい」）：人が多いので、全員を1人ずつは計算しない。80人ほどを見本にして、F 倍で見せる。店も銀行も開いた後（OFF 日目）から数える
+  let F = 1, OFF = 0;
+  let GROW = [[273, 16], [700, 21], [1065, 24], [1430, 28], [1795, 32]]; // 雨坂の人数の見こみ（地図の work.popr のまん中）。そのあとは同じ
+  let MOTO = 45;
   const BANK = { open: 634, fee: .1, share: .3, keep: 230, give: [.5, .3, .2] };
-  const PEOPLE = (() => {
+  const make = () => {
     const l = P0.map(([k, n, t, a, x, y, from]) => ({ k, n, t, a, from: from || 0, love: [x, y] })), mix = ['a', 'a', 'c', 'a', 'o', 'a', 'c'];
     const like = (i) => AK.filter((k) => k !== 'rest'), more = (t, n, from, j, name) => { const i = l.length, a = mix[j % 7], c = like(i), kids = ['play', 'learn', 'sing', 'meet', 'study'], pool = a === 'c' ? kids : c; l.push({ k: t + j, n: name, t, a, from, love: [pool[Math.floor(rnd(i, 1, 1) * pool.length)], pool[Math.floor(rnd(i, 2, 2) * pool.length)]] }); };
     for (let j = 0; l.filter((p) => p.t === 'moto').length < MOTO; j++) more('moto', 0, 0, j, { a: 'もとまちの大人', c: 'もとまちの子', o: 'もとまちのお年寄り' }[mix[j % 7]]);
     let j = 0; for (const [d, n] of GROW) while (l.filter((p) => p.t === 'ame').length < n) more('ame', 0, d, j++, '新しく来た' + { a: '大人', c: '子', o: 'お年寄り' }[mix[(j - 1) % 7]]);
     l.forEach((p, i) => { p.i = i; p.like = AK.map((k, x) => (k === p.love[0] ? .5 : k === p.love[1] ? .36 : rnd(i, x, 3) * .26)); }); return l;
-  })();
+  };
+  let PEOPLE = make();
   // あなたの言葉で決まった町の決まり（soudan.js の sim）：{ rain: 決めた日, work: …, week: … }。決めた日から先だけに効く
-  let RU = {}; function rule(o) { const k = JSON.stringify(o || {}); if (k !== JSON.stringify(RU)) { RU = o || {}; S = null; } } const ru = (k, d) => RU[k] != null && d >= RU[k];
+  let RU = {}; function rule(o) { const k = JSON.stringify(o || {}); if (k !== JSON.stringify(RU)) { RU = o || {}; S = null; } } const ru = (k, d) => RU[k] != null && d - OFF >= RU[k];
   const DEV = .42; // 工事の選びやすさ（案）。つかれたら休む、は変えない
   const mon = (d) => new Date(Date.UTC(2002, 8, 1 + Math.floor(d))), rain = (d) => rnd(Math.floor(d), 5, 9) < (/^[5689]$/.test(mon(d).getUTCMonth()) ? .38 : .24);
   const crop = (y) => { const r = rnd(y, 77, 4); return L.bad ? L.bad(y) : r < .08 ? .65 : .85 + r * .25; }; // その年のでき。約12年に1回は不作
-  const cnt = {}, edge = [...new Set(PEOPLE.map((p) => p.from))].sort((a, b) => b - a), era = (day) => edge.find((e) => e <= day), memo = (k, t, day, f) => { const q = k + t + era(day); return cnt[q] || (cnt[q] = f(era(day))); };
+  let cnt = {}, edge = []; const edges = () => { cnt = {}; edge = [...new Set(PEOPLE.map((p) => p.from))].sort((a, b) => b - a); }; edges();
+  function setup(ame, moto) { F = Math.max(1, Math.ceil((ame + moto) / 80)); OFF = 3653; MOTO = Math.max(8, Math.round(moto / F)); GROW = [[0, Math.max(16, Math.round(ame / F))]]; PEOPLE = make(); edges(); S = null; L.PEOPLE = PEOPLE; L.F = F; L.OFF = OFF; }
+  const era = (day) => edge.find((e) => e <= day), memo = (k, t, day, f) => { const q = k + t + era(day); return cnt[q] || (cnt[q] = f(era(day))); };
   const live = (t, day) => memo('l', t, day, (e) => PEOPLE.filter((p) => p.t === t && p.from <= e)), num = (t, day) => live(t, day).length;
 
   // はじめの形。day は数え始める日
@@ -126,6 +131,6 @@
 
   // day の日まで進めた形。ms：1回に使ってよい時間（ミリ秒）。まだ着いていなければ done は false
   let S = null;
-  function to(day, ms) { day = Math.max(0, Math.floor(day)); const s0 = Math.floor(day / SPAN) * SPAN; if (!S || S.day > day + 1 || S.day < s0) S = start(s0); const end = ms ? Date.now() + ms : Infinity; while (S.day <= day) { step(S); if (S.day % 16 === 0 && Date.now() > end) break; } return { s: S, done: S.day > day }; }
-  const L = { ACT, GOODS, GK, TOWN, TK, PEOPLE, BANK, LOW, HIGH, SPAN, LIFE, FUN, base, want, start, step, rule, to, owe, grown, num }; if (typeof module !== 'undefined' && module.exports) module.exports = L; root.TRI_LIFE = L;
+  function to(day, ms) { day = Math.max(0, Math.floor(day)) + OFF; const s0 = Math.floor(day / SPAN) * SPAN; if (!S || S.day > day + 1 || S.day < s0) S = start(s0); const end = ms ? Date.now() + ms : Infinity; while (S.day <= day) { step(S); if (S.day % 16 === 0 && Date.now() > end) break; } return { s: S, done: S.day > day }; }
+  const L = { F, OFF, setup, ACT, GOODS, GK, TOWN, TK, PEOPLE, BANK, LOW, HIGH, SPAN, LIFE, FUN, base, want, start, step, rule, to, owe, grown, num }; if (typeof module !== 'undefined' && module.exports) module.exports = L; root.TRI_LIFE = L;
 })(typeof window !== 'undefined' ? window : globalThis);

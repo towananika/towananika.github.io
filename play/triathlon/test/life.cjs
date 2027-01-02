@@ -10,3 +10,5 @@ const s = L.to(700).s; for (const p of L.PEOPLE) { const n = s.now[p.i]; if (p.a
 console.log('OK 30年', JSON.stringify(Object.fromEntries(Object.entries(a).map(([k, v]) => [k, +v.toFixed(2)]))));
 // 相談で決まった決まりがあっても、飢えない（どの組み合わせでも）
 for (const o of [{ rain: 0 }, { work: 0 }, { week: 0 }, { rain: 0, week: 0 }]) { L.rule(o); const r = go(null, 10950), b = go(() => .65, 5475); assert(!r.hunger && !b.hunger && r.late < 2.5 && r.hi <= 1.301, JSON.stringify([o, r])); console.log('決まり', JSON.stringify(o), 'いちばんたまった仕事', r.late.toFixed(2), '食べ物', r.food.toFixed(0)); } L.rule(null);
+// 102年目の町：人数が多くても、見本の人だけで計算する。飢えない、値段が暴れない、軽い
+{ L.setup(290, 140); assert(L.F > 1 && L.PEOPLE.length < 110); const t0 = Date.now(), s = L.to(3000).s, ms = Date.now() - t0, h = s.log.hunger; for (const k of ['ame', 'moto']) for (const x of L.GK) { const v = s.t[k].price[x] / L.base(x); assert(v >= .799 && v <= 1.301); } assert.equal(h, 0); assert(s.bank.on); const long = L.to(3600 * 9).s; assert.equal(long.log.hunger, 0); assert(ms < 1500, ms + 'ms'); console.log('102年目 見本', L.PEOPLE.length, '×' + L.F, ms + 'ms'); }
