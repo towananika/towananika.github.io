@@ -3,8 +3,8 @@
 (function () {
   'use strict';
   const M = window.MAP, L = window.TRI_LIFE; if (!M || !L || window.TRI_KURASHI) return;
-  // 102年目の町なら、地図の人数に合わせる
-  if ((M.clock.d0 || [2])[0] >= 100) { const w = M.town.work || {}, n = (w.popr || []).filter((q) => q[0] <= M.clock.d).pop(), a = n ? (n[1] + n[2]) / 2 : ((w.pop || [])[0] || [0, 290])[1]; L.setup(a, (w.moto || 140)); }
+  // 100年後の町なら、地図の人数と、始まる日の季節（9月1日から何日目か）に合わせる
+  if ((M.clock.d0 || [2])[0] >= 100) { const w = M.town.work || {}, n = (w.popr || []).filter((q) => q[0] <= M.clock.d).pop(), a = n ? (n[1] + n[2]) / 2 : ((w.pop || [])[0] || [0, 290])[1]; const [, m, d] = M.clock.d0; L.setup(a, (w.moto || 140), Math.round((Date.UTC(2001 + (m < 9), m - 1, d) - Date.UTC(2001, 8, 1)) / 864e5)); }
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }, $ = (i) => document.getElementById(i);
   const WHY = { like: '好きなことなので、自分で選びました。', need: '町に足りない仕事なので、選びました。', tired: 'つかれたので、休むことにしました。', no: '仕事はありますが、つかれているので、ことわりました。', change: 'きのうとちがうことを、したくなりました。', dev: '手が空いたので、次の工事へ行きました。', mood: 'きょうは、これがしたい気分です。', sick: '体のぐあいがよくないので、休んでいます。' };
   const DO = { food: '田畑と魚とりの仕事', cook: '料理と片づけ', home: '家と水と道の手入れ', care: '手当てと世話', watch: '見回り', make: '売る物を作る仕事', job: 'たのまれた仕事', build: '町の工事', play: '遊び', learn: '勉強', study: '調べもの' };
