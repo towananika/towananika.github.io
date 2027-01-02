@@ -2592,6 +2592,7 @@
     }
     return out.join('');
   }
+  const PSY_I = /^psy1[01]5u/;   // 心理学概論：考える前に「この講の答え」が見えないよう、たたむ。選ぶと開く（prePick）（2027-01-02 本人「しぜんなのかそのページを検証する」）
   function passageHtml(u, full) {
     if (u.lines) return u.lines.map(([w, x]) => `<p><b>${esc(castOf(w).name)}:</b> ${glossHtml(x, u.gloss)}</p>`).join('');
     const J = jaU(u.id), F = (window.LA_FMT || {})[u.id] || {}, ja = !!J;
@@ -2622,7 +2623,7 @@
       <section class="prebox ahead"><h3>${ja ? '先に見る問題' : 'Look at this first'}</h3><p>${esc(op.q)}</p><div class="preo">${op.o.map((o, i) => `<button type="button" class="preb" aria-pressed="false" data-i="${i}"><span class="key">${i + 1}</span><span>${esc(o)}</span></button>`).join('')}</div><p class="small aheadn" role="status">${ja ? '予想でかまいません。点にも記録にも入りません。' : 'A guess is fine. It is not scored or recorded.'}</p></section>
       <section class="bluf big"><h3>${ja ? 'いちばん大きなこと' : 'The biggest idea'}</h3><p>${esc(op.b)}</p></section>`;
     const opA = !op ? '' : `<section class="prebox aheadA"><h3>${ja ? '先に見た問題の答え' : 'Answer to the first question'}</h3><p>${esc(op.q)}</p><p class="aheady" hidden></p><details><summary>${t('答えを見る')}</summary><p>${esc(op.x)}</p></details></section>`;
-    return `${op ? opH : preH + (b ? `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>` : '')}<h3 class="ph">${esc(lab('ph', t('物語と説明')))}</h3>${body}${more}${opA}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${trH}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}${hwHtml(u, F, ja)}`;
+    return `${op ? opH : preH + (b ? (pre && PSY_I.test(u.id) ? `<details class="bluf blufd"><summary>${t('この講の答え')}<small>${ja ? '先に考えてから開く' : 'think first, then open'}</small></summary><p>${boldK(esc(b), ks)}</p></details>` : `<section class="bluf"><h3>${t('この講の答え')}</h3><p>${boldK(esc(b), ks)}</p></section>`) : '')}<h3 class="ph">${esc(lab('ph', t('物語と説明')))}</h3>${body}${more}${opA}${st ? `<section class="sumbox stepbox"><h3>${t('手順')}</h3><ol>${st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></section>` : ''}${trH}${sm.length ? `<section class="sumbox"><h3>${t('まとめ')}</h3><ul>${sm.map(x => `<li>${boldK(esc(x), ks)}</li>`).join('')}</ul></section>` : ''}${hwHtml(u, F, ja)}`;
   }
   function bindGloss(u, box) {
     const g = {}; u.gloss.forEach(([w, m, , def]) => { g[w.toLowerCase()] = [def, m]; });
@@ -2873,7 +2874,7 @@
       tag(a, 'ok', '✓ ' + t('正しい答え')); if (!ok) tag(b, 'ng', '✗ ' + t('あなたの答え'));
       v.textContent = ok ? '✓ ' + t('正解！') : '✗ ' + t('不正解。正解は {0}番です。', +a.dataset.i + 1);
     } else v.remove();
-    r.hidden = false;
+    r.hidden = false; const bd = app.querySelector('.blufd'); if (bd) bd.open = true;
   }
   function readScreen() {
     focus(true);

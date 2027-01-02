@@ -263,7 +263,7 @@ Participants must agree freely after an explanation. This is informed consent. T
       ['A company says, “Our average pay is high.” One director earns fifty times more than the others. Which number tells a new worker more?', 'The median pay', ['The mean pay', 'The highest pay', 'The number of workers'], 'The median hardly moves when one value is extreme.',
         '会社が「平均給与は高い」と言う。役員1人が、ほかの人の50倍もらっている。新しく入る人の参考になる数は？', '給与の中央値', ['給与の平均値', '給与の最高額', '働く人の数'], '中央値は、とび抜けた値が1つあってもほとんど動かない。'],
       ['An app improves test scores by 0.2 points out of 100. With 50,000 users, the result is statistically significant. What should a school conclude?', 'The gain may be real but too small to matter', ['The gain must be large, because it is significant', 'The result is false, because 0.2 is small', 'The app works for every student'], 'Significance is not size. Ask how big the effect is.',
-        '5万人で調べると、あるアプリで点が100点中0.2点上がり、統計的に有意だった。学校はどう考えるとよい？', '差は本当でも、小さすぎて役に立たないかもしれない', ['有意なのだから、大きな効果があるにちがいない', '0.2点は小さいので、結果はまちがいだ', 'どの生徒にも、必ず効く'], '有意かどうかと、差の大きさは別の話。'],
+        '5万人で調べたら、あるアプリを使った生徒の平均点は、使わない生徒より0.2点高かった（100点満点）。この差は統計的に有意だった。学校は、この結果をどう受け取るとよい？', '差は本当でも、小さすぎて役に立たないかもしれない', ['有意なのだから、大きな効果があるにちがいない', '0.2点は小さいので、結果はまちがいだ', 'どの生徒にも、必ず効く'], '有意かどうかと、差の大きさは別の話。'],
       ['A study reports p = 0.03. Which reading is right?', 'If there were no real effect, such data would be rare', ['There is a 97% chance that the theory is true', 'The effect is 3% in size', 'Three percent of the people lied in the study'], 'The p-value assumes “no effect” and asks how surprising the data are.',
         '研究に「p＝0.03」とあった。正しい読み方は？', '本当は効果がないなら、こんなデータは珍しい', ['この結果から、理論が正しい確率は97%である', '効果の大きさが、もとの3%である', '参加した人の3%が、うそを答えた'], 'p値は「効果がない」と仮定した時の、データの珍しさ。'],
       ['Two classes both average 70 points. Class A has a standard deviation of 3, class B of 20. What does this tell a teacher?', 'Class B has both very high and very low scores', ['Class B studied harder than class A did this year', 'Class A has more students', 'The two classes are the same in every way'], 'A larger standard deviation means that scores are spread out.',
@@ -428,35 +428,37 @@ Weber found that this smallest change depends on where you start.
 > 100 grams: you may notice 2 grams more
 > 1,000 grams: you need about 20 grams more
 The ratio stays about the same, not the amount. This is Weber’s law. It fits the middle range well, but not extremes.
-? One candle is added in a room with 1 candle, and in a room with 100. Where do you notice it? ｜ In the room with one. The ratio is far larger.
+? You wait 1 extra minute for 3-minute noodles. A 60-minute class runs 1 minute over. Which feels longer? ｜ The noodles. One minute is about 33% of 3 minutes, but only about 2% of 60.
 # “Yes” is also a decision
 A guard at a scanner says “knife” or “no knife.” Signal detection theory separates two things: how well the guard can tell them apart (sensitivity), and how ready the guard is to say yes (criterion).
 > A real knife: hit or miss
 > No knife: false alarm or correct rejection
 ! More hits do not always mean sharper eyes. The guard may just say “yes” more often, and then false alarms rise too.`,
     bdj: `# エネルギーを信号に変える
-目、耳、皮膚が、光や音や圧力を神経の信号に変える段階が感覚です。その信号に意味を与える段階が知覚です。
+目や耳や皮膚は、光や音や圧力を、神経の信号に変えます。ここまでが感覚です。その信号が何なのかを読み取るのが、知覚です。この講では、まず感覚の測り方を学び、そのあとで目のしくみと色を見ます。
 # どれくらい小さな違いに気づくか
-- 絶対閾：ふつう、2回に1回は気づける、いちばん弱い刺激
-- 弁別閾（丁度可知差異）：違いに気づける、いちばん小さな変化
-ヴェーバーは、この小さな変化が、もとの大きさで変わることを見つけました。
-> 100グラムなら：2グラムふえると気づく
-> 1000グラムなら：20グラムほどふえないと気づかない
-同じなのは量ではなく、割合です。これがヴェーバーの法則です。中くらいの強さではよく当てはまり、とても弱い、または強い刺激ではずれます。
-? ろうそくを1本足す。もとが1本の部屋と、100本の部屋。気づきやすいのは？ ｜ 1本の部屋。割合がずっと大きい。
+感覚の強さは、外からは見えません。そこで、「気づいた」と答える境目を測ります。境目には2つあります。
+- 絶対閾：「ある」と気づく境目。2回に1回は気づける、いちばん弱い刺激
+- 弁別閾（丁度可知差異）：「違う」と気づく境目。やっと気づける、いちばん小さな差
+ヴェーバーは、弁別閾がいつも同じ量ではないことを見つけました。もとが重いほど、大きな差が必要になります。
+> 100グラムの荷物：2グラムふえると気づく
+> 1000グラムの荷物：20グラムほどふえないと気づかない
+どちらも、もとの約2%です。やっと気づける差は、もとの量に対してほぼ同じ割合になります。これがヴェーバーの法則です。ただし、とても弱い刺激や、とても強い刺激には、あまり当てはまりません。
+? 3分のカップめんを、1分長く待つ。60分の授業が、1分のびる。「長い」と感じやすいのは？ ｜ カップめん。1分は、3分の約33%だが、60分では約2%しかない。
 # 「ある」と言うのは、判断でもある
-荷物検査の係が「刃物あり」「なし」と答えます。信号検出理論は、2つを分けて考えます。見分ける力（感度）と、どれくらいで「あり」と言うか（判断基準）です。基準は、見のがしと空振りの、どちらが困るかで変わります。
-> 刃物がある時：当たり、または見のがし
-> 刃物がない時：空振り（誤警報）、または正しい否定
-! 当たりがふえても、目がよくなったとは限りません。「あり」と言う回数をふやしただけなら、誤警報もふえます。`,
+「気づいた」という答えは、感覚だけでは決まりません。迷った時に「ある」と言うか「ない」と言うかは、人や場面で変わるからです。
+空港の荷物検査で考えます。係は画面を見て、「刃物あり」か「なし」と答えます。信号検出理論は、この答えを2つに分けます。1つは、刃物をほかの物と見分ける力（感度）です。もう1つは、どれくらい怪しければ「あり」と言うか（判断基準）です。見のがしが困る時は基準をゆるくし、空振りが困る時はきびしくします。
+> 刃物がある時：「あり」なら当たり、「なし」なら見のがし
+> 刃物がない時：「あり」なら空振り（誤警報）、「なし」なら正しい否定
+! 当たりがふえても、見分ける力が上がったとは限りません。「あり」と言う回数がふえただけなら、空振り（誤警報）もふえます。`,
     m: [['From Weber to Fechner and Stevens', 'Fechner built on Weber: to make a sensation grow by equal steps, the stimulus must be multiplied each time (a logarithm). Stevens later asked people to give numbers to sensations. He found a power law: brightness grows more slowly than light, but the pain of electric shock grows faster than the current.'],
       ['Three ways to find a threshold', 'Limits: make the stimulus stronger step by step until it is noticed. Adjustment: let the person turn the dial. Constant stimuli: present fixed strengths in random order. The last takes longest and is the most accurate.'],
       ['Rods and cones', 'The retina has cones for color and detail in bright light, packed in the center (the fovea), and rods for dim light. In a dark cinema it takes 20 to 30 minutes for the rods to become fully sensitive. At dusk reds look dark while greens and blues stay lighter (the Purkinje shift). Where the optic nerve leaves the eye there are no receptors: the blind spot.'],
       ['Two theories of color, both right', 'Young and Helmholtz: three kinds of receptors, for long, medium and short waves. Hering: colors work in opposite pairs, red–green and blue–yellow. That is why we never see a reddish green, and why staring at red leaves a greenish afterimage. The first describes the cones, the second the cells that come after them.']],
-    mj: [['ヴェーバーからフェヒナー、スティーヴンスへ', 'フェヒナーは、感覚を同じ幅ずつ強くするには、刺激を何倍かにしつづける必要があると考えました（対数の法則）。のちにスティーヴンスは、感じた強さに数をつけてもらい、「べき法則」を見つけました。明るさの感じは光の強さよりゆっくりふえ、電気ショックの痛みは電流より急にふえます。'],
-      ['閾値の3つの測り方', '極限法は、少しずつ強くして、気づいた所を見ます。調整法は、本人がつまみを回します。恒常法は、決めた強さをばらばらの順で出します。恒常法はいちばん時間がかかり、いちばん正確です。'],
-      ['桿体と錐体', '網膜には、明るい所で色と細かさを見る錐体と、暗い所で働く桿体があります。錐体は中心（中心窩）に集まっています。映画館で目が十分に慣れるには、20〜30分かかります。夕方になると赤は暗く沈み、緑や青は明るく残って見えます（プルキンエ現象）。視神経が目から出る所には受け取る細胞がなく、盲点と呼ばれます。'],
-      ['色の2つの説は、どちらも正しい', 'ヤングとヘルムホルツは、長い波・中くらいの波・短い波に反応する3種類の細胞があると考えました（三色説）。ヘリングは、赤と緑、青と黄が反対の組になっていると考えました（反対色説）。赤っぽい緑が見えないことも、赤を見つめたあとに緑がかった残像が出ることも、これで説明できます。三色説は錐体を、反対色説は、そのあとの細胞の働きを説明しています。']],
+    mj: [['ヴェーバーのあと：感じる強さを式にする', 'ヴェーバーが調べたのは、違いに気づく境目でした。フェヒナーは、そこから「感じる強さ」も計算できると考えました。感じる強さを1段ずつ上げるには、刺激を2倍、4倍、8倍のように、同じ倍率でふやす必要がある、という考えです（対数の法則）。のちにスティーヴンスは、感じた強さを数で答えてもらい、ふえ方が感覚の種類によって違うことを見つけました（べき法則）。光を2倍にしても、明るさは2倍には感じません。電気ショックは反対に、電流を2倍にすると、痛みは2倍よりずっと強く感じます。'],
+      ['閾値の3つの測り方', 'では、境目（閾値）は、どうやって測るのでしょうか。耳の検査を例にします。極限法では、音を少しずつ大きくして、聞こえた所を記録します。調整法では、本人がつまみを回して、ちょうど聞こえる大きさに合わせます。恒常法では、先に決めた何種類かの大きさの音を、ばらばらの順で聞かせます。次の音を予想しにくいので、いちばん正確ですが、時間もいちばんかかります。'],
+      ['目のしくみ：桿体と錐体', 'ここからは、目の中を見ます。目の奥の網膜には、光を受け取る細胞がおもに2種類あります。錐体は、明るい所で色や細かい形を見分けます。網膜の中心（中心窩）に集まっています。桿体は、暗い所で弱い光を受け取りますが、色は見分けられません。桿体は、中心の外側に多くあります。明るい所から暗い映画館に入ると、目が十分に慣れるまで20〜30分かかります。夕方に赤い花が暗く沈み、緑の葉のほうが明るく見えるのは、錐体から桿体へ働きが移るからです（プルキンエ現象）。なお、視神経が目から出る所には、光を受け取る細胞がありません。ここを盲点と呼びます。'],
+      ['色の2つの説は、どちらも正しい', '色がどのように見えるかには、2つの説がありました。ヤングとヘルムホルツの三色説は、長い波、中くらいの波、短い波の光に強く反応する、3種類の細胞があると考えます。ヘリングの反対色説は、赤と緑、青と黄が、それぞれ反対の組になっていると考えます。反対色説は、三色説だけでは説明しにくいことを説明できます。たとえば、青っぽい緑はあるのに、「赤っぽい緑」という色は、ふつう見えません。赤と緑は反対の組なので、同時には働かないと考えるからです。赤をしばらく見つめたあと、白い紙に緑がかった色が残って見えるのも（残像）、同じ考えで説明できます。今では、三色説は錐体の働きを、反対色説は、そのあとに信号を受け取る細胞の働きを説明すると考えられています。']],
     qa: [
       ['A phone’s price rises from 1,000 to 1,010 dollars and nobody notices. A drink rises from 1 to 11 dollars and everyone does. Which idea fits?', 'We notice the ratio of a change, not the amount', ['We notice only changes that are over ten dollars', 'We notice things that we buy often', 'Large numbers cannot be perceived'], 'Both rose by 10. The ratio is 1% in one case and 1,000% in the other.',
         '10万円のスマホが10万100円になっても気づかれず、100円の飲み物が200円になると、みんな気づく。合う考えは？', '気づくのは、変化の量でなく割合', ['気づくのは、100円をこえる変化だけ', '気づくのは、毎日買うものの値段', '大きな数は、そもそも感じられない'], 'どちらも100円の変化。割合は0.1%と100%で、大きく違う。'],
@@ -473,14 +475,14 @@ A guard at a scanner says “knife” or “no knife.” Signal detection theory
         'もともと塩からいスープで、塩を足したことに気づいてもらいたい。ヴェーバーの法則から言えることは？', 'うす味のスープより、多く足す必要がある', ['どのスープでも、同じひとつまみで足りる', '舌が敏感になっているので、少しでよい', '塩の味は、2度目には感じられない'], '必要な変化は、もとの強さに合わせて大きくなる。'],
       ['Sailors on night watch are told to look slightly beside a faint light, not straight at it. Why?', 'Rods, which work in dim light, lie outside the center', ['The center of the eye is the blind spot, where nothing is seen', 'Cones are damaged by weak light, so the eye turns them off', 'Looking straight makes the light go out'], 'The center is full of cones, which need more light.',
         '夜の見張りでは、弱い光を、まっすぐでなく少し横にずらして見るとよい。なぜ？', '暗い所で働く桿体は、中心の外側に多いから', ['目の中心が、ちょうど盲点になっているから', '錐体は、弱い光で傷ついてしまうから', 'まっすぐ見ると、光が消えるから'], '中心には錐体が集まり、明るさが足りないとよく働かない。']],
-    f: { b: 'We notice ratios, not amounts. Saying “I detect it” mixes sensitivity with a decision.', bj: '私たちが気づくのは、量でなく割合。「ある」と言う答えには、感度と判断の両方が入っている。',
-      s: ['Sensation receives, perception interprets.', 'Weber: the ratio stays the same.', 'Hits alone do not show sensitivity.'], sj: ['感覚は受け取り、知覚は意味を与える。', 'ヴェーバーの法則：割合が同じ。', '当たりの数だけでは、感度は分からない。'],
+    f: { b: 'We notice ratios, not amounts. Saying “I detect it” mixes sensitivity with a decision.', bj: '私たちが気づくのは、変化の量ではなく割合。「ある」という答えには、見分ける力（感度）と、どこで「ある」と言うか（判断基準）の両方が入っている。',
+      s: ['Sensation receives, perception interprets.', 'Weber: the ratio stays the same.', 'Hits alone do not show sensitivity.'], sj: ['感覚は信号を受け取り、知覚はその意味を読み取る。', 'ヴェーバーの法則：やっと気づける差は、もとの量に対してほぼ同じ割合になる。', '当たりの数だけでは、見分ける力（感度）は分からない。空振りの数も見る。'],
       k: ['Weber’s law', 'sensitivity', 'criterion'], kj: ['ヴェーバーの法則', '感度', '判断基準'],
       pre: ['You hold 100 g and then 1,000 g. When is it easier to notice 10 g more?', ['With 100 g', 'With 1,000 g', 'The same'], 'With 100 g. It is a change of 10%, not 1%.', 0],
-      prej: ['100グラムと1000グラムの荷物。10グラムふえたことに気づきやすいのは？', ['100グラムの時', '1000グラムの時', '同じ'], '100グラムの時。1%でなく10%の変化になる。', 0],
-      tr: 'Think of a yes/no judgment you make often. Is it worse to miss, or to raise a false alarm?', trj: 'よくする「ある・ない」の判断を1つ選ぶ。困るのは見のがし？ それとも空振り？',
+      prej: ['100グラムの荷物と、1000グラムの荷物がある。どちらにも10グラム足す。重くなったと気づきやすいのは？', ['100グラムの荷物', '1000グラムの荷物', 'どちらも同じ'], '100グラムの荷物。10グラムは、100グラムの10%、1000グラムの1%にあたる。', 0],
+      tr: 'Think of a yes/no judgment you make often. Is it worse to miss, or to raise a false alarm?', trj: '暮らしの中で、「ある」か「ない」かを決める判断を1つ選んでみよう。困るのは、見のがしと空振りのどちら？',
       tm: 'Checking whether I left the stove on. A miss is dangerous, so I accept many false alarms and go back to look.', tmj: 'ガスの消し忘れ。見のがすと危ないので、空振りが多くても、もどって確かめる。',
-      now: ['Spam filters make the same choice.', 'Strict: real mail gets lost. Loose: junk gets in.'], nowj: ['迷惑メールの振り分けも同じ。', 'きびしくすると大事なメールが消え、ゆるくすると迷惑メールが入る。'] },
+      now: ['Spam filters make the same choice.', 'Block anything slightly odd, and real mail gets lost. Block only the surest cases, and junk gets in.'], nowj: ['迷惑メールの振り分けも、「迷惑メールか、そうでないか」の判断。', '少しでも怪しいメールを全部はじくと、大事なメールまで消える。確かな時だけはじくと、迷惑メールが入ってくる。'] },
     refs: ['Stevens, S. S. (1957). On the psychophysical law. Psychological Review, 64, 153–181. doi:10.1037/h0046162', 'Hurvich, L. M., & Jameson, D. (1957). An opponent-process theory of color vision. Psychological Review, 64, 384–404. doi:10.1037/h0041403', 'OpenStax, Psychology 2e, ch. 5 “Sensation and Perception”. https://openstax.org/books/psychology-2e/pages/5-introduction'] });
 
   // ---- 8. 知覚 ----

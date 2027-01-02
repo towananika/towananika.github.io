@@ -3165,3 +3165,4 @@ body:has(.play.reading) > header.top { display: none; }
 /* 用語のふりがな（js/yomi.js、2027-01-01）。読みは ::after で出し、文字としては数えない（コピー・答え合わせに入らない） */
 #app ruby { ruby-align: center; white-space: nowrap; } #app rt[data-r] { font-size: max(.5em, 10px); font-weight: 400; line-height: 1.1; letter-spacing: 0; user-select: none; }
 #app rt[data-r]::after { content: attr(data-r); } html[data-yo=off] #app rt[data-r] { display: none; }
+.psg-text .blufd summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--sea); } .psg-text .blufd summary small { margin-left: 8px; font-weight: 400; color: var(--muted); } .psg-text .blufd[open] p { margin-top: 6px; }

@@ -6,10 +6,11 @@
      書いたものは S.wr[学科|講|pp] = { t, d, r: [], lv: 一番近い見本の番号 }（書く課題と同じ所。端末とクラウド）。AI の採点はしない（2026-12-12）。
      自分の文と A・B・C の見本をくらべて、いちばん近い段階を自分で選ぶ（見本で自分を測る） */
 (() => {
-  const nowHtml = (A, F, ja) => {
+  const nowHtml = (A, F, ja, id) => {
+    const psy = ja && /^psy1[01]5u/.test(id || '');   // 心理学概論は「昔の本質」の科目ではないので、見出しを変える（2027-01-02）
     const n = ja ? F.nowj : F.now; if (!n) return '';
     const { t, esc } = A;
-    return `<section class="sumbox nowbox"><h3>🔗 ${t('今につなぐ')}</h3><p><b>${t('今の場面')}</b>${ja ? '：' : ': '}${esc(n[0])}</p><p><b>${t('昔と同じところ')}</b>${ja ? '：' : ': '}${esc(n[1])}</p></section>`;
+    return `<section class="sumbox nowbox"><h3>🔗 ${t('今につなぐ')}</h3><p><b>${psy ? '身近な場面' : t('今の場面')}</b>${ja ? '：' : ': '}${esc(n[0])}</p><p><b>${psy ? 'ここで使うと' : t('昔と同じところ')}</b>${ja ? '：' : ': '}${esc(n[1])}</p></section>`;
   };
   const key = (A, u) => A.S.lang + '|' + u.id + '|pp';
   const ppHtml = (A, u, F, ja) => {
@@ -30,7 +31,7 @@
   // 読む画面に足す：今につなぐは「ためしてみよう」の前（なければ「まとめ」の前、なければ本文の終わり）、レポートは課題の後
   function box(A, u, ja, art) {
     if (!art) return;
-    const F = (window.LA_FMT || {})[u.id] || {}, nh = nowHtml(A, F, ja), ph = ppHtml(A, u, F, ja);
+    const F = (window.LA_FMT || {})[u.id] || {}, nh = nowHtml(A, F, ja, u.id), ph = ppHtml(A, u, F, ja);
     if (nh) { const at = art.querySelector('.trybox') || art.querySelector('.sumbox:not(.stepbox):not(.hwbox)'); if (at) at.insertAdjacentHTML('beforebegin', nh); else art.insertAdjacentHTML('beforeend', nh); }
     if (!ph) return;
     art.insertAdjacentHTML('beforeend', ph);
