@@ -3,8 +3,8 @@
 (async () => {
   'use strict';
   const M = window.MAP, DIR = '/play/triathlon/'; if (!M || !M.mine || !M.clock || window.TRI_TALK) return; window.TRI_TALK = 1;
-  const V = '9', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
-  try { await Promise.all([add('link', { rel: 'stylesheet', href: DIR + 'talk.css?v=' + V }), add('script', { src: DIR + 'site.js?v=5' })]); await add('script', { src: DIR + 'engine.js?v=17' }); await add('script', { src: DIR + 'save.js?v=4' }); } catch (e) { return; } // 読めない時は、地図だけで動く
+  const V = '10', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
+  try { await Promise.all([add('link', { rel: 'stylesheet', href: DIR + 'talk.css?v=' + V }), add('script', { src: DIR + 'site.js?v=6' })]); await add('script', { src: DIR + 'engine.js?v=18' }); await add('script', { src: DIR + 'save.js?v=4' }); } catch (e) { return; } // 読めない時は、地図だけで動く
   const T = window.TRI, A = window.TRI_SAVE, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const box = el('section'); box.id = 'tk'; box.hidden = true; box.setAttribute('aria-label', '会話');
   box.innerHTML = '<div id="tkp"><div id="tkh"><b id="tkw"></b><button id="tkx" type="button" aria-label="会話を閉じる">×</button></div><div id="tkn"></div><ol id="tkl" aria-live="polite"></ol><p id="tkj" hidden></p><div id="tkq" hidden><button id="tkok" type="button">これでたのむ</button><button id="tkwhy" type="button">理由を聞く</button><button id="tkno" type="button">やめる</button></div></div><form id="tkf"><img id="tkk" alt=""><label class="vh" for="tks">あなたの言葉</label><input id="tks" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="どこに、何がほしい？"><button type="submit">話す</button></form>';
@@ -14,7 +14,7 @@
   const $ = (i) => document.getElementById(i), face = (k) => DIR + 'img/' + k + '-face.webp';
   const mb = el('button', '', '町の記録とログイン'); mb.type = 'button'; $('mlist').prepend(mb); const kb = el('button', '', '町の暮らしと経済'); kb.type = 'button'; mb.after(kb);
   // 暮らしと経済（life.js と kurashi.js）は、地図が落ち着いてから読む。先に押された時は、その時に読む
-  let kp = 0; const kurashi = () => kp || (kp = add('script', { src: DIR + 'life.js?v=1' }).then(() => add('script', { src: DIR + 'kurashi.js?v=2' })).then(() => window.TRI_KURASHI).catch(() => { kp = 0; }));
+  let kp = 0; const kurashi = () => kp || (kp = add('script', { src: DIR + 'life.js?v=2' }).then(() => add('script', { src: DIR + 'kurashi.js?v=3' })).then(() => window.TRI_KURASHI).catch(() => { kp = 0; }));
   kb.onclick = () => { stage.classList.remove('menu'); kurashi().then((k) => k && k.open()); };
   const today = (name, to) => kurashi().then((k) => k && k.card(name, to));
 

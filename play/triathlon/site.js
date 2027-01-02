@@ -19,7 +19,7 @@
     for (const a of (g.use && g.use.a) || []) if (a.k === 6) keep.push(a.p);
     for (const z of g.plan || []) for (const u of z.u || []) for (const p of u.p || []) if (p.length > 2 && p.some((q) => near(q[0], q[1]))) { if (/水をきれい|残す|柿|公園|広場/.test(u.n)) keep.push(p); else if (/家/.test(u.n)) next.push(p); }
     for (const f of g.fields || []) for (const [x, y, n] of f.r) for (let i = 0; i < n; i++) field.add(ck(x + i * STEP, y));
-    for (const l of g.kawa || []) for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i]; if (!near(a[0], a[1]) && !near(b[0], b[1])) continue; const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5) || 1; for (let t = 0; t <= n; t++) { const k = ck(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n); wet.set(k, Math.max(wet.get(k) || 0, Math.abs(a[3] || 1))); } }
+    for (const l of g.kawa || []) for (let i = 1; i < l.length; i++) { const a = l[i - 1], b = l[i]; if (!near(a[0], a[1]) && !near(b[0], b[1])) continue; const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 5) || 1; for (let t = 0; t <= n; t++) { const k = ck(a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n); wet.set(k, Math.max(wet.get(k) || 0, a[3] < 0 ? 99 : a[3] || 1)); } }
     const ring = (x, y, r, f) => { for (let i = -r; i <= r; i += STEP) for (let j = -r; j <= r; j += STEP) if (Math.hypot(i, j) <= r + 1 && f(x + i, y + j)) return true; return false; };
     const roads = [], road = new Set(); for (const l of g.roads || []) for (let i = 0; i < l.p.length; i++) { const a = l.p[i - 1] || l.p[i], b = l.p[i], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6) || 1; for (let t = 1; t <= n; t++) { const x = a[0] + (b[0] - a[0]) * t / n, y = a[1] + (b[1] - a[1]) * t / n; if (near(x, y)) { roads.push([x, y]); road.add(ck(x, y)); } } }
     const toRoad = (x, y) => { let d = 1e9, p = null; for (const q of roads) { const e = Math.hypot(q[0] - x, q[1] - y); if (e < d) { d = e; p = q; } } return { d, p }; };
@@ -48,6 +48,9 @@
     function link(k, r) { const d = k.q.d, p = k.q.p, e = Math.min(d - 1, r * .7); const a = [k.x + (p[0] - k.x) * e / d, k.y + (p[1] - k.y) * e / d]; for (let t = 0; t <= 1; t += .1) if (isWet(a[0] + (p[0] - a[0]) * t, a[1] + (p[1] - a[1]) * t)) return null; return [[+p[0].toFixed(1), +p[1].toFixed(1)], [+a[0].toFixed(1), +a[1].toFixed(1)]]; }
     // 道を横切る向きの坂。(i, j) は道の向き
     const cross = (x, y, i, j) => { const L = Math.hypot(i, j) || 1, u = -j / L * 6, v = i / L * 6; return Math.abs(g.h(x + u, y + v) - g.h(x - u, y - v)) / 12; }, cuts = new Map(), cutAt = (x, y, i, j) => { const k = ck(x, y) + ':' + i + ',' + j; let v = cuts.get(k); if (v === undefined) cuts.set(k, v = times(cross(x, y, i, j), CUT)); return v; };
+    // 沢をわたる所（本人「川をわたる道は現実も同じく、こすとがかかる」）。はば18mまで。数字は 工事の費用.json（版3）の「川をわたる」の写し（推定）
+    // 石の渡り：作る 4×はば、10年の手入れとかけかえもふくめて 8×はば+10。遠回りの道とくらべるのは、この10年分
+    const ford = (x, y) => { const w = wet.get(ck(x, y)); return w && w <= 18 && h(x, y) >= SEA ? Math.max(2, w) : 0; }, ten = (w) => (8 * w + 10) / ROAD;
     // 道を引く：川と急な坂、畑、残す所、建物をよけ、今ある道はなるべくそのまま使う。from がなければ、今ある道のどこからでも
     function route(from, to, o) {
       // ますの番号に、8%をこえた坂が何m続いているか（0〜RUN）を付けて数える
@@ -57,7 +60,9 @@
       let end = null; while (heap.length) {
         const [c, kq] = pop(); if (done.has(kq)) continue; done.add(kq); const k = Math.floor(kq / Q), ran = kq - k * Q; if (from ? k === goal : road.has(k)) { end = kq; break; } const [x, y] = at(k), z = h(x, y);
         for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1], [2, 1], [1, 2], [-2, 1], [-1, 2], [2, -1], [1, -2], [-2, -1], [-1, -2]]) {
-          const X = x + i * STEP, Y = y + j * STEP, n = ck(X, Y); if (!near(X, Y) || n !== goal && isWet(X, Y) || isWet(x + i * 5, y + j * 5)) continue;
+          const X = x + i * STEP, Y = y + j * STEP, n = ck(X, Y); if (!near(X, Y)) continue;
+          if (n !== goal && isWet(X, Y) && !road.has(n)) { const w = o && o.dry ? 0 : ford(X, Y); for (let m = 2; w && m < 4; m++) { const u = x + i * STEP * m, v = y + j * STEP * m, e = ck(u, v); if (!near(u, v)) break; if (isWet(u, v)) { if (ford(u, v)) continue; break; } const D = Math.hypot(u - x, v - y), cost1 = c + D + ten(w); if (Math.abs(h(u, v) - z) / D <= UP && !done.has(e * Q) && cost1 < (cost.has(e * Q) ? cost.get(e * Q) : 1e9)) { cost.set(e * Q, cost1); prev.set(e * Q, kq); push([cost1, e * Q]); } break; } continue; }
+          if (isWet(x + i * 5, y + j * 5) && !(road.has(n) && road.has(k))) continue;
           const L = Math.hypot(i, j) * STEP, grade = Math.abs(h(X, Y) - z) / L, on = road.has(n) && road.has(k), hard = !on && grade > UP + 1e-9, r = hard ? ran + Math.round(L / STEP) : 0; if (!on && grade > MAX + 1e-9 || r > RUN) continue;
           const t = on ? 1 : cutAt(x + i * 5, y + j * 5, i, j), nq = n * Q + r; if (!t || done.has(nq)) continue;
           const v = c + L * (on ? (o && o.fresh ? .9 : .4) : t + (hard ? 3 : 0) + (field.has(n) || isKept(X, Y) ? 6 : 0) + (n !== goal && !road.has(n) && full(n, X, Y) ? 8 : 0)); if (v < (cost.has(nq) ? cost.get(nq) : 1e9)) { cost.set(nq, v); prev.set(nq, kq); push([v, nq]); }
@@ -66,8 +71,9 @@
       if (end === null) return null; const p = []; for (let k = end; k !== undefined; k = prev.get(k)) p.push(Math.floor(k / Q));
       // 新しく引く所だけを線にする（はしの、今ある道と重なる所は引かない）
       let fresh = 0, total = 0, steep = 0, work = 0, i0 = -1, i1 = -1; for (let i = 1; i < p.length; i++) { const a = at(p[i - 1]), b = at(p[i]), L = Math.hypot(b[0] - a[0], b[1] - a[1]); total += L; if (!(road.has(p[i - 1]) && road.has(p[i]))) { if (i0 < 0) i0 = i - 1; i1 = i; const k = Math.abs(h(b[0], b[1]) - h(a[0], a[1])) / L; fresh += L; steep = Math.max(steep, k); work += L * ROAD * (cutAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (b[0] - a[0]) / STEP, (b[1] - a[1]) / STEP) || 4); } }
+      const over = []; for (let i = 1; i < p.length; i++) if (!(road.has(p[i - 1]) && road.has(p[i]))) { const a = at(p[i - 1]), b = at(p[i]), L = Math.hypot(b[0] - a[0], b[1] - a[1]); let w = 0, m = null; for (let t = .1; t < .95; t += .1) { const q = ford(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); if (q > w) { w = q; m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; } } if (w && L > STEP * 1.9 && isWet((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) { const e = Math.min(L / 2, w / 2 + 1), u = (b[0] - a[0]) / L * e, v = (b[1] - a[1]) / L * e; over.push({ w: +w.toFixed(1), l: [m[0] - u, m[1] - v, m[0] + u, m[1] + v].map((z) => +z.toFixed(1)) }); } }
       const line = i0 < 0 ? null : p.slice(i0, i1 + 1).map(at); if (line) for (const k of [0, line.length - 1]) { const q = toRoad(line[k][0], line[k][1]); if (q.d < 12) line[k] = q.p; }
-      return { l: line ? smooth(line) : null, fresh: Math.round(fresh), total: Math.round(total), steep, work: Math.round(work) };
+      return { l: line ? smooth(line) : null, fresh: Math.round(fresh), total: Math.round(total), steep, work: Math.round(work), over };
     }
     // かどを丸める（端はそのまま）。記録を小さくするため、点は小数1けた
     function smooth(l) { let p = l; for (let n = 0; n < 2; n++) { p = p.map((q, i) => (i && i < p.length - 1 ? [(p[i - 1][0] + q[0] * 2 + p[i + 1][0]) / 4, (p[i - 1][1] + q[1] * 2 + p[i + 1][1]) / 4] : q)); } while (p.length > 40) p = p.filter((_, i) => i % 2 === 0 || i === p.length - 1); return p.map((q) => [+q[0].toFixed(1), +q[1].toFixed(1)]); }

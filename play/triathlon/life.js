@@ -12,7 +12,8 @@
     food: { n: '田畑と魚とり', life: 1, e: .2, need: .5, out: 1 }, cook: { n: '料理と片づけ', life: 1, e: .12, need: .35 }, home: { n: '家と水と道の手入れ', life: 1, e: .2, need: .4, out: 1 }, care: { n: '手当てと世話', life: 1, e: .14, need: .15 }, watch: { n: '見回り', life: 1, e: .1, need: .1, out: 1 },
     make: { n: '物作り', pay: 1, e: .12 }, job: { n: 'たのまれた仕事', pay: 1, e: .15 },
     rest: { n: '休む', e: -.3 }, play: { n: '遊ぶ', e: -.06 }, learn: { n: '学ぶ', e: .02 }, meet: { n: '人に会う', e: -.08 }, sing: { n: '歌う', e: -.08 }, study: { n: '調べて研究する', e: .04 },
-  }, AK = Object.keys(ACT), LIFE = AK.filter((k) => ACT[k].life), FUN = AK.filter((k) => !ACT[k].life && !ACT[k].pay), IX = Object.fromEntries(AK.map((k, i) => [k, i]));
+    build: { n: '町の工事', work: 1, e: .15, out: 1 }, // 本人「全文明、開発をいつも最大最速にする」：手の空いた人が次の工事へ。みんなの物を作る仕事なので、すなは付かない
+  }, AK = Object.keys(ACT), LIFE = AK.filter((k) => ACT[k].life), FUN = AK.filter((k) => !ACT[k].life && !ACT[k].pay && !ACT[k].work), IX = Object.fromEntries(AK.map((k, i) => [k, i]));
   // 品物。t：1つ作る時間、m：材料、w：いたむ分。値段のもとは t+m+w（すな）。by：作る町、from：作り始める日、use：大人1人が1か月にほしい数
   const GOODS = {
     sweet: { n: 'おやつ（せんべい10枚）', t: .8, m: .15, w: .05, by: 'ame', use: .35 }, cloth: { n: '布の袋とふきん', t: .85, m: .1, w: .05, by: 'ame', use: .2 }, note: { n: 'ノートとこま', t: .4, m: .08, w: .02, by: 'ame', use: .2 },
@@ -37,6 +38,7 @@
     let j = 0; for (const [d, n] of GROW) while (l.filter((p) => p.t === 'ame').length < n) more('ame', 0, d, j++, '新しく来た' + { a: '大人', c: '子', o: 'お年寄り' }[mix[(j - 1) % 7]]);
     l.forEach((p, i) => { p.i = i; p.like = AK.map((k, x) => (k === p.love[0] ? .5 : k === p.love[1] ? .36 : rnd(i, x, 3) * .26)); }); return l;
   })();
+  const DEV = .42; // 工事の選びやすさ（案）。つかれたら休む、は変えない
   const mon = (d) => new Date(Date.UTC(2002, 8, 1 + Math.floor(d))), rain = (d) => rnd(Math.floor(d), 5, 9) < (/^[5689]$/.test(mon(d).getUTCMonth()) ? .38 : .24);
   const crop = (y) => { const r = rnd(y, 77, 4); return L.bad ? L.bad(y) : r < .08 ? .65 : .85 + r * .25; }; // その年のでき。約12年に1回は不作
   const cnt = {}, edge = [...new Set(PEOPLE.map((p) => p.from))].sort((a, b) => b - a), era = (day) => edge.find((e) => e <= day), memo = (k, t, day, f) => { const q = k + t + era(day); return cnt[q] || (cnt[q] = f(era(day))); };
@@ -57,12 +59,13 @@
   // 1人が、いまの町を見て、自分で選ぶ。返すのは [何を, 理由]
   function choose(s, p, half, left, wet, sick) {
     const r0 = rnd(p.i, s.day * 2 + half, 5) * 997, t = s.t[p.t], z = s.tired[p.i], kid = p.a === 'c', ai = p.a === 'i', old = p.a === 'o'; let best = -9, pick = 'rest', why = 'like'; if (sick) return ['rest', 'sick'];
+    let top = '', most = .25; for (const k of LIFE) { const v = left[k] > 0 ? t.late[k] + left[k] / (t.n * ACT[k].need + 1) * .5 : 0; if (v > most) { most = v; top = k; } } // 町にいちばん足りない仕事は、選びやすい
     for (let i = 0; i < AK.length; i++) {
-      const k = AK[i], a = ACT[k]; if (kid && (a.pay || a.life && k !== 'cook' && k !== 'food')) continue; // 子どもは遊びと学びが中心。お金の仕事はしない
-      let need = 0; if (a.life) { if (left[k] <= 0) continue; need = Math.min(1.1, .32 + left[k] / (t.n * a.need + 1) * .32 + t.late[k] * .12) * (kid ? .25 : old ? .6 : 1); if (k === 'food' && p.t !== 'hashi' && t.food < t.n * 40) need += kid ? 0 : .3; }
+      const k = AK[i], a = ACT[k]; if (kid && (a.pay || a.work || a.life && k !== 'cook' && k !== 'food')) continue; // 子どもは遊びと学びが中心。お金の仕事はしない
+      let need = 0; if (a.work) need = old ? .1 : ai ? .6 : DEV; else if (a.life) { if (left[k] <= 0) continue; need = Math.min(1.1, .32 + left[k] / (t.n * a.need + 1) * .32 + t.late[k] * .12 + (k === top ? .12 : 0)) * (kid ? .25 : old ? .6 : 1); if (k === 'food' && p.t !== 'hashi' && t.food < t.n * 40) need += kid ? 0 : .3; }
       else if (a.pay) { if (left[k] <= 0 || old && k === 'job') continue; need = .3 + Math.min(.3, left[k] / (t.n + 4) * .3); } else need = kid ? (k === 'play' || k === 'learn' ? .4 : .18) : k === 'rest' ? 0 : .1;
       let v = p.like[i] + need + (r0 * (i * 1.37 + 1)) % 1 * .24 - (a.e > 0 ? z * a.e * (ai ? 1 : 4.2) : 0) + (k === 'rest' ? z * (ai ? .2 : .95) : 0) - (s.last[p.i] === i ? .17 : 0) - (wet && a.out ? .22 : 0);
-      if (v > best) { best = v; pick = k; why = k === 'rest' ? 'tired' : p.like[i] >= .36 ? 'like' : need > .42 && !kid ? 'need' : s.last[p.i] >= 0 && ACT[AK[s.last[p.i]]].e > .1 && a.e <= .04 ? 'change' : 'mood'; }
+      if (v > best) { best = v; pick = k; why = k === 'rest' ? 'tired' : a.work ? 'dev' : p.like[i] >= .36 ? 'like' : need > .42 && !kid ? 'need' : s.last[p.i] >= 0 && ACT[AK[s.last[p.i]]].e > .1 && a.e <= .04 ? 'change' : 'mood'; }
     }
     // 町にいちばん足りない仕事を、ことわって休んだ時
     if (pick === 'rest' && !kid && LIFE.some((k) => t.late[k] > 1)) why = 'no'; return [pick, why];
