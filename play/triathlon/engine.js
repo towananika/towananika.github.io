@@ -239,24 +239,24 @@
   function look(S) { const m = shape(S, true, true), roads = G.roads.concat(m.roads), busy = (x, y, r) => busyAt(x, y, r) || m.parts.some((p) => !['trees', 'mark'].includes(p[0]) && Math.hypot(p[1] - x, p[2] - y) < r + 9) || m.roads.some((l) => l.p.some((q) => Math.hypot(q[0] - x, q[1] - y) < Math.min(r, 14) * .8 + 2)); return { at: SITE({ ...G, roads, fields: (G.fields || []).concat(m.fields) }, HOME), busy }; }
   function lot(S, p, ask) {
     const v = look(S), q = O[p.o], r = wide(p.o); let f = ask ? v.at.find(q.kind, r, { at: P[ask].at, busy: v.busy }) : v.at.find(q.kind, r, { busy: v.busy }); p.s = 0; if (ask) p.ask = ask; if (ask && f.why) { p.no = f.why; f = v.at.find(q.kind, r, { busy: v.busy }); } if (f.why) { p.s = -1; return; }
-    p.xy = [f.x, f.y]; p.l = f.l; p.road = f.road; p.up = f.up; if (p.no || !ask) p.p = nearest(f.x, f.y); p.h = Math.round(p.h * f.m) + Math.round(len(f.l) / 10); if (f.m > 1.01) p.hill = [Math.round(f.g * 100), Math.round(q.h * (f.m - 1))];
+    p.xy = [f.x, f.y]; p.l = f.l; p.road = f.road; p.up = f.up; if (p.no || !ask) p.p = nearest(f.x, f.y); p.h = Math.round(p.h * f.m) + Math.max(1, Math.round(len(f.l) * v.at.LANE)); if (f.m > 1.01) p.hill = [Math.round(f.g * 100), Math.round(q.h * (f.m - 1))];
   }
   function way(S, p) {
-    const v = look(S), A = P[p.from].at, B = P[p.p].at, st = v.at.straight(A, B); if (p.m.straight) { if (st.why) { delete p.m.straight; p.no = st.why; } else { if (st.g > .08) p.steep = 1; p.l = [A, B]; p.w = st.work; return; } }
+    const v = look(S), A = P[p.from].at, B = P[p.p].at, st = v.at.straight(A, B); if (p.m.straight) { if (st.why) { delete p.m.straight; p.no = st.why; } else { p.l = [A, B]; p.w = st.work; return; } }
     const o = v.at.route(A, B, { busy: v.busy }), n = v.at.route(A, B, { busy: v.busy, fresh: 1 }); if (!o || !n) { p.none = 1; return; } const ten = (x) => Math.round(x / 10) * 10, was = ten(o.total); let r = null;
-    if (o.fresh > 15) { r = o; if (o.fresh < o.total * .7) p.add = ten(o.fresh) || 10; } else if (n.l && n.total < o.total * .85) { r = n; p.cut = [was, ten(n.total)]; if (n.fresh < n.total * .7) p.add = ten(n.fresh) || 10; } else p.on = was;
+    if (o.fresh > 15) { r = o; if (o.fresh < o.total * .7) p.add = ten(o.fresh) || 10; } else if (n.l && n.total < o.total * .85) { r = n; p.cut = [was, ten(n.total)]; if (n.fresh < n.total * .7) p.add = ten(n.fresh) || 10; } else { p.on = was; p.why = st.why; }
     if (r) { p.l = r.l; p.w = r.work; if (r.total > st.len * 1.12 && (st.why || st.work > r.work)) p.turn = [st.why, Math.round(st.g * 100), st.work, r.work]; }
   }
   const big = (d) => (d === 1 ? '1日' : d + '日');
   function opinions(S, p) {
     const a = [], q = O[p.o], low = p.p && P[p.p].low, add = (w, y, t, why, fix) => a.push({ w, y, t, why, fix }), has = (o) => S.built.some((b) => b.o === o);
     if (q.road) {
-      if (p.m.straight && (p.l ? p.steep : drop(p.from, p.p))) add('oji', -1, 'まっすぐは近い。でも急だ。荷車は、とちゅうで下がってくるよ。', 'ここの坂は、下まで14mくらい低くなるんだ。まがりながら下りれば、押して上がれる。', { curve: 1 });
+      if (p.m.straight && !p.l && drop(p.from, p.p)) add('oji', -1, 'まっすぐは近い。でも急だ。荷車は、とちゅうで下がってくるよ。', 'ここの坂は、下まで14mくらい低くなるんだ。まがりながら下りれば、押して上がれる。', { curve: 1 });
       else if (drop(p.from, p.p)) add('oji', 1, 'まがる道なら、荷車を押して上がれる。遠回りのぶんは、景色を見るよ。', '坂は、少し長いほうが、体には近いんだ。');
       else add('oba', 1, '平らな道は、つえの音がいいの。', 'でこぼこだと、足もとしか見られないもの。');
     }
     if (q.hard && low && !p.xy) add('ai', -1, 'ここは低い土地です。大雨の日に、水がつくことがあります。高い所をすすめます。', '川の水は、強い雨のあとに上がります。流されて困らない物だけを、低い所に置くと安全です。', { p: p.p === 'kawa' ? 'tento' : 'nishi' });
-    if (p.no) add('ai', 0, (q.road ? (p.no === 'river' ? 'まっすぐだと、川にあたります。' : 'まっすぐだと、坂が急すぎて、道を作れません。') : P[p.ask].n + 'は、' + WHY[p.no] + '。') + '別の所をえらびました。', q.road ? (p.no === 'river' ? '橋がないので、川をよけて引きます。' : '坂が30%をこえる所には、道を作らない決まりです。') : '大水の線、川、急な坂、残す土地には、家も店も建てない決まりです。');
+    if (p.no) add('ai', 0, (q.road ? (p.no === 'river' ? 'まっすぐだと、川にあたります。' : 'まっすぐだと、坂が急すぎて、道を作れません。') : P[p.ask].n + 'は、' + WHY[p.no] + '。') + '別の所をえらびました。', q.road ? (p.no === 'river' ? '橋がないので、川をよけて引きます。' : '荷車が通れるように、坂は8%まで、短い所だけ12%までにする決まりです。') : '大水の線、川、急な坂、残す土地には、家も店も建てない決まりです。');
     if (p.o === 'shop') add('oba', 1, '近くにお店があると、歩く用事ができるわね。', '買う物がない日も、行くと思うわ。');
     if (p.o === 'rice' && !low) add('hata', -1, '田んぼは水をためるからね。高い所だと、水を運ぶだけで日がくれるよ。', '低い平地なら、川の水がそのまま入るんだ。', { p: 'ta' });
     if (p.o === 'rice' && low) add('hata', 1, 'いい土だよ。秋には、新米が食べられる。', '水がつく所は、家にはこまるけど、米にはうれしいんだ。');
@@ -286,7 +286,7 @@
   const say = (w, t, side, more) => Object.assign({ w, t }, side != null ? { side } : {}, more || {});
   function propose(S, p, out, lead) {
     const c = C[S.id];
-    if (p.on || p.none) { S.plan = null; out.push(say('ai', P[p.from].n + 'から' + P[p.p].n + (p.on ? 'までは、もう道でつながっています。約' + p.on + 'mです。' : 'までは、道を引ける所が見つかりません。川か、急な坂にあたります。')), say(S.id, { mio: 'ほかに、歩きにくい所、ある？ 聞いてくる。', genta: 'ほかに、どこへ行きたい？ 言ってくれ！', sora: 'ほかの行き先も、うけたまわります。' }[S.id])); return; }
+    if (p.on || p.none) { S.plan = null; out.push(say('ai', P[p.from].n + 'から' + P[p.p].n + (p.on ? 'までは、もう道でつながっています。約' + p.on + 'mです。' + ({ steep: 'まっすぐな近道は、坂が急で、荷車が通れません。', river: 'まっすぐな近道は、川にあたります。' }[p.why] || '') : 'までは、荷車が通れるゆるい道を、引ける所が見つかりません。')), say(S.id, { mio: 'ほかに、歩きにくい所、ある？ 聞いてくる。', genta: 'ほかに、どこへ行きたい？ 言ってくれ！', sora: 'ほかの行き先も、うけたまわります。' }[S.id])); return; }
     if (p.s === -1) { S.plan = null; out.push(say(S.id, pick(S, c.ask)), say('ai', P[p.p].n + 'は、もういっぱいです。ほかの場所を教えてください。')); return; }
     const a = opinions(S, p), bad = a.some((x) => x.y < 0);
     S.plan = Object.assign(p, { bad: bad ? 1 : 0 });
@@ -295,7 +295,7 @@
     if (p.xy) out.push(say(S.id, { mio: '{n}、歩いて見てきたよ。', genta: '{n}、走って見てきた！', sora: '{n}、見てきました。' }[S.id].replace('{n}', P[p.p].n + 'のあたり') + '道まで' + p.road + 'mで、大水の線より' + p.up + 'm高い。' + { mio: 'ここなら、安心して、ねむれると思う。', genta: 'ここだ！', sora: 'くつも、ぬれません。' }[S.id].replace(p.o === 'shop' ? 'ねむれる' : '\0', '買い物できる')));
     if (p.cut) out.push(say(S.id, { mio: '今の道だと{a}m。ここを通れば、{b}mで行けるよ。', genta: '今の道は{a}m！ ここなら{b}mだ！', sora: '今の道は{a}m、こっちは{b}m。冗談ひとつぶん、近い。' }[S.id].replace('{a}', p.cut[0]).replace('{b}', p.cut[1])));
     if (p.turn && !p.no) out.push(say('ai', p.turn[0] === 'river' ? 'まっすぐだと川にあたるので、回り道にします。' : p.turn[0] ? 'まっすぐだと、坂が急すぎて作れません。ゆるい所を回ります。' : 'まっすぐだと、坂が' + p.turn[1] + '%で、作業' + p.turn[2] + '時間です。ゆるい所を回ると、' + p.turn[3] + '時間ですみます。'));
-    if (p.hill) out.push(say('ai', 'ここは坂が' + p.hill[0] + '%あるので、土台の作業が' + p.hill[1] + '時間ふえます。'));
+    if (p.hill) out.push(say('ai', 'ここは坂が' + p.hill[0] + '%あるので、作業が' + p.hill[1] + '時間ふえます。'));
     if (p.water) out.push(say('ai', O[p.o].n + 'は、水のある所にしか作れないので、川べりで考えます。'));
     for (const x of a) out.push(say(x.w, x.t, x.y));
     const what = p.add ? P[p.from].n + 'から' + P[p.p].n + 'まで行けるように、今の道に約' + p.add + 'mを足します' : O[p.o].road ? P[p.from].n + 'から' + P[p.p].n + 'まで、約' + p.len + 'mの' + (p.m.straight ? 'まっすぐな' : 'ゆっくり曲がる') + '道' : P[p.p].n + 'に、' + O[p.o].n + (p.xy ? '。今の道から、小道もつなぎます' : '');

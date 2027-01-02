@@ -3,8 +3,8 @@
 (async () => {
   'use strict';
   const M = window.MAP, DIR = '/play/triathlon/'; if (!M || !M.mine || !M.clock || window.TRI_TALK) return; window.TRI_TALK = 1;
-  const V = '2', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
-  try { await Promise.all([add('link', { rel: 'stylesheet', href: DIR + 'talk.css?v=' + V }), add('script', { src: DIR + 'site.js?v=1' })]); await add('script', { src: DIR + 'engine.js?v=12' }); await add('script', { src: DIR + 'save.js?v=4' }); } catch (e) { return; } // 読めない時は、地図だけで動く
+  const V = '3', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
+  try { await Promise.all([add('link', { rel: 'stylesheet', href: DIR + 'talk.css?v=' + V }), add('script', { src: DIR + 'site.js?v=2' })]); await add('script', { src: DIR + 'engine.js?v=13' }); await add('script', { src: DIR + 'save.js?v=4' }); } catch (e) { return; } // 読めない時は、地図だけで動く
   const T = window.TRI, A = window.TRI_SAVE, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const box = el('section'); box.id = 'tk'; box.hidden = true; box.setAttribute('aria-label', '会話');
   box.innerHTML = '<div id="tkp"><div id="tkh"><b id="tkw"></b><button id="tkx" type="button" aria-label="会話を閉じる">×</button></div><ol id="tkl" aria-live="polite"></ol><p id="tkj" hidden></p><div id="tkq" hidden><button id="tkok" type="button">これでたのむ</button><button id="tkwhy" type="button">理由を聞く</button><button id="tkno" type="button">やめる</button></div></div><form id="tkf"><img id="tkk" alt=""><label class="vh" for="tks">あなたの言葉</label><input id="tks" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="どこに、何がほしい？"><button type="submit">話す</button></form>';
@@ -79,7 +79,7 @@
   const come = () => { if (M.put && M.here && !foot && !M.here(mate())) { const c = (M.town.chars || {})[mate()]; if (c) M.put(mate(), c); } };
   mark.onclick = () => meet();
   // その子の所へ行って、話す
-  function meet() { const c = foot && foot.at ? foot.at.split(',').map(Number) : (M.town.chars || {})[mate()]; come(); if (c) M.near(c[0], c[1] - 9, 60, { b: -.25, f: 1 }); open(true); }
+  function meet() { const c = foot && foot.at ? foot.at.split(',').map(Number) : (M.town.chars || {})[mate()]; come(); if (c) M.near(c[0], c[1] - 5, 90, { b: -.25, f: .8 }); open(true); }
   $('tkok').onclick = () => send('それでいいよ'); $('tkwhy').onclick = () => send('どうして？'); $('tkno').onclick = () => send('やめる');
   mb.onclick = () => {
     stage.classList.remove('menu'); A.login(); account(); const w = S && T.wishOf(S), c = S && T.C[S.id]; $('tb1').textContent = S ? 'あなたの声が届くのは、' + c.n + '（' + c.age + '歳）。' + c.one : 'まだ、だれとも話していません。頭の上に「…」が出ている子に、あなたの声が届きます。';

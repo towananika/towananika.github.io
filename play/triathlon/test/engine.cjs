@@ -35,8 +35,10 @@ let bad = 0; for (const [t, o, p] of R) { const r = T.read(t); if (r.o !== o || 
   say(s, 'それでいい'); const b = s.built[0]; assert.deepEqual(b.xy, p.xy); assert(T.okSave(JSON.parse(JSON.stringify(s)))); assert(T.walk(b).length === 2); T.skip(s); assert(T.mine(s).roads.length === 1 && T.mine(s).parts.some((q) => q[0] === 'house' && q[1] === b.xy[0]));
   say(s, '川べりに家'); assert(s.plan.no && Math.hypot(s.plan.xy[0] - b.xy[0], s.plan.xy[1] - b.xy[1]) > 20 && s.plan.xy[0] < 150); say(s, 'やめる'); say(s, '店を作ろう'); assert(s.plan.o === 'shop' && s.plan.xy); say(s, 'やめる');
   say(s, '西の高い所まで道'); assert(s.plan.l && s.plan.l.every((q) => at.h(...q) > 1)); say(s, 'それでいい'); T.skip(s); assert(/つながっています|もうあります/.test(say(s, '西の高い所まで道').out.map((x) => x.t).join())); 
-  // 坂の倍率：10%の坂の道は2倍、35%は作らない。家は、坂だと土台の分だけふえる
-  const hill = (k) => SITE({ ...g, kawa: [], roads: [], h: (x, y) => 20 + Math.max(0, x) * k }, [90, -188]); assert.equal(hill(.1).straight([0, 0], [100, 0]).work, 20); assert.equal(hill(.02).straight([0, 0], [100, 0]).work, 10); assert.equal(hill(.35).straight([0, 0], [100, 0]).why, 'steep'); assert(hill(.1).route([0, 0], [100, 0]).work < 20);
+  // 坂：進む向きは8%まで（短い所だけ12%）、横切る向きの坂で作業がふえる。家は8%をこえると少しふえる
+  const hill = (k) => SITE({ ...g, kawa: [], roads: [], fields: [], use: null, h: (x, y) => 20 + Math.max(0, x) * k }, [90, -188]), up = (k) => hill(k).straight([0, 0], [100, 0]), side = (k) => hill(k).straight([100, -100], [100, 0]).work;
+  assert.equal(up(.05).work, 22); assert.equal(up(.1).why, 'steep'); assert.equal(up(.05).why, ''); assert.equal(side(.05), 35); assert.equal(side(.1), 53); assert.equal(side(.2), 88); assert.equal(hill(.35).straight([100, -100], [100, 0]).why, 'steep');
+  const zig = hill(.1).route([0, 0], [100, 0]); assert(zig && zig.total > 105 && zig.steep <= .12); assert.equal(hill(.5).route([0, 0], [100, 0]), null);
   T.ground(null); }
 // 6. でたらめに3000回。こわれない、ぜんぶの物が地図の形になる
 const words = [...R.map((x) => x[0]), 'うん', 'それでいい', 'やめる', 'なんで？', '高い所にして', '休もう', 'ありがとう', '急げ', '動かして', '家をこわして', '窓口を作って', '店がほしい', '洗い場がほしい', '井戸', '太陽の板', 'たき火', '小屋を坂に', '無人の店', '舟着き場', '階段がほしい', '札を見せて', 'だれ？', 'いま何時', '進めて', '進めて', '進めて'];
