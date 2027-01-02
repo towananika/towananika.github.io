@@ -1,0 +1,380 @@
+// トライアスロン：言葉で町を作る遊びの、しくみだけ（画面なし。node でも動く）
+// 書いた言葉は、ここで読む。サーバーにもAIにも送らない。せりふと数字は案
+(function (root) {
+  'use strict';
+  const DAY = 27; // 町作りに使える時間（12人で1日27時間）
+
+  // ---------- 場所：[名前, 読みとる言葉, 中心, 物を置く点, 低い所か] ----------
+  const P = {
+    hiroba: { n: '坂の下の広場', re: /坂の?下|広場|ひろば/, at: [326, 62], s: [[330, 66], [306, 84], [344, 92], [318, 110], [352, 60], [300, 56]] },
+    oka: { n: '小山の上', re: /小山|丘|おか(?!し)|高台|山の?上|てっぺん/, at: [260, -170], s: [[260, -170], [246, -158], [268, -152], [240, -178]] },
+    kawa: { n: '川べり', re: /川|水辺|みずべ|岸|河/, low: 1, at: [402, -198], s: [[402, -196], [386, -186], [424, -182], [376, -199], [433, -199], [404, -176]] },
+    umi: { n: '川べり', re: /海|港|みなと/, as: 'kawa' },
+    ta: { n: '低い平地', re: /平地|平ら|たいら|低い(所|ところ|土地)|田んぼの(そば|近く|横)/, low: 1, at: [450, -110], s: [[450, -100], [490, -60], [520, -120], [560, -40], [470, -20]] },
+    nishi: { n: '西の高い所', re: /西|高い(所|ところ|土地|場所|ほう|方)/, at: [-30, 60], s: [[-30, 60], [-58, 84], [-10, 92], [-70, 48], [-36, 118], [-62, 130]] },
+    saka: { n: '坂の途中', re: /坂|途中|とちゅう/, at: [137, -95], s: [[146, -84], [122, -112], [180, -84], [196, -66], [158, -112]] },
+    tento: { n: 'テントのそば', re: /テント|真ん中|まんなか|中心|家の(そば|近く|前|横)|町の中|ここ|この(あたり|辺)|近く|そば/, at: [90, -188], s: [[43, -174], [60, -152], [112, -158], [30, -148], [124, -190], [84, -150], [20, -180]] },
+  };
+  const place = (k) => (P[k].as || k);
+
+  // ---------- 作れる物：n 名前, h 時間, d ふつうの場所, hard 大雨に弱い, mk 町の部品 ----------
+  const O = {
+    bridge: { n: '橋', re: /橋/, no: 1 },
+    stairs: { n: '座れる階段', re: /階段/, h: 50, fix: 'kawa', once: 1, mk: () => ({ parts: [['stairs', 110, -230, 170, -250]], at: [140, -240] }) },
+    ferry: { n: '渡し舟', re: /渡し|わたし舟|向こう岸|対岸|(川|岸)を(渡|わた)/, h: 90, fix: 'kawa', once: 1, mk: () => ({ parts: [['ferry', 366, -208, 362, -268]], at: [364, -236] }) },
+    pier: { n: '舟着き場', re: /舟|船|ボート|魚|さかな|釣|つり/, h: 60, fix: 'kawa', once: 1, mk: () => ({ parts: [['pier', 441, -227, -1.571], ['boat', 448, -233, .05]], at: [441, -226] }) },
+    wash: { n: '洗い場', re: /洗|せんたく|風呂|ふろ/, h: 30, fix: 'kawa', once: 1, mk: () => ({ parts: [['wash', 178, -246, .3]], at: [178, -246] }) },
+    ama: { n: '人のいない小さな店', re: /(無人|人のいない)の?(小さい|小さな)?店?|自動の店|小さい店|小さな店|コンビニ/, h: 30, d: 'hiroba', mk: (x, y) => ({ parts: [['ama', x, y, -.3]] }) },
+    market: { n: '市場', re: /市場|いちば|マーケット|商店|お?店|買い物|売る/, h: 60, d: 'kawa', mk: (x, y) => ({ parts: [0, 1, 2, 3].map((i) => ['shop', x - 8 + i * 5, y, 0, i]), pad: 13 }) },
+    clinic: { n: '診療所', re: /病院|診療|医者|薬|けが|保健/, h: 180, d: 'tento', hard: 1, mk: (x, y) => ({ parts: [['house', x, y, 0]] }) },
+    school: { n: '本の小屋', re: /本の小屋|学校|教室|勉強|本(棚|屋|を|の|が)|図書|絵本/, h: 100, d: 'tento', hard: 1, mk: (x, y) => ({ parts: [['hut', x, y, 0]] }) },
+    hall: { n: 'みんなの家', re: /集ま(る|れる)?(家|所|ところ|場所|建物)?|話し合(い|う)?の?(家|所|場所)?|公民館|集会|みんなの家|食堂|台所/, h: 240, d: 'tento', hard: 1, mk: (x, y) => ({ parts: [['longhouse', x, y, 0, 2]] }) },
+    desk: { n: 'お願いの窓口', re: /窓口|まどぐち|郵便|手紙|ポスト|役所|相談/, h: 50, d: 'saka', hard: 1, mk: (x, y) => ({ parts: [['desk', x, y, -.5]] }) },
+    park: { n: '遊ぶ所', re: /公園|遊ぶ(所|ところ|場所)|遊び場|ブランコ|原っぱ|遊べる/, h: 40, d: 'tento', mk: (x, y) => ({ parts: [['fence', x - 9, y - 7, x + 9, y + 7], ['table', x, y + 3, 0]], pad: 8 }) },
+    tower: { n: '見晴らし台', re: /見晴|塔|タワー|展望|見張|星を|星が|夕日|景色|ながめ|眺め/, h: 45, d: 'oka', mk: (x, y) => ({ parts: [['tower', x, y, 0]] }) },
+    fire: { n: 'たき火の場所', re: /たき火|焚き火|焚火|たきび|キャンプファイ/, h: 6, d: 'tento', mk: (x, y) => ({ parts: [['fire', x, y, 0]], pad: 4 }) },
+    sun: { n: '太陽の板と電池', re: /電気|発電|太陽|ソーラー|充電|電池/, h: 50, d: 'tento', mk: (x, y) => ({ parts: [['pump', x, y, 0], ['pump', x + 4, y, 0]] }) },
+    water: { n: '水をくむポンプ', re: /井戸|ポンプ|水道|飲み水|水(を|が|場)/, h: 40, d: 'tento', mk: (x, y) => ({ parts: [['pump', x, y, 0]] }) },
+    rice: { n: '田んぼ', re: /田んぼ|たんぼ|田(を|が|に|も)|稲|お?米/, h: 120, d: 'ta', mk: (x, y) => ({ fields: [{ c: 'rice', r: rows(x - 25, y - 20, 6, 5) }], at: [x, y] }) },
+    veg: { n: '畑', re: /畑|はたけ|野菜|いも|トマト|菜園|食べ物|食べもの/, h: 40, d: 'nishi', mk: (x, y) => ({ fields: [{ c: 'veg', r: rows(x - 15, y - 10, 4, 3) }], at: [x, y] }) },
+    house: { n: '家', re: /家|いえ(?!ば)|おうち|住む(所|ところ|場所)|寝る(所|ところ|場所)|宿/, h: 320, d: 'nishi', hard: 1, mk: (x, y) => ({ parts: [['house', x, y, -.2]] }) },
+    hut: { n: '屋根のある小屋', re: /小屋|倉|物置|雨やどり|雨宿り|屋根/, h: 40, d: 'saka', mk: (x, y) => ({ parts: [['hut', x, y, 0]] }) },
+    lamp: { n: '足もとの明かり', re: /明かり|明り|あかり|灯|ライト|街灯|電灯/, h: 20, d: 'saka', mk: (x, y) => ({ parts: [0, 1, 2, 3].map((i) => ['mark', x - 15 + i * 10, y]), at: [x, y] }) },
+    tree: { n: '木と花', re: /桜|木(を|が|も|と|の|陰|かげ)|^木$|花|緑|並木|林|森|植え/, h: 12, d: 'saka', mk: (x, y) => ({ parts: [['trees', x - 24, y, x + 24, y + 6]], at: [x, y] }) },
+    bench: { n: '長いいすと台', re: /ベンチ|いす|椅子|イス|座|すわ|休め|休む(所|ところ|場所)|テーブル/, h: 8, d: 'saka', mk: (x, y) => ({ parts: [['table', x, y, .3]] }) },
+    road: { n: '道', re: /道|通り|自転車|歩け/, h: 30, road: 1 },
+  };
+  const ORDER = Object.keys(O);
+  const rows = (x, y, n, m) => Array.from({ length: m }, (_, i) => [x, y + i * 10, n]);
+
+  // 道の線。坂の道だけは、地図の標高から引いた線（/triathlon-map/town.json）の写し
+  const ROAD = {'tentohiroba': [[90, -188], [100.6, -177.8], [110.1, -164.8], [123.6, -144.7], [131.9, -131.1], [134.9, -124.2], [136.2, -117.0], [134.9, -103.1], [134.9, -97.9], [137.3, -95.1], [142.2, -94.8], [164.3, -99.1], [171.9, -99.5], [178.5, -98.8], [182.9, -96.6], [184.6, -92.6], [185.0, -87.8], [186.4, -83.4], [190.3, -80.1], [196.5, -77.6], [226.8, -67.7], [234.1, -65.0], [239.9, -62.0], [243.5, -58.3], [247.6, -42.2], [253.5, -28.3], [267.0, 9.5], [270.5, 16.6], [274.8, 23.2], [279.9, 29.3], [285.6, 34.9], [298.1, 45.1], [311.4, 54.1], [325.4, 62.1], [326, 62]], 'tentokawa': [[90, -190], [112, -212], [140, -236], [170.0, -250.0], [199.6, -234.1], [207.2, -230.8], [223.1, -225.6], [239.5, -222.2], [264.5, -218.6], [289.6, -216.5], [331.6, -214.6], [348.2, -212.7], [364.2, -208.7], [402, -198]]};
+  const drop = (a, b) => !!(P[a].low || a === 'hiroba') !== !!(P[b].low || b === 'hiroba');
+  function roadLine(a, b, straight) {
+    const A = P[a].at, B = P[b].at, L = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    if (!straight && ROAD[a + b]) return ROAD[a + b];
+    if (!straight && ROAD[b + a]) return ROAD[b + a].slice().reverse();
+    if (straight) return [A, B];
+    const n = Math.max(6, Math.round(L / 14)), nx = -(B[1] - A[1]) / L, ny = (B[0] - A[0]) / L, w = Math.min(34, L * .13);
+    return Array.from({ length: n + 1 }, (_, i) => { const t = i / n, k = Math.sin(t * Math.PI * 3) * Math.sin(t * Math.PI) * w; return [+(A[0] + (B[0] - A[0]) * t + nx * k).toFixed(1), +(A[1] + (B[1] - A[1]) * t + ny * k).toFixed(1)]; });
+  }
+  const len = (l) => l.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0);
+
+  // ---------- 言葉を読む ----------
+  const norm = (t) => String(t || '').normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, 200);
+  const WANT = /つく|作|建|立て|置|植|ほし|欲し|しよ|お願|おねが|頼|たの(む|み|ん)|敷|引(い|こ|く)|通(し|そ|す)|直|用意|あると|あれば|あったら|たい$|たいな|どうかな|どう\?|を$|へ$|に$|ふや|増や|広げ/;
+  const NOT = /好き|嫌い|帰りたい|食べたい|行きたい|会いたい|寝たい|眠い|疲れ|なに\?|何\?|どこ|ある\?|きれい|ありがと|だった|ました/;
+  function places(t) {
+    const hit = [];
+    let s = t;
+    for (const k in P) { let m; const re = new RegExp(P[k].re.source, 'g'); while ((m = re.exec(s))) { hit.push({ k: place(k), i: m.index, e: m.index + m[0].length, sea: k === 'umi' }); s = s.slice(0, m.index) + '＿'.repeat(m[0].length) + s.slice(m.index + m[0].length); } }
+    return { hit: hit.sort((a, b) => a.i - b.i), rest: s };
+  }
+  function read(text) {
+    const t = norm(text);
+    // 「川を渡る」「坂の道」「田んぼ」は、場所でなく物の言葉として先に見る
+    const obj = [], used = [];
+    const look = (s) => { for (const k of ORDER) { const re = new RegExp(O[k].re.source, 'g'); let m; while ((m = re.exec(s))) if (!used.some(([a, b]) => m.index < b && m.index + m[0].length > a)) { used.push([m.index, m.index + m[0].length]); obj.push({ k, i: m.index, e: m.index + m[0].length }); if (!m[0].length) break; } } };
+    const pl = places(t.replace(/(川|岸)を(渡|わた)|向こう岸/g, (x) => '渡し' + '＿'.repeat(Math.max(0, x.length - 2))));
+    look(pl.rest);
+    obj.sort((a, b) => a.i - b.i);
+    const seen = new Set(), os = obj.filter((o) => !seen.has(o.k) && seen.add(o.k));
+    // 中心の物：「〜を」「〜が」の前。なければ、いちばん後ろ
+    const main = os.find((o) => /^ ?(を|がほ|が欲|がい|って)/.test(t.slice(o.e))) || os[os.length - 1];
+    const from = pl.hit.find((h) => /^から/.test(t.slice(h.e))), to = pl.hit.find((h) => /^(まで|へ|に(?!あ))/.test(t.slice(h.e)) && h !== from);
+    const near = pl.hit.filter((h) => h !== from);
+    return {
+      t, o: main && main.k, with: os.filter((o) => o !== main && ['bench', 'tree', 'lamp'].includes(o.k)).map((o) => o.k),
+      p: (to || near[near.length - 1] || pl.hit[0] || {}).k, from: from && from.k, sea: pl.hit.some((h) => h.sea),
+      straight: /まっすぐ|真っ直ぐ|直線|一直線|近道|最短/.test(t), curve: /曲が|まがる|ゆる|ゆっくり|くねくね|遠回り|カーブ|なだらか/.test(t),
+      want: WANT.test(t) && !/(帰り|食べ|行き|会い|寝)たい/.test(t), not: NOT.test(t),
+      move: /動か|移(し|そ|す)|引っこし|引っ越/.test(t), del: /こわし|壊し|なくし|どけ|片づけ|片付け|取りのぞ|撤去/.test(t),
+    };
+  }
+
+  const T = (s, re) => re.test(s);
+  function mood(t) {
+    if (T(t, /死にたい|しにたい|消えたい|自殺|自分を傷つけ|リスカ|生きていたくない|いなくなりたい/)) return 'sos';
+    if (T(t, /住所|電話番号|本名|line ?id|写真を?送|どこに住ん|会おう|二人きり|ふたりきり/i)) return 'private';
+    if (T(t, /セックス|エロ|えっち|エッチ|裸|はだか|パンツ|下着|胸を|脱い|キスし|抱い|付き合って|結婚し|彼女に|彼氏に/)) return 'nope';
+    if (T(t, /死ね|殺|ばか|バカ|馬鹿|うざ|きもい|キモい|役立たず|使えない/)) return 'rude';
+    if (T(t, /早くしろ|急げ|働け|休むな|さぼるな|寝ないで|徹夜|命令|黙って|だまって|いいからやれ|やれ$/)) return 'push';
+    if (T(t, /休も|休ん|休み|休ん?で(いい|ね)|寝よう|ゆっくりし|おやすみ|今日は(もう)?(おわり|終わり)|ひとやすみ/)) return 'rest';
+    if (T(t, /ありがと|助かった|感謝|おつかれ|お疲れ/)) return 'thanks';
+    if (T(t, /ごめん|すまな|わるかった|悪かった/)) return 'sorry';
+    if (T(t, /疲れてない|大丈夫\?|だいじょうぶ\?|元気\?|元気か|無理して|無理し(な|て)|つらくない|調子/)) return 'care';
+    if (T(t, /疲れた|しんど|つらい|辛い|さびし|寂し|悲し|かなし|眠れな|いやなこと|落ちこ|落ち込/)) return 'sad';
+    if (T(t, /(君|きみ|あなた|ミオ|ゲンタ|ソラ|自分)[はがの、]*.*(ほしい|欲しい|どうしたい|したい|好き|どっち|どう思)/)) return 'want';
+    if (T(t, /何が(ほしい|好き|いい)|なにが(ほしい|好き|いい)|どうしたい|好きなもの|どう思う/)) return 'want';
+    if (T(t, /すごい|えらい|偉い|上手|じょうず|かわいい|いいね|最高|さすが|きれい|好き/)) return 'praise';
+    if (T(t, /面白い|おもしろい|笑|冗談|ギャグ|だじゃれ|www|ｗ|草$/)) return 'laugh';
+    if (T(t, /名前|だれ|誰|何歳|自己紹介/)) return 'who';
+    if (T(t, /^(こんにち|おはよ|こんばん|はじめまして|やあ|ハロー|hello|hi$|よろしく|もしもし|ただいま)/i)) return 'hello';
+    if (T(t, /願い|札|困って|困りごと|必要|足りない/)) return 'wish';
+    if (T(t, /町は|町の様子|何を作|なにを作|何をすれば|何ができ|なにができ|どうすれば|わからない|ヘルプ|使い方|次は/)) return 'help';
+    return '';
+  }
+
+  // ---------- キャラ（せりふは案） ----------
+  const C = {
+    mio: {
+      n: 'ミオ', age: 13, one: 'だれの声もまねできるのに、自分の声でたのめない。', me: 'わたし',
+      hi: ['……え。いま、だれか、しゃべった？', 'だれの声にも、にてない。まねできないかも。……はじめてだ、そういうの。', 'ここ、雨坂。こわれた町から来た12人で、作りなおしてるところ。まだ、テントが3つだけ。', 'ねえ。作ってほしい物があったら、言って。わたし、みんなに伝えるから。'],
+      yes: ['それ、いいね。……みんなにも、聞いてみるね。', 'わかった。{o}、{p}に。言いかた、まねして伝えてくる。', '{o}か。うん。見えた気がする。'],
+      bear: ['いいよ。……（いつもより、声が高い）', 'うん、だいじょうぶ。……だいじょうぶって言う時の声だね、いまの。'],
+      no: ['……いやだ。あ。いま、わたし、いやって言った。', 'きょうは、やらない。ごめん、じゃなくて。やらない。'],
+      go: ['じゃあ、始めるね。大人とAIが重い物。わたしは、みんなの声を集める係。', 'うん。決まったって、言ってくる。'],
+      done: ['できたよ。……見て。ほんとに、ある。', 'できた。だれかが「いいね」って言った。まねじゃなくて、ほんとの声で。'],
+      road: 'できたよ。はしから、はしまで歩いてみた。足音が、さっきとちがうの。',
+      ask: ['ごめん、いまの、うまく聞きとれなかった。「どこに、何を」で言ってくれる？', 'うーん。まねはできるけど、意味がまだ。作りたい物を、もう1回いい？'],
+      hello: ['こんにちは。……声さん、って呼んでいい？', 'おはよう。けさ、だれかの「おはよう」より先に、声さんを待ってた。'],
+      thanks: ['……うん。どういたしまして、って、自分の声で言えた。', 'こっちこそ。声さんに言われると、どこ見ていいか、わからないね。'],
+      sorry: ['ううん。……ううん、じゃないか。ちょっとだけ、いやだった。言えてよかった。', 'いいよ。いまのは、ほんとの「いいよ」。'],
+      care: ['だい……ちょっと、つかれてるかも。聞いてくれたから、わかった。', '元気。……息の音、へんじゃないよね？'],
+      sad: ['そっか。……何か言うより、ここにいるね。川の音、聞こえる？', '声が、すこし低いね。まねしないよ。そのままで、いいから。'],
+      want: ['えっと……どっちでも。……ううん、待って。考えるから、待ってて。', 'わたし？……みんなは、って言いかけた。うん。あとで、ちゃんと言う。'],
+      praise: ['え、ほんと？ ……いまの、もう1回言って。ちがう、まねするんじゃなくて。', 'それ、いいね。って、いつもはわたしが言うほうなのに。'],
+      laugh: ['ふふ。いまの笑いかた、覚えた。', 'それ、おじさんの前でも言って。ぜったい、荷車が止まるから。'],
+      who: ['ミオ。13歳。だれの声でも、まねできるよ。自分の声は……練習中。'],
+      rest: ['うん、休もう。……声さんが言ってくれるまで、休むって言葉、忘れてた。', 'じゃあ、きょうは何も作らない日。川まで歩いて、石をひろって、帰ってきた。'],
+      push: ['……いいよ。（いつもより、声が高い）'], rude: ['……その声は、まねしたくない。'],
+      tell: ['ねえ。きのうの「いいよ」、半分くらい、うそだった。言っとくね。', 'わたし、みんなの好きな食べ物、全部言えるの。自分のだけ、聞かれると止まる。', 'この星のキーホルダー、だれにも合わせないで選んだの。9つ目で、やっと。', 'おばあさんの「だいじょうぶ」、きょうは本当の音だった。うれしくて、だれかに言いたかった。', '声さんの声、まねしないって決めた。1つくらい、まねできない声があるの、いいなと思って。', '……これ、すき。この町。あ。いまの、だれのまねでもない。'],
+    },
+    genta: {
+      n: 'ゲンタ', age: 13, one: '声は町でいちばん大きいのに、「わからない」だけ言えない。', me: 'おれ',
+      hi: ['だれだ！ ……いま、だれか言ったよな？ 言ったよな！', 'おれより先に声を出すやつ、はじめてだ！', 'ここは雨坂！ 12人で町を作ってる！ いまあるのは、テントが3つと、おれの声！', '何か作りたい物、言ってくれ！ おれが、いちばん遠くまで伝えるから！'],
+      yes: ['おう！ {o}だな！ {p}だな！ まかせろ！', 'よし、{o}！ みんなー！ ……あ、まだ相談してなかった。', 'わかった！ ……だいたい、わかった！'],
+      bear: ['お、おう。……やる。やるって言ったら、やる。', 'わかりました！ ……（声が、いつもより小さい）'],
+      no: ['……やらない。きょうは、声が出ない。', 'いやだ！ ……って、でっかく言えた。'],
+      go: ['始めるぞー！ 重いのは大人とAI！ おれは声の係！', 'よーし、決まり！ 町じゅうに言ってくる！'],
+      done: ['できたー！！ ……見たか！ 見たよな！', 'できた！ おれ、くぎを3本わたした！ 3本もだ！'],
+      road: 'できたー！！ いちばんに走った！ ……2番だった。ねこが、先にいた。',
+      ask: ['わか……らん！ 「どこに、何を」で言ってくれ！', '聞こえた！ 聞こえたけど、どういう意味だ？ 作りたい物を、もう1回たのむ！'],
+      hello: ['おう！ 声！ きょうも聞こえてるぞ！', 'おはよう！ いまので、川の向こうの鳥が起きた！'],
+      thanks: ['へへ。……もう1回言ってくれ。いや、いい。聞こえた。', 'おれ、声を出しただけだぞ！ でも、もらっとく！'],
+      sorry: ['いいって！ ……でも、ちょっと、びくっとした。', 'おう。言ってくれて、よかった。'],
+      care: ['元気だ！ ……声が大きいから、元気に見えるだけかも。', 'だいじょうぶ！ ……すわって言うと、ちょっと、ちがうな。'],
+      sad: ['……そっか。小さい声で、いるな。おれ、小さい声も出せるんだ。', 'わかる、って言うと、うそになるかもしれないから。わからないけど、ここにいる。'],
+      want: ['おれ？ おれは、みんなが……いや。ちょっと待て。考えたこと、なかった。', 'えーと。わ、わか……。あとで言う！'],
+      praise: ['だろ！ ……ほんとに？', '声！ いまの、みんなの前でも言ってくれ！ おれにしか聞こえないんだった！'],
+      laugh: ['ははは！ 待て、いまの、あとで説明してくれ！', 'それ、いただき！ 朝のあいさつにする！'],
+      who: ['ゲンタ！ 13歳！ 声の大きさなら、雨坂でいちばん！'],
+      rest: ['休む！ ……休むって、何すればいいんだ？ 寝ころんでみた。空、広いな。', 'きょうは小声の日だ。（それでも、けっこう大きい）'],
+      push: ['は、はい！ ……はい。'], rude: ['……でかい声で言われるの、おれ、にがてなんだ。'],
+      tell: ['なあ。さっきAIに「わかりました！」って言ったけど、半分もわかってなかった。あとで、もう1回聞きに行った。', 'このメガホン、音は出ない。こわれてる。でも、持ってると、言える気がする。', 'おれの声、じゃまな時あるだろ。あったら、言ってくれ。小さくするから。', 'けさ、荷車のおじさんに「わからない」って言えた。おじさん、2回教えてくれた。おこらなかった。', '声はさ、おれの声が大きくなくても、聞いてくれる気がする。', '……この町、好きだ。いまのは、小さい声で言いたかった。'],
+    },
+    sora: {
+      n: 'ソラ', age: 16, one: 'みんなを笑わせるのに、自分が休んでいないことに気づかない。', me: 'ぼく',
+      hi: ['はい、雨坂です。……あれ、だれもいない。ぼく、いま返事したよね。', '声だけ？ 便利だなあ。くつ、ぬれないもんね。', 'ここは12人の町です。テントが3つ、たき火が1つ、冗談は毎日1つ。', 'ほしい物があったら、どうぞ。お代は、笑い声でけっこうです。'],
+      yes: ['はい、{o}ひとつ。{p}にお届けですね。', 'いいね。ぼくがやっとくよ。……って言うと、しかられるんだ。みんなに聞こう。', '{o}か。できたら、いちばんに冗談を言いに行く。'],
+      bear: ['うん、やるよ。平気、平気。……（笑っているけど、息を止めている）', 'はいはい、おまかせを。……あれ、次の冗談が出てこない。'],
+      no: ['ごめん。きょうは、やめとく。……冗談、なしで。', 'やらない。ぼくが「やらない」って言うの、めずらしいでしょ。'],
+      go: ['じゃ、始めます。重い物は大人とAI、ぼくはお茶とたいくつの係。', '決まり。水筒、いっぱいにしてくる。'],
+      done: ['できました。ほら、ちゃんと立ってる。ぼくより、しせいがいい。', 'できたよ。最初に使った人が、ちょっと笑ってた。1日1回、達成。'],
+      road: 'できました。歩いてみたら、冗談を3つ言えるくらいの長さだった。',
+      ask: ['うまく聞こえなかったな。「どこに、何を」だと、ぼくでもわかる。', 'むずかしい注文だ。作りたい物の名前だけ、もう1回くれる？'],
+      hello: ['いらっしゃい。きょうの冗談は、まだ仕込み中です。', 'おはよう。冷蔵庫がないのに、ただいまって言っちゃったよ、テントに。'],
+      thanks: ['……どうも。そこは笑うところなんだけど、ふつうにうれしいな。', 'いえいえ。お代は、いまのでいただきました。'],
+      sorry: ['いいよ。……ちょっとだけ、きいた。言ってくれたから、もう平気。', '気にしないで。これは、ほんとのほう。'],
+      care: ['元気だよ。……って、すぐ言うんだよね、ぼく。うん。ちょっと、ねむい。', 'ぼく？ ……聞かれる側になるの、なれてないな。'],
+      sad: ['そっか。じゃあ、きょうは笑わせない。お茶だけ、ここに置いとくね。', '無理に元気出さなくていいよ。ぼくが言うと、変かな。'],
+      want: ['ぼく？ みんなが笑ってれば……あれ。それ、ぼくのほしい物じゃないね。', 'うーん。……1回、だれかに先に「休め」って言われたい、とか。'],
+      praise: ['わ、まじめにほめられた。受け身がとれない。', 'それ、紙に書いてくれたら、水筒にはっとく。'],
+      laugh: ['あ、笑った。きょうのぶん、達成。', 'だめだ、思い出し笑いが……ちょっと、待って……。'],
+      who: ['ソラです。16歳。仕事は、みんなを1日1回笑わせること。給料は、ありません。'],
+      rest: ['休む？ ……そうか、休んでいいのか。水筒のお茶、はじめて、あたたかいうちに飲んだ。', 'じゃあ、きょうは何もしないをします。……むずかしいな、これ。'],
+      push: ['はーい。……（冗談が、出てこない）'], rude: ['……うん。いまのは、笑えないやつだ。'],
+      tell: ['きょう、3人ぶん手伝った。4人目がぼくだって、気づいたの、さっき。', 'ぼくの冗談、半分は、しーんとするのがこわいから言ってる。内緒じゃないけど、言ったことなかった。', 'この水筒ね、いつも人にあげて、自分のぶんがなくなる。きょうは、先に飲んだ。', 'きょうは「手伝って」って言えた。荷車のおじさん、うれしそうだったよ。なんでだろうね。', '声の人がいると、しーんとしてても、平気だな。', '……ぼく、この町、好きだよ。おちは、ありません。'],
+    },
+  };
+  const WHO = { ai: '町のAI', oji: '荷車のおじさん', oba: 'おばあさん', hata: '畑の人', fune: '舟の人', hoken: '保健の人', ko: '小さい子', fuda: '願いの札' };
+
+  // ---------- 願いの札 ----------
+  const W = [
+    { id: 'seat', t: '坂で、ひと休みできる所がほしいです。', who: 'oba', o: ['bench', 'hut', 'stairs'], ok: '「ここで休むとね、川が見えるの。知らなかったわ。」' },
+    { id: 'cart', t: '荷車を押して上がれる道を、おねがいします。', who: 'oji', o: ['road'], ok: '「きょう、1回も止まらずに上がれたよ。……いや、1回だけ止まった。景色がよくてね。」' },
+    { id: 'home', t: '帰りたい日があります。', who: 'fuda', word: 1, ok: '次の朝、札のうらに小さく「読みました」と書いてありました。' },
+    { id: 'green', t: 'あたたかい汁に入れる、菜っぱがほしい。', who: 'hata', o: ['veg', 'market'], ok: '「きょうの汁は、緑だよ。おかわり、あるよ。」' },
+    { id: 'play', t: 'あめのひも、あそびたい。', who: 'ko', o: ['park', 'hall', 'hut', 'school'], ok: '「きょう、3回あそんだ。あしたは、4回。」' },
+    { id: 'dark', t: '夜、トイレに行く道が暗いです。', who: 'hoken', o: ['lamp', 'sun'], ok: '「ゆうべは、だれもつまずかなかったよ。」' },
+    { id: 'none', t: 'きょうは、とくに願いがありません。', who: 'fuda', word: 1, ok: '札は、そのままはってあります。だれかが、横に小さな花の絵をかきました。' },
+    { id: 'boat', t: '川の向こうに、灯が見えた気がする。', who: 'fune', o: ['ferry', 'pier', 'tower'], ok: '「見まちがいじゃなかった。向こうにも、火をたく人がいたよ。」' },
+    { id: 'post', t: '前の町にいる妹に、元気だと言いたい。', who: 'oba', o: ['desk', 'road'], ok: '「返事が来たの。字が、大きくなってたわ。」' },
+    { id: 'book', t: 'もう1回読みたい本があります。題名は忘れました。', who: 'hoken', o: ['school', 'hall'], ok: '「題名、まだ思い出せないけど、表紙が青かったのは思い出したよ。」' },
+  ];
+
+  // ---------- 計画と、賛成・反対 ----------
+  const pick = (S, a) => a[(S.n * 7 + S.day * 3 + a.length) % a.length];
+  const fill = (s, p) => (O[p.o].road ? s.replace('{p}に', '{p}まで') : s).replace('{o}', O[p.o].n).replace('{p}', p.p ? P[p.p].n : 'いい所');
+  const nextSlot = (S, p) => { const u = new Set(S.built.filter((b) => b.p === p && !O[b.o].fix && !O[b.o].road).map((b) => b.s)); return P[p].s.findIndex((_, i) => !u.has(i)); };
+  function makePlan(S, r, old) {
+    const o = r.o || (old && old.o); if (!o) return null;
+    const q = O[o], p = { o, m: Object.assign({}, old && old.o === o ? old.m : {}), with: [...new Set([...(old && old.o === o ? old.with : []), ...r.with])].filter((k) => k !== o) };
+    if (r.straight) { p.m.straight = 1; } if (r.curve) delete p.m.straight;
+    if (q.road) {
+      p.p = r.p || (old && old.o === o && old.p) || 'hiroba'; p.from = r.from || (old && old.o === o && old.from) || 'tento';
+      if (p.p === p.from) p.from = p.p === 'tento' ? 'hiroba' : 'tento';
+      const l = roadLine(p.from, p.p, p.m.straight); p.h = Math.max(6, Math.round(len(l) / 10)); p.len = Math.round(len(l) / 10) * 10;
+    } else {
+      p.p = q.fix || r.p || (old && old.p) || q.d; p.h = q.h;
+      if (q.fix && r.p && r.p !== q.fix) p.water = 1;
+      p.s = q.fix ? 0 : nextSlot(S, p.p);
+    }
+    p.h += p.with.reduce((s, k) => s + O[k].h, 0); p.d = Math.max(1, Math.ceil(p.h / DAY));
+    return p;
+  }
+  const big = (d) => (d === 1 ? '1日' : d + '日');
+  function opinions(S, p) {
+    const a = [], q = O[p.o], low = p.p && P[p.p].low, add = (w, y, t, why, fix) => a.push({ w, y, t, why, fix }), has = (o) => S.built.some((b) => b.o === o);
+    if (q.road) {
+      if (p.m.straight && drop(p.from, p.p)) add('oji', -1, 'まっすぐは近い。でも急だ。荷車は、とちゅうで下がってくるよ。', 'ここの坂は、下まで14mくらい低くなるんだ。まがりながら下りれば、押して上がれる。', { curve: 1 });
+      else if (drop(p.from, p.p)) add('oji', 1, 'まがる道なら、荷車を押して上がれる。遠回りのぶんは、景色を見るよ。', '坂は、少し長いほうが、体には近いんだ。');
+      else add('oba', 1, '平らな道は、つえの音がいいの。', 'でこぼこだと、足もとしか見られないもの。');
+    }
+    if (q.hard && low) add('ai', -1, 'ここは低い土地です。大雨の日に、水がつくことがあります。高い所をすすめます。', '川の水は、強い雨のあとに上がります。流されて困らない物だけを、低い所に置くと安全です。', { p: p.p === 'kawa' ? 'tento' : 'nishi' });
+    if (p.o === 'rice' && !low) add('hata', -1, '田んぼは水をためるからね。高い所だと、水を運ぶだけで日がくれるよ。', '低い平地なら、川の水がそのまま入るんだ。', { p: 'ta' });
+    if (p.o === 'rice' && low) add('hata', 1, 'いい土だよ。秋には、新米が食べられる。', '水がつく所は、家にはこまるけど、米にはうれしいんだ。');
+    if (p.o === 'veg') add('hata', low ? -1 : 1, low ? '野菜は、水につかるとくさってしまう。もう少し高い所がいいな。' : 'うん、水はけがいい。まずは葉っぱの物から始めよう。', low ? '米は水が好き。野菜は、足がぬれるのがきらいなんだ。' : '早い物なら、1か月で食べられるからね。', low ? { p: 'nishi' } : null);
+    if (p.o === 'market') low ? add('fune', 1, '川べりなら、舟からそのまま荷をおろせるな。', '重い物ほど、水の上を運ぶと軽いんだ。屋根は布だから、大雨の前に動かせる。') : add('oba', 1, '近くにお店があると、歩く用事ができるわね。', '買う物がない日も、行くと思うわ。');
+    if (p.o === 'pier' || p.o === 'ferry') add('fune', 1, p.o === 'ferry' ? 'つなを張れば、こがなくてもわたれる。子どもは、大人と一緒にな。' : '舟が1つあれば、町の大きさは倍になる。', '川は、じゃまな所じゃない。いちばん古い道だよ。');
+    if (p.o === 'tower' && p.p !== 'oka') add('ai', 0, '作れます。小山の上なら、同じ高さの台で、川まで見えます。', '小山は、ここより高いからです。低い台でも、遠くが見えます。', { p: 'oka' });
+    if (p.o === 'tower' && p.p === 'oka') add('hoken', 1, 'いいね。大雨の日に、川を見に行かなくてすむよ。', '川の様子は、近くで見ると、いちばんあぶないんだ。');
+    if (p.o === 'park') low && p.p === 'kawa' ? add('hoken', -1, '川のすぐそばで遊ぶのは、心配だな。', '小さい子は、ボールしか見ていないからね。', { p: 'tento' }) : add('ko', 1, 'やったあ。さくは、ねこが通れるやつにして。', 'ねこも、あそぶから。');
+    if (['hall', 'clinic', 'school'].includes(p.o) && !low) add(p.o === 'clinic' ? 'hoken' : 'oba', 1, p.o === 'clinic' ? '助かるよ。いまは、薬の箱がまくらのとなりなんだ。' : p.o === 'hall' ? '雨の日も、みんなでごはんが食べられるわね。' : '本はね、ぬれなければ、100年もつのよ。', p.o === 'clinic' ? '具合の悪い人には、静かな部屋がいるからね。' : 'テントだと、話し声がつつぬけでしょう。集まる所があると、1人にもなれるの。');
+    if (p.o === 'house' && !low) add('oba', 1, 'テントも楽しいけれど、冬の前に、かべがほしいわ。', 'ねる所があたたかいと、朝の機嫌がちがうもの。');
+    if (['tree', 'bench', 'fire', 'lamp', 'hut', 'wash', 'stairs', 'ama', 'water', 'sun', 'desk'].includes(p.o) && !a.length) add(...({
+      tree: ['oba', 1, '花がさくころ、わたしは何歳かしら。……植えましょう。', '自分が見られなくても、だれかが見るでしょう。'], bench: ['oba', 1, 'いすが1つあるだけで、遠くまで行けるのよ。', '休める所までなら歩ける、と思えるから。'],
+      fire: ['ko', 1, 'いも、やく？ やくよね？', 'ひは、いもをやくところだから。'], lamp: ['hoken', 1, '足もとだけ照らすのがいいね。星が見えるから。', '明るすぎると、ねむれなくなるんだ。'],
+      hut: ['oji', 1, '屋根があれば、雨の日も荷が置ける。', 'ぬれた荷は、倍重いからね。'], wash: ['hoken', 1, '手が洗える町は、病気が少ない町だよ。', '飲む水とは、分けておくんだ。'], stairs: ['ko', 1, 'すわるだんと、のぼるだんがあるの？ いいね。', 'まちあわせに、つかう。'],
+      ama: ['ai', 1, 'わたしが棚を見ます。お金のない人には、時間で払える札を用意します。', '手伝った時間も、物と同じように数えられるからです。'], water: ['hoken', 1, 'まず水。これは、だれも反対しないよ。', '1人1日15Lが、くらしのいちばん下の目安なんだ。'],
+      sun: ['ai', 1, '晴れた日の電気を、夜に残せます。', 'いまは、夜の前に使い切ってしまうからです。'], desk: ['ai', 1, '小さいお願いは、わたしがすぐ作ります。大きいお願いは、みんなに相談します。', '小さい声の人の願いも、同じ大きさの札に書けます。'],
+    })[p.o]);
+    if (p.h > 200 && !S.saidBig) add('hata', 0, big(p.d) + 'かかるのか。そのあいだ、畑の手が足りなくなるな。……がんばれば、できるよ。', '1日は、だれにも同じだけしかないからね。');
+    if (!['house', 'water', 'veg', 'hall', 'fire', 'road', 'bench', 'tree'].includes(p.o) && !has('house') && !has('hall') && S.built.length >= 4 && !S.saidHome) add('hoken', 0, 'いいと思う。でも、そろそろ、テントじゃない所でねたい人がいるよ。', '夜は、まだ寒いからね。言いにくいから、ぼくが代わりに言ったんだ。');
+    if (S.built.filter((b) => b.o === p.o).length && !q.road) add('ai', 0, O[p.o].n + 'は、もう1つあります。2つあると、分かれて使えます。', 'こわれた時の、代わりにもなります。');
+    return a.slice(0, 3);
+  }
+
+  // ---------- 進める ----------
+  function newGame(rnd) { const ids = Object.keys(C); return { v: 1, id: ids[Math.floor((rnd || Math.random)() * ids.length) % ids.length], day: 1, n: 0, near: 0, stress: 0, built: [], plan: null, wish: null, done: [], told: 0, log: [] }; }
+  const say = (w, t, side, more) => Object.assign({ w, t }, side != null ? { side } : {}, more || {});
+  function propose(S, p, out, lead) {
+    const c = C[S.id];
+    if (p.s === -1) { S.plan = null; out.push(say(S.id, pick(S, c.ask)), say('ai', P[p.p].n + 'は、もういっぱいです。ほかの場所を教えてください。')); return; }
+    const a = opinions(S, p), bad = a.some((x) => x.y < 0);
+    S.plan = Object.assign(p, { bad: bad ? 1 : 0 });
+    if (lead !== false) out.push(say(S.id, fill(pick(S, bad && S.id === 'mio' ? c.yes.slice(1) : c.yes), p)));
+    if (p.water) out.push(say('ai', O[p.o].n + 'は、水のある所にしか作れないので、川べりで考えます。'));
+    for (const x of a) out.push(say(x.w, x.t, x.y));
+    const what = O[p.o].road ? P[p.from].n + 'から' + P[p.p].n + 'まで、約' + p.len + 'mの' + (p.m.straight ? 'まっすぐな' : 'ゆっくり曲がる') + '道' : P[p.p].n + 'に、' + O[p.o].n;
+    out.push(say('ai', what + (p.with.length ? '。' + p.with.map((k) => O[k].n).join('と') + 'もつけます' : '') + '。' + p.h + '時間の仕事です。12人で分けて、' + big(p.d) + 'かかります。', null, { ask: 1 }));
+    if (a.some((x) => /手が足りなく/.test(x.t))) S.saidBig = 1;
+    if (a.some((x) => /テントじゃない/.test(x.t))) S.saidHome = 1;
+  }
+  const date = (day) => { const d = new Date(Date.UTC(2001, 3, day)), y = d.getUTCFullYear() - 2001 - (d.getUTCMonth() < 3 ? 1 : 0); return (y > 0 ? y + 1 + '年目の' : '') + (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日'; };
+  const people = (S) => 12 + Math.min(18, S.built.filter((b) => b.o === 'house').length * 3 + (S.built.length >= 5 ? 1 : 0) + (S.built.length >= 9 ? 2 : 0));
+  function newWish(S) { if (S.wish || S.built.length < 1) return null; const w = W.find((x) => !S.done.includes(x.id) && !(x.o && S.built.some((b) => meets(x, b.o, b.w || [], b.st)))); if (w) S.wish = w.id; return w; }
+  // 願いに合う物か。もうある物は、願いの札に出さない
+  const meets = (w, o, more, straight) => !!w.o && (w.o.includes(o) || more.some((k) => w.o.includes(k))) && !(w.id === 'cart' && straight);
+  const wishOf = (S) => W.find((x) => x.id === S.wish);
+  function morning(S, out) {
+    const c = C[S.id];
+    if (S.near >= (S.told + 1) * 3 && S.told < c.tell.length && S.stress < 3) { out.push(say(S.id, c.tell[S.told], null, { tell: 1 })); S.told++; }
+    const w = newWish(S); if (w) out.push(say('fuda', w.t, null, { wish: 1 }));
+  }
+  function build(S, out) {
+    const c = C[S.id], p = S.plan, force = p.bad, was = people(S); S.plan = null;
+    if (S.stress >= 3) { out.push(say(S.id, pick(S, c.no))); out.push(say('ai', '工事を止めました。' + c.n + 'さんには、休みがいるようです。')); return null; }
+    out.push(say(S.id, pick(S, force ? c.bear : c.go)));
+    if (force) S.stress++;
+    S.day += p.d;
+    const b = { o: p.o, p: p.p, s: p.s || 0, d: S.day }; if (p.from) b.from = p.from; if (p.m.straight) b.st = 1; if (p.with.length) b.w = p.with;
+    if (p.mv != null) S.built.splice(p.mv, 1);
+    S.built.push(b); S.log.push({ d: S.day, x: (O[p.o].road ? P[p.from].n + 'から' + P[p.p].n + 'への道' : P[p.p].n + 'の' + O[p.o].n) + (p.mv != null ? 'を、動かしました' : 'ができました') }); S.log = S.log.slice(-40);
+    out.push(say('day', date(S.day)));
+    out.push(say(S.id, O[p.o].road ? c.road : pick(S, c.done)));
+    if (force) { const h = O[p.o].hard || p.o === 'veg' ? say('hoken', 'ゆうべの雨で、ゆかが少しぬれたよ。けがはない。「動かして」と言ってくれたら、みんなで運ぶ。') : O[p.o].road ? say('oji', '下りは速いぞ。上りは……荷を半分にして、2回行くよ。') : say('hata', 'できたものは、大事に使うよ。こまったら、また言う。'); out.push(h); }
+    const w = wishOf(S);
+    if (w && meets(w, p.o, p.with, p.m.straight)) { out.push(say(w.who, w.ok, null, { granted: 1 })); S.done.push(w.id); S.wish = null; S.near++; }
+    if (people(S) > was) out.push(say('ai', '新しい人が来ました。雨坂は、' + people(S) + '人になりました。'));
+    morning(S, out);
+    return b;
+  }
+
+  function hear(S, text) {
+    const c = C[S.id], t = norm(text), out = [], r = read(t), m = mood(t); let built = null, changed = false; S.n++;
+    if (!t) return { out, built };
+    if (m === 'sos') return { out: [say(S.id, { mio: 'いまの声、聞こえたよ。……ここにいるね。でも、わたしだけで聞いちゃ、だめだと思う。', genta: '……聞こえた。ちゃんと、聞こえた。おれだけじゃなくて、近くの大人にも言ってほしい。', sora: '聞こえたよ。冗談は言わない。ぼくより近くにいる人にも、いまのを言ってほしいな。' }[S.id])], built, sos: 1 };
+    if (m === 'private') return { out: [say(S.id, pick(S, ['それは、ここでは言わないことになってるんだ。声は、声のままがいい。'])), say('ai', '名前、住所、電話番号は、ここに書かないでください。')], built };
+    if (m === 'nope') { S.stress = Math.min(4, S.stress + 1); return { out: [say(S.id, 'その話は、しない。')], built }; }
+    if (m === 'rude' || m === 'push') { S.stress = Math.min(4, S.stress + 1); out.push(say(S.id, pick(S, c[m]))); if (S.stress >= 3) out.push(say('ai', c.n + 'さんの声が、いつもとちがいます。きょうは休みにしませんか。')); return { out, built }; }
+
+    const yes = /^(うん|はい|ok|オーケー|おk|いいよ|いいね|それで|そうしよ|そうする|お願い|おねがい|頼む|たのむ|決まり|きまり|進めて|やろう|やって|作って|つくって|始めて|これで|賛成|よし|ええよ|それがいい)/i.test(t) && t.length < 16, no = /^(いいえ|いや|だめ|ダメ|やめ|やっぱり?(やめ|いい)|なし|ううん|待って|まって|キャンセル)/.test(t) && !r.o;
+    if (S.plan) {
+      const p = S.plan, a = opinions(S, p), why = /なぜ|なんで|どうして|理由|何が(だめ|問題)|なにが(だめ|問題)/.test(t), fix = a.find((x) => x.fix && x.y < 0) || a.find((x) => x.fix);
+      if (why) { S.near++; const x = a.find((v) => v.y < 0) || a[0]; if (x) out.push(say(x.w, x.why)); else out.push(say('ai', '反対はありません。')); if (x && x.fix) out.push(say(S.id, { mio: 'いまの、ほんとに心配してる声だった。……変えてみる？', genta: 'なるほど！ ……いまのは、ほんとにわかった！ 変えるか？', sora: 'だって。どうする？ 変えても、だれも怒らないよ。' }[S.id])); return { out, built }; }
+      if (fix && /言うとおり|言う通り|そのとおり|その通り|直そう|直して|変えよ|変えて|そっち|すすめ|なるほど|じゃあ、?(それ|そう)|わかった/.test(t) && !r.o && !r.p) { S.near++; const np = makePlan(S, Object.assign({ with: [] }, fix.fix), p); if (p.mv != null) np.mv = p.mv; propose(S, np, out); return { out, built }; }
+      if (no) { S.plan = null; out.push(say(S.id, { mio: 'うん、やめよう。……やめるって言えるの、いいね。', genta: 'おう、なし！ また考えよう！', sora: '了解。図面は、紙ひこうきにしとくね。' }[S.id])); return { out, built }; }
+      const ch = (r.o && r.o !== p.o) || (r.p && r.p !== p.p) || r.straight || r.curve || r.with.some((k) => !p.with.includes(k)) || (r.o && !yes && r.want);
+      if (ch) {
+        // 「ベンチもつけて」は、いまの計画に足す
+        if (r.o && r.o !== p.o && ['bench', 'tree', 'lamp'].includes(r.o) && /も|つけ|足し|そば|横/.test(t)) { r.with.push(r.o); r.o = p.o; }
+        const np = makePlan(S, r, p); if (p.mv != null && np.o === p.o) np.mv = p.mv; if (O[np.o].no) return bridge(); propose(S, np, out); return { out, built };
+      }
+      if (yes || m === 'thanks') { built = build(S, out); return { out, built }; }
+    }
+    function bridge() { S.plan = null; out.push(say(S.id, { mio: '橋。……いつか、って、みんな言ってる。', genta: '橋！ でっかいな！', sora: '橋かあ。ぼくの水筒の、1000倍は重いね。' }[S.id]), say('ai', '12人では、橋に1年以上かかります。渡し舟なら、4日でわたれるようになります。', 0)); S.plan = null; return { out, built }; }
+
+    if ((r.del || r.move) && (r.o || S.built.length)) {
+      let i = -1; for (let k = S.built.length - 1; k >= 0; k--) if (!r.o || S.built[k].o === r.o) { i = k; break; }
+      if (i < 0) { out.push(say('ai', O[r.o].n + 'は、まだ町にありません。')); return { out, built }; }
+      const b = S.built[i], q = O[b.o];
+      if (r.del) { S.built.splice(i, 1); S.day++; S.log.push({ d: S.day, x: q.n + 'を、片づけました' }); out.push(say('day', date(S.day)), say(S.id, '片づけたよ。使っていた木は、つぎの物に使うって。'.replace('片づけたよ', { mio: '片づけたよ', genta: '片づけたぞ', sora: '片づけました' }[S.id]))); return { out, built, changed: true }; }
+      if (q.fix || q.road) { out.push(say('ai', q.n + 'は、ここから動かせません。なくすことなら、できます。')); return { out, built }; }
+      const np = makePlan(S, Object.assign(r, { o: b.o, p: r.p && r.p !== b.p ? r.p : (q.d !== b.p ? q.d : 'tento') })); np.mv = i; np.h = Math.ceil(q.h / 2); np.d = Math.max(1, Math.ceil(np.h / DAY)); propose(S, np, out); return { out, built };
+    }
+    const noun = r.o && t.length <= 22 && !/[?]/.test(t) && !m;
+    if (r.o && !r.not && (r.want || noun) && !(m && ['thanks', 'sad', 'care', 'sorry', 'rest'].includes(m) && !/つく|作|建|置|植/.test(t))) {
+      if (O[r.o].no) return bridge();
+      if (S.stress >= 3) { out.push(say(S.id, pick(S, c.no)), say('ai', 'きょうは、休みにしませんか。')); return { out, built }; }
+      const q = O[r.o];
+      if (q.once && S.built.some((b) => b.o === r.o)) { out.push(say('ai', q.n + 'は、もうあります。')); return { out, built }; }
+      const p = makePlan(S, r);
+      if (q.road && S.built.some((b) => b.o === 'road' && !b.st === !p.m.straight && ((b.p === p.p && b.from === p.from) || (b.p === p.from && b.from === p.p)))) { out.push(say('ai', 'その道は、もうあります。どこからどこまでの道か、教えてください。')); return { out, built }; }
+      propose(S, p, out); return { out, built };
+    }
+    const w = wishOf(S);
+    if (w && w.word && !['hello', 'who', 'help', 'wish', 'rest'].includes(m) && t.length >= 4) {
+      S.done.push(w.id); S.wish = null; S.near += 2; S.day++;
+      out.push(say(S.id, { mio: 'わかった。声さんの言葉のまま、札の横に書いておくね。', genta: '書いた！ ……でっかい字に、なっちゃった。', sora: 'うん。そのまま書いておく。ぼくの冗談は、つけません。' }[S.id]), say('day', date(S.day)), say('fuda', w.ok, null, { granted: 1 }));
+      morning(S, out); return { out, built, changed: true };
+    }
+    if (m === 'rest') { S.stress = 0; S.near++; S.day++; S.plan = null; out.push(say(S.id, pick(S, c.rest)), say('day', date(S.day))); morning(S, out); return { out, built, changed: true }; }
+    if (m === 'wish') { const v = w || newWish(S); out.push(v ? say('fuda', v.t, null, { wish: 1 }) : say(S.id, { mio: 'いまは、札は出てないみたい。1つ作ると、だれかが書くと思う。', genta: '札は、まだない！ 何か作ると、みんな言いやすくなるぞ！', sora: 'いまは白い札だけ。何かできると、書く人が出てくるよ。' }[S.id])); return { out, built }; }
+    if (m === 'help') { out.push(say(S.id, { mio: '「坂の途中に、座れる所がほしい」みたいに、場所と物を言ってくれたら、みんなに聞いてくるね。', genta: '場所と、物！ たとえば「川まで、まがる道！」だ！', sora: 'たとえば「小山の上で、夕日が見たい」。それくらいで、町は動きます。' }[S.id])); if (w) out.push(say('fuda', w.t, null, { wish: 1 })); return { out, built }; }
+    if (m) { if (['thanks', 'care', 'sorry', 'want', 'praise', 'sad', 'laugh'].includes(m) && S.kd !== S.day + m) { S.near++; S.kd = S.day + m; } if (['thanks', 'sorry', 'care'].includes(m)) S.stress = Math.max(0, S.stress - 1); out.push(say(S.id, pick(S, c[m]))); return { out, built, changed }; }
+    out.push(say(S.id, pick(S, c.ask))); if (S.plan) out.push(say('ai', 'いまの計画は、「それでいい」か「やめる」で教えてください。場所や形を言うと、変えられます。'));
+    return { out, built };
+  }
+
+  // ---------- 町の形：地図（/triathlon-map/）の town.json と同じ形にする ----------
+  function town(S) {
+    const t = { v: 1, rev: 'game-' + S.n + '-' + S.day + '-' + S.built.length, news: '', log: [], chars: { mio: [86.5, -197], genta: [89.2, -197.6], sora: [93, -195.5] }, parts: [['tent', 84, -180, -1.2, 0], ['tent', 91, -177, -1.5, 1], ['tent', 98, -180, -1.9, 2], ['fire', 90, -191, 0], ['house', 70, -186, -.35]], pads: [[90, -190, 9]], roads: [], fields: [], lots: [], lot: { t: '', p: '' }, use: { t: '', p: '', r: [], c: [['', '', '#ffffff']], a: [] }, zones: { t: '', p: '', z: [] }, pins: [], cards: {} };
+    S.built.forEach((b, i) => {
+      let at; const q = O[b.o];
+      if (q.road) { const l = roadLine(b.from, b.p, b.st); t.roads.push({ n: '道', w: 3, p: l }); at = l[Math.floor(l.length / 2)]; if (l.length === 2) at = [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2]; } else {
+        const s = P[b.p].s[b.s] || P[b.p].at, k = q.mk(s[0], s[1]); at = k.at || s; t.parts.push(...(k.parts || [])); t.fields.push(...(k.fields || [])); if (k.pad) t.pads.push([at[0], at[1], k.pad]);
+      }
+      (b.w || []).forEach((k, j) => { const g = O[k].mk(at[0] + 9, at[1] + 9 + j * 7); t.parts.push(...g.parts); });
+      b.at = undefined; delete b.at;
+      const id = 'g' + i; t.pins.push({ k: id, n: q.n, x: at[0], y: at[1], min: .03, max: 1.4, z: 330 }); t.cards[id] = { t: q.n, s: date(b.d) + 'にできました。' };
+    });
+    return t;
+  }
+  // できた所の真ん中（地図をそこへ動かす）
+  function spot(b) { const q = O[b.o]; if (q.road) { const l = roadLine(b.from, b.p, b.st), a = l[0], z = l[l.length - 1]; return [(a[0] + z[0]) / 2, (a[1] + z[1]) / 2, Math.max(330, len(l) * 3.2)]; } const s = P[b.p].s[b.s] || P[b.p].at, k = q.mk(s[0], s[1]), at = k.at || s; return [at[0], at[1], 330]; }
+  const okSave = (s) => !!(s && s.v === 1 && C[s.id] && s.day > 0 && s.day < 1e6 && Array.isArray(s.built) && s.built.length < 200 && s.built.every((b) => b && O[b.o] && !O[b.o].no && P[b.p] && (!O[b.o].road || P[b.from])) && Array.isArray(s.done) && Array.isArray(s.log) && (!s.plan || O[s.plan.o] && P[s.plan.p] && Array.isArray(s.plan.with) && s.plan.m));
+
+  const api = { P, O, C, W, WHO, ROAD, read, mood, hear, newGame, town, spot, date, people, wishOf, okSave, opinions, makePlan };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TRI = api;
+})(typeof window !== 'undefined' ? window : globalThis);

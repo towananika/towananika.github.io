@@ -1,21 +1,24 @@
-// 画面の確かめ：スマホ幅とPC幅で3つの世界に入り、本物のキーと指の動きで動くかを見る。Playwright が要る
-// 使い方：node test/page.cjs [絵を置くフォルダ]
-const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '../../..'), out = process.argv[2] || '/tmp/tri-shots';
-const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.bin': 'application/octet-stream' }; fs.mkdirSync(out, { recursive: true });
-const srv = http.createServer((q, r) => { const f = path.join(root, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); r.end(b); } }); });
+// 画面の確かめ： node play/triathlon/test/page.cjs [撮った絵を置く所]
+const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), root = path.join(__dirname, '../../..'), dir = process.argv[2] || '/tmp/tri';
+const MIME = { html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', svg: 'image/svg+xml', woff2: 'font/woff2', json: 'application/json' };
 (async () => {
-  await new Promise((r) => srv.listen(0, r)); const base = `http://127.0.0.1:${srv.address().port}/play/triathlon/index.html?still&title`, br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0;
-  const ok = (n, v, x) => { console.log(v ? 'OK' : 'NG', n, x == null ? '' : x); if (!v) bad++; };
-  for (const [size, o] of [['pc', { viewport: { width: 1280, height: 720 } }], ['sp', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }]]) {
-    const cx = await br.newContext({ locale: 'ja-JP', ...o }), p = await cx.newPage(), err = []; p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/favicon/.test(m.text())) err.push(m.text()); }); p.on('response', (r) => { if (r.status() >= 400 && !/favicon/.test(r.url())) err.push(r.status() + ' ' + r.url()); });
-    const run = (n) => p.evaluate((n) => { for (let i = 0; i < n; i++) __tri.tick(1 / 60); __tri.draw(1 / 60); const b = __tri.G.b; return { x: b.x, y: b.y, z: b.z, v: b.v, air: b.air, yaw: b.yaw, cam: __tri.C.yaw, pitch: __tri.C.pitch }; }, n), shot = (n) => p.screenshot({ path: `${out}/${size}-${n}.png` });
-    for (const w of ['real', 'tria', 'athlon']) {
-      await p.goto(base + '&world=' + w); await p.waitForFunction('window.__tri', null, { timeout: 40000 }).catch((e) => { console.log(err); throw e; }); await run(30); await shot(w + '-top'); ok(`${size} ${w} 横はみ出しなし`, await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.click('#go'); const a = await run(20); let b;
-      if (size === 'pc') { await p.keyboard.down('KeyW'); b = await run(100); ok(`${size} ${w} 前へ動く`, Math.hypot(b.x - a.x, b.z - a.z) > 3, Math.hypot(b.x - a.x, b.z - a.z).toFixed(1) + 'm'); await shot(w); await p.keyboard.up('KeyW'); await p.keyboard.down('KeyD'); const c = await run(40); await p.keyboard.up('KeyD'); const turn = Math.atan2(Math.sin(c.yaw - b.yaw), Math.cos(c.yaw - b.yaw)); ok(`${size} ${w} 右へ曲がる`, turn < -0.4, turn.toFixed(2)); if (w !== 'athlon') { await run(60); await p.keyboard.down('Space'); const j = await run(16); await p.keyboard.up('Space'); ok(`${size} ${w} とぶ`, j.air); } await p.mouse.move(800, 300); await p.mouse.down(); await p.mouse.move(600, 380, { steps: 4 }); await p.mouse.up(); const m = await run(1); ok(`${size} ${w} 引くと見まわす`, Math.abs(m.cam - c.cam) > 0.2 && m.pitch > 0.2); await run(20); await shot(w + '-look'); }
-      else { const t = await cx.newCDPSession(p), send = (type, pts) => t.send('Input.dispatchTouchEvent', { type, touchPoints: pts }); await send('touchStart', [{ x: 90, y: 650, id: 1 }]); await send('touchMove', [{ x: 90, y: 590, id: 1 }]); b = await run(100); ok(`${size} ${w} 指で前へ動く`, Math.hypot(b.x - a.x, b.z - a.z) > 3, Math.hypot(b.x - a.x, b.z - a.z).toFixed(1) + 'm'); await send('touchStart', [{ x: 90, y: 590, id: 1 }, { x: 330, y: 770, id: 2 }]); const j = await run(6); ok(`${size} ${w} 動きながらボタン`, w === 'athlon' ? j.v > b.v + 0.5 : j.air); await shot(w); await send('touchEnd', []); const e = await run(w === 'real' ? 150 : 400); ok(`${size} ${w} はなすと止まる`, e.v < 0.6, e.v.toFixed(2)); }
-      await p.click('#back'); ok(`${size} ${w} もどれる`, await p.evaluate(() => __tri.mode === 'top'));
-    }
-    await p.click('#worlds [data-v=real]'); await p.click('#team'); await p.click('#pgrid [data-v=biri]'); await p.click('#padd'); await p.click('#pback'); await run(3); ok(`${size} 世界とキャラをえらべる`, await p.evaluate(() => __tri.G.k === 'real' && __tri.G.crew.some((c) => c.id === 'biri'))); ok(`${size} エラー0`, !err.length, err.slice(0, 5).join(' | ')); await cx.close();
-  }
-  await br.close(); srv.close(); if (bad) process.exitCode = 1;
+  fs.mkdirSync(dir, { recursive: true }); const miss = [];
+  const srv = http.createServer((q, r) => { let f = path.join(root, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; fs.readFile(f, (e, b) => { if (e) { miss.push(q.url); r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': (MIME[f.split('.').pop()] || 'application/octet-stream') + ';charset=utf-8' }); r.end(b); }); });
+  await new Promise((r) => srv.listen(0, r)); const base = 'http://127.0.0.1:' + srv.address().port, br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }); let bad = 0;
+  const ck = (n, ok) => { if (!ok) bad++; console.log((ok ? '✓ ' : '✗ ') + n); };
+  await Promise.all([['m', 390, 844], ['pc', 1280, 800]].map(async ([name, w, h]) => {
+    const p = await br.newPage({ viewport: { width: w, height: h } }), err = []; p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => { if (/warn|error/.test(m.type()) && /地図/.test(m.text())) err.push(m.text()); });
+    await p.goto(base + '/play/triathlon/'); await p.waitForTimeout(800); await p.screenshot({ path: `${dir}/${name}-1.png` });
+    await p.click('#start'); await p.waitForFunction('TRI_MAP.ready||TRI_MAP.fail', null, { timeout: 120000 }); ck(name + ' 地図が出る', await p.evaluate('TRI_MAP.ready')); await p.waitForTimeout(6000); await p.screenshot({ path: `${dir}/${name}-2.png` });
+    const say = async (t) => { await p.fill('#say', t); await p.press('#say', 'Enter'); await p.waitForTimeout(500); };
+    await say('テントから広場まで、まっすぐな道を作ろう'); await p.screenshot({ path: `${dir}/${name}-3.png` }); ck(name + ' 反対が出る', await p.locator('.con').count() === 1);
+    await say('曲がる道にして'); await p.click('#ok'); await p.waitForTimeout(9000); await p.screenshot({ path: `${dir}/${name}-4.png` });
+    for (const t of ['坂の途中にベンチがほしい', 'うん', '川べりに市場を作ろう', 'うん', '高い所に家を建てよう', 'うん']) await say(t); await p.waitForTimeout(9000); await p.screenshot({ path: `${dir}/${name}-5.png` });
+    const n = await p.evaluate(() => JSON.parse(localStorage.getItem('tri-town-v1')).built.length); ck(name + ' 4つできた ' + n, n === 4);
+    await p.click('#menu'); await p.waitForTimeout(300); await p.screenshot({ path: `${dir}/${name}-6.png` }); await p.reload(); await p.waitForTimeout(600); ck(name + ' 続きから', await p.textContent('#start') === '続きから'); await p.click('#start'); ck(name + ' 会話が残る', await p.locator('#log li').count() > 5);
+    ck(name + ' 横はみ出しなし', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); ck(name + ' エラーなし ' + err.join(' / '), !err.length); await p.close();
+  }));
+  const p = await br.newPage(); for (const [a, b] of [['who/en/?x=1#y', '/play/yoru/who/en/?x=1#y'], ['first.html', '/play/yoru/first.html'], ['about/', '/play/yoru/about/']]) { await p.goto(base + '/play/triathlon/' + a, { waitUntil: 'commit' }); await p.waitForURL(base + b, { waitUntil: 'commit' }); ck('前のリンク ' + a, true); }
+  await p.goto(base + '/play/yoru/?still&title'); ck('よるの灯が動く', await p.waitForFunction('window.__tri', null, { timeout: 90000 }).then(() => true, () => false));
+  ck('404なし ' + [...new Set(miss)].join(' '), !miss.filter((u) => !/favicon/.test(u)).length); await br.close(); srv.close(); process.exit(bad ? 1 : 0);
 })();
