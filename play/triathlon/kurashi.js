@@ -38,5 +38,7 @@
   const AT = { food: ['田', '秋の野菜'], cook: ['みんなの長い家'], home: ['直す家', '11月の家'], care: ['みんなの長い家'], watch: ['小山の見はり台', '坂の下の広場'], make: ['市場'], job: ['川の駅', 'お願いの窓口'], rest: ['みんなの長い家', 'あまやどり'], play: ['坂の下の広場', '座れる階段'], learn: ['みんなの長い家'], meet: ['市場', '坂の下の広場'], sing: ['座れる階段'], study: ['小山の見はり台', '柿の木の庭'] };
   let turn = 0; const till = {}; // till：着いて、しばらくいるまで、次へ行かない
   function walk(skip) { if (!M.act || !M.people || document.hidden || M.s.mpp > 6) return; const l = M.people.map((q) => byName[q.n]).filter((p) => p && p.t === 'ame' && p.k !== skip() && !(till[p.k] > Date.now())); if (!l.length) return; const p = l[turn++ % l.length]; get((s) => { const n = s.now[p.i]; if (!n) return; const a = AT[n[0]], say = L.ACT[n[0]].n + '（' + ONE[n[1]] + '）'; const g = M.act({ k: p.k, to: a[(s.day + p.i) % a.length], say: say.length > 24 ? L.ACT[n[0]].n : say }); till[p.k] = Date.now() + ((g ? g.sec : 0) + 15) * 1000; }); }
-  window.TRI_KURASHI = { stroll(skip) { setInterval(() => walk(skip), 4000); }, card, get, act, WHY, byName, open() { box.showModal(); draw(); } };
+  // 子がせりふで言う、きょうのこと
+  const brief = (k) => { const p = L.PEOPLE.find((q) => q.k === k), r = p && L.to(M.clock.d, 10), n = r && r.done && r.s.now[p.i]; return n ? { food: '畑の手伝い', cook: '台所の手伝い', play: '外で遊ぶ日', learn: '勉強', meet: '人に会いに行く日', sing: '歌の練習', study: '調べもの', rest: '休む日' }[n[0]] || L.ACT[n[0]].n : ''; };
+  window.TRI_KURASHI = { brief, stroll(skip) { setInterval(() => walk(skip), 4000); }, card, get, act, WHY, byName, open() { box.showModal(); draw(); } };
 })();
