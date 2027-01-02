@@ -3,9 +3,9 @@
 (async () => {
   'use strict';
   const M = window.MAP, DIR = '/play/triathlon/'; if (!M || !M.mine || !M.clock || window.TRI_TALK) return; window.TRI_TALK = 1;
-  const V = '11', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
-  try { await Promise.all([add('link', { rel: 'stylesheet', href: DIR + 'talk.css?v=' + V }), add('script', { src: DIR + 'soudan.js?v=1' }), add('script', { src: DIR + 'site.js?v=6' })]); await add('script', { src: DIR + 'engine.js?v=19' }); await add('script', { src: DIR + 'save.js?v=4' }); } catch (e) { return; } // 読めない時は、地図だけで動く
-  const H = window.TRI_SOUDAN, T = window.TRI, A = window.TRI_SAVE, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const V = '12', add = (t, o) => new Promise((ok, no) => { const e = Object.assign(document.createElement(t), o); e.onload = ok; e.onerror = no; document.head.append(e); });
+  try { await Promise.all([add('link', { rel: 'stylesheet', href: DIR + 'talk.css?v=' + V }), add('script', { src: DIR + 'soudan.js?v=1' }), add('script', { src: DIR + 'dekigoto.js?v=1' }), add('script', { src: DIR + 'site.js?v=6' })]); await add('script', { src: DIR + 'engine.js?v=20' }); await add('script', { src: DIR + 'save.js?v=4' }); } catch (e) { return; } // 読めない時は、地図だけで動く
+  const H = window.TRI_SOUDAN, E = window.TRI_DEKIGOTO, T = window.TRI, A = window.TRI_SAVE, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const box = el('section'); box.id = 'tk'; box.hidden = true; box.setAttribute('aria-label', '会話');
   box.innerHTML = '<div id="tkp"><div id="tkh"><b id="tkw"></b><button id="tkx" type="button" aria-label="会話を閉じる">×</button></div><div id="tkn"></div><ol id="tkl" aria-live="polite"></ol><p id="tkj" hidden></p><div id="tkq" hidden><button id="tkok" type="button">これでたのむ</button><button id="tkwhy" type="button">理由を聞く</button><button id="tkno" type="button">やめる</button></div></div><form id="tkf"><img id="tkk" alt=""><label class="vh" for="tks">あなたの言葉</label><input id="tks" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="どこに、何がほしい？"><button type="submit">話す</button></form>';
   const book = el('dialog'); book.id = 'tkb';
@@ -42,13 +42,20 @@
   function step() { timer = 0; const m = queue.shift(); if (!m) { busy = 0; head(); return; } m.run && m.run(); line(m); timer = setTimeout(step, (calm ? 250 : Math.min(1700, 420 + m.t.length * 26)) / fast); }
   function flush() { clearTimeout(timer); timer = 0; for (const m of queue.splice(0)) { m.run && m.run(); line(m, 1); } busy = 0; }
   const opened = () => !box.hidden;
-  function open(v) { if (v) $('ta').hidden = true; box.hidden = !v; stage.classList.toggle('talking', v); if (v) { call = ''; if (stage.classList.contains('carded')) $('cardx').click(); A.login(); if (!S) begin(); else talkTo(); $('tkl').scrollTop = 1e7; today(T.C[S.id].n, $('tkn')); } head(); }
+  function open(v) { if (v) $('ta').hidden = true; box.hidden = !v; stage.classList.toggle('talking', v); if (v) { call = ''; away(); if (stage.classList.contains('carded')) $('cardx').click(); A.login(); if (!S) begin(); else talkTo(); $('tkl').scrollTop = 1e7; today(T.C[S.id].n, $('tkn')); } head(); }
   // 相談ごと（soudan.js）：印を押すと聞く。答えるまで消えず、閉じても、あとでまた聞ける
   function talkTo() {
     if (S.plan || busy) return; const a = H.after(S), q = S.ask && H.by[S.ask.id], l = (a || []).concat(q && !S.ask.on ? (S.ask.told ? q.q[S.id].slice(-2) : q.q[S.id]).map((t) => [S.id, t]) : []); if (q) { S.ask.on = S.ask.told = 1; $('tks').placeholder = 'あなたなら、どうする？'; }
-    if (!l.length) return; const out = l.map(([w, t]) => ({ w, t })); out.forEach(keep); save(); play(out);
+    if (!l.length) { const t = E.recall(S, T.named); if (t) l.push([S.id, t]); } if (!l.length) return; const out = l.map(([w, t]) => ({ w, t })); out.forEach(keep); save(); play(out);
   }
-  function wonder() { if (opened() || call || busy) return; if (H.ready(S)) { S.ask = { id: H.next(S), at: 0 }; A.put(S, 1); } if (S.ask && Date.now() - S.ask.at > 6e4) call = '？'; else if (H.news(S)) call = '…'; }
+  // いない間のまとめ：10分より長くはなれた人に、地図の下に1枚だけ。押すと、その場所へ行く。話すか、閉じると消える
+  const note = el('section'); note.id = 'tr'; note.hidden = true; note.setAttribute('aria-label', 'いない間のこと'); stage.append(note);
+  function home(from, at) {
+    if (!at || Date.now() - at < 6e5 || S.day - from < 60) return; const k = S.id, l = E.digest({ kid: k, from, to: S.day, town: M.town, base: BASE(), mine: S.built.filter((b) => !b.wait || b.d <= S.day).map((b) => { const q = T.spot(b); return { day: b.d, n: T.named(b) + 'ができました', x: q[0], y: q[1] }; }) }); if (!l.length) return;
+    const h = el('div', 'h'), i = el('img'), x = el('button', 'x', '×'), ul = el('ul'); i.src = face(k); i.alt = T.C[k].n; x.type = 'button'; x.setAttribute('aria-label', '閉じる'); x.onclick = away; h.append(i, el('p', '', E.HI[k]), x); note.replaceChildren(h, el('p', 'd', T.date(from) + ' → ' + T.date(S.day)), ul);
+    for (const m of l) { const b = el('button'); b.type = 'button'; b.append(el('small', '', T.date(m.day)), el('span', '', m.n)); if (m.say) b.append(el('em', '', T.C[k].n + '「' + m.say + '」')); b.onclick = () => { const p = m.x != null ? m : (M.town.pins || []).find((q) => q.n === m.at); if (p) M.near(p.x, p.y - (innerWidth < 700 ? 40 : 0), 200, { b: -.25, f: .9 }); }; const li = el('li'); li.append(b); ul.append(li); }
+    note.hidden = false; stage.classList.add('talking'); } const away = () => { if (note.hidden) return; note.hidden = true; if (!opened()) stage.classList.remove('talking'); };
+  function wonder() { if (!note.hidden) return; if (opened() || call || busy) return; if (H.ready(S)) { S.ask = { id: H.next(S), at: 0 }; A.put(S, 1); } if (S.ask && Date.now() - S.ask.at > 6e4) call = '？'; else if (H.news(S)) call = '…'; }
   const rules = () => S && kurashi().then((k) => k && S && k.rule(Object.fromEntries(Object.entries(H.sim(S)).map(([a, d]) => [a, d - BASE()]))));
   function begin() { const o = { w: 'tip', t: '例：「坂の途中に、座れる所がほしい」' }; S = fresh(); S.asked = Date.now() - H.WAIT + 3e4; chat = []; sync(); const c = T.C[S.id], out = [{ w: 'tip', t: 'あなたの声は、' + c.n + '（' + c.age + '歳）に届きました。' }, ...c.hi2.map((t) => ({ w: S.id, t })), o]; out.forEach(keep); save(); play(out); }
   function save() { const ok = A.put(S); A.putChat(chat); if (!ok && !S.warned) { S.warned = 1; line({ w: 'tip', t: 'この端末には記録を残せません。閉じると、たのんだ物は消えます。' }); } }
@@ -113,7 +120,7 @@
   let sure = 0; $('tbw').onclick = async () => { const b = $('tbw'); if (Date.now() - sure > 6000) { sure = Date.now(); b.textContent = 'もう一度押すと、消えます'; setTimeout(() => { b.textContent = 'たのんだ物と会話を消す'; }, 6000); return; } sure = 0; const o = S; S = null; try { await A.wipe(); location.reload(); } catch (e) { S = o; b.textContent = '消せませんでした'; } };
   document.addEventListener('visibilitychange', () => { if (document.hidden && S) { sync(); A.put(S); A.putChat(chat); A.leave(); } });
 
-  if (S) { sync(); chat.forEach((m) => line(m, 1)); if (S.ask) S.ask.on = 0; overlay(); head(); const b = T.doing(S).pop(); if (b) goes(b, 1); } else { $('tkk').src = face(luck); $('tkw').textContent = T.C[luck].n + 'と話す'; }
+  if (S) { const from = S.day, at = S.at; sync(); home(from, at); chat.forEach((m) => line(m, 1)); if (S.ask) S.ask.on = 0; overlay(); head(); const b = T.doing(S).pop(); if (b) goes(b, 1); } else { $('tkk').src = face(luck); $('tkw').textContent = T.C[luck].n + 'と話す'; }
   setTimeout(() => kurashi().then((k) => { if (k) { rules(); k.stroll(mate); } }), 4000); // 地図が落ち着いてから
   account(); come(); setInterval(live, 250); pinned();
 })();
