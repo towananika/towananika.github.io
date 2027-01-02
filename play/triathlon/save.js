@@ -6,7 +6,7 @@
   const get = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const A = { user: undefined, state: '' };
   A.load = () => { const s = get(KEY); if (!TRI.okSave(s)) return null; if (!s.born) { s.born = Date.now(); set(KEY, s); } return s; };
-  A.put = (s) => { s.at = Date.now(); const ok = set(KEY, s); if (A.user) later(); return ok; };
+  A.put = (s, quiet) => { s.at = Date.now(); const ok = set(KEY, s); if (A.user && !quiet) later(); return ok; }; // quiet は、時間が進んだだけの時（サーバーへは送らない）
   A.chat = () => { const c = get(CHAT); return Array.isArray(c) ? c.filter((x) => x && typeof x.t === 'string' && typeof x.w === 'string').slice(-40) : []; };
   A.putChat = (c) => set(CHAT, c.slice(-40));
   A.wipe = async () => { if (A.user) await call('wipe'); try { localStorage.removeItem(KEY); localStorage.removeItem(CHAT); } catch (e) {} };
@@ -28,6 +28,8 @@
   };
   addEventListener('visibilitychange', () => { if (!document.hidden && A.user) ring(); }); // ほかの端末で進んだ分を、もどった時に受けとる
   document.addEventListener('tri-user', (e) => { A.user = e.detail; ring(); });
-  import('/triathlon/login/auth.js?v=0.29').catch(() => { A.user = null; A.state = 'off'; ring(); });
+  // ログインのしくみは、前にログインした人はすぐ、ほかの人は会話か記録を開いた時に読む（地図を軽いままにする）
+  let asked = 0; A.login = () => { if (asked++) return; import('/triathlon/login/auth.js?v=0.29').catch(() => { A.user = null; A.state = 'off'; ring(); }); };
+  if (!window.TRI_TALK || get(WHO)) A.login();
   window.TRI_SAVE = A;
 })();
