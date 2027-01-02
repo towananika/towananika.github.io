@@ -35,6 +35,8 @@ let bad = 0; for (const [t, o, p] of R) { const r = T.read(t); if (r.o !== o || 
   say(s, 'それでいい'); const b = s.built[0]; assert.deepEqual(b.xy, p.xy); assert(T.okSave(JSON.parse(JSON.stringify(s)))); assert(T.walk(b).length === 2); T.skip(s); assert(T.mine(s).roads.length === 1 && T.mine(s).parts.some((q) => q[0] === 'house' && q[1] === b.xy[0]));
   say(s, '川べりに家'); assert(s.plan.no && Math.hypot(s.plan.xy[0] - b.xy[0], s.plan.xy[1] - b.xy[1]) > 20 && s.plan.xy[0] < 150); say(s, 'やめる'); say(s, '店を作ろう'); assert(s.plan.o === 'shop' && s.plan.xy); say(s, 'やめる');
   say(s, '西の高い所まで道'); assert(s.plan.l && s.plan.l.every((q) => at.h(...q) > 1)); say(s, 'それでいい'); T.skip(s); assert(/つながっています|もうあります/.test(say(s, '西の高い所まで道').out.map((x) => x.t).join())); 
+  // 平地を必ず先に選び、山には建てない
+  { const at = SITE({ ...g, kawa: [], use: null, h: (x, y) => 20 + Math.max(0, x) * .06 }, [90, -188]); assert(at.find(1, 12, {}).x <= 0); assert.equal(SITE({ ...g, kawa: [], use: null, h: (x, y) => 20 + Math.abs(x) * .1 + Math.abs(y) * .1 }, [90, -188]).find(1, 12, { at: [100, -100] }).why, 'hill'); say(s, 'やめる'); say(s, '小山の上に家'); assert(s.plan.no === 'hill' && s.plan.p !== 'oka' && s.plan.xy); say(s, 'やめる'); }
   // 坂：進む向きは8%まで（短い所だけ12%）、横切る向きの坂で作業がふえる。家は8%をこえると少しふえる
   const hill = (k) => SITE({ ...g, kawa: [], roads: [], fields: [], use: null, h: (x, y) => 20 + Math.max(0, x) * k }, [90, -188]), up = (k) => hill(k).straight([0, 0], [100, 0]), side = (k) => hill(k).straight([100, -100], [100, 0]).work;
   assert.equal(up(.05).work, 22); assert.equal(up(.1).why, 'steep'); assert.equal(up(.05).why, ''); assert.equal(side(.05), 35); assert.equal(side(.1), 53); assert.equal(side(.2), 88); assert.equal(hill(.35).straight([100, -100], [100, 0]).why, 'steep');
