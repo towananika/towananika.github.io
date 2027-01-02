@@ -28,3 +28,5 @@
 #tat{margin:0 14px 10px;padding:9px 13px;border-radius:4px 14px 14px 14px;background:#e8f1f8;line-height:1.7;min-height:4.4em}
 #taq{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px}#taq button{min-height:44px;padding:0 15px;border-radius:22px;background:#e8f1f8;color:var(--main);font-weight:700}
 .using #ta,.working #ta,.menu #ta{display:none}
+/* 橋本の住民の灯を、地図の上で押せるように（名札の層は、ふだん押せない） */
+.hsa.on button{pointer-events:auto}.hsa button{min-height:32px}
