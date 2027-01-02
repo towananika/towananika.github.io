@@ -7,6 +7,7 @@
   // 道：新しく作ると、人だけで100mに22時間（はば1.8m）。坂の倍率は、道を横切る向きの坂。建物は、敷地の坂。30%より急な所には作らない
   const ROAD = .22, LANE = ROAD * .67, CUT = [[.03, 1], [.08, 1.6], [.15, 2.4], [.3, 4]], LOT = [[.03, 1], [.08, 1], [.15, 1.1], [.3, 1.3]], times = (g, t) => { const k = t.find((v) => g <= v[0] + 1e-9); return k ? k[1] : 0; };
   const UP = .08, MAX = .12, RUN = 3; // 道の進む向きの坂：荷車が通れる8%まで。続けて30m（RUN×10m）までなら12%まで（案）
+  const FLAT = .03, GENTLE = .08; // 家と店は平地（坂3%まで）を必ず先に。なければ8%まで。山には建てない（本人「山にはコストがかかるので、つかえる平地を使うように」）
   const inPoly = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; };
   const ck = (x, y) => Math.round(x / STEP) * 4096 + Math.round(y / STEP);
   // g: 地図からもらう物 { h(x,y), kawa, use, plan, lots, fields, parts, roads }、base: 町の中心
@@ -36,10 +37,10 @@
     function find(kind, r, o) {
       const c = [], all = {}, R = o.at ? o.within || 70 : WALK, [X, Y] = o.at || base, late = (w) => { all[w] = (all[w] || 0) + 1; };
       for (let x = Math.round((X - R) / STEP) * STEP; x <= X + R; x += STEP) for (let y = Math.round((Y - R) / STEP) * STEP; y <= Y + R; y += STEP) {
-        const d = Math.hypot(x - X, y - Y); if (d > R || near0(x, y)) continue; const w = why(x, y, r); if (w) { late(w); continue; } const q = toRoad(x, y); if (q.d > 90) { late('far'); continue; }
-        const g1 = tilt(x, y, r), m = times(g1, LOT), u = use.get(ck(x, y)), fit = u === kind || kind === 1 && next.some((p) => inPoly(p, x, y)); c.push({ x, y, d, q, fit, g: g1, m, s: (m - 1) * 600 + d * (o.at ? .35 : .3) + Math.abs(q.d - r - 8) * 1.2 + (fit ? 0 : 30) });
+        const d = Math.hypot(x - X, y - Y); if (d > R || near0(x, y)) continue; const w = why(x, y, r); if (w) { late(w); continue; } const g1 = tilt(x, y, r), flat = g1 <= FLAT; if (g1 > GENTLE) { late('hill'); continue; } const q = toRoad(x, y); if (q.d > 90) { late('far'); continue; }
+        const m = times(g1, LOT), u = use.get(ck(x, y)), fit = u === kind || kind === 1 && next.some((p) => inPoly(p, x, y)); c.push({ x, y, d, q, fit, flat, g: g1, m, s: d * (o.at ? .35 : .3) + Math.abs(q.d - r - 8) * 1.2 + (fit ? 0 : 30) });
       }
-      c.sort((a, b) => a.s - b.s); for (const k of c) { if (o.busy && o.busy(k.x, k.y, r)) { late('busy'); continue; } const lane = link(k, r); if (!lane) { late('far'); continue; } return { x: k.x, y: k.y, l: lane, road: Math.round(k.q.d), up: +(h(k.x, k.y) - FLOOD).toFixed(0), fit: k.fit, g: k.g, m: k.m }; }
+      c.sort((a, b) => b.flat - a.flat || a.s - b.s); for (const k of c) { if (o.busy && o.busy(k.x, k.y, r)) { late('busy'); continue; } const lane = link(k, r); if (!lane) { late('far'); continue; } return { x: k.x, y: k.y, l: lane, road: Math.round(k.q.d), up: +(h(k.x, k.y) - FLOOD).toFixed(0), fit: k.fit, g: k.g, m: k.m }; }
       return { why: Object.keys(all).sort((a, b) => all[b] - all[a])[0] || 'far' };
     }
     // 建物の戸口から、いちばん近い道までの小道

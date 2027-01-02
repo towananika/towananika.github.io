@@ -12,7 +12,7 @@
   // ---------- 場所：[名前, 読みとる言葉, 中心, 物を置く点, 低い所か] ----------
   const P = {
     hiroba: { n: '坂の下の広場', re: /坂の?下|広場|ひろば/, at: [326, 62], s: [[330, 66], [306, 84], [344, 92], [318, 110], [352, 60], [300, 56]] },
-    oka: { n: '小山の上', re: /小山|丘|おか(?!し)|高台|山の?上|てっぺん/, at: [260, -170], s: [[260, -170], [246, -158], [268, -152], [240, -178]] },
+    oka: { n: '小山の上', hill: 1, re: /小山|丘|おか(?!し)|高台|山の?上|てっぺん/, at: [260, -170], s: [[260, -170], [246, -158], [268, -152], [240, -178]] },
     kawa: { n: '川べり', re: /川|水辺|みずべ|岸|河/, low: 1, at: [402, -198], s: [[402, -196], [386, -186], [424, -182], [376, -199], [433, -199], [404, -176]] },
     umi: { n: '川べり', re: /海|港|みなと/, as: 'kawa' },
     ta: { n: '低い平地', re: /平地|平ら|たいら|低い(所|ところ|土地)|田んぼの(そば|近く|横)/, low: 1, at: [450, -110], s: [[450, -100], [490, -60], [520, -120], [560, -40], [470, -20]] },
@@ -233,13 +233,13 @@
     return p;
   }
   // ---------- 道、家、店の部品：子どもとAIが、地図を見て場所を決める ----------
-  const WHY = { river: '川に近すぎます', flood: '大雨の日に、水がつく高さです', steep: '坂が急すぎます', keep: '飲み水を守る土地か、残すと決めた土地です', ai: 'AIだけの区域です', work: '物を作る区域です', field: '畑か、持ち主のいる土地です', busy: 'もう、ほかの物でいっぱいです', far: '道から遠すぎます' };
+  const WHY = { river: '川に近すぎます', flood: '大雨の日に、水がつく高さです', steep: '坂が急すぎます', hill: '山や坂の土地なので、平地より費用がかかります', keep: '飲み水を守る土地か、残すと決めた土地です', ai: 'AIだけの区域です', work: '物を作る区域です', field: '畑か、持ち主のいる土地です', busy: 'もう、ほかの物でいっぱいです', far: '道から遠すぎます' };
   const HOME = P.tento.at, nearest = (x, y) => Object.keys(P).filter((k) => !P[k].as).sort((a, b) => Math.hypot(P[a].at[0] - x, P[a].at[1] - y) - Math.hypot(P[b].at[0] - x, P[b].at[1] - y))[0];
   // 自分の町にたのんだ物も、じゃまな物と道にふくめる
   function look(S) { const m = shape(S, true, true), roads = G.roads.concat(m.roads), busy = (x, y, r) => busyAt(x, y, r) || m.parts.some((p) => !['trees', 'mark'].includes(p[0]) && Math.hypot(p[1] - x, p[2] - y) < r + 9) || m.roads.some((l) => l.p.some((q) => Math.hypot(q[0] - x, q[1] - y) < Math.min(r, 14) * .8 + 2)); return { at: SITE({ ...G, roads, fields: (G.fields || []).concat(m.fields) }, HOME), busy }; }
   function lot(S, p, ask) {
-    const v = look(S), q = O[p.o], r = wide(p.o); let f = ask ? v.at.find(q.kind, r, { at: P[ask].at, busy: v.busy }) : v.at.find(q.kind, r, { busy: v.busy }); p.s = 0; if (ask) p.ask = ask; if (ask && f.why) { p.no = f.why; f = v.at.find(q.kind, r, { busy: v.busy }); } if (f.why) { p.s = -1; return; }
-    p.xy = [f.x, f.y]; p.l = f.l; p.road = f.road; p.up = f.up; if (p.no || !ask) p.p = nearest(f.x, f.y); p.h = Math.round(p.h * f.m) + Math.max(1, Math.round(len(f.l) * v.at.LANE)); if (f.m > 1.01) p.hill = [Math.round(f.g * 100), Math.round(q.h * (f.m - 1))];
+    const v = look(S), q = O[p.o], r = wide(p.o); let f = ask ? (P[ask].hill ? { why: 'hill' } : v.at.find(q.kind, r, { at: P[ask].at, busy: v.busy })) : v.at.find(q.kind, r, { busy: v.busy }); p.s = 0; if (ask) p.ask = ask; if (ask && f.why) { p.no = f.why; f = v.at.find(q.kind, r, { busy: v.busy }); } if (f.why) { p.s = -1; return; }
+    p.xy = [f.x, f.y]; p.l = f.l; p.road = f.road; p.up = f.up; if (p.no || !ask) p.p = nearest(f.x, f.y); p.h = Math.round(p.h * f.m) + Math.max(1, Math.round(len(f.l) * v.at.LANE));
   }
   function way(S, p) {
     const v = look(S), A = P[p.from].at, B = P[p.p].at, st = v.at.straight(A, B); if (p.m.straight) { if (st.why) { delete p.m.straight; p.no = st.why; } else { p.l = [A, B]; p.w = st.work; return; } }
@@ -256,7 +256,8 @@
       else add('oba', 1, '平らな道は、つえの音がいいの。', 'でこぼこだと、足もとしか見られないもの。');
     }
     if (q.hard && low && !p.xy) add('ai', -1, 'ここは低い土地です。大雨の日に、水がつくことがあります。高い所をすすめます。', '川の水は、強い雨のあとに上がります。流されて困らない物だけを、低い所に置くと安全です。', { p: p.p === 'kawa' ? 'tento' : 'nishi' });
-    if (p.no) add('ai', 0, (q.road ? (p.no === 'river' ? 'まっすぐだと、川にあたります。' : 'まっすぐだと、坂が急すぎて、道を作れません。') : P[p.ask].n + 'は、' + WHY[p.no] + '。') + '別の所をえらびました。', q.road ? (p.no === 'river' ? '橋がないので、川をよけて引きます。' : '荷車が通れるように、坂は8%まで、短い所だけ12%までにする決まりです。') : '大水の線、川、急な坂、残す土地には、家も店も建てない決まりです。');
+    if (q.hard && P[p.p].hill && !p.xy) add('ai', -1, '山には、平地より費用がかかります。平地がまだ空いています。', '坂では、土を切って平らにする仕事がふえます。平地なら、その時間を建物に使えます。', { p: 'tento' });
+    if (p.no) add('ai', 0, (q.road ? (p.no === 'river' ? 'まっすぐだと、川にあたります。' : 'まっすぐだと、坂が急すぎて、道を作れません。') : P[p.ask].n + 'は、' + WHY[p.no] + '。') + '別の所をえらびました。', q.road ? (p.no === 'river' ? '橋がないので、川をよけて引きます。' : '荷車が通れるように、坂は8%まで、短い所だけ12%までにする決まりです。') : '使える平地を先に使います。大水の線より低い所、川のそば、山、残す土地には、家も店も建てない決まりです。');
     if (p.o === 'shop') add('oba', 1, '近くにお店があると、歩く用事ができるわね。', '買う物がない日も、行くと思うわ。');
     if (p.o === 'rice' && !low) add('hata', -1, '田んぼは水をためるからね。高い所だと、水を運ぶだけで日がくれるよ。', '低い平地なら、川の水がそのまま入るんだ。', { p: 'ta' });
     if (p.o === 'rice' && low) add('hata', 1, 'いい土だよ。秋には、新米が食べられる。', '水がつく所は、家にはこまるけど、米にはうれしいんだ。');
@@ -290,12 +291,12 @@
     if (p.s === -1) { S.plan = null; out.push(say(S.id, pick(S, c.ask)), say('ai', P[p.p].n + 'は、もういっぱいです。ほかの場所を教えてください。')); return; }
     const a = opinions(S, p), bad = a.some((x) => x.y < 0);
     S.plan = Object.assign(p, { bad: bad ? 1 : 0 });
-    if (p.no && !O[p.o].road) out.push(say(S.id, { mio: '……そこは、いやだ。水とか、坂とか、こわい。ほかの所、見つけてきた。', genta: 'そこは反対だ！ あぶない！ かわりに、いい所を見つけた！', sora: 'ごめん、そこは賛成できないな。かわりの所を、歩いて見てきたよ。' }[S.id]));
+    if (p.no === 'hill') out.push(say(S.id, { mio: '山は、時間がいっぱいかかるの。……こっちの平らな所に、しよう？', genta: '山は大変だ！ 費用がかかる！ こっちの平地にしよう！', sora: '山は高くつくんだ、標高だけに。こっちの平地にしませんか。' }[S.id]));
+    else if (p.no && !O[p.o].road) out.push(say(S.id, { mio: '……そこは、いやだ。水とか、坂とか、こわい。ほかの所、見つけてきた。', genta: 'そこは反対だ！ あぶない！ かわりに、いい所を見つけた！', sora: 'ごめん、そこは賛成できないな。かわりの所を、歩いて見てきたよ。' }[S.id]));
     else if (lead !== false) out.push(say(S.id, fill(pick(S, bad && S.id === 'mio' ? c.yes.slice(1) : c.yes), p)));
     if (p.xy) out.push(say(S.id, { mio: '{n}、歩いて見てきたよ。', genta: '{n}、走って見てきた！', sora: '{n}、見てきました。' }[S.id].replace('{n}', P[p.p].n + 'のあたり') + '道まで' + p.road + 'mで、大水の線より' + p.up + 'm高い。' + { mio: 'ここなら、安心して、ねむれると思う。', genta: 'ここだ！', sora: 'くつも、ぬれません。' }[S.id].replace(p.o === 'shop' ? 'ねむれる' : '\0', '買い物できる')));
     if (p.cut) out.push(say(S.id, { mio: '今の道だと{a}m。ここを通れば、{b}mで行けるよ。', genta: '今の道は{a}m！ ここなら{b}mだ！', sora: '今の道は{a}m、こっちは{b}m。冗談ひとつぶん、近い。' }[S.id].replace('{a}', p.cut[0]).replace('{b}', p.cut[1])));
     if (p.turn && !p.no) out.push(say('ai', p.turn[0] === 'river' ? 'まっすぐだと川にあたるので、回り道にします。' : p.turn[0] ? 'まっすぐだと、坂が急すぎて作れません。ゆるい所を回ります。' : 'まっすぐだと、坂が' + p.turn[1] + '%で、作業' + p.turn[2] + '時間です。ゆるい所を回ると、' + p.turn[3] + '時間ですみます。'));
-    if (p.hill) out.push(say('ai', 'ここは坂が' + p.hill[0] + '%あるので、作業が' + p.hill[1] + '時間ふえます。'));
     if (p.water) out.push(say('ai', O[p.o].n + 'は、水のある所にしか作れないので、川べりで考えます。'));
     for (const x of a) out.push(say(x.w, x.t, x.y));
     const what = p.add ? P[p.from].n + 'から' + P[p.p].n + 'まで行けるように、今の道に約' + p.add + 'mを足します' : O[p.o].road ? P[p.from].n + 'から' + P[p.p].n + 'まで、約' + p.len + 'mの' + (p.m.straight ? 'まっすぐな' : 'ゆっくり曲がる') + '道' : P[p.p].n + 'に、' + O[p.o].n + (p.xy ? '。今の道から、小道もつなぎます' : '');
